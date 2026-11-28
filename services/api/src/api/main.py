@@ -102,6 +102,7 @@ async def lifespan(app: FastAPI):
         await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS google_account BOOLEAN NOT NULL DEFAULT FALSE"))
         await conn.execute(text("ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS share_imports_to_personal BOOLEAN NOT NULL DEFAULT FALSE"))
         await conn.execute(text("ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS recipe_serving_overrides JSONB NOT NULL DEFAULT '{}'::jsonb"))
+        await conn.execute(text("ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS dish_type_tile_overrides JSONB NOT NULL DEFAULT '{}'::jsonb"))
         await conn.execute(text(
             "ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS shopping_categories "
             "JSONB NOT NULL DEFAULT '[\"produce\", \"pantry\", \"dairy_eggs\", \"meat_seafood\", \"frozen\", \"other\"]'::jsonb"

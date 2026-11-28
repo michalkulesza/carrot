@@ -1126,7 +1126,11 @@
     "removeFilter": "Quitar {{label}}",
     "emptyTitle": "Nada coincide… todavía",
     "emptyBody": "Prueba a quitar un filtro para ver más recetas.",
-    "pillCount": "{{group}} · {{count}}"
+    "pillCount": "{{group}} · {{count}}",
+    "changeThumbnail": "Cambiar miniatura…",
+    "changeThumbnailTitle": "Cambiar miniatura",
+    "otherRecipes": "Otras recetas",
+    "thumbnailSaveFailed": "No se pudo guardar la miniatura. Inténtalo de nuevo."
   },
   "addMenu": {
     "label": "Añadir receta",

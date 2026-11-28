@@ -536,6 +536,19 @@ export const createApiClient = (config: ApiClientConfig) => {
     return res.json() as Promise<UserPreferences>;
   };
 
+  const updateDishTypeTile = async (
+    dishType: string,
+    recipeId: string | null,
+  ): Promise<UserPreferences> => {
+    const res = await apiFetch(`/api/preferences/dish-type-tiles/${dishType}`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ recipe_id: recipeId }),
+    });
+    if (!res.ok) throw new Error("Failed to save dish type tile");
+    return res.json() as Promise<UserPreferences>;
+  };
+
   const updateHouseholdAllergens = async (
     householdId: string,
     allergens: string[],
@@ -1171,6 +1184,7 @@ export const createApiClient = (config: ApiClientConfig) => {
     getPreferences,
     updatePreferences,
     updateRecipeServingPreference,
+    updateDishTypeTile,
     updateHouseholdAllergens,
     createHousehold,
     listHouseholds,

@@ -34,6 +34,7 @@ interface FilterHeaderProps {
   availableGroups: readonly TaxonomyGroup[]
   hasFavourites: boolean
   onToggleDishType: (dishType: DishType) => void
+  onChangeTileThumbnail: (dishType: DishType) => void
   onOpenFilters: () => void
   onToggleFavourites: () => void
   onOpenGroup: (group: TaxonomyGroup) => void
@@ -51,6 +52,7 @@ const FilterHeader = ({
   availableGroups,
   hasFavourites,
   onToggleDishType,
+  onChangeTileThumbnail,
   onOpenFilters,
   onToggleFavourites,
   onOpenGroup,
@@ -92,6 +94,7 @@ const FilterHeader = ({
                   selected={selectedDishType === dishType}
                   dimmed={selectedDishType !== null && selectedDishType !== dishType}
                   onPress={onToggleDishType}
+                  onChangeThumbnail={onChangeTileThumbnail}
                 />
               ))}
             </ScrollView>
@@ -110,6 +113,7 @@ const FilterHeader = ({
                   imageUrl={tileImages[dishType] ?? null}
                   selected={selectedDishType === dishType}
                   onPress={onToggleDishType}
+                  onChangeThumbnail={onChangeTileThumbnail}
                 />
               ))}
             </ScrollView>

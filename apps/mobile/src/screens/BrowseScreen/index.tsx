@@ -28,6 +28,7 @@ import { screenGutter, useMotion } from '../../theme'
 import BrowseEmpty from './BrowseEmpty'
 import BrowseGridTile from './BrowseGridTile'
 import CountLine from './CountLine'
+import DishTypeThumbnailPicker from './DishTypeThumbnailPicker'
 import FilterHeader from './FilterHeader'
 import FiltersSheet from './FiltersSheet'
 import GroupSheet from './GroupSheet'
@@ -56,6 +57,7 @@ import {
 } from './helpers'
 import { styles } from './styles'
 import { useBrowseFacets } from './useBrowseFacets'
+import { useDishTypeThumbnails } from './useDishTypeThumbnails'
 import { useBrowseFilters } from './useBrowseFilters'
 import { useBrowseHeader } from './useBrowseHeader'
 import { useBrowseView } from './useBrowseView'
@@ -141,12 +143,15 @@ const BrowseScreen = () => {
     [recipesWithOverrides, sort, recipeIndex],
   )
 
+  const thumbnails = useDishTypeThumbnails()
+
   const { filtered, counts, available, tileImages } = useBrowseFacets({
     sortedRecipes,
     library: recipesWithOverrides,
     baseRecipes: recipes,
     filters,
     hasActiveFilters,
+    tileOverrides: thumbnails.overrides,
   })
 
   const literalRecipes = useMemo(() => {
@@ -417,12 +422,20 @@ const BrowseScreen = () => {
           availableGroups={available.groups}
           hasFavourites={available.hasFavourites}
           onToggleDishType={handleToggleDishType}
+          onChangeTileThumbnail={thumbnails.handleChangeThumbnail}
           onOpenFilters={filtersSheet.present}
           onToggleFavourites={toggleFavourites}
           onOpenGroup={handleOpenGroup}
           onClearGroup={clearGroup}
         />
       )}
+      <DishTypeThumbnailPicker
+        dishType={thumbnails.pickerDishType}
+        recipes={recipes}
+        overrides={thumbnails.overrides}
+        onSelect={thumbnails.handleSelectRecipe}
+        onDismiss={thumbnails.handleDismissPicker}
+      />
       <GroupSheet
         sheet={groupSheet}
         group={activeGroup}

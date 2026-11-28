@@ -1126,7 +1126,11 @@
     "removeFilter": "Retirer {{label}}",
     "emptyTitle": "Rien ne correspond — pour l’instant",
     "emptyBody": "Retirez un filtre pour voir plus de recettes.",
-    "pillCount": "{{group}} · {{count}}"
+    "pillCount": "{{group}} · {{count}}",
+    "changeThumbnail": "Changer la vignette…",
+    "changeThumbnailTitle": "Changer la vignette",
+    "otherRecipes": "Autres recettes",
+    "thumbnailSaveFailed": "Impossible d’enregistrer la vignette. Réessayez."
   },
   "addMenu": {
     "label": "Ajouter une recette",

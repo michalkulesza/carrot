@@ -405,6 +405,7 @@ export interface UserPreferences {
   language: string;
   unit_system: string; // "metric" | "imperial"
   recipe_serving_overrides: Record<string, number>;
+  dish_type_tile_overrides: Record<string, string>;
   shopping_categories: ShoppingCategory[];
   show_completed_shopping_items: boolean;
 }

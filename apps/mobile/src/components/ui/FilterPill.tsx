@@ -1,6 +1,8 @@
 import { memo, useCallback, useEffect, useMemo, useState, type ReactElement } from 'react'
 import {
   Pressable,
+  type AccessibilityActionEvent,
+  type AccessibilityActionInfo,
   StyleSheet,
   Text,
   View,
@@ -37,6 +39,8 @@ interface FilterPillProps {
   onClear?: () => void
   clearLabel?: string
   accessibilityLabel: string
+  accessibilityActions?: AccessibilityActionInfo[]
+  onAccessibilityAction?: (event: AccessibilityActionEvent) => void
   wrapLabel?: (content: ReactElement) => ReactElement
   entering?: EntryOrExitLayoutType
   exiting?: EntryOrExitLayoutType
@@ -75,6 +79,8 @@ const FilterPill = ({
   onClear,
   clearLabel,
   accessibilityLabel,
+  accessibilityActions,
+  onAccessibilityAction,
   wrapLabel,
   entering,
   exiting,
@@ -171,6 +177,8 @@ const FilterPill = ({
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={{ selected: active }}
+      accessibilityActions={accessibilityActions}
+      onAccessibilityAction={onAccessibilityAction}
     >
       {segment}
     </Pressable>

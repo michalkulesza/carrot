@@ -8,6 +8,7 @@ import {
   mostRestrictiveFilter,
   normalizeTaxonomy,
   tileImageFor,
+  tileRecipeFor,
   type BrowseFilterState,
   type FilterableRecipe,
 } from '../../src/taxonomy'
@@ -134,5 +135,24 @@ describe('tileImageFor', () => {
     ]
     expect(tileImageFor(recipes, 'soup')).toBe('new')
     expect(tileImageFor(recipes, 'salad')).toBeNull()
+  })
+
+  it('prefers the override even when it has another dish type or is older', () => {
+    const recipes = [
+      recipe('x', { dish_type: 'soup' }, { thumbnail_url: 'soup', created_at: '2025-01-01' }),
+      recipe('y', { dish_type: 'main' }, { thumbnail_url: 'main', created_at: '2020-01-01' }),
+    ]
+    expect(tileImageFor(recipes, 'soup', 'y')).toBe('main')
+    expect(tileRecipeFor(recipes, 'soup', 'y')?.id).toBe('y')
+  })
+
+  it('falls back to automatic when the override is missing or has no thumbnail', () => {
+    const recipes = [
+      recipe('x', { dish_type: 'soup' }, { thumbnail_url: 'soup' }),
+      recipe('n', { dish_type: 'soup' }, { thumbnail_url: null }),
+    ]
+    expect(tileImageFor(recipes, 'soup', 'gone')).toBe('soup')
+    expect(tileImageFor(recipes, 'soup', 'n')).toBe('soup')
+    expect(tileImageFor(recipes, 'soup', null)).toBe('soup')
   })
 })

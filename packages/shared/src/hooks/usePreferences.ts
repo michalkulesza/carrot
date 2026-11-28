@@ -73,3 +73,42 @@ export const useRecipeServingPreference = (
 
   return { selectedServings, setServings }
 }
+
+interface DishTypeTileVariables {
+  dishType: string
+  recipeId: string | null
+}
+
+export const useDishTypeTileOverrides = () => {
+  const api = useApiClient()
+  const qc = useQueryClient()
+  const { preferences } = usePreferences()
+
+  const mutation = useMutation({
+    mutationFn: ({ dishType, recipeId }: DishTypeTileVariables) => api.updateDishTypeTile(dishType, recipeId),
+    onMutate: async ({ dishType, recipeId }) => {
+      await qc.cancelQueries({ queryKey: ['preferences'] })
+      const previous = qc.getQueryData<UserPreferences>(['preferences'])
+      if (previous) {
+        const next = { ...previous.dish_type_tile_overrides }
+        if (recipeId) next[dishType] = recipeId
+        else delete next[dishType]
+        qc.setQueryData<UserPreferences>(['preferences'], { ...previous, dish_type_tile_overrides: next })
+      }
+
+      return { previous }
+    },
+    onError: (_error, _variables, context) => {
+      if (context?.previous) qc.setQueryData(['preferences'], context.previous)
+    },
+    onSuccess: (updated) => qc.setQueryData(['preferences'], updated),
+  })
+
+  return {
+    overrides: preferences?.dish_type_tile_overrides ?? EMPTY_OVERRIDES,
+    setOverride: mutation.mutateAsync,
+    isPending: mutation.isPending,
+  }
+}
+
+const EMPTY_OVERRIDES: Record<string, string> = {}

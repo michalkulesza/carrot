@@ -696,6 +696,7 @@ class UserPreferences(Base):
     language: Mapped[str] = mapped_column(String(10), default="en", nullable=False)
     unit_system: Mapped[str] = mapped_column(String(20), default="metric", nullable=False)
     recipe_serving_overrides: Mapped[dict[str, int]] = mapped_column(JSONB, default=dict, nullable=False)
+    dish_type_tile_overrides: Mapped[dict[str, str]] = mapped_column(JSONB, default=dict, nullable=False)
     shopping_categories: Mapped[list[ShoppingCategory]] = mapped_column(
         JSONB, default=lambda: list(DEFAULT_SHOPPING_CATEGORIES), nullable=False
     )
@@ -711,6 +712,7 @@ class UserPreferencesOut(BaseModel):
     language: str = "en"
     unit_system: str = "metric"
     recipe_serving_overrides: dict[str, int] = Field(default_factory=dict)
+    dish_type_tile_overrides: dict[str, str] = Field(default_factory=dict)
     shopping_categories: list[ShoppingCategory] = Field(
         default_factory=lambda: list(DEFAULT_SHOPPING_CATEGORIES)
     )
@@ -750,6 +752,10 @@ class UserPreferencesUpdate(BaseModel):
 
 class RecipeServingPreferenceUpdate(BaseModel):
     servings: int = Field(ge=1, le=99)
+
+
+class DishTypeTileUpdate(BaseModel):
+    recipe_id: str | None = None
 
 
 # ── Shopping List ──────────────────────────────────────────────────────────────

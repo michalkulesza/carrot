@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useMemo } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated'
+import { MenuView } from '@react-native-menu/menu'
 import { LinearGradient } from 'expo-linear-gradient'
 import { SymbolView, type SFSymbol } from 'expo-symbols'
 import { useTranslation } from 'react-i18next'
@@ -9,6 +10,7 @@ import ThumbnailImage from '../ThumbnailImage'
 import { selectionHaptic } from '../ui/haptics'
 import { calmTiming, palette, radius, space, tileScrim, typography, useMotion, usePressScale } from '../../theme'
 import { DISH_TILE_HEIGHT, DISH_TILE_WIDTH } from './dishTypeMetrics'
+import { useDishTypeThumbnailMenu } from './useDishTypeThumbnailMenu'
 
 interface DishTypeTileProps {
   dishType: DishType
@@ -17,6 +19,7 @@ interface DishTypeTileProps {
   selected: boolean
   dimmed: boolean
   onPress: (dishType: DishType) => void
+  onChangeThumbnail: (dishType: DishType) => void
 }
 
 const RING_WIDTH = 3
@@ -36,12 +39,15 @@ const DishTypeTile = ({
   selected,
   dimmed,
   onPress,
+  onChangeThumbnail,
 }: DishTypeTileProps) => {
   const { t } = useTranslation()
   const motion = useMotion()
   const reduceMotion = useReducedMotion()
   const { animatedStyle: pressStyle, onPressIn, onPressOut } = usePressScale()
   const scale = useSharedValue(1)
+  const { actions, accessibilityActions, handlePressAction, handleAccessibilityAction, handleOpenMenu } =
+    useDishTypeThumbnailMenu({ dishType, onChangeThumbnail })
 
   const targetScale = dimmed ? DIMMED_SCALE : 1
   const label = taxonomyLabel(t, 'dishType', dishType)
@@ -65,6 +71,12 @@ const DishTypeTile = ({
   }, [onPress, dishType])
 
   return (
+    <MenuView
+      actions={actions}
+      shouldOpenOnLongPress
+      onOpenMenu={handleOpenMenu}
+      onPressAction={handlePressAction}
+    >
       <Pressable
         onPress={handlePress}
         onPressIn={onPressIn}
@@ -72,6 +84,8 @@ const DishTypeTile = ({
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
         accessibilityState={accessibilityState}
+        accessibilityActions={accessibilityActions}
+        onAccessibilityAction={handleAccessibilityAction}
       >
         <Animated.View style={containerStyle}>
           <Animated.View style={[styles.tile, selectionStyle]}>
@@ -100,6 +114,7 @@ const DishTypeTile = ({
           ) : null}
         </Animated.View>
       </Pressable>
+    </MenuView>
   )
 }
 

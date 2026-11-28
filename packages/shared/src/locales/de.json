@@ -1120,7 +1120,11 @@
     "removeFilter": "{{label}} entfernen",
     "emptyTitle": "Nichts passt — noch nicht",
     "emptyBody": "Entferne einen Filter, um mehr deiner Rezepte zu sehen.",
-    "pillCount": "{{group}} · {{count}}"
+    "pillCount": "{{group}} · {{count}}",
+    "changeThumbnail": "Vorschaubild ändern…",
+    "changeThumbnailTitle": "Vorschaubild ändern",
+    "otherRecipes": "Andere Rezepte",
+    "thumbnailSaveFailed": "Vorschaubild konnte nicht gespeichert werden. Versuche es erneut."
   },
   "addMenu": {
     "label": "Rezept hinzufügen",

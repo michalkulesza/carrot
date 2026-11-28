@@ -1178,7 +1178,11 @@
     "removeFilter": "Usuń: {{label}}",
     "emptyTitle": "Nic nie pasuje — jeszcze",
     "emptyBody": "Usuń jeden z filtrów, aby zobaczyć więcej przepisów.",
-    "pillCount": "{{group}} · {{count}}"
+    "pillCount": "{{group}} · {{count}}",
+    "changeThumbnail": "Zmień miniaturę…",
+    "changeThumbnailTitle": "Zmień miniaturę",
+    "otherRecipes": "Inne przepisy",
+    "thumbnailSaveFailed": "Nie udało się zapisać miniatury. Spróbuj ponownie."
   },
   "addMenu": {
     "label": "Dodaj przepis",

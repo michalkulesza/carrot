@@ -1,5 +1,6 @@
 import { memo, useCallback } from 'react'
 import { StyleSheet, View } from 'react-native'
+import { MenuView } from '@react-native-menu/menu'
 import { SymbolView, type SFSymbol } from 'expo-symbols'
 import { useTranslation } from 'react-i18next'
 import { DISH_TYPE_SF_SYMBOLS, taxonomyLabel, type DishType } from '@carrot/shared/taxonomy'
@@ -7,12 +8,14 @@ import ThumbnailImage from '../ThumbnailImage'
 import FilterPill from '../ui/FilterPill'
 import { palette } from '../../theme'
 import { DISH_SLIM_THUMB } from './dishTypeMetrics'
+import { useDishTypeThumbnailMenu } from './useDishTypeThumbnailMenu'
 
 interface DishTypeSlimPillProps {
   dishType: DishType
   imageUrl: string | null
   selected: boolean
   onPress: (dishType: DishType) => void
+  onChangeThumbnail: (dishType: DishType) => void
 }
 
 const THUMB_STYLE = { width: DISH_SLIM_THUMB, height: DISH_SLIM_THUMB }
@@ -23,8 +26,11 @@ const DishTypeSlimPill = ({
   imageUrl,
   selected,
   onPress,
+  onChangeThumbnail,
 }: DishTypeSlimPillProps) => {
   const { t } = useTranslation()
+  const { actions, accessibilityActions, handlePressAction, handleAccessibilityAction, handleOpenMenu } =
+    useDishTypeThumbnailMenu({ dishType, onChangeThumbnail })
 
   const label = taxonomyLabel(t, 'dishType', dishType)
   const symbol = DISH_TYPE_SF_SYMBOLS[dishType] as SFSymbol
@@ -42,13 +48,22 @@ const DishTypeSlimPill = ({
   )
 
   return (
+    <MenuView
+      actions={actions}
+      shouldOpenOnLongPress
+      onOpenMenu={handleOpenMenu}
+      onPressAction={handlePressAction}
+    >
       <FilterPill
         leading={thumbnail}
         label={label}
         active={selected}
         onPress={handlePress}
         accessibilityLabel={label}
+        accessibilityActions={accessibilityActions}
+        onAccessibilityAction={handleAccessibilityAction}
       />
+    </MenuView>
   )
 }
 

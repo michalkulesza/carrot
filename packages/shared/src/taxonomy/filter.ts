@@ -3,6 +3,7 @@ import { GROUP_SLUGS, timeBucketsFor } from './normalize'
 import type { BrowseFilterState, DishType, RecipeTaxonomy, TaxonomyGroup, TaxonomyListGroup, TimeBucket } from './types'
 
 export interface FilterableRecipe {
+  id?: string
   taxonomy: RecipeTaxonomy
   total_time_minutes: number | null
   is_favourite: boolean
@@ -188,13 +189,25 @@ export const mostRestrictiveFilter = (
   return best
 }
 
-export const tileImageFor = (recipes: readonly FilterableRecipe[], dishType: DishType): string | null => {
-  let newest: FilterableRecipe | null = null
+export const tileRecipeFor = <T extends FilterableRecipe>(
+  recipes: readonly T[],
+  dishType: DishType,
+  overrideRecipeId?: string | null
+): T | null => {
+  let newest: T | null = null
 
   for (const recipe of recipes) {
-    if (!recipe.thumbnail_url || !hasDishType(recipe, dishType)) continue
+    if (!recipe.thumbnail_url) continue
+    if (overrideRecipeId && recipe.id === overrideRecipeId) return recipe
+    if (!hasDishType(recipe, dishType)) continue
     if (!newest || (recipe.created_at ?? '') > (newest.created_at ?? '')) newest = recipe
   }
 
-  return newest?.thumbnail_url ?? null
+  return newest
 }
+
+export const tileImageFor = (
+  recipes: readonly FilterableRecipe[],
+  dishType: DishType,
+  overrideRecipeId?: string | null
+): string | null => tileRecipeFor(recipes, dishType, overrideRecipeId)?.thumbnail_url ?? null

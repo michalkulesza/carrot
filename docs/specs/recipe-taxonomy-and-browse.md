@@ -150,7 +150,7 @@ New folder `src/taxonomy/`:
   - `availableGroups(recipes)`: groups and dish types that have at least one value in the library, used to hide pills and tiles.
   - `activeFilterCount(state)`: one per selected chip, plus one each for dish type, time and favourite.
   - `mostRestrictiveFilter(recipes, state)`: the single active filter whose removal yields the most results, used by the empty state.
-  - `tileImageFor(recipes, dishType)`: thumbnail URL of the newest recipe of that dish type that has a thumbnail.
+  - `tileImageFor(recipes, dishType, overrideRecipeId?)` / `tileRecipeFor(...)`: the user's override recipe if it is in the library and has a thumbnail (any dish type), otherwise the newest recipe of that dish type that has a thumbnail.
 - `labels.ts`: `taxonomyLabel(t, group, slug)` → `t('taxonomy.<group>.<slug>')`. `pillLabel(t, group, selected)` returns both the joined form (`"Chicken, Fish"`) and the counted form (`"Protein · 3"`). Each client decides which one fits.
 - Delete `utils/tagFilters.ts`, `utils/tagUtils.ts`, `hooks/useTags.ts`, and the `listTags` / `createTag` / `addTagToRecipe` / `removeTagFromRecipe` client functions. Remove `Tag` / `TagCategory` / `PublicRecipeTag` from `types.ts`. `SaveRecipe.tag_ids` → `taxonomy?: RecipeTaxonomy`. Remove `'tags'` from the mobile `FOREGROUND_REFRESH_DOMAINS` and from the `['tags']` invalidations (`HouseholdContext`, web `AppShell`).
 - Add **vitest** to `packages/shared` (`pnpm --filter @carrot/shared test`) and cover `filter.ts` and `normalize.ts`.
@@ -192,6 +192,7 @@ Work in `apps/mobile/src/screens/BrowseScreen/`. Keep the native tab bar (`Nativ
      - Selected state: `palette.action` ring, a 20px orange check badge that pops in, and a scale of 1.0 against 0.97 for the others.
      - Single-select: tapping replaces the selection, and tapping the active tile clears it.
      - Tiles with 0 recipes in the library are hidden.
+     - Custom thumbnail: long-press a tile or slim pill for a native context menu (no title) with a single "Change thumbnail…" action (also exposed as an accessibility action). "Change thumbnail…" opens a `SelectionDrawer` picker (recipes of that dish type with a thumbnail first, then "Other recipes"). The choice is synced per user in `UserPreferences.dish_type_tile_overrides` (`PUT /api/preferences/dish-type-tiles/{dish_type}` with `{recipe_id: string | null}`; null clears) and applied optimistically.
    - **Collapse on scroll.** Past ~56px of scroll the tile row is replaced by a slim pill row: 36px tall pills with a 26px round thumbnail and the label. Scrolling back near the top restores the tiles. Use hysteresis (collapse at 56, expand at 16) so it doesn't flicker. Animate with Reanimated: the header height transition uses `motion.layout`, and the slim row slides in with `FadeInUp`. The scroll handler is a worklet that only flips a shared boolean, so there are no JS-thread re-renders per frame.
    - **Pill row** (horizontal scroll), in the agreed order:
      - `Filters (n)`: a new `FilterPill` **variant `solid`** with an ink background and white text, a sliders icon, and an orange count badge when n > 0. It opens the Filters sheet.

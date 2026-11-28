@@ -15,9 +15,10 @@ interface UseBrowseFacetsParams {
   baseRecipes: RecipeOut[]
   filters: BrowseFilterState
   hasActiveFilters: boolean
+  tileOverrides: Record<string, string>
 }
 
-export const useBrowseFacets = ({ sortedRecipes, library, baseRecipes, filters, hasActiveFilters }: UseBrowseFacetsParams) => {
+export const useBrowseFacets = ({ sortedRecipes, library, baseRecipes, filters, hasActiveFilters, tileOverrides }: UseBrowseFacetsParams) => {
   const filtered = useMemo(
     () => (hasActiveFilters ? sortedRecipes.filter((recipe) => matchesFilters(recipe, filters)) : sortedRecipes),
     [sortedRecipes, filters, hasActiveFilters],
@@ -26,10 +27,10 @@ export const useBrowseFacets = ({ sortedRecipes, library, baseRecipes, filters, 
   const available = useMemo(() => availableGroups(baseRecipes), [baseRecipes])
   const tileImages = useMemo(() => {
     const images: Partial<Record<DishType, string | null>> = {}
-    for (const dishType of available.dishTypes) images[dishType] = tileImageFor(baseRecipes, dishType)
+    for (const dishType of available.dishTypes) images[dishType] = tileImageFor(baseRecipes, dishType, tileOverrides[dishType])
 
     return images
-  }, [baseRecipes, available.dishTypes])
+  }, [baseRecipes, available.dishTypes, tileOverrides])
 
   return { filtered, counts, available, tileImages }
 }

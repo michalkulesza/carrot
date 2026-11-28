@@ -1126,7 +1126,11 @@
     "removeFilter": "Rimuovi {{label}}",
     "emptyTitle": "Nessuna corrispondenza — per ora",
     "emptyBody": "Prova a rimuovere un filtro per vedere più ricette.",
-    "pillCount": "{{group}} · {{count}}"
+    "pillCount": "{{group}} · {{count}}",
+    "changeThumbnail": "Cambia miniatura…",
+    "changeThumbnailTitle": "Cambia miniatura",
+    "otherRecipes": "Altre ricette",
+    "thumbnailSaveFailed": "Impossibile salvare la miniatura. Riprova."
   },
   "addMenu": {
     "label": "Aggiungi ricetta",

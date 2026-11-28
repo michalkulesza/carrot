@@ -1120,7 +1120,11 @@
     "removeFilter": "Remove {{label}}",
     "emptyTitle": "Nothing matches — yet",
     "emptyBody": "Try removing a filter to see more of your recipes.",
-    "pillCount": "{{group}} · {{count}}"
+    "pillCount": "{{group}} · {{count}}",
+    "changeThumbnail": "Change thumbnail…",
+    "changeThumbnailTitle": "Change thumbnail",
+    "otherRecipes": "Other recipes",
+    "thumbnailSaveFailed": "Couldn’t save the thumbnail. Try again."
   },
   "addMenu": {
     "label": "Add recipe",
