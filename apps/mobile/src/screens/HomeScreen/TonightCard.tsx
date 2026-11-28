@@ -1,6 +1,6 @@
 import { useCallback, useRef } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
-import Animated from 'react-native-reanimated'
+import Animated, { LayoutAnimationConfig } from 'react-native-reanimated'
 import { LinearGradient } from 'expo-linear-gradient'
 import { SymbolView } from 'expo-symbols'
 import { useRouter } from 'expo-router'
@@ -154,7 +154,7 @@ interface TonightCardProps {
 
 const TonightCard = ({ enabled }: TonightCardProps) => {
   const router = useRouter()
-  const { entering, exiting } = useMotion()
+  const { fade, exiting } = useMotion()
   const { entries, todayIso, isLoading, error, refetch } = useNextMealPlanDay(enabled)
   const retrying = useRef(false)
   const guardNavigation = useTapGuard()
@@ -207,14 +207,16 @@ const TonightCard = ({ enabled }: TonightCardProps) => {
   const state = getTonightState(enabled, isLoading, Boolean(error), entries.length)
 
   return (
-    <Animated.View key={state} entering={entering} exiting={exiting} style={styles.tonightSection}>
-      {state === 'loading' ? <TonightSkeleton /> : null}
-      {state === 'error' ? <TonightErrorCard onRetry={handleRetry} /> : null}
-      {state === 'empty' ? <TonightEmptyCard onPlanTonight={handlePlanTonight} onOpenMealPlan={handleOpenMealPlan} /> : null}
-      {state === 'entry' ? (
-        <TonightDayCard entries={entries} todayIso={todayIso} onOpen={handleOpen} onCook={handleCook} />
-      ) : null}
-    </Animated.View>
+    <LayoutAnimationConfig skipEntering>
+      <Animated.View key={state} entering={fade} exiting={exiting} style={styles.tonightSection}>
+        {state === 'loading' ? <TonightSkeleton /> : null}
+        {state === 'error' ? <TonightErrorCard onRetry={handleRetry} /> : null}
+        {state === 'empty' ? <TonightEmptyCard onPlanTonight={handlePlanTonight} onOpenMealPlan={handleOpenMealPlan} /> : null}
+        {state === 'entry' ? (
+          <TonightDayCard entries={entries} todayIso={todayIso} onOpen={handleOpen} onCook={handleCook} />
+        ) : null}
+      </Animated.View>
+    </LayoutAnimationConfig>
   )
 }
 
