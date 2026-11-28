@@ -1,13 +1,14 @@
 packages:
-  - "apps/*"
-  - "packages/*"
+  - apps/*
+  - packages/*
+
+onlyBuiltDependencies:
+  - '@sentry/cli'
 
 overrides:
   react: 19.2.3
   react-dom: 19.2.3
 
-onlyBuiltDependencies:
-  - "@sentry/cli"
-
 patchedDependencies:
+  '@react-native-menu/menu@2.0.0': patches/@react-native-menu__menu@2.0.0.patch
   react-native-drax@1.1.0: patches/react-native-drax@1.1.0.patch

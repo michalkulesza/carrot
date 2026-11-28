@@ -1,0 +1,55 @@
+diff --git a/ios/Shared/MenuViewImplementation.swift b/ios/Shared/MenuViewImplementation.swift
+index 5c4e0da4292b15d3a27b5ea1555f11452a470815..5ef6ad75de145d61d2b8081544139f35cdbc53f3 100644
+--- a/ios/Shared/MenuViewImplementation.swift
++++ b/ios/Shared/MenuViewImplementation.swift
+@@ -71,6 +71,41 @@ public class MenuViewImplementation: UIButton {
+         sendMenuClose()
+     }
+ 
++    // Without an explicit targeted preview UIKit sometimes can't lift a view inside a clipped scroll view and opens the menu at the touch point.
++    public override func contextMenuInteraction(_ interaction: UIContextMenuInteraction, previewForHighlightingMenuWithConfiguration configuration: UIContextMenuConfiguration) -> UITargetedPreview? {
++        return makeTargetedPreview()
++    }
++
++    public override func contextMenuInteraction(_ interaction: UIContextMenuInteraction, previewForDismissingMenuWithConfiguration configuration: UIContextMenuConfiguration) -> UITargetedPreview? {
++        return makeTargetedPreview()
++    }
++
++    // On the new architecture this button is the component's contentView and React children mount into its superview.
++    private var previewTarget: UIView {
++        if subviews.isEmpty, let container = superview { return container }
++        return self
++    }
++
++    private func makeTargetedPreview() -> UITargetedPreview? {
++        let target = previewTarget
++        guard target.window != nil, target.bounds.width > 0, target.bounds.height > 0 else { return nil }
++
++        let parameters = UIPreviewParameters()
++        parameters.backgroundColor = .clear
++        parameters.visiblePath = UIBezierPath(roundedRect: target.bounds, cornerRadius: contentCornerRadius(of: target))
++        return UITargetedPreview(view: target, parameters: parameters)
++    }
++
++    private func contentCornerRadius(of root: UIView) -> CGFloat {
++        var view: UIView? = root
++        while let current = view {
++            if current.layer.cornerRadius > 0 { return current.layer.cornerRadius }
++            let children = current.subviews.filter { $0 !== self }
++            view = children.count == 1 ? children.first : children.first { $0.layer.cornerRadius > 0 }
++        }
++        return 0
++    }
++
+     func setup () {
+         let menu = UIMenu(title: _title,
+             identifier: nil,
+@@ -88,6 +123,8 @@ public class MenuViewImplementation: UIButton {
+ 
+         self.menu = menu
+         self.showsMenuAsPrimaryAction = !shouldOpenOnLongPress
++        // UIButton's own menu interaction competes with the one added in init for long presses, so which one wins varies per view.
++        self.isContextMenuInteractionEnabled = !shouldOpenOnLongPress
+     }
+ 
+     public override func reactSetFrame(_ frame: CGRect) {

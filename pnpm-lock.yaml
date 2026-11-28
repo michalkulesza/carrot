@@ -9,6 +9,9 @@ overrides:
   react-dom: 19.2.3
 
 patchedDependencies:
+  '@react-native-menu/menu@2.0.0':
+    hash: 691c9a5bcc723bdeb60d2bcc2c3f6e4c0304e995ed5166d42d6fd9979740c6c8
+    path: patches/@react-native-menu__menu@2.0.0.patch
   react-native-drax@1.1.0:
     hash: 9cf3b6aaa39b0025cfacfadfa1002af93af3e7485a76d1d2427223cc05b4b521
     path: patches/react-native-drax@1.1.0.patch
@@ -46,7 +49,7 @@ importers:
         version: 16.1.2(expo@56.0.11)(react-native@0.85.3(@babel/core@7.29.7)(@react-native/metro-config@0.85.3(@babel/core@7.29.7))(@types/react@19.2.16)(react@19.2.3))(react@19.2.3)
       '@react-native-menu/menu':
         specifier: ^2.0.0
-        version: 2.0.0(react-native@0.85.3(@babel/core@7.29.7)(@react-native/metro-config@0.85.3(@babel/core@7.29.7))(@types/react@19.2.16)(react@19.2.3))(react@19.2.3)
+        version: 2.0.0(patch_hash=691c9a5bcc723bdeb60d2bcc2c3f6e4c0304e995ed5166d42d6fd9979740c6c8)(react-native@0.85.3(@babel/core@7.29.7)(@react-native/metro-config@0.85.3(@babel/core@7.29.7))(@types/react@19.2.16)(react@19.2.3))(react@19.2.3)
       '@react-native-picker/picker':
         specifier: 2.11.4
         version: 2.11.4(react-native@0.85.3(@babel/core@7.29.7)(@react-native/metro-config@0.85.3(@babel/core@7.29.7))(@types/react@19.2.16)(react@19.2.3))(react@19.2.3)
@@ -8426,7 +8429,7 @@ snapshots:
       react: 19.2.3
       react-native: 0.85.3(@babel/core@7.29.7)(@react-native/metro-config@0.85.3(@babel/core@7.29.7))(@types/react@19.2.16)(react@19.2.3)
 
-  '@react-native-menu/menu@2.0.0(react-native@0.85.3(@babel/core@7.29.7)(@react-native/metro-config@0.85.3(@babel/core@7.29.7))(@types/react@19.2.16)(react@19.2.3))(react@19.2.3)':
+  '@react-native-menu/menu@2.0.0(patch_hash=691c9a5bcc723bdeb60d2bcc2c3f6e4c0304e995ed5166d42d6fd9979740c6c8)(react-native@0.85.3(@babel/core@7.29.7)(@react-native/metro-config@0.85.3(@babel/core@7.29.7))(@types/react@19.2.16)(react@19.2.3))(react@19.2.3)':
     dependencies:
       react: 19.2.3
       react-native: 0.85.3(@babel/core@7.29.7)(@react-native/metro-config@0.85.3(@babel/core@7.29.7))(@types/react@19.2.16)(react@19.2.3)
