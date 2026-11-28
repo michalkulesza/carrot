@@ -90,7 +90,10 @@ const Segment = <T extends string>({ option, selected, minHeight, onSelect }: Se
 
   const accessibilityState = useMemo(() => ({ selected }), [selected])
   const color = selected ? palette.ink : palette.textSecondary
-  const segmentStyle = useMemo(() => [styles.segment, { minHeight }], [minHeight])
+  const segmentStyle = useMemo(
+    () => [styles.segment, { minHeight }],
+    [minHeight],
+  )
 
   return (
     <Pressable

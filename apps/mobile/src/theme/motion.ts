@@ -6,6 +6,7 @@ import {
   FadeInDown,
   FadeOut,
   LinearTransition,
+  ZoomIn,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
@@ -37,6 +38,17 @@ export const rowExit: EntryExitAnimationFunction = () => {
   }
 }
 
+export const popIn = ZoomIn.springify().damping(settleSpring.damping).stiffness(settleSpring.stiffness)
+
+const CALM_EASING = Easing.out(Easing.cubic)
+
+export const listEnter = FadeIn.duration(200)
+export const listExit = FadeOut.duration(150)
+export const listLayout = LinearTransition.duration(200).easing(CALM_EASING)
+export const badgeIn = ZoomIn.duration(180).easing(CALM_EASING)
+
+export const calmTiming = { duration: 200, easing: CALM_EASING }
+
 export const PRESS_SCALE = 0.97
 
 const PRESS_SPRING = { damping: 18, stiffness: 320 }
@@ -55,8 +67,26 @@ export const useMotion = () => {
             rowEntering: undefined,
             rowExiting: undefined,
             rowLayout: undefined,
+            pop: undefined,
+            listEntering: undefined,
+            listExiting: undefined,
+            listLayout: undefined,
+            badgeIn: undefined,
           }
-        : { entering: enterFade, fade: fadeIn, exiting: exitFade, layout, rowEntering: rowEnter, rowExiting: rowExit, rowLayout },
+        : {
+            entering: enterFade,
+            fade: fadeIn,
+            exiting: exitFade,
+            layout,
+            rowEntering: rowEnter,
+            rowExiting: rowExit,
+            rowLayout,
+            pop: popIn,
+            listEntering: listEnter,
+            listExiting: listExit,
+            listLayout,
+            badgeIn,
+          },
     [reduceMotion],
   )
 }

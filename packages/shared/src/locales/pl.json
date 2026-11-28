@@ -1164,7 +1164,21 @@
     "noRecipesMatch": "Brak pasujących przepisów",
     "clearFilters": "Wyczyść filtry",
     "clearCategory": "Wyczyść: {{name}}",
-    "noResults": "Brak przepisów dla „{{query}}”"
+    "noResults": "Brak przepisów dla „{{query}}”",
+    "viewList": "Przełącz na listę",
+    "viewGrid": "Przełącz na siatkę",
+    "filters": "Filtry",
+    "showRecipes_one": "Pokaż {{count}} przepis",
+    "showRecipes_few": "Pokaż {{count}} przepisy",
+    "showRecipes_many": "Pokaż {{count}} przepisów",
+    "showRecipes_other": "Pokaż {{count}} przepisu",
+    "noRecipesButton": "Brak przepisów",
+    "reset": "Resetuj",
+    "clearAll": "Wyczyść wszystko",
+    "removeFilter": "Usuń: {{label}}",
+    "emptyTitle": "Nic nie pasuje — jeszcze",
+    "emptyBody": "Usuń jeden z filtrów, aby zobaczyć więcej przepisów.",
+    "pillCount": "{{group}} · {{count}}"
   },
   "addMenu": {
     "label": "Dodaj przepis",

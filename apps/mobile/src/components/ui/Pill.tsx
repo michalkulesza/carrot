@@ -18,6 +18,8 @@ interface PillProps {
   removeAccessibilityLabel?: string
   accessibilityLabel?: string
   selected?: boolean
+  count?: number
+  disabled?: boolean
 }
 
 const BACKGROUNDS: Record<PillTone, string> = {
@@ -30,13 +32,15 @@ const FOREGROUNDS: Record<PillTone, string> = {
   neutral: palette.textSecondary,
 }
 
+const LARGE_RADIUS = 19
+
 const SIZE_BOXES = StyleSheet.create({
   sm: { borderRadius: radius.input, paddingVertical: 3, paddingHorizontal: 9 },
   md: { borderRadius: radius.control, paddingVertical: 5, paddingHorizontal: 11 },
-  lg: { borderRadius: radius.control, minHeight: 38, paddingVertical: 8, paddingHorizontal: 14, justifyContent: 'center' },
+  lg: { borderRadius: LARGE_RADIUS, minHeight: 38, paddingVertical: 8, paddingHorizontal: 14, justifyContent: 'center' },
 })
 
-const SIZE_TEXTS = { sm: typography.pillSmall, md: typography.pillMedium, lg: typography.button }
+const SIZE_TEXTS = { sm: typography.pillSmall, md: typography.pillMedium, lg: typography.chip }
 
 const HIT_SLOP = { top: 6, bottom: 6, left: 4, right: 4 }
 const REMOVE_HIT_SLOP = { top: 12, bottom: 12, left: 8, right: 10 }
@@ -111,11 +115,15 @@ const StaticPill = ({ label, tone = 'tint', size = 'sm', onPress, onRemove, remo
 
 const SELECT_SCALE_BUMP = 0.04
 const SELECTED_BORDER = 1.5
+const DISABLED_OPACITY = 0.4
+const COUNT_OPACITY = 0.6
 
 const SelectablePill = ({
   label,
   size = 'lg',
   selected = false,
+  count,
+  disabled = false,
   onPress,
   accessibilityLabel,
 }: PillProps) => {
@@ -149,21 +157,29 @@ const SelectablePill = ({
   }, [onPress])
 
   const boxStyle = useMemo(
-    () => [styles.selectableBox, SIZE_BOXES[size], { borderColor: restingBorder }, pressStyle],
-    [size, restingBorder, pressStyle],
+    () => [
+      styles.selectableBox,
+      SIZE_BOXES[size],
+      { borderColor: restingBorder },
+      disabled && styles.disabled,
+      pressStyle,
+    ],
+    [size, restingBorder, disabled, pressStyle],
   )
   const overlay = useMemo(
     () => [styles.selectedOverlay, { borderRadius: SIZE_BOXES[size].borderRadius }, overlayStyle],
     [size, overlayStyle],
   )
   const textStyle = useMemo(() => [SIZE_TEXTS[size], animatedTextStyle], [size, animatedTextStyle])
-  const accessibilityState = useMemo(() => ({ selected }), [selected])
+  const countTextStyle = useMemo(() => [textStyle, styles.count], [textStyle])
+  const accessibilityState = useMemo(() => ({ selected, disabled }), [selected, disabled])
 
   return (
     <Pressable
       onPress={handlePress}
       onPressIn={onPressIn}
       onPressOut={onPressOut}
+      disabled={disabled}
       hitSlop={HIT_SLOP}
       style={styles.pressable}
       accessibilityRole="button"
@@ -172,7 +188,10 @@ const SelectablePill = ({
     >
       <Animated.View style={boxStyle}>
         <Animated.View style={overlay} pointerEvents="none" />
-        <Animated.Text style={textStyle}>{label}</Animated.Text>
+        <View style={styles.selectableContent}>
+          <Animated.Text style={textStyle}>{label}</Animated.Text>
+          {count === undefined ? null : <Animated.Text style={countTextStyle}>{count}</Animated.Text>}
+        </View>
       </Animated.View>
     </Pressable>
   )
@@ -186,6 +205,9 @@ const styles = StyleSheet.create({
     backgroundColor: palette.background,
     borderWidth: SELECTED_BORDER,
   },
+  selectableContent: { flexDirection: 'row', alignItems: 'center', gap: 6 },
+  disabled: { opacity: DISABLED_OPACITY },
+  count: { opacity: COUNT_OPACITY },
   selectedOverlay: {
     position: 'absolute',
     top: -SELECTED_BORDER,

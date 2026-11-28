@@ -1,6 +1,15 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useLocalSearchParams, usePathname, useRouter } from 'expo-router'
-import { EMPTY_FILTERS, clearFilterGroup, toggleFilterValue, type TaxonomyGroup } from '@carrot/shared/taxonomy'
+import {
+  EMPTY_FILTERS,
+  clearFilterGroup,
+  removeFilter,
+  toggleFilterValue,
+  type ActiveFilter,
+  type BrowseFilterState,
+  type TaxonomyGroup,
+  type TimeBucket,
+} from '@carrot/shared/taxonomy'
 import { DEFAULT_FILTERS, PRESET_FILTERS, isBrowsePreset, type BrowseFilters, type SortMode } from './helpers'
 
 const OTHER_TAB_PATHS = ['/home', '/meal-plan', '/shopping', '/settings']
@@ -55,6 +64,21 @@ export const useBrowseFilters = (onPresetApplied: () => void) => {
     [updateFilters],
   )
 
+  const setTime = useCallback(
+    (time: TimeBucket | null) => updateFilters((current) => ({ ...current, time })),
+    [updateFilters],
+  )
+
+  const removeActiveFilter = useCallback(
+    (filter: ActiveFilter) => updateFilters((current) => ({ ...removeFilter(current, filter), sort: current.sort })),
+    [updateFilters],
+  )
+
+  const applyFilters = useCallback(
+    (next: BrowseFilterState) => updateFilters((current) => ({ ...next, sort: current.sort })),
+    [updateFilters],
+  )
+
   const clearFilters = useCallback(
     () => updateFilters((current) => ({ ...EMPTY_FILTERS, sort: current.sort })),
     [updateFilters],
@@ -66,6 +90,9 @@ export const useBrowseFilters = (onPresetApplied: () => void) => {
     toggleGroupValue,
     toggleFavourites,
     clearGroup,
+    setTime,
+    removeActiveFilter,
+    applyFilters,
     clearFilters,
   }
 }

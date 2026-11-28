@@ -1,90 +1,43 @@
-import { useCallback, useLayoutEffect, useMemo } from 'react'
-import type { NativeStackHeaderItemMenu } from '@react-navigation/native-stack'
+import { useCallback, useLayoutEffect } from 'react'
+import type { NativeStackHeaderItemCustom } from '@react-navigation/native-stack'
 import { useNavigation } from 'expo-router'
 import { useTranslation } from 'react-i18next'
-import * as Haptics from 'expo-haptics'
-import HouseholdHeaderTitle from '../../components/HouseholdHeaderTitle'
-import { useHousehold } from '../../context/HouseholdContext'
-import { useHouseholdMenu } from '../../hooks/useHouseholdMenu'
-import { SORT_OPTIONS, type SortMode } from './helpers'
+import EdgeEffectHeaderTitle from '../../components/EdgeEffectHeaderTitle'
+import type { BrowseView } from '../../storage/browseView'
+import ViewToggleButton from './ViewToggleButton'
 
 interface UseBrowseHeaderParams {
-  isFetching: boolean
-  sort: SortMode
-  onSortChange: (sort: SortMode) => void
+  view: BrowseView
+  onToggleView: () => void
   onSearchChangeText: (event: { nativeEvent: { text: string } }) => void
   onSearchCancel: () => void
 }
 
 export const useBrowseHeader = ({
-  isFetching,
-  sort,
-  onSortChange,
+  view,
+  onToggleView,
   onSearchChangeText,
   onSearchCancel,
 }: UseBrowseHeaderParams) => {
   const navigation = useNavigation()
   const { t } = useTranslation()
-  const { isLoadingHouseholds, activeHousehold } = useHousehold()
-  const { householdMenuActions, handleHouseholdAction, handleHouseholdMenuOpen, switchingHousehold } =
-    useHouseholdMenu(isFetching)
-
   const browseTitle = t('nav.browse')
-  const sortByLabel = t('recipes.sortBy')
+  const viewToggleLabel = t(view === 'list' ? 'browse.viewGrid' : 'browse.viewList')
   const searchPlaceholder = t('recipes.searchPlaceholder')
-  const switchContextLabel = t('households.switchContext')
 
-  const sortMenuItems = useMemo<NativeStackHeaderItemMenu['menu']['items']>(
-    () =>
-      SORT_OPTIONS.map((option) => ({
-        type: 'action' as const,
-        label: t(option.labelKey),
-        state: sort === option.key ? ('on' as const) : ('off' as const),
-        onPress: () => {
-          void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
-          onSortChange(option.key)
-        },
-      })),
-    [onSortChange, sort, t],
-  )
-
-  const renderHeaderTitle = useCallback(
-    () => (
-      <HouseholdHeaderTitle
-        prominent
-        title={browseTitle}
-        householdMenuActions={householdMenuActions}
-        onHouseholdAction={handleHouseholdAction}
-        onHouseholdMenuOpen={handleHouseholdMenuOpen}
-        activeHousehold={activeHousehold}
-        switchContextLabel={switchContextLabel}
-        isLoadingHouseholds={isLoadingHouseholds}
-      />
-    ),
-    [
-      activeHousehold,
-      browseTitle,
-      handleHouseholdAction,
-      handleHouseholdMenuOpen,
-      householdMenuActions,
-      isLoadingHouseholds,
-      switchContextLabel,
-    ],
-  )
+  const renderHeaderTitle = useCallback(() => <EdgeEffectHeaderTitle title={browseTitle} />, [browseTitle])
 
   useLayoutEffect(() => {
-    const sortItem: NativeStackHeaderItemMenu = {
-      type: 'menu',
-      label: sortByLabel,
-      icon: { type: 'sfSymbol', name: 'arrow.up.arrow.down' },
-      accessibilityLabel: sortByLabel,
-      menu: { title: sortByLabel, items: sortMenuItems },
+    const viewToggleItem: NativeStackHeaderItemCustom = {
+      type: 'custom',
+      hidesSharedBackground: true,
+      element: <ViewToggleButton view={view} onPress={onToggleView} accessibilityLabel={viewToggleLabel} />,
     }
 
     const headerOptions = {
       title: browseTitle,
       headerTitle: renderHeaderTitle,
-      unstable_headerRightItems: () => [sortItem],
+      unstable_headerRightItems: () => [viewToggleItem],
       headerSearchBarOptions: {
         placeholder: searchPlaceholder,
         onChangeText: onSearchChangeText,
@@ -103,9 +56,8 @@ export const useBrowseHeader = ({
     onSearchChangeText,
     renderHeaderTitle,
     searchPlaceholder,
-    sortByLabel,
-    sortMenuItems,
+    view,
+    viewToggleLabel,
+    onToggleView,
   ])
-
-  return { switchingHousehold }
 }

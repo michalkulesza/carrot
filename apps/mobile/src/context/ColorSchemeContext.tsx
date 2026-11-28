@@ -125,8 +125,8 @@ export const useAppLaunch = () => {
   return { isAppearanceReady, revealApp }
 }
 
-// Native modules that expose their own explicit light/dark override (e.g. expo-glass-effect's
-// GlassView) need a resolved 'light' | 'dark' value rather than 'system', since relying on
+// Native modules that expose their own explicit light/dark override (e.g. expo-blur's
+// BlurView tint) need a resolved 'light' | 'dark' value rather than 'system', since relying on
 // ambient trait-collection propagation for those views can lag a frame behind the rest of the UI.
 export const useResolvedColorScheme = (): 'light' | 'dark' => {
   const { resolvedColorScheme } = useAppearanceMode()

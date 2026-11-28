@@ -1,7 +1,7 @@
 import type { TFunction } from 'i18next'
-import type { NativeStackHeaderItemButton } from '@react-navigation/native-stack'
+import type { NativeStackHeaderItemCustom } from '@react-navigation/native-stack'
 import { Platform } from 'react-native'
-import { palette } from '../../theme'
+import { IconButton } from '../../components/ui'
 import { EditHeaderTitle } from './EditHeader'
 import HeaderTextButton from './HeaderTextButton'
 
@@ -18,20 +18,23 @@ export const buildEditHeaderOptions = ({
   onCancel: () => void
   onSave: () => void
 }) => {
-  const cancelItem: NativeStackHeaderItemButton = {
-    type: 'button',
-    label: t('common.cancel'),
-    accessibilityLabel: t('common.cancel'),
-    onPress: onCancel,
+  const cancelItem: NativeStackHeaderItemCustom = {
+    type: 'custom',
+    hidesSharedBackground: true,
+    element: <IconButton variant="frosted" label={t('common.cancel')} accessibilityLabel={t('common.cancel')} onPress={onCancel} />,
   }
-  const saveItem: NativeStackHeaderItemButton = {
-    type: 'button',
-    label: t('common.save'),
-    variant: 'prominent',
-    tintColor: palette.action,
-    disabled: saveDisabled,
-    accessibilityLabel: t('common.save'),
-    onPress: onSave,
+  const saveItem: NativeStackHeaderItemCustom = {
+    type: 'custom',
+    hidesSharedBackground: true,
+    element: (
+      <IconButton
+        variant="primary"
+        label={t('common.save')}
+        disabled={saveDisabled}
+        accessibilityLabel={t('common.save')}
+        onPress={onSave}
+      />
+    ),
   }
 
   const isIos = Platform.OS === 'ios'

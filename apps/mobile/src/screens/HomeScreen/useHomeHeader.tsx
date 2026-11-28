@@ -1,11 +1,11 @@
 import { useCallback, useLayoutEffect } from 'react'
-import type { NativeStackHeaderItemButton } from '@react-navigation/native-stack'
+import type { NativeStackHeaderItemCustom } from '@react-navigation/native-stack'
 import { useNavigation } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import HouseholdHeaderTitle from '../../components/HouseholdHeaderTitle'
 import { useHousehold } from '../../context/HouseholdContext'
 import { useHouseholdMenu } from '../../hooks/useHouseholdMenu'
-import { palette } from '../../theme'
+import { IconButton } from '../../components/ui'
 
 interface UseHomeHeaderParams {
   isFetching: boolean
@@ -48,14 +48,10 @@ export const useHomeHeader = ({ isFetching, onAddPress }: UseHomeHeaderParams) =
   )
 
   useLayoutEffect(() => {
-    const addItem: NativeStackHeaderItemButton = {
-      type: 'button',
-      label: addLabel,
-      icon: { type: 'sfSymbol', name: 'plus' },
-      variant: 'prominent',
-      tintColor: palette.action,
-      accessibilityLabel: addLabel,
-      onPress: onAddPress,
+    const addItem: NativeStackHeaderItemCustom = {
+      type: 'custom',
+      hidesSharedBackground: true,
+      element: <IconButton variant="primary" icon="plus" accessibilityLabel={addLabel} onPress={onAddPress} />,
     }
 
     const headerOptions = {

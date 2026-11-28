@@ -17,20 +17,29 @@ interface RecipeRowProps {
   entering?: EntryOrExitLayoutType
   exiting?: EntryOrExitLayoutType
   showDivider?: boolean
+  showTags?: boolean
+  popFavourite?: boolean
   onLongPress: (recipeId: string) => void
   onToggleFavourite: (recipeId: string) => void
 }
 
 const THUMBNAIL_SIZE = 88
+const COMPACT_THUMBNAIL_SIZE = 64
 const DIVIDER_WIDTH = 0.5
+const COMPACT_PADDING_VERTICAL = 10
+const COMPACT_GAP = 14
+const COMPACT_BODY_GAP = 3
 
 export const RECIPE_ROW_HEIGHT = THUMBNAIL_SIZE + space.md * 2 + DIVIDER_WIDTH
+export const RECIPE_ROW_COMPACT_HEIGHT = COMPACT_THUMBNAIL_SIZE + COMPACT_PADDING_VERTICAL * 2 + DIVIDER_WIDTH
 
 const RecipeRow = ({
   recipe,
   entering,
   exiting,
   showDivider = true,
+  showTags = true,
+  popFavourite = true,
   onLongPress,
   onToggleFavourite,
 }: RecipeRowProps) => {
@@ -42,8 +51,11 @@ const RecipeRow = ({
     .filter(Boolean)
     .join(' · ')
   const tagItems = useMemo(
-    () => taxonomyEntries(taxonomy).map(({ group, slug }) => ({ key: `${group}:${slug}`, label: taxonomyLabel(t, group, slug) })),
-    [taxonomy, t],
+    () =>
+      showTags
+        ? taxonomyEntries(taxonomy).map(({ group, slug }) => ({ key: `${group}:${slug}`, label: taxonomyLabel(t, group, slug) }))
+        : [],
+    [showTags, taxonomy, t],
   )
   const tagItemsKey = tagItems.map((item) => item.label).join('|')
   const favouriteLabel = favourite ? t('recipes.removeFromFavourites') : t('recipes.addToFavourites')
@@ -51,7 +63,10 @@ const RecipeRow = ({
   const href = useMemo(() => ({ pathname: '/recipe/[id]' as const, params: { id, title } }), [id, title])
   const handleLongPress = useCallback(() => onLongPress(id), [onLongPress, id])
   const handleToggleFavourite = useCallback(() => onToggleFavourite(id), [onToggleFavourite, id])
-  const containerStyle = useMemo(() => [styles.container, animatedStyle], [animatedStyle])
+  const containerStyle = useMemo(
+    () => [styles.container, showTags ? styles.fullHeight : styles.compact, animatedStyle],
+    [showTags, animatedStyle],
+  )
 
   return (
     <Animated.View entering={entering} exiting={exiting}>
@@ -65,14 +80,18 @@ const RecipeRow = ({
         >
           <Animated.View style={containerStyle}>
             <Link.AppleZoom>
-              <Thumbnail url={recipe.thumbnail_url} size="row" radiusKey="control" />
+              <Thumbnail
+                url={recipe.thumbnail_url}
+                size={showTags ? 'row' : COMPACT_THUMBNAIL_SIZE}
+                radiusKey="control"
+              />
             </Link.AppleZoom>
-            <View style={styles.body}>
-              <AppText variant="cardTitle" numberOfLines={2}>
+            <View style={showTags ? styles.body : styles.compactBody}>
+              <AppText variant={showTags ? 'cardTitle' : 'rowTitle'} numberOfLines={2}>
                 {title}
               </AppText>
               {meta ? (
-                <AppText variant="meta" tone="textSecondary" numberOfLines={1}>
+                <AppText variant={showTags ? 'meta' : 'tileMeta'} tone="textSecondary" numberOfLines={1}>
                   {meta}
                 </AppText>
               ) : null}
@@ -82,6 +101,7 @@ const RecipeRow = ({
               favourite={favourite}
               onToggle={handleToggleFavourite}
               accessibilityLabel={favouriteLabel}
+              pop={popFavourite}
             />
             {showDivider ? <View style={styles.divider} /> : null}
           </Animated.View>
@@ -93,13 +113,15 @@ const RecipeRow = ({
 
 const styles = StyleSheet.create({
   container: {
-    height: RECIPE_ROW_HEIGHT,
     flexDirection: 'row',
     alignItems: 'center',
     gap: space.md,
     paddingHorizontal: screenGutter,
   },
+  fullHeight: { height: RECIPE_ROW_HEIGHT },
+  compact: { height: RECIPE_ROW_COMPACT_HEIGHT, gap: COMPACT_GAP },
   body: { flex: 1, gap: space.xs },
+  compactBody: { flex: 1, gap: COMPACT_BODY_GAP },
   divider: {
     position: 'absolute',
     left: screenGutter,

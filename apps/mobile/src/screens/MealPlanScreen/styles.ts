@@ -9,9 +9,6 @@ export const styles = StyleSheet.create({
   scroll: { flex: 1 },
   loadingOverlay: { position: 'absolute', alignSelf: 'center' },
   headerTitle: { width: '100%', justifyContent: 'center' },
-  headerRight: { flexDirection: 'row', alignItems: 'center', gap: 4 },
-  exportBtn: { padding: 4 },
-  exportBtnPressed: { opacity: 0.7 },
   exportOverlay: { flex: 1, backgroundColor: palette.backdrop, justifyContent: 'center', alignItems: 'center' },
 
   days: { paddingHorizontal: 20, gap: 8 },

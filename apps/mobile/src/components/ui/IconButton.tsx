@@ -1,12 +1,12 @@
 import { useCallback, useMemo } from 'react'
-import { Pressable, StyleSheet, Text } from 'react-native'
+import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { SymbolView, SFSymbol } from 'expo-symbols'
-import GlassViewSafe, { glassAvailable } from '../GlassViewSafe'
+import FrostedSurface from './FrostedSurface'
 import { palette, PaletteKey, radius, typography, usePressScale } from '../../theme'
 import { lightHaptic } from './haptics'
 
-export type IconButtonVariant = 'primary' | 'control' | 'glass'
+export type IconButtonVariant = 'primary' | 'control' | 'frosted'
 export type IconButtonSize = 40 | 44
 
 interface IconButtonProps {
@@ -17,23 +17,22 @@ interface IconButtonProps {
   variant?: IconButtonVariant
   size?: IconButtonSize
   disabled?: boolean
+  loading?: boolean
   iconTone?: PaletteKey
   selected?: boolean
 }
 
 const ICON_SIZE = 18
-const GLASS_FALLBACK = 'rgba(255,255,255,0.78)'
+const PILL_PADDING = 16
 
 const BACKGROUNDS = {
-  primary: palette.action,
   control: palette.control,
-  glass: palette.control,
 }
 
 const FOREGROUNDS = {
   primary: palette.onAction,
   control: palette.ink,
-  glass: palette.ink,
+  frosted: palette.ink,
 }
 
 const IconButton = ({
@@ -44,6 +43,7 @@ const IconButton = ({
   variant = 'control',
   size = 40,
   disabled,
+  loading,
   iconTone,
   selected,
 }: IconButtonProps) => {
@@ -61,23 +61,28 @@ const IconButton = ({
   )
 
   const foreground = iconTone ? palette[iconTone] : FOREGROUNDS[variant]
-  const useGlass = variant === 'glass' && glassAvailable
-  const background = variant === 'glass' ? GLASS_FALLBACK : BACKGROUNDS[variant]
+  const surfaceTone = variant === 'primary' ? 'action' : 'neutral'
+  const hasSurface = variant !== 'control'
+  const isPill = Boolean(label) && !icon
+  const isInert = disabled || loading
+  const dimmed = disabled && !loading
   const circleStyle = useMemo(
     () => [
       styles.circle,
-      { width: size, height: size },
-      !useGlass && { backgroundColor: background },
+      isPill ? { minWidth: size, height: size, paddingHorizontal: PILL_PADDING } : { width: size, height: size },
+      !hasSurface && { backgroundColor: BACKGROUNDS.control },
+      dimmed && styles.dimmed,
       pressStyle,
     ],
-    [size, useGlass, background, pressStyle],
+    [size, isPill, hasSurface, dimmed, pressStyle],
   )
 
   const circle = (
     <Animated.View style={circleStyle}>
-      {useGlass ? <GlassViewSafe style={StyleSheet.absoluteFill} /> : null}
-      {icon ? <SymbolView name={icon} size={ICON_SIZE} weight="semibold" tintColor={foreground} /> : null}
-      {label ? <Text style={[typography.button, { color: foreground }]}>{label}</Text> : null}
+      {hasSurface ? <FrostedSurface tone={surfaceTone} /> : null}
+      {loading ? <ActivityIndicator size="small" color={foreground} /> : null}
+      {icon && !loading ? <SymbolView name={icon} size={ICON_SIZE} weight="semibold" tintColor={foreground} /> : null}
+      {label && !loading ? <Text style={[typography.button, { color: foreground }]}>{label}</Text> : null}
     </Animated.View>
   )
 
@@ -94,11 +99,11 @@ const IconButton = ({
       onPress={handlePress}
       onPressIn={onPressIn}
       onPressOut={onPressOut}
-      disabled={disabled}
+      disabled={isInert}
       hitSlop={hitSlop}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ disabled, selected }}
+      accessibilityState={{ disabled: isInert, busy: loading, selected }}
     >
       {circle}
     </Pressable>
@@ -106,7 +111,8 @@ const IconButton = ({
 }
 
 const styles = StyleSheet.create({
-  circle: { borderRadius: radius.round, alignItems: 'center', justifyContent: 'center', overflow: 'hidden' },
+  dimmed: { opacity: 0.4 },
+  circle: { borderRadius: radius.round, alignItems: 'center', justifyContent: 'center' },
 })
 
 export default IconButton

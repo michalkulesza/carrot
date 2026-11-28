@@ -5,7 +5,8 @@ Read the exact versioned docs at https://docs.expo.dev/versions/v56.0.0/ before 
 ## Bottom sheets
 
 - Every bottom card/sheet uses `AppSheet` from `src/components/ui/sheet.tsx` (a wrapper around `@gorhom/bottom-sheet`'s `BottomSheetModal`). It gives the floating-card look: detached, 8px inset from the left, right and bottom edges, corners concentric with the screen (iOS 26+ via `modules/screen-corners`, else 36), hairline ring, soft shadow that fades as it closes, shared backdrop, handle and pan-down-to-close. Do not build a bespoke React Native `Modal` bottom sheet, use `BottomSheetModal` directly, or pass per-sheet background, handle or backdrop styles.
-- List/select sheets (tags, related recipes, meal-plan dishes, anything with search + checkbox rows + chips) are built on `SelectionDrawer` from `src/components/SelectionDrawer`; don't hand-roll a new picker sheet. It owns present/dismiss, the header, search, chips and the virtualised sectioned list; pass `sections`, `renderItem` (use `SelectionRow`) and optional `listHeader` (`CreateRow`/`QuickAddRow`).
+- List/select sheets (related recipes, meal-plan dishes, anything with search + checkbox rows + chips) are built on `SelectionDrawer` from `src/components/SelectionDrawer`; don't hand-roll a new picker sheet. It owns present/dismiss, the header, search, chips and the virtualised sectioned list; pass `sections`, `renderItem` (use `SelectionRow`) and optional `listHeader` (`CreateRow`/`QuickAddRow`).
+- Taxonomy sheets (Browse time/group/Filters sheets and the recipe tag editor) are plain `AppSheet`s of `TaxonomyChipGroup` chips from `src/components/taxonomy`, not `SelectionDrawer`s. There is no "Create tag" row: tags are the fixed taxonomy slugs. Present them with `usePresentableSheet` so a double tap can't present twice.
 - Content-sized sheets (`enableDynamicSizing`) need a minimum height of half the window.
 - Do not add close, done, or cancel buttons solely to dismiss a bottom sheet. A sheet must close by tapping the backdrop or pulling it down. Keep action buttons only when they perform a real domain action.
 
@@ -24,9 +25,13 @@ Read the exact versioned docs at https://docs.expo.dev/versions/v56.0.0/ before 
 - Keep app content covered until the persisted appearance preference has loaded and the native colors have updated. Splash and post-splash surfaces must be opaque so an unthemed light frame cannot show through.
 - Preserve `userInterfaceStyle: 'automatic'` and the `expo-system-ui` dependency so automatic appearance works in native builds.
 
+## Buttons
+
+- All buttons (in-app and header bar) use the custom `FrostedSurface` from `src/components/ui` (medium frost: BlurView intensity 45 + 70% `frostFill` tint), via `IconButton`/`FilterPill`. Do not use native Liquid Glass (`expo-glass-effect`) or native header bar button items; header items are `type: 'custom'` with `hidesSharedBackground`. The native tab bar stays native.
+
 ## Navigation
 
-- Reuse the app's standard transparent back control: a `Feather` `chevron-left` (24px) with the localized “Back” label, as in `useNewRecipeHeader`. Do not introduce a bespoke floating, glass, or pill-shaped back button unless that pattern has been adopted app-wide.
+- Reuse the app's standard transparent back control: a `Feather` `chevron-left` (24px) with the localized “Back” label, as in `useNewRecipeHeader`. Do not introduce a bespoke floating, frosted, or pill-shaped back button unless that pattern has been adopted app-wide.
 
 ## Share extension
 

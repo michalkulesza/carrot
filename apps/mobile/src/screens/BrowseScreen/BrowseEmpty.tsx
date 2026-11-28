@@ -5,24 +5,11 @@ import { AppText, Button } from '../../components/ui'
 import { space } from '../../theme'
 
 interface BrowseEmptyProps {
-  hasActiveFilters: boolean
-  onClearFilters: () => void
   onAddRecipe: () => void
 }
 
-const BrowseEmpty = ({ hasActiveFilters, onClearFilters, onAddRecipe }: BrowseEmptyProps) => {
+const BrowseEmpty = ({ onAddRecipe }: BrowseEmptyProps) => {
   const { t } = useTranslation()
-
-  if (hasActiveFilters) {
-    return (
-      <View style={styles.container}>
-        <AppText variant="cardTitle" style={styles.centered}>
-          {t('browse.noRecipesMatch')}
-        </AppText>
-        <Button label={t('browse.clearFilters')} onPress={onClearFilters} />
-      </View>
-    )
-  }
 
   return (
     <View style={styles.container}>

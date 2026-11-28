@@ -1,6 +1,9 @@
+import type { TFunction } from 'i18next'
 import type { RecipeOut } from '@carrot/shared/types'
-import { EMPTY_FILTERS, type BrowseFilterState } from '@carrot/shared/taxonomy'
-import { RECIPE_ROW_HEIGHT } from '../../components/ui'
+import { EMPTY_FILTERS, taxonomyLabel, type ActiveFilter, type BrowseFilterState } from '@carrot/shared/taxonomy'
+import { RECIPE_ROW_COMPACT_HEIGHT } from '../../components/ui'
+import { DISH_SLIM_HEIGHT, DISH_TILE_HEIGHT } from '../../components/taxonomy/dishTypeMetrics'
+import { screenGutter, space } from '../../theme'
 
 export type SortMode = 'newest' | 'oldest' | 'title_asc' | 'title_desc' | 'edited_newest' | 'edited_oldest'
 
@@ -28,7 +31,40 @@ export const SORT_OPTIONS: { key: SortMode; labelKey: string }[] = [
 export const SEMANTIC_HEADER_HEIGHT = 38
 export const SEMANTIC_LOADING_HEIGHT = 72
 export const NO_RESULTS_HEIGHT = 120
-export const COUNT_LINE_HEIGHT = 23
+
+export const COUNT_LINE_PAD_TOP = 16
+export const COUNT_LINE_PAD_BOTTOM = 6
+export const SORT_BUTTON_HEIGHT = 32
+export const COUNT_LINE_HEIGHT = COUNT_LINE_PAD_TOP + SORT_BUTTON_HEIGHT + COUNT_LINE_PAD_BOTTOM
+
+export const FILTER_PILL_HEIGHT = 36
+export const TILES_PAD_TOP = 6
+export const TILES_PAD_BOTTOM = 12
+export const TILES_GAP = 10
+export const SLIM_PAD_TOP = 6
+export const SLIM_PAD_BOTTOM = 8
+export const SLIM_GAP = 8
+export const PILLS_GAP = 8
+export const PILLS_PAD_BOTTOM = 12
+export const NO_TILES_PAD_TOP = 6
+export const TILES_BLOCK_HEIGHT = TILES_PAD_TOP + DISH_TILE_HEIGHT + TILES_PAD_BOTTOM
+export const SLIM_BLOCK_HEIGHT = SLIM_PAD_TOP + DISH_SLIM_HEIGHT + SLIM_PAD_BOTTOM
+export const COLLAPSE_AT = 56
+export const EXPAND_AT = 16
+
+export const getFilterHeaderHeight = (hasTiles: boolean) =>
+  (hasTiles ? TILES_BLOCK_HEIGHT : NO_TILES_PAD_TOP) + FILTER_PILL_HEIGHT + PILLS_PAD_BOTTOM
+
+export const GRID_COLUMNS = 2
+export const GRID_COLUMN_GAP = space.md
+export const GRID_ROW_GAP = 18
+export const GRID_TOP_PAD = 4
+export const GRID_TEXT_HEIGHT = 68
+
+export const getGridTileSize = (windowWidth: number) =>
+  Math.floor((windowWidth - screenGutter * 2 - GRID_COLUMN_GAP * (GRID_COLUMNS - 1)) / GRID_COLUMNS)
+
+export const getGridRowHeight = (tileSize: number) => tileSize + GRID_TEXT_HEIGHT + GRID_ROW_GAP
 
 export type BrowseListItem =
   | { type: 'recipe'; recipe: RecipeOut }
@@ -114,7 +150,7 @@ export const buildBrowseItems = ({
 }
 
 const ITEM_HEIGHTS: Record<BrowseListItem['type'], number> = {
-  recipe: RECIPE_ROW_HEIGHT,
+  recipe: RECIPE_ROW_COMPACT_HEIGHT,
   'semantic-header': SEMANTIC_HEADER_HEIGHT,
   'semantic-loading': SEMANTIC_LOADING_HEIGHT,
   'no-results': NO_RESULTS_HEIGHT,
@@ -142,4 +178,46 @@ export const countRemovedRecipes = (previousIds: Set<string>, items: BrowseListI
   })
 
   return removed
+}
+
+export const buildGridLayouts = (rowHeight: number, headerHeight: number) => (
+  _data: ArrayLike<BrowseListItem> | null | undefined,
+  rowIndex: number,
+) => ({ length: rowHeight, offset: headerHeight + rowHeight * rowIndex, index: rowIndex })
+
+export const getActiveFilterLabel = (t: TFunction, filter: ActiveFilter) => {
+  if (filter.kind === 'favourite') return t('recipes.filterFavourites')
+  if (filter.kind === 'chip') return taxonomyLabel(t, filter.group, filter.slug)
+
+  return taxonomyLabel(t, filter.kind, filter.slug)
+}
+
+export const getActiveFilterKey = (filter: ActiveFilter) =>
+  filter.kind === 'favourite' ? 'favourite' : filter.kind === 'chip' ? `${filter.group}:${filter.slug}` : `${filter.kind}:${filter.slug}`
+
+export const mapScrollDistanceBetweenViews = ({
+  distance,
+  headerSpace,
+  from,
+  listRowHeight,
+  gridRowHeight,
+}: {
+  distance: number
+  headerSpace: number
+  from: 'list' | 'grid'
+  listRowHeight: number
+  gridRowHeight: number
+}) => {
+  const contentDistance = distance - headerSpace
+  if (contentDistance <= 0) return distance
+
+  if (from === 'list') {
+    const firstIndex = Math.floor(contentDistance / listRowHeight)
+
+    return headerSpace + Math.floor(firstIndex / GRID_COLUMNS) * gridRowHeight
+  }
+
+  const firstRow = Math.floor(contentDistance / gridRowHeight)
+
+  return headerSpace + firstRow * GRID_COLUMNS * listRowHeight
 }

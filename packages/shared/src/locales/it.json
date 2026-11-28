@@ -1114,7 +1114,19 @@
     "noRecipesMatch": "Nessuna ricetta corrisponde",
     "clearFilters": "Cancella filtri",
     "clearCategory": "Rimuovi {{name}}",
-    "noResults": "Nessuna ricetta per «{{query}}»"
+    "noResults": "Nessuna ricetta per «{{query}}»",
+    "viewList": "Passa alla vista elenco",
+    "viewGrid": "Passa alla vista griglia",
+    "filters": "Filtri",
+    "showRecipes_one": "Mostra {{count}} ricetta",
+    "showRecipes_other": "Mostra {{count}} ricette",
+    "noRecipesButton": "Nessuna ricetta",
+    "reset": "Reimposta",
+    "clearAll": "Cancella tutto",
+    "removeFilter": "Rimuovi {{label}}",
+    "emptyTitle": "Nessuna corrispondenza — per ora",
+    "emptyBody": "Prova a rimuovere un filtro per vedere più ricette.",
+    "pillCount": "{{group}} · {{count}}"
   },
   "addMenu": {
     "label": "Aggiungi ricetta",

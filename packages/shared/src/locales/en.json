@@ -1108,7 +1108,19 @@
     "noRecipesMatch": "No recipes match",
     "clearFilters": "Clear filters",
     "clearCategory": "Clear {{name}}",
-    "noResults": "No recipes for “{{query}}”"
+    "noResults": "No recipes for “{{query}}”",
+    "viewList": "Switch to list view",
+    "viewGrid": "Switch to grid view",
+    "filters": "Filters",
+    "showRecipes_one": "Show {{count}} recipe",
+    "showRecipes_other": "Show {{count}} recipes",
+    "noRecipesButton": "No recipes",
+    "reset": "Reset",
+    "clearAll": "Clear all",
+    "removeFilter": "Remove {{label}}",
+    "emptyTitle": "Nothing matches — yet",
+    "emptyBody": "Try removing a filter to see more of your recipes.",
+    "pillCount": "{{group}} · {{count}}"
   },
   "addMenu": {
     "label": "Add recipe",

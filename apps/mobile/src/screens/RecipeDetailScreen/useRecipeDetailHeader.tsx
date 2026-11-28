@@ -1,12 +1,11 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
-import { View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { MenuView, type MenuAction } from '@react-native-menu/menu'
 import type { NavigationProp, NavigationState } from '@react-navigation/native'
+import type { NativeStackHeaderItemCustom } from '@react-navigation/native-stack'
 import type { HouseholdOut } from '@carrot/shared/types'
 import { buildEditHeaderOptions } from './buildEditHeaderOptions'
-import HeaderIconButton from './HeaderIconButton'
-import { styles } from './styles'
+import { IconButton } from '../../components/ui'
 
 export const TOGGLE_HOUSEHOLD_PREFIX = 'toggle-household-'
 export const SHARE_PUBLICLY = 'share-publicly'
@@ -15,7 +14,7 @@ type RecipeDetailNavigation = Omit<NavigationProp<ReactNavigation.RootParamList>
   getState(): NavigationState | undefined
 }
 
-const ViewHeaderRight = ({
+const useViewHeaderItems = ({
   recipeHouseholdIds,
   onOpenMealPlanSheet,
   households,
@@ -67,32 +66,49 @@ const ViewHeaderRight = ({
     setTimeout(onSharePublicly, 0)
   }, [onSharePublicly])
 
-  return (
-    <View style={styles.headerBtns}>
-      <HeaderIconButton
-        icon="calendar"
-        onPress={onOpenMealPlanSheet}
-        accessibilityLabel={t('mealPlan.addToMealPlan')}
-      />
-      {recipeActions.length > 0 && (
+  return useCallback((): NativeStackHeaderItemCustom[] => {
+    const calendarItem: NativeStackHeaderItemCustom = {
+      type: 'custom',
+      hidesSharedBackground: true,
+      element: (
+        <IconButton
+          variant="frosted"
+          icon="calendar"
+          onPress={onOpenMealPlanSheet}
+          accessibilityLabel={t('mealPlan.addToMealPlan')}
+        />
+      ),
+    }
+    const shareItem: NativeStackHeaderItemCustom = {
+      type: 'custom',
+      hidesSharedBackground: true,
+      element: (
         <MenuView
           title={t('recipes.recipeActions')}
           actions={recipeActions}
           onPressAction={handleMenuAction}
           onCloseMenu={handleMenuClose}
         >
-          <HeaderIconButton icon="share" accessibilityLabel={t('recipes.recipeActions')} />
+          <IconButton variant="frosted" icon="square.and.arrow.up" accessibilityLabel={t('recipes.recipeActions')} />
         </MenuView>
-      )}
-      <HeaderIconButton
-        icon="edit-2"
-        size={22}
-        onPress={onEdit}
-        pending={editPending}
-        accessibilityLabel={t('common.edit')}
-      />
-    </View>
-  )
+      ),
+    }
+    const editItem: NativeStackHeaderItemCustom = {
+      type: 'custom',
+      hidesSharedBackground: true,
+      element: (
+        <IconButton
+          variant="frosted"
+          icon="pencil"
+          onPress={onEdit}
+          loading={editPending}
+          accessibilityLabel={t('common.edit')}
+        />
+      ),
+    }
+
+    return recipeActions.length > 0 ? [calendarItem, shareItem, editItem] : [calendarItem, editItem]
+  }, [editPending, handleMenuAction, handleMenuClose, onEdit, onOpenMealPlanSheet, recipeActions, t])
 }
 
 export const useRecipeDetailHeader = ({
@@ -136,6 +152,16 @@ export const useRecipeDetailHeader = ({
   const handleCancelPress = useCallback(() => cancelRef.current(), [])
   const handleSavePress = useCallback(() => saveRef.current(), [])
 
+  const viewHeaderRightItems = useViewHeaderItems({
+    recipeHouseholdIds,
+    onOpenMealPlanSheet: handleOpenMealPlanSheet,
+    households,
+    onPressRecipeAction: handlePressRecipeAction,
+    onSharePublicly: handleSharePublicly,
+    onEdit: handleEdit,
+    editPending,
+  })
+
   useLayoutEffect(() => {
     if (editing) {
       const editHeaderOptions = buildEditHeaderOptions({
@@ -155,33 +181,18 @@ export const useRecipeDetailHeader = ({
         headerShadowVisible: false,
         headerLeft: undefined,
         unstable_headerLeftItems: undefined,
-        unstable_headerRightItems: undefined,
-        headerRight: () => (
-          <ViewHeaderRight
-            recipeHouseholdIds={recipeHouseholdIds}
-            onOpenMealPlanSheet={handleOpenMealPlanSheet}
-            households={households}
-            onPressRecipeAction={handlePressRecipeAction}
-            onSharePublicly={handleSharePublicly}
-            onEdit={handleEdit}
-            editPending={editPending}
-          />
-        ),
+        headerRight: undefined,
+        unstable_headerRightItems: viewHeaderRightItems,
       })
     }
   }, [
     navigation,
     editing,
-    handleEdit,
-    editPending,
     editDirty,
     editSaving,
     handleCancelPress,
     handleSavePress,
     t,
-    handleOpenMealPlanSheet,
-    households,
-    handlePressRecipeAction,
-    recipeHouseholdIds,
+    viewHeaderRightItems,
   ])
 }

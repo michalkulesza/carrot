@@ -93,7 +93,8 @@ export const paletteTones = {
   onAction: ['#FFFFFF', '#1A0F08'],
   popoverSurface: ['#FFFFFF', '#26211C'],
   glassFill: ['rgba(255,255,255,0.82)', 'rgba(38,33,28,0.82)'],
-  glassTint: ['rgba(60,45,30,0.07)', 'rgba(0,0,0,0.15)'],
+  frostFill: ['rgba(255,255,255,0.70)', 'rgba(38,33,28,0.70)'],
+  frostRing: ['rgba(40,30,20,0.08)', 'rgba(255,255,255,0.10)'],
   shadowSoft: ['rgba(40,30,20,0.12)', 'rgba(0,0,0,0.4)'],
   sheetRing: ['rgba(40,30,20,0.06)', 'rgba(255,255,255,0.08)'],
 } satisfies Record<string, readonly [string, string]>

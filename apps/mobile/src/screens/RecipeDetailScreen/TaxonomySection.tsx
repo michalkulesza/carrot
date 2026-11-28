@@ -1,9 +1,9 @@
-import { memo, useCallback, useMemo, useState } from 'react'
+import { memo, useMemo } from 'react'
 import { View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { taxonomyEntries, taxonomyLabel, type RecipeTaxonomy } from '@carrot/shared/taxonomy'
-import { TaxonomyPickerDrawer } from '../../components/TaxonomyPickerDrawer'
-import { Pill } from '../../components/ui'
+import TaxonomyEditorSheet from '../../components/taxonomy/TaxonomyEditorSheet'
+import { Pill, usePresentableSheet } from '../../components/ui'
 import { styles } from './styles'
 
 interface TaxonomySectionProps {
@@ -13,12 +13,9 @@ interface TaxonomySectionProps {
 
 const TaxonomySection = ({ taxonomy, onChange }: TaxonomySectionProps) => {
   const { t } = useTranslation()
-  const [pickerVisible, setPickerVisible] = useState(false)
+  const editorSheet = usePresentableSheet()
 
   const entries = useMemo(() => taxonomyEntries(taxonomy), [taxonomy])
-
-  const handleOpenPicker = useCallback(() => setPickerVisible(true), [])
-  const handleClosePicker = useCallback(() => setPickerVisible(false), [])
 
   return (
     <>
@@ -31,19 +28,12 @@ const TaxonomySection = ({ taxonomy, onChange }: TaxonomySectionProps) => {
             label={`+ ${t('taxonomy.editTags')}`}
             tone="neutral"
             size="md"
-            onPress={handleOpenPicker}
+            onPress={editorSheet.present}
             accessibilityLabel={t('taxonomy.editTags')}
           />
         ) : null}
       </View>
-      {onChange ? (
-        <TaxonomyPickerDrawer
-          visible={pickerVisible}
-          taxonomy={taxonomy}
-          onChange={onChange}
-          onClose={handleClosePicker}
-        />
-      ) : null}
+      {onChange ? <TaxonomyEditorSheet sheet={editorSheet} taxonomy={taxonomy} onChange={onChange} /> : null}
     </>
   )
 }

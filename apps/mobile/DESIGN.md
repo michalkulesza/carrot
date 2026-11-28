@@ -65,11 +65,11 @@ Use tabular numerals for quantities, timers and counts.
 
 ## Components
 
-**Top bar (Home / Browse):** status bar, then avatar (LI) with a caret (household switcher), the screen title, then right-side actions: orange + (add, a native prominent tinted Liquid Glass bar button that opens the custom Add recipe popover) and the sort button (40px `#EFEBE6` circle).
+**Top bar (Home / Browse):** status bar, then avatar (LI) with a caret (household switcher), the screen title, then right-side actions: orange + (add: a custom 40px orange circle with a white +, `IconButton variant="primary"` on `FrostedSurface tone="action"`, which opens the custom Add recipe popover) and, on Browse, the list/grid toggle (40px frosted circle, the icon pops on switch). All header bar buttons are custom `IconButton`s (`type: 'custom'`, `hidesSharedBackground`), not native Liquid Glass bar items.
 
-**Hero (Recipe Details / Edit):** a 296px photo with glass buttons floating over it: back (44px round) and an action pill (cart, calendar, share, edit). Glass = `rgba(255,255,255,0.78)` + `blur(12px)` + soft shadow. In edit, the buttons are replaced by Cancel (glass), a status pill and Save (orange).
+**Hero (Recipe Details / Edit):** a 296px photo with glass buttons floating over it: back (44px round) and an action pill (cart, calendar, share, edit). Glass here means `FrostedSurface` (medium frost): `expo-blur` BlurView at intensity 45 plus a 70% tint (`frostFill`: `rgba(255,255,255,0.70)` light / `rgba(38,33,28,0.70)` dark), hairline `frostRing` and the soft shadow. Buttons do not use native Liquid Glass. In edit, the buttons are replaced by Cancel (frosted pill), a frosted status pill and Save (orange pill).
 
-**Tags:** pills on `#FCEBDD` with `#A9521D` text, 14px radius, 14/500. The "+ Tag" pill sits on `#EFEBE6`. Edit adds a × inside each pill.
+**Tags (taxonomy):** fixed slugs shown as pills on `#FCEBDD` with `#A9521D` text, 14px radius, 14/500, in the order dish type, meal, diet, protein, carb, cuisine, method (time is derived and not shown). The "+ Edit tags" pill sits on `#EFEBE6` and opens the tag editor sheet: one chip group per taxonomy group (`TaxonomyChipGroup`), dish type single-select, with an allergy hint under Diet. There are no custom tags.
 
 **Macro strip:** one `#F7F5F2` card with 5 columns (Time, Kcal, Protein, Fat, Carbs), value 17/600 over label 13, separated by hairline dividers.
 
@@ -88,11 +88,16 @@ Use tabular numerals for quantities, timers and counts.
 
 **Related recipes:** a horizontal row of 140px square photo tiles with a 2-line title and time. Edit adds a × on each tile and a dashed "Link recipe" tile.
 
-**Recipe rows (Browse list):** 88px thumbnail, title (17/600, 2 lines), meta "25 min · 600 kcal", up to 2 tags plus "+N", and a star (orange when favourited).
+**Recipe rows (Browse list):** 64px thumbnail (14px radius), title (16/600, 2 lines), meta "25 min · 600 kcal", and a star (orange when favourited). Browse rows pass `showTags={false}`; other screens keep the 88px row with up to 2 tags plus "+N".
 
 **Recipe tiles (grid / carousels):** square photo with 20px radius, title 15/600, meta 13. Home carousels use 148px tiles.
 
-**Filter pills (Browse):** glass pills (`rgba(255,255,255,0.82)` + blur + shadow) floating and pinned above the content. An active pill turns solid orange and shows its value with ✕. The ★ pill filters favourites.
+**Browse filter header:** pinned over the list with no background of its own: tiles and frosted pills float above the scrolling content. The nav bar uses the same scroll-edge glass title as the other tabs (no household switcher).
+- Dish-type tiles: 96 × 72, 16px radius (`radius.tile`), photo of the newest recipe of that dish type under the image scrim, or an SF Symbol on the tint colour. Label bottom-left, count bottom-right. Selected: orange ring and a 20px check badge. Tiles collapse into 36px slim pills after 56px of scroll and come back below 16px.
+- Pill row: `Filters (n)` (solid ink `FilterPill` with an orange count badge) · ★ Favourites · Time · Diet · Protein · Carb · Cuisine · Method (frosted `FilterPill`s). An active pill turns solid orange, shows its value (or "Group · n" when long) and a ✕. Pills for groups with no values in the library are hidden.
+- Count line: "24 recipes" on the left; "Clear all" (orange text, only with filters) and the native sort menu on the right.
+- Time sheet: segmented control Any · ≤15 · ≤30 · ≤60 · 1h+ with facet counts. Group sheets: chips with facet counts, zero-count chips disabled. Filters sheet: draft chips with Reset and a "Show N recipes" button.
+- Empty (filters active): warm card with the active filters as removable chips, "Remove ‹most restrictive›" and "Clear all".
 
 **Segmented control:** track `#EFEBE6` with 14px radius and 3px padding. The active segment is white, 11px radius, with a soft shadow.
 
@@ -107,9 +112,9 @@ Use tabular numerals for quantities, timers and counts.
 **Sheets / drawers:**
 - White sheet with a 28px top radius and a 40×5 grabber; the page behind is dimmed (`rgba(20,15,10,0.32–0.42)`).
 - Header is a 3-column grid: count (left), title 17/700 (centre), Done (orange text, right).
-- A search field (44px, `#EFEBE6`, 14px radius) is always at the top, followed by a scrolling row of selected chips and a grouped list with checkbox rows.
-- Typing a new tag shows a "Create tag" row.
-- Used for the tags drawer, related recipes drawer, ingredient/step edit and sort.
+- List/select sheets (related recipes, meal plan dishes) have a search field (44px, `#EFEBE6`, 14px radius) at the top, followed by a scrolling row of selected chips and a grouped list with checkbox rows.
+- Taxonomy sheets (Browse filters, tag editor) have no search: a title and wrapping chip groups.
+- Used for the tag editor, Browse filter sheets, related recipes drawer, ingredient/step edit.
 
 **Menus (add / sort):** a white popover with 20px radius and shadow `0 16px 40px -8px rgba(40,30,20,.3)`. Rows have 14px radius; add-menu rows include a 36px tinted icon tile. The add menu is a custom popover (`HomeScreen/AddMenuPopover`, user decision, replaces the native menu). Its clipboard row is detected with `Clipboard.hasUrlAsync()` and the clipboard is read only when Import is tapped. iOS has no permanent clipboard permission; users can set Settings > Carrot > Paste from Other Apps > Allow.
 
@@ -125,11 +130,11 @@ Use tabular numerals for quantities, timers and counts.
 - Jump back in: an unfinished cook-mode session (Resume) or the last-viewed recipe (Open).
 - Recently added and Favourites carousels.
 
-**Browse:** list and grid versions, both with glass filter pills, a sort button and the + button.
+**Browse:** list and grid versions (toggle in the header), both under the pinned filter header, with the sort menu on the count line.
 
 **Recipe Details:** hero, title, tags, macro strip, serves + Cook, ingredient groups, step timeline, notes, related recipes.
 
-**Recipe Edit:** the same screen in its edit state, plus the Tags drawer and Related recipes drawer.
+**Recipe Edit:** the same screen in its edit state, plus the tag editor sheet and Related recipes drawer.
 
 **Cook Mode**
 - Two tabs (Steps / Ingredients); swipe left and right to switch between them.

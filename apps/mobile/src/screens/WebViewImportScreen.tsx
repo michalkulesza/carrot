@@ -1,14 +1,15 @@
 import { useCallback, useLayoutEffect, useRef, useState } from 'react'
-import { ActivityIndicator, Alert, PlatformColor, Pressable, StyleSheet, Text, View } from 'react-native'
+import { Alert, PlatformColor, StyleSheet, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useLocalSearchParams, useNavigation, useRouter } from 'expo-router'
-import { Feather } from '@expo/vector-icons'
+import type { NativeStackHeaderItemCustom } from '@react-navigation/native-stack'
 import { WebView } from 'react-native-webview'
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useApiClient } from '@carrot/shared/api/context'
 import type { CapturedHtmlPayload, ImportJob } from '@carrot/shared/types'
 import { CAPTURE_REJECTED_DETAIL } from '@carrot/shared/utils/challengeDetection'
 import { VISIBLE_CAPTURE_SCRIPT, parseCapturedMessage } from '../components/DeviceHtmlCapture/helpers'
+import { IconButton } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
 import { enqueueImport } from '../utils/enqueueImport'
 
@@ -22,34 +23,6 @@ const EXTRACT_SCRIPT = `
 })();
 true;
 `
-
-const ExtractButton = ({
-  pageLoaded,
-  extracting,
-  onPress,
-  accessibilityLabel,
-}: {
-  pageLoaded: boolean
-  extracting: boolean
-  onPress: () => void
-  accessibilityLabel: string
-}) => {
-  if (extracting) return <ActivityIndicator size="small" />
-  const iconColor = (
-    pageLoaded ? PlatformColor('systemBlue') : PlatformColor('tertiaryLabel')
-  ) as unknown as string
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={!pageLoaded}
-      hitSlop={8}
-      style={({ pressed }) => [pressed && { opacity: 0.6 }]}
-      accessibilityLabel={accessibilityLabel}
-    >
-      <Feather name="check" size={22} color={iconColor} />
-    </Pressable>
-  )
-}
 
 const WebViewImportScreen = () => {
   const { url, jobId } = useLocalSearchParams<{ url?: string; jobId?: string }>()
@@ -121,16 +94,24 @@ const WebViewImportScreen = () => {
   )
 
   useLayoutEffect(() => {
-    navigation.setOptions({
-      title: t('addRecipe.webviewTitle'),
-      headerRight: () => (
-        <ExtractButton
-          pageLoaded={pageLoaded}
-          extracting={extracting}
-          onPress={handleExtract}
+    const extractItem: NativeStackHeaderItemCustom = {
+      type: 'custom',
+      hidesSharedBackground: true,
+      element: (
+        <IconButton
+          variant="frosted"
+          icon="checkmark"
+          loading={extracting}
+          disabled={!pageLoaded}
           accessibilityLabel={t('addRecipe.useThisPage')}
+          onPress={handleExtract}
         />
       ),
+    }
+
+    navigation.setOptions({
+      title: t('addRecipe.webviewTitle'),
+      unstable_headerRightItems: () => [extractItem],
     })
   }, [navigation, t, pageLoaded, extracting, handleExtract])
 

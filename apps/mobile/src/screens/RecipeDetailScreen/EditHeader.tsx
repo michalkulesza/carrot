@@ -1,11 +1,9 @@
 import { memo, useMemo } from 'react'
-import { StyleSheet, Text, View } from 'react-native'
+import { Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import GlassViewSafe, { glassAvailable } from '../../components/GlassViewSafe'
+import FrostedSurface from '../../components/ui/FrostedSurface'
 import { palette } from '../../theme'
 import { styles } from './styles'
-
-const PILL_STYLE = [styles.editStatusPill, !glassAvailable && styles.editStatusPillFallback]
 
 export const EditHeaderTitle = memo(({ dirty }: { dirty: boolean }) => {
   const { t } = useTranslation()
@@ -17,8 +15,8 @@ export const EditHeaderTitle = memo(({ dirty }: { dirty: boolean }) => {
   )
 
   return (
-    <View style={PILL_STYLE} accessibilityLiveRegion="polite">
-      {glassAvailable ? <GlassViewSafe style={StyleSheet.absoluteFill} /> : null}
+    <View style={styles.editStatusPill} accessibilityLiveRegion="polite">
+      <FrostedSurface />
       <Text style={textStyle}>{label}</Text>
     </View>
   )

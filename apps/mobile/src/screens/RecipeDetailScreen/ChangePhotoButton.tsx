@@ -1,8 +1,8 @@
 import { memo, useCallback } from 'react'
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, Pressable, Text, View } from 'react-native'
 import { SymbolView } from 'expo-symbols'
 import { useTranslation } from 'react-i18next'
-import GlassViewSafe, { glassAvailable } from '../../components/GlassViewSafe'
+import FrostedSurface from '../../components/ui/FrostedSurface'
 import { lightHaptic } from '../../components/ui/haptics'
 import { palette } from '../../theme'
 import { styles } from './styles'
@@ -31,7 +31,7 @@ const ChangePhotoButton = ({ uploading, onPress }: ChangePhotoButtonProps) => {
       accessibilityState={{ busy: uploading, disabled: uploading }}
     >
       <View style={styles.changePhotoButton}>
-        {glassAvailable ? <GlassViewSafe style={StyleSheet.absoluteFill} /> : null}
+        <FrostedSurface radiusKey="control" />
         {uploading ? (
           <ActivityIndicator size="small" color={palette.ink} />
         ) : (
