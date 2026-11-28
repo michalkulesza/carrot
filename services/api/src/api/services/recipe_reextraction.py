@@ -2,6 +2,7 @@ from api.models import ImportResult, Recipe
 from api.services.linked_recipes import external_urls, with_link_kinds, without_self_links
 from api.services.recipe_components import serialize_components
 from api.services.text_sanitizing import sanitize_recipe
+from api.taxonomy import normalize_taxonomy
 
 
 def apply_extraction(recipe: Recipe, result: ImportResult, auto_substitute: bool) -> None:
@@ -25,6 +26,9 @@ def apply_extraction(recipe: Recipe, result: ImportResult, auto_substitute: bool
     recipe.overview = extraction.overview
     recipe.title_evidence = extraction.title_evidence
     recipe.edit_version = recipe.edit_version + 1
+    if not recipe.taxonomy_user_edited:
+        recipe.set_taxonomy(normalize_taxonomy(extraction.taxonomy))
+        recipe.taxonomy_version = 1
     previous_external = external_urls(recipe.components or [])
 
     if result.metadata.thumbnail_url:

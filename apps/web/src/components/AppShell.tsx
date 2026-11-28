@@ -31,7 +31,6 @@ import {
   useRecipes,
   useRecipeStats,
 } from '@carrot/shared/hooks/useRecipes'
-import { useTags } from '@carrot/shared/hooks/useTags'
 import { useHouseholds } from '@carrot/shared/hooks/useHouseholds'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
 import { useImportJobs } from '@carrot/shared/hooks/useImportJobs'
@@ -39,7 +38,6 @@ import type {
   AllergenRecheckStatus,
   ImportJob,
   RecipeOut,
-  Tag,
   UserPreferences,
 } from '@carrot/shared/types'
 import PublicRecipePage from '../pages/PublicRecipePage'
@@ -103,7 +101,6 @@ const PublicRecipeOverlay = ({
 
 interface RecipeRouteOverlayProps {
   location: Location
-  allTags: import('@carrot/shared/types').Tag[]
   recipes: RecipeOut[]
   onUpdated: (recipe: RecipeOut) => void
   onDeleted: (id: string) => void
@@ -111,7 +108,6 @@ interface RecipeRouteOverlayProps {
 
 const RecipeRouteOverlay = ({
   location,
-  allTags,
   recipes,
   onUpdated,
   onDeleted,
@@ -188,7 +184,6 @@ const RecipeRouteOverlay = ({
     <RecipeDetailModal
       isExiting={!isPresent}
       recipe={recipe}
-      allTags={allTags}
       onClose={() => closeOverlay()}
       onUpdated={onUpdated}
       onDeleted={(id) => {
@@ -255,7 +250,6 @@ const RouteMessage = ({
 interface RoutedAppShellProps {
   recipes: RecipeOut[]
   recipesLoading: boolean
-  allTags: Tag[]
   preferences: UserPreferences | null
   stats: import('@carrot/shared/types').RecipeStats | null
   onRecipeUpdated: (recipe: RecipeOut) => void
@@ -275,7 +269,6 @@ interface RoutedAppShellProps {
 const RoutedAppShell = ({
   recipes,
   recipesLoading,
-  allTags,
   preferences,
   stats,
   onRecipeUpdated,
@@ -349,7 +342,6 @@ const RoutedAppShell = ({
     <RecipesPage
       recipes={recipes}
       loading={recipesLoading}
-      allTags={allTags}
       onRecipeUpdated={onRecipeUpdated}
       onRecipeDeleted={onRecipeDeleted}
       importJobs={importJobs}
@@ -396,7 +388,6 @@ const RoutedAppShell = ({
                   <RecipesPage
                     recipes={recipes}
                     loading={recipesLoading}
-                    allTags={allTags}
                     onRecipeUpdated={onRecipeUpdated}
                     onRecipeDeleted={onRecipeDeleted}
                     importJobs={importJobs}
@@ -468,7 +459,6 @@ const RoutedAppShell = ({
           <RecipeRouteOverlay
             key="recipe-overlay"
             location={location}
-            allTags={allTags}
             recipes={recipes}
             onUpdated={onRecipeUpdated}
             onDeleted={onRecipeDeleted}
@@ -512,7 +502,6 @@ const AppShell = () => {
   const { households } = useHouseholds()
   const hasHousehold = households.length > 0
   const { recipes, isLoading: recipesLoading } = useRecipes(hasHousehold)
-  const { tags: allTags } = useTags(hasHousehold)
   const { data: statsData } = useRecipeStats(hasHousehold)
   const stats = statsData ?? null
   const { preferences } = usePreferences()
@@ -538,7 +527,6 @@ const AppShell = () => {
     if (prevHouseholdId.current === user?.active_household_id) return
     prevHouseholdId.current = user?.active_household_id
     void qc.invalidateQueries({ queryKey: ['recipes'] })
-    void qc.invalidateQueries({ queryKey: ['tags'] })
     void qc.invalidateQueries({ queryKey: ['recipes', 'stats'] })
     void qc.invalidateQueries({ queryKey: ['preferences'] })
     void qc.invalidateQueries({ queryKey: ['mealPlan'] })
@@ -601,7 +589,6 @@ const AppShell = () => {
           <RoutedAppShell
             recipes={recipes}
             recipesLoading={recipesLoading}
-            allTags={allTags}
             preferences={preferences}
             stats={stats}
             onRecipeUpdated={handleRecipeUpdated}

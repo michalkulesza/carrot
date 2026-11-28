@@ -2,22 +2,24 @@ import { AnimatePresence } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
 import { ChevronDown } from 'react-feather'
 import { useTranslation } from 'react-i18next'
-import type { Tag, TagCategory } from '@carrot/shared/types'
-import { tTag } from '@carrot/shared/utils/tagUtils'
+import {
+  GROUP_SLUGS,
+  groupLabel,
+  taxonomyLabel,
+  type TaxonomyGroup,
+} from '@carrot/shared/taxonomy'
 import PopupSurface from '../../../../components/PopupSurface'
 
 interface CategoryFilterDropdownProps {
-  category: TagCategory
-  tags: Tag[]
-  selectedTagIds: Set<string>
-  onToggleTag: (tagId: string) => void
+  group: TaxonomyGroup
+  selected: readonly string[]
+  onToggle: (group: TaxonomyGroup, slug: string) => void
 }
 
 const CategoryFilterDropdown = ({
-  category,
-  tags,
-  selectedTagIds,
-  onToggleTag,
+  group,
+  selected,
+  onToggle,
 }: CategoryFilterDropdownProps) => {
   const { t } = useTranslation()
   const [open, setOpen] = useState(false)
@@ -38,21 +40,20 @@ const CategoryFilterDropdown = ({
     return () => document.removeEventListener('mousedown', handlePointerDown)
   }, [])
 
-  const selectedTags = tags.filter((tag) => selectedTagIds.has(tag.id))
-  const isActive = selectedTags.length > 0
+  const isActive = selected.length > 0
   const value = isActive
-    ? selectedTags.length > 1
-      ? `${tTag(selectedTags[0].name, t)} +${selectedTags.length - 1}`
-      : tTag(selectedTags[0].name, t)
+    ? selected.length > 1
+      ? `${taxonomyLabel(t, group, selected[0])} +${selected.length - 1}`
+      : taxonomyLabel(t, group, selected[0])
     : null
-  const categoryName = t(`tags.category.${category}`)
+  const categoryName = groupLabel(t, group)
 
   const buttonClass = isActive
     ? 'border-carrot'
     : 'border-line hover:border-line-strong'
 
   return (
-    <div className="relative min-w-0 flex-1 md:flex-none" ref={containerRef}>
+    <div className="relative min-w-0 md:flex-none" ref={containerRef}>
       <button
         type="button"
         onClick={() => setOpen((isOpen) => !isOpen)}
@@ -77,15 +78,16 @@ const CategoryFilterDropdown = ({
       <AnimatePresence>
         {open && (
           <PopupSurface className="absolute left-0 top-full mt-1 z-50 w-48 max-h-56 overflow-y-auto overflow-hidden bg-white border border-line rounded-xl shadow-xl font-nunito">
-            {tags.map((tag) => (
+            {GROUP_SLUGS[group].map((slug) => (
               <button
-                key={tag.id}
+                key={slug}
                 type="button"
-                onClick={() => onToggleTag(tag.id)}
+                onClick={() => onToggle(group, slug)}
+                aria-pressed={selected.includes(slug)}
                 className="flex items-center justify-between w-full px-3 py-2 text-sm font-semibold text-ink-soft text-left transition-colors hover:bg-row-hover"
               >
-                {tTag(tag.name, t)}
-                {selectedTagIds.has(tag.id) && (
+                {taxonomyLabel(t, group, slug)}
+                {selected.includes(slug) && (
                   <span className="text-carrot-strong">✓</span>
                 )}
               </button>

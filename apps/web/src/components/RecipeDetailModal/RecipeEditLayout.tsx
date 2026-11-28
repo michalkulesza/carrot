@@ -6,7 +6,8 @@ import {
   type RefObject,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { RecipeOut, Tag } from '@carrot/shared/types'
+import type { RecipeTaxonomy } from '@carrot/shared/taxonomy'
+import type { RecipeOut } from '@carrot/shared/types'
 import type { EditState } from './helpers'
 import type { useRecipeDraft } from './useRecipeDraft'
 import AllergenUncertainNotice from './AllergenUncertainNotice'
@@ -34,11 +35,8 @@ interface RecipeEditLayoutProps {
   canDelete: boolean
   householdName: string | null
   isAuthor: boolean
-  tags: Tag[]
-  allTags: Tag[]
-  onTagAdd: (tag: Tag) => void
-  onTagRemove: (tagId: string) => void
-  onTagCreate: (name: string) => Promise<Tag>
+  taxonomy: RecipeTaxonomy
+  onTaxonomyChange: (taxonomy: RecipeTaxonomy) => void
   fileInputRef: RefObject<HTMLInputElement | null>
   imgUploading: boolean
   notes: string
@@ -101,11 +99,8 @@ const RecipeEditLayout = ({
   canDelete,
   householdName,
   isAuthor,
-  tags,
-  allTags,
-  onTagAdd,
-  onTagRemove,
-  onTagCreate,
+  taxonomy,
+  onTaxonomyChange,
   fileInputRef,
   imgUploading,
   notes,
@@ -141,11 +136,8 @@ const RecipeEditLayout = ({
       recipe={recipe}
       draft={draft}
       onTitleChange={(value) => draftActions.setField('title', value)}
-      tags={tags}
-      allTags={allTags}
-      onTagAdd={onTagAdd}
-      onTagRemove={onTagRemove}
-      onTagCreate={onTagCreate}
+      taxonomy={taxonomy}
+      onTaxonomyChange={onTaxonomyChange}
       fileInputRef={fileInputRef}
       photoRef={photoRef}
       imgUploading={imgUploading}

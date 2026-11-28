@@ -56,7 +56,6 @@ export const HouseholdProvider = ({ children }: { children: ReactNode }) => {
     if (prevHouseholdId.current === activeHouseholdId) return
     prevHouseholdId.current = activeHouseholdId
     void qc.invalidateQueries({ queryKey: ['recipes'] })
-    void qc.invalidateQueries({ queryKey: ['tags'] })
     void qc.invalidateQueries({ queryKey: ['recipes', 'stats'] })
     void qc.invalidateQueries({ queryKey: ['preferences'] })
     void qc.invalidateQueries({ queryKey: ['mealPlan'] })

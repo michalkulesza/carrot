@@ -19,12 +19,13 @@ class Settings(BaseSettings):
     semantic_search_enabled: bool = True
     gemini_embedding_model: str = "gemini-embedding-2"
     gemini_embedding_dimensions: int = 768
-    embedding_document_version: str = "v1"
+    embedding_document_version: str = "v2"
     semantic_search_similarity_cutoff: float = 0.55
     semantic_search_max_results: int = 20
     embedding_worker_batch_size: int = 3
     embedding_retry_cap: int = 6
     embedding_retry_base_seconds: int = 5
+    taxonomy_backfill_enabled: bool = True
     embedding_hnsw_m: int = 16
     embedding_hnsw_ef_construction: int = 64
     sentry_dsn: str = ""

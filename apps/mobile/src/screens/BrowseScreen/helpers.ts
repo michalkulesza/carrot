@@ -1,16 +1,17 @@
 import type { RecipeOut } from '@carrot/shared/types'
+import { EMPTY_FILTERS, type BrowseFilterState } from '@carrot/shared/taxonomy'
 import { RECIPE_ROW_HEIGHT } from '../../components/ui'
 
 export type SortMode = 'newest' | 'oldest' | 'title_asc' | 'title_desc' | 'edited_newest' | 'edited_oldest'
 
-export type BrowseFilters = { sort: SortMode; tagIds: Set<string>; favouritesOnly: boolean }
+export type BrowseFilters = BrowseFilterState & { sort: SortMode }
 export type BrowsePreset = 'recent' | 'favourites'
 
-export const DEFAULT_FILTERS: BrowseFilters = { sort: 'newest', tagIds: new Set(), favouritesOnly: false }
+export const DEFAULT_FILTERS: BrowseFilters = { ...EMPTY_FILTERS, sort: 'newest' }
 
 export const PRESET_FILTERS: Record<BrowsePreset, BrowseFilters> = {
-  recent: { sort: 'newest', tagIds: new Set(), favouritesOnly: false },
-  favourites: { sort: 'newest', tagIds: new Set(), favouritesOnly: true },
+  recent: DEFAULT_FILTERS,
+  favourites: { ...DEFAULT_FILTERS, favourite: true },
 }
 
 export const isBrowsePreset = (value: unknown): value is BrowsePreset => value === 'recent' || value === 'favourites'

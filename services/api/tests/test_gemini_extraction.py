@@ -322,7 +322,7 @@ async def test_enrichment_retries_when_recipe_time_is_missing(monkeypatch) -> No
     client = SimpleNamespace(models=SimpleNamespace(generate_content=generate_content))
     monkeypatch.setattr(gemini, "_build_client", lambda: client)
 
-    enrichment = await gemini._enrich_recipe(source, None, False, None)
+    enrichment = await gemini._enrich_recipe(source, False, None)
     result = gemini.assemble_recipe(source, enrichment)
 
     retry_prompt = json.loads(generate_content.call_args_list[1].kwargs["contents"])
@@ -413,7 +413,13 @@ def _matching_enrichment(**overrides) -> RecipeEnrichment:
 
 def test_assembled_recipe_retains_source_fields_exactly() -> None:
     source = _one_component_source()
-    enrichment = _matching_enrichment(tags=["soup"])
+    enrichment = _matching_enrichment(taxonomy={
+        "dish_type": "soup",
+        "diet": [
+            {"slug": "vegan", "confidence": "high"},
+            {"slug": "gluten-free", "confidence": "medium"},
+        ],
+    })
 
     assembled = gemini.assemble_recipe(source, enrichment, gemini.StepAnchors([[0, 0]], [[0, 0]]))
 
@@ -426,7 +432,8 @@ def test_assembled_recipe_retains_source_fields_exactly() -> None:
     assert [i.name for i in component.ingredients] == ["onion"]
     assert component.steps == ["Chop the onion.", "Cook the onion."]
     assert component.metric_ingredients == ["1 onion"]
-    assert assembled.tags == ["soup"]
+    assert assembled.taxonomy.dish_type == "soup"
+    assert assembled.taxonomy.diet == ["vegetarian", "vegan", "dairy-free"]
     assert component.ingredients[0].shopping_list_category == "produce"
     assert component.shopping_list_categories == ["produce"]
     assert component.step_ingredient_line == [0, 0]
@@ -606,7 +613,7 @@ async def test_enrichment_prompt_contains_fixed_shopping_category_catalog(monkey
     client = SimpleNamespace(models=SimpleNamespace(generate_content=generate_content))
     monkeypatch.setattr(gemini, "_build_client", lambda: client)
 
-    await gemini._enrich_recipe(_one_component_source(), None, False, None)
+    await gemini._enrich_recipe(_one_component_source(), False, None)
 
     instruction = generate_content.call_args.kwargs["config"].system_instruction
     assert "shopping_list_categories" in instruction

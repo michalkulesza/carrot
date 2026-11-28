@@ -8,10 +8,11 @@ import {
   Star,
 } from 'react-feather'
 import { useTranslation } from 'react-i18next'
-import type { RecipeOut, Tag } from '@carrot/shared/types'
+import type { RecipeTaxonomy } from '@carrot/shared/taxonomy'
+import type { RecipeOut } from '@carrot/shared/types'
 import { proxyUrl } from '../../utils/imageUtils'
 import NetworkImage from '../NetworkImage'
-import TagRow from '../TagRow'
+import TaxonomyRow from '../TaxonomyRow'
 import AllergenBadges from './AllergenBadges'
 import {
   getHeaderBg,
@@ -27,11 +28,8 @@ interface RecipeHeroSectionProps {
   draft: EditState
   mode: Mode
   onTitleChange: (v: string) => void
-  localTags: Tag[]
-  allTags: Tag[]
-  onTagAdd: (tag: Tag) => void
-  onTagRemove: (tagId: string) => void
-  onTagCreate: (name: string) => Promise<Tag>
+  taxonomy: RecipeTaxonomy
+  onTaxonomyChange: (taxonomy: RecipeTaxonomy) => void
   fileInputRef: RefObject<HTMLInputElement | null>
   onThumbnailFile: (e: ChangeEvent<HTMLInputElement>) => void
   imgUploading: boolean
@@ -50,11 +48,8 @@ const RecipeHeroSection = ({
   draft,
   mode,
   onTitleChange,
-  localTags,
-  allTags,
-  onTagAdd,
-  onTagRemove,
-  onTagCreate,
+  taxonomy,
+  onTaxonomyChange,
   fileInputRef,
   onThumbnailFile,
   imgUploading,
@@ -78,14 +73,9 @@ const RecipeHeroSection = ({
 
   const tagRow = (
     <div className="mt-2">
-      <TagRow
-        tags={localTags}
-        allTags={allTags}
-        onAdd={onTagAdd}
-        onRemove={onTagRemove}
-        onCreateTag={onTagCreate}
-        editable={mode === 'editing'}
-        addable={!readOnly}
+      <TaxonomyRow
+        taxonomy={taxonomy}
+        onChange={mode === 'editing' ? onTaxonomyChange : undefined}
       />
     </div>
   )

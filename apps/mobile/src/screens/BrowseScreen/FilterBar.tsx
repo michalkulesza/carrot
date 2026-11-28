@@ -1,59 +1,49 @@
 import { memo } from 'react'
 import { type LayoutChangeEvent, ScrollView, StyleSheet, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import type { Tag } from '@carrot/shared/types'
-import { TAG_CATEGORIES, type groupTagsByCategory } from '@carrot/shared/utils/tagFilters'
+import { selectedSlugsFor, type BrowseFilterState, type TaxonomyGroup } from '@carrot/shared/taxonomy'
 import { FilterPill } from '../../components/ui'
-import { palette, screenGutter, space } from '../../theme'
+import { screenGutter, space } from '../../theme'
 import CategoryFilterChip from './CategoryFilterChip'
-import OtherTagPill from './OtherTagPill'
 
 interface FilterBarProps {
-  groupedTags: ReturnType<typeof groupTagsByCategory>
-  selectedTagIds: Set<string>
-  filterFavourites: boolean
-  onToggleTag: (tagId: string) => void
-  onClearCategory: (tagIds: string[]) => void
+  groups: readonly TaxonomyGroup[]
+  filters: BrowseFilterState
+  onToggleGroupValue: (group: TaxonomyGroup, slug: string) => void
+  onClearGroup: (group: TaxonomyGroup) => void
   onToggleFavourites: () => void
   top: number
   onLayout: (event: LayoutChangeEvent) => void
 }
 
 const FilterBar = ({
-  groupedTags,
-  selectedTagIds,
-  filterFavourites,
-  onToggleTag,
-  onClearCategory,
+  groups,
+  filters,
+  onToggleGroupValue,
+  onClearGroup,
   onToggleFavourites,
   top,
   onLayout,
 }: FilterBarProps) => {
   const { t } = useTranslation()
-  const otherTags: Tag[] = groupedTags.other
 
   return (
     <View style={[styles.bar, { top }]} onLayout={onLayout}>
       <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.content}>
         <FilterPill
           icon="star.fill"
-          active={filterFavourites}
+          active={filters.favourite}
           onPress={onToggleFavourites}
           accessibilityLabel={t('recipes.filterFavourites')}
         />
-        {TAG_CATEGORIES.map((category) => (
+        {groups.map((group) => (
           <CategoryFilterChip
-            key={category}
-            category={category}
-            tags={groupedTags[category]}
-            selectedTagIds={selectedTagIds}
-            onToggle={onToggleTag}
-            onClearCategory={onClearCategory}
+            key={group}
+            group={group}
+            selected={selectedSlugsFor(filters, group)}
+            onToggle={onToggleGroupValue}
+            onClearGroup={onClearGroup}
           />
-        ))}
-        {otherTags.length > 0 ? <View style={styles.divider} /> : null}
-        {otherTags.map((tag) => (
-          <OtherTagPill key={tag.id} tag={tag} isSelected={selectedTagIds.has(tag.id)} onToggle={onToggleTag} />
         ))}
       </ScrollView>
     </View>
@@ -70,7 +60,6 @@ const styles = StyleSheet.create({
     paddingTop: space.xs,
     paddingBottom: space.md,
   },
-  divider: { width: StyleSheet.hairlineWidth, height: 20, backgroundColor: palette.dividerStrong, marginHorizontal: space.xs },
 })
 
 export default memo(FilterBar)

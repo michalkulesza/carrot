@@ -1,8 +1,13 @@
 import { useCallback } from 'react'
 import { Star } from 'react-feather'
 import { useTranslation } from 'react-i18next'
-import type { RecipeOut, Tag } from '@carrot/shared/types'
-import { tTag } from '@carrot/shared/utils/tagUtils'
+import {
+  taxonomyEntries,
+  taxonomyLabel,
+  type TaxonomyEntry,
+  type TaxonomyGroup,
+} from '@carrot/shared/taxonomy'
+import type { RecipeOut } from '@carrot/shared/types'
 import { proxyUrl } from '../../utils/imageUtils'
 import RecipeThumb from './RecipeThumb'
 import CardMenu from './CardMenu'
@@ -12,7 +17,7 @@ interface RecipeCardProps {
   onView: () => void
   onEdit: () => void
   onDelete: () => void
-  onToggleTag: (tagId: string) => void
+  onToggleTag: (group: TaxonomyGroup, slug: string) => void
   onToggleFavourite: () => void
 }
 
@@ -37,6 +42,8 @@ const RecipeCard = ({
   const handleFavouriteAreaClick = useCallback((e: React.MouseEvent) => {
     e.stopPropagation()
   }, [])
+
+  const entries = taxonomyEntries(recipe.taxonomy)
 
   const favouriteLabel = recipe.is_favourite
     ? t('recipes.removeFromFavourites')
@@ -87,10 +94,14 @@ const RecipeCard = ({
             </span>
           )}
         </div>
-        {recipe.tags.length > 0 && (
+        {entries.length > 0 && (
           <div className="flex flex-wrap gap-1 mt-1.5">
-            {recipe.tags.map((tag) => (
-              <RecipeCardTag key={tag.id} tag={tag} onToggleTag={onToggleTag} />
+            {entries.map((entry) => (
+              <RecipeCardTag
+                key={`${entry.group}:${entry.slug}`}
+                entry={entry}
+                onToggleTag={onToggleTag}
+              />
             ))}
           </div>
         )}
@@ -118,29 +129,29 @@ const RecipeCard = ({
 }
 
 interface RecipeCardTagProps {
-  tag: Tag
-  onToggleTag: (tagId: string) => void
+  entry: TaxonomyEntry
+  onToggleTag: (group: TaxonomyGroup, slug: string) => void
 }
 
-const RecipeCardTag = ({ tag, onToggleTag }: RecipeCardTagProps) => {
+const RecipeCardTag = ({ entry, onToggleTag }: RecipeCardTagProps) => {
   const { t } = useTranslation()
 
   const handleClick = useCallback(
     (e: React.MouseEvent) => {
       e.stopPropagation()
-      onToggleTag(tag.id)
+      onToggleTag(entry.group, entry.slug)
     },
-    [onToggleTag, tag]
+    [onToggleTag, entry]
   )
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
       if (e.key === 'Enter' || e.key === ' ') {
         e.stopPropagation()
-        onToggleTag(tag.id)
+        onToggleTag(entry.group, entry.slug)
       }
     },
-    [onToggleTag, tag]
+    [onToggleTag, entry]
   )
 
   return (
@@ -151,7 +162,7 @@ const RecipeCardTag = ({ tag, onToggleTag }: RecipeCardTagProps) => {
       onKeyDown={handleKeyDown}
       className="text-xs font-medium px-2 py-0.5 rounded-full bg-secondary/15 text-secondary-700 cursor-pointer hover:bg-secondary/25 transition-colors"
     >
-      {tTag(tag.name, t)}
+      {taxonomyLabel(t, entry.group, entry.slug)}
     </span>
   )
 }

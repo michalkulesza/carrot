@@ -1,3 +1,5 @@
+import type { RecipeTaxonomy } from "./taxonomy/types";
+
 export const UNITS = [
   "ml",
   "l",
@@ -120,16 +122,6 @@ export interface RecipeComponent {
   title_evidence?: unknown[];
 }
 
-export type TagCategory = "meal" | "protein" | "carb" | "cuisine" | "time";
-
-export interface Tag {
-  id: string;
-  name: string;
-  is_default: boolean;
-  household_id: string | null;
-  category: TagCategory | null;
-}
-
 export interface RecipeGroup {
   title: string | null;
   servings: number | null;
@@ -138,7 +130,7 @@ export interface RecipeGroup {
   protein_per_serving: number | null;
   fat_per_serving: number | null;
   carbs_per_serving: number | null;
-  tags: string[];
+  taxonomy?: RecipeTaxonomy;
   components: RecipeComponent[];
 }
 
@@ -298,7 +290,7 @@ export interface RecipeSaveRequest {
   source_url: string | null;
   notes?: string | null;
   components: SaveComponent[];
-  tag_ids: string[];
+  taxonomy?: RecipeTaxonomy;
   expected_edit_version?: number;
 }
 
@@ -334,7 +326,7 @@ export interface RecipeOut {
   components: SaveComponent[];
   created_at: string;
   updated_at: string;
-  tags: Tag[];
+  taxonomy: RecipeTaxonomy;
   household_ids: string[];
   author_id: string | null;
   added_by: string | null;
@@ -360,11 +352,6 @@ export interface RecipeSourceEvidence {
   }[];
 }
 
-export interface PublicRecipeTag {
-  name: string;
-  category: TagCategory | null;
-}
-
 export interface PublicRecipeOut {
   title: string;
   servings: number | null;
@@ -381,7 +368,7 @@ export interface PublicRecipeOut {
   thumbnail_url: string | null;
   source_url: string | null;
   components: SaveComponent[];
-  tags: PublicRecipeTag[];
+  taxonomy: RecipeTaxonomy;
 }
 
 export interface RecipePublicShare {

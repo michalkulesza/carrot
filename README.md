@@ -163,7 +163,20 @@ Semantic recipe search uses `pgvector/pgvector:pg16` and Gemini embeddings. Depl
 docker compose exec worker uv run --no-sync python scripts/backfill_recipe_embeddings.py --batch-size 100
 ```
 
-Run the command again until it reports `queued=0`. Then check that personal and household searches work. To roll back, set `SEMANTIC_SEARCH_ENABLED=false`. Semantic results switch off right away, while recipe saves and literal search keep working. Existing vectors are kept, so you can turn it back on later.
+Run the command again until it reports `queued=0`. Then check that personal and household searches work. To roll back, set `SEMANTIC_SEARCH_ENABLED=false`. Semantic results switch off right away, while recipe saves and literal search keep working. Existing vectors are kept, so you can turn it back on later. The embedding document now includes the recipe taxonomy (`EMBEDDING_DOCUMENT_VERSION=v2`), so run the backfill once after deploying the taxonomy change to re-queue every embedding.
+
+## Recipe taxonomy backfill
+
+The first API start after the taxonomy release maps the old tags to the fixed taxonomy with deterministic rules, then renames `recipe_tags` and `tags` to `legacy_recipe_tags` and `legacy_tags`. The worker then classifies the remaining empty groups with Gemini in small batches, only while no imports are queued or running. Watch it with `docker logs -f <worker container> | grep taxonomy_backfill`; it logs `remaining=0` when done. To pause it, set `TAXONOMY_BACKFILL_ENABLED=false` and restart the worker.
+
+To run it by hand, or to preview results first:
+
+```bash
+docker compose -f compose.prod.yml exec worker uv run --no-sync python scripts/backfill_recipe_taxonomy.py --dry-run --limit 20
+docker compose -f compose.prod.yml exec worker uv run --no-sync python scripts/backfill_recipe_taxonomy.py --batch-size 50
+```
+
+`--retry-failed` resets the attempt counter of recipes that failed three times.
 
 ## License
 

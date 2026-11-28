@@ -6,13 +6,13 @@ import { usePreventRemove } from '@react-navigation/native'
 import type { TFunction } from 'i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import type { ApiClient } from '@carrot/shared/api/client'
-import type { RecipeOut, Tag } from '@carrot/shared/types'
+import type { RecipeOut } from '@carrot/shared/types'
 import { makeTempRecipeId } from '../../api/uploadThumbnail'
 import { buildEmptyDraft, buildNewRecipeSaveRequest, type EditDraft } from '../RecipeDetailScreen/helpers'
 import { useDraftMutators } from '../RecipeDetailScreen/useDraftMutators'
 import { useThumbnailPicker } from '../RecipeDetailScreen/useThumbnailPicker'
 
-const EMPTY_SNAPSHOT = JSON.stringify({ draft: buildEmptyDraft(), tagIds: [], notes: '', relatedIds: [] })
+const EMPTY_SNAPSHOT = JSON.stringify({ draft: buildEmptyDraft(), notes: '', relatedIds: [] })
 
 export const useNewRecipeDraft = ({ api, t }: { api: ApiClient; t: TFunction }) => {
   const router = useRouter()
@@ -20,7 +20,6 @@ export const useNewRecipeDraft = ({ api, t }: { api: ApiClient; t: TFunction }) 
   const qc = useQueryClient()
 
   const [draft, setDraft] = useState<EditDraft | null>(buildEmptyDraft)
-  const [tags, setTags] = useState<Tag[]>([])
   const [notes, setNotes] = useState('')
   const [related, setRelated] = useState<RecipeOut[]>([])
   const [saving, setSaving] = useState(false)
@@ -39,11 +38,10 @@ export const useNewRecipeDraft = ({ api, t }: { api: ApiClient; t: TFunction }) 
     () =>
       JSON.stringify({
         draft,
-        tagIds: tags.map((tag) => tag.id),
         notes: notes.trim(),
         relatedIds: related.map((recipe) => recipe.id),
       }) !== EMPTY_SNAPSHOT,
-    [draft, tags, notes, related],
+    [draft, notes, related],
   )
   const canSave = !!draft && draft.title.trim() !== '' && !saving
 
@@ -97,7 +95,7 @@ export const useNewRecipeDraft = ({ api, t }: { api: ApiClient; t: TFunction }) 
     setSaving(true)
 
     try {
-      const payload = buildNewRecipeSaveRequest(draft, { tagIds: tags.map((tag) => tag.id), notes: notesRef.current.trim() || null })
+      const payload = buildNewRecipeSaveRequest(draft, { notes: notesRef.current.trim() || null })
       const created = await api.saveRecipe(payload)
 
       qc.setQueryData<RecipeOut[]>(['recipes'], (prev) => (prev ? [created, ...prev.filter((r) => r.id !== created.id)] : prev))
@@ -113,13 +111,11 @@ export const useNewRecipeDraft = ({ api, t }: { api: ApiClient; t: TFunction }) 
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)
       Alert.alert(t('common.somethingWentWrong'), t('addRecipe.saveError'))
     }
-  }, [draft, tags, api, qc, saveRelated, router, t])
+  }, [draft, api, qc, saveRelated, router, t])
 
   return {
     draft,
     setDraft,
-    tags,
-    setTags,
     notes: notes || null,
     handleNotesChange,
     handleNotesInput,

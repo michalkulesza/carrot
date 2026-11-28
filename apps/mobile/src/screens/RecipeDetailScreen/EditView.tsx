@@ -2,7 +2,8 @@ import { MAX_SERVINGS, MIN_SERVINGS } from '@carrot/shared/utils/servings'
 import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native'
 import type { EdgeInsets } from 'react-native-safe-area-context'
-import type { RecipeOut, ShoppingCategory, Tag } from '@carrot/shared/types'
+import type { RecipeTaxonomy } from '@carrot/shared/taxonomy'
+import type { RecipeOut, ShoppingCategory } from '@carrot/shared/types'
 import type { StructuredIngredient } from '@carrot/shared/utils/ingredientUtils'
 import DeleteRecipeButton from './DeleteRecipeButton'
 import EditHero from './EditHero'
@@ -18,7 +19,7 @@ import NotesSection from './NotesSection'
 import RelatedRecipesSection from './RelatedRecipesSection'
 import ServesCookRow from './ServesCookRow'
 import StepEditSheet from './StepEditSheet'
-import TagsSection, { LocalTagsSection } from './TagsSection'
+import TaxonomySection from './TaxonomySection'
 import { styles } from './styles'
 import type { useEditDraft } from './useEditDraft'
 import { ScrollIntoViewContext } from './ScrollIntoViewContext'
@@ -31,8 +32,6 @@ export type EditViewSource =
   | { mode: 'edit'; recipe: RecipeOut; onDeleteRecipe: () => void }
   | {
       mode: 'new'
-      tags: Tag[]
-      onTagsChange: (tags: Tag[]) => void
       notes: string | null
       onNotesChange: (notes: string) => Promise<void>
       onNotesInput: (notes: string) => void
@@ -140,6 +139,11 @@ const EditView = ({
     [totalTimeMinutes, kcal, protein, fat, carbs],
   )
 
+  const handleTaxonomyChange = useCallback(
+    (taxonomy: RecipeTaxonomy) => setDraft((prev) => prev && { ...prev, taxonomy }),
+    [setDraft],
+  )
+
   const handleTitleChange = useCallback(
     (title: string) => setDraft((prev) => prev && { ...prev, title }),
     [setDraft],
@@ -213,11 +217,7 @@ const EditView = ({
             onTitleChange={handleTitleChange}
             onDeleteRecipe={source.mode === 'edit' ? source.onDeleteRecipe : undefined}
           />
-          {source.mode === 'edit' ? (
-            <TagsSection recipe={source.recipe} editing />
-          ) : (
-            <LocalTagsSection tags={source.tags} onTagsChange={source.onTagsChange} />
-          )}
+          <TaxonomySection taxonomy={draft.taxonomy} onChange={handleTaxonomyChange} />
           <EditStatsGrid values={nutritionValues} onChange={handleNutritionChange} />
           <ServesCookRow
             servings={servings}

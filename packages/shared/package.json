@@ -9,7 +9,6 @@
     "./api/context": "./src/api/context.ts",
     "./api/errors": "./src/api/errors.ts",
     "./hooks/useRecipes": "./src/hooks/useRecipes.ts",
-    "./hooks/useTags": "./src/hooks/useTags.ts",
     "./hooks/useMealPlan": "./src/hooks/useMealPlan.ts",
     "./hooks/useMealPlanDays": "./src/hooks/useMealPlanDays.ts",
     "./hooks/useMealPlanMutations": "./src/hooks/useMealPlanMutations.ts",
@@ -26,13 +25,15 @@
     "./hooks/useImportJobs": "./src/hooks/useImportJobs.ts",
     "./hooks/useRelatedRecipes": "./src/hooks/useRelatedRecipes.ts",
     "./hooks/useLinkedRecipeImport": "./src/hooks/useLinkedRecipeImport.ts",
+    "./taxonomy": "./src/taxonomy/index.ts",
     "./utils/*": "./src/utils/*.ts",
     "./i18n": "./src/i18n.ts",
     "./supportedLocales": "./src/supportedLocales.ts",
     "./locales/*": "./src/locales/*.json"
   },
   "scripts": {
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
   },
   "peerDependencies": {
     "@tanstack/react-query": "^5.0.0",
@@ -43,6 +44,7 @@
   "devDependencies": {
     "@tanstack/react-query": "^5.101.0",
     "@types/react": "^19.0.0",
-    "typescript": "~5.7.2"
+    "typescript": "~5.7.2",
+    "vitest": "^3.2.7"
   }
 }

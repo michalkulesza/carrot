@@ -4,7 +4,7 @@ import Animated from 'react-native-reanimated'
 import { SymbolView } from 'expo-symbols'
 import { useTranslation } from 'react-i18next'
 import type { RecipeOut } from '@carrot/shared/types'
-import { tTag } from '@carrot/shared/utils/tagUtils'
+import { taxonomyLabel } from '@carrot/shared/taxonomy'
 import AppText from './AppText'
 import Thumbnail from './Thumbnail'
 import { lightHaptic } from './haptics'
@@ -35,9 +35,9 @@ const toneIndexFor = (title: string) => {
 const CompactRecipeRow = ({ recipe, busy, showDivider = true, onPress, onLongPress }: CompactRecipeRowProps) => {
   const { t } = useTranslation()
   const { animatedStyle, onPressIn, onPressOut } = usePressScale()
-  const { title, thumbnail_url: thumbnailUrl, total_time_minutes: minutes, tags } = recipe
+  const { title, thumbnail_url: thumbnailUrl, total_time_minutes: minutes, taxonomy } = recipe
 
-  const category = tags[0] ? tTag(tags[0].name, t) : null
+  const category = taxonomy.dish_type ? taxonomyLabel(t, 'dishType', taxonomy.dish_type) : null
   const meta = [minutes ? t('browse.minutes', { count: minutes }) : null, category].filter(Boolean).join(' · ')
   const placeholderStyle = useMemo(
     () => [styles.placeholder, { backgroundColor: palette[PLACEHOLDER_TONES[toneIndexFor(title)]] }],

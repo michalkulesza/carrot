@@ -135,7 +135,7 @@ async def test_process_job_skips_lookup_when_allowed(monkeypatch) -> None:
     monkeypatch.setattr(import_worker, "async_session_maker", maker)
     monkeypatch.setattr(import_worker, "_is_member", AsyncMock(return_value=True))
     monkeypatch.setattr(import_worker, "_find_duplicate_recipe_id", lookup)
-    monkeypatch.setattr(import_worker, "_get_tags_and_allergens", AsyncMock(return_value=([], [])))
+    monkeypatch.setattr(import_worker, "_get_allergens", AsyncMock(return_value=[]))
     monkeypatch.setattr(import_worker, "_run_pipeline", AsyncMock(side_effect=RuntimeError("stop")))
     monkeypatch.setattr(import_worker, "_fail_or_retry", AsyncMock())
 

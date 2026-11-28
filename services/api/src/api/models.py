@@ -6,12 +6,13 @@ from enum import StrEnum
 from typing import Any
 
 from pydantic import BaseModel, Field, computed_field, field_validator, model_validator
-from sqlalchemy import JSON, Boolean, CheckConstraint, Column, Date, ForeignKey, Index, Integer, String, DateTime, Table, UniqueConstraint, func
+from sqlalchemy import JSON, Boolean, CheckConstraint, Column, Date, ForeignKey, Index, Integer, SmallInteger, String, DateTime, Table, UniqueConstraint, func, text
 from sqlalchemy.types import UserDefinedType
 from sqlalchemy.orm import Mapped, mapped_column, relationship
-from sqlalchemy.dialects.postgresql import JSONB, UUID as PG_UUID
+from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID as PG_UUID
 
 from api.database import Base
+from api.taxonomy import LLMTaxonomy, RecipeTaxonomy
 from api.services.recipe_payloads import slim_components, slim_nutrition_provenance, slim_total_time_provenance
 
 
@@ -74,13 +75,6 @@ class AllergenFlag(BaseModel):
 
 
 # ── Association tables ────────────────────────────────────────────────────────
-
-recipe_tags_table = Table(
-    "recipe_tags",
-    Base.metadata,
-    Column("recipe_id", PG_UUID(as_uuid=True), ForeignKey("recipes.id", ondelete="CASCADE"), primary_key=True),
-    Column("tag_id", PG_UUID(as_uuid=True), ForeignKey("tags.id", ondelete="CASCADE"), primary_key=True),
-)
 
 user_recipe_favourites_table = Table(
     "user_recipe_favourites",
@@ -181,22 +175,6 @@ class PendingSignup(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 
-# ── SQLAlchemy tag model ──────────────────────────────────────────────────────
-
-class Tag(Base):
-    __tablename__ = "tags"
-
-    id: Mapped[uuid.UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    name: Mapped[str] = mapped_column(String(30), nullable=False)
-    is_default: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
-    household_id: Mapped[uuid.UUID | None] = mapped_column(
-        PG_UUID(as_uuid=True), ForeignKey("households.id", ondelete="CASCADE"), nullable=True
-    )
-    category: Mapped[str | None] = mapped_column(String(20), nullable=True)
-
-
-# ── SQLAlchemy recipe model ───────────────────────────────────────────────────
-
 class Recipe(Base):
     __tablename__ = "recipes"
 
@@ -228,8 +206,38 @@ class Recipe(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     position: Mapped[int | None] = mapped_column(Integer, nullable=True)
-    tags: Mapped[list[Tag]] = relationship("Tag", secondary=recipe_tags_table, lazy="selectin")
+    dish_type: Mapped[str | None] = mapped_column(String(20), nullable=True)
+    meal: Mapped[list[str]] = mapped_column(ARRAY(String(20)), default=list, server_default=text("'{}'"), nullable=False)
+    diet: Mapped[list[str]] = mapped_column(ARRAY(String(20)), default=list, server_default=text("'{}'"), nullable=False)
+    protein: Mapped[list[str]] = mapped_column(ARRAY(String(20)), default=list, server_default=text("'{}'"), nullable=False)
+    carb: Mapped[list[str]] = mapped_column(ARRAY(String(20)), default=list, server_default=text("'{}'"), nullable=False)
+    cuisine: Mapped[list[str]] = mapped_column(ARRAY(String(20)), default=list, server_default=text("'{}'"), nullable=False)
+    method: Mapped[list[str]] = mapped_column(ARRAY(String(20)), default=list, server_default=text("'{}'"), nullable=False)
+    taxonomy_version: Mapped[int] = mapped_column(SmallInteger, default=0, server_default="0", nullable=False)
+    taxonomy_user_edited: Mapped[bool] = mapped_column(Boolean, default=False, server_default="false", nullable=False)
+    taxonomy_backfill_attempts: Mapped[int] = mapped_column(SmallInteger, default=0, server_default="0", nullable=False)
     author: Mapped["User | None"] = relationship("User", foreign_keys="Recipe.author_id", lazy="selectin")  # type: ignore[name-defined]
+
+    @property
+    def taxonomy(self) -> RecipeTaxonomy:
+        return RecipeTaxonomy(
+            dish_type=self.dish_type,
+            meal=self.meal or [],
+            diet=self.diet or [],
+            protein=self.protein or [],
+            carb=self.carb or [],
+            cuisine=self.cuisine or [],
+            method=self.method or [],
+        )
+
+    def set_taxonomy(self, taxonomy: RecipeTaxonomy) -> None:
+        self.dish_type = taxonomy.dish_type
+        self.meal = list(taxonomy.meal)
+        self.diet = list(taxonomy.diet)
+        self.protein = list(taxonomy.protein)
+        self.carb = list(taxonomy.carb)
+        self.cuisine = list(taxonomy.cuisine)
+        self.method = list(taxonomy.method)
 
 
 class RecipeSourceEvidence(Base):
@@ -367,7 +375,7 @@ class RecipeExtraction(BaseModel):
     allergen_status: str = "unknown"
     overview: str | None = None
     title_evidence: list[dict[str, Any]] = []
-    tags: list[str] = []
+    taxonomy: RecipeTaxonomy = Field(default_factory=RecipeTaxonomy)
     components: list[RecipeComponent] = []
 
     _servings_floor = field_validator("servings")(clamp_servings)
@@ -413,7 +421,7 @@ class RecipeEnrichment(BaseModel):
     fat_per_serving: int | None = None
     carbs_per_serving: int | None = None
     overview: str | None = None
-    tags: list[str] = []
+    taxonomy: LLMTaxonomy = Field(default_factory=LLMTaxonomy)
     components: list[EnrichmentComponent] = []
 
 
@@ -448,22 +456,6 @@ class ImportResult(BaseModel):
     evidence: list[dict[str, Any]] = []
     trace: list[dict[str, Any]] = []
     source_capture: dict[str, Any] = {}
-
-
-# ── Tag API ───────────────────────────────────────────────────────────────────
-
-class TagOut(BaseModel):
-    model_config = {"from_attributes": True}
-
-    id: uuid.UUID
-    name: str
-    is_default: bool
-    household_id: uuid.UUID | None = None
-    category: str | None = None
-
-
-class TagCreate(BaseModel):
-    name: str
 
 
 # ── Recipe save / list ────────────────────────────────────────────────────────
@@ -513,7 +505,7 @@ class RecipeSaveRequest(BaseModel):
     overview: str | None = None
     notes: str | None = None
     components: list[SaveComponent]
-    tag_ids: list[uuid.UUID] = []
+    taxonomy: RecipeTaxonomy | None = None
     expected_edit_version: int | None = None
 
     _servings_floor = field_validator("servings")(clamp_servings)
@@ -545,7 +537,8 @@ class RecipeOut(BaseModel):
     components: list[Any]
     created_at: datetime
     updated_at: datetime
-    tags: list[TagOut] = []
+    taxonomy: RecipeTaxonomy = Field(default_factory=RecipeTaxonomy)
+    tags: list[Any] = []
     household_ids: list[uuid.UUID] = []
     author_id: uuid.UUID | None = None
     added_by: str | None = None
@@ -559,11 +552,6 @@ class RecipeOut(BaseModel):
     @property
     def title_evidence(self) -> list[dict[str, Any]]:
         return []
-
-
-class PublicTagOut(BaseModel):
-    name: str
-    category: str | None = None
 
 
 class PublicRecipeOut(BaseModel):
@@ -582,7 +570,7 @@ class PublicRecipeOut(BaseModel):
     thumbnail_url: str | None
     source_url: str | None
     components: list[Any]
-    tags: list[PublicTagOut] = []
+    taxonomy: RecipeTaxonomy = Field(default_factory=RecipeTaxonomy)
 
     _slim_components = field_validator("components")(slim_components)
     _slim_nutrition_provenance = field_validator("nutrition_provenance")(slim_nutrition_provenance)

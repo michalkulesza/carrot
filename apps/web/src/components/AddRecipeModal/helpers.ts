@@ -43,7 +43,6 @@ export interface EditableRecipe {
   source_url: string | null
   stage: string
   components: EditableComponent[]
-  suggestedTagNames: string[]
 }
 
 // Client-side heuristic mapping of stage keys to progress fractions, kept in
@@ -117,7 +116,6 @@ export const toEditable = (
     creator_handle: metadata.creator_handle,
     source_url: metadata.source_url || null,
     stage,
-    suggestedTagNames: recipe?.tags ?? [],
     components: (recipe?.components ?? []).map((c: RecipeComponent) => ({
       name: c.name ?? c.role,
       yield_note: c.yield_note ?? '',
@@ -177,8 +175,10 @@ export const toEditable = (
           ),
         }
       })
+
       return result
     })
   }
+
   return editable
 }

@@ -19,7 +19,7 @@ import ReadingPrefsCard from './ReadingPrefsCard'
 import RecipeIssueBanner from './RecipeIssueBanner'
 import ScreenToast from './ScreenToast'
 import ServesCookRow from './ServesCookRow'
-import TagsSection from './TagsSection'
+import TaxonomySection from './TaxonomySection'
 import TitleBlock from './TitleBlock'
 import { buildIngredientGroups } from './helpers'
 import { styles } from './styles'
@@ -120,7 +120,7 @@ const ReadView = ({
 
         <View style={styles.titleBlock}>
           <TitleBlock recipe={recipe} onToggleFavourite={handleToggleFavourite} onDeleteRecipe={onDeleteRecipe} />
-          <TagsSection recipe={recipe} />
+          <TaxonomySection taxonomy={recipe.taxonomy} />
           <RecipeIssueBanner issueCodes={recipe.issue_codes ?? []} sourceUrl={recipe.source_url} onDismiss={onDismissIssue} />
           <AllergenSummaryBox
             components={recipe.components}

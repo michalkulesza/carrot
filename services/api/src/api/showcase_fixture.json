@@ -450,7 +450,24 @@
         }
       ],
       "notes": null,
-      "tag_names": []
+      "taxonomy": {
+        "dish_type": "main",
+        "meal": [
+          "dinner"
+        ],
+        "diet": [],
+        "protein": [
+          "beef"
+        ],
+        "carb": [
+          "potatoes"
+        ],
+        "cuisine": [],
+        "method": [
+          "one-pot",
+          "comfort-food"
+        ]
+      }
     },
     {
       "fixture_id": "ca4feaef-a873-41f8-88e0-229c558bcbd8",
@@ -978,7 +995,23 @@
         }
       ],
       "notes": null,
-      "tag_names": []
+      "taxonomy": {
+        "dish_type": "main",
+        "meal": [
+          "dinner"
+        ],
+        "diet": [],
+        "protein": [
+          "chicken"
+        ],
+        "carb": [
+          "rice"
+        ],
+        "cuisine": [
+          "japanese"
+        ],
+        "method": []
+      }
     },
     {
       "fixture_id": "fa8341c2-d2ea-4c2e-9c4a-b4002bbd9bfe",
@@ -1667,11 +1700,23 @@
         }
       ],
       "notes": null,
-      "tag_names": [
-        "Dinner",
-        "Comfort Food",
-        "Italian"
-      ]
+      "taxonomy": {
+        "dish_type": "main",
+        "meal": [
+          "dinner"
+        ],
+        "diet": [],
+        "protein": [
+          "beef"
+        ],
+        "carb": [],
+        "cuisine": [
+          "italian"
+        ],
+        "method": [
+          "comfort-food"
+        ]
+      }
     },
     {
       "fixture_id": "9f90c802-fb8a-4488-a49d-639e3ef0bb89",
@@ -2210,7 +2255,23 @@
         }
       ],
       "notes": null,
-      "tag_names": []
+      "taxonomy": {
+        "dish_type": "main",
+        "meal": [
+          "dinner"
+        ],
+        "diet": [],
+        "protein": [
+          "chicken"
+        ],
+        "carb": [
+          "rice"
+        ],
+        "cuisine": [
+          "italian"
+        ],
+        "method": []
+      }
     },
     {
       "fixture_id": "f87fdc0d-091c-4662-8238-6c35a656611f",
@@ -2567,15 +2628,24 @@
         }
       ],
       "notes": null,
-      "tag_names": [
-        "Vegetarian",
-        "Gluten-Free",
-        "Keto",
-        "Low-Carb",
-        "Italian",
-        "Mediterranean",
-        "Quick"
-      ]
+      "taxonomy": {
+        "dish_type": "sauce",
+        "meal": [],
+        "diet": [
+          "vegetarian",
+          "gluten-free",
+          "low-carb",
+          "keto"
+        ],
+        "protein": [],
+        "carb": [],
+        "cuisine": [
+          "italian"
+        ],
+        "method": [
+          "no-cook"
+        ]
+      }
     }
   ],
   "shopping_list_items": [

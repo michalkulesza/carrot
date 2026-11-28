@@ -22,15 +22,14 @@ from api.models import (
     Recipe,
     ShoppingCategory,
     ShoppingListItem,
-    Tag,
     UserPreferences,
     recipe_households_table,
-    recipe_tags_table,
     user_recipe_favourites_table,
 )
 from api.routes.households import generate_invite_code
 from api.services.related_recipes import add_related_recipes
 from api.services.text_sanitizing import sanitize_recipe
+from api.taxonomy import lenient_taxonomy, normalize_taxonomy
 from api.users import SHOWCASE_EMAIL, User, UserCreate, UserManager
 
 logger = logging.getLogger(__name__)
@@ -163,6 +162,7 @@ async def reset_showcase_account() -> None:
                 components=recipe_fixture.get("components", []),
                 notes=recipe_fixture.get("notes"),
             )
+            recipe.set_taxonomy(normalize_taxonomy(lenient_taxonomy(recipe_fixture.get("taxonomy"))))
             sanitize_recipe(recipe)
             session.add(recipe)
             await session.flush()
@@ -171,16 +171,6 @@ async def reset_showcase_account() -> None:
                     recipe_households_table.insert().values(recipe_id=recipe.id, household_id=household_id)
                 )
 
-            tag_names = recipe_fixture.get("tag_names", [])
-            if tag_names:
-                tag_result = await session.execute(select(Tag).where(Tag.name.in_(tag_names)))
-                tags_by_name = {t.name: t for t in tag_result.scalars().all()}
-                for name in tag_names:
-                    tag = tags_by_name.get(name)
-                    if tag is not None:
-                        await session.execute(
-                            recipe_tags_table.insert().values(recipe_id=recipe.id, tag_id=tag.id)
-                        )
 
         await session.flush()
 

@@ -4,7 +4,6 @@ import type {
   PublicRecipeOut,
   RecipeOut,
   SaveComponent,
-  Tag,
 } from '@carrot/shared/types'
 import { toEditState } from './helpers'
 import RecipeHeroSection from './RecipeHeroSection'
@@ -26,14 +25,7 @@ const toRecipe = (recipe: PublicRecipeOut, token: string): RecipeOut => ({
   added_by: null,
   is_favourite: false,
   edit_version: 1,
-  tags: recipe.tags.map(
-    (tag, index): Tag => ({
-      ...tag,
-      id: `${index}-${tag.name}`,
-      is_default: false,
-      household_id: null,
-    })
-  ),
+  taxonomy: recipe.taxonomy,
 })
 
 const PublicRecipeDetailContent = ({
@@ -76,13 +68,8 @@ const PublicRecipeDetailContent = ({
         draft={draft}
         mode="view"
         onTitleChange={() => {}}
-        localTags={r.tags}
-        allTags={[]}
-        onTagAdd={() => {}}
-        onTagRemove={() => {}}
-        onTagCreate={async () => {
-          throw new Error('Read only')
-        }}
+        taxonomy={r.taxonomy}
+        onTaxonomyChange={() => {}}
         fileInputRef={{ current: null }}
         onThumbnailFile={() => {}}
         imgUploading={false}
@@ -105,10 +92,14 @@ const PublicRecipeDetailContent = ({
         onCancelMode={() => {}}
         selectedServings={servings}
         onDecreaseServings={() =>
-          setServings((value) => (value ? Math.max(MIN_SERVINGS, value - 1) : value))
+          setServings((value) =>
+            value ? Math.max(MIN_SERVINGS, value - 1) : value
+          )
         }
         onIncreaseServings={() =>
-          setServings((value) => (value ? Math.min(MAX_SERVINGS, value + 1) : value))
+          setServings((value) =>
+            value ? Math.min(MAX_SERVINGS, value + 1) : value
+          )
         }
         onOpenCookMode={() => {}}
         readOnly

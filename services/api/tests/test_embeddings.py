@@ -2,6 +2,7 @@ from types import SimpleNamespace
 
 import pytest
 
+from api.taxonomy import RecipeTaxonomy
 from api.services.embeddings import _embedding_values, build_embedding_document, embedding_document_hash
 
 
@@ -18,7 +19,7 @@ def _recipe() -> SimpleNamespace:
         thumbnail_url="https://private.example/image.jpg",
         source_url="https://private.example/source",
         creator_handle="private-author",
-        tags=[SimpleNamespace(name="Comfort Food"), SimpleNamespace(name="Vegan")],
+        taxonomy=RecipeTaxonomy(dish_type="soup", diet=["vegan"], method=["comfort-food"]),
     )
 
 
@@ -27,7 +28,8 @@ def test_embedding_document_is_deterministic_and_excludes_private_metadata() -> 
 
     assert document == build_embedding_document(_recipe())
     assert "Spicy stew" in document
-    assert "Comfort Food" in document
+    assert '"dish_type":"soup"' in document
+    assert "comfort-food" in document
     assert "private.example" not in document
     assert "private-author" not in document
     assert len(embedding_document_hash(document)) == 64

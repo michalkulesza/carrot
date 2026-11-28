@@ -2,10 +2,9 @@ import type {
   HouseholdOut,
   ImportJob,
   RecipeOut,
-  Tag,
   UserPreferences,
 } from '@carrot/shared/types'
-import { matchesTagFilters } from '@carrot/shared/utils/tagFilters'
+import { matchesFilters, type BrowseFilterState } from '@carrot/shared/taxonomy'
 import { unionAllergens } from '@carrot/shared/utils/unionAllergens'
 
 export interface IngredientMatch {
@@ -32,13 +31,10 @@ export const applyFavouriteOverrides = (
 
 export const filterAndSortRecipes = (
   recipes: RecipeOut[],
-  filterFavourites: boolean,
-  allTags: Tag[],
-  selectedTagIds: Set<string>
+  filters: BrowseFilterState
 ): RecipeOut[] =>
   recipes
-    .filter((r) => !filterFavourites || r.is_favourite)
-    .filter((r) => matchesTagFilters(r.tags, allTags, selectedTagIds))
+    .filter((r) => matchesFilters(r, filters))
     .slice()
     .sort(
       (a, b) =>

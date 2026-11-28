@@ -69,7 +69,7 @@ async def main() -> None:
                     "source_url": recipe.source_url,
                     "components": recipe.components,
                     "notes": recipe.notes,
-                    "tag_names": [tag.name for tag in recipe.tags],
+                    "taxonomy": recipe.taxonomy.model_dump(),
                 }
                 for recipe in recipes
             ],

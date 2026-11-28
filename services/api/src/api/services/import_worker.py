@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 import httpx
 import sentry_sdk
 from pydantic import ValidationError
-from sqlalchemy import func, or_, select, text, update
+from sqlalchemy import or_, select, text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.config import settings
@@ -28,13 +28,11 @@ from api.models import (
     RecipeSourceEvidence,
     RecipeEmbedding,
     EmbeddingStatus,
-    Tag,
     UserPreferences,
     recipe_households_table,
 )
 from api.routes.imports import _event_for_job
 from api.routes.recipes import _link_recipe_to_household
-from api.routes.tags import _tag_filter
 from api.services import push as push_svc
 from api.services import r2 as r2_svc
 from api.services.image_fetch import ImageFetchError, fetch_image
@@ -42,6 +40,7 @@ from api.services.embeddings import queue_recipe_embedding
 from api.services.allergen_rechecks import recover_running_jobs, settle_allergen_status, worker_loop as allergen_recheck_worker_loop
 from api.services.embeddings import _vector_literal, build_embedding_document, embedding_document_hash, generate_embedding
 from api.services.health_probe import run_health_probe
+from api.services.taxonomy_backfill import run_taxonomy_backfill
 from api.services.monitoring import apply_job_identity, job_sentry_scope, report_recipe_import_failure, report_missing_critical_fields, report_service_failure
 from api.services.extraction_v2.contracts import FailedOutcome, FailureReason
 from api.services.extraction_v2.production import (
@@ -62,6 +61,7 @@ from api.services.linked_recipes import (
 from api.services.recipe_components import serialize_components
 from api.services.recipe_reextraction import apply_extraction
 from api.services.source_urls import normalize_source_url, source_url_host
+from api.taxonomy import normalize_taxonomy
 from api.services.text_sanitizing import sanitize_recipe
 from api.services import gemini as gemini_svc
 
@@ -111,9 +111,9 @@ def _record_residential(job: ImportJob, attempt: tuple[str, str] | None) -> None
         job.residential_step, job.residential_outcome = attempt[0][:16], attempt[1][:32]
 
 
-async def _enrich_v2(extracted, tags: list[str], allergens: list[str], usage: gemini_svc.UsageTracker):
+async def _enrich_v2(extracted, allergens: list[str], usage: gemini_svc.UsageTracker):
     try:
-        return await gemini_svc.enrich_v2_recipe(extracted, tags, allergens or None, usage)
+        return await gemini_svc.enrich_v2_recipe(extracted, allergens or None, usage)
     except TimeoutError:
         raise ImportPipelineFailure(FailureReason.MODEL_TIMEOUT.value.lower(), "enrichment") from None
     except ValidationError:
@@ -158,22 +158,17 @@ def _normalize_ingredient_punctuation(value: str) -> str:
     return normalized
 
 
-async def _get_tags_and_allergens(
+async def _get_allergens(
     session,
     user_id: uuid.UUID | None,
     household_id: uuid.UUID | None,
 ):
-    tags = []
-    household = None
-    if household_id is not None:
-        tags = list((await session.scalars(select(Tag).where(_tag_filter(household_id)))).all())
-        household = await session.get(Household, household_id)
+    household = await session.get(Household, household_id) if household_id is not None else None
 
     household_allergens = set(household.allergens) if household and household.allergens else set()
     preferences = await session.get(UserPreferences, user_id) if user_id is not None else None
     personal_allergens = set(preferences.personal_allergens) if preferences and preferences.personal_allergens else set()
-    allergens = list(household_allergens | personal_allergens)
-    return [tag.name for tag in tags], allergens
+    return list(household_allergens | personal_allergens)
 
 
 async def _archive_thumbnail(recipe: Recipe) -> None:
@@ -202,12 +197,6 @@ async def _save_recipe(session, job: ImportJob, result: ImportResult) -> Recipe:
     recipe_data = result.recipe
     if recipe_data is None:
         raise ValueError("no recipe to save")
-    tags: list[Tag] = []
-    if recipe_data.tags:
-        tag_scope = _tag_filter(job.household_id) if job.household_id is not None else Tag.is_default.is_(True)
-        tags = list((await session.scalars(
-            select(Tag).where(tag_scope, func.lower(Tag.name).in_([name.lower() for name in recipe_data.tags]))
-        )).all())
     preferences = await session.get(UserPreferences, job.user_id)
     auto_substitute = bool(preferences and preferences.auto_substitute)
     metadata = result.metadata
@@ -238,8 +227,9 @@ async def _save_recipe(session, job: ImportJob, result: ImportResult) -> Recipe:
         allergen_status=recipe_data.allergen_status,
         overview=recipe_data.overview,
         title_evidence=recipe_data.title_evidence,
-        tags=tags,
+        taxonomy_version=1,
     )
+    recipe.set_taxonomy(normalize_taxonomy(recipe_data.taxonomy))
     sanitize_recipe(recipe)
     session.add(recipe)
     await session.flush()
@@ -344,7 +334,7 @@ async def _find_duplicate_recipe_id(session, job: ImportJob) -> uuid.UUID | None
     return None
 
 
-async def _run_pipeline(job: ImportJob, available_tags: list[str], allergens: list[str]) -> ImportResult:
+async def _run_pipeline(job: ImportJob, allergens: list[str]) -> ImportResult:
     if job.kind == ImportJobKind.URL:
         usage = gemini_svc.UsageTracker()
         captured_html = job.input.get("captured_html")
@@ -355,7 +345,7 @@ async def _run_pipeline(job: ImportJob, available_tags: list[str], allergens: li
             outcome, metadata, source_capture = await acquire_and_extract_url(job.input["url"], usage)
         if isinstance(outcome, FailedOutcome):
             raise ImportPipelineFailure(outcome.reason.value.lower(), outcome.failed_stage.value, _residential_attempt(outcome), _failure_summary(outcome))
-        recipe = await _enrich_v2(outcome.recipe, available_tags, allergens, usage)
+        recipe = await _enrich_v2(outcome.recipe, allergens, usage)
         return ImportResult(
             stage="transcript", recipe=recipe, metadata=metadata,
             outcome=outcome.outcome, issue_codes=[code.value for code in outcome.issue_codes],
@@ -368,7 +358,7 @@ async def _run_pipeline(job: ImportJob, available_tags: list[str], allergens: li
         outcome = await extract_pasted_text(job.input["text"], usage)
         if isinstance(outcome, FailedOutcome):
             raise ImportPipelineFailure(outcome.reason.value.lower(), outcome.failed_stage.value, summary=_failure_summary(outcome))
-        recipe = await _enrich_v2(outcome.recipe, available_tags, allergens, usage)
+        recipe = await _enrich_v2(outcome.recipe, allergens, usage)
         return ImportResult(
             stage="transcript", recipe=recipe, metadata=ImportMetadata(),
             outcome=outcome.outcome, issue_codes=[code.value for code in outcome.issue_codes],
@@ -404,7 +394,7 @@ async def _run_pipeline(job: ImportJob, available_tags: list[str], allergens: li
         outcome = await extract_image_transcript(transcript, usage)
         if isinstance(outcome, FailedOutcome):
             raise ImportPipelineFailure(outcome.reason.value.lower(), outcome.failed_stage.value, summary=_failure_summary(outcome))
-        recipe = await _enrich_v2(outcome.recipe, available_tags, allergens, usage)
+        recipe = await _enrich_v2(outcome.recipe, allergens, usage)
         return ImportResult(
             stage="transcript", recipe=recipe, metadata=ImportMetadata(),
             outcome=outcome.outcome, issue_codes=[code.value for code in outcome.issue_codes],
@@ -540,9 +530,9 @@ async def _process_job_in_scope(job_id: uuid.UUID) -> None:
                     await _event_for_job(session, job, "import_job.failed")
                     await session.commit()
                     return
-            available_tags, allergens = await _get_tags_and_allergens(session, job.user_id, job.household_id)
+            allergens = await _get_allergens(session, job.user_id, job.household_id)
             session.expunge(job)
-        result = await _run_pipeline(job, available_tags, allergens)
+        result = await _run_pipeline(job, allergens)
         async with async_session_maker() as session:
             current = await session.scalar(select(ImportJob).where(ImportJob.id == job_id).with_for_update())
             if current is None or current.status == ImportJobStatus.CANCELLED:
@@ -874,4 +864,5 @@ async def run() -> None:
         _push_loop(),
         _awaiting_children_loop(),
         run_health_probe(),
+        run_taxonomy_backfill(),
     )

@@ -1,5 +1,4 @@
 import copy
-import uuid
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -10,13 +9,11 @@ from api.database import get_async_session
 from api.models import (
     PublicRecipeOut,
     PublicRecipeLibraryAddRequest,
-    PublicTagOut,
     HouseholdMember,
     Recipe,
     RecipeOut,
     RecipePublicShare,
     RecipePublicShareLibraryAddition,
-    Tag,
 )
 from api.routes.recipes import _build_recipe_out, _get_household_ids_map, _link_recipe_to_household
 from api.services.embeddings import queue_recipe_embedding
@@ -47,7 +44,6 @@ async def _active_share(session: AsyncSession, token: str, lock: bool = False) -
 @router.get("/{token}", response_model=PublicRecipeOut)
 async def get_public_recipe(token: str, session: AsyncSession = Depends(get_async_session)) -> PublicRecipeOut:
     _, recipe = await _active_share(session, token)
-    public_tags = [PublicTagOut(name=tag.name, category=tag.category) for tag in recipe.tags]
     return PublicRecipeOut(
         title=recipe.title, servings=recipe.servings, total_time_minutes=recipe.total_time_minutes,
         total_time_provenance=recipe.total_time_provenance or {"status": "unknown"},
@@ -59,7 +55,7 @@ async def get_public_recipe(token: str, session: AsyncSession = Depends(get_asyn
         nutrition_status=recipe.nutrition_status or "unknown",
         allergen_status=recipe.allergen_status or "unknown", overview=recipe.overview,
         thumbnail_url=recipe.thumbnail_url,
-        source_url=recipe.source_url, components=recipe.components, tags=public_tags,
+        source_url=recipe.source_url, components=recipe.components, taxonomy=recipe.taxonomy,
     )
 
 
@@ -101,7 +97,8 @@ async def add_public_recipe_to_library(
         thumbnail_url=source.thumbnail_url, creator_handle=None, source_url=source.source_url,
         notes=None, components=copy.deepcopy(source.components),
     )
-    recipe.tags = [tag for tag in source.tags if tag.is_default]
+    recipe.set_taxonomy(source.taxonomy)
+    recipe.taxonomy_version = source.taxonomy_version
     session.add(recipe)
     await session.flush()
     await _link_recipe_to_household(session, recipe.id, body.household_id)

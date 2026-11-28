@@ -28,7 +28,7 @@ def _component_document(component: dict[str, Any]) -> dict[str, Any]:
 def build_embedding_document(recipe: Recipe) -> str:
     payload = {
         "title": recipe.title,
-        "tags": sorted(tag.name for tag in recipe.tags),
+        "taxonomy": recipe.taxonomy.model_dump(),
         "components": [_component_document(component) for component in recipe.components or []],
         "notes": recipe.notes,
         "total_time_minutes": recipe.total_time_minutes,

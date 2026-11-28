@@ -1,5 +1,5 @@
 import type { TFunction } from 'i18next'
-import type { ImportJob, MealPlanEntry, RecipeOut, Tag } from '@carrot/shared/types'
+import type { ImportJob, MealPlanEntry, RecipeOut } from '@carrot/shared/types'
 import { parseISODateLocal, toISODate } from '@carrot/shared/utils/dateUtils'
 import type { BrowsePreset } from '../BrowseScreen/helpers'
 import type { RecentActivity } from '../../storage/recentActivity'
@@ -67,11 +67,6 @@ export const getTonightKicker = (
   return [label, course, duration].filter(Boolean).join(' · ')
 }
 
-const DEFAULT_DESSERT_TAG_NAME = 'dessert'
-
-const isDessertTag = (tag: Tag) =>
-  tag.is_default && tag.category === 'meal' && tag.name.toLowerCase() === DEFAULT_DESSERT_TAG_NAME
-
 export type TonightState = 'loading' | 'error' | 'empty' | 'entry'
 
 export const getTonightState = (enabled: boolean, isLoading: boolean, hasError: boolean, entryCount: number): TonightState => {
@@ -82,7 +77,7 @@ export const getTonightState = (enabled: boolean, isLoading: boolean, hasError: 
 }
 
 export const getCourseLabel = (entry: MealPlanEntry, index: number, t: TFunction) => {
-  const isDessert = entry.recipe?.tags.some(isDessertTag)
+  const isDessert = entry.recipe?.taxonomy.dish_type === 'dessert'
   if (isDessert) return t('home.courseDessert')
 
   return index === 0 ? t('home.courseMain') : t('home.courseSide')

@@ -1,7 +1,8 @@
 import { useRef, useState, type FocusEventHandler, type ReactNode } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
-import type { RecipeOut, SaveComponent, Tag } from '@carrot/shared/types'
+import { taxonomyEntries, taxonomyLabel } from '@carrot/shared/taxonomy'
+import type { RecipeOut, SaveComponent } from '@carrot/shared/types'
 import { normalizeAllergenKey } from '../../pages/SettingsPage/helpers'
 import { proxyUrl } from '../../utils/imageUtils'
 import NetworkImage from '../NetworkImage'
@@ -34,7 +35,6 @@ interface RecipeViewLayoutProps {
   selectedServings: number | null
   onDecreaseServings: () => void
   onIncreaseServings: () => void
-  tags: Tag[]
   wakeLockActive: boolean
   onToggleWakeLock: () => void
   activeAllergens: string[]
@@ -85,7 +85,6 @@ const RecipeViewLayout = ({
   selectedServings,
   onDecreaseServings,
   onIncreaseServings,
-  tags,
   wakeLockActive,
   onToggleWakeLock,
   activeAllergens,
@@ -177,9 +176,9 @@ const RecipeViewLayout = ({
     <>
       <div className="flex flex-col gap-2">
         <div className="flex flex-wrap gap-1.5">
-          {tags.map((tag) => (
-            <Chip key={tag.id} tone="tag">
-              {tag.name}
+          {taxonomyEntries(recipe.taxonomy).map(({ group, slug }) => (
+            <Chip key={`${group}:${slug}`} tone="tag">
+              {taxonomyLabel(t, group, slug)}
             </Chip>
           ))}
           {allergens.map((allergen) => (

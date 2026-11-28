@@ -3,7 +3,6 @@ import type {
   RecipeOut,
   RecipeStats,
   AllergenRecheckStatus,
-  Tag,
   MealPlanEntry,
   MealPlanItemInput,
   UserPreferences,
@@ -439,44 +438,6 @@ export const createApiClient = (config: ApiClientConfig) => {
     );
     await throwOnError(res, "Upload failed");
     return res.json() as Promise<{ url: string }>;
-  };
-
-  // ── Tags ───────────────────────────────────────────────────────────────────
-
-  const listTags = async (): Promise<Tag[]> => {
-    const res = await apiFetch("/api/tags");
-    if (!res.ok) throw new Error("Failed to load tags");
-    return res.json() as Promise<Tag[]>;
-  };
-
-  const createTag = async (name: string): Promise<Tag> => {
-    const res = await apiFetch("/api/tags", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ name }),
-    });
-    await throwOnError(res, "Failed to create tag");
-    return res.json() as Promise<Tag>;
-  };
-
-  const addTagToRecipe = async (
-    recipeId: string,
-    tagId: string,
-  ): Promise<void> => {
-    const res = await apiFetch(`/api/recipes/${recipeId}/tags/${tagId}`, {
-      method: "POST",
-    });
-    if (!res.ok) throw new Error("Failed to add tag");
-  };
-
-  const removeTagFromRecipe = async (
-    recipeId: string,
-    tagId: string,
-  ): Promise<void> => {
-    const res = await apiFetch(`/api/recipes/${recipeId}/tags/${tagId}`, {
-      method: "DELETE",
-    });
-    if (!res.ok) throw new Error("Failed to remove tag");
   };
 
   // ── Meal Plan ──────────────────────────────────────────────────────────────
@@ -1200,10 +1161,6 @@ export const createApiClient = (config: ApiClientConfig) => {
     reorderRecipes,
     importRecipes,
     uploadThumbnail,
-    listTags,
-    createTag,
-    addTagToRecipe,
-    removeTagFromRecipe,
     listMealPlan,
     getNextMealPlanEntry,
     getNextMealPlanDay,

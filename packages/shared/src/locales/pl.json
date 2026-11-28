@@ -615,8 +615,12 @@
     "newHouseholdButton": "Nowe gospodarstwo",
     "joinWithCode": "Dołącz z kodem",
     "currentPeople_one": "Bieżące · {{count}} osoba",
+    "currentPeople_few": "Bieżące · {{count}} osoby",
+    "currentPeople_many": "Bieżące · {{count}} osób",
     "currentPeople_other": "Bieżące · {{count}} os.",
     "peopleCount_one": "{{count}} osoba",
+    "peopleCount_few": "{{count}} osoby",
+    "peopleCount_many": "{{count}} osób",
     "peopleCount_other": "{{count}} os.",
     "recipesSharedCount_one": "{{count}} przepis udostępniony",
     "recipesSharedCount_few": "{{count}} przepisy udostępnione",
@@ -637,6 +641,8 @@
     "shoppingCategoriesIntro": "Włączaj i wyłączaj kategorie i przeciągaj je, aby odpowiadały kolejności w Twoim sklepie.",
     "shoppingCategoryOtherDesc": "Zawsze włączona, obejmuje wszystko inne",
     "myRecipesSearch_one": "Szukaj w {{count}} przepisie",
+    "myRecipesSearch_few": "Szukaj w {{count}} przepisach",
+    "myRecipesSearch_many": "Szukaj w {{count}} przepisach",
     "myRecipesSearch_other": "Szukaj w {{count}} przepisach",
     "myRecipesAddedTo": "Przepisy dodane przez Ciebie do {{name}}",
     "myRecipesAddedPersonal": "Przepisy dodane przez Ciebie",
@@ -796,27 +802,7 @@
     "joinFailed": "Nie udało się dołączyć do gospodarstwa"
   },
   "tags": {
-    "tags": "Tagi",
-    "noTags": "Brak tagów",
-    "searchOrCreate": "Szukaj lub utwórz…",
-    "creating": "Tworzę…",
-    "createTag": "Utwórz '{{name}}'",
-    "noTagsAvailable": "Brak dostępnych tagów",
-    "allTagsAdded": "Wszystkie tagi już dodane",
-    "addTag": "Dodaj tag",
-    "editTags": "Edytuj tagi",
     "removeTag": "Usuń {{name}}",
-    "category": {
-      "meal": "Posiłek",
-      "protein": "Białko",
-      "carb": "Węglowodany",
-      "cuisine": "Kuchnia",
-      "time": "Czas",
-      "other": "Inne"
-    },
-    "addTagShort": "Tag",
-    "searchOrCreateTag": "Szukaj lub utwórz tag",
-    "createTagLabel": "Utwórz tag",
     "noMatchingTags": "Brak pasujących tagów"
   },
   "addRecipe": {
@@ -1017,48 +1003,6 @@
       "unknown_error": "Import nieoczekiwanie si? nie powi?d?. Spr?buj ponownie."
     }
   },
-  "defaultTags": {
-    "Vegetarian": "Wegetariańskie",
-    "Vegan": "Wegańskie",
-    "Gluten_Free": "Bezglutenowe",
-    "Dairy_Free": "Bez nabiału",
-    "Keto": "Keto",
-    "Low_Carb": "Niskowęglowodanowe",
-    "Breakfast": "Śniadanie",
-    "Lunch": "Lunch",
-    "Dinner": "Obiad",
-    "Snack": "Przekąska",
-    "Dessert": "Deser",
-    "Drink": "Napój",
-    "Quick": "Szybkie",
-    "Grilled": "Z grilla",
-    "Baked": "Pieczone",
-    "One_Pot": "Jednogarnkowe",
-    "High_Protein": "Wysokobiałkowe",
-    "Comfort_Food": "Jedzenie na pocieszenie",
-    "Italian": "Włoskie",
-    "Asian": "Azjatyckie",
-    "Chicken": "Kurczak",
-    "Beef": "Wołowina",
-    "Pork": "Wieprzowina",
-    "Fish": "Ryba",
-    "Seafood": "Owoce morza",
-    "Turkey": "Indyk",
-    "Tofu": "Tofu",
-    "Eggs": "Jajka",
-    "Potatoes": "Ziemniaki",
-    "Rice": "Ryż",
-    "Pasta": "Makaron",
-    "Bread": "Chleb",
-    "Noodles": "Makaron azjatycki",
-    "Mexican": "Meksykańskie",
-    "Indian": "Indyjskie",
-    "Mediterranean": "Śródziemnomorskie",
-    "French": "Francuskie",
-    "American": "Amerykańskie",
-    "Medium": "Średnie",
-    "Long": "Długie"
-  },
   "languages": {
     "en": "English",
     "de": "Deutsch",
@@ -1243,5 +1187,102 @@
   "selectionDrawer": {
     "clearSearch": "Wyczyść wyszukiwanie",
     "allRecipes": "Wszystkie przepisy"
+  },
+  "taxonomy": {
+    "group": {
+      "dishType": "Rodzaj dania",
+      "meal": "Posiłek",
+      "time": "Czas",
+      "diet": "Dieta",
+      "protein": "Białko",
+      "carb": "Węglowodany",
+      "cuisine": "Kuchnia",
+      "method": "Metoda"
+    },
+    "dishType": {
+      "breakfast": "Śniadanie",
+      "main": "Danie główne",
+      "soup": "Zupa",
+      "salad": "Sałatka",
+      "side": "Dodatek",
+      "dessert": "Deser",
+      "baking": "Wypieki",
+      "snack": "Przekąska",
+      "drink": "Napój",
+      "sauce": "Sos"
+    },
+    "meal": {
+      "breakfast": "Śniadanie",
+      "lunch": "Lunch",
+      "dinner": "Obiad",
+      "snack": "Przekąska"
+    },
+    "time": {
+      "lte15": "≤ 15 min",
+      "lte30": "≤ 30 min",
+      "lte60": "≤ 60 min",
+      "gt60": "> 60 min"
+    },
+    "diet": {
+      "vegetarian": "Wegetariańskie",
+      "vegan": "Wegańskie",
+      "gluten-free": "Bezglutenowe",
+      "dairy-free": "Bez nabiału",
+      "low-carb": "Niskowęglowodanowe",
+      "keto": "Keto",
+      "high-protein": "Wysokobiałkowe"
+    },
+    "protein": {
+      "chicken": "Kurczak",
+      "beef": "Wołowina",
+      "pork": "Wieprzowina",
+      "lamb": "Jagnięcina",
+      "turkey": "Indyk",
+      "fish": "Ryba",
+      "seafood": "Owoce morza",
+      "eggs": "Jajka",
+      "tofu-tempeh": "Tofu i tempeh",
+      "beans-lentils": "Fasola i soczewica",
+      "none": "Bez białka"
+    },
+    "carb": {
+      "pasta": "Makaron",
+      "noodles": "Kluski",
+      "rice": "Ryż",
+      "potatoes": "Ziemniaki",
+      "bread": "Pieczywo",
+      "grains": "Kasze i zboża",
+      "wraps": "Tortille",
+      "none": "Bez węglowodanów"
+    },
+    "cuisine": {
+      "italian": "Włoska",
+      "french": "Francuska",
+      "german": "Niemiecka",
+      "spanish": "Hiszpańska",
+      "greek": "Grecka",
+      "middle-eastern": "Bliskowschodnia",
+      "indian": "Indyjska",
+      "chinese": "Chińska",
+      "japanese": "Japońska",
+      "thai": "Tajska",
+      "korean": "Koreańska",
+      "vietnamese": "Wietnamska",
+      "mexican": "Meksykańska",
+      "american": "Amerykańska"
+    },
+    "method": {
+      "baked": "Pieczone",
+      "grilled": "Grillowane",
+      "one-pot": "Jednogarnkowe",
+      "air-fryer": "Frytkownica",
+      "slow-cooker": "Wolnowar",
+      "no-cook": "Bez gotowania",
+      "comfort-food": "Comfort food",
+      "meal-prep": "Meal prep"
+    },
+    "editTags": "Edytuj tagi",
+    "noTags": "Brak tagów",
+    "allergyHint": "Oznacz „bezglutenowe” lub „bez nabiału” tylko wtedy, gdy masz pewność."
   }
 }

@@ -2,13 +2,20 @@ import { useCallback, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { toast } from '@heroui/react'
-import type { ImportJob, RecipeOut, Tag } from '@carrot/shared/types'
+import type { ImportJob, RecipeOut } from '@carrot/shared/types'
 import PageHeader from '../../components/PageHeader'
 import NextMealCard from '../../components/NextMealCard'
 import RecipesTable from '../../components/RecipesTable'
 import { deleteRecipe } from '../../api/client'
 import { useHousehold } from '../../context/HouseholdContext'
 import { useSemanticRecipeSearch } from '@carrot/shared/hooks/useRecipes'
+import {
+  activeFilterCount,
+  availableGroups,
+  EMPTY_FILTERS,
+  toggleFilterValue,
+  type TaxonomyGroup,
+} from '@carrot/shared/taxonomy'
 import RecipeSearchInput from './RecipeSearchInput'
 import SearchOverlay from './SearchOverlay'
 import FilterBar from './FilterBar'
@@ -31,7 +38,6 @@ import {
 interface RecipesPageProps {
   recipes: RecipeOut[]
   loading: boolean
-  allTags: Tag[]
   onRecipeUpdated: (r: RecipeOut) => void
   onRecipeDeleted: (id: string) => void
   importJobs: ImportJob[]
@@ -45,7 +51,6 @@ interface RecipesPageProps {
 const RecipesPage = ({
   recipes,
   loading,
-  allTags,
   onRecipeUpdated,
   onRecipeDeleted,
   importJobs,
@@ -61,18 +66,10 @@ const RecipesPage = ({
   const navigate = useNavigate()
   const { openRecipe } = useRouteNavigation()
   const filters = useMemo(
-    () =>
-      parseRecipeFilters(
-        new URLSearchParams(location.search),
-        new Set(allTags.map((tag) => tag.id))
-      ),
-    [allTags, location.search]
+    () => parseRecipeFilters(new URLSearchParams(location.search)),
+    [location.search]
   )
-  const filterFavourites = filters.favourites
-  const selectedTagIds = useMemo(
-    () => new Set(filters.tagIds),
-    [filters.tagIds]
-  )
+  const hasActiveFilters = activeFilterCount(filters) > 0
   const searchQuery = filters.q
   const [deleteTarget, setDeleteTarget] = useState<RecipeOut | null>(null)
   const [deleting, setDeleting] = useState(false)
@@ -84,20 +81,15 @@ const RecipesPage = ({
     recipes,
     favouriteOverrides
   )
-  const displayed = filterAndSortRecipes(
-    recipesWithOverrides,
-    filterFavourites,
-    allTags,
-    selectedTagIds
-  )
+  const displayed = filterAndSortRecipes(recipesWithOverrides, filters)
+  const filterGroups = useMemo(() => availableGroups(recipes).groups, [recipes])
 
   const query = searchQuery.trim().toLowerCase()
   const { semanticRecipes, isSemanticLoading } = useSemanticRecipeSearch(
     searchQuery,
     activeHouseholdId ?? 'personal'
   )
-  const showImportJobs =
-    !query && !filterFavourites && selectedTagIds.size === 0
+  const showImportJobs = !query && !hasActiveFilters
   const titleMatches = searchTitleMatches(recipes, query)
   const rawIngredientMatches = searchIngredientMatches(recipes, query)
   const titleMatchIds = new Set(titleMatches.map((recipe) => recipe.id))
@@ -136,19 +128,16 @@ const RecipesPage = ({
   )
 
   const handleClearFilters = useCallback(() => {
-    updateFilters({ ...filters, favourites: false, tagIds: [] })
+    updateFilters({ ...EMPTY_FILTERS, q: filters.q })
   }, [filters, updateFilters])
 
   const handleToggleFilterFavourites = useCallback(() => {
-    updateFilters({ ...filters, favourites: !filters.favourites })
+    updateFilters({ ...filters, favourite: !filters.favourite })
   }, [filters, updateFilters])
 
-  const handleToggleTag = useCallback(
-    (tagId: string) => {
-      const next = new Set(filters.tagIds)
-      if (next.has(tagId)) next.delete(tagId)
-      else next.add(tagId)
-      updateFilters({ ...filters, tagIds: [...next] })
+  const handleToggleGroupValue = useCallback(
+    (group: TaxonomyGroup, slug: string) => {
+      updateFilters(toggleFilterValue(filters, group, slug))
     },
     [filters, updateFilters]
   )
@@ -198,11 +187,10 @@ const RecipesPage = ({
         </div>
 
         <FilterBar
-          allTags={allTags}
-          filterFavourites={filterFavourites}
+          groups={filterGroups}
+          filters={filters}
           onToggleFilterFavourites={handleToggleFilterFavourites}
-          selectedTagIds={selectedTagIds}
-          onToggleTag={handleToggleTag}
+          onToggleGroupValue={handleToggleGroupValue}
           shownCount={displayed.length}
           totalCount={recipes.length}
           onClearAll={handleClearFilters}
@@ -225,8 +213,8 @@ const RecipesPage = ({
           <NoRecipesEmptyState onAddRecipe={onAddRecipe} />
         ) : displayed.length === 0 ? (
           <NoMatchingRecipesEmptyState
-            filterFavourites={filterFavourites}
-            filterTag={selectedTagIds.size > 0}
+            filterFavourites={filters.favourite}
+            filterTag={activeFilterCount({ ...filters, favourite: false }) > 0}
             onClearFilters={handleClearFilters}
           />
         ) : (
@@ -239,7 +227,7 @@ const RecipesPage = ({
                   onView={() => openView(r)}
                   onEdit={() => openEdit(r)}
                   onDelete={() => setDeleteTarget(r)}
-                  onToggleTag={handleToggleTag}
+                  onToggleTag={handleToggleGroupValue}
                   onToggleFavourite={() => handleToggleFavourite(r)}
                 />
               ))}

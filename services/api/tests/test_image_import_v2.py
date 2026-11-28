@@ -69,13 +69,13 @@ async def test_image_worker_uses_v2_outcome_and_keeps_source(monkeypatch, source
             steps=[StepEvidence(text="Mix and bake.", evidence_ids=["image_transcript:0"])],
         )]))
 
-    async def enrich(recipe, tags, allergens, usage):
+    async def enrich(recipe, allergens, usage):
         return RecipeExtraction(title=recipe.title, components=[])
 
     monkeypatch.setattr(gemini, "transcribe_image_text", transcribe)
     monkeypatch.setattr(import_worker, "extract_image_transcript", extract)
     monkeypatch.setattr(import_worker, "_enrich_v2", enrich)
-    result = await import_worker._run_pipeline(_job(), [], [])
+    result = await import_worker._run_pipeline(_job(), [])
 
     assert vision_calls == [(b"image", "image/jpeg", "vision-test")]
     assert v2_calls == [source_text]
@@ -102,7 +102,7 @@ async def test_unreadable_and_no_recipe_fail_with_typed_codes(monkeypatch, trans
     monkeypatch.setattr(gemini, "transcribe_image_text", transcribe)
     monkeypatch.setattr(import_worker, "extract_image_transcript", extract)
     with pytest.raises(import_worker.ImportPipelineFailure) as error:
-        await import_worker._run_pipeline(_job(), [], [])
+        await import_worker._run_pipeline(_job(), [])
     assert error.value.code == reason
 
 
@@ -179,7 +179,7 @@ async def test_long_transcript_fails_without_losing_text(monkeypatch):
 
     monkeypatch.setattr(gemini, "transcribe_image_text", transcribe)
     with pytest.raises(import_worker.ImportPipelineFailure) as error:
-        await import_worker._run_pipeline(_job(), [], [])
+        await import_worker._run_pipeline(_job(), [])
     assert error.value.code == "invalid_input"
     assert error.value.stage == "transcript"
 
@@ -203,6 +203,6 @@ async def test_partial_image_recipe_keeps_v2_issue_and_outcome(monkeypatch):
     monkeypatch.setattr(gemini, "transcribe_image_text", transcribe)
     monkeypatch.setattr(import_worker, "extract_image_transcript", extract)
     monkeypatch.setattr(import_worker, "_enrich_v2", enrich)
-    result = await import_worker._run_pipeline(_job(), [], [])
+    result = await import_worker._run_pipeline(_job(), [])
     assert result.outcome == "incomplete"
     assert result.issue_codes == ["MISSING_INSTRUCTIONS"]

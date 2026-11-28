@@ -1,3 +1,4 @@
+import type { RecipeTaxonomy } from '@carrot/shared/taxonomy'
 import { parseServings } from '@carrot/shared/utils/servings'
 import type {
   RecipeOut,
@@ -205,7 +206,6 @@ export const getShoppingListIngredient = (
 interface RecipeUpdateFromRecipeOverrides {
   components: SaveComponent[]
   notes: string | null
-  tagIds: string[]
 }
 
 export const buildRecipeUpdateFromRecipe = (
@@ -224,14 +224,13 @@ export const buildRecipeUpdateFromRecipe = (
   source_url: recipe.source_url,
   notes: overrides.notes,
   components: overrides.components,
-  tag_ids: overrides.tagIds,
 })
 
 export const buildRecipeUpdateFromDraft = (
   draft: EditState,
   recipe: RecipeOut,
   notes: string,
-  tagIds: string[]
+  taxonomy: RecipeTaxonomy
 ): RecipeSaveRequest => ({
   title: draft.title,
   servings: parseServings(draft.servings),
@@ -246,7 +245,10 @@ export const buildRecipeUpdateFromDraft = (
   source_url: recipe.source_url,
   notes: notes.trim() || null,
   components: draft.components,
-  tag_ids: tagIds,
+  taxonomy:
+    JSON.stringify(taxonomy) === JSON.stringify(recipe.taxonomy)
+      ? undefined
+      : taxonomy,
 })
 
 export const RAIL_VISIBLE_STORAGE_KEY = 'cook-mode-ingredient-rail'
@@ -309,6 +311,13 @@ export const resolveRailTargets = (components: SaveComponent[]): number[] => {
   const showHeaders = showRailComponentHeaders(components)
 
   return resolveStepAnchors(components).map((anchor) =>
-    anchor ? railFlatIndex(components, showHeaders, anchor.componentIndex, anchor.ingredientIndex) : 0
+    anchor
+      ? railFlatIndex(
+          components,
+          showHeaders,
+          anchor.componentIndex,
+          anchor.ingredientIndex
+        )
+      : 0
   )
 }

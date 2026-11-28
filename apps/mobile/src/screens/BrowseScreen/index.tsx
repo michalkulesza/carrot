@@ -6,9 +6,8 @@ import * as Haptics from 'expo-haptics'
 import { useRouter } from 'expo-router'
 import { useHeaderHeight } from 'expo-router/react-navigation'
 import { useRecipes, useSemanticRecipeSearch } from '@carrot/shared/hooks/useRecipes'
-import { useTags } from '@carrot/shared/hooks/useTags'
 import type { RecipeOut } from '@carrot/shared/types'
-import { groupTagsByCategory, matchesTagFilters } from '@carrot/shared/utils/tagFilters'
+import { activeFilterCount, availableGroups, matchesFilters } from '@carrot/shared/taxonomy'
 import { AppText, RecipeRow } from '../../components/ui'
 import { useScreenLoading } from '../../hooks/useScreenLoading'
 import { useHousehold } from '../../context/HouseholdContext'
@@ -47,7 +46,6 @@ const BrowseScreen = () => {
   const { isLoadingHouseholds, activeHouseholdId } = useHousehold()
   const dataQueriesEnabled = !authLoading && user !== null && !isLoadingHouseholds && activeHouseholdId != null
   const { recipes, isLoading, isFetching, error } = useRecipes(dataQueriesEnabled)
-  const { tags } = useTags()
 
   const [query, setQuery] = useState('')
   const deferredQuery = useDeferredValue(query)
@@ -59,8 +57,10 @@ const BrowseScreen = () => {
     () => listRef.current?.scrollToOffset({ offset: -headerHeight, animated: false }),
     [headerHeight],
   )
-  const { filters, setSort, toggleTag, toggleFavourites, clearTags, clearFilters } = useBrowseFilters(scrollToTop)
-  const { sort, tagIds: selectedTagIds, favouritesOnly: filterFavourites } = filters
+  const { filters, setSort, toggleGroupValue, toggleFavourites, clearGroup, clearFilters } =
+    useBrowseFilters(scrollToTop)
+  const { sort } = filters
+  const hasActiveFilters = activeFilterCount(filters) > 0
 
   const handleSearchChangeText = useCallback((e: { nativeEvent: { text: string } }) => setQuery(e.nativeEvent.text), [])
   const handleSearchCancel = useCallback(() => {
@@ -110,12 +110,10 @@ const BrowseScreen = () => {
     if (searchActive) {
       return sortedRecipes.filter((r) => recipeIndex.normalizedTitles.get(r.id)?.includes(normalizedQuery))
     }
-    if (selectedTagIds.size === 0 && !filterFavourites) return sortedRecipes
+    if (!hasActiveFilters) return sortedRecipes
 
-    return sortedRecipes.filter(
-      (r) => matchesTagFilters(r.tags, tags, selectedTagIds) && (!filterFavourites || r.is_favourite),
-    )
-  }, [sortedRecipes, searchActive, normalizedQuery, recipeIndex, selectedTagIds, filterFavourites, tags])
+    return sortedRecipes.filter((r) => matchesFilters(r, filters))
+  }, [sortedRecipes, searchActive, normalizedQuery, recipeIndex, hasActiveFilters, filters])
 
   const similarRecipes = useMemo(() => {
     if (!searchActive) return []
@@ -158,7 +156,7 @@ const BrowseScreen = () => {
     (event: LayoutChangeEvent) => setFilterBarHeight(event.nativeEvent.layout.height),
     [],
   )
-  const groupedFilterTags = useMemo(() => groupTagsByCategory(tags), [tags])
+  const filterGroups = useMemo(() => availableGroups(recipes).groups, [recipes])
 
   recipeLookupRef.current = useMemo(() => {
     const lookup = new Map<string, RecipeOut>()
@@ -227,12 +225,12 @@ const BrowseScreen = () => {
   const listEmpty = useMemo(
     () => (
       <BrowseEmpty
-        hasActiveFilters={selectedTagIds.size > 0 || filterFavourites}
+        hasActiveFilters={hasActiveFilters}
         onClearFilters={handleClearFilters}
         onAddRecipe={handleAddRecipe}
       />
     ),
-    [filterFavourites, selectedTagIds.size, handleClearFilters, handleAddRecipe],
+    [hasActiveFilters, handleClearFilters, handleAddRecipe],
   )
 
   if (busy) {
@@ -277,11 +275,10 @@ const BrowseScreen = () => {
       </LayoutAnimationConfig>
       {!searchActive && (
         <FilterBar
-          groupedTags={groupedFilterTags}
-          selectedTagIds={selectedTagIds}
-          filterFavourites={filterFavourites}
-          onToggleTag={toggleTag}
-          onClearCategory={clearTags}
+          groups={filterGroups}
+          filters={filters}
+          onToggleGroupValue={toggleGroupValue}
+          onClearGroup={clearGroup}
           onToggleFavourites={toggleFavourites}
           top={headerHeight}
           onLayout={handleFilterBarLayout}

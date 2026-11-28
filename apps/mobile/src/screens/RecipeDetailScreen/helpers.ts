@@ -8,6 +8,7 @@ import type {
   SaveComponent,
   ShoppingCategory,
 } from '@carrot/shared/types'
+import { EMPTY_TAXONOMY, type RecipeTaxonomy } from '@carrot/shared/taxonomy'
 import { getImperialCupQty } from '@carrot/shared/utils/ingredientScaling'
 import { effectiveAllergenFlag } from '@carrot/shared/utils/allergenKeys'
 import {
@@ -73,6 +74,7 @@ export interface EditDraft {
   fat: string
   carbs: string
   thumbnail_url: string | null
+  taxonomy: RecipeTaxonomy
   components: EditComponent[]
 }
 
@@ -85,6 +87,7 @@ export const buildEmptyDraft = (): EditDraft => ({
   fat: '',
   carbs: '',
   thumbnail_url: null,
+  taxonomy: EMPTY_TAXONOMY,
   components: [
     {
       name: '',
@@ -108,6 +111,7 @@ export const buildDraft = (recipe: RecipeOut): EditDraft => ({
   fat: recipe.fat_per_serving?.toString() ?? '',
   carbs: recipe.carbs_per_serving?.toString() ?? '',
   thumbnail_url: recipe.thumbnail_url,
+  taxonomy: recipe.taxonomy,
   components: recipe.components.map((component) => {
     const shoppingListCategories = component.shopping_list_categories ?? []
     const ingredients = (component.ingredients as Array<string | StructuredIngredient>).map((raw) =>
@@ -145,7 +149,6 @@ export const buildRecipeSaveRequest = (
   source_url: recipe.source_url,
   notes: recipe.notes,
   components: recipe.components,
-  tag_ids: recipe.tags.map((tag) => tag.id),
   ...overrides,
 })
 
@@ -181,31 +184,32 @@ const buildDraftComponent = (component: EditComponent) => {
   }
 }
 
-export const buildEditRecipeSaveRequest = (
-  recipe: RecipeOut,
-  draft: EditDraft,
-): RecipeSaveRequest => ({
-  ...buildDraftFields(draft),
-  source_url: recipe.source_url ?? null,
-  notes: recipe.notes ?? null,
-  creator_handle: recipe.creator_handle ?? null,
-  components: draft.components.map((component, componentIndex) => {
-    const stored = recipe.components[componentIndex]
+export const buildEditRecipeSaveRequest = (recipe: RecipeOut, draft: EditDraft): RecipeSaveRequest => {
+  const isTaxonomyChanged = JSON.stringify(draft.taxonomy) !== JSON.stringify(recipe.taxonomy)
 
-    return {
-      ...buildDraftComponent(component),
-      metric_ingredients: stored?.metric_ingredients ?? null,
-      imperial_ingredients: stored?.imperial_ingredients ?? null,
-      metric_steps: stored?.metric_steps ?? null,
-      imperial_steps: stored?.imperial_steps ?? null,
-    }
-  }),
-  tag_ids: recipe.tags.map((tag) => tag.id),
-})
+  return {
+    ...buildDraftFields(draft),
+    source_url: recipe.source_url ?? null,
+    notes: recipe.notes ?? null,
+    creator_handle: recipe.creator_handle ?? null,
+    components: draft.components.map((component, componentIndex) => {
+      const stored = recipe.components[componentIndex]
+
+      return {
+        ...buildDraftComponent(component),
+        metric_ingredients: stored?.metric_ingredients ?? null,
+        imperial_ingredients: stored?.imperial_ingredients ?? null,
+        metric_steps: stored?.metric_steps ?? null,
+        imperial_steps: stored?.imperial_steps ?? null,
+      }
+    }),
+    taxonomy: isTaxonomyChanged ? draft.taxonomy : undefined,
+  }
+}
 
 export const buildNewRecipeSaveRequest = (
   draft: EditDraft,
-  { tagIds, notes }: { tagIds: string[]; notes: string | null },
+  { notes }: { notes: string | null },
 ): RecipeSaveRequest => ({
   ...buildDraftFields(draft),
   source_url: null,
@@ -218,7 +222,7 @@ export const buildNewRecipeSaveRequest = (
     metric_steps: null,
     imperial_steps: null,
   })),
-  tag_ids: tagIds,
+  taxonomy: draft.taxonomy,
 })
 
 export const getReadingMetrics = (fontSizeIndex: number) => {

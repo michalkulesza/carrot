@@ -770,27 +770,7 @@
     "joinFailed": "Failed to join household"
   },
   "tags": {
-    "tags": "Tags",
-    "noTags": "No tags",
-    "searchOrCreate": "Search or create…",
-    "creating": "Creating…",
-    "createTag": "Create \"{{name}}\"",
-    "noTagsAvailable": "No tags available",
-    "allTagsAdded": "All tags already added",
-    "addTag": "Add tag",
-    "editTags": "Edit tags",
     "removeTag": "Remove {{name}}",
-    "category": {
-      "meal": "Meal",
-      "protein": "Protein",
-      "carb": "Carb",
-      "cuisine": "Cuisine",
-      "time": "Time",
-      "other": "Other"
-    },
-    "addTagShort": "Tag",
-    "searchOrCreateTag": "Search or create a tag",
-    "createTagLabel": "Create tag",
     "noMatchingTags": "No matching tags"
   },
   "addRecipe": {
@@ -929,48 +909,6 @@
       "invalid_model_response": "The extraction response was invalid.",
       "unknown_error": "The import failed unexpectedly. Try again."
     }
-  },
-  "defaultTags": {
-    "Vegetarian": "Vegetarian",
-    "Vegan": "Vegan",
-    "Gluten_Free": "Gluten-Free",
-    "Dairy_Free": "Dairy-Free",
-    "Keto": "Keto",
-    "Low_Carb": "Low-Carb",
-    "Breakfast": "Breakfast",
-    "Lunch": "Lunch",
-    "Dinner": "Dinner",
-    "Snack": "Snack",
-    "Dessert": "Dessert",
-    "Drink": "Drink",
-    "Quick": "Quick",
-    "Grilled": "Grilled",
-    "Baked": "Baked",
-    "One_Pot": "One-Pot",
-    "High_Protein": "High-Protein",
-    "Comfort_Food": "Comfort Food",
-    "Italian": "Italian",
-    "Asian": "Asian",
-    "Chicken": "Chicken",
-    "Beef": "Beef",
-    "Pork": "Pork",
-    "Fish": "Fish",
-    "Seafood": "Seafood",
-    "Turkey": "Turkey",
-    "Tofu": "Tofu",
-    "Eggs": "Eggs",
-    "Potatoes": "Potatoes",
-    "Rice": "Rice",
-    "Pasta": "Pasta",
-    "Bread": "Bread",
-    "Noodles": "Noodles",
-    "Mexican": "Mexican",
-    "Indian": "Indian",
-    "Mediterranean": "Mediterranean",
-    "French": "French",
-    "American": "American",
-    "Medium": "Medium",
-    "Long": "Long"
   },
   "shoppingList": {
     "title": "Shopping List",
@@ -1193,5 +1131,102 @@
   "selectionDrawer": {
     "clearSearch": "Clear search",
     "allRecipes": "All recipes"
+  },
+  "taxonomy": {
+    "group": {
+      "dishType": "Dish type",
+      "meal": "Meal",
+      "time": "Time",
+      "diet": "Diet",
+      "protein": "Protein",
+      "carb": "Carb",
+      "cuisine": "Cuisine",
+      "method": "Method"
+    },
+    "dishType": {
+      "breakfast": "Breakfast",
+      "main": "Main",
+      "soup": "Soup",
+      "salad": "Salad",
+      "side": "Side",
+      "dessert": "Dessert",
+      "baking": "Baking",
+      "snack": "Snack",
+      "drink": "Drink",
+      "sauce": "Sauce"
+    },
+    "meal": {
+      "breakfast": "Breakfast",
+      "lunch": "Lunch",
+      "dinner": "Dinner",
+      "snack": "Snack"
+    },
+    "time": {
+      "lte15": "≤ 15 min",
+      "lte30": "≤ 30 min",
+      "lte60": "≤ 60 min",
+      "gt60": "> 60 min"
+    },
+    "diet": {
+      "vegetarian": "Vegetarian",
+      "vegan": "Vegan",
+      "gluten-free": "Gluten-free",
+      "dairy-free": "Dairy-free",
+      "low-carb": "Low-carb",
+      "keto": "Keto",
+      "high-protein": "High-protein"
+    },
+    "protein": {
+      "chicken": "Chicken",
+      "beef": "Beef",
+      "pork": "Pork",
+      "lamb": "Lamb",
+      "turkey": "Turkey",
+      "fish": "Fish",
+      "seafood": "Seafood",
+      "eggs": "Eggs",
+      "tofu-tempeh": "Tofu & tempeh",
+      "beans-lentils": "Beans & lentils",
+      "none": "No protein"
+    },
+    "carb": {
+      "pasta": "Pasta",
+      "noodles": "Noodles",
+      "rice": "Rice",
+      "potatoes": "Potatoes",
+      "bread": "Bread",
+      "grains": "Grains",
+      "wraps": "Wraps",
+      "none": "No carbs"
+    },
+    "cuisine": {
+      "italian": "Italian",
+      "french": "French",
+      "german": "German",
+      "spanish": "Spanish",
+      "greek": "Greek",
+      "middle-eastern": "Middle Eastern",
+      "indian": "Indian",
+      "chinese": "Chinese",
+      "japanese": "Japanese",
+      "thai": "Thai",
+      "korean": "Korean",
+      "vietnamese": "Vietnamese",
+      "mexican": "Mexican",
+      "american": "American"
+    },
+    "method": {
+      "baked": "Baked",
+      "grilled": "Grilled",
+      "one-pot": "One-pot",
+      "air-fryer": "Air fryer",
+      "slow-cooker": "Slow cooker",
+      "no-cook": "No-cook",
+      "comfort-food": "Comfort food",
+      "meal-prep": "Meal prep"
+    },
+    "editTags": "Edit tags",
+    "noTags": "No tags",
+    "allergyHint": "Only mark gluten-free or dairy-free if you're sure."
   }
 }

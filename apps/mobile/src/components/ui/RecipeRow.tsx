@@ -4,7 +4,7 @@ import Animated, { type EntryOrExitLayoutType } from 'react-native-reanimated'
 import { Link } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import type { RecipeOut } from '@carrot/shared/types'
-import { tTag } from '@carrot/shared/utils/tagUtils'
+import { taxonomyEntries, taxonomyLabel } from '@carrot/shared/taxonomy'
 import AppText from './AppText'
 import FavouriteButton from './FavouriteButton'
 import PillRow from './PillRow'
@@ -36,12 +36,15 @@ const RecipeRow = ({
 }: RecipeRowProps) => {
   const { t } = useTranslation()
   const { animatedStyle, onPressIn, onPressOut } = usePressScale()
-  const { id, title, tags, total_time_minutes: minutes, kcal_per_serving: kcal, is_favourite: favourite } = recipe
+  const { id, title, taxonomy, total_time_minutes: minutes, kcal_per_serving: kcal, is_favourite: favourite } = recipe
 
   const meta = [minutes ? t('browse.minutes', { count: minutes }) : null, kcal ? t('browse.kcal', { count: kcal }) : null]
     .filter(Boolean)
     .join(' · ')
-  const tagItems = useMemo(() => tags.map((tag) => ({ key: tag.id, label: tTag(tag.name, t) })), [tags, t])
+  const tagItems = useMemo(
+    () => taxonomyEntries(taxonomy).map(({ group, slug }) => ({ key: `${group}:${slug}`, label: taxonomyLabel(t, group, slug) })),
+    [taxonomy, t],
+  )
   const tagItemsKey = tagItems.map((item) => item.label).join('|')
   const favouriteLabel = favourite ? t('recipes.removeFromFavourites') : t('recipes.addToFavourites')
 

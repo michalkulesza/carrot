@@ -36,7 +36,6 @@ from api.models import (
     RecipeSaveRequest,
     clamp_servings,
     SaveComponent,
-    Tag,
     recipe_households_table,
     recipe_related_recipes_table,
     user_recipe_favourites_table,
@@ -57,6 +56,7 @@ from api.services.linked_recipes import (
     without_self_links,
 )
 from api.services.text_sanitizing import sanitize_recipe
+from api.taxonomy import RecipeTaxonomy, normalize_taxonomy
 from api.users import User, current_active_user, presence_nickname
 
 router = APIRouter(prefix="/recipes", tags=["recipes"])
@@ -113,14 +113,11 @@ def _public_share_token() -> str:
     return secrets.token_urlsafe(32)
 
 
-async def _set_tags(session: AsyncSession, recipe: Recipe, tag_ids: list[uuid.UUID], household_id: uuid.UUID) -> None:
-    await session.refresh(recipe, attribute_names=["tags"])
-    if not tag_ids:
-        recipe.tags = []
+def _apply_taxonomy(recipe: Recipe, taxonomy: RecipeTaxonomy | None) -> None:
+    if taxonomy is None:
         return
-    tag_filter = or_(Tag.is_default.is_(True), Tag.household_id == household_id)
-    result = await session.execute(select(Tag).where(Tag.id.in_(tag_ids), tag_filter))
-    recipe.tags = list(result.scalars().all())
+    recipe.set_taxonomy(normalize_taxonomy(taxonomy))
+    recipe.taxonomy_user_edited = True
 
 
 async def _get_favourite_ids(session: AsyncSession, user_id: uuid.UUID) -> set[uuid.UUID]:
@@ -577,7 +574,7 @@ async def save_recipe(
     session.add(recipe)
     await session.flush()
     await _link_recipe_to_household(session, recipe.id, household_id)
-    await _set_tags(session, recipe, body.tag_ids, household_id)
+    _apply_taxonomy(recipe, body.taxonomy)
     await session.flush()
     await enqueue_recipe_allergen_check(session, recipe.id)
     await queue_recipe_embedding(session, recipe)
@@ -755,7 +752,7 @@ async def update_recipe(
         if not ((issue == "MISSING_INGREDIENTS" and has_ingredients)
                 or (issue == "MISSING_INSTRUCTIONS" and has_steps))
     ]
-    await _set_tags(session, recipe, body.tag_ids, household_id)
+    _apply_taxonomy(recipe, body.taxonomy)
 
     await session.flush()
     if ingredients_changed:
@@ -810,62 +807,6 @@ async def dismiss_recipe_issue(
     await session.refresh(recipe)
     await broadcaster.publish(get_scope_key("recipes", user.id, household_id), {"type": "recipe_changed", "id": str(recipe.id)})
     return _build_recipe_out(recipe)
-
-
-@router.post("/{recipe_id}/tags/{tag_id}", status_code=204)
-async def add_tag_to_recipe(
-    recipe_id: uuid.UUID,
-    tag_id: uuid.UUID,
-    user: User = Depends(current_active_user),
-    session: AsyncSession = Depends(get_async_session),
-    household_id: uuid.UUID = Depends(get_active_household_id),
-) -> None:
-    recipe_result = await session.execute(
-        select(Recipe).where(_recipe_write_filter(household_id, recipe_id))
-    )
-    recipe = recipe_result.scalar_one_or_none()
-    if recipe is None:
-        raise HTTPException(status_code=404, detail="Recipe not found")
-
-    tag_filter = or_(Tag.is_default.is_(True), Tag.household_id == household_id)
-    tag_result = await session.execute(select(Tag).where(Tag.id == tag_id, tag_filter))
-    tag = tag_result.scalar_one_or_none()
-    if tag is None:
-        raise HTTPException(status_code=404, detail="Tag not found")
-
-    await session.refresh(recipe, attribute_names=["tags"])
-    if tag not in recipe.tags:
-        recipe.tags.append(tag)
-        await session.flush()
-        await queue_recipe_embedding(session, recipe)
-        await session.commit()
-
-        scope = get_scope_key("recipes", user.id, household_id)
-        await broadcaster.publish(scope, {"type": "recipe_changed", "id": str(recipe_id)})
-
-
-@router.delete("/{recipe_id}/tags/{tag_id}", status_code=204)
-async def remove_tag_from_recipe(
-    recipe_id: uuid.UUID,
-    tag_id: uuid.UUID,
-    user: User = Depends(current_active_user),
-    session: AsyncSession = Depends(get_async_session),
-    household_id: uuid.UUID = Depends(get_active_household_id),
-) -> None:
-    recipe_result = await session.execute(
-        select(Recipe).where(_recipe_write_filter(household_id, recipe_id))
-    )
-    recipe = recipe_result.scalar_one_or_none()
-    if recipe is None:
-        raise HTTPException(status_code=404, detail="Recipe not found")
-
-    recipe.tags = [t for t in recipe.tags if t.id != tag_id]
-    await session.flush()
-    await queue_recipe_embedding(session, recipe)
-    await session.commit()
-
-    scope = get_scope_key("recipes", user.id, household_id)
-    await broadcaster.publish(scope, {"type": "recipe_changed", "id": str(recipe_id)})
 
 
 async def _user_household_ids(session: AsyncSession, user_id: uuid.UUID) -> set[uuid.UUID]:

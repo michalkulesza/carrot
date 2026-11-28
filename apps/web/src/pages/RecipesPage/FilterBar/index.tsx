@@ -1,55 +1,49 @@
 import { useTranslation } from 'react-i18next'
-import type { Tag } from '@carrot/shared/types'
 import {
-  groupTagsByCategory,
-  TAG_CATEGORIES,
-} from '@carrot/shared/utils/tagFilters'
+  activeFilterCount,
+  selectedSlugsFor,
+  type BrowseFilterState,
+  type TaxonomyGroup,
+} from '@carrot/shared/taxonomy'
 import CategoryFilterDropdown from './CategoryFilterDropdown'
 import FavouritesChip from './FavouritesChip'
-import HorizontalScrollStrip from './HorizontalScrollStrip'
-import TagPills from './TagPills'
 
 interface FilterBarProps {
-  allTags: Tag[]
-  filterFavourites: boolean
+  groups: readonly TaxonomyGroup[]
+  filters: BrowseFilterState
   onToggleFilterFavourites: () => void
-  selectedTagIds: Set<string>
-  onToggleTag: (tagId: string) => void
+  onToggleGroupValue: (group: TaxonomyGroup, slug: string) => void
   shownCount: number
   totalCount: number
   onClearAll: () => void
 }
 
 const FilterBar = ({
-  allTags,
-  filterFavourites,
+  groups,
+  filters,
   onToggleFilterFavourites,
-  selectedTagIds,
-  onToggleTag,
+  onToggleGroupValue,
   shownCount,
   totalCount,
   onClearAll,
 }: FilterBarProps) => {
   const { t } = useTranslation()
-  const groupedTags = groupTagsByCategory(allTags)
-  const hasActiveFilters = filterFavourites || selectedTagIds.size > 0
-  const hasOtherTags = groupedTags.other.length > 0
+  const hasActiveFilters = activeFilterCount(filters) > 0
 
   return (
     <div className="mt-3 bg-toolbar font-nunito text-ink-soft md:mt-0">
-      <div className="flex items-center gap-2 px-4 py-3 md:gap-2.5 md:px-[22px]">
+      <div className="flex flex-wrap items-center gap-2 px-4 py-3 md:gap-2.5 md:px-[22px]">
         <FavouritesChip
-          active={filterFavourites}
+          active={filters.favourite}
           onToggle={onToggleFilterFavourites}
         />
 
-        {TAG_CATEGORIES.map((category) => (
+        {groups.map((group) => (
           <CategoryFilterDropdown
-            key={category}
-            category={category}
-            tags={groupedTags[category]}
-            selectedTagIds={selectedTagIds}
-            onToggleTag={onToggleTag}
+            key={group}
+            group={group}
+            selected={selectedSlugsFor(filters, group)}
+            onToggle={onToggleGroupValue}
           />
         ))}
 
@@ -71,30 +65,6 @@ const FilterBar = ({
           )}
         </div>
       </div>
-
-      {hasOtherTags && (
-        <div className="border-b border-line pb-3 md:px-[22px] md:pb-3.5 md:pt-0.5">
-          <div className="px-4 md:hidden">
-            <HorizontalScrollStrip>
-              <TagPills
-                tags={groupedTags.other}
-                selectedTagIds={selectedTagIds}
-                onToggleTag={onToggleTag}
-              />
-            </HorizontalScrollStrip>
-          </div>
-          <div className="hidden flex-wrap items-center gap-1.5 md:flex">
-            <span className="mr-1.5 text-[11px] font-extrabold uppercase tracking-[.08em] text-ink-subtle">
-              {t('tags.tags')}
-            </span>
-            <TagPills
-              tags={groupedTags.other}
-              selectedTagIds={selectedTagIds}
-              onToggleTag={onToggleTag}
-            />
-          </div>
-        </div>
-      )}
     </div>
   )
 }

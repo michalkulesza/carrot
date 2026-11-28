@@ -211,7 +211,6 @@ async def _detach_member(session: AsyncSession, household_id: uuid.UUID, user_id
     remaining_member_ids = [m.user_id for m in remaining_members]
 
     for recipe in authored_recipes:
-        await session.refresh(recipe, attribute_names=["tags"])
         copy = Recipe(
             author_id=None,
             title=recipe.title,
@@ -229,8 +228,9 @@ async def _detach_member(session: AsyncSession, household_id: uuid.UUID, user_id
             position=recipe.position,
             created_at=recipe.created_at,
             updated_at=datetime.utcnow(),
+            taxonomy_version=recipe.taxonomy_version,
         )
-        copy.tags = list(recipe.tags)
+        copy.set_taxonomy(recipe.taxonomy)
         session.add(copy)
         await session.flush()
 

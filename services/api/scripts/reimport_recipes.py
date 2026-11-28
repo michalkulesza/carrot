@@ -16,7 +16,7 @@ from api.models import (
 )
 from api.services import allergen_rechecks
 from api.config import settings
-from api.services.import_worker import _archive_thumbnail, _get_tags_and_allergens
+from api.services.import_worker import _archive_thumbnail, _get_allergens
 from api.services.linked_recipes import (
     existing_linked_ids,
     is_component_recipe,
@@ -38,7 +38,7 @@ class ReimportFailure(Exception):
         self.retryable = retryable
 
 
-async def _extract(url: str, available_tags: list[str], allergens: list[str]) -> ImportResult:
+async def _extract(url: str, allergens: list[str]) -> ImportResult:
     usage = gemini.UsageTracker()
     outcome, metadata, source_capture = await acquire_and_extract_url(url, usage)
     if isinstance(outcome, FailedOutcome):
@@ -48,7 +48,7 @@ async def _extract(url: str, available_tags: list[str], allergens: list[str]) ->
             FailureReason.UNKNOWN_ERROR,
         }
         raise ReimportFailure(outcome.reason.value.lower(), retryable=retryable)
-    extraction = await gemini.enrich_v2_recipe(outcome.recipe, available_tags, allergens or None, usage)
+    extraction = await gemini.enrich_v2_recipe(outcome.recipe, allergens or None, usage)
     return ImportResult(
         stage="transcript", recipe=extraction, metadata=metadata, outcome=outcome.outcome,
         issue_codes=[issue.value for issue in outcome.issue_codes],
@@ -149,12 +149,12 @@ async def _reimport_recipe(recipe_id: uuid.UUID, preview: bool = False) -> tuple
                 .order_by(recipe_households_table.c.added_at)
                 .limit(1)
             )
-            available_tags, allergens = await _get_tags_and_allergens(
+            allergens = await _get_allergens(
                 session,
                 recipe.author_id,
                 household_id,
             )
-            result = await _extract(source_url, available_tags, allergens)
+            result = await _extract(source_url, allergens)
             preferences = await session.get(UserPreferences, recipe.author_id) if recipe.author_id else None
             previous_links = existing_linked_ids(recipe.components or [])
             before = _snapshot(recipe)

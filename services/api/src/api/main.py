@@ -13,8 +13,9 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from api.config import settings
 from api.database import Base, async_session_maker, engine, get_async_session, initialize_vector_schema
 from api.import_event_notifier import import_event_notifier
-from api.models import Recipe, Tag
+from api.models import Recipe
 from api.services.monitoring import init_sentry
+from api.services.taxonomy_migration import add_taxonomy_columns, run_taxonomy_migration
 from api.services.orphan_cleanup import delete_orphan_recipes
 from api.routes.auth import router as auth_verify_router
 from api.routes.events import router as events_router
@@ -48,30 +49,6 @@ from api.users import User
 
 logging.basicConfig(level=logging.DEBUG)
 
-_DEFAULT_TAGS: list[tuple[str, str | None]] = [
-    # Diet
-    ("Vegetarian", None), ("Vegan", None), ("Gluten-Free", None), ("Dairy-Free", None),
-    ("Keto", None), ("Low-Carb", None),
-    # Meal type
-    ("Breakfast", "meal"), ("Lunch", "meal"), ("Dinner", "meal"), ("Snack", "meal"), ("Dessert", "meal"),
-    ("Drink", None),
-    # Method
-    ("Grilled", None), ("Baked", None), ("One-Pot", None),
-    # Other
-    ("High-Protein", None), ("Comfort Food", None),
-    # Protein
-    ("Chicken", "protein"), ("Beef", "protein"), ("Pork", "protein"), ("Fish", "protein"),
-    ("Seafood", "protein"), ("Turkey", "protein"), ("Tofu", "protein"), ("Eggs", "protein"),
-    # Carb
-    ("Potatoes", "carb"), ("Rice", "carb"), ("Pasta", "carb"), ("Bread", "carb"), ("Noodles", "carb"),
-    # Cuisine
-    ("Italian", "cuisine"), ("Asian", "cuisine"), ("Mexican", "cuisine"), ("Indian", "cuisine"),
-    ("Mediterranean", "cuisine"), ("French", "cuisine"), ("American", "cuisine"),
-    # Time
-    ("Quick", "time"), ("Medium", "time"), ("Long", "time"),
-]
-
-
 async def _seed_demo_user() -> None:
     async with async_session_maker() as session:
         user_db = SQLAlchemyUserDatabase(session, User)
@@ -84,22 +61,6 @@ async def _seed_demo_user() -> None:
                 await manager.create(user_data)
             except UserAlreadyExists:
                 pass
-
-
-async def _seed_default_tags() -> None:
-    async with async_session_maker() as session:
-        existing = await session.execute(select(Tag))
-        existing_by_name = {t.name: t for t in existing.scalars().all()}
-        for name, category in _DEFAULT_TAGS:
-            tag = existing_by_name.get(name)
-            if tag is None:
-                session.add(Tag(name=name, is_default=True, household_id=None, category=category))
-            else:
-                tag.is_default = True
-                tag.household_id = None
-                if tag.category != category:
-                    tag.category = category
-        await session.commit()
 
 
 @asynccontextmanager
@@ -154,10 +115,6 @@ async def lifespan(app: FastAPI):
             "VARCHAR(32) NOT NULL DEFAULT 'other'"
         ))
         await conn.execute(text("ALTER TABLE shopping_list_items ADD COLUMN IF NOT EXISTS restore_before_id UUID"))
-        await conn.execute(text("ALTER TABLE tags ADD COLUMN IF NOT EXISTS category VARCHAR(20)"))
-        await conn.execute(text("ALTER TABLE tags ADD COLUMN IF NOT EXISTS is_default BOOLEAN NOT NULL DEFAULT FALSE"))
-        await conn.execute(text("ALTER TABLE tags ADD COLUMN IF NOT EXISTS user_id UUID REFERENCES users(id) ON DELETE CASCADE"))
-        await conn.execute(text("ALTER TABLE tags ADD COLUMN IF NOT EXISTS household_id UUID REFERENCES households(id) ON DELETE CASCADE"))
         await conn.execute(text("ALTER TABLE import_jobs ADD COLUMN IF NOT EXISTS household_id UUID REFERENCES households(id) ON DELETE CASCADE"))
         await conn.execute(text("ALTER TABLE import_jobs ADD COLUMN IF NOT EXISTS idempotency_key UUID"))
         await conn.execute(text("ALTER TABLE import_jobs ADD COLUMN IF NOT EXISTS shared_to_personal BOOLEAN NOT NULL DEFAULT FALSE"))
@@ -175,6 +132,7 @@ async def lifespan(app: FastAPI):
         await conn.execute(text("ALTER TABLE meal_plan_entries ALTER COLUMN recipe_id DROP NOT NULL"))
         await conn.execute(text("ALTER TABLE meal_plan_entries ADD COLUMN IF NOT EXISTS text VARCHAR(200)"))
         await conn.execute(text("ALTER TABLE recipes ADD COLUMN IF NOT EXISTS edit_version INTEGER NOT NULL DEFAULT 1"))
+        await add_taxonomy_columns(conn)
         await conn.execute(text(
             "CREATE TABLE IF NOT EXISTS recipe_related_recipes ("
             "recipe_id UUID NOT NULL REFERENCES recipes(id) ON DELETE CASCADE, "
@@ -293,12 +251,9 @@ async def lifespan(app: FastAPI):
 
         await conn.execute(text("ALTER TABLE import_jobs ALTER COLUMN household_id DROP NOT NULL"))
 
-        await conn.execute(text("DELETE FROM tags WHERE is_default = FALSE AND household_id IS NULL"))
-
         await conn.execute(text("ALTER TABLE recipes DROP COLUMN IF EXISTS household_id"))
         await conn.execute(text("ALTER TABLE recipes DROP COLUMN IF EXISTS shared_to_personal"))
         await conn.execute(text("ALTER TABLE import_jobs DROP COLUMN IF EXISTS shared_to_personal"))
-        await conn.execute(text("ALTER TABLE tags DROP COLUMN IF EXISTS user_id"))
         await conn.execute(text("ALTER TABLE user_preferences DROP COLUMN IF EXISTS share_imports_to_personal"))
         await conn.execute(text("DROP TABLE IF EXISTS recipe_personal_links"))
         await conn.execute(text("DROP TABLE IF EXISTS household_leave_notifications"))
@@ -310,8 +265,9 @@ async def lifespan(app: FastAPI):
             "DELETE FROM recipes WHERE author_id IS NULL "
             "AND NOT EXISTS (SELECT 1 FROM recipe_households WHERE recipe_id = recipes.id)"
         ))
+    async with engine.begin() as conn:
+        await run_taxonomy_migration(conn)
     await _seed_demo_user()
-    await _seed_default_tags()
     await showcase.ensure_showcase_user()
     showcase_task = asyncio.create_task(showcase.run())
     import_event_notifier.start()

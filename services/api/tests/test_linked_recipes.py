@@ -7,6 +7,7 @@ import pytest
 from fastapi import HTTPException
 
 from api.models import AllergenFlag, ImportJob, ImportJobStatus, ImportMetadata, ImportResult, LinkedRecipeImportRequest, RecipeExtraction
+from api.taxonomy import RecipeTaxonomy
 from api.routes import imports as imports_route
 from api.routes import recipes as recipes_route
 from api.services import allergen_rechecks, import_worker, linked_recipes
@@ -605,7 +606,7 @@ async def _run_worker_job(monkeypatch, child_job_ids):
     result = SimpleNamespace(outcome="complete", source_capture={}, issue_codes=[], stage="transcript")
     monkeypatch.setattr(import_worker, "async_session_maker", lambda: next(sessions))
     monkeypatch.setattr(import_worker, "_find_duplicate_recipe_id", AsyncMock(return_value=None))
-    monkeypatch.setattr(import_worker, "_get_tags_and_allergens", AsyncMock(return_value=([], [])))
+    monkeypatch.setattr(import_worker, "_get_allergens", AsyncMock(return_value=[]))
     monkeypatch.setattr(import_worker, "_run_pipeline", AsyncMock(return_value=result))
     monkeypatch.setattr(import_worker, "_save_recipe", AsyncMock(return_value=_recipe()))
     monkeypatch.setattr(import_worker, "spawn_linked_imports", AsyncMock(return_value=child_job_ids))
@@ -849,7 +850,7 @@ async def test_save_recipe_without_household_stays_personal(monkeypatch) -> None
         scalars=AsyncMock(return_value=SimpleNamespace(all=lambda: [])),
     )
     job = SimpleNamespace(user_id=uuid4(), household_id=None)
-    extraction = RecipeExtraction(title="Sauce", source_title="Sauce", servings=2, total_time_minutes=10, tags=["dinner"])
+    extraction = RecipeExtraction(title="Sauce", source_title="Sauce", servings=2, total_time_minutes=10, taxonomy=RecipeTaxonomy(meal=["dinner"]))
     result = ImportResult(
         stage="transcript", recipe=extraction, metadata=ImportMetadata(source_url="https://a.test/sauce"),
         outcome="complete", issue_codes=[], evidence=[], trace=[], source_capture={},
@@ -857,6 +858,8 @@ async def test_save_recipe_without_household_stays_personal(monkeypatch) -> None
 
     recipe = await import_worker._save_recipe(session, job, result)
 
+    assert recipe.meal == ["dinner"]
+    assert recipe.taxonomy_version == 1
     link.assert_not_awaited()
     assert recipe.author_id == job.user_id
 

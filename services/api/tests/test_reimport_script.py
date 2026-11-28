@@ -99,7 +99,7 @@ async def test_preview_rolls_back_and_never_calls_r2(monkeypatch) -> None:
     r2_upload = Mock()
     monkeypatch.setattr(r2_svc, "upload_image", r2_upload)
     monkeypatch.setattr(reimport, "async_session_maker", lambda: session)
-    monkeypatch.setattr(reimport, "_get_tags_and_allergens", AsyncMock(return_value=([], [])))
+    monkeypatch.setattr(reimport, "_get_allergens", AsyncMock(return_value=[]))
     monkeypatch.setattr(reimport, "_extract", AsyncMock(return_value=_result()))
     monkeypatch.setattr(reimport, "existing_linked_ids", lambda _components: {})
     monkeypatch.setattr(reimport, "_archive_thumbnail", archive)

@@ -3,36 +3,33 @@ import { MenuView } from '@react-native-menu/menu'
 import type { MenuAction, NativeActionEvent } from '@react-native-menu/menu'
 import { useTranslation } from 'react-i18next'
 import * as Haptics from 'expo-haptics'
-import type { Tag, TagCategory } from '@carrot/shared/types'
-import { tTag } from '@carrot/shared/utils/tagUtils'
+import { GROUP_SLUGS, groupLabel, taxonomyLabel, type TaxonomyGroup } from '@carrot/shared/taxonomy'
 import { FilterPill } from '../../components/ui'
 
 interface CategoryFilterChipProps {
-  category: TagCategory
-  tags: Tag[]
-  selectedTagIds: Set<string>
-  onToggle: (tagId: string) => void
-  onClearCategory: (tagIds: string[]) => void
+  group: TaxonomyGroup
+  selected: readonly string[]
+  onToggle: (group: TaxonomyGroup, slug: string) => void
+  onClearGroup: (group: TaxonomyGroup) => void
 }
 
-const CategoryFilterChip = ({ category, tags, selectedTagIds, onToggle, onClearCategory }: CategoryFilterChipProps) => {
+const CategoryFilterChip = ({ group, selected, onToggle, onClearGroup }: CategoryFilterChipProps) => {
   const { t } = useTranslation()
 
-  const categoryLabel = t(`tags.category.${category}`)
-  const selectedTags = useMemo(() => tags.filter((tag) => selectedTagIds.has(tag.id)), [tags, selectedTagIds])
-  const isActive = selectedTags.length > 0
-  const extraCount = selectedTags.length - 1
-  const activeLabel = isActive ? tTag(selectedTags[0].name, t) : categoryLabel
+  const categoryLabel = groupLabel(t, group)
+  const isActive = selected.length > 0
+  const extraCount = selected.length - 1
+  const activeLabel = isActive ? taxonomyLabel(t, group, selected[0]) : categoryLabel
   const label = extraCount > 0 ? `${activeLabel} +${extraCount}` : activeLabel
 
   const actions = useMemo<MenuAction[]>(
     () =>
-      tags.map((tag) => ({
-        id: tag.id,
-        title: tTag(tag.name, t),
-        state: (selectedTagIds.has(tag.id) ? 'on' : 'off') as 'on' | 'off',
+      GROUP_SLUGS[group].map((slug) => ({
+        id: slug,
+        title: taxonomyLabel(t, group, slug),
+        state: (selected.includes(slug) ? 'on' : 'off') as 'on' | 'off',
       })),
-    [tags, selectedTagIds, t],
+    [group, selected, t],
   )
 
   const handleOpenMenu = useCallback(() => void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light), [])
@@ -40,15 +37,12 @@ const CategoryFilterChip = ({ category, tags, selectedTagIds, onToggle, onClearC
   const handlePressAction = useCallback(
     ({ nativeEvent }: NativeActionEvent) => {
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Rigid)
-      onToggle(nativeEvent.event)
+      onToggle(group, nativeEvent.event)
     },
-    [onToggle],
+    [group, onToggle],
   )
 
-  const handleClear = useCallback(
-    () => onClearCategory(selectedTags.map((tag) => tag.id)),
-    [onClearCategory, selectedTags],
-  )
+  const handleClear = useCallback(() => onClearGroup(group), [group, onClearGroup])
 
   const wrapLabel = useCallback(
     (content: ReactElement) => (

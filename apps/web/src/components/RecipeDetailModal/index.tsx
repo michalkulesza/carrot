@@ -6,7 +6,8 @@ import {
   useRecipeServingPreference,
 } from '@carrot/shared/hooks/usePreferences'
 import { ModalBody, ModalContainer, ModalDialog, toast } from '@heroui/react'
-import type { RecipeOut, SaveComponent, Tag } from '@carrot/shared/types'
+import { EMPTY_TAXONOMY, type RecipeTaxonomy } from '@carrot/shared/taxonomy'
+import type { RecipeOut, SaveComponent } from '@carrot/shared/types'
 import {
   setRecipeEditLock,
   toggleFavourite,
@@ -34,9 +35,11 @@ import {
   MIN_EDIT_PENDING_MS,
 } from '@carrot/shared/utils/recipeEditLock'
 import { withMinimumDuration } from '@carrot/shared/utils/withMinimumDuration'
-import { useRecipeEditLock, type RecipeLockedConflict } from './useRecipeEditLock'
+import {
+  useRecipeEditLock,
+  type RecipeLockedConflict,
+} from './useRecipeEditLock'
 import { useRecipeNotes } from './useRecipeNotes'
-import { useRecipeTags } from './useRecipeTags'
 import { useScreenWakeLock } from './useScreenWakeLock'
 import { useShoppingListActions } from './useShoppingListActions'
 import CookMode from './CookMode'
@@ -49,7 +52,6 @@ import Modal from '../AnimatedModal'
 interface RecipeDetailModalProps {
   isExiting?: boolean
   recipe: RecipeOut | null
-  allTags: Tag[]
   onClose: () => void
   onUpdated?: (r: RecipeOut) => void
   onDeleted?: (id: string) => void
@@ -65,7 +67,6 @@ interface RecipeDetailModalProps {
 const RecipeDetailModal = ({
   isExiting = false,
   recipe,
-  allTags,
   onClose,
   onUpdated,
   onDeleted,
@@ -112,9 +113,10 @@ const RecipeDetailModal = ({
 
   const { draft, setDraft, ...draftActions } = useRecipeDraft()
   const { setThumbnailUrl } = draftActions
-  const tags = useRecipeTags(recipe, allTags)
-  const notes = useRecipeNotes(recipe, tags.localTags, onUpdated)
-  const { setLocalTags } = tags
+  const [taxonomy, setTaxonomy] = useState<RecipeTaxonomy>(
+    recipe?.taxonomy ?? EMPTY_TAXONOMY
+  )
+  const notes = useRecipeNotes(recipe, onUpdated)
   const { resetNotes } = notes
   const shopping = useShoppingListActions(recipe, unitSystem, servingScale)
   const deletion = useRecipeDeletion({
@@ -139,11 +141,11 @@ const RecipeDetailModal = ({
     const latest = recipeRef.current
     if (!latest) return
     setDraft(toEditState(latest))
-    setLocalTags(latest.tags ?? [])
+    setTaxonomy(latest.taxonomy ?? EMPTY_TAXONOMY)
     resetNotes(latest.notes ?? '')
     setMode('view')
     setError(null)
-  }, [setDraft, setLocalTags, resetNotes])
+  }, [setDraft, resetNotes])
 
   const handleLocked = useCallback(
     ({ editor, sameUser }: RecipeLockedConflict) => {
@@ -177,8 +179,9 @@ const RecipeDetailModal = ({
   const dirty = useMemo(
     () =>
       Boolean(recipe && draft) &&
-      JSON.stringify(draft) !== JSON.stringify(toEditState(recipe!)),
-    [draft, recipe]
+      (JSON.stringify(draft) !== JSON.stringify(toEditState(recipe!)) ||
+        JSON.stringify(taxonomy) !== JSON.stringify(recipe!.taxonomy)),
+    [draft, recipe, taxonomy]
   )
 
   const { resetSessionAdded } = shopping
@@ -186,7 +189,7 @@ const RecipeDetailModal = ({
   useEffect(() => {
     if (recipe) {
       setDraft(toEditState(recipe))
-      setLocalTags(recipe.tags ?? [])
+      setTaxonomy(recipe.taxonomy ?? EMPTY_TAXONOMY)
       resetNotes(recipe.notes ?? '')
       setMode(initialMode ?? 'view')
       setMealPlanOpen(false)
@@ -252,12 +255,7 @@ const RecipeDetailModal = ({
     setError(null)
     try {
       const updated = await updateRecipe(r.id, {
-        ...buildRecipeUpdateFromDraft(
-          draft,
-          r,
-          notes.localNotes,
-          tags.localTags.map((tag) => tag.id)
-        ),
+        ...buildRecipeUpdateFromDraft(draft, r, notes.localNotes, taxonomy),
         expected_edit_version: expectedVersionRef.current,
       })
       toast.success(t('recipes.recipeUpdated'), { timeout: 3000 })
@@ -286,7 +284,6 @@ const RecipeDetailModal = ({
         buildRecipeUpdateFromRecipe(r, {
           components: newComponents,
           notes: notes.localNotes.trim() || null,
-          tagIds: tags.localTags.map((tag) => tag.id),
         })
       )
       onUpdated?.(updated)
@@ -384,10 +381,12 @@ const RecipeDetailModal = ({
 
     if (result.status === 'acquired') {
       setMode('editing')
+
       return
     }
     if (result.status === 'locked') {
       handleLocked(result.conflict)
+
       return
     }
     toast.danger(t('recipes.editLockCheckFailedTitle'), {
@@ -407,7 +406,6 @@ const RecipeDetailModal = ({
       selectedServings={selectedServings}
       onDecreaseServings={handleDecreaseServings}
       onIncreaseServings={handleIncreaseServings}
-      tags={tags.localTags}
       wakeLockActive={wakeLock.active}
       onToggleWakeLock={wakeLock.toggle}
       activeAllergens={activeAllergens}
@@ -460,11 +458,8 @@ const RecipeDetailModal = ({
         linkedToActiveHousehold ? (activeHousehold?.name ?? null) : null
       }
       isAuthor={isAuthor}
-      tags={tags.localTags}
-      allTags={allTags}
-      onTagAdd={tags.handleTagAdd}
-      onTagRemove={tags.handleTagRemove}
-      onTagCreate={tags.handleTagCreate}
+      taxonomy={taxonomy}
+      onTaxonomyChange={setTaxonomy}
       fileInputRef={fileInputRef}
       imgUploading={imgUploading}
       notes={notes.localNotes}

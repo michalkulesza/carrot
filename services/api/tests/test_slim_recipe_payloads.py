@@ -15,18 +15,19 @@ from api.models import MealPlanEntryOut, PublicRecipeOut, RecipeOut, RecipeSaveR
 from api.routes import recipes
 from api.routes.recipes import update_recipe
 from api.services.recipe_payloads import COMPONENT_EVIDENCE_FIELDS
+from api.taxonomy import RecipeTaxonomy
 
 FIXTURE = json.loads((Path(main.__file__).parent / "showcase_fixture.json").read_text())
 
 
 def _stored_recipe(fixture: dict) -> SimpleNamespace:
     return SimpleNamespace(
-        **{key: copy.deepcopy(value) for key, value in fixture.items() if key not in {"fixture_id", "tag_names"}},
+        **{key: copy.deepcopy(value) for key, value in fixture.items() if key not in {"fixture_id", "taxonomy"}},
         id=uuid.uuid4(),
         edit_version=1,
         created_at=datetime(2026, 1, 1),
         updated_at=datetime(2026, 1, 1),
-        tags=[],
+        taxonomy=RecipeTaxonomy(),
         author_id=None,
     )
 
@@ -127,7 +128,6 @@ def patched_update(monkeypatch):
     async def empty_map(*_args):
         return {}
 
-    monkeypatch.setattr(recipes, "_set_tags", noop)
     monkeypatch.setattr(recipes, "enqueue_recipe_allergen_check", noop)
     monkeypatch.setattr(recipes, "queue_recipe_embedding", noop)
     monkeypatch.setattr(recipes, "sanitize_recipe", lambda _recipe: None)

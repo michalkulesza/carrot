@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { useLocalSearchParams, usePathname, useRouter } from 'expo-router'
+import { EMPTY_FILTERS, clearFilterGroup, toggleFilterValue, type TaxonomyGroup } from '@carrot/shared/taxonomy'
 import { DEFAULT_FILTERS, PRESET_FILTERS, isBrowsePreset, type BrowseFilters, type SortMode } from './helpers'
 
 const OTHER_TAB_PATHS = ['/home', '/meal-plan', '/shopping', '/settings']
@@ -39,45 +40,32 @@ export const useBrowseFilters = (onPresetApplied: () => void) => {
 
   const setSort = useCallback((sort: SortMode) => updateFilters((current) => ({ ...current, sort })), [updateFilters])
 
-  const toggleTag = useCallback(
-    (tagId: string) =>
-      updateFilters((current) => {
-        const tagIds = new Set(current.tagIds)
-        if (tagIds.has(tagId)) tagIds.delete(tagId)
-        else tagIds.add(tagId)
+  const toggleGroupValue = useCallback(
+    (group: TaxonomyGroup, slug: string) => updateFilters((current) => toggleFilterValue(current, group, slug)),
+    [updateFilters],
+  )
 
-        return { ...current, tagIds }
-      }),
+  const clearGroup = useCallback(
+    (group: TaxonomyGroup) => updateFilters((current) => clearFilterGroup(current, group)),
     [updateFilters],
   )
 
   const toggleFavourites = useCallback(
-    () => updateFilters((current) => ({ ...current, favouritesOnly: !current.favouritesOnly })),
-    [updateFilters],
-  )
-
-  const clearTags = useCallback(
-    (tagIds: string[]) =>
-      updateFilters((current) => {
-        const next = new Set(current.tagIds)
-        tagIds.forEach((id) => next.delete(id))
-
-        return { ...current, tagIds: next }
-      }),
+    () => updateFilters((current) => ({ ...current, favourite: !current.favourite })),
     [updateFilters],
   )
 
   const clearFilters = useCallback(
-    () => updateFilters((current) => ({ ...current, tagIds: new Set(), favouritesOnly: false })),
+    () => updateFilters((current) => ({ ...EMPTY_FILTERS, sort: current.sort })),
     [updateFilters],
   )
 
   return {
     filters: presetFilters ?? savedFilters,
     setSort,
-    toggleTag,
+    toggleGroupValue,
     toggleFavourites,
-    clearTags,
+    clearGroup,
     clearFilters,
   }
 }

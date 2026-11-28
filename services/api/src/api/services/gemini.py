@@ -27,6 +27,8 @@ from api.models import (
 from api.services.extraction_v2.contracts import FailureReason
 from api.services.ingredient_parser_v2 import parse_ingredient
 from api.services.unit_variants import build_variants
+from api.services.taxonomy_guards import guard_auto_taxonomy
+from api.taxonomy import LLMTaxonomy, RecipeTaxonomy
 
 log = logging.getLogger(__name__)
 
@@ -192,6 +194,30 @@ invent an index or evidence phrase. Do not calculate a middle index; the server
 does that after validating your references.
 """
 
+_TAXONOMY_GUIDANCE = """
+taxonomy: classify the recipe using only the allowed values in the response
+schema. Pick only what clearly applies and leave a group empty when unsure.
+- dish_type: the single best fit, or null.
+- meal: the meals this dish suits.
+- diet: items of {slug, confidence}. Use confidence "high" only when the
+  ingredients make the claim certain. gluten-free and dairy-free are
+  allergy-relevant: mark them "high" only when the source explicitly says so OR
+  every ingredient is unambiguously free of it; otherwise use "medium" or "low".
+  Soy sauce, teriyaki, hoisin, beer, and regular pasta, noodles, flour, bread
+  contain gluten. Pesto, butter, cream, and cheese contain dairy.
+- protein: the main proteins. Use "none" only when the dish clearly has no
+  protein source.
+- carb: the main carbohydrate sources. Use "none" only when the dish clearly
+  has no carbohydrate source.
+- cuisine: must be specific. Never answer "asian" or "mediterranean". Only use
+  a cuisine from the list if the dish genuinely belongs to it; if its cuisine
+  is not in the list (e.g. Russian, British, Caribbean), answer ["other"] and
+  never pick the closest one. Judge the dish's origin, not a single ingredient:
+  serving with pasta does not make a dish Italian (beef stroganoff is "other").
+- method: the cooking methods or styles that clearly apply.
+- For dish_type, method and every other group, leave it empty when unsure.
+"""
+
 _ENRICHMENT_SYSTEM = """\
 You enrich an already-faithful recipe extraction with derived data. The input's
 title, servings, components, ingredient quantities, units, names, and steps are
@@ -227,9 +253,15 @@ if stated. If not stated, estimate based on the ingredients and typical
 preparation; provide a realistic round number (kcal as whole kcal, the rest in
 grams). If no recipe content is present at all, use 0.
 
-tags: if a list of available tags is provided, assign only those that clearly apply
-to this recipe. Use only tags from the provided list — never invent new ones.
-"""
+""" + _TAXONOMY_GUIDANCE
+
+_TAXONOMY_SYSTEM = """\
+You classify a recipe into a fixed taxonomy. The input holds the recipe title,
+ingredients, steps, total time and current_taxonomy. In current_taxonomy an
+empty group means "not classified yet", never "none": classify every group
+yourself. An optional cuisine_hint means the recipe was once tagged with a broad
+regional cuisine; pick the specific cuisine from its pick_from list.
+""" + _TAXONOMY_GUIDANCE
 
 _ALLERGEN_SYSTEM = """\
 You are an allergen detection assistant. Given a numbered list of ingredients and
@@ -450,9 +482,29 @@ def _repair_enrichment_alignment(
     return enrichment.model_copy(update={"components": repaired_components})
 
 
+async def classify_taxonomy(payload: dict[str, Any], usage: UsageTracker | None = None) -> RecipeTaxonomy:
+    client = _build_client()
+    request = _with_retry(
+        lambda: client.models.generate_content(
+            model=_DEFAULT_MECHANICAL_MODEL,
+            contents=json.dumps(payload, ensure_ascii=False),
+            config=types.GenerateContentConfig(
+                system_instruction=_TAXONOMY_SYSTEM,
+                temperature=0,
+                response_mime_type="application/json",
+                response_schema=LLMTaxonomy,
+            ),
+        ),
+        max_attempts=3,
+    )
+    response = await asyncio.wait_for(request, timeout=45)
+    if usage is not None:
+        usage.add(response)
+    return LLMTaxonomy.model_validate(json.loads(response.text)).to_taxonomy()
+
+
 async def _enrich_recipe(
     source: RecipeSourceExtraction,
-    available_tags: list[str] | None,
     generous: bool,
     usage: UsageTracker | None,
     *,
@@ -462,8 +514,6 @@ async def _enrich_recipe(
     prompt = {"source_recipe": source.model_dump(mode="json")}
     if source_faithful:
         prompt["missing_fields"] = sorted(requested_estimates or set())
-    if available_tags:
-        prompt["available_tags"] = available_tags
 
     client = _build_client()
     validation_error: str | None = None
@@ -631,7 +681,10 @@ def assemble_recipe(
         fat_per_serving=enrichment.fat_per_serving,
         carbs_per_serving=enrichment.carbs_per_serving,
         overview=enrichment.overview,
-        tags=enrichment.tags,
+        taxonomy=guard_auto_taxonomy(
+            enrichment.taxonomy.to_taxonomy(),
+            [ingredient.name for component in source.components for ingredient in component.ingredients],
+        ),
         components=components,
     )
 
@@ -650,7 +703,6 @@ def _source_number(value: str | None) -> int | None:
 
 async def enrich_v2_recipe(
     extracted,
-    available_tags: list[str] | None = None,
     allergens: list[str] | None = None,
     usage: UsageTracker | None = None,
 ) -> RecipeExtraction:
@@ -695,7 +747,7 @@ async def enrich_v2_recipe(
     if source.composition_unknown:
         missing_fields -= {"kcal_per_serving", "protein_per_serving", "fat_per_serving", "carbs_per_serving"}
     enrichment, step_matches = await asyncio.gather(
-        _enrich_recipe(source, available_tags, False, usage,
+        _enrich_recipe(source, False, usage,
                        source_faithful=True, requested_estimates=missing_fields),
         _match_source_step_ingredient_lines_safely(source, False, usage),
     )

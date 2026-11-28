@@ -103,7 +103,6 @@ const FOREGROUND_REFRESH_DOMAINS = new Set([
   'recipes',
   'mealPlan',
   'shopping-list',
-  'tags',
   'households',
   'invitations',
   'preferences',

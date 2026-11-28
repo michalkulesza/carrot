@@ -1,8 +1,40 @@
 import type { Location } from 'react-router-dom'
+import {
+  CARBS,
+  CUISINES,
+  DIETS,
+  DISH_TYPES,
+  GROUP_SLUGS,
+  MEALS,
+  METHODS,
+  PROTEINS,
+  TIME_BUCKETS,
+  type BrowseFilterState,
+} from '@carrot/shared/taxonomy'
 
 export type ImportMode = 'url' | 'text' | 'image'
 export type StepLocation = { componentIndex: number; stepIndex: number }
-export type RecipeFilters = { q: string; favourites: boolean; tagIds: string[] }
+export type RecipeFilters = BrowseFilterState & { q: string }
+
+const FILTER_PARAMS = {
+  dishType: 'dish',
+  time: 'time',
+  diet: 'diet',
+  protein: 'protein',
+  carb: 'carb',
+  cuisine: 'cuisine',
+  meal: 'meal',
+  method: 'method',
+} as const
+
+const LIST_FILTER_GROUPS = [
+  'diet',
+  'protein',
+  'carb',
+  'cuisine',
+  'meal',
+  'method',
+] as const
 
 export const isRecipeId = (value: string | null): value is string =>
   Boolean(
@@ -34,31 +66,52 @@ export const parseImportMode = (value: string | null): ImportMode =>
 export const addRecipePath = (mode: ImportMode = 'url') =>
   mode === 'url' ? '/recipe/new' : `/recipe/new?mode=${mode}`
 
-export const parseRecipeFilters = (
+const parseSlugs = <T extends string>(
   params: URLSearchParams,
-  tagIds: Set<string>
-): RecipeFilters => {
-  const q = (params.get('q') ?? '').trim()
-  const favourites = params.get('favorites') === '1'
-  const tagIdsFromUrl = (params.get('tags') ?? '')
-    .split(',')
-    .filter((id) => tagIds.has(id))
+  key: string,
+  slugs: readonly T[]
+): T[] => {
+  const requested = new Set((params.get(key) ?? '').split(','))
 
-  return { q, favourites, tagIds: [...new Set(tagIdsFromUrl)].sort() }
+  return slugs.filter((slug) => requested.has(slug))
 }
+
+export const parseRecipeFilters = (params: URLSearchParams): RecipeFilters => ({
+  q: (params.get('q') ?? '').trim(),
+  favourite: params.get('fav') === '1',
+  dishType: parseSlugs(params, FILTER_PARAMS.dishType, DISH_TYPES)[0] ?? null,
+  time: parseSlugs(params, FILTER_PARAMS.time, TIME_BUCKETS)[0] ?? null,
+  diet: new Set(parseSlugs(params, FILTER_PARAMS.diet, DIETS)),
+  protein: new Set(parseSlugs(params, FILTER_PARAMS.protein, PROTEINS)),
+  carb: new Set(parseSlugs(params, FILTER_PARAMS.carb, CARBS)),
+  cuisine: new Set(parseSlugs(params, FILTER_PARAMS.cuisine, CUISINES)),
+  meal: new Set(parseSlugs(params, FILTER_PARAMS.meal, MEALS)),
+  method: new Set(parseSlugs(params, FILTER_PARAMS.method, METHODS)),
+})
 
 export const recipeFiltersPath = (
   location: Location,
   filters: RecipeFilters
 ) => {
   const params = new URLSearchParams(location.search)
-  if (filters.q) params.set('q', filters.q)
-  else params.delete('q')
-  if (filters.favourites) params.set('favorites', '1')
-  else params.delete('favorites')
-  if (filters.tagIds.length)
-    params.set('tags', [...new Set(filters.tagIds)].sort().join(','))
-  else params.delete('tags')
+  const setOrDelete = (key: string, value: string) => {
+    if (value) params.set(key, value)
+    else params.delete(key)
+  }
+
+  setOrDelete('q', filters.q)
+  setOrDelete('fav', filters.favourite ? '1' : '')
+  setOrDelete(FILTER_PARAMS.dishType, filters.dishType ?? '')
+  setOrDelete(FILTER_PARAMS.time, filters.time ?? '')
+  for (const group of LIST_FILTER_GROUPS) {
+    const selected: ReadonlySet<string> = filters[group]
+    setOrDelete(
+      FILTER_PARAMS[group],
+      GROUP_SLUGS[group].filter((slug) => selected.has(slug)).join(',')
+    )
+  }
+  params.delete('favorites')
+  params.delete('tags')
   const query = params.toString()
 
   return `/${query ? `?${query}` : ''}${location.hash}`

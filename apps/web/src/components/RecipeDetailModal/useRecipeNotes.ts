@@ -1,11 +1,10 @@
 import { useRef, useState } from 'react'
-import type { RecipeOut, SaveComponent, Tag } from '@carrot/shared/types'
+import type { RecipeOut, SaveComponent } from '@carrot/shared/types'
 import { updateRecipe } from '../../api/client'
 import { buildRecipeUpdateFromRecipe } from './helpers'
 
 export const useRecipeNotes = (
   recipe: RecipeOut | null,
-  localTags: Tag[],
   onUpdated?: (recipe: RecipeOut) => void
 ) => {
   const [localNotes, setLocalNotes] = useState(recipe?.notes ?? '')
@@ -28,7 +27,6 @@ export const useRecipeNotes = (
         buildRecipeUpdateFromRecipe(recipe, {
           components: recipe.components as SaveComponent[],
           notes: trimmed || null,
-          tagIds: localTags.map((tag) => tag.id),
         })
       )
       savedNotesRef.current = trimmed

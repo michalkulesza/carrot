@@ -1,29 +1,24 @@
 import type { RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { RecipeOut, Tag } from '@carrot/shared/types'
-import { tTag } from '@carrot/shared/utils/tagUtils'
+import type { RecipeTaxonomy } from '@carrot/shared/taxonomy'
+import type { RecipeOut } from '@carrot/shared/types'
 import { normalizeAllergenKey } from '../../pages/SettingsPage/helpers'
 import { proxyUrl } from '../../utils/imageUtils'
 import NetworkImage from '../NetworkImage'
-import TagRow from '../TagRow'
+import TaxonomyRow from '../TaxonomyRow'
 import { getRecipeAllergens, type EditState } from './helpers'
 
 interface EditIdentityProps {
   recipe: RecipeOut
   draft: EditState
   onTitleChange: (value: string) => void
-  tags: Tag[]
-  allTags: Tag[]
-  onTagAdd: (tag: Tag) => void
-  onTagRemove: (tagId: string) => void
-  onTagCreate: (name: string) => Promise<Tag>
+  taxonomy: RecipeTaxonomy
+  onTaxonomyChange: (taxonomy: RecipeTaxonomy) => void
   fileInputRef: RefObject<HTMLInputElement | null>
   photoRef: RefObject<HTMLDivElement | null>
   imgUploading: boolean
   onRemovePhoto: () => void
 }
-
-const MAX_SUGGESTIONS = 3
 
 const PHOTO_BUTTON =
   'flex items-center justify-center rounded-full bg-white/95 disabled:opacity-60'
@@ -63,11 +58,8 @@ const EditIdentity = ({
   recipe,
   draft,
   onTitleChange,
-  tags,
-  allTags,
-  onTagAdd,
-  onTagRemove,
-  onTagCreate,
+  taxonomy,
+  onTaxonomyChange,
   fileInputRef,
   photoRef,
   imgUploading,
@@ -75,10 +67,6 @@ const EditIdentity = ({
 }: EditIdentityProps) => {
   const { t } = useTranslation()
   const thumbnail = proxyUrl(draft.thumbnail_url)
-  const attached = new Set(tags.map((tag) => tag.id))
-  const suggestions = allTags
-    .filter((tag) => !attached.has(tag.id))
-    .slice(0, MAX_SUGGESTIONS)
   const allergens = getRecipeAllergens(recipe)
   const pickPhoto = () => fileInputRef.current?.click()
 
@@ -147,28 +135,7 @@ const EditIdentity = ({
           aria-label={t('recipes.recipeNamePlaceholder')}
           className="resize-none rounded-xl border-[1.5px] border-[#ECEAF0] bg-white px-3 py-2.5 text-2xl font-extrabold leading-[1.2] text-[#1F1D2B] outline-none focus:border-[#E8894A] focus:ring-[3px] focus:ring-[#FDEFE4] lg:-mx-[9px] lg:rounded-[10px] lg:border-transparent lg:bg-transparent lg:px-2 lg:py-1.5 lg:hover:bg-[#F8F7FA] lg:focus:bg-white"
         />
-        <TagRow
-          tags={tags}
-          allTags={allTags}
-          onAdd={onTagAdd}
-          onRemove={onTagRemove}
-          onCreateTag={onTagCreate}
-          editable
-        />
-        {suggestions.length > 0 && (
-          <div className="flex flex-wrap gap-1.5">
-            {suggestions.map((tag) => (
-              <button
-                key={tag.id}
-                type="button"
-                onClick={() => onTagAdd(tag)}
-                className="whitespace-nowrap rounded-full border border-dashed border-[#DDD9E4] px-3 py-1.5 text-sm font-bold text-[#8C8A99] hover:border-[#C9C0F0] hover:text-[#5B4BC4] lg:py-[3px] lg:text-[13px]"
-              >
-                + {tTag(tag.name, t)}
-              </button>
-            ))}
-          </div>
-        )}
+        <TaxonomyRow taxonomy={taxonomy} onChange={onTaxonomyChange} />
       </div>
     </>
   )

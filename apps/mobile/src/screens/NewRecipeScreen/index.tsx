@@ -22,19 +22,17 @@ const NewRecipeScreen = () => {
     onSave: state.handleSave,
   })
 
-  const { tags, setTags, notes, handleNotesChange, handleNotesInput, related, setRelated } = state
+  const { notes, handleNotesChange, handleNotesInput, related, setRelated } = state
   const source = useMemo<EditViewSource>(
     () => ({
       mode: 'new',
-      tags,
-      onTagsChange: setTags,
       notes,
       onNotesChange: handleNotesChange,
       onNotesInput: handleNotesInput,
       related,
       onRelatedChange: setRelated,
     }),
-    [tags, setTags, notes, handleNotesChange, handleNotesInput, related, setRelated],
+    [notes, handleNotesChange, handleNotesInput, related, setRelated],
   )
 
   if (!state.draft) return null

@@ -772,27 +772,7 @@
     "joinFailed": "Impossibile unirsi alla famiglia"
   },
   "tags": {
-    "tags": "Tag",
-    "noTags": "Nessun tag",
-    "searchOrCreate": "Cerca o crea…",
-    "creating": "Creazione…",
-    "createTag": "Crea «{{name}}»",
-    "noTagsAvailable": "Nessun tag disponibile",
-    "allTagsAdded": "Tutti i tag sono già stati aggiunti",
-    "addTag": "Aggiungi tag",
-    "editTags": "Modifica tag",
     "removeTag": "Rimuovi {{name}}",
-    "category": {
-      "meal": "Pasto",
-      "protein": "Proteine",
-      "carb": "Carboidrati",
-      "cuisine": "Cucina",
-      "time": "Tempo",
-      "other": "Altro"
-    },
-    "addTagShort": "Tag",
-    "searchOrCreateTag": "Cerca o crea un tag",
-    "createTagLabel": "Crea tag",
     "noMatchingTags": "Nessun tag corrispondente"
   },
   "addRecipe": {
@@ -932,48 +912,6 @@
       "unknown_error": "L'importazione è fallita in modo imprevisto. Riprova."
     },
     "cancelImport": "Annulla importazione"
-  },
-  "defaultTags": {
-    "Vegetarian": "Vegetariano",
-    "Vegan": "Vegano",
-    "Gluten_Free": "Senza glutine",
-    "Dairy_Free": "Senza latticini",
-    "Keto": "Keto",
-    "Low_Carb": "Low carb",
-    "Breakfast": "Colazione",
-    "Lunch": "Pranzo",
-    "Dinner": "Cena",
-    "Snack": "Spuntino",
-    "Dessert": "Dolce",
-    "Drink": "Bevanda",
-    "Quick": "Veloce",
-    "Grilled": "Alla griglia",
-    "Baked": "Al forno",
-    "One_Pot": "Un'unica pentola",
-    "High_Protein": "Proteico",
-    "Comfort_Food": "Comfort food",
-    "Italian": "Italiana",
-    "Asian": "Asiatica",
-    "Chicken": "Pollo",
-    "Beef": "Manzo",
-    "Pork": "Maiale",
-    "Fish": "Pesce",
-    "Seafood": "Frutti di mare",
-    "Turkey": "Tacchino",
-    "Tofu": "Tofu",
-    "Eggs": "Uova",
-    "Potatoes": "Patate",
-    "Rice": "Riso",
-    "Pasta": "Pasta",
-    "Bread": "Pane",
-    "Noodles": "Noodles",
-    "Mexican": "Messicana",
-    "Indian": "Indiana",
-    "Mediterranean": "Mediterranea",
-    "French": "Francese",
-    "American": "Americana",
-    "Medium": "Medio",
-    "Long": "Lungo"
   },
   "shoppingList": {
     "title": "Lista della spesa",
@@ -1199,5 +1137,102 @@
   "selectionDrawer": {
     "clearSearch": "Cancella ricerca",
     "allRecipes": "Tutte le ricette"
+  },
+  "taxonomy": {
+    "group": {
+      "dishType": "Tipo di piatto",
+      "meal": "Pasto",
+      "time": "Tempo",
+      "diet": "Dieta",
+      "protein": "Proteina",
+      "carb": "Carboidrato",
+      "cuisine": "Cucina",
+      "method": "Metodo"
+    },
+    "dishType": {
+      "breakfast": "Colazione",
+      "main": "Piatto principale",
+      "soup": "Zuppa",
+      "salad": "Insalata",
+      "side": "Contorno",
+      "dessert": "Dolce",
+      "baking": "Lievitati e forno",
+      "snack": "Spuntino",
+      "drink": "Bevanda",
+      "sauce": "Salsa"
+    },
+    "meal": {
+      "breakfast": "Colazione",
+      "lunch": "Pranzo",
+      "dinner": "Cena",
+      "snack": "Spuntino"
+    },
+    "time": {
+      "lte15": "≤ 15 min",
+      "lte30": "≤ 30 min",
+      "lte60": "≤ 60 min",
+      "gt60": "> 60 min"
+    },
+    "diet": {
+      "vegetarian": "Vegetariano",
+      "vegan": "Vegano",
+      "gluten-free": "Senza glutine",
+      "dairy-free": "Senza latticini",
+      "low-carb": "Low carb",
+      "keto": "Keto",
+      "high-protein": "Ricco di proteine"
+    },
+    "protein": {
+      "chicken": "Pollo",
+      "beef": "Manzo",
+      "pork": "Maiale",
+      "lamb": "Agnello",
+      "turkey": "Tacchino",
+      "fish": "Pesce",
+      "seafood": "Frutti di mare",
+      "eggs": "Uova",
+      "tofu-tempeh": "Tofu e tempeh",
+      "beans-lentils": "Legumi",
+      "none": "Senza proteine"
+    },
+    "carb": {
+      "pasta": "Pasta",
+      "noodles": "Noodles",
+      "rice": "Riso",
+      "potatoes": "Patate",
+      "bread": "Pane",
+      "grains": "Cereali",
+      "wraps": "Wrap",
+      "none": "Senza carboidrati"
+    },
+    "cuisine": {
+      "italian": "Italiana",
+      "french": "Francese",
+      "german": "Tedesca",
+      "spanish": "Spagnola",
+      "greek": "Greca",
+      "middle-eastern": "Mediorientale",
+      "indian": "Indiana",
+      "chinese": "Cinese",
+      "japanese": "Giapponese",
+      "thai": "Thailandese",
+      "korean": "Coreana",
+      "vietnamese": "Vietnamita",
+      "mexican": "Messicana",
+      "american": "Americana"
+    },
+    "method": {
+      "baked": "Al forno",
+      "grilled": "Alla griglia",
+      "one-pot": "One-pot",
+      "air-fryer": "Friggitrice ad aria",
+      "slow-cooker": "Slow cooker",
+      "no-cook": "Senza cottura",
+      "comfort-food": "Comfort food",
+      "meal-prep": "Meal prep"
+    },
+    "editTags": "Modifica tag",
+    "noTags": "Nessun tag",
+    "allergyHint": "Segna senza glutine o senza latticini solo se ne sei sicuro."
   }
 }

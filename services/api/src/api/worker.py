@@ -6,6 +6,7 @@ from sqlalchemy import text
 from api.database import Base, engine, initialize_vector_schema
 from api.services.import_worker import run
 from api.services.monitoring import init_sentry
+from api.services.taxonomy_migration import add_taxonomy_columns
 
 logging.basicConfig(level=logging.INFO)
 logging.getLogger("api.services.transcription").setLevel(logging.DEBUG)
@@ -28,6 +29,7 @@ async def main() -> None:
         await connection.execute(text("ALTER TABLE recipes ADD COLUMN IF NOT EXISTS edit_version INTEGER NOT NULL DEFAULT 1"))
         await connection.execute(text("ALTER TABLE recipes ADD COLUMN IF NOT EXISTS source_title TEXT"))
         await connection.execute(text("ALTER TABLE recipes ADD COLUMN IF NOT EXISTS title_evidence JSON NOT NULL DEFAULT '[]'"))
+        await add_taxonomy_columns(connection)
         await connection.execute(text("ALTER TABLE import_jobs ADD COLUMN IF NOT EXISTS failure_stage VARCHAR(32)"))
         await connection.execute(text("ALTER TABLE import_jobs ADD COLUMN IF NOT EXISTS outcome VARCHAR(20)"))
     await run()

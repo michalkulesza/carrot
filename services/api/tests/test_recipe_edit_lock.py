@@ -76,7 +76,6 @@ def patched_update(monkeypatch):
     async def publish(*_args, **_kwargs):
         pass
 
-    monkeypatch.setattr(recipes, "_set_tags", noop)
     monkeypatch.setattr(recipes, "enqueue_recipe_allergen_check", noop)
     monkeypatch.setattr(recipes, "queue_recipe_embedding", noop)
     monkeypatch.setattr(recipes, "sanitize_recipe", lambda _recipe: None)

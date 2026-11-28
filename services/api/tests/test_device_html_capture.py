@@ -15,8 +15,10 @@ from api.models import (
     ImportJobStatus,
     ImportMetadata,
     ImportResult,
+    Recipe,
     RecipeExtraction,
 )
+from api.taxonomy import RecipeTaxonomy
 from api.routes import imports as imports_routes
 from api.services import import_worker, recipe_reextraction
 from api.services.extraction_v2 import production
@@ -166,7 +168,7 @@ async def test_captured_html_skips_renderer_and_fetch(monkeypatch) -> None:
     monkeypatch.setattr(import_worker, "_enrich_v2", AsyncMock(return_value=RecipeExtraction(title="Pasta")))
     job = _job(input={"url": URL + "?secret=1", "captured_html": html, "captured_final_url": "https://recipes.example/final"})
 
-    result = await import_worker._run_pipeline(job, [], [])
+    result = await import_worker._run_pipeline(job, [])
 
     assert seen["html"] == html
     assert seen["source_url"] == "https://recipes.example/final"
@@ -257,7 +259,7 @@ def _replace_session(recipe, in_household=True):
 @pytest.mark.asyncio
 async def test_replace_updates_recipe_in_place_and_keeps_links(monkeypatch) -> None:
     child_id = uuid4()
-    recipe = SimpleNamespace(
+    recipe = Recipe(
         id=uuid4(), title="Old", source_title="Old", source_url=URL, thumbnail_url=None, creator_handle=None, notes=None, edit_version=1,
         components=[{"ingredient_links": ["https://recipes.example/sauce/"], "linked_recipe_ids": [str(child_id)]}],
     )
@@ -281,7 +283,7 @@ async def test_replace_updates_recipe_in_place_and_keeps_links(monkeypatch) -> N
 @pytest.mark.asyncio
 async def test_replace_updates_authors_personal_recipe_outside_household(monkeypatch) -> None:
     job = _job(input={"url": URL})
-    recipe = SimpleNamespace(
+    recipe = Recipe(
         id=uuid4(), author_id=job.user_id, title="Old", source_title="Old", source_url=URL, thumbnail_url=None,
         creator_handle=None, notes=None, components=[], edit_version=1,
     )
@@ -295,6 +297,32 @@ async def test_replace_updates_authors_personal_recipe_outside_household(monkeyp
 
     assert replaced is recipe
     assert recipe.title == "New title"
+
+
+def _taxonomy_extraction_result():
+    result = _extraction_result()
+    result.recipe.taxonomy = RecipeTaxonomy(dish_type="soup", diet=["vegan"])
+    return result
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("user_edited,expected_dish_type", [(False, "soup"), (True, "main")])
+async def test_reimport_keeps_taxonomy_only_when_user_edited(monkeypatch, user_edited, expected_dish_type) -> None:
+    recipe = Recipe(
+        id=uuid4(), title="Old", source_title="Old", source_url=URL, components=[], edit_version=1,
+        dish_type="main", taxonomy_user_edited=user_edited, taxonomy_version=0,
+    )
+    monkeypatch.setattr(recipe_reextraction, "serialize_components", lambda *_: [])
+    monkeypatch.setattr(import_worker, "settle_allergen_status", AsyncMock())
+    monkeypatch.setattr(import_worker, "_archive_thumbnail", AsyncMock())
+    monkeypatch.setattr(import_worker, "queue_recipe_embedding", AsyncMock())
+    job = _job(input={"url": URL, "replaces_recipe_id": str(recipe.id)})
+
+    await import_worker._replace_recipe(_replace_session(recipe), job, _taxonomy_extraction_result())
+
+    assert recipe.dish_type == expected_dish_type
+    assert recipe.diet == (["vegetarian", "vegan", "dairy-free"] if not user_edited else None)
+    assert recipe.taxonomy_version == (0 if user_edited else 1)
 
 
 @pytest.mark.asyncio
