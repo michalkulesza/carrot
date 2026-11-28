@@ -82,6 +82,8 @@ const WebViewImportHeaderTitle = () => {
 const renderWebViewImportHeaderTitle = () => <WebViewImportHeaderTitle />
 
 const authScreenOptions = { headerShown: false }
+// Only the tab roots get iOS 26's frosted scroll-edge header; every pushed screen starts without it.
+const HIDDEN_TOP_EDGE_EFFECT = { top: 'hidden' as const }
 const tabsScreenOptions = { headerShown: false }
 const shareScreenOptions = { animation: 'none' as const, headerShown: false }
 const webViewImportScreenOptions = { headerTitle: renderWebViewImportHeaderTitle }
@@ -205,6 +207,7 @@ function RootLayoutNav() {
       headerTitleAlign: 'left' as const,
       headerTitleStyle: { color: colorScheme === 'dark' ? '#ffffff' : '#000000' },
       headerTintColor: colorScheme === 'dark' ? '#ffffff' : '#000000',
+      scrollEdgeEffects: HIDDEN_TOP_EDGE_EFFECT,
     }),
     [colorScheme, t],
   )

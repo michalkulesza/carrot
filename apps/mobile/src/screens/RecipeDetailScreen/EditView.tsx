@@ -1,6 +1,7 @@
 import { MAX_SERVINGS, MIN_SERVINGS } from '@carrot/shared/utils/servings'
 import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native'
+import HiddenTopEdgeEffect from '../../components/HiddenTopEdgeEffect'
 import type { EdgeInsets } from 'react-native-safe-area-context'
 import type { RecipeTaxonomy } from '@carrot/shared/taxonomy'
 import type { RecipeOut, ShoppingCategory } from '@carrot/shared/types'
@@ -189,72 +190,74 @@ const EditView = ({
 
   return (
     <KeyboardAvoidingView style={styles.container} behavior={KEYBOARD_BEHAVIOR}>
-      <ScrollView
-        ref={keyboardScroll.scrollRef}
-        style={styles.scroll}
-        contentContainerStyle={scrollContentStyle}
-        contentInsetAdjustmentBehavior="never"
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="on-drag"
-        onScroll={keyboardScroll.handleScroll}
-        onTouchStart={keyboardScroll.handleTouchStart}
-        scrollEventThrottle={KEYBOARD_SCROLL_EVENT_THROTTLE}
-      >
-        <EditHero
-          title={draft.title}
-          thumbnailUrl={draft.thumbnail_url}
-          topInset={insets.top}
-          errored={thumbErrored}
-          uploading={uploadingThumb}
-          onError={setThumbErrored}
-          onPickThumbnail={handlePickThumbnail}
-        />
-
-        <View style={styles.titleBlock}>
-          <EditTitleBlock
-            recipe={source.mode === 'edit' ? source.recipe : undefined}
+      <HiddenTopEdgeEffect>
+        <ScrollView
+          ref={keyboardScroll.scrollRef}
+          style={styles.scroll}
+          contentContainerStyle={scrollContentStyle}
+          contentInsetAdjustmentBehavior="never"
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="on-drag"
+          onScroll={keyboardScroll.handleScroll}
+          onTouchStart={keyboardScroll.handleTouchStart}
+          scrollEventThrottle={KEYBOARD_SCROLL_EVENT_THROTTLE}
+        >
+          <EditHero
             title={draft.title}
-            onTitleChange={handleTitleChange}
-            onDeleteRecipe={source.mode === 'edit' ? source.onDeleteRecipe : undefined}
+            thumbnailUrl={draft.thumbnail_url}
+            topInset={insets.top}
+            errored={thumbErrored}
+            uploading={uploadingThumb}
+            onError={setThumbErrored}
+            onPickThumbnail={handlePickThumbnail}
           />
-          <TaxonomySection taxonomy={draft.taxonomy} onChange={handleTaxonomyChange} />
-          <EditStatsGrid values={nutritionValues} onChange={handleNutritionChange} />
-          <ServesCookRow
-            servings={servings}
-            onDecreaseServings={handleDecreaseServings}
-            onIncreaseServings={handleIncreaseServings}
-          />
-        </View>
 
-        <EditIngredientsSection
-          components={draft.components}
-          onNameChange={handleGroupNameChange}
-          onOpenIngredient={ingredientSheet.open}
-          onAddIngredient={ingredientSheet.addAndOpen}
-        />
-        <EditStepsSection
-          components={draft.components}
-          onOpenStep={stepSheet.open}
-          onAddStep={stepSheet.addAndOpen}
-        />
-        <ScrollIntoViewContext.Provider value={keyboardScroll.actions}>
-          {source.mode === 'edit' ? (
-            <NotesSection recipe={source.recipe} />
-          ) : (
-            <NotesEditor notes={source.notes} onSave={source.onNotesChange} onValueChange={source.onNotesInput} />
-          )}
-        </ScrollIntoViewContext.Provider>
-        {source.mode === 'edit' ? (
-          <RelatedRecipesSection recipeId={source.recipe.id} editing />
-        ) : (
-          <LocalRelatedRecipesSection related={source.related} onRelatedChange={source.onRelatedChange} />
-        )}
-        {source.mode === 'edit' ? (
-          <View style={styles.editFooter}>
-            <DeleteRecipeButton disabled={saving} onPress={source.onDeleteRecipe} />
+          <View style={styles.titleBlock}>
+            <EditTitleBlock
+              recipe={source.mode === 'edit' ? source.recipe : undefined}
+              title={draft.title}
+              onTitleChange={handleTitleChange}
+              onDeleteRecipe={source.mode === 'edit' ? source.onDeleteRecipe : undefined}
+            />
+            <TaxonomySection taxonomy={draft.taxonomy} onChange={handleTaxonomyChange} />
+            <EditStatsGrid values={nutritionValues} onChange={handleNutritionChange} />
+            <ServesCookRow
+              servings={servings}
+              onDecreaseServings={handleDecreaseServings}
+              onIncreaseServings={handleIncreaseServings}
+            />
           </View>
-        ) : null}
-      </ScrollView>
+
+          <EditIngredientsSection
+            components={draft.components}
+            onNameChange={handleGroupNameChange}
+            onOpenIngredient={ingredientSheet.open}
+            onAddIngredient={ingredientSheet.addAndOpen}
+          />
+          <EditStepsSection
+            components={draft.components}
+            onOpenStep={stepSheet.open}
+            onAddStep={stepSheet.addAndOpen}
+          />
+          <ScrollIntoViewContext.Provider value={keyboardScroll.actions}>
+            {source.mode === 'edit' ? (
+              <NotesSection recipe={source.recipe} />
+            ) : (
+              <NotesEditor notes={source.notes} onSave={source.onNotesChange} onValueChange={source.onNotesInput} />
+            )}
+          </ScrollIntoViewContext.Provider>
+          {source.mode === 'edit' ? (
+            <RelatedRecipesSection recipeId={source.recipe.id} editing />
+          ) : (
+            <LocalRelatedRecipesSection related={source.related} onRelatedChange={source.onRelatedChange} />
+          )}
+          {source.mode === 'edit' ? (
+            <View style={styles.editFooter}>
+              <DeleteRecipeButton disabled={saving} onPress={source.onDeleteRecipe} />
+            </View>
+          ) : null}
+        </ScrollView>
+      </HiddenTopEdgeEffect>
 
       <IngredientEditSheet
         visible={ingredientTarget !== null}

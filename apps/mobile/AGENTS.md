@@ -28,6 +28,7 @@ Read the exact versioned docs at https://docs.expo.dev/versions/v56.0.0/ before 
 ## Buttons
 
 - All buttons (in-app and header bar) use the custom `FrostedSurface` from `src/components/ui` (medium frost: BlurView intensity 45 + 70% `frostFill` tint), via `IconButton`/`FilterPill`. Do not use native Liquid Glass (`expo-glass-effect`) or native header bar button items; header items are `type: 'custom'` with `hidesSharedBackground`. The native tab bar stays native.
+- Header buttons are frosted `IconButton` circles everywhere (`type: 'custom'` header items with `hidesSharedBackground`); Cancel is a frosted pill and Save an orange `primary` pill. The frosted header BAR (iOS 26 scroll-edge blur via `ScrollEdgeEffectAnchor`/`useEdgeEffectHeader`) is only for Home, Meal Plan, Shopping, Settings (+ its sub-screens) and Browse; the root stack's `screenOptions` set `scrollEdgeEffects: { top: 'hidden' }` so every pushed screen (Recipe Detail, New Recipe, WebView import, household, …) never draws it, and each tab stack layout sets `{ top: 'automatic' }`. Don't set it per screen via `setOptions` — it applies too late. react-native-screens only applies stack-level `scrollEdgeEffects` to a scroll view that already exists in the screen's first-subview chain, so a scroll view that mounts after loading (e.g. Recipe Detail's `ReadView`/`EditView`) must be wrapped in `HiddenTopEdgeEffect` (`src/components/HiddenTopEdgeEffect.tsx`, a `ScrollViewMarker` from `react-native-screens/experimental`).
 
 ## Navigation
 

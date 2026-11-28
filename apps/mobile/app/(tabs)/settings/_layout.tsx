@@ -15,6 +15,7 @@ export default function SettingsLayout() {
       headerTitleAlign: 'left' as const,
       headerTitleStyle: { color: headerColor },
       headerTintColor: headerColor,
+      scrollEdgeEffects: { top: 'automatic' as const },
     }),
     [headerColor],
   )

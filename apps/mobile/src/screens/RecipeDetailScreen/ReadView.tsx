@@ -1,5 +1,6 @@
 import { useMemo, useState, type RefObject } from 'react'
 import { ScrollView, View } from 'react-native'
+import HiddenTopEdgeEffect from '../../components/HiddenTopEdgeEffect'
 import { useTranslation } from 'react-i18next'
 import type { EdgeInsets } from 'react-native-safe-area-context'
 import type { RecipeIssueCode, RecipeOut } from '@carrot/shared/types'
@@ -98,80 +99,82 @@ const ReadView = ({
 
   return (
     <View style={styles.container}>
-      <ScrollView
-        ref={keyboardScroll.scrollRef}
-        style={styles.scroll}
-        contentContainerStyle={scrollContentStyle}
-        contentInsetAdjustmentBehavior="never"
-        keyboardShouldPersistTaps="handled"
-        keyboardDismissMode="interactive"
-        automaticallyAdjustKeyboardInsets
-        onScroll={keyboardScroll.handleScroll}
-        onTouchStart={keyboardScroll.handleTouchStart}
-        scrollEventThrottle={KEYBOARD_SCROLL_EVENT_THROTTLE}
-      >
-        <HeroImage
-          title={recipe.title}
-          thumbnailUrl={recipe.thumbnail_url}
-          topInset={insets.top}
-          errored={heroImageErrored}
-          onError={setHeroImageErrored}
-        />
+      <HiddenTopEdgeEffect>
+        <ScrollView
+          ref={keyboardScroll.scrollRef}
+          style={styles.scroll}
+          contentContainerStyle={scrollContentStyle}
+          contentInsetAdjustmentBehavior="never"
+          keyboardShouldPersistTaps="handled"
+          keyboardDismissMode="interactive"
+          automaticallyAdjustKeyboardInsets
+          onScroll={keyboardScroll.handleScroll}
+          onTouchStart={keyboardScroll.handleTouchStart}
+          scrollEventThrottle={KEYBOARD_SCROLL_EVENT_THROTTLE}
+        >
+          <HeroImage
+            title={recipe.title}
+            thumbnailUrl={recipe.thumbnail_url}
+            topInset={insets.top}
+            errored={heroImageErrored}
+            onError={setHeroImageErrored}
+          />
 
-        <View style={styles.titleBlock}>
-          <TitleBlock recipe={recipe} onToggleFavourite={handleToggleFavourite} onDeleteRecipe={onDeleteRecipe} />
-          <TaxonomySection taxonomy={recipe.taxonomy} />
-          <RecipeIssueBanner issueCodes={recipe.issue_codes ?? []} sourceUrl={recipe.source_url} onDismiss={onDismissIssue} />
-          <AllergenSummaryBox
-            components={recipe.components}
-            activeAllergens={activeAllergens}
-            uncertain={recipe.allergen_status === 'uncertain'}
-          />
-          <NutritionStrip recipe={recipe} />
-          <ServesCookRow
-            servings={visibleServings}
-            hasSteps={hasSteps}
-            onDecreaseServings={handleDecreaseServings}
-            onIncreaseServings={handleIncreaseServings}
-            onOpenCookMode={onOpenCookMode}
-          />
-          <ReadingPrefsCard
-            keepScreenOn={keepScreenOn}
-            fontSizeIndex={fontSizeIndex}
-            onToggleKeepScreenOn={handleToggleKeepScreenOn}
-            onFontSizeChange={handleFontSizeChange}
-          />
-        </View>
-
-        <FadeSection animate={!stagedMount}>
-          <IngredientSwapActionsContext.Provider value={swap.actions}>
-            <IngredientsSection
-              groups={groups}
-              entries={entries}
-              groceryMode={groceryMode.active}
-              selectedKeys={groceryMode.selectedKeys}
-              allSelected={groceryMode.allSelected}
-              onToggleSelected={groceryMode.handleToggle}
-              onToggleAll={groceryMode.handleToggleAll}
-              onEnterGroceryMode={groceryMode.handleEnter}
+          <View style={styles.titleBlock}>
+            <TitleBlock recipe={recipe} onToggleFavourite={handleToggleFavourite} onDeleteRecipe={onDeleteRecipe} />
+            <TaxonomySection taxonomy={recipe.taxonomy} />
+            <RecipeIssueBanner issueCodes={recipe.issue_codes ?? []} sourceUrl={recipe.source_url} onDismiss={onDismissIssue} />
+            <AllergenSummaryBox
+              components={recipe.components}
               activeAllergens={activeAllergens}
-              fontSizeIndex={fontSizeIndex}
-              swapState={swap.state}
-              selectedCount={groceryMode.selectedCount}
-              contentReady={contentReady}
-              stagedMount={stagedMount}
+              uncertain={recipe.allergen_status === 'uncertain'}
             />
-          </IngredientSwapActionsContext.Provider>
-        </FadeSection>
-        {contentReady ? (
-          <DeferredSections
-            recipe={recipe}
-            unitSystem={unitSystem}
-            fontSizeIndex={fontSizeIndex}
-            scrollIntoViewActions={keyboardScroll.actions}
-          />
-        ) : null}
-      </ScrollView>
+            <NutritionStrip recipe={recipe} />
+            <ServesCookRow
+              servings={visibleServings}
+              hasSteps={hasSteps}
+              onDecreaseServings={handleDecreaseServings}
+              onIncreaseServings={handleIncreaseServings}
+              onOpenCookMode={onOpenCookMode}
+            />
+            <ReadingPrefsCard
+              keepScreenOn={keepScreenOn}
+              fontSizeIndex={fontSizeIndex}
+              onToggleKeepScreenOn={handleToggleKeepScreenOn}
+              onFontSizeChange={handleFontSizeChange}
+            />
+          </View>
+
+          <FadeSection animate={!stagedMount}>
+            <IngredientSwapActionsContext.Provider value={swap.actions}>
+              <IngredientsSection
+                groups={groups}
+                entries={entries}
+                groceryMode={groceryMode.active}
+                selectedKeys={groceryMode.selectedKeys}
+                allSelected={groceryMode.allSelected}
+                onToggleSelected={groceryMode.handleToggle}
+                onToggleAll={groceryMode.handleToggleAll}
+                onEnterGroceryMode={groceryMode.handleEnter}
+                activeAllergens={activeAllergens}
+                fontSizeIndex={fontSizeIndex}
+                swapState={swap.state}
+                selectedCount={groceryMode.selectedCount}
+                contentReady={contentReady}
+                stagedMount={stagedMount}
+              />
+            </IngredientSwapActionsContext.Provider>
+          </FadeSection>
+          {contentReady ? (
+            <DeferredSections
+              recipe={recipe}
+              unitSystem={unitSystem}
+              fontSizeIndex={fontSizeIndex}
+              scrollIntoViewActions={keyboardScroll.actions}
+            />
+          ) : null}
+        </ScrollView>
+      </HiddenTopEdgeEffect>
       <AddToMealPlanSheet ref={mealPlanSheetRef} recipeId={recipe.id} />
       {contentReady ? (
         <GroceryModeBar
