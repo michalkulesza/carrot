@@ -759,7 +759,7 @@ export const createApiClient = (config: ApiClientConfig) => {
 
   const googleLogin = async (
     idToken: string,
-  ): Promise<{ access_token: string; token_type: string }> => {
+  ): Promise<{ access_token: string; token_type: string; is_new_user?: boolean }> => {
     const res = await rawFetch(
       `${baseUrl}/api/auth/google`,
       {
@@ -774,7 +774,7 @@ export const createApiClient = (config: ApiClientConfig) => {
       const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
       throw new Error(parseAuthError(err.detail));
     }
-    return res.json() as Promise<{ access_token: string; token_type: string }>;
+    return res.json() as Promise<{ access_token: string; token_type: string; is_new_user?: boolean }>;
   };
 
   // ── Auth ───────────────────────────────────────────────────────────────────

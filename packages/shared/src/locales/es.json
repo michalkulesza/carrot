@@ -644,7 +644,10 @@
     "colorCyan": "Cian",
     "moveUp": "Subir",
     "moveDown": "Bajar",
-    "categoryPosition": "Posición {{position}} de {{total}}"
+    "categoryPosition": "Posición {{position}} de {{total}}",
+    "privacy": "Privacidad",
+    "shareUsageData": "Compartir datos de uso anónimos",
+    "shareUsageDataDesc": "Ayuda a mejorar Carrot. No se envía correo, nombre ni contenido de recetas."
   },
   "allergens": {
     "gluten": "Cereales con gluten",
@@ -1250,5 +1253,11 @@
     "editTags": "Editar etiquetas",
     "noTags": "Sin etiquetas",
     "allergyHint": "Marca sin gluten o sin lácteos solo si estás seguro."
+  },
+  "analyticsConsent": {
+    "title": "¿Ayudar a mejorar Carrot?",
+    "message": "Comparte datos de uso anónimos, como qué funciones utilizas. Nunca recopilamos tu correo, tu nombre ni el contenido de tus recetas. Puedes cambiarlo en cualquier momento en Ajustes.",
+    "allow": "Permitir",
+    "notNow": "Ahora no"
   }
 }

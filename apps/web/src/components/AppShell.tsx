@@ -33,6 +33,7 @@ import {
 } from '@carrot/shared/hooks/useRecipes'
 import { useHouseholds } from '@carrot/shared/hooks/useHouseholds'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
+import AnalyticsConsentBanner from './AnalyticsConsentBanner'
 import { useImportJobs } from '@carrot/shared/hooks/useImportJobs'
 import type {
   AllergenRecheckStatus,
@@ -604,6 +605,7 @@ const AppShell = () => {
             seedImportJob={seedImportJob}
             onPublicRecipeAdded={handlePublicRecipeAdded}
           />
+          <AnalyticsConsentBanner />
         </RouteNavigationProvider>
       </HouseholdProvider>
     </TimerProvider>

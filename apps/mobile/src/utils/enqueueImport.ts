@@ -1,6 +1,6 @@
 import type { QueryClient } from '@tanstack/react-query'
 import type { ApiClient } from '@carrot/shared/api/client'
-import type { AuthUser, ImportJob } from '@carrot/shared/types'
+import type { AuthUser, ImportEntryPoint, ImportJob } from '@carrot/shared/types'
 import { buildOptimisticImportJob, buildOptimisticJobId } from '@carrot/shared/utils/optimisticImportJob'
 import { createUuid } from './uuid'
 
@@ -12,6 +12,7 @@ export const enqueueImport = async (
   kind: 'url' | 'text' | 'image',
   input: Record<string, string>,
   author?: AuthUser | null,
+  entryPoint: ImportEntryPoint = 'app',
 ): Promise<ImportJob> => {
   const idempotencyKey = createUuid()
   const placeholderId = buildOptimisticJobId(idempotencyKey)
@@ -27,7 +28,7 @@ export const enqueueImport = async (
 
   let job: ImportJob
   try {
-    job = await api.enqueueImportJob({ kind, input, idempotency_key: idempotencyKey })
+    job = await api.enqueueImportJob({ kind, input, idempotency_key: idempotencyKey, entry_point: entryPoint })
   } catch (error) {
     qc.setQueryData<ImportJob[]>(queryKey, (jobs = []) => jobs.filter((item) => item.id !== placeholderId))
     throw error

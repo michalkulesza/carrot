@@ -8,6 +8,8 @@ import {
   type ReactNode,
 } from 'react'
 import * as Sentry from '@sentry/react'
+import { analytics } from '@carrot/shared/analytics'
+import i18n from '../i18n'
 import {
   getMe,
   login as apiLogin,
@@ -22,6 +24,17 @@ import { setUnauthorizedHandler } from '../api/client'
 
 const syncSentryUser = (u: AuthUser | null) => {
   Sentry.setUser(u ? { id: u.id, email: u.email } : null)
+}
+
+const syncAnalyticsUser = (u: AuthUser | null) => {
+  if (!u) return
+
+  analytics.identify(u.id)
+  analytics.setProfile({
+    language: i18n.language,
+    platform: 'web',
+    household_member: u.active_household_id !== null,
+  })
 }
 
 const PENDING_SIGNUP_KEY = 'pk_pending_signup'
@@ -67,6 +80,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const handleUnauthorized = () => {
       setUser(null)
       syncSentryUser(null)
+      analytics.reset()
     }
 
     setUnauthorizedHandler(handleUnauthorized)
@@ -78,6 +92,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     getMe().then((u) => {
       setUser(u)
       syncSentryUser(u)
+      syncAnalyticsUser(u)
 
       if (!u) {
         const pending = loadPendingSignup()
@@ -94,6 +109,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const u = await getMe()
     setUser(u)
     syncSentryUser(u)
+    syncAnalyticsUser(u)
   }, [])
 
   const login = useCallback(async (email: string, password: string) => {
@@ -102,14 +118,18 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const u = await getMe()
     setUser(u)
     syncSentryUser(u)
+    syncAnalyticsUser(u)
   }, [])
 
   const loginWithGoogle = useCallback(async (idToken: string) => {
-    await apiLoginWithGoogle(idToken)
+    const { isNewUser } = await apiLoginWithGoogle(idToken)
 
     const u = await getMe()
     setUser(u)
     syncSentryUser(u)
+    syncAnalyticsUser(u)
+    if (isNewUser)
+      analytics.track('sign_up_completed', { sign_up_method: 'google' })
   }, [])
 
   const requestSignupCode = useCallback(async (email: string) => {
@@ -137,6 +157,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       const u = await getMe()
       setUser(u)
       syncSentryUser(u)
+      syncAnalyticsUser(u)
+      analytics.track('sign_up_completed', { sign_up_method: 'email' })
     },
     [signupToken]
   )
@@ -145,6 +167,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     await apiLogout()
     setUser(null)
     syncSentryUser(null)
+    analytics.reset()
   }, [])
 
   const value = useMemo(

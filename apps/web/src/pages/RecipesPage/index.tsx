@@ -9,10 +9,16 @@ import RecipesTable from '../../components/RecipesTable'
 import { deleteRecipe } from '../../api/client'
 import { useHousehold } from '../../context/HouseholdContext'
 import { useSemanticRecipeSearch } from '@carrot/shared/hooks/useRecipes'
+import { analytics, trackGroupValueChange } from '@carrot/shared/analytics'
+import {
+  useEmptyStateTracking,
+  useSearchTracking,
+} from '@carrot/shared/hooks/useBrowseTracking'
 import {
   activeFilterCount,
   availableGroups,
   EMPTY_FILTERS,
+  selectedSlugsFor,
   toggleFilterValue,
   type TaxonomyGroup,
 } from '@carrot/shared/taxonomy'
@@ -77,9 +83,9 @@ const RecipesPage = ({
   const { favouriteOverrides, handleToggleFavourite } =
     useFavouriteOverrides(onRecipeUpdated)
 
-  const recipesWithOverrides = applyFavouriteOverrides(
-    recipes,
-    favouriteOverrides
+  const recipesWithOverrides = useMemo(
+    () => applyFavouriteOverrides(recipes, favouriteOverrides),
+    [recipes, favouriteOverrides]
   )
   const displayed = filterAndSortRecipes(recipesWithOverrides, filters)
   const filterGroups = useMemo(() => availableGroups(recipes).groups, [recipes])
@@ -102,6 +108,17 @@ const RecipesPage = ({
   ])
   const semanticMatches = semanticRecipes.filter(
     (recipe) => !literalIds.has(recipe.id)
+  )
+
+  useSearchTracking({
+    query: searchQuery,
+    isLoading: isSemanticLoading,
+    literalCount: titleMatches.length + ingredientMatches.length,
+    semanticCount: semanticMatches.length,
+  })
+  useEmptyStateTracking(
+    hasActiveFilters && !query && !loading && displayed.length === 0,
+    filters
   )
 
   const updateFilters = useCallback(
@@ -127,19 +144,57 @@ const RecipesPage = ({
     [filters, openView, updateFilters]
   )
 
-  const handleClearFilters = useCallback(() => {
-    updateFilters({ ...EMPTY_FILTERS, q: filters.q })
-  }, [filters, updateFilters])
+  const countResults = useCallback(
+    (next: typeof filters) =>
+      filterAndSortRecipes(recipesWithOverrides, next).length,
+    [recipesWithOverrides]
+  )
+
+  const clearFiltersFrom = useCallback(
+    (source: 'count_line' | 'empty_state') => {
+      const before = activeFilterCount(filters)
+      updateFilters({ ...EMPTY_FILTERS, q: filters.q })
+      if (before > 0) {
+        analytics.track('browse_filters_cleared', {
+          active_filter_count: before,
+          source,
+        })
+      }
+    },
+    [filters, updateFilters]
+  )
+
+  const handleClearFilters = useCallback(
+    () => clearFiltersFrom('count_line'),
+    [clearFiltersFrom]
+  )
+  const handleClearFiltersFromEmptyState = useCallback(
+    () => clearFiltersFrom('empty_state'),
+    [clearFiltersFrom]
+  )
 
   const handleToggleFilterFavourites = useCallback(() => {
-    updateFilters({ ...filters, favourite: !filters.favourite })
-  }, [filters, updateFilters])
+    const next = { ...filters, favourite: !filters.favourite }
+    updateFilters(next)
+    analytics.track('browse_favourites_toggled', {
+      selected: next.favourite,
+      result_count: countResults(next),
+    })
+  }, [filters, updateFilters, countResults])
 
   const handleToggleGroupValue = useCallback(
     (group: TaxonomyGroup, slug: string) => {
-      updateFilters(toggleFilterValue(filters, group, slug))
+      const selected = !selectedSlugsFor(filters, group).includes(slug)
+      const next = toggleFilterValue(filters, group, slug)
+      updateFilters(next)
+      trackGroupValueChange({
+        group,
+        slug,
+        selected,
+        resultCount: countResults(next),
+      })
     },
-    [filters, updateFilters]
+    [filters, updateFilters, countResults]
   )
 
   const confirmDelete = useCallback(async () => {
@@ -215,7 +270,7 @@ const RecipesPage = ({
           <NoMatchingRecipesEmptyState
             filterFavourites={filters.favourite}
             filterTag={activeFilterCount({ ...filters, favourite: false }) > 0}
-            onClearFilters={handleClearFilters}
+            onClearFilters={handleClearFiltersFromEmptyState}
           />
         ) : (
           <>

@@ -14,6 +14,10 @@ export async function login(email: string, password: string): Promise<void> {
   await webClient.login(email, password)
 }
 
-export async function loginWithGoogle(idToken: string): Promise<void> {
-  await webClient.googleLogin(idToken)
+export async function loginWithGoogle(
+  idToken: string
+): Promise<{ isNewUser: boolean }> {
+  const { is_new_user } = await webClient.googleLogin(idToken)
+
+  return { isNewUser: is_new_user === true }
 }

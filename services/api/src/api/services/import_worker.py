@@ -33,6 +33,7 @@ from api.models import (
 )
 from api.routes.imports import _event_for_job
 from api.routes.recipes import _link_recipe_to_household
+from api.services import analytics as analytics_svc
 from api.services import push as push_svc
 from api.services import r2 as r2_svc
 from api.services.image_fetch import ImageFetchError, fetch_image
@@ -589,7 +590,20 @@ async def _process_job_in_scope(job_id: uuid.UUID) -> None:
             source_kind = _final_source_kind(current.kind, result.source_capture)
             renderer_status = result.source_capture.get("render_status")
             fallback_status = result.source_capture.get("fallback_status")
+            analytics_event = None
+            if current.parent_recipe_id is None:
+                analytics_event = dict(
+                    job_id=job_id,
+                    user_id=current.user_id,
+                    source_type=analytics_svc.classify_source_type(source_url),
+                    entry_point=current.entry_point,
+                    duration_seconds=(datetime.utcnow() - (current.started_at or current.created_at)).total_seconds(),
+                    used_residential_proxy=current.residential_step is not None,
+                    has_nutrition=recipe.nutrition_status != "unknown",
+                )
             await session.commit()
+            if analytics_event is not None:
+                await analytics_svc.track_recipe_imported(**analytics_event)
             report_missing_critical_fields(
                 input_kind=source_kind,
                 source_kind=source_kind,

@@ -195,11 +195,14 @@ export interface ValueProvenance {
   status: ValueProvenanceStatus;
 }
 
+export type ImportEntryPoint = "app" | "share_extension" | "web";
+
 export interface ImportJobEnqueue {
   kind: ImportJobKind;
   input: Record<string, string>;
   model?: string;
   idempotency_key: string;
+  entry_point?: ImportEntryPoint;
 }
 
 export interface ImportJob {
@@ -408,6 +411,7 @@ export interface UserPreferences {
   dish_type_tile_overrides: Record<string, string>;
   shopping_categories: ShoppingCategory[];
   show_completed_shopping_items: boolean;
+  analytics_consent: boolean | null;
 }
 
 export interface HouseholdOut {

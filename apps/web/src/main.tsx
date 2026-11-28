@@ -5,6 +5,7 @@ import './index.css'
 import './i18n'
 import App from './App'
 import ErrorBoundary from './components/ErrorBoundary'
+import { initAnalytics } from './lib/analytics'
 
 const sentryEnvironment = import.meta.env.DEV ? 'development' : 'production'
 
@@ -26,6 +27,7 @@ const sentryOptions: Sentry.BrowserOptions = {
 }
 
 Sentry.init(sentryOptions)
+initAnalytics()
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {})

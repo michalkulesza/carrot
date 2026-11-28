@@ -7,6 +7,7 @@ import {
   type DragEndEvent,
 } from '@dnd-kit/core'
 import { sortableKeyboardCoordinates, arrayMove } from '@dnd-kit/sortable'
+import { analytics } from '@carrot/shared/analytics'
 import type { RecipeOut } from '@carrot/shared/types'
 import { reorderRecipes } from '../../api/client'
 import { applySortRows, type Sort, type SortField } from './helpers'
@@ -52,14 +53,17 @@ export const useSortableRecipes = (recipes: RecipeOut[]) => {
     [sort, localRows]
   )
 
-  const toggleSort = useCallback((field: SortField) => {
-    setSort((prev) => {
-      if (prev?.field === field)
-        return { field, dir: prev.dir === 'asc' ? 'desc' : 'asc' }
+  const toggleSort = useCallback(
+    (field: SortField) => {
+      const defaultDir = field === 'created_at' ? 'desc' : 'asc'
+      const toggledDir = sort?.dir === 'asc' ? 'desc' : 'asc'
+      const dir = sort?.field === field ? toggledDir : defaultDir
 
-      return { field, dir: field === 'created_at' ? 'desc' : 'asc' }
-    })
-  }, [])
+      setSort({ field, dir })
+      analytics.track('browse_sort_changed', { sort: `${field}_${dir}` })
+    },
+    [sort]
+  )
 
   const displayed = sort ? applySortRows(localRows, sort) : localRows
 

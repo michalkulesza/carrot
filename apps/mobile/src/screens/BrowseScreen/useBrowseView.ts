@@ -8,6 +8,7 @@ import {
   withTiming,
   type SharedValue,
 } from 'react-native-reanimated'
+import { analytics } from '@carrot/shared/analytics'
 import { RECIPE_ROW_COMPACT_HEIGHT } from '../../components/ui'
 import { lightHaptic } from '../../components/ui/haptics'
 import { readBrowseView, writeBrowseView, DEFAULT_BROWSE_VIEW, type BrowseView } from '../../storage/browseView'
@@ -70,6 +71,7 @@ export const useBrowseView = ({ listRef, scrollDistance, headerSpace, restingIns
       })
       setView(next)
       void writeBrowseView(next)
+      analytics.track('browse_view_toggled', { view: next })
     },
     [scrollDistance, headerSpace, gridRowHeight],
   )

@@ -134,6 +134,7 @@ const AddRecipeModal = ({
         kind,
         input,
         idempotency_key: crypto.randomUUID(),
+        entry_point: 'web',
       })
       onImportEnqueued(job)
       toast.success(t('importJobs.queued'), { timeout: 3000 })

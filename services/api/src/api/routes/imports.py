@@ -208,6 +208,7 @@ async def enqueue_import_job(
         kind=body.kind,
         input=body.input,
         model=body.model,
+        entry_point=body.entry_point,
         next_attempt_at=datetime.utcnow(),
     )
     session.add(job)

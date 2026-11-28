@@ -60,6 +60,7 @@ import { useBrowseFacets } from './useBrowseFacets'
 import { useDishTypeThumbnails } from './useDishTypeThumbnails'
 import { useBrowseFilters } from './useBrowseFilters'
 import { useBrowseHeader } from './useBrowseHeader'
+import { useBrowseAnalytics } from './useBrowseAnalytics'
 import { useBrowseView } from './useBrowseView'
 import { useCollapsingHeader } from './useCollapsingHeader'
 import { useRecipeActions } from './useRecipeActions'
@@ -235,18 +236,48 @@ const BrowseScreen = () => {
     return lookup
   }, [recipesWithOverrides, semanticWithOverrides])
 
-  const handleClearFilters = useCallback(() => {
+  const isEmptyBecauseOfFilters = hasActiveFilters && !searchActive && !busy && viewReady && literalRecipes.length === 0
+  const browseAnalytics = useBrowseAnalytics({
+    filters,
+    library: recipesWithOverrides,
+    view,
+    handlers: { setSort, toggleGroupValue, toggleFavourites, clearGroup, setTime, removeActiveFilter, applyFilters, clearFilters },
+    trimmedQuery,
+    literalCount: literalRecipes.length,
+    semanticCount: similarRecipes.length,
+    isSemanticLoading,
+    isEmptyBecauseOfFilters,
+  })
+  const {
+    setSort: trackedSetSort,
+    toggleGroupValue: trackedToggleGroupValue,
+    toggleFavourites: trackedToggleFavourites,
+    clearGroup: trackedClearGroup,
+    setTime: trackedSetTime,
+    removeActiveFilter: trackedRemoveActiveFilter,
+    removeMostRestrictive,
+    applyFilters: trackedApplyFilters,
+    clearFromCountLine,
+    clearFromEmptyState,
+  } = browseAnalytics
+
+  const handleClearFromCountLine = useCallback(() => {
     mediumHaptic()
-    clearFilters()
-  }, [clearFilters])
+    clearFromCountLine()
+  }, [clearFromCountLine])
+
+  const handleClearFromEmptyState = useCallback(() => {
+    mediumHaptic()
+    clearFromEmptyState()
+  }, [clearFromEmptyState])
 
   const handleAddRecipe = useCallback(() => {
     router.navigate({ pathname: '/(tabs)/home', params: { openAddRecipe: '1' } })
   }, [router])
 
   const handleToggleDishType = useCallback(
-    (dishType: DishType) => toggleGroupValue('dishType', dishType),
-    [toggleGroupValue],
+    (dishType: DishType) => trackedToggleGroupValue('dishType', dishType),
+    [trackedToggleGroupValue],
   )
 
   const handleOpenGroup = useCallback(
@@ -262,7 +293,7 @@ const BrowseScreen = () => {
     [groupSheet, timeSheet],
   )
 
-  const handleApplyDraft = useCallback((draft: BrowseFilterState) => applyFilters(draft), [applyFilters])
+  const handleApplyDraft = useCallback((draft: BrowseFilterState) => trackedApplyFilters(draft), [trackedApplyFilters])
 
   const semanticLoadingLabel = t('recipes.semanticSearchLoading')
   const semanticHeaderLabel = t('recipes.sectionSuggested')
@@ -338,12 +369,12 @@ const BrowseScreen = () => {
             count={literalRecipes.length}
             sort={sort}
             hasActiveFilters={hasActiveFilters}
-            onSortChange={setSort}
-            onClearAll={handleClearFilters}
+            onSortChange={trackedSetSort}
+            onClearAll={handleClearFromCountLine}
           />
         </View>
       ),
-    [searchActive, listHeaderStyle, literalRecipes.length, sort, hasActiveFilters, setSort, handleClearFilters],
+    [searchActive, listHeaderStyle, literalRecipes.length, sort, hasActiveFilters, trackedSetSort, handleClearFromCountLine],
   )
 
   const listEmpty = useMemo(
@@ -352,13 +383,14 @@ const BrowseScreen = () => {
         <NothingMatches
           library={recipesWithOverrides}
           filters={filters}
-          onRemoveFilter={removeActiveFilter}
-          onClearAll={handleClearFilters}
+          onRemoveFilter={trackedRemoveActiveFilter}
+          onRemoveMostRestrictive={removeMostRestrictive}
+          onClearAll={handleClearFromEmptyState}
         />
       ) : (
         <BrowseEmpty onAddRecipe={handleAddRecipe} />
       ),
-    [hasActiveFilters, recipesWithOverrides, filters, removeActiveFilter, handleClearFilters, handleAddRecipe],
+    [hasActiveFilters, recipesWithOverrides, filters, trackedRemoveActiveFilter, removeMostRestrictive, handleClearFromEmptyState, handleAddRecipe],
   )
 
   const gridProps = isGrid ? { numColumns: GRID_COLUMNS, columnWrapperStyle: GRID_COLUMN_WRAPPER_STYLE } : null
@@ -424,9 +456,9 @@ const BrowseScreen = () => {
           onToggleDishType={handleToggleDishType}
           onChangeTileThumbnail={thumbnails.handleChangeThumbnail}
           onOpenFilters={filtersSheet.present}
-          onToggleFavourites={toggleFavourites}
+          onToggleFavourites={trackedToggleFavourites}
           onOpenGroup={handleOpenGroup}
-          onClearGroup={clearGroup}
+          onClearGroup={trackedClearGroup}
         />
       )}
       <DishTypeThumbnailPicker
@@ -441,9 +473,9 @@ const BrowseScreen = () => {
         group={activeGroup}
         selected={groupSelected}
         counts={counts[activeGroup]}
-        onToggle={toggleGroupValue}
+        onToggle={trackedToggleGroupValue}
       />
-      <TimeSheet sheet={timeSheet} time={filters.time} counts={counts.time} onChange={setTime} />
+      <TimeSheet sheet={timeSheet} time={filters.time} counts={counts.time} onChange={trackedSetTime} />
       <FiltersSheet sheet={filtersSheet} filters={filters} library={recipesWithOverrides} onApply={handleApplyDraft} />
     </View>
   )

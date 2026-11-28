@@ -9,21 +9,24 @@
       "distribution": "internal",
       "env": {
         "SENTRY_ORG": "michal-kulesza",
-        "SENTRY_PROJECT": "carrot"
+        "SENTRY_PROJECT": "carrot",
+        "EXPO_PUBLIC_MIXPANEL_TOKEN": "982c4258fb0a094d1bfe43ad46744898"
       }
     },
     "preview": {
       "distribution": "internal",
       "env": {
         "SENTRY_ORG": "michal-kulesza",
-        "SENTRY_PROJECT": "carrot"
+        "SENTRY_PROJECT": "carrot",
+        "EXPO_PUBLIC_MIXPANEL_TOKEN": "982c4258fb0a094d1bfe43ad46744898"
       }
     },
     "production": {
       "autoIncrement": true,
       "env": {
         "SENTRY_ORG": "michal-kulesza",
-        "SENTRY_PROJECT": "carrot"
+        "SENTRY_PROJECT": "carrot",
+        "EXPO_PUBLIC_MIXPANEL_TOKEN": "77b3fde0fe2cd7364a5512375dfcb1d8"
       }
     }
   },

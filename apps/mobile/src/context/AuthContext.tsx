@@ -1,9 +1,12 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+import { Platform } from 'react-native'
 import * as SecureStore from 'expo-secure-store'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { mobileClient, setToken, setUnauthorizedHandler } from '../api/client'
 import { revokeGoogleSignin, signInWithGoogle } from '../utils/googleAuth'
+import { analytics } from '@carrot/shared/analytics'
 import type { AuthUser } from '@carrot/shared/types'
+import i18n from '../i18n'
 
 const TOKEN_KEY = 'pk_auth_token'
 const PENDING_SIGNUP_KEY = 'pk_pending_signup'
@@ -11,6 +14,17 @@ const PENDING_SIGNUP_KEY = 'pk_pending_signup'
 interface PendingSignup {
   email: string
   token: string
+}
+
+const syncAnalyticsUser = (user: AuthUser | null) => {
+  if (!user) return
+
+  analytics.identify(user.id)
+  analytics.setProfile({
+    language: i18n.language,
+    platform: Platform.OS,
+    household_member: user.active_household_id !== null,
+  })
 }
 
 interface AuthContextValue {
@@ -40,6 +54,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const handleUnauthorized = () => {
       setToken(null)
       setUser(null)
+      analytics.reset()
       void SecureStore.deleteItemAsync(TOKEN_KEY)
     }
 
@@ -55,6 +70,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
           setToken(stored)
           const me = await mobileClient.getMe()
           setUser(me)
+          syncAnalyticsUser(me)
           if (!me) {
             await SecureStore.deleteItemAsync(TOKEN_KEY)
             setToken(null)
@@ -83,6 +99,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
     const me = await mobileClient.getMe()
     setUser(me)
+    syncAnalyticsUser(me)
   }, [])
 
   const loginWithGoogle = useCallback(async (): Promise<void> => {
@@ -92,6 +109,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setToken(result.access_token)
     const me = await mobileClient.getMe()
     setUser(me)
+    syncAnalyticsUser(me)
+    if (result.is_new_user) analytics.track('sign_up_completed', { sign_up_method: 'google' })
   }, [])
 
   const requestSignupCode = useCallback(async (email: string): Promise<void> => {
@@ -116,6 +135,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     await SecureStore.deleteItemAsync(PENDING_SIGNUP_KEY)
     const me = await mobileClient.getMe()
     setUser(me)
+    syncAnalyticsUser(me)
+    analytics.track('sign_up_completed', { sign_up_method: 'email' })
     setSignupEmail(null)
     setSignupToken(null)
   }, [signupToken])
@@ -125,6 +146,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     await SecureStore.deleteItemAsync(TOKEN_KEY)
     setToken(null)
     setUser(null)
+    analytics.reset()
   }, [])
 
   const deleteAccount = useCallback(async (): Promise<void> => {
@@ -133,11 +155,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     await SecureStore.deleteItemAsync(TOKEN_KEY)
     setToken(null)
     setUser(null)
+    analytics.reset()
   }, [])
 
   const refreshUser = useCallback(async (): Promise<void> => {
     const me = await mobileClient.getMe()
     setUser(me)
+    syncAnalyticsUser(me)
   }, [])
 
   return (

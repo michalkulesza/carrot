@@ -30,6 +30,7 @@ class Settings(BaseSettings):
     embedding_hnsw_ef_construction: int = 64
     sentry_dsn: str = ""
     sentry_environment: str = "development"
+    mixpanel_token: str = ""
     renderer_url: str = "http://renderer:8080"
     renderer_timeout_seconds: float = 28
     outbound_proxy_url: str = ""

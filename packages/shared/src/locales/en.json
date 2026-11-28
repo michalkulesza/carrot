@@ -642,7 +642,10 @@
     "colorCyan": "Cyan",
     "moveUp": "Move up",
     "moveDown": "Move down",
-    "categoryPosition": "Position {{position}} of {{total}}"
+    "categoryPosition": "Position {{position}} of {{total}}",
+    "privacy": "Privacy",
+    "shareUsageData": "Share anonymous usage data",
+    "shareUsageDataDesc": "Helps improve Carrot. No email, name or recipe content is sent."
   },
   "allergens": {
     "gluten": "Gluten-containing cereals",
@@ -1244,5 +1247,11 @@
     "editTags": "Edit tags",
     "noTags": "No tags",
     "allergyHint": "Only mark gluten-free or dairy-free if you're sure."
+  },
+  "analyticsConsent": {
+    "title": "Help improve Carrot?",
+    "message": "Share anonymous usage data, such as which features you use. We never collect your email, name or recipe content. You can change this anytime in Settings.",
+    "allow": "Allow",
+    "notNow": "Not now"
   }
 }

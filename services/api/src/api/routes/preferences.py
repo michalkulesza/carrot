@@ -73,6 +73,8 @@ async def update_preferences(
             prefs.shopping_categories = body.shopping_categories
         if body.show_completed_shopping_items is not None:
             prefs.show_completed_shopping_items = body.show_completed_shopping_items
+        if body.analytics_consent is not None:
+            prefs.analytics_consent = body.analytics_consent
         session.add(prefs)
     else:
         if body.week_start_day is not None:
@@ -90,6 +92,8 @@ async def update_preferences(
             prefs.shopping_categories = body.shopping_categories
         if body.show_completed_shopping_items is not None:
             prefs.show_completed_shopping_items = body.show_completed_shopping_items
+        if body.analytics_consent is not None:
+            prefs.analytics_consent = body.analytics_consent
 
     if allergens_changed:
         await enqueue_user_allergen_checks(session, user.id)

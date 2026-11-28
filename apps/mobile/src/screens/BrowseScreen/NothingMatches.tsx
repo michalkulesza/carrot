@@ -12,6 +12,7 @@ interface NothingMatchesProps {
   library: RecipeOut[]
   filters: BrowseFilterState
   onRemoveFilter: (filter: ActiveFilter) => void
+  onRemoveMostRestrictive: (filter: ActiveFilter) => void
   onClearAll: () => void
 }
 
@@ -38,7 +39,7 @@ const FilterChip = memo(({ filter, onRemove }: FilterChipProps) => {
   )
 })
 
-const NothingMatches = ({ library, filters, onRemoveFilter, onClearAll }: NothingMatchesProps) => {
+const NothingMatches = ({ library, filters, onRemoveFilter, onRemoveMostRestrictive, onClearAll }: NothingMatchesProps) => {
   const { t } = useTranslation()
 
   const active = useMemo(() => activeFilters(filters), [filters])
@@ -46,8 +47,8 @@ const NothingMatches = ({ library, filters, onRemoveFilter, onClearAll }: Nothin
   const restrictiveLabel = restrictive ? getActiveFilterLabel(t, restrictive) : null
 
   const handleRemoveRestrictive = useCallback(() => {
-    if (restrictive) onRemoveFilter(restrictive)
-  }, [restrictive, onRemoveFilter])
+    if (restrictive) onRemoveMostRestrictive(restrictive)
+  }, [restrictive, onRemoveMostRestrictive])
 
   return (
     <View style={styles.container}>

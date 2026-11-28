@@ -674,7 +674,10 @@
     "colorCyan": "Błękitny",
     "moveUp": "Przesuń w górę",
     "moveDown": "Przesuń w dół",
-    "categoryPosition": "Pozycja {{position}} z {{total}}"
+    "categoryPosition": "Pozycja {{position}} z {{total}}",
+    "privacy": "Prywatność",
+    "shareUsageData": "Udostępniaj anonimowe dane o użyciu",
+    "shareUsageDataDesc": "Pomaga ulepszać Carrot. Nie wysyłamy e-maila, imienia ani treści przepisów."
   },
   "allergens": {
     "gluten": "Zboża zawierające gluten",
@@ -1302,5 +1305,11 @@
     "editTags": "Edytuj tagi",
     "noTags": "Brak tagów",
     "allergyHint": "Oznacz „bezglutenowe” lub „bez nabiału” tylko wtedy, gdy masz pewność."
+  },
+  "analyticsConsent": {
+    "title": "Pomóc ulepszać Carrot?",
+    "message": "Udostępniaj anonimowe dane o użyciu, np. z jakich funkcji korzystasz. Nigdy nie zbieramy Twojego e-maila, imienia ani treści przepisów. Możesz to zmienić w dowolnym momencie w Ustawieniach.",
+    "allow": "Zezwól",
+    "notNow": "Nie teraz"
   }
 }

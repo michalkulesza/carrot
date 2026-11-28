@@ -28,6 +28,7 @@ import MyRecipesSection from './MyRecipesSection'
 import AllergiesSection from './AllergiesSection'
 import AccountSection from './AccountSection'
 import PreferencesSection from './PreferencesSection'
+import PrivacySection from './PrivacySection'
 import DataSection from './DataSection'
 import TimerSettingsSection from './TimerSettingsSection'
 import CreateHouseholdModal from './CreateHouseholdModal'
@@ -250,6 +251,10 @@ const SettingsPage = ({
             wakeLockDefault={wakeLockDefault}
             onWakeLockDefaultChange={setWakeLockDefault}
           />
+        </section>
+
+        <section id="privacy" tabIndex={-1}>
+          <PrivacySection />
         </section>
 
         <section id="timers" tabIndex={-1}>

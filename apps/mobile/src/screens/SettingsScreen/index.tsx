@@ -13,6 +13,7 @@ import InvitationsSection from './InvitationsSection'
 import KeepAwakeSection from './KeepAwakeSection'
 import KitchenSection from './KitchenSection'
 import PreferencesSection from './PreferencesSection'
+import PrivacySection from './PrivacySection'
 import ProfileCard from './ProfileCard'
 import { styles } from './styles'
 import { useInvitationActions } from './useInvitationActions'
@@ -54,9 +55,12 @@ const SettingsScreen = () => {
         <KeepAwakeSection />
       </EnterSection>
       <EnterSection index={6}>
-        <HelpSection />
+        <PrivacySection />
       </EnterSection>
       <EnterSection index={7}>
+        <HelpSection />
+      </EnterSection>
+      <EnterSection index={8}>
         <DangerSection />
       </EnterSection>
     </ScrollView>

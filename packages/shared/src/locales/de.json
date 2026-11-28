@@ -642,7 +642,10 @@
     "colorCyan": "Cyan",
     "moveUp": "Nach oben",
     "moveDown": "Nach unten",
-    "categoryPosition": "Position {{position}} von {{total}}"
+    "categoryPosition": "Position {{position}} von {{total}}",
+    "privacy": "Datenschutz",
+    "shareUsageData": "Anonyme Nutzungsdaten teilen",
+    "shareUsageDataDesc": "Hilft, Carrot zu verbessern. Es werden keine E-Mail-Adresse, Namen oder Rezeptinhalte gesendet."
   },
   "allergens": {
     "gluten": "Glutenhaltige Getreide",
@@ -1244,5 +1247,11 @@
     "editTags": "Tags bearbeiten",
     "noTags": "Keine Tags",
     "allergyHint": "Markiere glutenfrei oder laktosefrei nur, wenn du dir sicher bist."
+  },
+  "analyticsConsent": {
+    "title": "Carrot verbessern helfen?",
+    "message": "Teile anonyme Nutzungsdaten, z. B. welche Funktionen du verwendest. Wir erfassen niemals deine E-Mail-Adresse, deinen Namen oder Rezeptinhalte. Du kannst das jederzeit in den Einstellungen ändern.",
+    "allow": "Erlauben",
+    "notNow": "Jetzt nicht"
   }
 }

@@ -60,6 +60,7 @@ async def google_login(
     existing_user = await session.execute(select(User).where(User.email == email))
     user = existing_user.scalar_one_or_none()
 
+    is_new_user = user is None
     if user is None:
         user = await user_manager.create(
             UserCreate(
@@ -74,7 +75,7 @@ async def google_login(
         await session.commit()
 
     access_token = await get_jwt_strategy().write_token(user)
-    response = JSONResponse({"access_token": access_token, "token_type": "bearer"})
+    response = JSONResponse({"access_token": access_token, "token_type": "bearer", "is_new_user": is_new_user})
     response.set_cookie(
         key=COOKIE_NAME,
         value=access_token,

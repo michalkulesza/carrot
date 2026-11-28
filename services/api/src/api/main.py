@@ -85,6 +85,7 @@ async def lifespan(app: FastAPI):
         await conn.execute(text("ALTER TABLE recipes ADD COLUMN IF NOT EXISTS title_evidence JSON NOT NULL DEFAULT '[]'"))
         await conn.execute(text("ALTER TABLE import_jobs ADD COLUMN IF NOT EXISTS failure_stage VARCHAR(32)"))
         await conn.execute(text("ALTER TABLE import_jobs ADD COLUMN IF NOT EXISTS outcome VARCHAR(20)"))
+        await conn.execute(text("ALTER TABLE import_jobs ADD COLUMN IF NOT EXISTS entry_point VARCHAR(20)"))
         await conn.execute(text("ALTER TABLE import_jobs ADD COLUMN IF NOT EXISTS residential_step VARCHAR(16)"))
         await conn.execute(text("ALTER TABLE import_jobs ADD COLUMN IF NOT EXISTS residential_outcome VARCHAR(32)"))
         await conn.execute(text("ALTER TABLE households ADD COLUMN IF NOT EXISTS allergens JSONB"))
@@ -103,6 +104,7 @@ async def lifespan(app: FastAPI):
         await conn.execute(text("ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS share_imports_to_personal BOOLEAN NOT NULL DEFAULT FALSE"))
         await conn.execute(text("ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS recipe_serving_overrides JSONB NOT NULL DEFAULT '{}'::jsonb"))
         await conn.execute(text("ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS dish_type_tile_overrides JSONB NOT NULL DEFAULT '{}'::jsonb"))
+        await conn.execute(text("ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS analytics_consent BOOLEAN"))
         await conn.execute(text(
             "ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS shopping_categories "
             "JSONB NOT NULL DEFAULT '[\"produce\", \"pantry\", \"dairy_eggs\", \"meat_seafood\", \"frozen\", \"other\"]'::jsonb"

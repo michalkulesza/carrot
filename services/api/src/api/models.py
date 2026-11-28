@@ -3,7 +3,7 @@ from __future__ import annotations
 import uuid
 from datetime import date as DateType, datetime, timezone
 from enum import StrEnum
-from typing import Any
+from typing import Any, Literal
 
 from pydantic import BaseModel, Field, computed_field, field_validator, model_validator
 from sqlalchemy import JSON, Boolean, CheckConstraint, Column, Date, ForeignKey, Index, Integer, SmallInteger, String, DateTime, Table, UniqueConstraint, func, text
@@ -701,6 +701,7 @@ class UserPreferences(Base):
         JSONB, default=lambda: list(DEFAULT_SHOPPING_CATEGORIES), nullable=False
     )
     show_completed_shopping_items: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    analytics_consent: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
 
 
 class UserPreferencesOut(BaseModel):
@@ -717,6 +718,7 @@ class UserPreferencesOut(BaseModel):
         default_factory=lambda: list(DEFAULT_SHOPPING_CATEGORIES)
     )
     show_completed_shopping_items: bool = False
+    analytics_consent: bool | None = None
 
 
 class UserPreferencesUpdate(BaseModel):
@@ -727,6 +729,7 @@ class UserPreferencesUpdate(BaseModel):
     unit_system: str | None = None
     shopping_categories: list[ShoppingCategory] | None = None
     show_completed_shopping_items: bool | None = None
+    analytics_consent: bool | None = None
 
     @field_validator("language")
     @classmethod
@@ -903,6 +906,7 @@ class ImportJob(Base):
     retry_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
     next_attempt_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     started_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    entry_point: Mapped[str | None] = mapped_column(String(20), nullable=True)
     dismissed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
@@ -913,6 +917,7 @@ class ImportJobCreate(BaseModel):
     input: dict  # {url} | {text} | {image_base64, mime_type}
     model: str | None = None
     idempotency_key: uuid.UUID
+    entry_point: Literal["app", "share_extension", "web"] | None = None
 
 
 class ImportJobOut(BaseModel):

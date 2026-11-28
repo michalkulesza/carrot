@@ -23,7 +23,7 @@ class FakeSession:
 def _recipe(allergen_status="analyzed", components=None, source_url=None, recipe_id=None):
     return SimpleNamespace(
         id=recipe_id or uuid4(), allergen_status=allergen_status, components=components or [],
-        source_url=source_url, edit_version=1,
+        source_url=source_url, edit_version=1, nutrition_status="unknown",
     )
 
 
@@ -600,6 +600,7 @@ async def _run_worker_job(monkeypatch, child_job_ids):
         id=uuid4(), user_id=uuid4(), household_id=uuid4(), status=ImportJobStatus.RUNNING, kind="url",
         input={"url": "https://p.test/r"}, parent_recipe_id=None, result_recipe_id=None, failure_code=None,
         failure_stage=None, next_attempt_at=None, outcome=None, updated_at=None,
+        entry_point="app", started_at=None, created_at=datetime.utcnow(), residential_step=None,
     )
     sessions = iter([WorkerSession(job), WorkerSession(job)])
     event = AsyncMock()
@@ -613,6 +614,7 @@ async def _run_worker_job(monkeypatch, child_job_ids):
     monkeypatch.setattr(import_worker, "finalize_parent_of_child", AsyncMock())
     monkeypatch.setattr(import_worker, "report_missing_critical_fields", Mock())
     monkeypatch.setattr(import_worker, "_event_for_job", event)
+    monkeypatch.setattr(import_worker.analytics_svc, "track_recipe_imported", AsyncMock())
 
     await import_worker._process_job(job.id)
 

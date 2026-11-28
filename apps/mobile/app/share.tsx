@@ -71,7 +71,7 @@ export default function ShareRedirect() {
           return
         }
 
-        await enqueueImport(api, queryClient, sharedImport.kind, sharedImport.input, user)
+        await enqueueImport(api, queryClient, sharedImport.kind, sharedImport.input, user, 'share_extension')
         router.replace('/(tabs)/home')
       } catch {
         setDestination({ pathname: '/(tabs)/home', params: { openAddRecipe: '1' } })

@@ -45,8 +45,11 @@ import { ColorSchemeProvider, useAppLaunch } from '../src/context/ColorSchemeCon
 import { CookingModeProvider } from '../src/context/CookingModeContext'
 import { mobileClient } from '../src/api/client'
 import { configureGoogleSignin } from '../src/utils/googleAuth'
+import { initAnalytics } from '../src/lib/analytics'
+import AnalyticsConsentPrompt from '../src/components/AnalyticsConsentPrompt'
 
 configureGoogleSignin()
+initAnalytics()
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -298,6 +301,7 @@ function RootLayoutNav() {
         />
       ) : null}
       {user ? <DeviceHtmlCaptureHost /> : null}
+      {user ? <AnalyticsConsentPrompt /> : null}
       <Stack
         screenOptions={rootStackScreenOptions}
       >
