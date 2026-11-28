@@ -69,8 +69,9 @@ export const getTonightKicker = (
 
 export type TonightState = 'loading' | 'error' | 'empty' | 'entry'
 
-export const getTonightState = (enabled: boolean, isLoading: boolean, hasError: boolean, entryCount: number): TonightState => {
-  if (!enabled || isLoading) return 'loading'
+// A disabled query stays isPending, so the skeleton shows until Home's data gate enables it.
+export const getTonightState = (isPending: boolean, hasError: boolean, entryCount: number): TonightState => {
+  if (isPending && !hasError) return 'loading'
   if (hasError) return 'error'
 
   return entryCount > 0 ? 'entry' : 'empty'

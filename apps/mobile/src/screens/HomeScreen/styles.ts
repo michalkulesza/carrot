@@ -1,5 +1,5 @@
 import { StyleSheet } from 'react-native'
-import { palette, screenGutter, sectionGap, space, typography } from '../../theme'
+import { palette, radius, screenGutter, sectionGap, space, typography } from '../../theme'
 
 const TONIGHT_HEIGHT = 150
 const TONIGHT_HERO_HEIGHT = 130
@@ -18,7 +18,6 @@ export const styles = StyleSheet.create({
   flexFill: { flex: 1, minWidth: 0 },
 
   tonightSection: { paddingTop: space.sm, paddingHorizontal: screenGutter },
-  tonightCard: { height: TONIGHT_HEIGHT, justifyContent: 'flex-end' },
   tonightSurface: { padding: 0 },
   tonightHero: { height: TONIGHT_HEIGHT, justifyContent: 'flex-end', padding: space.lg },
   tonightHeroCompact: { height: TONIGHT_HERO_HEIGHT },
@@ -29,6 +28,10 @@ export const styles = StyleSheet.create({
   tonightEmptyCard: { gap: space.lg },
   tonightEmptyHeader: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   tonightEmptyActions: { flexDirection: 'row', gap: space.sm },
+  skeletonThumb: { width: 52, height: 52, borderRadius: radius.control, overflow: 'hidden' },
+  skeletonKicker: { width: 72, height: 12, borderRadius: radius.badge, overflow: 'hidden', marginBottom: space.xs },
+  skeletonTitle: { width: '60%', height: 17, borderRadius: radius.badge, overflow: 'hidden' },
+  skeletonButton: { flex: 1, height: 44, borderRadius: radius.round, overflow: 'hidden' },
   tonightErrorRow: { flexDirection: 'row', alignItems: 'center', gap: space.md },
 
   listSection: { paddingTop: space.md, paddingHorizontal: screenGutter },

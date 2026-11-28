@@ -1,5 +1,5 @@
 import { useCallback, useRef } from 'react'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native'
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated'
 import { LinearGradient } from 'expo-linear-gradient'
 import { SymbolView } from 'expo-symbols'
@@ -7,6 +7,7 @@ import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { useNextMealPlanDay } from '@carrot/shared/hooks/useNextMealPlanDay'
 import type { MealPlanEntry } from '@carrot/shared/types'
+import ImageShimmer from '../../components/ImageShimmer'
 import ThumbnailImage from '../../components/ThumbnailImage'
 import { AppText, Button, Card, CardRowList } from '../../components/ui'
 import { useTapGuard } from '../../hooks/useTapGuard'
@@ -138,12 +139,30 @@ const TonightErrorCard = ({ onRetry }: TonightErrorCardProps) => {
   )
 }
 
+const SkeletonBone = ({ style }: { style: StyleProp<ViewStyle> }) => (
+  <View style={style}>
+    <ImageShimmer />
+  </View>
+)
+
 const TonightSkeleton = () => {
   const { t } = useTranslation()
 
   return (
     <View accessibilityLabel={t('common.loading')}>
-      <Card style={styles.tonightCard} />
+      <Card style={styles.tonightEmptyCard}>
+        <View style={styles.tonightEmptyHeader}>
+          <SkeletonBone style={styles.skeletonThumb} />
+          <View style={styles.tonightText}>
+            <SkeletonBone style={styles.skeletonKicker} />
+            <SkeletonBone style={styles.skeletonTitle} />
+          </View>
+        </View>
+        <View style={styles.tonightEmptyActions}>
+          <SkeletonBone style={styles.skeletonButton} />
+          <SkeletonBone style={styles.skeletonButton} />
+        </View>
+      </Card>
     </View>
   )
 }
@@ -155,7 +174,7 @@ interface TonightCardProps {
 const TonightCard = ({ enabled }: TonightCardProps) => {
   const router = useRouter()
   const { fade, exiting } = useMotion()
-  const { entries, todayIso, isLoading, error, refetch } = useNextMealPlanDay(enabled)
+  const { entries, todayIso, isPending, error, refetch } = useNextMealPlanDay(enabled)
   const retrying = useRef(false)
   const guardNavigation = useTapGuard()
 
@@ -204,7 +223,7 @@ const TonightCard = ({ enabled }: TonightCardProps) => {
     }
   }, [refetch])
 
-  const state = getTonightState(enabled, isLoading, Boolean(error), entries.length)
+  const state = getTonightState(isPending, Boolean(error), entries.length)
 
   return (
     <LayoutAnimationConfig skipEntering>

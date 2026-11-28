@@ -21,7 +21,7 @@ export const useNextMealPlanDay = (enabled = true) => {
   return {
     entries: query.data ?? EMPTY_ENTRIES,
     todayIso,
-    isLoading: query.isLoading,
+    isPending: query.isPending,
     error: query.error,
     refetch: query.refetch,
   }
