@@ -109,8 +109,14 @@ async def run_taxonomy_migration(conn: AsyncConnection) -> bool:
     if not await legacy_tags_pending(conn):
         return False
 
+    already_migrated = bool(await conn.scalar(text("SELECT to_regclass('legacy_recipe_tags') IS NOT NULL")))
+    # A container on pre-taxonomy code recreated the old tables after the first run; only fold in untouched recipes.
+    eligible = (
+        " WHERE r.taxonomy_version = 0 AND r.taxonomy_user_edited = FALSE" if already_migrated else ""
+    )
     rows = (await conn.execute(text(
-        "SELECT rt.recipe_id, t.name FROM recipe_tags rt JOIN tags t ON t.id = rt.tag_id"
+        "SELECT rt.recipe_id, t.name FROM recipe_tags rt JOIN tags t ON t.id = rt.tag_id "
+        "JOIN recipes r ON r.id = rt.recipe_id" + eligible
     ))).all()
     updates = build_migration_updates((row[0], row[1]) for row in rows)
 
@@ -123,7 +129,18 @@ async def run_taxonomy_migration(conn: AsyncConnection) -> bool:
         )
         await conn.execute(statement, updates)
 
-    await conn.execute(text("ALTER TABLE recipe_tags RENAME TO legacy_recipe_tags"))
-    await conn.execute(text("ALTER TABLE tags RENAME TO legacy_tags"))
-    log.info("taxonomy_migration mapped_recipes=%d", len(updates))
+    if already_migrated:
+        await conn.execute(text(
+            "INSERT INTO legacy_recipe_tags (recipe_id, tag_id) "
+            "SELECT DISTINCT rt.recipe_id, lt.id FROM recipe_tags rt "
+            "JOIN tags t ON t.id = rt.tag_id "
+            "JOIN legacy_tags lt ON lower(lt.name) = lower(t.name) "
+            "WHERE NOT EXISTS (SELECT 1 FROM legacy_recipe_tags l WHERE l.recipe_id = rt.recipe_id AND l.tag_id = lt.id)"
+        ))
+        await conn.execute(text("DROP TABLE recipe_tags"))
+        await conn.execute(text("DROP TABLE IF EXISTS tags"))
+    else:
+        await conn.execute(text("ALTER TABLE recipe_tags RENAME TO legacy_recipe_tags"))
+        await conn.execute(text("ALTER TABLE tags RENAME TO legacy_tags"))
+    log.info("taxonomy_migration mapped_recipes=%d recreated_tables=%s", len(updates), already_migrated)
     return True

@@ -66,23 +66,27 @@ def test_updates_group_tag_names_per_recipe() -> None:
 
 
 class FakeConnection:
-    def __init__(self, legacy_present: bool, rows: list[tuple]) -> None:
+    def __init__(self, legacy_present: bool, rows: list[tuple], already_migrated: bool = False) -> None:
         self.legacy_present = legacy_present
+        self.already_migrated = already_migrated
         self.rows = rows
         self.statements: list[str] = []
         self.update_params: list = []
 
     async def scalar(self, statement):
+        sql = str(statement)
+        if "legacy_recipe_tags" in sql:
+            return self.already_migrated
         return self.legacy_present
 
     async def execute(self, statement, params=None):
         sql = str(statement)
         self.statements.append(sql)
-        if "FROM recipe_tags" in sql:
+        if sql.startswith("SELECT rt.recipe_id"):
             return SimpleNamespace(all=lambda: self.rows)
         if sql.startswith("UPDATE recipes"):
             self.update_params.append(params)
-        if "RENAME TO legacy_recipe_tags" in sql:
+        if "RENAME TO legacy_recipe_tags" in sql or sql == "DROP TABLE recipe_tags":
             self.legacy_present = False
         return SimpleNamespace()
 
@@ -123,3 +127,18 @@ async def test_migration_without_tagged_recipes_still_renames() -> None:
 def test_column_ddl_is_idempotent() -> None:
     assert all("IF NOT EXISTS" in statement for statement in taxonomy_migration.TAXONOMY_COLUMN_DDL)
     assert len(taxonomy_migration.TAXONOMY_COLUMN_DDL) == 10
+
+
+@pytest.mark.asyncio
+async def test_recreated_legacy_tables_are_merged_and_dropped() -> None:
+    recipe_id = uuid4()
+    conn = FakeConnection(True, [(recipe_id, "Dessert")], already_migrated=True)
+
+    assert await run_taxonomy_migration(conn) is True
+
+    select_sql = next(sql for sql in conn.statements if sql.startswith("SELECT rt.recipe_id"))
+    assert "taxonomy_version = 0" in select_sql and "taxonomy_user_edited = FALSE" in select_sql
+    assert conn.update_params[0][0]["dish_type"] == "dessert"
+    assert any(sql.startswith("INSERT INTO legacy_recipe_tags") for sql in conn.statements)
+    assert conn.statements[-2:] == ["DROP TABLE recipe_tags", "DROP TABLE IF EXISTS tags"]
+    assert not any("RENAME" in sql for sql in conn.statements)
