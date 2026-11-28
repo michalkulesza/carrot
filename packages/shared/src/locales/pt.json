@@ -1112,28 +1112,24 @@
   "browse": {
     "recipeCount_one": "{{count}} receita",
     "recipeCount_other": "{{count}} receitas",
+    "all": "Todos",
     "minutes": "{{count}} min",
     "kcal": "{{count}} kcal",
     "noRecipesMatch": "Nenhuma receita corresponde",
-    "clearFilters": "Limpar filtros",
-    "clearCategory": "Remover {{name}}",
     "noResults": "Nenhuma receita para “{{query}}”",
     "viewList": "Mudar para vista de lista",
     "viewGrid": "Mudar para vista de grelha",
-    "filters": "Filtros",
     "showRecipes_one": "Mostrar {{count}} receita",
     "showRecipes_other": "Mostrar {{count}} receitas",
-    "noRecipesButton": "Sem receitas",
-    "reset": "Repor",
     "clearAll": "Limpar tudo",
     "removeFilter": "Remover {{label}}",
     "emptyTitle": "Nada corresponde — ainda",
     "emptyBody": "Experimente remover um filtro para ver mais receitas.",
-    "pillCount": "{{group}} · {{count}}",
     "changeThumbnail": "Alterar miniatura…",
     "changeThumbnailTitle": "Alterar miniatura",
     "otherRecipes": "Outras receitas",
-    "thumbnailSaveFailed": "Não foi possível guardar a miniatura. Tente novamente."
+    "thumbnailSaveFailed": "Não foi possível guardar a miniatura. Tente novamente.",
+    "sheetClear": "Limpar"
   },
   "addMenu": {
     "label": "Adicionar receita",
@@ -1212,7 +1208,7 @@
       "eggs": "Ovos",
       "tofu-tempeh": "Tofu e tempeh",
       "beans-lentils": "Feijão e lentilhas",
-      "none": "Sem proteína"
+      "none": "Sem proteína principal"
     },
     "carb": {
       "pasta": "Massa",
@@ -1252,7 +1248,28 @@
     },
     "editTags": "Editar etiquetas",
     "noTags": "Sem etiquetas",
-    "allergyHint": "Marque sem glúten ou sem lactose apenas se tiver a certeza."
+    "allergyHint": "Marque sem glúten ou sem lactose apenas se tiver a certeza.",
+    "hint": {
+      "meal": "Receitas para qualquer uma destas refeições",
+      "time": "Tempo total, preparação incluída",
+      "diet": "As receitas têm de cumprir todas as dietas escolhidas",
+      "protein": "Mostrar receitas com qualquer um destes",
+      "carb": "Mostrar receitas com qualquer um destes",
+      "cuisine": "Mostrar receitas de qualquer uma destas cozinhas",
+      "method": "Mostrar receitas feitas de qualquer uma destas formas"
+    },
+    "methodSheetTitle": "Método / estilo",
+    "timeLadder": {
+      "lte15": "15 min ou menos",
+      "lte30": "30 min ou menos",
+      "lte60": "1 hora ou menos",
+      "gt60": "Mais de 1 hora"
+    },
+    "region": {
+      "europe": "Europa",
+      "asia": "Ásia",
+      "middleEastAmericas": "Médio Oriente e Américas"
+    }
   },
   "analyticsConsent": {
     "title": "Ajudar a melhorar o Carrot?",

@@ -1106,28 +1106,24 @@
   "browse": {
     "recipeCount_one": "{{count}} Rezept",
     "recipeCount_other": "{{count}} Rezepte",
+    "all": "Alle",
     "minutes": "{{count}} Min.",
     "kcal": "{{count}} kcal",
     "noRecipesMatch": "Keine passenden Rezepte",
-    "clearFilters": "Filter zurücksetzen",
-    "clearCategory": "{{name}} entfernen",
     "noResults": "Keine Rezepte für „{{query}}“",
     "viewList": "Zur Listenansicht wechseln",
     "viewGrid": "Zur Rasteransicht wechseln",
-    "filters": "Filter",
     "showRecipes_one": "{{count}} Rezept anzeigen",
     "showRecipes_other": "{{count}} Rezepte anzeigen",
-    "noRecipesButton": "Keine Rezepte",
-    "reset": "Zurücksetzen",
     "clearAll": "Alle löschen",
     "removeFilter": "{{label}} entfernen",
     "emptyTitle": "Nichts passt — noch nicht",
     "emptyBody": "Entferne einen Filter, um mehr deiner Rezepte zu sehen.",
-    "pillCount": "{{group}} · {{count}}",
     "changeThumbnail": "Vorschaubild ändern…",
     "changeThumbnailTitle": "Vorschaubild ändern",
     "otherRecipes": "Andere Rezepte",
-    "thumbnailSaveFailed": "Vorschaubild konnte nicht gespeichert werden. Versuche es erneut."
+    "thumbnailSaveFailed": "Vorschaubild konnte nicht gespeichert werden. Versuche es erneut.",
+    "sheetClear": "Leeren"
   },
   "addMenu": {
     "label": "Rezept hinzufügen",
@@ -1206,7 +1202,7 @@
       "eggs": "Eier",
       "tofu-tempeh": "Tofu & Tempeh",
       "beans-lentils": "Bohnen & Linsen",
-      "none": "Ohne Protein"
+      "none": "Ohne Hauptprotein"
     },
     "carb": {
       "pasta": "Pasta",
@@ -1246,7 +1242,28 @@
     },
     "editTags": "Tags bearbeiten",
     "noTags": "Keine Tags",
-    "allergyHint": "Markiere glutenfrei oder laktosefrei nur, wenn du dir sicher bist."
+    "allergyHint": "Markiere glutenfrei oder laktosefrei nur, wenn du dir sicher bist.",
+    "hint": {
+      "meal": "Rezepte für eine dieser Mahlzeiten",
+      "time": "Gesamtzeit inklusive Vorbereitung",
+      "diet": "Rezepte müssen jede gewählte Ernährungsform erfüllen",
+      "protein": "Rezepte mit einer dieser Optionen",
+      "carb": "Rezepte mit einer dieser Optionen",
+      "cuisine": "Rezepte aus einer dieser Küchen",
+      "method": "Rezepte, die auf eine dieser Arten zubereitet werden"
+    },
+    "methodSheetTitle": "Methode / Stil",
+    "timeLadder": {
+      "lte15": "Bis 15 Min.",
+      "lte30": "Bis 30 Min.",
+      "lte60": "Bis 1 Stunde",
+      "gt60": "Über 1 Stunde"
+    },
+    "region": {
+      "europe": "Europa",
+      "asia": "Asien",
+      "middleEastAmericas": "Naher Osten & Amerika"
+    }
   },
   "analyticsConsent": {
     "title": "Carrot verbessern helfen?",

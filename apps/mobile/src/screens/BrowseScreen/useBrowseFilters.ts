@@ -6,7 +6,6 @@ import {
   removeFilter,
   toggleFilterValue,
   type ActiveFilter,
-  type BrowseFilterState,
   type TaxonomyGroup,
   type TimeBucket,
 } from '@carrot/shared/taxonomy'
@@ -74,11 +73,6 @@ export const useBrowseFilters = (onPresetApplied: () => void) => {
     [updateFilters],
   )
 
-  const applyFilters = useCallback(
-    (next: BrowseFilterState) => updateFilters((current) => ({ ...next, sort: current.sort })),
-    [updateFilters],
-  )
-
   const clearFilters = useCallback(
     () => updateFilters((current) => ({ ...EMPTY_FILTERS, sort: current.sort })),
     [updateFilters],
@@ -92,7 +86,6 @@ export const useBrowseFilters = (onPresetApplied: () => void) => {
     clearGroup,
     setTime,
     removeActiveFilter,
-    applyFilters,
     clearFilters,
   }
 }

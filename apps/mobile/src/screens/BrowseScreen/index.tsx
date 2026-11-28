@@ -1,12 +1,6 @@
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
-import {
-  ActivityIndicator,
-  type FlatList,
-  type ListRenderItemInfo,
-  useWindowDimensions,
-  View,
-} from 'react-native'
-import Animated, { LayoutAnimationConfig } from 'react-native-reanimated'
+import { startTransition, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
+import { ActivityIndicator, type FlatList, useWindowDimensions, View } from 'react-native'
+import Animated from 'react-native-reanimated'
 import { useTranslation } from 'react-i18next'
 import { useRouter } from 'expo-router'
 import { useRecipes, useSemanticRecipeSearch } from '@carrot/shared/hooks/useRecipes'
@@ -14,11 +8,11 @@ import type { RecipeOut } from '@carrot/shared/types'
 import {
   activeFilterCount,
   selectedSlugsFor,
-  type BrowseFilterState,
   type TaxonomyGroup,
   type DishType,
+  type TimeBucket,
 } from '@carrot/shared/taxonomy'
-import { AppText, RecipeRow, usePresentableSheet } from '../../components/ui'
+import { AppText, usePresentableSheet } from '../../components/ui'
 import { mediumHaptic } from '../../components/ui/haptics'
 import { useScreenLoading } from '../../hooks/useScreenLoading'
 import { useTabScreenInsets } from '../../hooks/useTabScreenInsets'
@@ -26,15 +20,12 @@ import { useHousehold } from '../../context/HouseholdContext'
 import { useAuth } from '../../context/AuthContext'
 import { screenGutter, useMotion } from '../../theme'
 import BrowseEmpty from './BrowseEmpty'
-import BrowseGridTile from './BrowseGridTile'
 import CountLine from './CountLine'
 import DishTypeThumbnailPicker from './DishTypeThumbnailPicker'
-import FilterHeader from './FilterHeader'
-import FiltersSheet from './FiltersSheet'
+import FilterRows from './FilterRows'
+import FloatingFilterBar from './FloatingFilterBar'
 import GroupSheet from './GroupSheet'
-import { NoResults, SemanticHeader, SemanticLoading } from './ListStates'
 import NothingMatches from './NothingMatches'
-import TimeSheet from './TimeSheet'
 import {
   COUNT_LINE_HEIGHT,
   GRID_COLUMNS,
@@ -46,11 +37,13 @@ import {
   buildGridLayouts,
   buildItemLayouts,
   buildRecipeIndex,
-  countRemovedRecipes,
+  countPendingChanges,
   getBrowseItemKey,
   getFilterHeaderHeight,
+  getFloatingBarHeight,
   getGridRowHeight,
   getGridTileSize,
+  getRestingOffset,
   normalizeText,
   sortRecipes,
   type BrowseListItem,
@@ -59,13 +52,15 @@ import { styles } from './styles'
 import { useBrowseFacets } from './useBrowseFacets'
 import { useDishTypeThumbnails } from './useDishTypeThumbnails'
 import { useBrowseFilters } from './useBrowseFilters'
+import { useListChangeAnimations } from './useListChangeAnimations'
 import { useBrowseHeader } from './useBrowseHeader'
 import { useBrowseAnalytics } from './useBrowseAnalytics'
 import { useBrowseView } from './useBrowseView'
-import { useCollapsingHeader } from './useCollapsingHeader'
+import { useBrowseListRendering } from './useBrowseListRendering'
+import { useFilterRowsProps } from './useFilterRowsProps'
+import { useQuickReturnFilters } from './useQuickReturnFilters'
 import { useRecipeActions } from './useRecipeActions'
 
-const SKIP_EXIT_ANIMATION_THRESHOLD = 20
 const GRID_COLUMN_WRAPPER_STYLE = { gap: GRID_COLUMN_GAP, paddingHorizontal: screenGutter, paddingBottom: GRID_ROW_GAP }
 
 const BrowseScreen = () => {
@@ -81,11 +76,10 @@ const BrowseScreen = () => {
   const [query, setQuery] = useState('')
   const deferredQuery = useDeferredValue(query)
   const [activeGroup, setActiveGroup] = useState<TaxonomyGroup>('diet')
-  const { top: headerHeight } = useTabScreenInsets()
+  const { top: headerHeight, bottom: bottomInset } = useTabScreenInsets()
   const listRef = useRef<FlatList<BrowseListItem>>(null)
-  // The list is inset below the transparent header, so its resting offset is negative.
   const scrollToTop = useCallback(
-    () => listRef.current?.scrollToOffset({ offset: -headerHeight, animated: false }),
+    () => listRef.current?.scrollToOffset({ offset: getRestingOffset(headerHeight), animated: false }),
     [headerHeight],
   )
   const {
@@ -96,18 +90,16 @@ const BrowseScreen = () => {
     clearGroup,
     setTime,
     removeActiveFilter,
-    applyFilters,
     clearFilters,
   } = useBrowseFilters(scrollToTop)
-  const { sort } = filters
-  const activeCount = activeFilterCount(filters)
-  const hasActiveFilters = activeCount > 0
+  const listFilters = useDeferredValue(filters)
+  const { sort } = listFilters
+  const hasActiveFilters = activeFilterCount(listFilters) > 0
+  const isListPending = listFilters !== filters
 
-  const filtersSheet = usePresentableSheet()
-  const groupSheet = usePresentableSheet()
-  const timeSheet = usePresentableSheet()
-
-  const { onScroll, progress: collapseProgress, scrollDistance } = useCollapsingHeader(headerHeight)
+  const [sheetOpen, setSheetOpen] = useState(false)
+  const handleSheetClosed = useCallback(() => setSheetOpen(false), [])
+  const groupSheet = usePresentableSheet(handleSheetClosed)
 
   const handleSearchChangeText = useCallback((e: { nativeEvent: { text: string } }) => setQuery(e.nativeEvent.text), [])
   const handleSearchCancel = useCallback(() => {
@@ -146,12 +138,12 @@ const BrowseScreen = () => {
 
   const thumbnails = useDishTypeThumbnails()
 
-  const { filtered, counts, available, tileImages } = useBrowseFacets({
+  const { filtered, liveMatchIds, liveMatchCount, counts, available, tileImages } = useBrowseFacets({
     sortedRecipes,
     library: recipesWithOverrides,
     baseRecipes: recipes,
     filters,
-    hasActiveFilters,
+    listFilters,
     tileOverrides: thumbnails.overrides,
   })
 
@@ -179,18 +171,43 @@ const BrowseScreen = () => {
     [literalRecipes, similarRecipes, searchActive, isSemanticLoading],
   )
 
-  const skipExiting = useMemo(
-    () =>
-      previousIdsRef.current !== null &&
-      countRemovedRecipes(previousIdsRef.current, items) > SKIP_EXIT_ANIMATION_THRESHOLD,
-    [items],
+  const pendingChangeSize = useMemo(
+    () => (liveMatchIds && !searchActive ? countPendingChanges(liveMatchIds, items) : 0),
+    [liveMatchIds, searchActive, items],
   )
+  const { animateExits, animateEnterAndLayout } = useListChangeAnimations({
+    items,
+    previousIdsRef,
+    sheetOpen,
+    pendingChangeSize,
+  })
+  const listEntering = animateEnterAndLayout ? motion.listEntering : undefined
+  const listExiting = animateExits ? motion.listExiting : undefined
+  const listLayout = animateEnterAndLayout ? motion.listLayout : undefined
 
   const hasTiles = available.dishTypes.length > 0
   const filterHeaderHeight = getFilterHeaderHeight(hasTiles)
+  const floatingBarHeight = getFloatingBarHeight(hasTiles)
   const listHeaderHeight = searchActive ? 0 : filterHeaderHeight + COUNT_LINE_HEIGHT
   const gridTileSize = getGridTileSize(windowWidth)
   const gridRowHeight = getGridRowHeight(gridTileSize)
+
+  const {
+    onScroll,
+    scrollDistance,
+    progress: floatingProgress,
+    interactive: floatingInteractive,
+    setLocked: setFloatingLocked,
+    reset: resetFloating,
+  } = useQuickReturnFilters({
+    restingInset: headerHeight,
+    bottomInset,
+    staticHeight: filterHeaderHeight,
+  })
+
+  useEffect(() => {
+    setFloatingLocked(sheetOpen)
+  }, [sheetOpen, setFloatingLocked])
 
   const { view, viewReady, toggleView, fadeStyle } = useBrowseView({
     listRef,
@@ -209,6 +226,12 @@ const BrowseScreen = () => {
     onSearchCancel: handleSearchCancel,
   })
   const { busy, showSpinner } = useScreenLoading(isLoading)
+  const showError = Boolean(error) && !isFetching
+  const listMounted = !busy && viewReady && !showError
+
+  useEffect(() => {
+    resetFloating()
+  }, [effectiveView, searchActive, hasTiles, listMounted, activeHouseholdId, resetFloating])
 
   useEffect(() => {
     if (busy) return
@@ -236,12 +259,12 @@ const BrowseScreen = () => {
     return lookup
   }, [recipesWithOverrides, semanticWithOverrides])
 
-  const isEmptyBecauseOfFilters = hasActiveFilters && !searchActive && !busy && viewReady && literalRecipes.length === 0
+  const isEmptyBecauseOfFilters = hasActiveFilters && !isListPending && !searchActive && !busy && viewReady && literalRecipes.length === 0
   const browseAnalytics = useBrowseAnalytics({
     filters,
     library: recipesWithOverrides,
     view,
-    handlers: { setSort, toggleGroupValue, toggleFavourites, clearGroup, setTime, removeActiveFilter, applyFilters, clearFilters },
+    handlers: { setSort, toggleGroupValue, toggleFavourites, clearGroup, setTime, removeActiveFilter, clearFilters },
     trimmedQuery,
     literalCount: literalRecipes.length,
     semanticCount: similarRecipes.length,
@@ -256,7 +279,7 @@ const BrowseScreen = () => {
     setTime: trackedSetTime,
     removeActiveFilter: trackedRemoveActiveFilter,
     removeMostRestrictive,
-    applyFilters: trackedApplyFilters,
+    clearDishType: trackedClearDishType,
     clearFromCountLine,
     clearFromEmptyState,
   } = browseAnalytics
@@ -282,89 +305,68 @@ const BrowseScreen = () => {
 
   const handleOpenGroup = useCallback(
     (group: TaxonomyGroup) => {
-      if (group === 'time') {
-        timeSheet.present()
-        return
-      }
-
       setActiveGroup(group)
+      startTransition(() => setSheetOpen(true))
       groupSheet.present()
     },
-    [groupSheet, timeSheet],
+    [groupSheet],
   )
 
-  const handleApplyDraft = useCallback((draft: BrowseFilterState) => trackedApplyFilters(draft), [trackedApplyFilters])
+  const filtersRef = useRef(filters)
+  filtersRef.current = filters
+
+  const handleToggleSheetValue = useCallback(
+    (group: TaxonomyGroup, slug: string) => {
+      if (group === 'time') trackedSetTime(slug === filtersRef.current.time ? null : (slug as TimeBucket))
+      else trackedToggleGroupValue(group, slug)
+    },
+    [trackedSetTime, trackedToggleGroupValue],
+  )
 
   const semanticLoadingLabel = t('recipes.semanticSearchLoading')
   const semanticHeaderLabel = t('recipes.sectionSuggested')
 
-  const renderListItem = useCallback(
-    ({ item, index }: ListRenderItemInfo<BrowseListItem>) => {
-      if (item.type === 'semantic-header') return <SemanticHeader label={semanticHeaderLabel} />
-      if (item.type === 'semantic-loading') return <SemanticLoading label={semanticLoadingLabel} />
-      if (item.type === 'no-results') return <NoResults query={trimmedQuery} />
+  const { renderListItem, renderGridItem } = useBrowseListRendering({
+    previousIdsRef,
+    searchActive,
+    trimmedQuery,
+    semanticHeaderLabel,
+    semanticLoadingLabel,
+    gridTileSize,
+    listEntering,
+    listExiting,
+    listLayout,
+    onLongPress: handleRecipeLongPress,
+    onToggleFavourite: handleToggleFavourite,
+  })
 
-      const { recipe } = item
-      const isNew = !searchActive && previousIdsRef.current !== null && !previousIdsRef.current.has(recipe.id)
-      const showDivider = items[index + 1]?.type === 'recipe'
+  const listHeaderStyle = useMemo(() => ({ paddingBottom: isGrid ? GRID_TOP_PAD : 0 }), [isGrid])
 
-      return (
-        <RecipeRow
-          recipe={recipe}
-          entering={isNew ? motion.listEntering : undefined}
-          exiting={motion.listExiting}
-          showDivider={showDivider}
-          showTags={false}
-          popFavourite={false}
-          onLongPress={handleRecipeLongPress}
-          onToggleFavourite={handleToggleFavourite}
-        />
-      )
-    },
-    [
-      handleRecipeLongPress,
-      handleToggleFavourite,
-      items,
-      motion.listEntering,
-      motion.listExiting,
-      searchActive,
-      semanticHeaderLabel,
-      semanticLoadingLabel,
-      trimmedQuery,
-    ],
-  )
-
-  const renderGridItem = useCallback(
-    ({ item }: ListRenderItemInfo<BrowseListItem>) => {
-      if (item.type !== 'recipe') return null
-
-      const { recipe } = item
-      const isNew = previousIdsRef.current !== null && !previousIdsRef.current.has(recipe.id)
-
-      return (
-        <BrowseGridTile
-          recipe={recipe}
-          size={gridTileSize}
-          entering={isNew ? motion.listEntering : undefined}
-          exiting={motion.listExiting}
-          layout={motion.listLayout}
-          onLongPress={handleRecipeLongPress}
-          onToggleFavourite={handleToggleFavourite}
-        />
-      )
-    },
-    [gridTileSize, handleRecipeLongPress, handleToggleFavourite, motion.listEntering, motion.listExiting, motion.listLayout],
-  )
-
-  const listHeaderStyle = useMemo(
-    () => ({ paddingTop: filterHeaderHeight, paddingBottom: isGrid ? GRID_TOP_PAD : 0 }),
-    [filterHeaderHeight, isGrid],
-  )
+  const filterRowsProps = useFilterRowsProps({
+    filters,
+    libraryCount: recipesWithOverrides.length,
+    dishTypes: available.dishTypes,
+    dishTypeCounts: counts.dishType,
+    tileImages,
+    availableGroups: available.groups,
+    hasFavourites: available.hasFavourites,
+    onToggleDishType: handleToggleDishType,
+    onChangeTileThumbnail: thumbnails.handleChangeThumbnail,
+    onClearDishType: trackedClearDishType,
+    onToggleFavourites: trackedToggleFavourites,
+    onOpenGroup: handleOpenGroup,
+  })
 
   const listHeader = useMemo(
     () =>
       searchActive ? null : (
         <View style={listHeaderStyle}>
+          <View
+            accessibilityElementsHidden={floatingInteractive}
+            importantForAccessibility={floatingInteractive ? 'no-hide-descendants' : 'auto'}
+          >
+            <FilterRows variant="full" {...filterRowsProps} />
+          </View>
           <CountLine
             count={literalRecipes.length}
             sort={sort}
@@ -374,7 +376,17 @@ const BrowseScreen = () => {
           />
         </View>
       ),
-    [searchActive, listHeaderStyle, literalRecipes.length, sort, hasActiveFilters, trackedSetSort, handleClearFromCountLine],
+    [
+      searchActive,
+      listHeaderStyle,
+      floatingInteractive,
+      filterRowsProps,
+      literalRecipes.length,
+      sort,
+      hasActiveFilters,
+      trackedSetSort,
+      handleClearFromCountLine,
+    ],
   )
 
   const listEmpty = useMemo(
@@ -382,7 +394,7 @@ const BrowseScreen = () => {
       hasActiveFilters ? (
         <NothingMatches
           library={recipesWithOverrides}
-          filters={filters}
+          filters={listFilters}
           onRemoveFilter={trackedRemoveActiveFilter}
           onRemoveMostRestrictive={removeMostRestrictive}
           onClearAll={handleClearFromEmptyState}
@@ -390,7 +402,7 @@ const BrowseScreen = () => {
       ) : (
         <BrowseEmpty onAddRecipe={handleAddRecipe} />
       ),
-    [hasActiveFilters, recipesWithOverrides, filters, trackedRemoveActiveFilter, removeMostRestrictive, handleClearFromEmptyState, handleAddRecipe],
+    [hasActiveFilters, recipesWithOverrides, listFilters, trackedRemoveActiveFilter, removeMostRestrictive, handleClearFromEmptyState, handleAddRecipe],
   )
 
   const gridProps = isGrid ? { numColumns: GRID_COLUMNS, columnWrapperStyle: GRID_COLUMN_WRAPPER_STYLE } : null
@@ -404,7 +416,7 @@ const BrowseScreen = () => {
     )
   }
 
-  if (error && !isFetching) {
+  if (showError && error) {
     return (
       <View style={styles.center}>
         <AppText tone="error" style={styles.errorText}>
@@ -417,48 +429,36 @@ const BrowseScreen = () => {
   return (
     <View style={styles.screen}>
       <Animated.View style={[styles.results, fadeStyle]}>
-        <LayoutAnimationConfig skipExiting={skipExiting}>
-          <Animated.FlatList
-            key={effectiveView}
-            ref={listRef}
-            data={items}
-            keyExtractor={getBrowseItemKey}
-            renderItem={isGrid ? renderGridItem : renderListItem}
-            getItemLayout={isGrid ? getGridItemLayout : getListItemLayout}
-            itemLayoutAnimation={motion.listLayout}
-            onScroll={onScroll}
-            scrollEventThrottle={16}
-            contentInsetAdjustmentBehavior="automatic"
-            contentContainerStyle={styles.listContent}
-            keyboardDismissMode="on-drag"
-            keyboardShouldPersistTaps="handled"
-            ListHeaderComponent={listHeader}
-            ListEmptyComponent={listEmpty}
-            removeClippedSubviews
-            windowSize={7}
-            initialNumToRender={10}
-            maxToRenderPerBatch={10}
-            {...gridProps}
-          />
-        </LayoutAnimationConfig>
+        <Animated.FlatList
+          key={effectiveView}
+          ref={listRef}
+          data={items}
+          keyExtractor={getBrowseItemKey}
+          renderItem={isGrid ? renderGridItem : renderListItem}
+          getItemLayout={isGrid ? getGridItemLayout : getListItemLayout}
+          itemLayoutAnimation={listLayout}
+          onScroll={onScroll}
+          scrollEventThrottle={16}
+          contentInsetAdjustmentBehavior="automatic"
+          contentContainerStyle={styles.listContent}
+          keyboardDismissMode="on-drag"
+          keyboardShouldPersistTaps="handled"
+          ListHeaderComponent={listHeader}
+          ListEmptyComponent={listEmpty}
+          removeClippedSubviews
+          windowSize={7}
+          initialNumToRender={10}
+          maxToRenderPerBatch={10}
+          {...gridProps}
+        />
       </Animated.View>
       {searchActive ? null : (
-        <FilterHeader
+        <FloatingFilterBar
           top={headerHeight}
-          collapseProgress={collapseProgress}
-          filters={filters}
-          activeCount={activeCount}
-          dishTypes={available.dishTypes}
-          dishTypeCounts={counts.dishType}
-          tileImages={tileImages}
-          availableGroups={available.groups}
-          hasFavourites={available.hasFavourites}
-          onToggleDishType={handleToggleDishType}
-          onChangeTileThumbnail={thumbnails.handleChangeThumbnail}
-          onOpenFilters={filtersSheet.present}
-          onToggleFavourites={trackedToggleFavourites}
-          onOpenGroup={handleOpenGroup}
-          onClearGroup={trackedClearGroup}
+          height={floatingBarHeight}
+          progress={floatingProgress}
+          interactive={floatingInteractive}
+          {...filterRowsProps}
         />
       )}
       <DishTypeThumbnailPicker
@@ -473,10 +473,10 @@ const BrowseScreen = () => {
         group={activeGroup}
         selected={groupSelected}
         counts={counts[activeGroup]}
-        onToggle={trackedToggleGroupValue}
+        resultCount={liveMatchCount}
+        onToggle={handleToggleSheetValue}
+        onClear={trackedClearGroup}
       />
-      <TimeSheet sheet={timeSheet} time={filters.time} counts={counts.time} onChange={trackedSetTime} />
-      <FiltersSheet sheet={filtersSheet} filters={filters} library={recipesWithOverrides} onApply={handleApplyDraft} />
     </View>
   )
 }

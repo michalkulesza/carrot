@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import type { RecipeOut } from '@carrot/shared/types'
 import {
+  activeFilterCount,
   availableGroups,
   facetCounts,
   matchesFilters,
@@ -14,15 +15,30 @@ interface UseBrowseFacetsParams {
   library: RecipeOut[]
   baseRecipes: RecipeOut[]
   filters: BrowseFilterState
-  hasActiveFilters: boolean
+  listFilters: BrowseFilterState
   tileOverrides: Record<string, string>
 }
 
-export const useBrowseFacets = ({ sortedRecipes, library, baseRecipes, filters, hasActiveFilters, tileOverrides }: UseBrowseFacetsParams) => {
+const collectMatchingIds = (recipes: RecipeOut[], filters: BrowseFilterState) => {
+  const ids = new Set<string>()
+  for (const recipe of recipes) if (matchesFilters(recipe, filters)) ids.add(recipe.id)
+
+  return ids
+}
+
+export const useBrowseFacets = ({ sortedRecipes, library, baseRecipes, filters, listFilters, tileOverrides }: UseBrowseFacetsParams) => {
   const filtered = useMemo(
-    () => (hasActiveFilters ? sortedRecipes.filter((recipe) => matchesFilters(recipe, filters)) : sortedRecipes),
-    [sortedRecipes, filters, hasActiveFilters],
+    () =>
+      activeFilterCount(listFilters) > 0
+        ? sortedRecipes.filter((recipe) => matchesFilters(recipe, listFilters))
+        : sortedRecipes,
+    [sortedRecipes, listFilters],
   )
+  const liveMatchIds = useMemo(
+    () => (listFilters === filters ? null : collectMatchingIds(sortedRecipes, filters)),
+    [listFilters, filters, sortedRecipes],
+  )
+  const liveMatchCount = liveMatchIds ? liveMatchIds.size : filtered.length
   const counts = useMemo(() => facetCounts(library, filters), [library, filters])
   const available = useMemo(() => availableGroups(baseRecipes), [baseRecipes])
   const tileImages = useMemo(() => {
@@ -32,5 +48,5 @@ export const useBrowseFacets = ({ sortedRecipes, library, baseRecipes, filters, 
     return images
   }, [baseRecipes, available.dishTypes, tileOverrides])
 
-  return { filtered, counts, available, tileImages }
+  return { filtered, liveMatchIds, liveMatchCount, counts, available, tileImages }
 }

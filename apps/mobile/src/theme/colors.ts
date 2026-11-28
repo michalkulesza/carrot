@@ -72,6 +72,8 @@ export const paletteTones = {
   actionTrack: ['rgba(169,82,29,0.18)', 'rgba(240,160,106,0.2)'],
   linkRing: ['#E8B994', '#6B4326'],
   tint: ['#FCEBDD', '#3A2618'],
+  tintSoft: ['#FDF5EE', '#2B1D13'],
+  actionSoft: ['#F0B38D', '#8A5530'],
   todayCard: ['#FFF4EA', '#2E2016'],
   tileBlue: ['#E7EEF7', '#1F2A38'],
   tileLilac: ['#F1E7F5', '#2C2236'],

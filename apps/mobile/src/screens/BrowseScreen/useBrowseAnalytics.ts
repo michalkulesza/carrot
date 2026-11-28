@@ -1,5 +1,5 @@
 import { useCallback, useRef } from 'react'
-import { analytics, filterStateKey, toAnalyticsFilterGroup, trackGroupValueChange } from '@carrot/shared/analytics'
+import { analytics, toAnalyticsFilterGroup, trackGroupValueChange } from '@carrot/shared/analytics'
 import { useEmptyStateTracking, useSearchTracking } from '@carrot/shared/hooks/useBrowseTracking'
 import type { RecipeOut } from '@carrot/shared/types'
 import {
@@ -18,8 +18,6 @@ import {
 import type { BrowseView } from '../../storage/browseView'
 import type { SortMode } from './helpers'
 
-type ClearSource = 'count_line' | 'empty_state' | 'filters_sheet'
-
 interface BrowseAnalyticsHandlers {
   setSort: (sort: SortMode) => void
   toggleGroupValue: (group: TaxonomyGroup, slug: string) => void
@@ -27,7 +25,6 @@ interface BrowseAnalyticsHandlers {
   clearGroup: (group: TaxonomyGroup) => void
   setTime: (time: TimeBucket | null) => void
   removeActiveFilter: (filter: ActiveFilter) => void
-  applyFilters: (next: BrowseFilterState) => void
   clearFilters: () => void
 }
 
@@ -173,10 +170,6 @@ export const useBrowseAnalytics = ({
     [trackGroupChange],
   )
 
-  const trackCleared = useCallback((before: BrowseFilterState, source: ClearSource) => {
-    analytics.track('browse_filters_cleared', { active_filter_count: activeFilterCount(before), source })
-  }, [])
-
   const clearFiltersFrom = useCallback(
     (source: 'count_line' | 'empty_state') => {
       const before = filtersRef.current
@@ -184,33 +177,20 @@ export const useBrowseAnalytics = ({
 
       filtersRef.current = { ...EMPTY_FILTERS, sort: before.sort }
       handlersRef.current.clearFilters()
-      trackCleared(before, source)
+      analytics.track('browse_filters_cleared', { active_filter_count: activeFilterCount(before), source })
     },
-    [trackCleared],
+    [],
   )
 
   const clearFromCountLine = useCallback(() => clearFiltersFrom('count_line'), [clearFiltersFrom])
   const clearFromEmptyState = useCallback(() => clearFiltersFrom('empty_state'), [clearFiltersFrom])
 
-  const applyFilters = useCallback(
-    (draft: BrowseFilterState) => {
-      const before = filtersRef.current
-      if (filterStateKey(draft) === filterStateKey(before)) return
+  const clearDishType = useCallback(() => {
+    const previous = filtersRef.current.dishType
+    if (previous === null) return
 
-      filtersRef.current = { ...draft, sort: before.sort }
-      handlersRef.current.applyFilters(draft)
-
-      if (activeFilterCount(draft) === 0) {
-        trackCleared(before, 'filters_sheet')
-        return
-      }
-      analytics.track('browse_filters_sheet_applied', {
-        active_filter_count: activeFilterCount(draft),
-        result_count: countMatches(libraryRef.current, draft),
-      })
-    },
-    [trackCleared],
-  )
+    toggleGroupValue('dishType', previous)
+  }, [toggleGroupValue])
 
   const setSort = useCallback(
     (sort: SortMode) => {
@@ -235,7 +215,7 @@ export const useBrowseAnalytics = ({
     clearGroup,
     clearFromCountLine,
     clearFromEmptyState,
-    applyFilters,
+    clearDishType,
     setSort,
   }
 }

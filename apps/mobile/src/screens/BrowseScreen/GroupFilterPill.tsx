@@ -8,40 +8,39 @@ interface GroupFilterPillProps {
   group: TaxonomyGroup
   selected: readonly string[]
   onOpen: (group: TaxonomyGroup) => void
-  onClear: (group: TaxonomyGroup) => void
 }
 
-const GroupFilterPill = ({ group, selected, onOpen, onClear }: GroupFilterPillProps) => {
+const GroupFilterPill = ({ group, selected, onOpen }: GroupFilterPillProps) => {
   const { t } = useTranslation()
   const motion = useMotion()
 
   const name = groupLabel(t, group)
   const isActive = selected.length > 0
   const { joined, counted } = pillLabel(t, group, selected)
+  const accessibilityLabel = isActive ? `${name}, ${joined}` : name
 
   const handlePress = useCallback(() => onOpen(group), [onOpen, group])
-  const handleClear = useCallback(() => onClear(group), [onClear, group])
 
   return (
     <FilterPill
       label={isActive ? joined : name}
       fallbackLabel={isActive ? counted : undefined}
       active={isActive}
-      trailing={isActive ? 'clear' : 'chevron'}
+      trailing="chevron"
       onPress={handlePress}
-      onClear={handleClear}
-      clearLabel={t('browse.clearCategory', { name })}
-      accessibilityLabel={name}
+      accessibilityLabel={accessibilityLabel}
       entering={motion.fade}
       exiting={motion.exiting}
     />
   )
 }
 
+const areSelectedEqual = (previous: readonly string[], next: readonly string[]) =>
+  previous.length === next.length && previous.every((slug, index) => slug === next[index])
+
 const areEqual = (previous: GroupFilterPillProps, next: GroupFilterPillProps) =>
   previous.group === next.group &&
   previous.onOpen === next.onOpen &&
-  previous.onClear === next.onClear &&
-  previous.selected.join('|') === next.selected.join('|')
+  areSelectedEqual(previous.selected, next.selected)
 
 export default memo(GroupFilterPill, areEqual)

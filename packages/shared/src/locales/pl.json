@@ -1162,30 +1162,26 @@
     "recipeCount_few": "{{count}} przepisy",
     "recipeCount_many": "{{count}} przepisów",
     "recipeCount_other": "{{count}} przepisu",
+    "all": "Wszystkie",
     "minutes": "{{count}} min",
     "kcal": "{{count}} kcal",
     "noRecipesMatch": "Brak pasujących przepisów",
-    "clearFilters": "Wyczyść filtry",
-    "clearCategory": "Wyczyść: {{name}}",
     "noResults": "Brak przepisów dla „{{query}}”",
     "viewList": "Przełącz na listę",
     "viewGrid": "Przełącz na siatkę",
-    "filters": "Filtry",
     "showRecipes_one": "Pokaż {{count}} przepis",
     "showRecipes_few": "Pokaż {{count}} przepisy",
     "showRecipes_many": "Pokaż {{count}} przepisów",
     "showRecipes_other": "Pokaż {{count}} przepisu",
-    "noRecipesButton": "Brak przepisów",
-    "reset": "Resetuj",
     "clearAll": "Wyczyść wszystko",
     "removeFilter": "Usuń: {{label}}",
     "emptyTitle": "Nic nie pasuje — jeszcze",
     "emptyBody": "Usuń jeden z filtrów, aby zobaczyć więcej przepisów.",
-    "pillCount": "{{group}} · {{count}}",
     "changeThumbnail": "Zmień miniaturę…",
     "changeThumbnailTitle": "Zmień miniaturę",
     "otherRecipes": "Inne przepisy",
-    "thumbnailSaveFailed": "Nie udało się zapisać miniatury. Spróbuj ponownie."
+    "thumbnailSaveFailed": "Nie udało się zapisać miniatury. Spróbuj ponownie.",
+    "sheetClear": "Wyczyść"
   },
   "addMenu": {
     "label": "Dodaj przepis",
@@ -1264,7 +1260,7 @@
       "eggs": "Jajka",
       "tofu-tempeh": "Tofu i tempeh",
       "beans-lentils": "Fasola i soczewica",
-      "none": "Bez białka"
+      "none": "Bez głównego białka"
     },
     "carb": {
       "pasta": "Makaron",
@@ -1304,7 +1300,28 @@
     },
     "editTags": "Edytuj tagi",
     "noTags": "Brak tagów",
-    "allergyHint": "Oznacz „bezglutenowe” lub „bez nabiału” tylko wtedy, gdy masz pewność."
+    "allergyHint": "Oznacz „bezglutenowe” lub „bez nabiału” tylko wtedy, gdy masz pewność.",
+    "hint": {
+      "meal": "Przepisy na dowolny z tych posiłków",
+      "time": "Całkowity czas, z przygotowaniem",
+      "diet": "Przepis musi pasować do każdej wybranej diety",
+      "protein": "Pokaż przepisy z dowolnym z nich",
+      "carb": "Pokaż przepisy z dowolnym z nich",
+      "cuisine": "Pokaż przepisy z dowolnej z tych kuchni",
+      "method": "Pokaż przepisy przygotowane w dowolny z tych sposobów"
+    },
+    "methodSheetTitle": "Metoda / styl",
+    "timeLadder": {
+      "lte15": "Do 15 min",
+      "lte30": "Do 30 min",
+      "lte60": "Do 1 godziny",
+      "gt60": "Ponad 1 godzina"
+    },
+    "region": {
+      "europe": "Europa",
+      "asia": "Azja",
+      "middleEastAmericas": "Bliski Wschód i Ameryki"
+    }
   },
   "analyticsConsent": {
     "title": "Pomóc ulepszać Carrot?",

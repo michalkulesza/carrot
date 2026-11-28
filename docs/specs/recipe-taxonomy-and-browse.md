@@ -1,8 +1,8 @@
 # Recipe taxonomy and Browse redesign
 
-Status: pending
+Status: in progress
 
-Design: "Browse — current design" artboard (list + grid) in the Carrot design canvas (`Mobile - Browse.dc.html`), plus "Filters — F2.2 · Sticky + collapsing" for the tile collapse. Follow `apps/mobile/DESIGN.md` (the repo copy is newer than the canvas copy) and `apps/mobile/AGENTS.md`.
+Design: "Browse — current design" artboard (list + grid) in the Carrot design canvas (`Mobile - Browse.dc.html`), plus "Filters — F2.2 · Sticky + collapsing" (superseded by the quick-return behaviour below). Follow `apps/mobile/DESIGN.md` (the repo copy is newer than the canvas copy) and `apps/mobile/AGENTS.md`.
 
 ## Why
 
@@ -18,9 +18,9 @@ Tags today are free-form `Tag` rows (`services/api/src/api/models.py` `Tag`, M2M
 
 1. **Fixed slugs only.** Custom household tags and unmapped free tags are **dropped**. There is no "Create tag" anymore.
 2. Three phases in this one spec: **(1) backend + shared**, **(2) mobile Browse**, **(3) web**. Each phase must leave the apps building and working.
-3. **Pill row order:** `Filters (n)` · `★ Favourites` · `⏱ Time` · `Diet` · `Protein` · `Carb` · `Cuisine` · `Method`.
+3. **Pill row order:** `★ Favourites` · `Meal` · `⏱ Time` · `Diet` · `Protein` · `Carb` · `Cuisine` · `Method`.
 4. Per-group pills open an **`AppSheet` with multi-select chips** (not native menus).
-5. **Dish-type tiles** use the photo of the user's newest recipe of that dish type, with an SF Symbol fallback. Tiles **shrink into slim pills** as the list scrolls.
+5. **Dish-type tiles** use the photo of the user's newest recipe of that dish type, with an SF Symbol fallback. A slim-pill version of the row appears in the floating quick-return bar.
 6. **Migration:** deterministic rules at startup, then a **resumable Gemini backfill script**.
 7. **Tag editor** on recipe detail/edit reuses the same group-chip sheet as Browse (without counts).
 8. Labels in **all 7 locales** (en, pl, de, fr, es, it, pt), not just EN/DE.
@@ -186,35 +186,34 @@ Work in `apps/mobile/src/screens/BrowseScreen/`. Keep the native tab bar (`Nativ
 ### Layout (top to bottom)
 
 1. **Native header:** the title "Browse" plus a 40px round `control` button that toggles **list ↔ grid**. The icon swaps with a pop (scale 0 → 1 spring, as in the design's `flpop`). The choice is persisted in AsyncStorage under the key `browse-view:v1`, in a new `src/storage/browseView.ts` alongside `recentActivity.ts`.
-2. **Pinned filter header.** It stays at the top while the list scrolls and gets a hairline shadow once content is under it.
+2. **Static filters + floating quick-return bar.** The full filters (tile row and pill row) are the first part of the list header, above the count line, and scroll away with the list. A mini bar (slim pill row plus the same filter pills) is pinned under the nav bar with no background of its own. It appears when the user scrolls up after the static filters have scrolled out of view, and disappears when scrolling down, when the static filters are visible again, at top bounce, or when the content is shorter than the viewport.
    - **Dish-type tiles row.** The row scrolls horizontally and about 5 tiles are visible.
      - Tile: 96 × 72, with a new `radius.tile = 16` token. The background is `tileImageFor()` with the `imageScrim` gradient, or the dish type's SF Symbol on `palette.tint`. Bottom-left shows the label with the count at the right.
      - Selected state: `palette.action` ring, a 20px orange check badge that pops in, and a scale of 1.0 against 0.97 for the others.
      - Single-select: tapping replaces the selection, and tapping the active tile clears it.
+     - An **"All" tile** comes first: quiet outline (white surface, inset 1.5px `dividerStrong` border, orange `square.grid.2x2` icon top-left, ink "All" label and the total library count). Selected tiles (All included) get an outer ring drawn outside the tile (2.5px background gap, then 2px orange) plus the check badge. It is selected when no dish type is active, and tapping it clears the dish-type filter. It has no thumbnail menu and also appears as the first slim pill.
      - Tiles with 0 recipes in the library are hidden.
      - Custom thumbnail: long-press a tile or slim pill for a native context menu (no title) with a single "Change thumbnail…" action (also exposed as an accessibility action). "Change thumbnail…" opens a `SelectionDrawer` picker (recipes of that dish type with a thumbnail first, then "Other recipes"). The choice is synced per user in `UserPreferences.dish_type_tile_overrides` (`PUT /api/preferences/dish-type-tiles/{dish_type}` with `{recipe_id: string | null}`; null clears) and applied optimistically.
-   - **Collapse on scroll.** Past ~56px of scroll the tile row is replaced by a slim pill row: 36px tall pills with a 26px round thumbnail and the label. Scrolling back near the top restores the tiles. Use hysteresis (collapse at 56, expand at 16) so it doesn't flicker. Animate with Reanimated: the header height transition uses `motion.layout`, and the slim row slides in with `FadeInUp`. The scroll handler is a worklet that only flips a shared boolean, so there are no JS-thread re-renders per frame.
+   - **Quick-return bar.** The mini bar shows 36px tall solid slim pills (1.5px border, `dividerCard` at rest, `tint` fill with an orange border when selected) with a 26px round thumbnail and the label (the All pill has a white circle with the orange grid icon), above the same filter pills. Visibility is computed in the scroll-handler worklet with an 8pt dead-zone: scrolling up by more than 8pt while scroll distance exceeds the static filter height shows it, scrolling down by more than 8pt hides it, and a distance at or below the static height hides it. Overscroll at the top or bottom is clamped so rubber-banding does not flip it. It animates with a 200ms timing (opacity plus translateY, opacity only with reduce motion), only flips a shared value (state changes only when visibility flips, to toggle touch handling and accessibility), and stays as-is while a filter sheet is open; when the sheet closes the rule is re-evaluated against the last known scroll position (the list may have shrunk behind the sheet), and the bar is reset whenever the list remounts (view switch, search, household switch, loading or error state). While the bar is interactive the static filters are hidden from VoiceOver, and vice versa. Scroll distance is platform-aware: iOS's automatic content inset starts the list at the negative inset, Android at 0.
    - **Pill row** (horizontal scroll), in the agreed order:
-     - `Filters (n)`: a new `FilterPill` **variant `solid`** with an ink background and white text, a sliders icon, and an orange count badge when n > 0. It opens the Filters sheet.
-     - `★ Favourites`: a toggle `FilterPill` with the star icon and the active state.
-     - `⏱ Time`, `Diet`, `Protein`, `Carb`, `Cuisine`, `Method`: `FilterPill`s with a chevron. Each label shows its selection: the joined label if it fits within a max width, else `"Protein · 3"`, decided by `onTextLayout` or a measure pass like `PillRow` does. When a group is active the pill turns orange and the trailing control becomes a clear ✕.
+     - `Meal`, `⏱ Time`, `Diet`, `Protein`, `Carb`, `Cuisine`, `Method` follow `★ Favourites`; there is no all-groups Filters pill, the per-group sheets replace it.
+     - `★ Favourites`: a toggle `FilterPill` with a leading star (outline at rest, filled when active).
+     - Each group pill is a `FilterPill` with a chevron. Each label shows its selection: the joined label if it fits within a max width, else `"Protein · 3"`, decided by `onTextLayout` or a measure pass like `PillRow` does. Pills are solid (36 tall, 1px `dividerStrong` border, white surface at rest); an active pill (group has a selection, or Favourites on) turns ink with inverted text. There is no ✕ inside pills: clearing happens in the sheet and via the count line's Clear all.
      - A pill is hidden when `availableGroups()` says that group has no values in the library. Favourites is hidden when there are no favourites.
 3. **Count line** (existing `CountLine`): "24 recipes" on the left. On the right, "Clear all" (orange text, only when filters are active) and the **sort** button. Keep the existing native sort menu, moved from the header to this button. Do not build the design's custom sort popover (native-first).
 4. **Results**, list or grid.
 
 ### Sheets
 
-- **Time sheet:** an `AppSheet` with a `SegmentedControl` of `Any · ≤15 · ≤30 · ≤60 · 1h+`. Each segment's `count` is its facet count, and segments with a zero count are disabled. Changes apply live.
-- **Group sheet** (Diet / Protein / Carb / Cuisine / Method): an `AppSheet` with the group title and a wrapping set of chips. Changes apply live and the list updates behind the sheet.
-  - Each chip shows its facet count, e.g. "Rice (12)".
-  - Chips with 0 results are **disabled**, greyed out but still visible. A selected chip is never disabled.
-  - No close or done button (AGENTS.md); the sheet closes by tapping the backdrop or pulling it down.
-- **Filters (n) sheet:** an `AppSheet` with sections for Dish type, Meal, Time and then every group, as chips with counts.
-  - It edits a **draft** copy of the filters. The header holds **Reset** (clears the draft), and a primary **"Show N recipes"** button at the bottom applies it. N is computed from the draft, and the button is disabled with the label "No recipes" when N = 0.
-  - Closing without applying throws the draft away.
-  - The button and Reset are real domain actions, so they're allowed.
-  - Respect the AGENTS.md minimum height for content-sized sheets.
-- **Shared chip group component.** Build `TaxonomyChipGroup` in `src/components/taxonomy/`, used by the group sheet, the Filters sheet and the recipe tag editor. Props: `group`, `selected`, `onToggle`, `counts?` (Browse only), `disabledWhenZero?`, `singleSelect?`. Chips are the existing `Pill` with its `selected` variant, extended with `count?` and `disabled?` props.
+- **Group sheets** (Meal / Time / Diet / Protein / Carb / Cuisine / Method): each is an `AppSheet` with the group title that lays options out through `TaxonomyOptions`. Changes apply live.
+  - **Meal, Method:** choosing tiles.
+  - **Time:** a single-choice ladder (`≤15 · ≤30 · ≤60 · 1h+`), with no "Any" option and no `SegmentedControl`. Tapping the selected step clears it.
+  - **Diet, Cuisine:** chips; cuisine chips are grouped by region.
+  - **Protein, Carb:** a two-column checklist.
+  - Each option shows its facet count, and options with 0 results are disabled unless selected.
+  - **Shared footer:** "Clear" plus "Show N recipes" (or "No recipes match" at 0), where N is the live match count and updates immediately while the list behind the sheet lags. "Show N recipes" dismisses the sheet. It is a user-approved exception to the no-dismiss-only-button rule in AGENTS.md because it carries the result count; the sheet still closes by backdrop tap or pull-down.
+  - **List behind the sheet:** list animations are skipped while a sheet is open and for changes of more than 8 rows. List rendering is deferred with `useDeferredValue` while counts and the footer stay live.
+- **Shared chip group component.** Build `TaxonomyChipGroup` in `src/components/taxonomy/`, used by the recipe tag editor. Props: `group`, `selected`, `onToggle`, `counts?` (Browse only), `singleSelect?`. Chips are the existing `Pill` with its `selected` variant, extended with `count?` and `disabled?` props.
 
 ### Results
 

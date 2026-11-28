@@ -1112,28 +1112,24 @@
   "browse": {
     "recipeCount_one": "{{count}} recette",
     "recipeCount_other": "{{count}} recettes",
+    "all": "Tous",
     "minutes": "{{count}} min",
     "kcal": "{{count}} kcal",
     "noRecipesMatch": "Aucune recette ne correspond",
-    "clearFilters": "Effacer les filtres",
-    "clearCategory": "Effacer {{name}}",
     "noResults": "Aucune recette pour « {{query}} »",
     "viewList": "Passer à la vue liste",
     "viewGrid": "Passer à la vue grille",
-    "filters": "Filtres",
     "showRecipes_one": "Afficher {{count}} recette",
     "showRecipes_other": "Afficher {{count}} recettes",
-    "noRecipesButton": "Aucune recette",
-    "reset": "Réinitialiser",
     "clearAll": "Tout effacer",
     "removeFilter": "Retirer {{label}}",
     "emptyTitle": "Rien ne correspond — pour l’instant",
     "emptyBody": "Retirez un filtre pour voir plus de recettes.",
-    "pillCount": "{{group}} · {{count}}",
     "changeThumbnail": "Changer la vignette…",
     "changeThumbnailTitle": "Changer la vignette",
     "otherRecipes": "Autres recettes",
-    "thumbnailSaveFailed": "Impossible d’enregistrer la vignette. Réessayez."
+    "thumbnailSaveFailed": "Impossible d’enregistrer la vignette. Réessayez.",
+    "sheetClear": "Effacer"
   },
   "addMenu": {
     "label": "Ajouter une recette",
@@ -1212,7 +1208,7 @@
       "eggs": "Œufs",
       "tofu-tempeh": "Tofu et tempeh",
       "beans-lentils": "Haricots et lentilles",
-      "none": "Sans protéine"
+      "none": "Sans protéine principale"
     },
     "carb": {
       "pasta": "Pâtes",
@@ -1252,7 +1248,28 @@
     },
     "editTags": "Modifier les tags",
     "noTags": "Aucun tag",
-    "allergyHint": "Ne marquez « sans gluten » ou « sans lactose » que si vous en êtes certain."
+    "allergyHint": "Ne marquez « sans gluten » ou « sans lactose » que si vous en êtes certain.",
+    "hint": {
+      "meal": "Recettes pour l’un de ces repas",
+      "time": "Temps total, préparation comprise",
+      "diet": "Les recettes doivent respecter chaque régime choisi",
+      "protein": "Afficher les recettes avec l’un d’eux",
+      "carb": "Afficher les recettes avec l’un d’eux",
+      "cuisine": "Afficher les recettes de l’une de ces cuisines",
+      "method": "Afficher les recettes préparées de l’une de ces façons"
+    },
+    "methodSheetTitle": "Méthode / style",
+    "timeLadder": {
+      "lte15": "15 min ou moins",
+      "lte30": "30 min ou moins",
+      "lte60": "1 heure ou moins",
+      "gt60": "Plus d’1 heure"
+    },
+    "region": {
+      "europe": "Europe",
+      "asia": "Asie",
+      "middleEastAmericas": "Moyen-Orient et Amériques"
+    }
   },
   "analyticsConsent": {
     "title": "Aider à améliorer Carrot ?",

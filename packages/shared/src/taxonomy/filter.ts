@@ -53,41 +53,55 @@ const matchesAllExcept = (recipe: FilterableRecipe, state: BrowseFilterState, sk
 export const matchesFilters = (recipe: FilterableRecipe, state: BrowseFilterState): boolean =>
   matchesAllExcept(recipe, state, null)
 
-const countGroup = (
-  recipes: readonly FilterableRecipe[],
+const addToGroupCounts = (
+  counts: Record<string, number>,
+  recipe: FilterableRecipe,
   state: BrowseFilterState,
   group: TaxonomyGroup
-): Record<string, number> => {
-  const counts: Record<string, number> = Object.fromEntries(GROUP_SLUGS[group].map((slug) => [slug, 0]))
-
-  for (const recipe of recipes) {
-    if (!matchesAllExcept(recipe, state, group)) continue
-
-    if (group === 'dishType') {
-      for (const slug of DISH_TYPES) if (hasDishType(recipe, slug)) counts[slug]++
-      continue
-    }
-    if (group === 'time') {
-      for (const slug of timeBucketsFor(recipe.total_time_minutes)) counts[slug]++
-      continue
-    }
-
-    const values: readonly string[] = recipe.taxonomy[group]
-    const hasSelection = state[group].size > 0
-    const currentMatch = hasSelection && matchesGroup(recipe, state, group)
-    for (const slug of GROUP_SLUGS[group]) {
-      const has = values.includes(slug)
-      const wouldMatch = group === 'diet' ? (!hasSelection || currentMatch) && has : currentMatch || has
-      if (wouldMatch) counts[slug]++
-    }
+) => {
+  if (group === 'dishType') {
+    for (const slug of DISH_TYPES) if (hasDishType(recipe, slug)) counts[slug]++
+    return
+  }
+  if (group === 'time') {
+    for (const slug of timeBucketsFor(recipe.total_time_minutes)) counts[slug]++
+    return
   }
 
-  return counts
+  const values: readonly string[] = recipe.taxonomy[group]
+  const hasSelection = state[group].size > 0
+  const currentMatch = hasSelection && matchesGroup(recipe, state, group)
+  for (const slug of GROUP_SLUGS[group]) {
+    const has = values.includes(slug)
+    const wouldMatch = group === 'diet' ? (!hasSelection || currentMatch) && has : currentMatch || has
+    if (wouldMatch) counts[slug]++
+  }
 }
 
 export const facetCounts = (recipes: readonly FilterableRecipe[], state: BrowseFilterState): FacetCounts => {
   const result = {} as FacetCounts
-  for (const group of SHEET_GROUP_ORDER) result[group] = countGroup(recipes, state, group)
+  for (const group of SHEET_GROUP_ORDER) {
+    result[group] = Object.fromEntries(GROUP_SLUGS[group].map((slug) => [slug, 0]))
+  }
+
+  for (const recipe of recipes) {
+    if (state.favourite && !recipe.is_favourite) continue
+
+    let failed: TaxonomyGroup | null = null
+    let failedCount = 0
+    for (const group of SHEET_GROUP_ORDER) {
+      if (matchesGroup(recipe, state, group)) continue
+
+      failed = group
+      failedCount++
+      if (failedCount > 1) break
+    }
+    if (failedCount > 1) continue
+
+    if (failed) addToGroupCounts(result[failed], recipe, state, failed)
+    else for (const group of SHEET_GROUP_ORDER) addToGroupCounts(result[group], recipe, state, group)
+  }
+
   return result
 }
 
@@ -154,7 +168,7 @@ export const activeFilters = (state: BrowseFilterState): ActiveFilter[] => {
   if (state.dishType) result.push({ kind: 'dishType', slug: state.dishType })
   if (state.favourite) result.push({ kind: 'favourite' })
   if (state.time) result.push({ kind: 'time', slug: state.time })
-  for (const group of [...PILL_GROUP_ORDER.filter((g) => g !== 'time'), 'meal'] as TaxonomyListGroup[]) {
+  for (const group of PILL_GROUP_ORDER.filter((g) => g !== 'time') as TaxonomyListGroup[]) {
     for (const slug of state[group]) result.push({ kind: 'chip', group, slug })
   }
   return result

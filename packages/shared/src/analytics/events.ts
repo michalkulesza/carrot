@@ -24,8 +24,7 @@ export interface AnalyticsEvents {
   browse_filter_removed: BrowseFilterChangeProps
   browse_dish_type_toggled: { dish_type: string; selected: boolean; result_count?: number; view?: AnalyticsView }
   browse_favourites_toggled: { selected: boolean; result_count?: number }
-  browse_filters_sheet_applied: { active_filter_count: number; result_count?: number }
-  browse_filters_cleared: { active_filter_count: number; source: 'count_line' | 'empty_state' | 'filters_sheet' }
+  browse_filters_cleared: { active_filter_count: number; source: 'count_line' | 'empty_state' }
   browse_empty_state_shown: { active_filter_count: number }
   browse_most_restrictive_removed: { filter_group: AnalyticsFilterGroup; filter_value: string; result_count?: number }
   browse_view_toggled: { view: AnalyticsView }

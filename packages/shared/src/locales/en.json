@@ -1106,28 +1106,24 @@
   "browse": {
     "recipeCount_one": "{{count}} recipe",
     "recipeCount_other": "{{count}} recipes",
+    "all": "All",
     "minutes": "{{count}} min",
     "kcal": "{{count}} kcal",
     "noRecipesMatch": "No recipes match",
-    "clearFilters": "Clear filters",
-    "clearCategory": "Clear {{name}}",
     "noResults": "No recipes for “{{query}}”",
     "viewList": "Switch to list view",
     "viewGrid": "Switch to grid view",
-    "filters": "Filters",
     "showRecipes_one": "Show {{count}} recipe",
     "showRecipes_other": "Show {{count}} recipes",
-    "noRecipesButton": "No recipes",
-    "reset": "Reset",
     "clearAll": "Clear all",
     "removeFilter": "Remove {{label}}",
     "emptyTitle": "Nothing matches — yet",
     "emptyBody": "Try removing a filter to see more of your recipes.",
-    "pillCount": "{{group}} · {{count}}",
     "changeThumbnail": "Change thumbnail…",
     "changeThumbnailTitle": "Change thumbnail",
     "otherRecipes": "Other recipes",
-    "thumbnailSaveFailed": "Couldn’t save the thumbnail. Try again."
+    "thumbnailSaveFailed": "Couldn’t save the thumbnail. Try again.",
+    "sheetClear": "Clear"
   },
   "addMenu": {
     "label": "Add recipe",
@@ -1206,7 +1202,7 @@
       "eggs": "Eggs",
       "tofu-tempeh": "Tofu & tempeh",
       "beans-lentils": "Beans & lentils",
-      "none": "No protein"
+      "none": "No main protein"
     },
     "carb": {
       "pasta": "Pasta",
@@ -1246,7 +1242,28 @@
     },
     "editTags": "Edit tags",
     "noTags": "No tags",
-    "allergyHint": "Only mark gluten-free or dairy-free if you're sure."
+    "allergyHint": "Only mark gluten-free or dairy-free if you're sure.",
+    "hint": {
+      "meal": "Recipes made for any of these meals",
+      "time": "Total time, prep included",
+      "diet": "Recipes must match every diet you pick",
+      "protein": "Show recipes with any of these",
+      "carb": "Show recipes with any of these",
+      "cuisine": "Show recipes from any of these",
+      "method": "Show recipes made any of these ways"
+    },
+    "methodSheetTitle": "Method / style",
+    "timeLadder": {
+      "lte15": "15 min or less",
+      "lte30": "30 min or less",
+      "lte60": "1 hour or less",
+      "gt60": "Over 1 hour"
+    },
+    "region": {
+      "europe": "Europe",
+      "asia": "Asia",
+      "middleEastAmericas": "Middle East & Americas"
+    }
   },
   "analyticsConsent": {
     "title": "Help improve Carrot?",

@@ -92,11 +92,11 @@ Use tabular numerals for quantities, timers and counts.
 
 **Recipe tiles (grid / carousels):** square photo with 20px radius, title 15/600, meta 13. Home carousels use 148px tiles.
 
-**Browse filter header:** pinned over the list with no background of its own: tiles and frosted pills float above the scrolling content. The nav bar uses the same scroll-edge glass title as the other tabs (no household switcher).
-- Dish-type tiles: 96 × 72, 16px radius (`radius.tile`), photo of the newest recipe of that dish type under the image scrim, or an SF Symbol on the tint colour. Label bottom-left, count bottom-right. Selected: orange ring and a 20px check badge. Tiles collapse into 36px slim pills after 56px of scroll and come back below 16px.
-- Pill row: `Filters (n)` (solid ink `FilterPill` with an orange count badge) · ★ Favourites · Time · Diet · Protein · Carb · Cuisine · Method (frosted `FilterPill`s). An active pill turns solid orange, shows its value (or "Group · n" when long) and a ✕. Pills for groups with no values in the library are hidden.
+**Browse filters:** the full filters (tiles and pills) are static at the top of the list and scroll away. A mini bar (slim pills and the filter pills) with no background of its own floats under the nav bar, appearing when scrolling up past the static filters and hiding on scroll down. The nav bar uses the same scroll-edge glass title as the other tabs (no household switcher).
+- Dish-type tiles: 96 × 72, 16px radius (`radius.tile`), photo of the newest recipe of that dish type under the image scrim, or an SF Symbol on the tint colour. Label bottom-left, count bottom-right. The All tile is a quiet outline: white surface, inset 1.5px `dividerStrong` border, orange `square.grid.2x2` icon top-left, ink label. Selected: outer ring drawn outside the tile (2.5px background gap then 2px orange) and a 20px check badge. Slim pills are solid, 1.5px border (`dividerCard`), selected = `tint` fill with orange border. Slim pills (36px) appear in the floating mini bar.
+- Pill row: ★ Favourites · Meal · Time · Diet · Protein · Carb · Cuisine · Method (solid `FilterPill`s: 36 tall, 1px `dividerStrong` border, white surface, 14/600, trailing chevron on dropdowns, leading star on Favourites). An active pill turns solid ink with inverted text and shows its value (or "Group · n" when long); there is no ✕ inside pills. Pills for groups with no values in the library are hidden.
 - Count line: "24 recipes" on the left; "Clear all" (orange text, only with filters) and the native sort menu on the right.
-- Time sheet: segmented control Any · ≤15 · ≤30 · ≤60 · 1h+ with facet counts. Group sheets: chips with facet counts, zero-count chips disabled. Filters sheet: draft chips with Reset and a "Show N recipes" button.
+- Time sheet: segmented control Any · ≤15 · ≤30 · ≤60 · 1h+ with facet counts. Group sheets: chips with facet counts, zero-count chips disabled.
 - Empty (filters active): warm card with the active filters as removable chips, "Remove ‹most restrictive›" and "Clear all".
 
 **Segmented control:** track `#EFEBE6` with 14px radius and 3px padding. The active segment is white, 11px radius, with a soft shadow.
@@ -130,7 +130,7 @@ Use tabular numerals for quantities, timers and counts.
 - Jump back in: an unfinished cook-mode session (Resume) or the last-viewed recipe (Open).
 - Recently added and Favourites carousels.
 
-**Browse:** list and grid versions (toggle in the header), both under the pinned filter header, with the sort menu on the count line.
+**Browse:** list and grid versions (toggle in the header), both with the static filters at the top and the floating mini bar, with the sort menu on the count line.
 
 **Recipe Details:** hero, title, tags, macro strip, serves + Cook, ingredient groups, step timeline, notes, related recipes.
 

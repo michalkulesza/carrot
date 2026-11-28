@@ -71,7 +71,7 @@ export const METHODS = [
 
 export const DISH_TYPE_TILE_ORDER = DISH_TYPES
 
-export const PILL_GROUP_ORDER = ['time', 'diet', 'protein', 'carb', 'cuisine', 'method'] as const
+export const PILL_GROUP_ORDER = ['meal', 'time', 'diet', 'protein', 'carb', 'cuisine', 'method'] as const
 
 export const SHEET_GROUP_ORDER = [
   'dishType',

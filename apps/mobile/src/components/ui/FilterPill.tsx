@@ -17,13 +17,12 @@ import Animated, {
   type EntryOrExitLayoutType,
 } from 'react-native-reanimated'
 import { SymbolView, SFSymbol } from 'expo-symbols'
-import FrostedSurface from './FrostedSurface'
 import { useResolvedColorScheme } from '../../context/ColorSchemeContext'
 import { palette, paletteTones, typography, useMotion } from '../../theme'
 import { lightHaptic } from './haptics'
 
-export type FilterPillTrailing = 'chevron' | 'clear' | 'none'
-export type FilterPillVariant = 'glass' | 'solid'
+export type FilterPillTrailing = 'chevron' | 'none'
+export type FilterPillVariant = 'filter' | 'dish'
 
 interface FilterPillProps {
   label?: string
@@ -33,37 +32,57 @@ interface FilterPillProps {
   leading?: ReactElement
   active: boolean
   variant?: FilterPillVariant
-  badge?: number
   trailing?: FilterPillTrailing
   onPress?: () => void
-  onClear?: () => void
-  clearLabel?: string
   accessibilityLabel: string
   accessibilityActions?: AccessibilityActionInfo[]
   onAccessibilityAction?: (event: AccessibilityActionEvent) => void
-  wrapLabel?: (content: ReactElement) => ReactElement
   entering?: EntryOrExitLayoutType
   exiting?: EntryOrExitLayoutType
 }
 
+type ToneName = keyof typeof paletteTones
+
+interface VariantStyle {
+  borderWidth: number
+  restingBorder: ToneName
+  restingFill: ToneName
+  activeBorder: ToneName
+  activeFill: ToneName
+  restingText: ToneName
+  activeText: ToneName
+}
+
+const VARIANTS: Record<FilterPillVariant, VariantStyle> = {
+  filter: {
+    borderWidth: 1,
+    restingBorder: 'dividerStrong',
+    restingFill: 'background',
+    activeBorder: 'ink',
+    activeFill: 'ink',
+    restingText: 'ink',
+    activeText: 'background',
+  },
+  dish: {
+    borderWidth: 1.5,
+    restingBorder: 'dividerCard',
+    restingFill: 'background',
+    activeBorder: 'action',
+    activeFill: 'tint',
+    restingText: 'ink',
+    activeText: 'ink',
+  },
+}
+
 const HEIGHT = 36
-const BORDER_WIDTH = 1.5
-const INNER_HEIGHT = HEIGHT - BORDER_WIDTH * 2
-const GLYPH_SIZE = 17
+const GLYPH_SIZE = 14
 const CHEVRON_SIZE = 10
-const CLEAR_SIZE = 10
-const CLEAR_PADDING_RIGHT = 10
 const LABEL_GAP = 6
-const LABEL_PADDING = 13
+const LABEL_PADDING = 12
 const LEADING_PADDING = 4
-const LEADING_PADDING_RIGHT = 12
 const TOGGLE_DURATION = 180
 const LABEL_MAX_WIDTH = 160
-const BADGE_SIZE = 20
-
-const TRANSPARENT = 'transparent'
-
-const CLEAR_HIT_SLOP = { top: 4, bottom: 4, left: 4, right: 8 }
+const HIT_SLOP = { top: 4, bottom: 4 }
 
 const FilterPill = ({
   label,
@@ -72,16 +91,12 @@ const FilterPill = ({
   iconSize = GLYPH_SIZE,
   leading,
   active,
-  variant = 'glass',
-  badge = 0,
+  variant = 'filter',
   trailing = 'none',
   onPress,
-  onClear,
-  clearLabel,
   accessibilityLabel,
   accessibilityActions,
   onAccessibilityAction,
-  wrapLabel,
   entering,
   exiting,
 }: FilterPillProps) => {
@@ -90,28 +105,28 @@ const FilterPill = ({
   const progress = useSharedValue(active ? 1 : 0)
   const [labelOverflows, setLabelOverflows] = useState(false)
 
-  const isSolid = variant === 'solid'
+  const spec = VARIANTS[variant]
   const toneIndex = scheme === 'dark' ? 1 : 0
-  const inactiveTextColor = paletteTones.ink[toneIndex]
-  const restingBorderColor = paletteTones.dividerStrong[toneIndex]
-  const activeBorderColor = paletteTones.action[toneIndex]
-  const activeTextColor = paletteTones.onAction[toneIndex]
-  const foreground = isSolid ? palette.background : active ? palette.onAction : palette.ink
-  const showClear = active && trailing === 'clear'
+  const restingBorder = paletteTones[spec.restingBorder][toneIndex]
+  const activeBorder = paletteTones[spec.activeBorder][toneIndex]
+  const restingFill = paletteTones[spec.restingFill][toneIndex]
+  const activeFill = paletteTones[spec.activeFill][toneIndex]
+  const restingText = paletteTones[spec.restingText][toneIndex]
+  const activeText = paletteTones[spec.activeText][toneIndex]
+  const foreground = palette[active ? spec.activeText : spec.restingText]
   const displayLabel = labelOverflows && fallbackLabel ? fallbackLabel : label
+  const innerHeight = HEIGHT - spec.borderWidth * 2
 
   useEffect(() => {
     progress.value = withTiming(active ? 1 : 0, { duration: motion.layout ? TOGGLE_DURATION : 0 })
   }, [active, motion.layout, progress])
 
-  const frostStyle = useAnimatedStyle(() => ({ opacity: 1 - progress.value }))
   const textStyle = useAnimatedStyle(() => ({
-    color: interpolateColor(progress.value, [0, 1], [inactiveTextColor, activeTextColor]),
+    color: interpolateColor(progress.value, [0, 1], [restingText, activeText]),
   }))
-  // The active fill sits on the bordered view itself; a separate inner fill leaves a seam of frost under the border.
-  const borderStyle = useAnimatedStyle(() => ({
-    borderColor: interpolateColor(progress.value, [0, 1], [restingBorderColor, activeBorderColor]),
-    backgroundColor: interpolateColor(progress.value, [0, 1], [TRANSPARENT, activeBorderColor]),
+  const surfaceStyle = useAnimatedStyle(() => ({
+    borderColor: interpolateColor(progress.value, [0, 1], [restingBorder, activeBorder]),
+    backgroundColor: interpolateColor(progress.value, [0, 1], [restingFill, activeFill]),
   }))
 
   const handlePress = useCallback(() => {
@@ -119,128 +134,71 @@ const FilterPill = ({
     onPress?.()
   }, [onPress])
 
-  const handleClear = useCallback(() => {
-    lightHaptic()
-    onClear?.()
-  }, [onClear])
-
   const handleProbeLayout = useCallback(
     (event: NativeSyntheticEvent<TextLayoutEventData>) => setLabelOverflows(event.nativeEvent.lines.length > 1),
     [],
   )
 
-  const segmentStyle = useMemo(() => {
-    if (icon && !label) return [styles.segment, styles.iconSegment]
-    if (leading) return [styles.segment, styles.leadingSegment]
-
-    return [styles.segment, styles.labelSegment, showClear && styles.clearableSegment]
-  }, [icon, label, leading, showClear])
-  const labelTextStyle = useMemo(
-    () => [typography.chip, isSolid ? styles.solidLabel : textStyle, styles.label],
-    [isSolid, textStyle],
+  const containerStyle = useMemo(
+    () => [styles.container, { borderWidth: spec.borderWidth }, surfaceStyle],
+    [spec.borderWidth, surfaceStyle],
   )
-
-  const segment = (
-    <View style={segmentStyle}>
-      {leading}
-      {icon ? <SymbolView name={icon} size={iconSize} weight="semibold" tintColor={foreground} /> : null}
-      {displayLabel ? (
-        <Animated.Text style={labelTextStyle} numberOfLines={1}>
-          {displayLabel}
-        </Animated.Text>
-      ) : null}
-      {badge > 0 ? (
-        <View style={styles.badge}>
-          <Text style={styles.badgeText}>{badge}</Text>
-        </View>
-      ) : null}
-      {trailing === 'chevron' ? (
-        <SymbolView name="chevron.down" size={CHEVRON_SIZE} weight="bold" tintColor={palette.textSecondary} />
-      ) : null}
-      {fallbackLabel && label ? (
-        <Text
-          style={styles.probe}
-          onTextLayout={handleProbeLayout}
-          pointerEvents="none"
-          accessible={false}
-          importantForAccessibility="no-hide-descendants"
-        >
-          {label}
-        </Text>
-      ) : null}
-    </View>
+  const segmentStyle = useMemo(
+    () => [
+      styles.segment,
+      { height: innerHeight },
+      leading ? styles.leadingSegment : styles.labelSegment,
+    ],
+    [innerHeight, leading],
   )
-
-  const pressableSegment = (
-    <Pressable
-      onPress={handlePress}
-      accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
-      accessibilityState={{ selected: active }}
-      accessibilityActions={accessibilityActions}
-      onAccessibilityAction={onAccessibilityAction}
-    >
-      {segment}
-    </Pressable>
-  )
+  const labelTextStyle = useMemo(() => [typography.chip, textStyle, styles.label], [textStyle])
 
   return (
-    <Animated.View
-      layout={motion.layout}
-      entering={entering}
-      exiting={exiting}
-      style={isSolid ? SOLID_CONTAINER_STYLE : [styles.container, borderStyle]}
-    >
-      {isSolid ? null : (
-        <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, frostStyle]}>
-          <FrostedSurface />
-        </Animated.View>
-      )}
-      <View style={styles.clip}>
-        {wrapLabel ? wrapLabel(segment) : pressableSegment}
-        {showClear ? (
-          <Animated.View entering={motion.fade} exiting={motion.exiting}>
-            <Pressable
-              onPress={handleClear}
-              hitSlop={CLEAR_HIT_SLOP}
-              style={styles.clear}
-              accessibilityRole="button"
-              accessibilityLabel={clearLabel}
+    <Animated.View layout={motion.layout} entering={entering} exiting={exiting} style={containerStyle}>
+      <Pressable
+        onPress={handlePress}
+        hitSlop={HIT_SLOP}
+        accessibilityRole="button"
+        accessibilityLabel={accessibilityLabel}
+        accessibilityState={{ selected: active }}
+        accessibilityActions={accessibilityActions}
+        onAccessibilityAction={onAccessibilityAction}
+      >
+        <View style={segmentStyle}>
+          {leading}
+          {icon ? <SymbolView name={icon} size={iconSize} weight="semibold" tintColor={foreground} /> : null}
+          {displayLabel ? (
+            <Animated.Text style={labelTextStyle} numberOfLines={1}>
+              {displayLabel}
+            </Animated.Text>
+          ) : null}
+          {trailing === 'chevron' ? (
+            <SymbolView name="chevron.down" size={CHEVRON_SIZE} weight="bold" tintColor={foreground} />
+          ) : null}
+          {fallbackLabel && label ? (
+            <Text
+              style={styles.probe}
+              onTextLayout={handleProbeLayout}
+              pointerEvents="none"
+              accessible={false}
+              importantForAccessibility="no-hide-descendants"
             >
-              <SymbolView name="xmark" size={CLEAR_SIZE} weight="bold" tintColor={palette.onAction} />
-            </Pressable>
-          </Animated.View>
-        ) : null}
-      </View>
+              {label}
+            </Text>
+          ) : null}
+        </View>
+      </Pressable>
     </Animated.View>
   )
 }
 
 const styles = StyleSheet.create({
-  container: { height: HEIGHT, borderRadius: HEIGHT / 2, borderWidth: BORDER_WIDTH },
-  solid: { backgroundColor: palette.ink, borderColor: TRANSPARENT },
-  clip: { flex: 1, flexDirection: 'row', alignItems: 'center', borderRadius: HEIGHT / 2, overflow: 'hidden' },
-  segment: { height: INNER_HEIGHT, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: LABEL_GAP },
-  labelSegment: { paddingLeft: LABEL_PADDING, paddingRight: LABEL_PADDING },
-  clearableSegment: { paddingRight: LABEL_GAP },
-  leadingSegment: { paddingLeft: LEADING_PADDING, paddingRight: LEADING_PADDING_RIGHT },
-  iconSegment: { width: HEIGHT },
+  container: { height: HEIGHT, borderRadius: HEIGHT / 2 },
+  segment: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: LABEL_GAP },
+  labelSegment: { paddingHorizontal: LABEL_PADDING },
+  leadingSegment: { paddingLeft: LEADING_PADDING, paddingRight: LABEL_PADDING },
   label: { maxWidth: LABEL_MAX_WIDTH },
-  solidLabel: { color: palette.background },
   probe: { ...typography.chip, position: 'absolute', width: LABEL_MAX_WIDTH, opacity: 0 },
-  badge: {
-    minWidth: BADGE_SIZE,
-    height: BADGE_SIZE,
-    borderRadius: BADGE_SIZE / 2,
-    paddingHorizontal: 6,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: palette.action,
-  },
-  badgeText: { ...typography.badge, fontWeight: '700', color: palette.onAction },
-  clear: { height: INNER_HEIGHT, paddingRight: CLEAR_PADDING_RIGHT, justifyContent: 'center' },
 })
-
-const SOLID_CONTAINER_STYLE = [styles.container, styles.solid]
 
 export default memo(FilterPill)

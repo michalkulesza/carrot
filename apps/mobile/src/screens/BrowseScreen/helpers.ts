@@ -1,3 +1,4 @@
+import { Platform } from 'react-native'
 import type { TFunction } from 'i18next'
 import type { RecipeOut } from '@carrot/shared/types'
 import { EMPTY_FILTERS, taxonomyLabel, type ActiveFilter, type BrowseFilterState } from '@carrot/shared/taxonomy'
@@ -41,19 +42,25 @@ export const FILTER_PILL_HEIGHT = 36
 export const TILES_PAD_TOP = 6
 export const TILES_PAD_BOTTOM = 12
 export const TILES_GAP = 10
-export const SLIM_PAD_TOP = 6
-export const SLIM_PAD_BOTTOM = 8
+export const SLIM_PAD_TOP = 4
+export const SLIM_PAD_BOTTOM = 10
 export const SLIM_GAP = 8
 export const PILLS_GAP = 8
 export const PILLS_PAD_BOTTOM = 12
 export const NO_TILES_PAD_TOP = 6
 export const TILES_BLOCK_HEIGHT = TILES_PAD_TOP + DISH_TILE_HEIGHT + TILES_PAD_BOTTOM
 export const SLIM_BLOCK_HEIGHT = SLIM_PAD_TOP + DISH_SLIM_HEIGHT + SLIM_PAD_BOTTOM
-export const COLLAPSE_AT = 56
-export const EXPAND_AT = 16
+export const FLOATING_BAR_DEAD_ZONE = 8
+export const FLOATING_BAR_DURATION = 200
+
+// iOS's automatic content inset starts the list at -inset; Android has no inset so it starts at 0.
+export const getRestingOffset = (insetTop: number) => (Platform.OS === 'ios' ? -insetTop : 0)
 
 export const getFilterHeaderHeight = (hasTiles: boolean) =>
   (hasTiles ? TILES_BLOCK_HEIGHT : NO_TILES_PAD_TOP) + FILTER_PILL_HEIGHT + PILLS_PAD_BOTTOM
+
+export const getFloatingBarHeight = (hasTiles: boolean) =>
+  (hasTiles ? SLIM_BLOCK_HEIGHT : NO_TILES_PAD_TOP) + FILTER_PILL_HEIGHT + PILLS_PAD_BOTTOM
 
 export const GRID_COLUMNS = 2
 export const GRID_COLUMN_GAP = space.md
@@ -67,7 +74,7 @@ export const getGridTileSize = (windowWidth: number) =>
 export const getGridRowHeight = (tileSize: number) => tileSize + GRID_TEXT_HEIGHT + GRID_ROW_GAP
 
 export type BrowseListItem =
-  | { type: 'recipe'; recipe: RecipeOut }
+  | { type: 'recipe'; recipe: RecipeOut; showDivider: boolean }
   | { type: 'semantic-header' }
   | { type: 'semantic-loading' }
   | { type: 'no-results' }
@@ -121,6 +128,9 @@ export const applyFavouriteOverrides = (recipes: RecipeOut[], overrides: Map<str
 
 export const getBrowseItemKey = (item: BrowseListItem) => (item.type === 'recipe' ? item.recipe.id : item.type)
 
+const toRecipeItems = (recipes: RecipeOut[]): BrowseListItem[] =>
+  recipes.map((recipe, index) => ({ type: 'recipe', recipe, showDivider: index < recipes.length - 1 }))
+
 export const buildBrowseItems = ({
   literal,
   semantic,
@@ -135,13 +145,13 @@ export const buildBrowseItems = ({
   const items: BrowseListItem[] = []
 
   if (hasQuery && literal.length === 0) items.push({ type: 'no-results' })
-  for (const recipe of literal) items.push({ type: 'recipe', recipe })
+  items.push(...toRecipeItems(literal))
 
   if (!hasQuery) return items
 
   if (semantic.length > 0) {
     items.push({ type: 'semantic-header' })
-    for (const recipe of semantic) items.push({ type: 'recipe', recipe })
+    items.push(...toRecipeItems(semantic))
   } else if (isSemanticLoading) {
     items.push({ type: 'semantic-header' }, { type: 'semantic-loading' })
   }
@@ -169,15 +179,33 @@ export const buildItemLayouts = (items: BrowseListItem[], headerHeight: number) 
   return layouts
 }
 
-export const countRemovedRecipes = (previousIds: Set<string>, items: BrowseListItem[]) => {
+export const countChangedRecipes = (previousIds: Set<string>, items: BrowseListItem[]) => {
   const nextIds = new Set<string>()
   for (const item of items) if (item.type === 'recipe') nextIds.add(item.recipe.id)
-  let removed = 0
+
+  let changed = 0
   previousIds.forEach((id) => {
-    if (!nextIds.has(id)) removed += 1
+    if (!nextIds.has(id)) changed += 1
+  })
+  nextIds.forEach((id) => {
+    if (!previousIds.has(id)) changed += 1
   })
 
-  return removed
+  return changed
+}
+
+export const countPendingChanges = (liveIds: Set<string>, items: BrowseListItem[]) => {
+  let renderedCount = 0
+  let removed = 0
+  for (const item of items) {
+    if (item.type !== 'recipe') continue
+    renderedCount += 1
+    if (!liveIds.has(item.recipe.id)) removed += 1
+  }
+  const kept = renderedCount - removed
+  const added = liveIds.size - kept
+
+  return removed + added
 }
 
 export const buildGridLayouts = (rowHeight: number, headerHeight: number) => (

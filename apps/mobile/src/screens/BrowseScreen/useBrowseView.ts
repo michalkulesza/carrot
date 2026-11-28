@@ -12,7 +12,7 @@ import { analytics } from '@carrot/shared/analytics'
 import { RECIPE_ROW_COMPACT_HEIGHT } from '../../components/ui'
 import { lightHaptic } from '../../components/ui/haptics'
 import { readBrowseView, writeBrowseView, DEFAULT_BROWSE_VIEW, type BrowseView } from '../../storage/browseView'
-import { mapScrollDistanceBetweenViews, type BrowseListItem } from './helpers'
+import { getRestingOffset, mapScrollDistanceBetweenViews, type BrowseListItem } from './helpers'
 
 const FADE_OUT_MS = 120
 const FADE_IN_MS = 180
@@ -52,7 +52,7 @@ export const useBrowseView = ({ listRef, scrollDistance, headerSpace, restingIns
     const distance = pendingDistanceRef.current
     pendingDistanceRef.current = null
     const frame = requestAnimationFrame(() => {
-      listRef.current?.scrollToOffset({ offset: distance - restingInset, animated: false })
+      listRef.current?.scrollToOffset({ offset: distance + getRestingOffset(restingInset), animated: false })
       opacity.value = withTiming(1, { duration: reduceMotion ? 0 : FADE_IN_MS })
       switchingRef.current = false
     })

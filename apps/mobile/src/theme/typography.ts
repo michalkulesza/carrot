@@ -36,6 +36,7 @@ export const typography = StyleSheet.create({
   pillSmall: { fontSize: 13, lineHeight: 18, fontWeight: '600' },
   pillMedium: { fontSize: 14, lineHeight: 19, fontWeight: '500' },
   tileMeta: { fontSize: 13, lineHeight: 18, fontWeight: '400' },
+  tileMetaMedium: { fontSize: 13, lineHeight: 18, fontWeight: '500' },
   button: { fontSize: 15, lineHeight: 20, fontWeight: '600' },
   buttonLarge: { fontSize: 17, lineHeight: 22, fontWeight: '600' },
   subtitle: { fontSize: 15, lineHeight: 20, fontWeight: '400' },

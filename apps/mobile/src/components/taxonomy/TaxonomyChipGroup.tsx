@@ -10,7 +10,6 @@ interface TaxonomyChipGroupProps {
   selected: readonly string[]
   onToggle: (group: TaxonomyGroup, slug: string) => void
   counts?: Record<string, number>
-  disabledWhenZero?: boolean
   singleSelect?: boolean
   title?: string
   hint?: string
@@ -21,11 +20,10 @@ interface TaxonomyChipProps {
   slug: string
   selected: boolean
   count?: number
-  disabled: boolean
   onToggle: (group: TaxonomyGroup, slug: string) => void
 }
 
-const TaxonomyChip = memo(({ group, slug, selected, count, disabled, onToggle }: TaxonomyChipProps) => {
+const TaxonomyChip = memo(({ group, slug, selected, count, onToggle }: TaxonomyChipProps) => {
   const { t } = useTranslation()
 
   const label = taxonomyLabel(t, group, slug)
@@ -38,7 +36,6 @@ const TaxonomyChip = memo(({ group, slug, selected, count, disabled, onToggle }:
       label={label}
       count={count}
       selected={selected}
-      disabled={disabled}
       onPress={handlePress}
       accessibilityLabel={accessibilityLabel}
     />
@@ -50,7 +47,6 @@ const TaxonomyChipGroup = ({
   selected,
   onToggle,
   counts,
-  disabledWhenZero = false,
   singleSelect = false,
   title,
   hint,
@@ -70,7 +66,6 @@ const TaxonomyChipGroup = ({
       {GROUP_SLUGS[group].map((slug) => {
         const isSelected = selected.includes(slug)
         const count = counts?.[slug]
-        const disabled = disabledWhenZero && count === 0 && !isSelected
 
         return (
           <TaxonomyChip
@@ -79,7 +74,6 @@ const TaxonomyChipGroup = ({
             slug={slug}
             selected={isSelected}
             count={count}
-            disabled={disabled}
             onToggle={onToggle}
           />
         )

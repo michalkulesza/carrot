@@ -27,6 +27,7 @@
     "./hooks/useLinkedRecipeImport": "./src/hooks/useLinkedRecipeImport.ts",
     "./hooks/useAnalyticsConsent": "./src/hooks/useAnalyticsConsent.ts",
     "./hooks/useBrowseTracking": "./src/hooks/useBrowseTracking.ts",
+    "./browse/quickReturn": "./src/browse/quickReturn.ts",
     "./taxonomy": "./src/taxonomy/index.ts",
     "./analytics": "./src/analytics/index.ts",
     "./utils/*": "./src/utils/*.ts",

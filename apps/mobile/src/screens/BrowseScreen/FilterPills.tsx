@@ -16,24 +16,18 @@ const FAVOURITE_ICON_SIZE = 14
 
 interface FilterPillsProps {
   filters: BrowseFilterState
-  activeCount: number
   availableGroups: readonly TaxonomyGroup[]
   hasFavourites: boolean
-  onOpenFilters: () => void
   onToggleFavourites: () => void
   onOpenGroup: (group: TaxonomyGroup) => void
-  onClearGroup: (group: TaxonomyGroup) => void
 }
 
 const FilterPills = ({
   filters,
-  activeCount,
   availableGroups,
   hasFavourites,
-  onOpenFilters,
   onToggleFavourites,
   onOpenGroup,
-  onClearGroup,
 }: FilterPillsProps) => {
   const { t } = useTranslation()
   const motion = useMotion()
@@ -42,8 +36,6 @@ const FilterPills = ({
     () => PILL_GROUP_ORDER.filter((group) => availableGroups.includes(group)),
     [availableGroups],
   )
-  const filtersLabel = t('browse.filters')
-  const filtersAccessibilityLabel = activeCount > 0 ? `${filtersLabel}, ${activeCount}` : filtersLabel
   const showFavourites = hasFavourites || filters.favourite
 
   return (
@@ -54,18 +46,9 @@ const FilterPills = ({
       style={styles.scroll}
       contentContainerStyle={styles.content}
     >
-      <FilterPill
-        variant="solid"
-        icon="slider.horizontal.3"
-        label={filtersLabel}
-        badge={activeCount}
-        active={false}
-        onPress={onOpenFilters}
-        accessibilityLabel={filtersAccessibilityLabel}
-      />
       {showFavourites ? (
         <FilterPill
-          icon="star.fill"
+          icon={filters.favourite ? 'star.fill' : 'star'}
           iconSize={FAVOURITE_ICON_SIZE}
           label={t('recipes.filterFavourites')}
           active={filters.favourite}
@@ -81,7 +64,6 @@ const FilterPills = ({
           group={group}
           selected={selectedSlugsFor(filters, group)}
           onOpen={onOpenGroup}
-          onClear={onClearGroup}
         />
       ))}
     </ScrollView>

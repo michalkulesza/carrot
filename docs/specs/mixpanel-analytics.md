@@ -82,8 +82,7 @@ Follows Mixpanel's setup skill (`skill.md` / `reference.md` from `cdn-mxpnl-com/
 | `browse_filter_removed` | a value is deselected or its pill's ✕ is tapped | `filter_group`, `filter_value`, `result_count`, `view` |
 | `browse_dish_type_toggled` | a dish-type tile or slim pill is tapped | `dish_type`, `selected` (boolean), `result_count`, `view` |
 | `browse_favourites_toggled` | the Favourites pill | `selected` (boolean), `result_count` |
-| `browse_filters_sheet_applied` | "Show N recipes" in the Filters sheet | `active_filter_count`, `result_count` |
-| `browse_filters_cleared` | Clear all (count line or empty state) or Reset-and-apply | `active_filter_count` (before clearing), `source`: `count_line` \| `empty_state` \| `filters_sheet` |
+| `browse_filters_cleared` | Clear all (count line or empty state) | `active_filter_count` (before clearing), `source`: `count_line` \| `empty_state` |
 | `browse_empty_state_shown` | the empty state appears because of filters (once per filter state) | `active_filter_count` |
 | `browse_most_restrictive_removed` | the "Remove ‹filter›" button in the empty state | `filter_group`, `filter_value`, `result_count` |
 | `browse_view_toggled` | the list/grid toggle | `view` (new value) |
