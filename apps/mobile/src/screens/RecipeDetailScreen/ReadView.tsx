@@ -175,7 +175,7 @@ const ReadView = ({
           ) : null}
         </ScrollView>
       </HiddenTopEdgeEffect>
-      <AddToMealPlanSheet ref={mealPlanSheetRef} recipeId={recipe.id} />
+      <AddToMealPlanSheet ref={mealPlanSheetRef} recipe={recipe} />
       {contentReady ? (
         <GroceryModeBar
           active={groceryMode.active}

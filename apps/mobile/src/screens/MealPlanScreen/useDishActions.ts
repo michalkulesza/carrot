@@ -7,7 +7,7 @@ import { getWeekDates } from '@carrot/shared/hooks/useMealPlanDays'
 import { useMealPlanMutations } from '@carrot/shared/hooks/useMealPlanMutations'
 import type { MealPlanEntry } from '@carrot/shared/types'
 import { parseISODateLocal } from '@carrot/shared/utils/dateUtils'
-import { formatWeekdayDayMonth, getEntryTitle, getWeekStartIso, shiftWeek } from './helpers'
+import { formatWeekdayDayMonth, getEntryTitle, getWeekStartIso, shiftWeek } from '../../features/mealPlan/weeks'
 
 export const useDishActions = ({ weekStartDay, locale }: { weekStartDay: number; locale: string }) => {
   const { t } = useTranslation()

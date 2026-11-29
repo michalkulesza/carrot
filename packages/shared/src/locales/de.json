@@ -755,7 +755,14 @@
     "addFailed": "Die Gerichte konnten nicht hinzugefügt werden. Bitte versuche es erneut.",
     "removeDishChip": "{{title}} entfernen",
     "showPreviousWeek": "Vorherige Woche anzeigen",
-    "showNextWeek": "Nächste Woche anzeigen"
+    "showNextWeek": "Nächste Woche anzeigen",
+    "free": "Frei",
+    "addedBadge": "Hinzugefügt",
+    "addToToday": "Zu heute hinzufügen",
+    "addToTomorrow": "Zu morgen hinzufügen",
+    "addedToToday": "Zu heute hinzugefügt",
+    "addedToTomorrow": "Zu morgen hinzugefügt",
+    "addedToDay": "Zu {{day}} hinzugefügt"
   },
   "households": {
     "switchContext": "Haushalt wechseln",

@@ -787,7 +787,14 @@
     "addFailed": "Nie udało się dodać posiłków. Spróbuj ponownie.",
     "removeDishChip": "Usuń {{title}}",
     "showPreviousWeek": "Pokaż poprzedni tydzień",
-    "showNextWeek": "Pokaż następny tydzień"
+    "showNextWeek": "Pokaż następny tydzień",
+    "free": "Wolne",
+    "addedBadge": "Dodano",
+    "addToToday": "Dodaj na dziś",
+    "addToTomorrow": "Dodaj na jutro",
+    "addedToToday": "Dodano na dziś",
+    "addedToTomorrow": "Dodano na jutro",
+    "addedToDay": "Dodano: {{day}}"
   },
   "households": {
     "switchContext": "Przełącz gospodarstwo domowe",

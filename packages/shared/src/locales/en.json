@@ -755,7 +755,14 @@
     "addFailed": "Couldn’t add the dishes. Please try again.",
     "removeDishChip": "Remove {{title}}",
     "showPreviousWeek": "Show previous week",
-    "showNextWeek": "Show next week"
+    "showNextWeek": "Show next week",
+    "free": "Free",
+    "addedBadge": "Added",
+    "addToToday": "Add to today",
+    "addToTomorrow": "Add to tomorrow",
+    "addedToToday": "Added to today",
+    "addedToTomorrow": "Added to tomorrow",
+    "addedToDay": "Added to {{day}}"
   },
   "households": {
     "switchContext": "Switch household",

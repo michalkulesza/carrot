@@ -27,12 +27,26 @@ export const shiftWeek = (weekStartIso: string, weeks: number): string => {
   return toISODate(new Date(start.getFullYear(), start.getMonth(), start.getDate() + weeks * DAYS_IN_WEEK))
 }
 
+const formatterCache = new Map<string, Intl.DateTimeFormat>()
+
+// Constructing Intl.DateTimeFormat is slow on Hermes and these run for every visible day.
+export const getDateFormatter = (locale: string, options: Intl.DateTimeFormatOptions): Intl.DateTimeFormat => {
+  const key = `${locale}|${JSON.stringify(options)}`
+  const cached = formatterCache.get(key)
+  if (cached) return cached
+
+  const formatter = new Intl.DateTimeFormat(locale, options)
+  formatterCache.set(key, formatter)
+
+  return formatter
+}
+
 export const formatWeekRange = (weekStartIso: string, locale: string): string => {
   const [startIso, , , , , , endIso] = getWeekDates(weekStartIso)
   const start = parseISODateLocal(startIso)
   const end = parseISODateLocal(endIso)
 
-  const dayMonth = new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' })
+  const dayMonth = getDateFormatter(locale, { day: 'numeric', month: 'short' })
   const sameMonth = start.getMonth() === end.getMonth()
 
   if (sameMonth) return `${start.getDate()} – ${dayMonth.format(end)}`
@@ -41,15 +55,13 @@ export const formatWeekRange = (weekStartIso: string, locale: string): string =>
 }
 
 export const formatDayMonth = (iso: string, locale: string): string =>
-  new Intl.DateTimeFormat(locale, { day: 'numeric', month: 'short' }).format(parseISODateLocal(iso))
+  getDateFormatter(locale, { day: 'numeric', month: 'short' }).format(parseISODateLocal(iso))
 
 export const formatWeekdayLong = (iso: string, locale: string): string =>
-  new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(parseISODateLocal(iso))
+  getDateFormatter(locale, { weekday: 'long' }).format(parseISODateLocal(iso))
 
 export const formatWeekdayDayMonth = (iso: string, locale: string): string =>
-  new Intl.DateTimeFormat(locale, { weekday: 'short', day: 'numeric', month: 'short' }).format(
-    parseISODateLocal(iso),
-  )
+  getDateFormatter(locale, { weekday: 'short', day: 'numeric', month: 'short' }).format(parseISODateLocal(iso))
 
 export const buildWeekDays = (
   weekStartIso: string,
@@ -58,7 +70,7 @@ export const buildWeekDays = (
   locale: string,
 ): WeekDay[] => {
   const weekday = (date: Date, style: 'short' | 'long') =>
-    new Intl.DateTimeFormat(locale, { weekday: style }).format(date)
+    getDateFormatter(locale, { weekday: style }).format(date)
 
   return getWeekDates(weekStartIso).map((iso) => {
     const date = parseISODateLocal(iso)

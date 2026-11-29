@@ -11,8 +11,8 @@ import {
   useRecipeSections,
 } from '../../components/SelectionDrawer'
 import { Thumbnail } from '../../components/ui'
-import { QuickMealThumb } from './DishThumb'
-import { formatDayMonth, formatWeekdayLong } from './helpers'
+import { QuickMealThumb } from '../../components/DishThumb'
+import { formatDayMonth, formatWeekdayLong } from '../../features/mealPlan/weeks'
 import { getSelectionKey, useDishDrawer, type DishSelection } from './useDishDrawer'
 
 const QUICK_CHIP_GLYPH_SIZE = 13

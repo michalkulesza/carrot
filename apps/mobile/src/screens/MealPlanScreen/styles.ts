@@ -1,8 +1,7 @@
 import { StyleSheet } from 'react-native'
 import { palette, radius, typography } from '../../theme'
+import { DISH_THUMB_SIZE } from '../../components/DishThumb'
 import { PREVIEW_HEIGHT } from './useDragToMove'
-
-export const DISH_THUMB_SIZE = 48
 
 export const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: palette.background },
@@ -48,9 +47,6 @@ export const styles = StyleSheet.create({
   dishText: { flex: 1, minWidth: 0, gap: 2 },
   dishTitle: { ...typography.rowTitle, color: palette.ink },
   dishMeta: { ...typography.tileMeta, color: palette.textSecondary },
-  quickThumb: { alignItems: 'center', justifyContent: 'center' },
-  quickThumbTinted: { backgroundColor: palette.tint },
-  quickThumbPlain: { backgroundColor: palette.onImage },
 
   addDishButton: {
     height: DISH_THUMB_SIZE,

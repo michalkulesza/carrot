@@ -113,7 +113,18 @@ export const useMealPlanMutations = () => {
 
       return context
     },
-    onSuccess: (entries) => {
+    onSuccess: (entries, { date }) => {
+      const savedDishes = new Set(entries.map(dishKey))
+
+      updateMonth(qc, monthKey(date), (current) => {
+        const known = new Set(current.map((entry) => entry.id))
+        const isReplacedOptimistic = (entry: MealPlanEntry) =>
+          entry.date === date && isOptimisticEntry(entry) && savedDishes.has(dishKey(entry))
+        const kept = current.filter((entry) => !isReplacedOptimistic(entry))
+
+        return sortByDate([...kept, ...entries.filter((entry) => !known.has(entry.id))])
+      })
+
       const todayIso = toISODate(new Date())
       const first = entries[0]
       if (!first || first.date < todayIso) return

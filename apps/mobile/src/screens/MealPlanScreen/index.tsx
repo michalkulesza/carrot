@@ -19,7 +19,7 @@ import { useDragToMove } from './useDragToMove'
 import { useExportMealPlanPdf } from './useExportMealPlanPdf'
 import { useMealPlanHeader } from './useMealPlanHeader'
 import { useTabScreenInsets } from '../../hooks/useTabScreenInsets'
-import { useMealPlanWeeks } from './useMealPlanWeeks'
+import { useMealPlanWeeks } from '../../features/mealPlan/useMealPlanWeeks'
 import { useScrollToToday } from './useScrollToToday'
 import { useScrollToTodayOnTabPress } from './useScrollToTodayOnTabPress'
 

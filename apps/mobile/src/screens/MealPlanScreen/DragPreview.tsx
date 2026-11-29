@@ -2,8 +2,8 @@ import { memo, useMemo } from 'react'
 import { Text } from 'react-native'
 import Animated from 'react-native-reanimated'
 import type { MealPlanEntry } from '@carrot/shared/types'
-import DishThumb from './DishThumb'
-import { getEntryTitle } from './helpers'
+import DishThumb from '../../components/DishThumb'
+import { getEntryTitle } from '../../features/mealPlan/weeks'
 import { styles } from './styles'
 
 interface DragPreviewProps {

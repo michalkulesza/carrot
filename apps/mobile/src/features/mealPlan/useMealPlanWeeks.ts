@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMealPlanDays } from '@carrot/shared/hooks/useMealPlanDays'
 import { parseISODateLocal } from '@carrot/shared/utils/dateUtils'
-import { DAYS_IN_WEEK, buildWeekDays, formatWeekRange, getWeekStartIso, shiftWeek, type WeekDay } from './helpers'
+import { DAYS_IN_WEEK, buildWeekDays, formatWeekRange, getWeekStartIso, shiftWeek, type WeekDay } from './weeks'
 
 const DEFAULT_WEEKS_AROUND = 1
 
@@ -23,10 +23,12 @@ export const useMealPlanWeeks = ({
   todayIso,
   weekStartDay,
   locale,
+  enabled = true,
 }: {
   todayIso: string
   weekStartDay: number
   locale: string
+  enabled?: boolean
 }) => {
   const { t } = useTranslation()
   const [weeksBefore, setWeeksBefore] = useState(DEFAULT_WEEKS_AROUND)
@@ -39,7 +41,7 @@ export const useMealPlanWeeks = ({
   const rangeStartIso = useMemo(() => shiftWeek(currentWeekStartIso, -weeksBefore), [currentWeekStartIso, weeksBefore])
   const weekCount = weeksBefore + 1 + weeksAfter
 
-  const { entriesByDate, isLoading } = useMealPlanDays(rangeStartIso, weekCount * DAYS_IN_WEEK)
+  const { entriesByDate, isLoading } = useMealPlanDays(rangeStartIso, weekCount * DAYS_IN_WEEK, enabled)
 
   const weeks = useMemo<MealPlanWeek[]>(
     () =>

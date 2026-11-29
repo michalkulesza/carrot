@@ -6,7 +6,7 @@ import type { MealPlanEntry } from '@carrot/shared/types'
 import { palette } from '../../theme'
 import { lightHaptic } from '../../components/ui/haptics'
 import DishRow from './DishRow'
-import type { WeekDay } from './helpers'
+import type { WeekDay } from '../../features/mealPlan/weeks'
 import { styles } from './styles'
 import type { DragToMove } from './useDragToMove'
 

@@ -23,10 +23,10 @@ export const getDateRange = (startIso: string, dayCount: number): string[] => {
 
 export const getWeekDates = (weekStartIso: string): string[] => getDateRange(weekStartIso, DAYS_IN_WEEK)
 
-export const useMealPlanDays = (startIso: string, dayCount: number) => {
+export const useMealPlanDays = (startIso: string, dayCount: number, enabled = true) => {
   const api = useApiClient()
 
-  useMealPlanStream()
+  useMealPlanStream(enabled)
 
   const dates = useMemo(() => getDateRange(startIso, dayCount), [startIso, dayCount])
   const months = useMemo(
@@ -38,6 +38,7 @@ export const useMealPlanDays = (startIso: string, dayCount: number) => {
     queries: months.map((month) => ({
       queryKey: ['mealPlan', month],
       queryFn: () => api.listMealPlan(month),
+      enabled,
     })),
     combine: combineMonthResults,
   })

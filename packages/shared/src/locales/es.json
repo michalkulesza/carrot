@@ -757,7 +757,14 @@
     "addFailed": "No se pudieron añadir los platos. Inténtalo de nuevo.",
     "removeDishChip": "Quitar {{title}}",
     "showPreviousWeek": "Mostrar la semana anterior",
-    "showNextWeek": "Mostrar la semana siguiente"
+    "showNextWeek": "Mostrar la semana siguiente",
+    "free": "Libre",
+    "addedBadge": "Añadido",
+    "addToToday": "Añadir a hoy",
+    "addToTomorrow": "Añadir a mañana",
+    "addedToToday": "Añadido a hoy",
+    "addedToTomorrow": "Añadido a mañana",
+    "addedToDay": "Añadido a {{day}}"
   },
   "households": {
     "switchContext": "Cambiar de hogar",
