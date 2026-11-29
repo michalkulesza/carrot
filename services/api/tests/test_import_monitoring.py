@@ -125,6 +125,15 @@ def test_unsupported_language_failure_has_stable_redacted_context(monkeypatch, p
     }
 
 
+@pytest.mark.parametrize(("reason", "level"), [("no_recipe_content", "warning"), ("source_fetch_failed", "error")])
+def test_failure_level_depends_on_reason(monkeypatch, production_sentry, reason, level):
+    captured = _capture(monkeypatch)
+
+    monitoring.report_recipe_import_failure(input_kind="html", reason=reason)
+
+    assert captured["level"] == level
+
+
 def test_url_failure_context_has_path_but_no_query_or_fragment():
     context = monitoring.build_import_failure_context(
         input_kind="html", reason="no_recipe_content", failure_stage="fetch",
