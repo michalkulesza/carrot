@@ -20,7 +20,13 @@ const ERROR_KEYS: Record<string, string> = {
 }
 
 const VerifyPage = () => {
-  const { signupEmail, verifySignupCode, requestSignupCode } = useAuth()
+  const {
+    signupEmail,
+    signupCodePending,
+    verifySignupCode,
+    requestSignupCode,
+    clearPendingSignup,
+  } = useAuth()
   const { t } = useTranslation()
   const navigate = useNavigate()
 
@@ -28,20 +34,22 @@ const VerifyPage = () => {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [isVerified, setIsVerified] = useState(false)
-  // A code was just sent on the previous screen, so the cooldown starts now.
-  const [resendAvailableAt, setResendAvailableAt] = useState(
-    () => Date.now() + RESEND_COOLDOWN_MS
+  const [resendAvailableAt, setResendAvailableAt] = useState(() =>
+    signupCodePending ? Date.now() : Date.now() + RESEND_COOLDOWN_MS
   )
   const [now, setNow] = useState(() => Date.now())
   const [resending, setResending] = useState(false)
   const verifyInProgressRef = useRef(false)
   const resendInProgressRef = useRef(false)
+  const leavingRef = useRef(false)
 
   const secondsLeft = Math.max(0, Math.ceil((resendAvailableAt - now) / 1000))
   const isCodeComplete = code.length === CODE_LENGTH
 
   useEffect(() => {
-    if (!signupEmail) navigate('/register', { replace: true })
+    if (!signupEmail && !leavingRef.current) {
+      navigate('/register', { replace: true })
+    }
   }, [signupEmail, navigate])
 
   useEffect(() => {
@@ -97,7 +105,7 @@ const VerifyPage = () => {
     setResending(true)
 
     try {
-      await requestSignupCode(signupEmail)
+      await requestSignupCode(signupEmail, { resend: true })
       setCode('')
       setNow(Date.now())
       setResendAvailableAt(Date.now() + RESEND_COOLDOWN_MS)
@@ -114,8 +122,12 @@ const VerifyPage = () => {
   }, [signupEmail, secondsLeft, requestSignupCode, t])
 
   const handleChangeEmail = useCallback(() => {
-    navigate('/register')
-  }, [navigate])
+    if (leavingRef.current) return
+
+    leavingRef.current = true
+    clearPendingSignup()
+    navigate('/register', { replace: true })
+  }, [clearPendingSignup, navigate])
 
   const canResend = secondsLeft === 0 && !resending
   const otpState = isVerified ? 'verified' : error ? 'error' : 'default'
@@ -132,18 +144,24 @@ const VerifyPage = () => {
 
       <AuthHeading
         title={t('auth.verifyTitle')}
-        subtitle={t('auth.codeSentTo')}
+        subtitle={
+          signupCodePending
+            ? t('auth.codeAlreadySent', { email: signupEmail ?? '' })
+            : t('auth.codeSentTo')
+        }
       >
         <div className="flex flex-wrap items-baseline gap-x-2 text-[15px] leading-[1.45]">
-          <b className="min-w-0 break-all font-extrabold text-ink">
-            {signupEmail ?? ''}
-          </b>
+          {!signupCodePending && (
+            <b className="min-w-0 break-all font-extrabold text-ink">
+              {signupEmail ?? ''}
+            </b>
+          )}
           <button
             type="button"
             onClick={handleChangeEmail}
             className="font-extrabold text-carrot-strong"
           >
-            {t('auth.changeEmail')}
+            {t('auth.useDifferentEmail')}
           </button>
         </div>
       </AuthHeading>

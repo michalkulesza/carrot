@@ -41,8 +41,7 @@
         "com.apple.security.application-groups": [
           "group.com.kulesza.carrot"
         ]
-      },
-      "appleTeamId": "Q8L6CUF7BC"
+      }
     },
     "android": {
       "adaptiveIcon": {
@@ -131,6 +130,20 @@
           "imageWidth": 437,
           "resizeMode": "cover",
           "backgroundColor": "#ff8a3d"
+        }
+      ],
+      [
+        "expo-localization",
+        {
+          "supportedLocales": [
+            "en",
+            "pl",
+            "de",
+            "fr",
+            "es",
+            "it",
+            "pt"
+          ]
         }
       ]
     ],

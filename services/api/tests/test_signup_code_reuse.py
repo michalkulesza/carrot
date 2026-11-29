@@ -1,0 +1,159 @@
+import hashlib
+from datetime import datetime, timedelta
+from types import SimpleNamespace
+
+import pytest
+from fastapi import HTTPException
+
+from api.models import PendingSignup
+from api.routes import signup
+from api.routes.signup import (
+    RequestSignupCodeRequest,
+    VerifySignupCodeRequest,
+    request_signup_code,
+    verify_signup_code,
+)
+
+EMAIL = "new@example.com"
+
+
+class FakeResult:
+    def __init__(self, value):
+        self.value = value
+
+    def scalar_one_or_none(self):
+        return self.value
+
+
+class FakeSession:
+    def __init__(self, store: dict, user):
+        self.store = store
+        self.user = user
+
+    async def __aenter__(self):
+        return self
+
+    async def __aexit__(self, *exc):
+        return False
+
+    async def execute(self, stmt):
+        if stmt.is_delete:
+            self.store.pop(EMAIL, None)
+            return FakeResult(None)
+        entity = stmt.column_descriptions[0]["entity"]
+        if entity is PendingSignup:
+            return FakeResult(self.store.get(EMAIL))
+        return FakeResult(self.user)
+
+    def add(self, row):
+        row.created_at = row.created_at or datetime.utcnow()
+        row.attempts = row.attempts or 0
+        self.store[row.email] = row
+
+    async def commit(self):
+        return None
+
+
+@pytest.fixture
+def env(monkeypatch):
+    state = SimpleNamespace(store={}, user=None, sent=[])
+
+    async def send_verification_code(email, code, language=None):
+        state.sent.append((email, code))
+
+    monkeypatch.setattr(signup, "async_session_maker", lambda: FakeSession(state.store, state.user))
+    monkeypatch.setattr(signup, "send_verification_code", send_verification_code)
+    return state
+
+
+def _seed(env, *, created_ago=timedelta(seconds=5), expires_in=timedelta(minutes=10), attempts=0, code="123456"):
+    now = datetime.utcnow()
+    env.store[EMAIL] = PendingSignup(
+        email=EMAIL,
+        code_hash=hashlib.sha256(code.encode()).hexdigest(),
+        expires_at=now + expires_in,
+        attempts=attempts,
+        created_at=now - created_ago,
+    )
+
+
+async def _request(resend=False):
+    return await request_signup_code(RequestSignupCodeRequest(email=EMAIL, resend=resend))
+
+
+@pytest.mark.asyncio
+async def test_new_code_is_created_and_sent(env):
+    assert await _request() == {"detail": "ok", "code_pending": False}
+    assert len(env.sent) == 1
+    assert env.sent[0][1] != env.store[EMAIL].code_hash
+
+
+@pytest.mark.asyncio
+async def test_valid_code_is_reused_without_sending(env):
+    _seed(env, created_ago=timedelta(minutes=5))
+    before = env.store[EMAIL]
+
+    assert await _request() == {"detail": "ok", "code_pending": True}
+    assert env.sent == []
+    assert env.store[EMAIL] is before
+
+
+@pytest.mark.asyncio
+async def test_expired_code_is_replaced(env):
+    _seed(env, created_ago=timedelta(minutes=20), expires_in=-timedelta(minutes=5))
+
+    assert await _request() == {"detail": "ok", "code_pending": False}
+    assert len(env.sent) == 1
+
+
+@pytest.mark.asyncio
+async def test_locked_code_is_replaced(env):
+    _seed(env, created_ago=timedelta(minutes=5), attempts=5)
+
+    assert await _request() == {"detail": "ok", "code_pending": False}
+    assert len(env.sent) == 1
+    assert env.store[EMAIL].attempts == 0
+
+
+@pytest.mark.asyncio
+async def test_resend_inside_cooldown_sends_nothing(env):
+    _seed(env, created_ago=timedelta(seconds=10))
+
+    assert await _request(resend=True) == {"detail": "ok", "code_pending": True}
+    assert env.sent == []
+
+
+@pytest.mark.asyncio
+async def test_resend_after_cooldown_replaces_code(env):
+    _seed(env, created_ago=timedelta(seconds=90))
+
+    assert await _request(resend=True) == {"detail": "ok", "code_pending": False}
+    assert len(env.sent) == 1
+    assert env.store[EMAIL].code_hash == hashlib.sha256(env.sent[0][1].encode()).hexdigest()
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    ("google_account", "detail"),
+    [(False, "ACCOUNT_EXISTS"), (True, "ACCOUNT_EXISTS_GOOGLE")],
+)
+async def test_existing_account_is_rejected(env, google_account, detail):
+    env.user = SimpleNamespace(google_account=google_account)
+
+    with pytest.raises(HTTPException) as exc:
+        await _request()
+
+    assert exc.value.detail == detail
+    assert env.sent == []
+
+
+@pytest.mark.asyncio
+async def test_original_code_still_verifies_after_reuse(env):
+    await _request()
+    code = env.sent[0][1]
+
+    assert await _request() == {"detail": "ok", "code_pending": True}
+    assert len(env.sent) == 1
+
+    result = await verify_signup_code(VerifySignupCodeRequest(email=EMAIL, code=code))
+    assert "token" in result

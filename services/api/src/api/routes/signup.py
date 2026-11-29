@@ -31,10 +31,14 @@ router = APIRouter()
 
 SIGNUP_TOKEN_PURPOSE = "signup"
 SIGNUP_TOKEN_LIFETIME = timedelta(hours=24)
+MAX_CODE_ATTEMPTS = 5
+RESEND_COOLDOWN = timedelta(seconds=60)
 
 
 class RequestSignupCodeRequest(BaseModel):
     email: str
+    resend: bool = False
+    locale: str | None = None
 
 
 class VerifySignupCodeRequest(BaseModel):
@@ -83,9 +87,17 @@ async def request_signup_code(body: RequestSignupCodeRequest) -> dict:
             select(PendingSignup).where(PendingSignup.email == email)
         )
         latest = latest_result.scalar_one_or_none()
+        now = datetime.utcnow()
 
-        if latest and latest.created_at + timedelta(seconds=60) > datetime.utcnow():
-            return {"detail": "ok"}
+        is_usable = (
+            latest is not None
+            and latest.expires_at > now
+            and latest.attempts < MAX_CODE_ATTEMPTS
+        )
+        if is_usable:
+            in_cooldown = latest.created_at + RESEND_COOLDOWN > now
+            if not body.resend or in_cooldown:
+                return {"detail": "ok", "code_pending": True}
 
         await session.execute(delete(PendingSignup).where(PendingSignup.email == email))
 
@@ -98,8 +110,8 @@ async def request_signup_code(body: RequestSignupCodeRequest) -> dict:
         ))
         await session.commit()
 
-    await send_verification_code(email, code)
-    return {"detail": "ok"}
+    await send_verification_code(email, code, body.locale)
+    return {"detail": "ok", "code_pending": False}
 
 
 @router.post("/verify-signup-code", status_code=200)
@@ -114,7 +126,7 @@ async def verify_signup_code(body: VerifySignupCodeRequest) -> dict:
             raise HTTPException(status_code=400, detail="SIGNUP_CODE_INVALID")
         if pending.expires_at <= datetime.utcnow():
             raise HTTPException(status_code=400, detail="SIGNUP_CODE_EXPIRED")
-        if pending.attempts >= 5:
+        if pending.attempts >= MAX_CODE_ATTEMPTS:
             raise HTTPException(status_code=400, detail="SIGNUP_CODE_TOO_MANY_ATTEMPTS")
 
         provided_hash = hashlib.sha256(body.code.strip().encode()).hexdigest()
@@ -122,7 +134,7 @@ async def verify_signup_code(body: VerifySignupCodeRequest) -> dict:
             pending.attempts += 1
             session.add(pending)
             await session.commit()
-            if pending.attempts >= 5:
+            if pending.attempts >= MAX_CODE_ATTEMPTS:
                 raise HTTPException(status_code=400, detail="SIGNUP_CODE_TOO_MANY_ATTEMPTS")
             raise HTTPException(status_code=400, detail="SIGNUP_CODE_INVALID")
 

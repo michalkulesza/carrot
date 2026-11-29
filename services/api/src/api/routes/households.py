@@ -17,6 +17,7 @@ from api.models import (
     InvitationStatus,
     Recipe,
     MealPlanEntry,
+    UserPreferences,
     recipe_households_table,
     recipe_related_recipes_table,
     user_recipe_favourites_table,
@@ -581,6 +582,16 @@ async def leave_household(
 
 # ── Invitations ───────────────────────────────────────────────────────────────
 
+async def _first_preferred_language(session: AsyncSession, user_ids: list[uuid.UUID]) -> str | None:
+    for candidate_id in user_ids:
+        language = await session.scalar(
+            select(UserPreferences.language).where(UserPreferences.user_id == candidate_id)
+        )
+        if language:
+            return language
+    return None
+
+
 @router.post("/households/{household_id}/invitations", status_code=201)
 async def invite_user(
     household_id: uuid.UUID,
@@ -678,7 +689,9 @@ async def invite_user(
             collapse_id=f"invite:{invitation_id}",
             thread_id="household",
         )
-    await send_household_invitation(email, household_name, inviter_name)
+    candidate_ids = [user.id] if target_id is None else [target_id, user.id]
+    language = await _first_preferred_language(session, candidate_ids)
+    await send_household_invitation(email, household_name, inviter_name, language)
     return {"detail": "Invitation sent"}
 
 

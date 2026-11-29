@@ -41,19 +41,26 @@ const PENDING_SIGNUP_KEY = 'pk_pending_signup'
 
 interface PendingSignup {
   email: string
-  token: string
+  token: string | null
 }
+
+const CLEARING_VERIFY_ERRORS = ['SIGNUP_CODE_EXPIRED', 'SIGNUP_CODE_TOO_MANY_ATTEMPTS']
 
 interface AuthContextValue {
   user: AuthUser | null
   loading: boolean
   signupEmail: string | null
   signupToken: string | null
+  signupCodePending: boolean
   login: (email: string, password: string) => Promise<void>
   loginWithGoogle: (idToken: string) => Promise<void>
-  requestSignupCode: (email: string) => Promise<void>
+  requestSignupCode: (
+    email: string,
+    options?: { resend?: boolean }
+  ) => Promise<{ codePending: boolean }>
   verifySignupCode: (email: string, code: string) => Promise<void>
   completeSignup: (password: string, nickname?: string) => Promise<void>
+  clearPendingSignup: () => void
   logout: () => Promise<void>
   refreshUser: () => Promise<void>
 }
@@ -75,6 +82,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(true)
   const [signupEmail, setSignupEmail] = useState<string | null>(null)
   const [signupToken, setSignupToken] = useState<string | null>(null)
+  const [signupCodePending, setSignupCodePending] = useState(false)
 
   useEffect(() => {
     const handleUnauthorized = () => {
@@ -98,7 +106,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         const pending = loadPendingSignup()
         if (pending) {
           setSignupEmail(pending.email)
-          setSignupToken(pending.token)
+          setSignupToken(pending.token ?? null)
         }
       }
       setLoading(false)
@@ -132,18 +140,35 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       analytics.track('sign_up_completed', { sign_up_method: 'google' })
   }, [])
 
-  const requestSignupCode = useCallback(async (email: string) => {
-    await apiRequestSignupCode(email)
-    setSignupEmail(email)
-    setSignupToken(null)
-    localStorage.removeItem(PENDING_SIGNUP_KEY)
-  }, [])
+  const requestSignupCode = useCallback(
+    async (email: string, options?: { resend?: boolean }) => {
+      const { codePending } = await apiRequestSignupCode(email, { ...options, locale: i18n.language })
+      setSignupEmail(email)
+      setSignupToken(null)
+      setSignupCodePending(codePending)
+      const pending: PendingSignup = { email, token: null }
+      localStorage.setItem(PENDING_SIGNUP_KEY, JSON.stringify(pending))
+
+      return { codePending }
+    },
+    []
+  )
 
   const verifySignupCode = useCallback(async (email: string, code: string) => {
-    const { token } = await apiVerifySignupCode(email, code)
-    setSignupEmail(email)
-    setSignupToken(token)
-    localStorage.setItem(PENDING_SIGNUP_KEY, JSON.stringify({ email, token }))
+    try {
+      const { token } = await apiVerifySignupCode(email, code)
+      setSignupEmail(email)
+      setSignupToken(token)
+      setSignupCodePending(false)
+      const pending: PendingSignup = { email, token }
+      localStorage.setItem(PENDING_SIGNUP_KEY, JSON.stringify(pending))
+    } catch (err) {
+      const message = err instanceof Error ? err.message : ''
+      if (CLEARING_VERIFY_ERRORS.includes(message)) {
+        localStorage.removeItem(PENDING_SIGNUP_KEY)
+      }
+      throw err
+    }
   }, [])
 
   const completeSignup = useCallback(
@@ -153,6 +178,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       localStorage.removeItem(PENDING_SIGNUP_KEY)
       setSignupEmail(null)
       setSignupToken(null)
+      setSignupCodePending(false)
 
       const u = await getMe()
       setUser(u)
@@ -162,6 +188,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     },
     [signupToken]
   )
+
+  const clearPendingSignup = useCallback(() => {
+    setSignupEmail(null)
+    setSignupToken(null)
+    setSignupCodePending(false)
+    localStorage.removeItem(PENDING_SIGNUP_KEY)
+  }, [])
 
   const logout = useCallback(async () => {
     await apiLogout()
@@ -176,11 +209,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       loading,
       signupEmail,
       signupToken,
+      signupCodePending,
       login,
       loginWithGoogle,
       requestSignupCode,
       verifySignupCode,
       completeSignup,
+      clearPendingSignup,
       logout,
       refreshUser,
     }),
@@ -189,11 +224,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       loading,
       signupEmail,
       signupToken,
+      signupCodePending,
       login,
       loginWithGoogle,
       requestSignupCode,
       verifySignupCode,
       completeSignup,
+      clearPendingSignup,
       logout,
       refreshUser,
     ]

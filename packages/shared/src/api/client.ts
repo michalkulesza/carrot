@@ -697,13 +697,20 @@ export const createApiClient = (config: ApiClientConfig) => {
 
   // ── Signup (verify-before-account) ────────────────────────────────────────
 
-  const requestSignupCode = async (email: string): Promise<void> => {
+  const requestSignupCode = async (
+    email: string,
+    options?: { resend?: boolean; locale?: string },
+  ): Promise<{ codePending: boolean }> => {
     const res = await rawFetch(
       `${baseUrl}/api/auth/request-signup-code`,
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email }),
+        body: JSON.stringify({
+          email,
+          resend: options?.resend ?? false,
+          locale: options?.locale,
+        }),
         credentials,
       },
       "requestSignupCode",
@@ -712,6 +719,8 @@ export const createApiClient = (config: ApiClientConfig) => {
       const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
       throw new Error(parseAuthError(err.detail));
     }
+    const data = (await res.json()) as { code_pending?: boolean };
+    return { codePending: data.code_pending === true };
   };
 
   const verifySignupCode = async (

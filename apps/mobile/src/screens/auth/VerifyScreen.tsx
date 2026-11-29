@@ -32,7 +32,7 @@ interface VerifyFormValues {
 
 const VerifyScreen = () => {
   const { t } = useTranslation()
-  const { signupEmail, verifySignupCode, requestSignupCode } = useAuth()
+  const { signupEmail, signupCodePending, verifySignupCode, requestSignupCode, clearPendingSignup } = useAuth()
   const router = useRouter()
   const insets = useSafeAreaInsets()
 
@@ -41,6 +41,8 @@ const VerifyScreen = () => {
   const [cooldown, setCooldown] = useState(0)
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null)
   const inputRef = useRef<TextInput>(null)
+  const resendInProgressRef = useRef(false)
+  const leavingRef = useRef(false)
 
   const {
     control,
@@ -51,7 +53,7 @@ const VerifyScreen = () => {
   } = useForm<VerifyFormValues>({ defaultValues: { code: '' } })
 
   useEffect(() => {
-    if (!signupEmail) {
+    if (!signupEmail && !leavingRef.current) {
       router.replace('/(auth)/login')
     }
   }, [signupEmail])
@@ -93,16 +95,40 @@ const VerifyScreen = () => {
     }
   }
 
-  const handleResend = async () => {
-    if (!signupEmail || cooldown > 0) return
+  const handleResend = useCallback(async () => {
+    if (!signupEmail || cooldown > 0 || resendInProgressRef.current) return
+
+    resendInProgressRef.current = true
+    setError(null)
     try {
-      await requestSignupCode(signupEmail)
+      await requestSignupCode(signupEmail, { resend: true })
       startCooldown()
       await Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
-    } catch {
-      // ignore — cooldown UI already reflects the attempt
+    } catch (e) {
+      await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)
+      const message = e instanceof Error && e.message ? e.message : t('auth.registrationError')
+      setError(message)
+    } finally {
+      resendInProgressRef.current = false
     }
-  }
+  }, [signupEmail, cooldown, requestSignupCode, startCooldown, t])
+
+  const handleUseDifferentEmail = useCallback(async () => {
+    if (leavingRef.current) return
+
+    leavingRef.current = true
+    await clearPendingSignup()
+
+    if (router.canGoBack()) {
+      router.back()
+      return
+    }
+
+    router.replace('/(auth)/register')
+  }, [clearPendingSignup, router])
+
+  const email = signupEmail ?? ''
+  const subtitle = signupCodePending ? t('auth.codeAlreadySent', { email }) : t('auth.verifySubtitle', { email })
 
   const getSubmitButtonStyle = useCallback(
     ({ pressed }: { pressed: boolean }) => [
@@ -117,9 +143,7 @@ const VerifyScreen = () => {
     <KeyboardAvoidingView behavior="padding" style={[styles.container, { paddingTop: insets.top + 32, paddingBottom: insets.bottom + 24 }]}>
       <View style={styles.content}>
         <Text style={styles.title}>{t('auth.verifyTitle')}</Text>
-        <Text style={styles.subtitle}>
-          {t('auth.verifySubtitle', { email: signupEmail ?? '' })}
-        </Text>
+        <Text style={styles.subtitle}>{subtitle}</Text>
 
         <Controller
           control={control}
@@ -180,6 +204,16 @@ const VerifyScreen = () => {
           <Text style={[styles.resendText, cooldown > 0 && styles.resendTextDisabled]}>
             {cooldown > 0 ? t('auth.resendIn', { seconds: cooldown }) : t('auth.resendCode')}
           </Text>
+        </Pressable>
+
+        <Pressable
+          onPress={handleUseDifferentEmail}
+          hitSlop={8}
+          style={styles.resendButton}
+          accessibilityRole="button"
+          accessibilityLabel={t('auth.useDifferentEmail')}
+        >
+          <Text style={styles.resendText}>{t('auth.useDifferentEmail')}</Text>
         </Pressable>
       </View>
 

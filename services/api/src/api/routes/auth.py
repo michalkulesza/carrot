@@ -9,7 +9,7 @@ from pydantic import BaseModel
 from sqlalchemy import delete, select
 
 from api.database import async_session_maker
-from api.models import VerificationCode
+from api.models import UserPreferences, VerificationCode
 from api.services.email import send_verification_code
 from api.services.invitations import claim_email_invitations
 from api.users import User
@@ -104,7 +104,10 @@ async def request_verify_code(body: RequestVerifyCodeRequest) -> dict:
             code_hash=code_hash,
             expires_at=datetime.utcnow() + timedelta(minutes=15),
         ))
+        language = await session.scalar(
+            select(UserPreferences.language).where(UserPreferences.user_id == user.id)
+        )
         await session.commit()
 
-    await send_verification_code(body.email.lower().strip(), code)
+    await send_verification_code(body.email.lower().strip(), code, language)
     return {"detail": "ok"}
