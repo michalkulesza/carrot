@@ -63,6 +63,7 @@ from api.services.recipe_components import serialize_components
 from api.services.recipe_reextraction import apply_extraction
 from api.services.source_urls import normalize_source_url, source_url_host
 from api.taxonomy import normalize_taxonomy
+from api.users import User
 from api.services.text_sanitizing import sanitize_recipe
 from api.services import gemini as gemini_svc
 
@@ -499,6 +500,10 @@ async def _fail_or_retry(job_id: uuid.UUID, error: Exception) -> None:
         await session.commit()
 
 
+async def _job_user_email(session, user_id: uuid.UUID) -> str | None:
+    return await session.scalar(select(User.email).where(User.id == user_id))
+
+
 async def _process_job(job_id: uuid.UUID) -> None:
     with job_sentry_scope("recipe_import", job_id=job_id):
         await _process_job_in_scope(job_id)
@@ -510,7 +515,10 @@ async def _process_job_in_scope(job_id: uuid.UUID) -> None:
             job = await session.get(ImportJob, job_id)
             if job is None or job.status != ImportJobStatus.RUNNING:
                 return
-            apply_job_identity(sentry_sdk.get_isolation_scope(), job_id=job_id, job_kind=str(job.kind), user_id=job.user_id)
+            user_email = await _job_user_email(session, job.user_id)
+            apply_job_identity(
+                sentry_sdk.get_isolation_scope(), job_id=job_id, job_kind=str(job.kind), user_id=job.user_id, user_email=user_email,
+            )
             if not await _is_member(session, job):
                 job.status = ImportJobStatus.FAILED
                 job.failure_code = ImportFailureCode.HOUSEHOLD_ACCESS_CHANGED

@@ -103,7 +103,9 @@ async def _fetch_html(url: str, proxy: str | None = None) -> tuple[str, str]:
                     current = urljoin(current, location)
                     continue
                 content_type = response.headers.get("content-type", "").casefold()
-                if not response.is_success and response.status_code not in _CHALLENGE_STATUSES:
+                if not response.is_success:
+                    if response.status_code in _CHALLENGE_STATUSES:
+                        raise SourceBlocked(f"blocked (HTTP {response.status_code})")
                     response.raise_for_status()
                 if content_type and "html" not in content_type:
                     response.raise_for_status()
@@ -119,7 +121,6 @@ async def _fetch_html(url: str, proxy: str | None = None) -> tuple[str, str]:
                 text = bytes(body).decode(response.encoding or "utf-8", errors="replace")
                 if looks_like_bot_challenge(text):
                     raise SourceBlocked(f"bot challenge (HTTP {response.status_code})")
-                response.raise_for_status()
                 return text, str(response.url)
     raise ValueError("URL exceeded redirect limit")
 

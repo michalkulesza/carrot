@@ -119,6 +119,45 @@ async def test_still_blocked_is_source_blocked(monkeypatch, setup, raw_error) ->
     assert outcome.reason == FailureReason.SOURCE_BLOCKED and capture == {}
 
 
+def _patch_http_by_proxy(monkeypatch, residential_status, calls):
+    real_client = httpx.AsyncClient
+
+    def client(**kwargs):
+        proxy = kwargs.pop("proxy", None)
+        calls.append(proxy)
+        status = residential_status if proxy == RES_PROXY else 403
+        body = CLEAN if status == 200 else "forbidden"
+        transport = httpx.MockTransport(lambda _request: httpx.Response(status, headers={"content-type": "text/html"}, text=body))
+        return real_client(transport=transport, **kwargs)
+
+    monkeypatch.setattr(production.httpx, "AsyncClient", client)
+
+    async def render(_url, renderer_url=None):
+        raise RendererFailure("http_403", operational=True)
+
+    monkeypatch.setattr(production, "render_url", render)
+
+
+@pytest.mark.asyncio
+async def test_plain_403_on_primary_falls_back_to_residential(monkeypatch, setup) -> None:
+    monkeypatch.setattr(settings, "residential_proxy_url", RES_PROXY)
+    proxies = []
+    _patch_http_by_proxy(monkeypatch, 200, proxies)
+    _o, _m, capture = await _acquire()
+    assert capture["render_status"] == "residential_raw_fallback"
+    assert proxies[-1] == RES_PROXY and len(proxies) == 2
+
+
+@pytest.mark.asyncio
+async def test_plain_403_on_primary_and_residential_is_source_blocked(monkeypatch, setup) -> None:
+    monkeypatch.setattr(settings, "residential_proxy_url", RES_PROXY)
+    proxies = []
+    _patch_http_by_proxy(monkeypatch, 403, proxies)
+    outcome, _m, capture = await _acquire()
+    assert outcome.reason == FailureReason.SOURCE_BLOCKED and capture == {}
+    assert RES_PROXY in proxies
+
+
 @pytest.mark.asyncio
 @pytest.mark.parametrize("raw_error", [httpx.ConnectError("tunnel down"), httpx.ReadTimeout("slow")])
 async def test_tunnel_down_is_egress_unavailable(monkeypatch, setup, raw_error) -> None:

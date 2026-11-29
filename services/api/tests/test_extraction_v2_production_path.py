@@ -505,7 +505,7 @@ async def test_unsupported_url_job_exposes_typed_failure_without_recipe(monkeypa
 
 
 @pytest.mark.asyncio
-async def test_bot_blocked_page_is_a_retryable_source_fetch_failure(monkeypatch):
+async def test_plain_403_without_residential_egress_is_source_blocked(monkeypatch):
     url = "https://recipes.example/blocked"
     real_client = httpx.AsyncClient
 
@@ -519,6 +519,9 @@ async def test_bot_blocked_page_is_a_retryable_source_fetch_failure(monkeypatch)
         lambda **kwargs: real_client(transport=httpx.MockTransport(lambda _request: httpx.Response(403)), **kwargs),
     )
 
+    monkeypatch.setattr(production.settings, "residential_proxy_url", "")
+    monkeypatch.setattr(production.settings, "residential_renderer_url", "")
+
     outcome, _metadata, _capture = await production.acquire_and_extract_url(url, gemini.UsageTracker())
 
-    assert outcome.reason == FailureReason.SOURCE_FETCH_FAILED
+    assert outcome.reason == FailureReason.SOURCE_BLOCKED

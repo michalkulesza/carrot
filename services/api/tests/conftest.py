@@ -10,3 +10,12 @@ api.config.settings = api.config.Settings(_env_file=None)  # type: ignore[call-a
 def production_sentry(monkeypatch):
     monkeypatch.setattr(api.config.settings, "sentry_dsn", "https://k@example.ingest.sentry.io/1")
     monkeypatch.setattr(api.config.settings, "sentry_environment", "production")
+
+
+@pytest.fixture(autouse=True)
+def no_job_user_email_lookup(monkeypatch):
+    from unittest.mock import AsyncMock
+
+    from api.services import import_worker
+
+    monkeypatch.setattr(import_worker, "_job_user_email", AsyncMock(return_value=None))

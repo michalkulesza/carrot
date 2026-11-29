@@ -86,10 +86,17 @@ async def test_fetch_html_raises_source_blocked_on_challenge(monkeypatch, status
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("status", [403, 404])
-async def test_fetch_html_keeps_status_error_for_ordinary_failures(monkeypatch, status) -> None:
-    _mock_fetch(monkeypatch, status, "<html><body>Nope</body></html>")
+async def test_fetch_html_keeps_status_error_for_ordinary_failures(monkeypatch) -> None:
+    _mock_fetch(monkeypatch, 404, "<html><body>Nope</body></html>")
     with pytest.raises(httpx.HTTPStatusError):
+        await production._fetch_html(URL)
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("status", [403, 429, 503])
+async def test_fetch_html_treats_challenge_status_without_challenge_body_as_blocked(monkeypatch, status) -> None:
+    _mock_fetch(monkeypatch, status, "<html><body>Nope</body></html>")
+    with pytest.raises(production.SourceBlocked):
         await production._fetch_html(URL)
 
 

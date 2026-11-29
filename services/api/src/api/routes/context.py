@@ -1,5 +1,6 @@
 import uuid
 
+import sentry_sdk
 from fastapi import Depends, HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -25,6 +26,7 @@ async def get_active_household_id(
             )
         )
         if membership.scalar_one_or_none() is not None:
+            sentry_sdk.set_tag("household_id", str(hid))
             return hid
 
     other_membership = await session.scalar(
@@ -34,6 +36,7 @@ async def get_active_household_id(
     await session.commit()
     if user.active_household_id is None:
         raise HTTPException(status_code=409, detail=NO_ACTIVE_HOUSEHOLD)
+    sentry_sdk.set_tag("household_id", str(user.active_household_id))
     return user.active_household_id
 
 

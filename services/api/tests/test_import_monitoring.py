@@ -205,3 +205,25 @@ def test_job_scopes_do_not_share_breadcrumbs_tags_user_or_trace(production_sentr
     assert not second.get("breadcrumbs", {}).get("values")
     assert "user" not in second
     assert first["contexts"]["trace"]["trace_id"] != second["contexts"]["trace"]["trace_id"]
+
+
+@pytest.mark.asyncio
+async def test_current_active_user_identifies_the_sentry_user():
+    from types import SimpleNamespace
+
+    from api.users import current_active_user
+
+    user = SimpleNamespace(id=uuid.uuid4(), email="someone@example.com")
+    with sentry_sdk.isolation_scope() as scope:
+        await current_active_user(user=user, session=None)
+        assert scope._user == {"id": str(user.id), "email": user.email}
+
+
+def test_job_identity_includes_email_and_keeps_it_for_later_events():
+    user_id = uuid.uuid4()
+    first, later = {}, {}
+    monitoring.apply_job_identity(RecordingScope(first), job_id=None, job_kind=None, user_id=user_id, user_email="a@example.com")
+    monitoring.apply_job_identity(RecordingScope(later), job_id=None, job_kind=None, user_id=user_id)
+    assert first["user"] == later["user"] == {"id": str(user_id), "email": "a@example.com"}
+    monitoring.apply_job_identity(RecordingScope(first), job_id=None, job_kind=None, user_id=uuid.uuid4())
+    assert "email" not in first["user"]

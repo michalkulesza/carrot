@@ -3,6 +3,7 @@ import { Platform } from 'react-native'
 import * as SecureStore from 'expo-secure-store'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useQueryClient } from '@tanstack/react-query'
+import * as Sentry from '@sentry/react-native'
 import { mobileClient, setToken, setUnauthorizedHandler } from '../api/client'
 import { revokeGoogleSignin, signInWithGoogle } from '../utils/googleAuth'
 import { analytics } from '@carrot/shared/analytics'
@@ -59,6 +60,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   // Query keys aren't scoped by user, so the next account would see this one's cached (and persisted) data.
   const clearUserData = useCallback(() => queryClient.clear(), [queryClient])
+
+  useEffect(() => {
+    Sentry.setUser(user ? { id: user.id, email: user.email } : null)
+  }, [user])
 
   useEffect(() => {
     const handleUnauthorized = () => {

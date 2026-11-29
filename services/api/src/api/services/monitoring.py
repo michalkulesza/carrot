@@ -1,5 +1,6 @@
 import logging
 import uuid
+from contextvars import ContextVar
 from collections.abc import Iterator
 from contextlib import contextmanager
 
@@ -33,13 +34,22 @@ def _sanitize_source_path_url(source_url: str | None) -> str | None:
 _MAX_TRACE_NAMES = 30
 
 
-def apply_job_identity(scope, *, job_id: uuid.UUID | None, job_kind: str | None, user_id: uuid.UUID | None) -> None:
+_job_user_email: ContextVar[tuple[uuid.UUID, str] | None] = ContextVar("job_user_email", default=None)
+
+
+def apply_job_identity(
+    scope, *, job_id: uuid.UUID | None, job_kind: str | None, user_id: uuid.UUID | None, user_email: str | None = None,
+) -> None:
     if job_id is not None:
         scope.set_tag("job_id", str(job_id))
     if job_kind:
         scope.set_tag("job_kind", str(job_kind))
     if user_id is not None:
-        scope.set_user({"id": str(user_id)})
+        known = _job_user_email.get()
+        email = user_email or (known[1] if known and known[0] == user_id else None)
+        scope.set_user({"id": str(user_id), **({"email": email} if email else {})})
+        if user_email:
+            _job_user_email.set((user_id, user_email))
 
 
 @contextmanager
