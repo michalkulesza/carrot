@@ -225,7 +225,7 @@ const BrowseScreen = () => {
     onSearchChangeText: handleSearchChangeText,
     onSearchCancel: handleSearchCancel,
   })
-  const { busy, showSpinner } = useScreenLoading(isLoading)
+  const { busy, showSpinner } = useScreenLoading(isLoading || isLoadingHouseholds)
   const showError = Boolean(error) && !isFetching
   const listMounted = !busy && viewReady && !showError
 

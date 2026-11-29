@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useState, type React
 import { Platform } from 'react-native'
 import * as SecureStore from 'expo-secure-store'
 import AsyncStorage from '@react-native-async-storage/async-storage'
+import { useQueryClient } from '@tanstack/react-query'
 import { mobileClient, setToken, setUnauthorizedHandler } from '../api/client'
 import { revokeGoogleSignin, signInWithGoogle } from '../utils/googleAuth'
 import { analytics } from '@carrot/shared/analytics'
@@ -54,18 +55,23 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [signupEmail, setSignupEmail] = useState<string | null>(null)
   const [signupToken, setSignupToken] = useState<string | null>(null)
   const [signupCodePending, setSignupCodePending] = useState(false)
+  const queryClient = useQueryClient()
+
+  // Query keys aren't scoped by user, so the next account would see this one's cached (and persisted) data.
+  const clearUserData = useCallback(() => queryClient.clear(), [queryClient])
 
   useEffect(() => {
     const handleUnauthorized = () => {
       setToken(null)
       setUser(null)
+      clearUserData()
       analytics.reset()
       void SecureStore.deleteItemAsync(TOKEN_KEY)
     }
 
     setUnauthorizedHandler(handleUnauthorized)
     return () => setUnauthorizedHandler(null)
-  }, [])
+  }, [clearUserData])
 
   useEffect(() => {
     const init = async () => {
@@ -175,8 +181,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     await SecureStore.deleteItemAsync(TOKEN_KEY)
     setToken(null)
     setUser(null)
+    clearUserData()
     analytics.reset()
-  }, [])
+  }, [clearUserData])
 
   const deleteAccount = useCallback(async (): Promise<void> => {
     await mobileClient.deleteAccount()
@@ -184,8 +191,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     await SecureStore.deleteItemAsync(TOKEN_KEY)
     setToken(null)
     setUser(null)
+    clearUserData()
     analytics.reset()
-  }, [])
+  }, [clearUserData])
 
   const refreshUser = useCallback(async (): Promise<void> => {
     const me = await mobileClient.getMe()

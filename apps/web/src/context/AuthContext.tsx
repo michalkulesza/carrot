@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react'
 import * as Sentry from '@sentry/react'
+import { useQueryClient } from '@tanstack/react-query'
 import { analytics } from '@carrot/shared/analytics'
 import i18n from '../i18n'
 import {
@@ -83,10 +84,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [signupEmail, setSignupEmail] = useState<string | null>(null)
   const [signupToken, setSignupToken] = useState<string | null>(null)
   const [signupCodePending, setSignupCodePending] = useState(false)
+  const queryClient = useQueryClient()
+
+  // Query keys aren't scoped by user, so the next account would see this one's cached data.
+  const clearUserData = useCallback(() => queryClient.clear(), [queryClient])
 
   useEffect(() => {
     const handleUnauthorized = () => {
       setUser(null)
+      clearUserData()
       syncSentryUser(null)
       analytics.reset()
     }
@@ -94,7 +100,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setUnauthorizedHandler(handleUnauthorized)
 
     return () => setUnauthorizedHandler(null)
-  }, [])
+  }, [clearUserData])
 
   useEffect(() => {
     getMe().then((u) => {
@@ -199,9 +205,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const logout = useCallback(async () => {
     await apiLogout()
     setUser(null)
+    clearUserData()
     syncSentryUser(null)
     analytics.reset()
-  }, [])
+  }, [clearUserData])
 
   const value = useMemo(
     () => ({

@@ -70,7 +70,7 @@ const HomeScreen = () => {
   const dataQueriesEnabled = !authLoading && user !== null && !isLoadingHouseholds && activeHouseholdId != null
   const { recipes, isLoading, isFetching, error } = useRecipes(dataQueriesEnabled)
   const { switchingHousehold } = useHomeHeader({ isFetching, onAddPress: openAddMenu })
-  const { busy, showSpinner } = useScreenLoading(isLoading || switchingHousehold)
+  const { busy, showSpinner } = useScreenLoading(isLoading || isLoadingHouseholds || switchingHousehold)
   const { jobs: importJobs, retry, importAnyway, cancel, dismiss } = useImportJobs(
     user ? `${user.id}:${activeHouseholdId ?? 'personal'}` : null,
   )
