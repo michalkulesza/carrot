@@ -277,14 +277,14 @@ function RootLayoutNav() {
   }
 
   const inAuth = segments[0] === '(auth)'
-  const inVerify = segments.includes('verify')
-  const inCompleteProfile = segments.includes('complete-profile')
 
-  if (!user && signupToken && !inCompleteProfile) {
+  // Inside (auth) the screens push verify/complete-profile themselves; redirecting here too swapped the navigator
+  // out mid-push and dropped the user on login. These only resume a pending signup from outside the auth flow.
+  if (!user && signupToken && !inAuth) {
     return <Redirect href="/(auth)/complete-profile" />
   }
 
-  if (!user && signupEmail && !signupToken && !inVerify) {
+  if (!user && signupEmail && !signupToken && !inAuth) {
     return <Redirect href="/(auth)/verify" />
   }
 
