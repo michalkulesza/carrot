@@ -1,18 +1,22 @@
+import { AnimatePresence } from 'framer-motion'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SaveComponent } from '@carrot/shared/types'
+import { isAllergenUnchecked } from '@carrot/shared/utils/allergenKeys'
 import { UNITS } from '../../api/client'
 import {
   parseIngredient,
   serializeIngredient,
   type StructuredIngredient,
 } from './helpers'
+import AllergenCheckingSpinner from './AllergenCheckingSpinner'
 import { AddRowButton, CloseGlyph, GripIcon } from './EditControls'
 
 interface EditIngredientsProps {
   component: SaveComponent
   componentIndex: number
   textMode: boolean
+  allergenChecking: boolean
   onChange: (ci: number, ii: number, value: string) => void
   onAdd: (ci: number) => void
   onRemove: (ci: number, ii: number) => void
@@ -24,10 +28,12 @@ const CELL =
 
 const IngredientRow = ({
   value,
+  checking,
   onChange,
   onRemove,
 }: {
   value: string
+  checking: boolean
   onChange: (value: string) => void
   onRemove: () => void
 }) => {
@@ -73,13 +79,20 @@ const IngredientRow = ({
           </option>
         ))}
       </select>
-      <input
-        value={parts.name}
-        onChange={(event) => update('name', event.target.value)}
-        placeholder={t('recipes.ingredientPlaceholder')}
-        aria-label={t('recipes.ingredientPlaceholder')}
-        className={`${CELL} px-2.5 text-base lg:px-3 lg:text-[15px]`}
-      />
+      <div className="relative min-w-0">
+        <input
+          value={parts.name}
+          onChange={(event) => update('name', event.target.value)}
+          placeholder={t('recipes.ingredientPlaceholder')}
+          aria-label={t('recipes.ingredientPlaceholder')}
+          className={`${CELL} w-full px-2.5 text-base lg:px-3 lg:text-[15px]`}
+        />
+        <div className="absolute top-1/2 right-2 -translate-y-1/2">
+          <AnimatePresence initial={false}>
+            {checking && <AllergenCheckingSpinner key="checking" />}
+          </AnimatePresence>
+        </div>
+      </div>
       <button
         type="button"
         onClick={onRemove}
@@ -129,6 +142,7 @@ const EditIngredients = ({
   component,
   componentIndex,
   textMode,
+  allergenChecking,
   onChange,
   onAdd,
   onRemove,
@@ -151,6 +165,10 @@ const EditIngredients = ({
         <IngredientRow
           key={index}
           value={ingredient}
+          checking={
+            allergenChecking &&
+            isAllergenUnchecked(component.ingredient_flags?.[index])
+          }
           onChange={(value) => onChange(componentIndex, index, value)}
           onRemove={() => onRemove(componentIndex, index)}
         />

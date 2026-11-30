@@ -10,6 +10,7 @@ from fastapi import HTTPException
 from api.models import ImportFailureCode, ImportJob, ImportJobKind, ImportJobStatus
 from api.routes import imports as imports_routes
 from api.services import import_worker
+from api.services.allergen_rechecks import ImportAudience
 from api.services.source_urls import normalize_source_url
 
 URL = "https://www.Recipes.example/pasta/?utm_source=x&b=2&a=1#top"
@@ -135,7 +136,7 @@ async def test_process_job_skips_lookup_when_allowed(monkeypatch) -> None:
     monkeypatch.setattr(import_worker, "async_session_maker", maker)
     monkeypatch.setattr(import_worker, "_is_member", AsyncMock(return_value=True))
     monkeypatch.setattr(import_worker, "_find_duplicate_recipe_id", lookup)
-    monkeypatch.setattr(import_worker, "_get_allergens", AsyncMock(return_value=[]))
+    monkeypatch.setattr(import_worker, "import_audience", AsyncMock(return_value=ImportAudience(False, frozenset(), False)))
     monkeypatch.setattr(import_worker, "_run_pipeline", AsyncMock(side_effect=RuntimeError("stop")))
     monkeypatch.setattr(import_worker, "_fail_or_retry", AsyncMock())
 

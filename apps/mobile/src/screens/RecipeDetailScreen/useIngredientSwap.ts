@@ -3,8 +3,10 @@ import { Alert } from 'react-native'
 import { useReducedMotion } from 'react-native-reanimated'
 import { useTranslation } from 'react-i18next'
 import * as Haptics from 'expo-haptics'
-import { useQueryClient } from '@tanstack/react-query'
+import { useQueries, useQueryClient, type UseQueryOptions, type UseQueryResult } from '@tanstack/react-query'
 import { useApiClient } from '@carrot/shared/api/context'
+import { analytics } from '@carrot/shared/analytics'
+import { substituteQueryKey, substituteQueryOptions } from '@carrot/shared/api/substituteQuery'
 import { getConflictInfo, getErrorStatus } from '@carrot/shared/api/errors'
 import type { RecipeOut, SaveComponent } from '@carrot/shared/types'
 import {
@@ -17,8 +19,12 @@ import { lightHaptic } from '../../components/ui/haptics'
 import type { IngredientSwapActions, IngredientSwapState } from './IngredientSwapContext'
 import { buildRecipeSaveRequest, type IngredientEntry } from './helpers'
 import {
+  applySubstituteStates,
   buildSwapPlan,
   isSwappableEntry,
+  toSubstituteResult,
+  type SubstituteResult,
+  type SubstituteState,
   type SwapItem,
   type SwapPlan,
 } from './swapHelpers'
@@ -31,8 +37,14 @@ const RECIPES_KEY = ['recipes']
 
 type CommitResult = 'saved' | 'failed' | 'skipped'
 
+const combineSubstitutes = (results: UseQueryResult<string>[]): SubstituteResult[] => results.map(toSubstituteResult)
+
 const toTargets = (items: SwapItem[]): SubstitutionTarget[] =>
-  items.map((item) => ({ ci: item.componentIndex, ii: item.ingredientIndex }))
+  items.map((item) => ({
+    ci: item.componentIndex,
+    ii: item.ingredientIndex,
+    substitute: item.substitute ?? undefined,
+  }))
 
 export const useIngredientSwap = ({
   recipe,
@@ -51,7 +63,8 @@ export const useIngredientSwap = ({
   const api = useApiClient()
   const qc = useQueryClient()
   const reduceMotion = useReducedMotion()
-  const [plan, setPlan] = useState<SwapPlan | null>(null)
+  const [basePlan, setBasePlan] = useState<SwapPlan | null>(null)
+  const openedAtRef = useRef(0)
   const [rewrites, setRewrites] = useState<ReadonlyMap<string, SwapRewrite>>(NO_REWRITES)
   const [busy, setBusy] = useState(false)
   const pendingRef = useRef<Promise<CommitResult> | null>(null)
@@ -96,6 +109,41 @@ export const useIngredientSwap = ({
     },
     [removeRewrites],
   )
+
+  const swapItems = useMemo(() => (basePlan ? [basePlan.target, ...basePlan.others] : []), [basePlan])
+  const allergens = basePlan?.allergens
+
+  const results = useQueries<UseQueryOptions<string>[], SubstituteResult[]>({
+    queries: swapItems.map((item) =>
+      substituteQueryOptions(
+        api,
+        recipeId,
+        { component: item.componentIndex, line: item.ingredientIndex, avoid: allergens ?? [] },
+        item.oldIngredient,
+      ),
+    ),
+    combine: combineSubstitutes,
+  })
+
+  const substitutes = useMemo(
+    () => new Map<string, SubstituteState>(swapItems.map((item, index) => [item.key, results[index].state])),
+    [swapItems, results],
+  )
+
+  const plan = useMemo(
+    () => (basePlan ? applySubstituteStates(basePlan, substitutes, servingScale) : null),
+    [basePlan, substitutes, servingScale],
+  )
+
+  const targetResult = results[0]
+  const targetErrorAt = targetResult?.errorUpdatedAt ?? 0
+  const targetStatus = targetResult?.state.status
+
+  useEffect(() => {
+    if (targetErrorAt < openedAtRef.current || (targetStatus !== 'none' && targetStatus !== 'error')) return
+
+    analytics.track('allergen_substitute_failed', { reason: targetStatus })
+  }, [targetErrorAt, targetStatus])
 
   const latestRef = useRef({ recipe, entries, activeAllergens, servingScale, plan, t, reduceMotion, onRecipeRemoved, api })
   latestRef.current = { recipe, entries, activeAllergens, servingScale, plan, t, reduceMotion, onRecipeRemoved, api }
@@ -172,29 +220,46 @@ export const useIngredientSwap = ({
   )
 
   const handleOpenSwap = useCallback((key: string) => {
-    const { entries, activeAllergens, servingScale } = latestRef.current
+    const { entries, activeAllergens } = latestRef.current
     const entry = entries.find((item) => item.key === key)
     if (pendingRef.current || !entry || !isSwappableEntry(entry, activeAllergens)) return
 
     lightHaptic()
-    setPlan(buildSwapPlan(entry, entries, activeAllergens, servingScale))
+    openedAtRef.current = Date.now()
+    setBasePlan(buildSwapPlan(entry, entries, activeAllergens))
+    analytics.track('allergen_swap_opened', {})
   }, [])
 
-  const handleDismissSheet = useCallback(() => setPlan(null), [])
+  const handleDismissSheet = useCallback(() => setBasePlan(null), [])
+
+  const handleRetrySubstitute = useCallback(() => {
+    const { plan } = latestRef.current
+    if (!plan) return
+
+    const items = [plan.target, ...plan.others]
+    openedAtRef.current = Date.now()
+
+    items.forEach((item) => {
+      const key = substituteQueryKey(recipeId, item.oldIngredient, plan.allergens)
+      if (qc.getQueryState(key)?.status === 'error') void qc.refetchQueries({ queryKey: key, exact: true })
+    })
+  }, [qc, recipeId])
 
   const handleConfirmSwap = useCallback(
     async (everywhere: boolean) => {
       const { plan, reduceMotion, t } = latestRef.current
-      if (!plan || pendingRef.current) return
+      if (!plan || plan.status !== 'ready' || plan.pending || pendingRef.current) return
 
-      const items = everywhere ? [plan.target, ...plan.others] : [plan.target]
+      const readyOthers = plan.others.filter((item) => item.substitute !== null)
+      const items = everywhere ? [plan.target, ...readyOthers] : [plan.target]
       const staggered = items.map((item, index) => ({
         key: item.key,
         delayMs: index * SWAP_STAGGER_MS,
         direction: 'swap' as const,
       }))
 
-      setPlan(null)
+      handleDismissSheet()
+      analytics.track('allergen_substitute_applied', { auto: false })
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
       const started = reduceMotion ? null : startRewrites(staggered)
 
@@ -204,7 +269,7 @@ export const useIngredientSwap = ({
       )
       if (result !== 'saved' && started) removeRewrites(started)
     },
-    [startRewrites, removeRewrites, commit],
+    [startRewrites, removeRewrites, commit, handleDismissSheet],
   )
 
   const handleUndoRow = useCallback(
@@ -214,6 +279,7 @@ export const useIngredientSwap = ({
       if (pendingRef.current || !entry) return
 
       void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
+      analytics.track('allergen_substitute_restored', {})
       const started = reduceMotion ? null : startRewrites([{ key, delayMs: 0, direction: 'restore' }])
 
       const result = await commit(
@@ -225,7 +291,7 @@ export const useIngredientSwap = ({
     [startRewrites, removeRewrites, commit],
   )
 
-  const targetKey = plan?.target.key ?? null
+  const targetKey = basePlan?.target.key ?? null
   const state = useMemo<IngredientSwapState>(() => ({ targetKey, busy, rewrites }), [targetKey, busy, rewrites])
   const actions = useMemo<IngredientSwapActions>(
     () => ({ onOpenSwap: handleOpenSwap, onUndoSwap: handleUndoRow }),
@@ -238,5 +304,6 @@ export const useIngredientSwap = ({
     actions,
     handleDismissSheet,
     handleConfirmSwap,
+    handleRetrySubstitute,
   }
 }

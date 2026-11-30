@@ -67,6 +67,8 @@ DEFAULT_SHOPPING_CATEGORIES = tuple(ShoppingCategory)
 
 class AllergenFlag(BaseModel):
     allergen: str | None = None
+    allergens: list[str] | None = None
+    checked_text: str | None = None
     substitute: str | None = None
     substitute_applied: bool = False
     original_display: str | None = None
@@ -98,6 +100,7 @@ recipe_related_recipes_table = Table(
     Column("recipe_id", PG_UUID(as_uuid=True), ForeignKey("recipes.id", ondelete="CASCADE"), primary_key=True),
     Column("related_recipe_id", PG_UUID(as_uuid=True), ForeignKey("recipes.id", ondelete="CASCADE"), primary_key=True),
     CheckConstraint("recipe_id < related_recipe_id", name="ck_recipe_related_recipes_order"),
+    Index("ix_recipe_related_recipes_related_recipe_id", "related_recipe_id"),
 )
 
 
@@ -199,6 +202,7 @@ class Recipe(Base):
     nutrition_status: Mapped[str] = mapped_column(String(20), default="unknown", nullable=False)
     total_time_provenance: Mapped[dict[str, Any]] = mapped_column(JSON, default=lambda: {"status": "unknown"}, nullable=False)
     allergen_status: Mapped[str] = mapped_column(String(20), default="unknown", nullable=False)
+    allergens_complete: Mapped[bool] = mapped_column(Boolean, default=False, server_default=text("false"), nullable=False)
     edit_version: Mapped[int] = mapped_column(Integer, default=1, server_default="1", nullable=False)
     overview: Mapped[str | None] = mapped_column(String, nullable=True)
     title_evidence: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list, nullable=False, deferred=True)
@@ -320,6 +324,17 @@ class RecipeAllergenCheck(Base):
     started_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     completed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     last_error: Mapped[str | None] = mapped_column(String(500), nullable=True)
+    attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default=text("0"))
+    next_attempt_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+
+
+class AllergenSubstituteCache(Base):
+    __tablename__ = "allergen_substitute_cache"
+
+    line_key: Mapped[str] = mapped_column(String(500), primary_key=True)
+    avoid_key: Mapped[str] = mapped_column(String(300), primary_key=True)
+    substitute: Mapped[str] = mapped_column(String, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
 
 
 # ── Gemini extraction schema ──────────────────────────────────────────────────
@@ -330,7 +345,7 @@ class Ingredient(BaseModel):
     name: str
     shopping_list_value: str | None = None
     shopping_list_category: ShoppingCategory | None = None
-    allergen: str | None = None
+    allergens: list[str] | None = None
     substitute: str | None = None
 
 
@@ -719,6 +734,7 @@ class UserPreferencesOut(BaseModel):
     )
     show_completed_shopping_items: bool = False
     analytics_consent: bool | None = None
+    checks_queued: int = 0
 
 
 class UserPreferencesUpdate(BaseModel):

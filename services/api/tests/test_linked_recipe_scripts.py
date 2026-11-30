@@ -57,7 +57,7 @@ def link_mocks(monkeypatch):
         monkeypatch.setattr(module, "spawn_linked_imports", mocks.spawn)
         monkeypatch.setattr(module, "is_component_recipe", mocks.component)
         monkeypatch.setattr(module, "linking_household_id", mocks.household)
-    monkeypatch.setattr(reimport.allergen_rechecks, "enqueue_recipe_allergen_check", mocks.enqueue)
+    monkeypatch.setattr(reimport.allergen_rechecks, "ensure_allergen_checks", mocks.enqueue)
     monkeypatch.setattr(backfill, "_household_recipes_by_url", mocks.existing)
     return mocks
 
@@ -74,7 +74,7 @@ async def test_reimport_restores_surviving_links_and_spawns_for_the_rest(link_mo
 
     assert recipe.components[0]["linked_recipe_ids"] == [str(kept), None]
     link_mocks.spawn.assert_awaited_once()
-    link_mocks.enqueue.assert_awaited_once_with(session, recipe.id)
+    link_mocks.enqueue.assert_awaited_once_with(session, [recipe.id], refresh_links=True)
 
 
 @pytest.mark.asyncio
@@ -177,7 +177,7 @@ def _kind_recipe():
 async def test_refresh_link_kinds_dry_run_writes_nothing(link_mocks, monkeypatch) -> None:
     recipe = _kind_recipe()
     sessions = _patch_backfill_sessions(monkeypatch, [recipe])
-    monkeypatch.setattr(backfill.allergen_rechecks, "enqueue_recipe_allergen_check", link_mocks.enqueue)
+    monkeypatch.setattr(backfill.allergen_rechecks, "ensure_allergen_checks", link_mocks.enqueue)
     monkeypatch.setattr(backfill, "_failed_non_recipe_urls", AsyncMock(return_value=set()))
 
     await backfill.main(apply=False, recipe_ids=set(), refresh_kinds=True)
@@ -191,7 +191,7 @@ async def test_refresh_link_kinds_dry_run_writes_nothing(link_mocks, monkeypatch
 async def test_refresh_link_kinds_apply_writes_kinds_marks_failed_children_and_rechecks(link_mocks, monkeypatch) -> None:
     recipe = _kind_recipe()
     sessions = _patch_backfill_sessions(monkeypatch, [recipe])
-    monkeypatch.setattr(backfill.allergen_rechecks, "enqueue_recipe_allergen_check", link_mocks.enqueue)
+    monkeypatch.setattr(backfill.allergen_rechecks, "ensure_allergen_checks", link_mocks.enqueue)
     monkeypatch.setattr(backfill, "_failed_non_recipe_urls", AsyncMock(return_value={"https://own.test/a"}))
 
     await backfill.main(apply=True, recipe_ids=set(), refresh_kinds=True)
@@ -219,7 +219,7 @@ def _dirty_recipe():
 async def test_clean_dry_run_writes_nothing(link_mocks, monkeypatch) -> None:
     recipe = _dirty_recipe()
     sessions = _patch_backfill_sessions(monkeypatch, [recipe])
-    monkeypatch.setattr(backfill.allergen_rechecks, "enqueue_recipe_allergen_check", link_mocks.enqueue)
+    monkeypatch.setattr(backfill.allergen_rechecks, "ensure_allergen_checks", link_mocks.enqueue)
     monkeypatch.setattr(backfill, "_failed_non_recipe_urls", AsyncMock(return_value=set()))
 
     await backfill.main(apply=False, recipe_ids=set(), clean=True)
@@ -234,7 +234,7 @@ async def test_clean_dry_run_writes_nothing(link_mocks, monkeypatch) -> None:
 async def test_clean_apply_writes_enqueues_recheck_and_is_idempotent(link_mocks, monkeypatch) -> None:
     recipe = _dirty_recipe()
     sessions = _patch_backfill_sessions(monkeypatch, [recipe])
-    monkeypatch.setattr(backfill.allergen_rechecks, "enqueue_recipe_allergen_check", link_mocks.enqueue)
+    monkeypatch.setattr(backfill.allergen_rechecks, "ensure_allergen_checks", link_mocks.enqueue)
     monkeypatch.setattr(backfill, "_failed_non_recipe_urls", AsyncMock(return_value=set()))
 
     await backfill.main(apply=True, recipe_ids=set(), clean=True)
@@ -261,8 +261,8 @@ def _status_recipe(status):
 async def test_refresh_allergen_status_dry_run_writes_nothing(link_mocks, monkeypatch) -> None:
     recipe = _status_recipe("uncertain")
     sessions = _patch_backfill_sessions(monkeypatch, [recipe])
-    monkeypatch.setattr(backfill.allergen_rechecks, "enqueue_recipe_allergen_check", link_mocks.enqueue)
-    monkeypatch.setattr(backfill.allergen_rechecks, "_allergens_for_recipe", AsyncMock(return_value=[]))
+    monkeypatch.setattr(backfill.allergen_rechecks, "ensure_allergen_checks", link_mocks.enqueue)
+    monkeypatch.setattr(backfill.allergen_rechecks, "recipe_audience_avoids_anything", AsyncMock(return_value=False))
 
     await backfill.main(apply=False, recipe_ids=set(), refresh_status=True)
 
@@ -275,18 +275,18 @@ async def test_refresh_allergen_status_dry_run_writes_nothing(link_mocks, monkey
 async def test_refresh_allergen_status_apply_writes_unknown_and_queues_rechecks(link_mocks, monkeypatch) -> None:
     no_allergens, with_allergens, unchanged = _status_recipe("uncertain"), _status_recipe("analyzed"), _status_recipe("unknown")
     sessions = _patch_backfill_sessions(monkeypatch, [no_allergens, with_allergens, unchanged])
-    monkeypatch.setattr(backfill.allergen_rechecks, "enqueue_recipe_allergen_check", link_mocks.enqueue)
-    allergens = {no_allergens.id: [], with_allergens.id: ["milk"], unchanged.id: []}
+    monkeypatch.setattr(backfill.allergen_rechecks, "ensure_allergen_checks", link_mocks.enqueue)
+    avoiding = {no_allergens.id: False, with_allergens.id: True, unchanged.id: False}
 
-    async def allergens_for(_session, recipe):
-        return allergens[recipe.id]
+    async def avoids(_session, recipe):
+        return avoiding[recipe.id]
 
-    monkeypatch.setattr(backfill.allergen_rechecks, "_allergens_for_recipe", allergens_for)
+    monkeypatch.setattr(backfill.allergen_rechecks, "recipe_audience_avoids_anything", avoids)
 
     await backfill.main(apply=True, recipe_ids=set(), refresh_status=True)
 
     assert no_allergens.allergen_status == "unknown"
     assert with_allergens.allergen_status == "analyzed"
     link_mocks.enqueue.assert_awaited_once()
-    assert link_mocks.enqueue.await_args.args[1] == with_allergens.id
+    assert link_mocks.enqueue.await_args.args[1] == [with_allergens.id]
     assert sum(session.commit.await_count for session in sessions) == 2

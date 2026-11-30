@@ -1,8 +1,9 @@
 import { MAX_SERVINGS, MIN_SERVINGS } from '@carrot/shared/utils/servings'
-import { useCallback, useLayoutEffect, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native'
 import HiddenTopEdgeEffect from '../../components/HiddenTopEdgeEffect'
 import type { EdgeInsets } from 'react-native-safe-area-context'
+import { trackAllergenCheckingSeen } from '@carrot/shared/analytics'
 import type { RecipeTaxonomy } from '@carrot/shared/taxonomy'
 import type { RecipeOut, ShoppingCategory } from '@carrot/shared/types'
 import type { StructuredIngredient } from '@carrot/shared/utils/ingredientUtils'
@@ -12,7 +13,7 @@ import EditIngredientsSection from './EditIngredientsSection'
 import EditStatsGrid from './EditStatsGrid'
 import EditStepsSection from './EditStepsSection'
 import EditTitleBlock from './EditTitleBlock'
-import { isIngredientEmpty, type EditDraft } from './helpers'
+import { getCheckingLines, isIngredientEmpty, type EditDraft } from './helpers'
 import IngredientEditSheet from './IngredientEditSheet'
 import LocalRelatedRecipesSection from './LocalRelatedRecipesSection'
 import NotesEditor from './NotesEditor'
@@ -88,6 +89,14 @@ const EditView = ({
   thumbErrored,
 }: EditViewProps) => {
   const draftRef = useRef(draft)
+  const checkingRecipe = source.mode === 'edit' ? source.recipe : null
+  const checkingLines = useMemo(() => (checkingRecipe ? getCheckingLines(checkingRecipe) : null), [checkingRecipe])
+  const checkingRecipeId = checkingRecipe?.id
+  const hasCheckingLine = checkingLines?.some((lines) => lines.some(Boolean)) ?? false
+
+  useEffect(() => {
+    if (hasCheckingLine && checkingRecipeId) trackAllergenCheckingSeen(checkingRecipeId, 'line')
+  }, [hasCheckingLine, checkingRecipeId])
 
   useLayoutEffect(() => {
     draftRef.current = draft
@@ -230,6 +239,7 @@ const EditView = ({
 
           <EditIngredientsSection
             components={draft.components}
+            checkingLines={checkingLines}
             onNameChange={handleGroupNameChange}
             onOpenIngredient={ingredientSheet.open}
             onAddIngredient={ingredientSheet.addAndOpen}

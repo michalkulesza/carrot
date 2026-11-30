@@ -69,7 +69,7 @@ const SettingsPage = ({
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false)
   const [managingHousehold, setManagingHousehold] =
     useState<HouseholdOut | null>(null)
-  const [hasSavedAllergens, setHasSavedAllergens] = useState(false)
+  const [checksQueued, setChecksQueued] = useState(false)
   const fileRef = useRef<HTMLInputElement>(null)
   const allergenSaveQueueRef = useRef<Promise<void>>(Promise.resolve())
 
@@ -121,32 +121,46 @@ const SettingsPage = ({
     [t, onStatsRefresh]
   )
 
+  const saveHouseholdAllergens = useCallback(
+    async (householdId: string, data: string[]) => {
+      const household = await updateHouseholdAllergens(householdId, data)
+      refetchHouseholds()
+
+      return household.checks_queued ?? 0
+    },
+    [refetchHouseholds]
+  )
+
+  const savePersonalAllergens = useCallback(
+    async (data: string[]) => {
+      const updated = await updatePreferences({ personal_allergens: data })
+      onPreferencesChange(updated)
+
+      return updated.checks_queued ?? 0
+    },
+    [onPreferencesChange]
+  )
+
   const handleSaveAllergens = useCallback(
     (data: string[]) => {
       const save = allergenSaveQueueRef.current
         .catch(() => {})
         .then(async () => {
-          if (activeHousehold) {
-            await updateHouseholdAllergens(activeHousehold.id, data)
-            refetchHouseholds()
-          } else {
-            const updated = await updatePreferences({
-              personal_allergens: data,
-            })
-            onPreferencesChange(updated)
-          }
-          setHasSavedAllergens(true)
+          const queued = activeHousehold
+            ? await saveHouseholdAllergens(activeHousehold.id, data)
+            : await savePersonalAllergens(data)
+          if (queued > 0) setChecksQueued(true)
           void qc.invalidateQueries({ queryKey: ['allergen-recheck-status'] })
         })
       allergenSaveQueueRef.current = save
 
       return save
     },
-    [activeHousehold, refetchHouseholds, onPreferencesChange, qc]
+    [activeHousehold, saveHouseholdAllergens, savePersonalAllergens, qc]
   )
 
   useEffect(() => {
-    setHasSavedAllergens(false)
+    setChecksQueued(false)
   }, [activeHouseholdId])
 
   const handleCreateOpen = useCallback(() => setCreateOpen(true), [])
@@ -226,12 +240,7 @@ const SettingsPage = ({
             allergens={currentAllergens}
             scopeLabel={allergenScopeLabel}
             onSaveAllergens={handleSaveAllergens}
-            allergenRecheckStatus={
-              hasSavedAllergens ||
-              (allergenRecheckStatus && !allergenRecheckStatus.done)
-                ? allergenRecheckStatus
-                : null
-            }
+            allergenRecheckStatus={checksQueued ? allergenRecheckStatus : null}
             autoSubstitute={preferences?.auto_substitute ?? false}
             onPreferencesChange={onPreferencesChange}
           />

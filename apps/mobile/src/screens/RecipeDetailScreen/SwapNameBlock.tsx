@@ -14,7 +14,6 @@ interface SwapNameBlockProps {
   swapRewrite: SwapRewrite | undefined
   restoreRewrite: SwapRewrite | undefined
   originalName: string
-  substituteName: string
   swapChipLabel: string
   swapDisabled: boolean
   onUndo: () => void
@@ -28,7 +27,6 @@ const SwapNameBlock = ({
   swapRewrite,
   restoreRewrite,
   originalName,
-  substituteName,
   swapChipLabel,
   swapDisabled,
   onUndo,
@@ -56,7 +54,7 @@ const SwapNameBlock = ({
         key={restoreRewrite.id}
         rewrite={restoreRewrite}
         nameStyle={nameStyle}
-        oldName={substituteName}
+        oldName={name}
         newName={name}
         oldExtra={<SwappedDetails oldName={name} disabled onUndo={onUndo} />}
         newExtra={restoreChip}

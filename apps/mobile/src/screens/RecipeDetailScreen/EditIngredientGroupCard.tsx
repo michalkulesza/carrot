@@ -10,6 +10,7 @@ import { styles } from './styles'
 
 interface EditIngredientGroupCardProps {
   comp: EditComponent
+  checkingLines: boolean[] | undefined
   ci: number
   multiComponent: boolean
   onNameChange: (ci: number, name: string) => void
@@ -53,6 +54,7 @@ const GroupTitle = ({ ci, name, editable, onNameChange }: GroupTitleProps) => {
 
 const EditIngredientGroupCard = ({
   comp,
+  checkingLines,
   ci,
   multiComponent,
   onNameChange,
@@ -86,6 +88,7 @@ const EditIngredientGroupCard = ({
             ii={ii}
             ingredient={ingredient}
             isLast={ii === lastIndex}
+            checking={checkingLines?.[ii] ?? false}
             onPress={onOpenIngredient}
           />
         ))}

@@ -1,10 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Alert } from 'react-native'
+import { useIsFocused } from 'expo-router'
 import { useTranslation } from 'react-i18next'
-import { useQueryClient } from '@tanstack/react-query'
+import { useMutation, useQuery } from '@tanstack/react-query'
 import { useApiClient } from '@carrot/shared/api/context'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
-import type { AllergenRecheckStatus, UserPreferences } from '@carrot/shared/types'
 import { useHousehold } from '../../context/HouseholdContext'
 
 const SEPARATOR = '\u0000'
@@ -13,7 +13,6 @@ const RECHECK_POLL_MS = 1_000
 export const useAllergenSelection = () => {
   const { t } = useTranslation()
   const api = useApiClient()
-  const queryClient = useQueryClient()
   const { preferences, update } = usePreferences()
   const { activeHousehold, refetchHouseholds } = useHousehold()
 
@@ -21,15 +20,21 @@ export const useAllergenSelection = () => {
   const currentKey = currentAllergens.join(SEPARATOR)
 
   const [selected, setSelected] = useState<string[]>(currentAllergens)
-  const [recheckStatus, setRecheckStatus] = useState<AllergenRecheckStatus | null>(null)
+  const [checksQueued, setChecksQueued] = useState(false)
   const selectedRef = useRef(selected)
   const saveQueueRef = useRef(Promise.resolve())
-  const pollTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
-  const pollRunRef = useRef(0)
-  const completedRef = useRef(0)
   const pendingSavesRef = useRef(0)
   const unmountedRef = useRef(false)
   const [settledTick, setSettledTick] = useState(0)
+
+  const isFocused = useIsFocused()
+
+  const { data: recheckStatus } = useQuery({
+    queryKey: ['allergen-recheck-status', 'allergies-screen', activeHousehold?.id ?? null],
+    queryFn: api.getAllergenRecheckStatus,
+    enabled: checksQueued,
+    refetchInterval: (query) => (isFocused && query.state.data?.done === false ? RECHECK_POLL_MS : false),
+  })
 
   useEffect(() => {
     if (pendingSavesRef.current > 0 || selectedRef.current.join(SEPARATOR) === currentKey) return
@@ -43,52 +48,30 @@ export const useAllergenSelection = () => {
 
     return () => {
       unmountedRef.current = true
-      pollRunRef.current += 1
-      if (pollTimerRef.current) clearTimeout(pollTimerRef.current)
     }
   }, [])
 
-  const pollRecheck = useCallback(async () => {
-    if (unmountedRef.current) return
+  const { mutateAsync: saveAllergens } = useMutation({
+    mutationFn: async (data: string[]) => {
+      if (activeHousehold) {
+        const household = await api.updateHouseholdAllergens(activeHousehold.id, data)
+        await refetchHouseholds()
 
-    const run = ++pollRunRef.current
-    completedRef.current = 0
-
-    const poll = async (): Promise<void> => {
-      try {
-        const status = await api.getAllergenRecheckStatus()
-        if (run !== pollRunRef.current) return
-
-        if (status.completed > completedRef.current || status.done) {
-          completedRef.current = status.completed
-          void queryClient.invalidateQueries({ queryKey: ['recipes'] })
-        }
-        setRecheckStatus(status)
-
-        if (!status.done && !unmountedRef.current) {
-          pollTimerRef.current = setTimeout(() => void poll(), RECHECK_POLL_MS)
-        }
-      } catch {
-        if (run === pollRunRef.current) setRecheckStatus(null)
+        return household.checks_queued ?? 0
       }
-    }
 
-    if (pollTimerRef.current) clearTimeout(pollTimerRef.current)
-    await poll()
-  }, [api, queryClient])
+      const updated = await update.mutateAsync({ personal_allergens: data })
+
+      return updated.checks_queued ?? 0
+    },
+  })
 
   const save = useCallback(
     async (data: string[]) => {
-      if (activeHousehold) {
-        await api.updateHouseholdAllergens(activeHousehold.id, data)
-        await refetchHouseholds()
-      } else {
-        await update.mutateAsync({ personal_allergens: data } as Partial<UserPreferences>)
-      }
-      await queryClient.invalidateQueries({ queryKey: ['allergen-recheck-status'] })
-      await pollRecheck()
+      const queued = await saveAllergens(data)
+      if (queued > 0 && !unmountedRef.current) setChecksQueued(true)
     },
-    [activeHousehold, api, pollRecheck, queryClient, refetchHouseholds, update],
+    [saveAllergens],
   )
 
   const toggle = useCallback(
@@ -115,5 +98,11 @@ export const useAllergenSelection = () => {
     [save, t],
   )
 
-  return { selected, toggle, recheckStatus, householdName: activeHousehold?.name ?? null }
+  return {
+    selected,
+    toggle,
+    checksQueued,
+    recheckStatus: recheckStatus ?? null,
+    householdName: activeHousehold?.name ?? null,
+  }
 }

@@ -298,8 +298,12 @@ const RoutedAppShell = ({
     queryKey: ['allergen-recheck-status', activeHouseholdId],
     queryFn: getAllergenRecheckStatus,
     enabled: Boolean(activeHouseholdId),
-    refetchInterval: (query) =>
-      query.state.data && !query.state.data.done ? 1000 : 15000,
+    refetchInterval: (query) => {
+      const status = query.state.data
+      if (!status) return 15000
+
+      return status.done ? false : 1000
+    },
   })
 
   useEffect(() => {

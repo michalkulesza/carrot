@@ -80,6 +80,9 @@ async def lifespan(app: FastAPI):
         await conn.execute(text("ALTER TABLE recipes ADD COLUMN IF NOT EXISTS nutrition_status VARCHAR(20) NOT NULL DEFAULT 'unknown'"))
         await conn.execute(text("ALTER TABLE recipes ADD COLUMN IF NOT EXISTS total_time_provenance JSON NOT NULL DEFAULT '{\"status\":\"unknown\"}'"))
         await conn.execute(text("ALTER TABLE recipes ADD COLUMN IF NOT EXISTS allergen_status VARCHAR(20) NOT NULL DEFAULT 'unknown'"))
+        await conn.execute(text("ALTER TABLE recipes ADD COLUMN IF NOT EXISTS allergens_complete BOOLEAN NOT NULL DEFAULT FALSE"))
+        await conn.execute(text("ALTER TABLE recipe_allergen_checks ADD COLUMN IF NOT EXISTS attempts INTEGER NOT NULL DEFAULT 0"))
+        await conn.execute(text("ALTER TABLE recipe_allergen_checks ADD COLUMN IF NOT EXISTS next_attempt_at TIMESTAMP"))
         await conn.execute(text("ALTER TABLE recipes ADD COLUMN IF NOT EXISTS overview TEXT"))
         await conn.execute(text("ALTER TABLE recipes ADD COLUMN IF NOT EXISTS source_title TEXT"))
         await conn.execute(text("ALTER TABLE recipes ADD COLUMN IF NOT EXISTS title_evidence JSON NOT NULL DEFAULT '[]'"))
@@ -184,6 +187,7 @@ async def lifespan(app: FastAPI):
             "PRIMARY KEY (recipe_id, household_id))"
         ))
         await conn.execute(text("CREATE INDEX IF NOT EXISTS ix_recipe_households_household_id ON recipe_households (household_id)"))
+        await conn.execute(text("CREATE INDEX IF NOT EXISTS ix_recipe_related_recipes_related_recipe_id ON recipe_related_recipes (related_recipe_id)"))
         await conn.execute(text(
             "DO $$ BEGIN "
             "IF EXISTS (SELECT 1 FROM information_schema.columns WHERE table_name = 'recipes' AND column_name = 'household_id') "

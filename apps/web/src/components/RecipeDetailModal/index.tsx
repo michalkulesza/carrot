@@ -295,9 +295,18 @@ const RecipeDetailModal = ({
     }
   }
 
-  const handleReplaceIngredient = (ci: number, ii: number) =>
+  const handleReplaceIngredient = (
+    ci: number,
+    ii: number,
+    substitute: string
+  ) =>
     applySubstitutionUpdate(
-      applyIngredientReplace(r.components as SaveComponent[], ci, ii),
+      applyIngredientReplace(
+        r.components as SaveComponent[],
+        ci,
+        ii,
+        substitute
+      ),
       t('recipes.failedToApplySubstitute')
     )
 

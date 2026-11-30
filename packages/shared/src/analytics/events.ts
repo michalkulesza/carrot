@@ -31,6 +31,11 @@ export interface AnalyticsEvents {
   browse_sort_changed: { sort: string }
   browse_searched: { query_length: number; literal_count?: number; semantic_count?: number }
   dish_type_thumbnail_changed: { dish_type: string }
+  allergen_swap_opened: Record<string, never>
+  allergen_substitute_applied: { auto: boolean }
+  allergen_substitute_restored: Record<string, never>
+  allergen_substitute_failed: { reason: 'error' | 'none' }
+  allergen_checking_seen: { scope: 'recipe' | 'line' }
 }
 
 export type AnalyticsEventName = keyof AnalyticsEvents

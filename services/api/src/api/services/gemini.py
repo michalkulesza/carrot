@@ -5,13 +5,14 @@ import json
 import logging
 import re
 import time
-from typing import Any, Callable, NamedTuple, TypeVar
+from typing import Annotated, Any, Callable, NamedTuple, TypeVar
 
 from google import genai
 from google.genai import types
-from pydantic import BaseModel, ValidationError
+from pydantic import BaseModel, Field, ValidationError
 
 from api.config import settings
+from api.constants import ALLERGENS
 from api.models import (
     EnrichmentComponent,
     Ingredient,
@@ -25,7 +26,9 @@ from api.models import (
     UnitEnum,
 )
 from api.services.extraction_v2.contracts import FailureReason
+from api.services.allergen_keys import ordered_allergens
 from api.services.ingredient_parser_v2 import parse_ingredient
+from api.services.monitoring import report_service_failure
 from api.services.unit_variants import build_variants
 from api.services.taxonomy_guards import guard_auto_taxonomy
 from api.taxonomy import LLMTaxonomy, RecipeTaxonomy
@@ -264,9 +267,8 @@ regional cuisine; pick the specific cuisine from its pick_from list.
 """ + _TAXONOMY_GUIDANCE
 
 _ALLERGEN_SYSTEM = """\
-You are an allergen detection assistant. Given a numbered list of ingredients and
-a list of allergens to check, identify which ingredients contain each allergen
-and suggest a substitute.
+You are an allergen detection assistant. Given a numbered list of ingredients,
+report every allergen from the allowed list that each ingredient contains.
 
 Only report an allergen when the ingredient text itself provides reliable
 evidence that the allergen is present. Do not infer an allergen from a product
@@ -276,16 +278,16 @@ marinades are not proof of gluten or another allergen unless the ingredient text
 explicitly names an allergen-bearing component. "Chili garlic sauce" alone is
 not evidence of gluten; "chili garlic sauce containing wheat" is.
 
-For each ingredient return (in the same order):
-- allergen: the exact allergen name from the provided list if found, else null
-- substitute: the full replacement ingredient text. Replace the allergen
-  ingredient name with the best allergen-free substitute and adjust ALL
-  measurements (volume, weight, count) to the correct amount for that
-  substitute to achieve the same culinary result — do not blindly copy
-  numbers from the original. Keep all other modifiers and notes.
-  For example: "⅓ cup (95g) smooth peanut butter" → "¼ cup (60g) tahini"
-  if tahini is stronger and less is needed.
-  If no allergen found, return null.
+Staple foods that are made from wheat, barley or rye by default DO count as
+evidence, even without the word "wheat": bread, buns, rolls, pasta and noodle
+shapes (spaghetti, penne, ...), couscous, flour tortillas, crackers, most
+breakfast cereals. Soy sauce contains soybeans and wheat unless labelled tamari
+or gluten-free. Report these unless the text says gluten-free.
+
+For each ingredient return (in the same order) allergens: every allergen key
+from the allowed list that the ingredient contains, or an empty list if none.
+An ingredient can contain several (for example, wheat bread with butter
+contains gluten and milk). Use only the exact keys of the allowed list.
 
 Return exactly as many entries as there are input ingredients, in the same order.
 """
@@ -703,7 +705,7 @@ def _source_number(value: str | None) -> int | None:
 
 async def enrich_v2_recipe(
     extracted,
-    allergens: list[str] | None = None,
+    check_allergens: bool = False,
     usage: UsageTracker | None = None,
 ) -> RecipeExtraction:
     """Enrich v2 evidence while keeping its canonical facts immutable."""
@@ -805,20 +807,29 @@ async def enrich_v2_recipe(
             assembled.components, extracted.components, parsed_components
         )
     ]
-    if allergens:
+    if check_allergens:
+        await _apply_allergen_check(assembled, extracted, usage)
+    return assembled
+
+
+async def _apply_allergen_check(assembled, extracted, usage: UsageTracker | None) -> None:
+    try:
         allergen_results = await asyncio.gather(*(
-            analyze_allergens([_source_ingredient_display(ingredient) for ingredient in component.ingredients], allergens, usage=usage)
+            analyze_allergens([_source_ingredient_display(ingredient) for ingredient in component.ingredients], usage=usage)
             for component in assembled.components
         ))
-        assembled.components = [component.model_copy(update={
-            "ingredients": [ingredient.model_copy(update={
-                "allergen": flag.allergen, "substitute": flag.substitute,
-            }) for ingredient, flag in zip(component.ingredients, flags)],
-        }) for component, flags in zip(assembled.components, allergen_results)]
-        assembled.allergen_status = "uncertain" if any(
-            ingredient.links for component in extracted.components for ingredient in component.ingredients
-        ) else "analyzed"
-    return assembled
+    except Exception as error:
+        log.warning("Inline allergen check failed (%s); leaving lines unchecked", type(error).__name__)
+        report_service_failure("allergen_inline_check", error=error)
+        return
+
+    assembled.components = [component.model_copy(update={
+        "ingredients": [ingredient.model_copy(update={"allergens": flag.allergens})
+                        for ingredient, flag in zip(component.ingredients, flags)],
+    }) for component, flags in zip(assembled.components, allergen_results)]
+    assembled.allergen_status = "uncertain" if any(
+        ingredient.links for component in extracted.components for ingredient in component.ingredients
+    ) else "analyzed"
 
 
 _IMAGE_TRANSCRIPTION_PROMPT = """\
@@ -1133,8 +1144,14 @@ async def match_step_ingredient_lines(
     return anchors.lines[0]
 
 
+_AllergenKey = Annotated[str, Field(json_schema_extra={"enum": ALLERGENS})]
+
+
 class _IngredientFlag(BaseModel):
-    allergen: str | None = None
+    allergens: list[_AllergenKey] = Field(default_factory=list)
+
+
+class _SubstituteResult(BaseModel):
     substitute: str | None = None
 
 
@@ -1151,6 +1168,9 @@ class _ShoppingListCategoriesResult(BaseModel):
     categories: list[ShoppingCategory]
 
 
+_GLUTEN_ALLERGENS = {"gluten", "ncgs"}
+
+
 def _discard_unsubstantiated_allergen_flags(
     ingredients: list[str],
     flags: list[_IngredientFlag],
@@ -1158,12 +1178,12 @@ def _discard_unsubstantiated_allergen_flags(
     filtered: list[_IngredientFlag] = []
     for ingredient, flag in zip(ingredients, flags):
         is_uncertain_gluten_product = (
-            flag.allergen in {"gluten", "ncgs"}
-            and _VARIABLE_FORMULATION_PATTERN.search(ingredient)
+            _VARIABLE_FORMULATION_PATTERN.search(ingredient)
             and not _EXPLICIT_GLUTEN_SOURCE_PATTERN.search(ingredient)
         )
         if _GLUTEN_FREE_PATTERN.search(ingredient) or is_uncertain_gluten_product:
-            filtered.append(_IngredientFlag())
+            kept = [key for key in flag.allergens if key not in _GLUTEN_ALLERGENS]
+            filtered.append(_IngredientFlag(allergens=kept))
         else:
             filtered.append(flag)
     return filtered
@@ -1238,15 +1258,14 @@ async def recommend_shopping_list_categories(
 
 async def analyze_allergens(
     ingredients: list[str],
-    allergens: list[str],
     model: str = _DEFAULT_MECHANICAL_MODEL,
     usage: UsageTracker | None = None,
 ) -> list[_IngredientFlag]:
-    if not ingredients or not allergens:
-        return [_IngredientFlag() for _ in ingredients]
+    if not ingredients:
+        return []
 
     numbered = "\n".join(f"{i + 1}. {ing}" for i, ing in enumerate(ingredients))
-    prompt = f"Allergens to check: {', '.join(allergens)}\n\nIngredients:\n{numbered}"
+    prompt = f"Allowed allergens: {', '.join(ALLERGENS)}\n\nIngredients:\n{numbered}"
 
     client = _build_client()
     response = await _with_retry(lambda: client.models.generate_content(
@@ -1254,6 +1273,7 @@ async def analyze_allergens(
         contents=prompt,
         config=types.GenerateContentConfig(
             system_instruction=_ALLERGEN_SYSTEM,
+            temperature=0,
             response_mime_type="application/json",
             response_schema=_AllergenAnalysisResult,
         ),
@@ -1266,11 +1286,46 @@ async def analyze_allergens(
     data = json.loads(raw)
     result = _AllergenAnalysisResult.model_validate(data)
 
-    # Ensure same length as input (pad or truncate)
-    flags = result.results
+    flags = [_IngredientFlag(allergens=ordered_allergens(flag.allergens)) for flag in result.results]
     while len(flags) < len(ingredients):
         flags.append(_IngredientFlag())
     return _discard_unsubstantiated_allergen_flags(
         ingredients,
         flags[:len(ingredients)],
     )
+
+
+_SUBSTITUTE_SYSTEM = """\
+You suggest an ingredient substitute for a recipe. Given one ingredient line and
+a list of allergens to avoid, return the full replacement ingredient text. Replace
+the ingredient name with the best substitute that contains none of the listed
+allergens and adjust ALL measurements (volume, weight, count) to the correct
+amount for that substitute to achieve the same culinary result - do not blindly
+copy numbers from the original. Keep all other modifiers and notes.
+For example: "⅓ cup (95g) smooth peanut butter" -> "¼ cup (60g) tahini" if
+tahini is stronger and less is needed. Answer in the language of the ingredient
+line. If no reasonable substitute exists, return null.
+"""
+
+
+async def suggest_allergen_substitute(
+    line: str,
+    avoid: list[str],
+    model: str = _DEFAULT_MECHANICAL_MODEL,
+    usage: UsageTracker | None = None,
+) -> str | None:
+    client = _build_client()
+    response = await _with_retry(lambda: client.models.generate_content(
+        model=model,
+        contents=f"Allergens to avoid: {', '.join(avoid)}\n\nIngredient: {line}",
+        config=types.GenerateContentConfig(
+            system_instruction=_SUBSTITUTE_SYSTEM,
+            response_mime_type="application/json",
+            response_schema=_SubstituteResult,
+        ),
+    ))
+    if usage is not None:
+        usage.add(response)
+
+    result = _SubstituteResult.model_validate(json.loads(response.text))
+    return (result.substitute or "").strip() or None

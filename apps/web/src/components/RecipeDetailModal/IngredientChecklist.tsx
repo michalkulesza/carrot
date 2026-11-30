@@ -15,7 +15,11 @@ export interface IngredientChecklistProps {
   formatParts: (ingredient: string) => IngredientParts
   checkedIngredients: Set<string>
   onToggleIngredient: (key: string) => void
-  onReplaceIngredient: (componentIndex: number, ingredientIndex: number) => void
+  onReplaceIngredient: (
+    componentIndex: number,
+    ingredientIndex: number,
+    substitute: string
+  ) => void
   onRestoreIngredient: (componentIndex: number, ingredientIndex: number) => void
   activeAllergens: string[]
   unitSystem: string
@@ -24,8 +28,9 @@ export interface IngredientChecklistProps {
   sessionAdded: Set<string>
   onAddIngredient: (componentIndex: number, ingredientIndex: number) => void
   allergenUncertain?: boolean
+  allergenChecking?: boolean
   onOpenRecipe?: (id: string) => void
-  recipeId?: string
+  recipeId: string
 }
 
 interface IngredientChecklistViewProps extends IngredientChecklistProps {
@@ -46,6 +51,7 @@ const IngredientChecklist = ({
   sessionAdded,
   onAddIngredient,
   allergenUncertain = false,
+  allergenChecking = false,
   onOpenRecipe,
   recipeId,
   desktop,
@@ -123,15 +129,15 @@ const IngredientChecklist = ({
                     link &&
                     !isExternalLink &&
                     !flag?.linked_allergens && (
-                    <span
-                      role="img"
-                      aria-label={t('recipes.allergensUncertain')}
-                      title={t('recipes.allergensUncertain')}
-                      className="ml-1.5 inline-block align-[-2px] text-[#C27A12]"
-                    >
-                      <HelpIcon size={15} />
-                    </span>
-                  )}
+                      <span
+                        role="img"
+                        aria-label={t('recipes.allergensUncertain')}
+                        title={t('recipes.allergensUncertain')}
+                        className="ml-1.5 inline-block align-[-2px] text-[#C27A12]"
+                      >
+                        <HelpIcon size={15} />
+                      </span>
+                    )}
                   {getMetricCupHint(
                     component,
                     ingredientIndex,
@@ -171,19 +177,26 @@ const IngredientChecklist = ({
                 allergens={flag?.linked_allergens}
                 activeAllergens={activeAllergens}
               />
-              {flag && (
-                <AllergenPopover
-                  pill
-                  flag={flag}
-                  activeAllergens={activeAllergens}
-                  onReplace={() =>
-                    onReplaceIngredient(componentIndex, ingredientIndex)
-                  }
-                  onRestore={() =>
-                    onRestoreIngredient(componentIndex, ingredientIndex)
-                  }
-                />
-              )}
+              <AllergenPopover
+                pill
+                flag={flag}
+                activeAllergens={activeAllergens}
+                recipeId={recipeId}
+                componentIndex={componentIndex}
+                ingredientIndex={ingredientIndex}
+                ingredientText={ingredient}
+                checking={allergenChecking}
+                onReplace={(substitute) =>
+                  onReplaceIngredient(
+                    componentIndex,
+                    ingredientIndex,
+                    substitute
+                  )
+                }
+                onRestore={() =>
+                  onRestoreIngredient(componentIndex, ingredientIndex)
+                }
+              />
             </li>
           )
         }

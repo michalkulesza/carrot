@@ -1,35 +1,19 @@
 import { memo } from 'react'
 import type { ReactNode } from 'react'
 import AllergenBadge from './AllergenBadge'
-import type { IngredientAllergenLabels } from './useIngredientAllergenLabels'
 
 interface IngredientAllergenActionProps {
   swappable: boolean
-  showBadge: boolean
+  checking: boolean
   swapChip: ReactNode
-  labels: IngredientAllergenLabels
-  onTooltipOpenChange: (open: boolean) => void
+  checkingLabel: string
 }
 
-const IngredientAllergenAction = ({
-  swappable,
-  showBadge,
-  swapChip,
-  labels,
-  onTooltipOpenChange,
-}: IngredientAllergenActionProps) => {
+const IngredientAllergenAction = ({ swappable, checking, swapChip, checkingLabel }: IngredientAllergenActionProps) => {
+  if (checking) return <AllergenBadge accessibilityLabel={checkingLabel} checking />
   if (swappable) return swapChip
-  if (!showBadge) return null
 
-  return (
-    <AllergenBadge
-      label={labels.allergenLabel}
-      accessibilityLabel={labels.containsLabel}
-      tooltipHeader={labels.allergenName}
-      tooltipText={labels.allergenTooltip}
-      onTooltipOpenChange={onTooltipOpenChange}
-    />
-  )
+  return null
 }
 
 export default memo(IngredientAllergenAction)

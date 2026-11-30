@@ -1,11 +1,11 @@
 import json
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 
+from api.constants import ALLERGENS
 from api.models import (
-    EnrichmentComponent,
     RecipeEnrichment,
     RecipeSourceExtraction,
 )
@@ -480,13 +480,14 @@ def test_assemble_recipe_rejects_mismatched_ingredient_count() -> None:
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize("allergens, expected_allergen, expected_calls", [
-    (None, None, 1),
-    (["peanuts"], "peanuts", 2),
+@pytest.mark.parametrize("check_allergens, expected_allergens, expected_calls", [
+    (False, None, 1),
+    (True, ["peanuts", "sesame"], 2),
 ])
-async def test_v2_enrichment_runs_allergen_analysis_only_when_configured(
-    monkeypatch, allergens, expected_allergen, expected_calls,
+async def test_v2_enrichment_runs_allergen_analysis_only_when_requested(
+    monkeypatch, check_allergens, expected_allergens, expected_calls,
 ) -> None:
+    allergens = check_allergens
     ingredient = "1 tbsp peanut butter" if allergens else "1 onion"
     source = ExtractedRecipe.model_validate({
         "title": "Simple spread",
@@ -502,11 +503,11 @@ async def test_v2_enrichment_runs_allergen_analysis_only_when_configured(
     }]}
     responses = [_response(enrichment)]
     if allergens:
-        responses.append(_response({"results": [{"allergen": "peanuts", "substitute": "tahini"}]}))
+        responses.append(_response({"results": [{"allergens": ["sesame", "bogus", "peanuts"]}]}))
     generate_content = Mock(side_effect=responses)
     monkeypatch.setattr(gemini, "_build_client", lambda: SimpleNamespace(models=SimpleNamespace(generate_content=generate_content)))
 
-    result = await gemini.enrich_v2_recipe(source, allergens=allergens)
+    result = await gemini.enrich_v2_recipe(source, check_allergens=check_allergens)
 
     assert generate_content.call_count == expected_calls
     expected_name = "peanut butter" if allergens else "onion"
@@ -515,10 +516,30 @@ async def test_v2_enrichment_runs_allergen_analysis_only_when_configured(
     assert parsed_ingredient.shopping_list_value == ingredient
     assert parsed_ingredient.qty == ("1" if allergens else "1")
     assert parsed_ingredient.unit == ("tbsp" if allergens else None)
-    assert result.components[0].ingredients[0].allergen == expected_allergen
+    assert result.components[0].ingredients[0].allergens == expected_allergens
+    assert result.components[0].ingredients[0].substitute is None
     if allergens:
-        assert result.components[0].ingredients[0].substitute == "tahini"
         assert result.allergen_status == "analyzed"
+
+
+@pytest.mark.asyncio
+async def test_v2_enrichment_leaves_lines_unchecked_when_the_inline_allergen_call_fails(monkeypatch) -> None:
+    source = ExtractedRecipe.model_validate({
+        "title": "Simple spread",
+        "components": [{"ingredients": [{"text": "1 onion", "evidence_ids": ["pasted_text:0"]}]}],
+    })
+    enrichment = {"components": [{
+        "metric_ingredients": ["1 onion"], "imperial_ingredients": ["1 onion"], "metric_steps": [],
+        "imperial_steps": [], "shopping_list_values": ["1 onion"], "shopping_list_categories": ["produce"],
+    }]}
+    generate_content = Mock(side_effect=[_response(enrichment)])
+    monkeypatch.setattr(gemini, "_build_client", lambda: SimpleNamespace(models=SimpleNamespace(generate_content=generate_content)))
+    monkeypatch.setattr(gemini, "analyze_allergens", AsyncMock(side_effect=RuntimeError("boom")))
+
+    result = await gemini.enrich_v2_recipe(source, check_allergens=True)
+
+    assert result.components[0].ingredients[0].allergens is None
+    assert result.allergen_status == "unknown"
 
 
 @pytest.mark.asyncio
@@ -562,9 +583,9 @@ async def test_v2_enrichment_uses_parser_and_keeps_uncertain_source_text(monkeyp
 @pytest.mark.asyncio
 async def test_allergen_analysis_discards_uncertain_gluten_in_processed_sauces(monkeypatch) -> None:
     generate_content = Mock(return_value=_response({"results": [
-        {"allergen": "gluten", "substitute": "gluten-free hot sauce"},
-        {"allergen": "gluten", "substitute": "gluten-free sauce"},
-        {"allergen": "gluten", "substitute": "tamari"},
+        {"allergens": ["gluten", "milk"]},
+        {"allergens": ["gluten", "ncgs"]},
+        {"allergens": ["gluten"]},
     ]}))
     client = SimpleNamespace(models=SimpleNamespace(generate_content=generate_content))
     monkeypatch.setattr(gemini, "_build_client", lambda: client)
@@ -575,15 +596,35 @@ async def test_allergen_analysis_discards_uncertain_gluten_in_processed_sauces(m
             "2 tbsp gluten-free dipping sauce",
             "2 tbsp sauce containing wheat",
         ],
-        ["gluten"],
     )
 
-    assert [flag.allergen for flag in flags] == [None, None, "gluten"]
-    assert flags[0].substitute is None
+    assert [flag.allergens for flag in flags] == [["milk"], [], ["gluten"]]
     instruction = generate_content.call_args.kwargs["config"].system_instruction
     assert '"Chili garlic sauce" alone is not evidence of gluten' in " ".join(
         instruction.split()
     )
+
+
+@pytest.mark.asyncio
+async def test_allergen_analysis_returns_every_allergen_and_drops_unknown_keys(monkeypatch) -> None:
+    generate_content = Mock(return_value=_response({"results": [
+        {"allergens": ["milk", "gluten", "bogus", "milk"]},
+        {"allergens": []},
+    ]}))
+    monkeypatch.setattr(gemini, "_build_client", lambda: SimpleNamespace(models=SimpleNamespace(generate_content=generate_content)))
+
+    flags = await gemini.analyze_allergens(["2 slices wheat bread with butter", "1 onion", "extra line"])
+
+    assert [flag.allergens for flag in flags] == [["gluten", "milk"], [], []]
+    prompt = generate_content.call_args.kwargs["contents"]
+    assert all(key in prompt for key in ALLERGENS)
+
+
+@pytest.mark.asyncio
+async def test_allergen_analysis_skips_the_call_without_ingredients(monkeypatch) -> None:
+    monkeypatch.setattr(gemini, "_build_client", Mock(side_effect=AssertionError("no call expected")))
+
+    assert await gemini.analyze_allergens([]) == []
 
 
 def test_enrichment_repairs_only_invalid_shopping_categories() -> None:

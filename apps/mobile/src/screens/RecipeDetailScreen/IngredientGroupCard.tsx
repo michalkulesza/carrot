@@ -39,12 +39,11 @@ const IngredientGroupCard = ({
   swapState,
 }: IngredientGroupCardProps) => {
   const { t } = useTranslation()
-  const [tooltipOpen, setTooltipOpen] = useState(false)
   const [expanded, setExpanded] = useState(defaultExpanded)
 
   const cardStyle = useMemo(
-    () => [styles.groupCard, !expanded && styles.groupCardCollapsed, tooltipOpen && styles.raised],
-    [expanded, tooltipOpen],
+    () => [styles.groupCard, !expanded && styles.groupCardCollapsed],
+    [expanded],
   )
   const lastIndex = group.entries.length - 1
 
@@ -55,7 +54,6 @@ const IngredientGroupCard = ({
     : t('recipes.ingredientsCount', { count: total })
   const toggleLabel = `${title}. ${countLabel}`
 
-  const handleTooltipOpenChange = useCallback((open: boolean) => setTooltipOpen(open), [])
   const handleToggle = useCallback(() => setExpanded((value) => !value), [])
 
   const header = (
@@ -95,7 +93,6 @@ const IngredientGroupCard = ({
               onToggleSelected={onToggleSelected}
               activeAllergens={activeAllergens}
               metrics={metrics}
-              onTooltipOpenChange={handleTooltipOpenChange}
             />
           ))}
         </View>

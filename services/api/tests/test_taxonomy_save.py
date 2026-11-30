@@ -65,7 +65,8 @@ class FakeSession:
 @pytest.fixture
 def patched_routes(monkeypatch):
     noop = AsyncMock()
-    monkeypatch.setattr(recipes, "enqueue_recipe_allergen_check", noop)
+    monkeypatch.setattr(recipes, "ensure_allergen_checks", noop)
+    monkeypatch.setattr(recipes, "_viewer_allergens", noop)
     monkeypatch.setattr(recipes, "queue_recipe_embedding", noop)
     monkeypatch.setattr(recipes, "_link_recipe_to_household", noop)
     monkeypatch.setattr(recipes, "_get_household_ids_map", AsyncMock(return_value={}))
@@ -170,7 +171,8 @@ async def test_save_from_share_copies_taxonomy_and_resets_user_edited(monkeypatc
     share = SimpleNamespace(id=uuid.uuid4())
     monkeypatch.setattr(public_recipes, "_active_share", AsyncMock(return_value=(share, source)))
     monkeypatch.setattr(public_recipes, "_link_recipe_to_household", AsyncMock())
-    monkeypatch.setattr(public_recipes, "enqueue_recipe_allergen_check", AsyncMock())
+    monkeypatch.setattr(public_recipes, "ensure_allergen_checks", AsyncMock())
+    monkeypatch.setattr(public_recipes, "active_allergens_for", AsyncMock(return_value=frozenset()))
     monkeypatch.setattr(public_recipes, "queue_recipe_embedding", AsyncMock())
     monkeypatch.setattr(public_recipes, "_get_household_ids_map", AsyncMock(return_value={}))
     session.scalar = AsyncMock(side_effect=[None, SimpleNamespace(role="member")])

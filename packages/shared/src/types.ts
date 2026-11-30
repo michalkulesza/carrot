@@ -82,6 +82,8 @@ export const destinationShoppingCategory = (
 
 export interface AllergenFlag {
   allergen: string | null;
+  allergens?: string[] | null;
+  checked_text?: string | null;
   substitute: string | null;
   substitute_applied: boolean;
   original_display: string | null;
@@ -96,7 +98,7 @@ export interface Ingredient {
   name: string;
   shopping_list_value?: string | null;
   shopping_list_category?: ShoppingCategory | null;
-  allergen?: string | null;
+  allergens?: string[] | null;
   substitute?: string | null;
 }
 
@@ -323,7 +325,7 @@ export interface RecipeOut {
   >;
   nutrition_status: "complete" | "incomplete" | "unknown";
   total_time_provenance: ValueProvenance;
-  allergen_status: "analyzed" | "uncertain" | "unknown";
+  allergen_status: "analyzed" | "uncertain" | "unknown" | "checking";
   overview: string | null;
   title_evidence?: unknown[];
   components: SaveComponent[];
@@ -412,6 +414,7 @@ export interface UserPreferences {
   shopping_categories: ShoppingCategory[];
   show_completed_shopping_items: boolean;
   analytics_consent: boolean | null;
+  checks_queued?: number;
 }
 
 export interface HouseholdOut {
@@ -422,6 +425,7 @@ export interface HouseholdOut {
   allergens: string[] | null;
   invite_code: string;
   recipe_count: number;
+  checks_queued?: number;
 }
 
 export type HouseholdRole = "admin" | "member";
@@ -471,4 +475,10 @@ export interface PresenceUser {
   nickname: string;
   color: string;
   item_id: string | null;
+}
+
+export interface SubstituteRequest {
+  component: number;
+  line: number;
+  avoid: string[];
 }

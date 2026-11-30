@@ -1,8 +1,9 @@
-import { useMemo, useState, type RefObject } from 'react'
+import { useEffect, useMemo, useState, type RefObject } from 'react'
 import { ScrollView, View } from 'react-native'
 import HiddenTopEdgeEffect from '../../components/HiddenTopEdgeEffect'
 import { useTranslation } from 'react-i18next'
 import type { EdgeInsets } from 'react-native-safe-area-context'
+import { trackAllergenCheckingSeen } from '@carrot/shared/analytics'
 import type { RecipeIssueCode, RecipeOut } from '@carrot/shared/types'
 import AddToMealPlanSheet, { type AddToMealPlanSheetHandle } from '../../components/AddToMealPlanSheet'
 import { useLatchedTrue } from '../../hooks/useLatchedTrue'
@@ -80,12 +81,19 @@ const ReadView = ({
   const servingScale = recipe.servings && selectedServings ? selectedServings / recipe.servings : 1
   const visibleServings = hasScalableServings ? selectedServings : null
 
+  const recipeChecking = recipe.allergen_status === 'checking'
   const cupUnit = t('units.cup', { defaultValue: 'cup' })
   const groups = useMemo(
-    () => buildIngredientGroups(recipe.components, unitSystem, servingScale, cupUnit),
-    [recipe.components, unitSystem, servingScale, cupUnit],
+    () => buildIngredientGroups(recipe.components, unitSystem, servingScale, cupUnit, recipeChecking),
+    [recipe.components, unitSystem, servingScale, cupUnit, recipeChecking],
   )
   const entries = useMemo(() => groups.flatMap((group) => group.entries), [groups])
+  const hasCheckingLine = useMemo(() => entries.some((entry) => entry.checking), [entries])
+
+  useEffect(() => {
+    if (hasCheckingLine) trackAllergenCheckingSeen(recipe.id, 'line')
+  }, [hasCheckingLine, recipe.id])
+
   const groceryMode = useGroceryMode(entries)
   const swap = useIngredientSwap({ recipe, entries, activeAllergens, servingScale, onRecipeRemoved })
   const keyboardScroll = useKeyboardScroll()
@@ -127,7 +135,8 @@ const ReadView = ({
             <AllergenSummaryBox
               components={recipe.components}
               activeAllergens={activeAllergens}
-              uncertain={recipe.allergen_status === 'uncertain'}
+              recipeId={recipe.id}
+              status={recipe.allergen_status}
             />
             <NutritionStrip recipe={recipe} />
             <ServesCookRow
@@ -189,6 +198,7 @@ const ReadView = ({
           plan={swap.plan}
           onConfirm={swap.handleConfirmSwap}
           onDismiss={swap.handleDismissSheet}
+          onRetry={swap.handleRetrySubstitute}
         />
       ) : null}
       {toastMessage !== null ? <ScreenToast message={toastMessage} onUndo={groceryMode.handleUndo} /> : null}

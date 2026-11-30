@@ -1,36 +1,28 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { matchesActiveAllergen, type IngredientEntry } from './helpers'
-import { getAllergenName, getIngredientName } from './swapHelpers'
+import { matchedAllergens, matchesActiveAllergen } from '@carrot/shared/utils/allergenKeys'
+import type { IngredientEntry } from './helpers'
+import { getAllergenName, getAllergenNames, getIngredientName } from './swapHelpers'
 
-export const useIngredientAllergenLabels = (entry: IngredientEntry, name: string, needed: boolean) => {
+export const useIngredientAllergenLabels = (
+  entry: IngredientEntry,
+  name: string,
+  needed: boolean,
+  activeAllergens: string[],
+) => {
   const { t } = useTranslation()
   const { allergenFlag } = entry
 
   return useMemo(() => {
     if (!needed) return null
 
-    const allergenName = allergenFlag?.allergen ? getAllergenName(t, allergenFlag.allergen) : ''
-    const substitute = allergenFlag?.substitute ?? null
-    const substituteName = getIngredientName(substitute ?? '')
-
+    const allergenName = getAllergenNames(t, matchedAllergens(allergenFlag, activeAllergens))
     return {
-      allergenName,
-      allergenLabel: substitute ? t('recipes.allergenSwap', { allergen: allergenName, substitute }) : allergenName,
-      allergenTooltip: substitute
-        ? `${t('recipes.suggestedSubstitute')} ${substitute}`
-        : t('recipes.noSubstituteAvailable'),
-      containsLabel: `${t('recipes.contains')}: ${allergenName}`,
-      substituteName,
       originalName: getIngredientName(allergenFlag?.original_display ?? ''),
       swapChipLabel: t('recipes.swapChipLabel', { allergen: allergenName }),
-      swapChipAccessibility: t('recipes.swapChipAccessibility', {
-        allergen: allergenName,
-        old: name,
-        new: substituteName,
-      }),
+      swapChipAccessibility: t('recipes.swapChipAccessibility', { allergen: allergenName, old: name }),
     }
-  }, [needed, allergenFlag, name, t])
+  }, [needed, allergenFlag, activeAllergens, name, t])
 }
 
 export type IngredientAllergenLabels = NonNullable<ReturnType<typeof useIngredientAllergenLabels>>

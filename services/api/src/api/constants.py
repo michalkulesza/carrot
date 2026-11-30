@@ -1,7 +1,7 @@
 """Predefined allergen/intolerance keys available in preference settings.
 
 Must stay in sync with ALLERGEN_KEYS/INTOLERANCE_KEYS in
-packages/shared/src/constants/allergens.ts.
+packages/shared/src/utils/allergenKeys.ts. Every recipe is checked against this full list.
 """
 
 ALLERGENS: list[str] = [

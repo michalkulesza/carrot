@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo, useState } from 'react'
+import { memo, useCallback, useMemo } from 'react'
 import { Pressable } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { useTranslation } from 'react-i18next'
@@ -10,7 +10,7 @@ import { useIngredientSwapActions } from './IngredientSwapContext'
 import SwapChip from './SwapChip'
 import SwapHighlight from './SwapHighlight'
 import SwapNameBlock from './SwapNameBlock'
-import { createUnitTranslator, matchesActiveAllergen, splitIngredient, type IngredientEntry, type ReadingMetrics } from './helpers'
+import { createUnitTranslator, splitIngredient, type IngredientEntry, type ReadingMetrics } from './helpers'
 import { styles } from './styles'
 import { isAppliedEntry, isSwappableEntry } from './swapHelpers'
 import { useGroceryRowAnimation, type GroceryModeTransition } from './useGroceryRowAnimation'
@@ -28,7 +28,6 @@ interface IngredientRowProps {
   onToggleSelected: (key: string) => void
   activeAllergens: string[]
   metrics: ReadingMetrics
-  onTooltipOpenChange: (open: boolean) => void
   linkedRecipeTitle: string | undefined
   highlighted: boolean
   rewrite: SwapRewrite | undefined
@@ -44,17 +43,15 @@ const IngredientRow = ({
   onToggleSelected,
   activeAllergens,
   metrics,
-  onTooltipOpenChange,
   linkedRecipeTitle,
   highlighted,
   rewrite,
   swapBusy,
 }: IngredientRowProps) => {
   const { t } = useTranslation()
-  const [tooltipOpen, setTooltipOpen] = useState(false)
   const swapActions = useIngredientSwapActions()
 
-  const { key, ingredient, cupHint, allergenFlag } = entry
+  const { key, ingredient, cupHint, checking } = entry
   const { fontSize, ingredientLineHeight } = metrics
 
   const { quantity, name } = useMemo(
@@ -64,15 +61,13 @@ const IngredientRow = ({
 
   const applied = isAppliedEntry(entry)
   const swappable = isSwappableEntry(entry, activeAllergens)
-  const hasMatchedAllergen = matchesActiveAllergen(allergenFlag?.allergen ?? null, activeAllergens)
   const swapRewrite = applied && rewrite?.direction === 'swap' ? rewrite : undefined
   const restoreRewrite = !applied && rewrite?.direction === 'restore' ? rewrite : undefined
-  const needsAllergenLabels = swappable || applied || hasMatchedAllergen || rewrite !== undefined
-  const labels = useIngredientAllergenLabels(entry, name, needsAllergenLabels)
+  const needsAllergenLabels = swappable || applied || rewrite !== undefined
+  const labels = useIngredientAllergenLabels(entry, name, needsAllergenLabels, activeAllergens)
   const linkedAllergenText = useLinkedAllergenText(entry, activeAllergens)
   const hasLink = Boolean(entry.linkedRecipeUrl)
   const cupHintLabel = cupHint ? `(${cupHint})` : null
-  const showBadge = hasMatchedAllergen && !applied && !restoreRewrite
   const swapDisabled = groceryMode || swapBusy || rewrite !== undefined
 
   const animation = useGroceryRowAnimation(modeTransition, groceryMode, selected)
@@ -81,9 +76,8 @@ const IngredientRow = ({
     () => [
       styles.readIngredientRow,
       !isLast && styles.ingredientRowDivider,
-      tooltipOpen && styles.raised,
     ],
-    [isLast, tooltipOpen],
+    [isLast],
   )
   const quantityStyle = useMemo(
     () => [
@@ -105,14 +99,6 @@ const IngredientRow = ({
   )
   const chipWrapperStyle = useMemo(() => [styles.swapChipFade, animation.chipStyle], [animation.chipStyle])
   const accessibilityState = useMemo(() => ({ checked: selected }), [selected])
-
-  const handleTooltipOpenChange = useCallback(
-    (open: boolean) => {
-      setTooltipOpen(open)
-      onTooltipOpenChange(open)
-    },
-    [onTooltipOpenChange],
-  )
 
   const handleToggleSelected = useCallback(() => onToggleSelected(key), [onToggleSelected, key])
   const handleOpenSwap = useCallback(() => swapActions.onOpenSwap(key), [swapActions, key])
@@ -138,7 +124,6 @@ const IngredientRow = ({
       swapRewrite={swapRewrite}
       restoreRewrite={restoreRewrite}
       originalName={labels.originalName}
-      substituteName={labels.substituteName}
       swapChipLabel={labels.swapChipLabel}
       swapDisabled={swapDisabled}
       onUndo={handleUndoSwap}
@@ -149,13 +134,12 @@ const IngredientRow = ({
   )
 
   const allergenAction =
-    labels && !restoreRewrite ? (
+    checking || (labels && !restoreRewrite) ? (
       <IngredientAllergenAction
         swappable={swappable}
-        showBadge={showBadge}
+        checking={checking}
         swapChip={swapChip}
-        labels={labels}
-        onTooltipOpenChange={handleTooltipOpenChange}
+        checkingLabel={t('recipes.ingredientChecking')}
       />
     ) : null
 

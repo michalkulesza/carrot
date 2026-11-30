@@ -128,7 +128,8 @@ def patched_update(monkeypatch):
     async def empty_map(*_args):
         return {}
 
-    monkeypatch.setattr(recipes, "enqueue_recipe_allergen_check", noop)
+    monkeypatch.setattr(recipes, "ensure_allergen_checks", noop)
+    monkeypatch.setattr(recipes, "_viewer_allergens", noop)
     monkeypatch.setattr(recipes, "queue_recipe_embedding", noop)
     monkeypatch.setattr(recipes, "sanitize_recipe", lambda _recipe: None)
     monkeypatch.setattr(recipes.broadcaster, "publish", noop)

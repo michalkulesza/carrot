@@ -19,7 +19,7 @@ const CONTENT_PADDING_BOTTOM = space.xxl
 
 const AllergiesScreen = () => {
   const { t } = useTranslation()
-  const { selected, toggle, recheckStatus, householdName } = useAllergenSelection()
+  const { selected, toggle, checksQueued, recheckStatus, householdName } = useAllergenSelection()
 
   const headerOptions = useEdgeEffectHeader(t('settings.allergiesTitle'))
 
@@ -52,7 +52,7 @@ const AllergiesScreen = () => {
 
       <EnterSection index={1}>
         <AllergenSummary avoidText={avoidText} />
-        <AllergenCheckStatus status={recheckStatus} />
+        <AllergenCheckStatus queued={checksQueued} status={recheckStatus} />
       </EnterSection>
 
       <EnterSection index={2}>

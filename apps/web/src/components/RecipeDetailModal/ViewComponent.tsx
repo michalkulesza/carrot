@@ -10,16 +10,12 @@ import {
   getMetricCupHint,
   getScaledIngredientValues,
 } from './helpers'
-import AllergenPopover from './AllergenPopover'
 import StepText from './StepText'
 
 interface ViewComponentProps {
   comp: SaveComponent
   unitSystem: string
   single: boolean
-  activeAllergens: string[]
-  onReplaceIngredient: (ii: number) => void
-  onRestoreIngredient: (ii: number) => void
   recipeId: string
   recipeTitle: string
   componentIndex: number
@@ -40,9 +36,6 @@ const ViewComponent = ({
   comp,
   unitSystem,
   single,
-  activeAllergens,
-  onReplaceIngredient,
-  onRestoreIngredient,
   recipeId,
   recipeTitle,
   componentIndex,
@@ -132,7 +125,6 @@ const ViewComponent = ({
           </div>
           <ul className="space-y-1 mb-3">
             {ingredients.map((ing, i) => {
-              const flag = comp.ingredient_flags?.[i]
               const key = `${componentIndex}-${i}`
               const added = sessionAdded?.has(`${componentIndex}-${i}`) ?? false
               const checked = checkedIngredients.has(key)
@@ -160,14 +152,6 @@ const ViewComponent = ({
                     {formatIngredient(ing)}
                     {getMetricCupHint(comp, i, unitSystem, servingScale, t)}
                   </span>
-                  {flag && (
-                    <AllergenPopover
-                      flag={flag}
-                      activeAllergens={activeAllergens}
-                      onReplace={() => onReplaceIngredient(i)}
-                      onRestore={() => onRestoreIngredient(i)}
-                    />
-                  )}
                   {addMode && (
                     <button
                       type="button"

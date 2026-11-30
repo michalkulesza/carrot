@@ -1,8 +1,16 @@
-import { useRef, useState, type FocusEventHandler, type ReactNode } from 'react'
+import {
+  useEffect,
+  useRef,
+  useState,
+  type FocusEventHandler,
+  type ReactNode,
+} from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
+import { trackAllergenCheckingSeen } from '@carrot/shared/analytics'
 import { taxonomyEntries, taxonomyLabel } from '@carrot/shared/taxonomy'
 import type { RecipeOut, SaveComponent } from '@carrot/shared/types'
+import { isAllergenUnchecked } from '@carrot/shared/utils/allergenKeys'
 import { normalizeAllergenKey } from '../../pages/SettingsPage/helpers'
 import { proxyUrl } from '../../utils/imageUtils'
 import NetworkImage from '../NetworkImage'
@@ -21,7 +29,7 @@ import RecipeIngredientsSheet from './RecipeIngredientsSheet'
 import RecipeRailBar from './RecipeRailBar'
 import RecipeSpecSheet from './RecipeSpecSheet'
 import RecipeStepList from './RecipeStepList'
-import AllergenUncertainNotice from './AllergenUncertainNotice'
+import AllergenStatusNotice from './AllergenStatusNotice'
 import ShareRecipeDialog from './ShareRecipeDialog'
 import { useIsDesktop } from './useIsDesktop'
 import { useRailPhotoHidden } from './useRailPhotoHidden'
@@ -41,7 +49,11 @@ interface RecipeViewLayoutProps {
   sessionAdded: Set<string>
   checkedIngredients: Set<string>
   onToggleIngredient: (key: string) => void
-  onReplaceIngredient: (componentIndex: number, ingredientIndex: number) => void
+  onReplaceIngredient: (
+    componentIndex: number,
+    ingredientIndex: number,
+    substitute: string
+  ) => void
   onRestoreIngredient: (componentIndex: number, ingredientIndex: number) => void
   onAddIngredient: (componentIndex: number, ingredientIndex: number) => void
   onAddAllIngredients: () => void
@@ -138,7 +150,21 @@ const RecipeViewLayout = ({
     })
 
   const allergenUncertain = recipe.allergen_status === 'uncertain'
-  const allergenNotice = allergenUncertain ? <AllergenUncertainNotice /> : null
+  const allergenChecking = recipe.allergen_status === 'checking'
+  const hasCheckingLine =
+    allergenChecking &&
+    items.some(({ component, ingredientIndex }) =>
+      isAllergenUnchecked(component.ingredient_flags?.[ingredientIndex])
+    )
+
+  useEffect(() => {
+    if (hasCheckingLine) trackAllergenCheckingSeen(recipe.id, 'line')
+  }, [hasCheckingLine, recipe.id])
+
+  const allergenNotice =
+    allergenUncertain || allergenChecking ? (
+      <AllergenStatusNotice recipeId={recipe.id} checking={allergenChecking} />
+    ) : null
   const checklist = {
     items,
     formatParts,
@@ -153,6 +179,7 @@ const RecipeViewLayout = ({
     sessionAdded,
     onAddIngredient,
     allergenUncertain,
+    allergenChecking,
     onOpenRecipe,
     recipeId: recipe.id,
   }

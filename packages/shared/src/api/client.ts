@@ -3,6 +3,7 @@ import type {
   RecipeOut,
   RecipeStats,
   AllergenRecheckStatus,
+  SubstituteRequest,
   MealPlanEntry,
   MealPlanItemInput,
   UserPreferences,
@@ -337,6 +338,20 @@ export const createApiClient = (config: ApiClientConfig) => {
     const res = await apiFetch("/api/recipes/allergen-recheck-status");
     await throwOnError(res, "Failed to load allergen check progress");
     return res.json() as Promise<AllergenRecheckStatus>;
+  };
+
+  const suggestSubstitute = async (
+    recipeId: string,
+    body: SubstituteRequest,
+  ): Promise<string> => {
+    const res = await apiFetch(`/api/recipes/${recipeId}/substitutes`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body),
+    });
+    await throwOnError(res, "Failed to suggest substitute");
+    const data = (await res.json()) as { substitute: string };
+    return data.substitute;
   };
 
   const listRecipes = async (): Promise<RecipeOut[]> => {
@@ -1192,6 +1207,7 @@ export const createApiClient = (config: ApiClientConfig) => {
     subscribeMealPlan,
     getPreferences,
     updatePreferences,
+    suggestSubstitute,
     updateRecipeServingPreference,
     updateDishTypeTile,
     updateHouseholdAllergens,

@@ -90,7 +90,7 @@ async def refresh_link_kinds(session, recipe: Recipe, apply: bool) -> bool:
         print(f"  {change}")
     if apply:
         recipe.components = refreshed
-        await allergen_rechecks.enqueue_recipe_allergen_check(session, recipe.id)
+        await allergen_rechecks.ensure_allergen_checks(session, [recipe.id], refresh_links=True)
         await session.commit()
     return True
 
@@ -123,22 +123,23 @@ async def clean_text_and_self_links(session, recipe: Recipe, apply: bool) -> boo
             setattr(recipe, field, value)
         recipe.components = cleaned
         if links_changed:
-            await allergen_rechecks.enqueue_recipe_allergen_check(session, recipe.id)
+            await allergen_rechecks.ensure_allergen_checks(session, [recipe.id], refresh_links=True)
         await session.commit()
     return True
 
 
 async def refresh_allergen_status(session, recipe: Recipe, apply: bool) -> bool:
-    allergens = await allergen_rechecks._allergens_for_recipe(session, recipe)
-    _, status = await allergen_rechecks.resolved_components_and_status(session, list(recipe.components or []), recipe.source_url, allergens)
+    avoids = await allergen_rechecks.recipe_audience_avoids_anything(session, recipe)
+    _, resolved_status = await allergen_rechecks.resolved_components_and_status(session, list(recipe.components or []), recipe.source_url)
+    status = resolved_status if avoids else "unknown"
     if status == recipe.allergen_status:
         return False
 
-    action = "recheck queued" if allergens else "written"
+    action = "recheck queued" if avoids else "written"
     print(f"{recipe.id} {recipe.title}: {recipe.allergen_status} -> {status} ({action if apply else 'dry run'})")
     if apply:
-        if allergens:
-            await allergen_rechecks.enqueue_recipe_allergen_check(session, recipe.id)
+        if avoids:
+            await allergen_rechecks.ensure_allergen_checks(session, [recipe.id], refresh_links=True)
         else:
             recipe.allergen_status = status
         await session.commit()
