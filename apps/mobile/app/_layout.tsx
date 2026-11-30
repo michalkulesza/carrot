@@ -37,6 +37,7 @@ import { useImportJobs } from '@carrot/shared/hooks/useImportJobs'
 import type { ImportJob } from '@carrot/shared/types'
 import { AuthProvider, useAuth } from '../src/context/AuthContext'
 import { usePushRegistration } from '../src/hooks/usePushRegistration'
+import { useDrainPendingShareImports } from '../src/hooks/useDrainPendingShareImports'
 import { useNotificationReconcile } from '../src/hooks/useNotificationReconcile'
 import { dismissPresentedByCollapseId } from '../src/lib/presentedNotifications'
 import { getNotificationDestination } from '../src/lib/notificationDestination'
@@ -86,7 +87,6 @@ const authScreenOptions = { headerShown: false }
 // Only the tab roots get iOS 26's frosted scroll-edge header; every pushed screen starts without it.
 const HIDDEN_TOP_EDGE_EFFECT = { top: 'hidden' as const }
 const tabsScreenOptions = { headerShown: false }
-const shareScreenOptions = { animation: 'none' as const, headerShown: false }
 const webViewImportScreenOptions = { headerTitle: renderWebViewImportHeaderTitle }
 const detailScreenOptions = { title: '' }
 
@@ -224,6 +224,7 @@ function RootLayoutNav() {
     handleImportSnapshot,
   )
   usePushRegistration(user?.id)
+  useDrainPendingShareImports()
 
   useEffect(() => {
     const handleResponse = (response: Notifications.NotificationResponse) => {
@@ -311,7 +312,6 @@ function RootLayoutNav() {
       >
         <Stack.Screen name="(auth)" options={authScreenOptions} />
         <Stack.Screen name="(tabs)" options={tabsScreenOptions} />
-        <Stack.Screen name="share" options={shareScreenOptions} />
         <Stack.Screen name="new-recipe" />
         <Stack.Screen name="webview-import" options={webViewImportScreenOptions} />
         <Stack.Screen

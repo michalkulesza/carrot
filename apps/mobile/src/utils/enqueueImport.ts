@@ -13,8 +13,8 @@ export const enqueueImport = async (
   input: Record<string, string>,
   author?: AuthUser | null,
   entryPoint: ImportEntryPoint = 'app',
+  idempotencyKey: string = createUuid(),
 ): Promise<ImportJob> => {
-  const idempotencyKey = createUuid()
   const placeholderId = buildOptimisticJobId(idempotencyKey)
   const placeholder = buildOptimisticImportJob({
     id: placeholderId,

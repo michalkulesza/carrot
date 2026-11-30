@@ -1,4 +1,5 @@
-// Must stay in sync with _UNSUPPORTED_SOCIAL_SUFFIXES in services/api/src/api/services/extraction_v2/production.py.
+// Must stay in sync with _UNSUPPORTED_SOCIAL_SUFFIXES in services/api/src/api/services/extraction_v2/production.py
+// and the suffixes in apps/mobile/targets/share/UnsupportedHosts.swift.
 const UNSUPPORTED_HOST_SUFFIXES = [
   'facebook.com',
   'fb.watch',

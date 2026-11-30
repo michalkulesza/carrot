@@ -1,0 +1,26 @@
+import { Platform } from 'react-native'
+import * as SecureStore from 'expo-secure-store'
+import * as Sentry from '@sentry/react-native'
+
+const SHARED_TOKEN_KEY = 'pk_shared_auth_token'
+const SHARED_KEYCHAIN_OPTIONS = { accessGroup: 'Q8L6CUF7BC.com.kulesza.carrot.shared' }
+
+export const writeSharedToken = async (token: string): Promise<void> => {
+  if (Platform.OS !== 'ios') return
+
+  try {
+    await SecureStore.setItemAsync(SHARED_TOKEN_KEY, token, SHARED_KEYCHAIN_OPTIONS)
+  } catch (error) {
+    Sentry.captureException(error, { tags: { sharedToken: 'write' } })
+  }
+}
+
+export const clearSharedToken = async (): Promise<void> => {
+  if (Platform.OS !== 'ios') return
+
+  try {
+    await SecureStore.deleteItemAsync(SHARED_TOKEN_KEY, SHARED_KEYCHAIN_OPTIONS)
+  } catch (error) {
+    Sentry.captureException(error, { tags: { sharedToken: 'clear' } })
+  }
+}

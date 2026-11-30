@@ -38,12 +38,13 @@ const ImportRow = ({ job, actions, duplicateThumbnailUrl }: ImportRowProps) => {
   const rowLabel = isFailedCard
     ? `${t('home.imports.needsAttention')}. ${title}`
     : job.source_url ?? title
-  const rowHint = isFailedCard ? t('home.imports.showOptions') : undefined
+  const isTappable = isFailedCard || isInProgress
+  const rowHint = isTappable && handleMenu ? t('home.imports.showOptions') : undefined
 
   return (
     <Pressable
       style={styles.importRow}
-      onPress={isFailedCard ? handleMenu : undefined}
+      onPress={isTappable ? handleMenu : undefined}
       onLongPress={handleMenu}
       delayLongPress={500}
       accessibilityRole="button"

@@ -927,10 +927,6 @@
     "changeNotSaved": "Votre modification n'a pas pu être enregistrée. Vérifiez votre connexion et réessayez.",
     "editItemHint": "Modifie l'article"
   },
-  "importSource": {
-    "unsupportedTitle": "Non pris en charge",
-    "unsupportedMessage": "Les liens de ce service ne peuvent pas encore être importés. Carrot importe les sites de recettes, Instagram et TikTok."
-  },
   "importJobs": {
     "openLink": "Ouvrir le lien",
     "queued": "Importation de recette mise en file d’attente",

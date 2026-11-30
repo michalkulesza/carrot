@@ -40,6 +40,10 @@
       "entitlements": {
         "com.apple.security.application-groups": [
           "group.com.kulesza.carrot"
+        ],
+        "keychain-access-groups": [
+          "$(AppIdentifierPrefix)com.kulesza.carrot",
+          "$(AppIdentifierPrefix)com.kulesza.carrot.shared"
         ]
       }
     },
@@ -62,23 +66,8 @@
           "faceIDPermission": false
         }
       ],
+      "./plugins/withShareExtensionApiUrl",
       "@bacons/apple-targets",
-      "./plugins/withShareExtensionDisplayName",
-      [
-        "expo-sharing",
-        {
-          "ios": {
-            "enabled": true,
-            "extensionBundleIdentifier": "com.kulesza.carrot.ShareExtension",
-            "appGroupId": "group.com.kulesza.carrot",
-            "activationRule": {
-              "supportsText": true,
-              "supportsWebUrlWithMaxCount": 1,
-              "supportsImageWithMaxCount": 1
-            }
-          }
-        }
-      ],
       [
         "expo-image-picker",
         {

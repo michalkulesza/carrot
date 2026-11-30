@@ -52,6 +52,8 @@ _MAX_HTML_BYTES = 2 * 1024 * 1024
 _MAX_REDIRECTS = 5
 _CHALLENGE_STATUSES = (202, 403, 429, 503)
 _SOCIAL_SUFFIXES = ("instagram.com", "tiktok.com")
+# Must stay in sync with UNSUPPORTED_HOST_SUFFIXES in packages/shared/src/utils/importSource.ts
+# and apps/mobile/targets/share/UnsupportedHosts.swift.
 _UNSUPPORTED_SOCIAL_SUFFIXES = (
     "facebook.com", "fb.watch", "youtube.com", "youtu.be", "pinterest.com",
     "x.com", "twitter.com", "snapchat.com",

@@ -866,10 +866,6 @@
       "tiktok": "TikTok video"
     }
   },
-  "importSource": {
-    "unsupportedTitle": "Not supported",
-    "unsupportedMessage": "Links from this service can't be imported yet. Carrot imports recipe websites, Instagram and TikTok."
-  },
   "importJobs": {
     "openLink": "Open link",
     "queued": "Recipe import queued",

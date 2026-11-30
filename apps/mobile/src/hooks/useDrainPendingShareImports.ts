@@ -1,0 +1,71 @@
+import { useCallback, useEffect, useRef } from 'react'
+import { AppState } from 'react-native'
+import { useQueryClient } from '@tanstack/react-query'
+import { ApiError } from '@carrot/shared/api/errors'
+import { useApiClient } from '@carrot/shared/api/context'
+import { useAuth } from '../context/AuthContext'
+import { enqueueImport } from '../utils/enqueueImport'
+import {
+  claimPendingShareImports,
+  readPendingShareImageBase64,
+  readPendingShareImports,
+  removePendingShareImports,
+  type PendingShareImport,
+} from '../utils/pendingShareImports'
+
+const isPermanentFailure = (error: unknown): boolean =>
+  error instanceof ApiError && error.status >= 400 && error.status < 500 && error.status !== 401 && error.status !== 429
+
+const buildImportInput = async (item: PendingShareImport): Promise<Record<string, string> | null> => {
+  if (item.kind === 'url') return item.url ? { url: item.url } : null
+  if (item.kind === 'text') return item.text ? { text: item.text } : null
+
+  const imageBase64 = await readPendingShareImageBase64(item)
+  return imageBase64 ? { image_base64: imageBase64, mime_type: 'image/jpeg' } : null
+}
+
+export const useDrainPendingShareImports = () => {
+  const api = useApiClient()
+  const queryClient = useQueryClient()
+  const { user } = useAuth()
+  const drainingRef = useRef(false)
+  const userId = user?.id
+
+  const drain = useCallback(async () => {
+    if (drainingRef.current || !user) return
+
+    drainingRef.current = true
+    claimPendingShareImports(user.id)
+
+    try {
+      for (const item of readPendingShareImports()) {
+        const input = await buildImportInput(item)
+        if (!input) {
+          removePendingShareImports([item.idempotencyKey])
+          continue
+        }
+
+        try {
+          await enqueueImport(api, queryClient, item.kind, input, user, 'share_extension', item.idempotencyKey)
+          removePendingShareImports([item.idempotencyKey])
+        } catch (error) {
+          if (isPermanentFailure(error)) removePendingShareImports([item.idempotencyKey])
+        }
+      }
+    } finally {
+      drainingRef.current = false
+    }
+  }, [api, queryClient, user])
+
+  useEffect(() => {
+    if (!userId) return
+
+    void drain()
+
+    const subscription = AppState.addEventListener('change', (nextState) => {
+      if (nextState === 'active') void drain()
+    })
+
+    return () => subscription.remove()
+  }, [userId, drain])
+}

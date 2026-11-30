@@ -9,6 +9,8 @@ import { revokeGoogleSignin, signInWithGoogle } from '../utils/googleAuth'
 import { analytics } from '@carrot/shared/analytics'
 import type { AuthUser } from '@carrot/shared/types'
 import i18n from '../i18n'
+import { clearSharedToken, writeSharedToken } from '../utils/sharedAuthToken'
+import { clearPendingShareImports } from '../utils/pendingShareImports'
 
 const TOKEN_KEY = 'pk_auth_token'
 const PENDING_SIGNUP_KEY = 'pk_pending_signup'
@@ -72,6 +74,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       clearUserData()
       analytics.reset()
       void SecureStore.deleteItemAsync(TOKEN_KEY)
+      void clearSharedToken()
     }
 
     setUnauthorizedHandler(handleUnauthorized)
@@ -84,11 +87,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         const stored = await SecureStore.getItemAsync(TOKEN_KEY)
         if (stored) {
           setToken(stored)
+          void writeSharedToken(stored)
           const me = await mobileClient.getMe()
           setUser(me)
           syncAnalyticsUser(me)
           if (!me) {
             await SecureStore.deleteItemAsync(TOKEN_KEY)
+            await clearSharedToken()
             setToken(null)
           }
         }
@@ -111,6 +116,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const result = await mobileClient.login(email, password)
     if (result?.access_token) {
       await SecureStore.setItemAsync(TOKEN_KEY, result.access_token)
+      await writeSharedToken(result.access_token)
       setToken(result.access_token)
     }
     const me = await mobileClient.getMe()
@@ -122,6 +128,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const idToken = await signInWithGoogle()
     const result = await mobileClient.googleLogin(idToken)
     await SecureStore.setItemAsync(TOKEN_KEY, result.access_token)
+    await writeSharedToken(result.access_token)
     setToken(result.access_token)
     const me = await mobileClient.getMe()
     setUser(me)
@@ -163,6 +170,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     if (!signupToken) throw new Error('No pending signup')
     const result = await mobileClient.completeSignup(signupToken, password, nickname)
     await SecureStore.setItemAsync(TOKEN_KEY, result.access_token)
+    await writeSharedToken(result.access_token)
     setToken(result.access_token)
     await SecureStore.deleteItemAsync(PENDING_SIGNUP_KEY)
     const me = await mobileClient.getMe()
@@ -184,6 +192,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const logout = useCallback(async (): Promise<void> => {
     await mobileClient.logout().catch(() => {})
     await SecureStore.deleteItemAsync(TOKEN_KEY)
+    await clearSharedToken()
+    clearPendingShareImports()
     setToken(null)
     setUser(null)
     clearUserData()
@@ -194,6 +204,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     await mobileClient.deleteAccount()
     await revokeGoogleSignin()
     await SecureStore.deleteItemAsync(TOKEN_KEY)
+    await clearSharedToken()
+    clearPendingShareImports()
     setToken(null)
     setUser(null)
     clearUserData()
