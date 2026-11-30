@@ -1,4 +1,5 @@
 import {
+  useEffect,
   useRef,
   useState,
   type FocusEventHandler,
@@ -6,11 +7,13 @@ import {
   type RefObject,
 } from 'react'
 import { useTranslation } from 'react-i18next'
+import { trackAllergenCheckingSeen } from '@carrot/shared/analytics'
+import { isAllergenUnchecked } from '@carrot/shared/utils/allergenKeys'
 import type { RecipeTaxonomy } from '@carrot/shared/taxonomy'
 import type { RecipeOut } from '@carrot/shared/types'
 import type { EditState } from './helpers'
 import type { useRecipeDraft } from './useRecipeDraft'
-import AllergenUncertainNotice from './AllergenUncertainNotice'
+import AllergenStatusNotice from './AllergenStatusNotice'
 import EditDeleteZone from './EditDeleteZone'
 import { SectionHeading } from './EditControls'
 import RecipeRailBar from './RecipeRailBar'
@@ -145,8 +148,23 @@ const RecipeEditLayout = ({
     />
   )
   const spec = <EditSpecSheet draft={draft} onField={draftActions.setField} />
+  const allergenChecking = recipe.allergen_status === 'checking'
+  const hasCheckingLine =
+    allergenChecking &&
+    draft.components.some((component) =>
+      component.ingredients.some((_, index) =>
+        isAllergenUnchecked(component.ingredient_flags?.[index])
+      )
+    )
+
+  useEffect(() => {
+    if (hasCheckingLine) trackAllergenCheckingSeen(recipe.id, 'line')
+  }, [hasCheckingLine, recipe.id])
+
   const allergenNotice =
-    recipe.allergen_status === 'uncertain' ? <AllergenUncertainNotice /> : null
+    allergenChecking || recipe.allergen_status === 'uncertain' ? (
+      <AllergenStatusNotice recipeId={recipe.id} checking={allergenChecking} />
+    ) : null
   const notesField = (
     <PopupNotes
       value={notes}
@@ -189,6 +207,7 @@ const RecipeEditLayout = ({
             component={component}
             componentIndex={ci}
             textMode={textMode}
+            allergenChecking={allergenChecking}
             onChange={draftActions.setIngredient}
             onAdd={draftActions.addIngredient}
             onRemove={draftActions.removeIngredient}

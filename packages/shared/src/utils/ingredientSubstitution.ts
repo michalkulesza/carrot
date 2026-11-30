@@ -19,9 +19,10 @@ export function substituteIngredient<T extends SubstitutionComponent>(
   ingredients: string[],
   index: number,
   apply: boolean,
+  substitute?: string,
 ): T {
   const flag = component.ingredient_flags?.[index];
-  const display = apply ? flag?.substitute : flag?.original_display;
+  const display = apply ? (substitute ?? flag?.substitute) : flag?.original_display;
   if (!flag || !display || (apply && flag.substitute_applied)) return component;
   const result = { ...component };
   const originals: Record<string, string> = {};
@@ -40,6 +41,7 @@ export function substituteIngredient<T extends SubstitutionComponent>(
       i === index
         ? {
             ...flag,
+            substitute: apply ? display : flag.substitute,
             substitute_applied: apply,
             original_display: apply ? ingredients[index] : null,
             original_values: apply ? originals : null,
@@ -52,23 +54,26 @@ export function substituteIngredient<T extends SubstitutionComponent>(
 export interface SubstitutionTarget {
   ci: number;
   ii: number;
+  substitute?: string;
 }
 
 export const applyIngredientReplace = (
   components: SaveComponent[],
   ci: number,
   ii: number,
+  substitute?: string,
 ): SaveComponent[] | null => {
   const flag = components[ci].ingredient_flags?.[ii];
-  if (!flag?.substitute || flag.substitute_applied) return null;
+  const replacement = substitute ?? flag?.substitute;
+  if (!flag || !replacement || flag.substitute_applied) return null;
 
   return components.map((component, index) =>
     index !== ci
       ? component
       : {
-          ...substituteIngredient(component, component.ingredients, ii, true),
+          ...substituteIngredient(component, component.ingredients, ii, true, replacement),
           ingredients: component.ingredients.map((value, valueIndex) =>
-            valueIndex === ii ? flag.substitute! : value,
+            valueIndex === ii ? replacement : value,
           ),
         },
   );
@@ -101,12 +106,13 @@ const applyMany = (
     components: SaveComponent[],
     ci: number,
     ii: number,
+    substitute?: string,
   ) => SaveComponent[] | null,
 ): SaveComponent[] | null => {
   let result = components;
   let changed = false;
-  for (const { ci, ii } of targets) {
-    const next = applyOne(result, ci, ii);
+  for (const { ci, ii, substitute } of targets) {
+    const next = applyOne(result, ci, ii, substitute);
     if (!next) continue;
     result = next;
     changed = true;

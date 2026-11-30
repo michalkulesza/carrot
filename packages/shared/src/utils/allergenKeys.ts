@@ -1,8 +1,8 @@
 import type { AllergenFlag } from '../types'
 
 // EU-14 allergens plus common intolerances. Must stay in sync with
-// ALLERGENS in services/api/src/api/constants.py — the backend always
-// checks recipes against this full list, regardless of user preferences.
+// ALLERGENS in services/api/src/api/constants.py, which the backend checks
+// every recipe against in full.
 export const ALLERGEN_KEYS = [
   'gluten',
   'crustaceans',
@@ -60,13 +60,32 @@ export const matchesActiveAllergen = (
     )
   })
 
+const flagAllergenKeys = (flag: AllergenFlag | null | undefined): string[] =>
+  flag?.allergens ?? (flag?.allergen ? [flag.allergen] : [])
+
+export const matchedAllergens = (
+  flag: AllergenFlag | null | undefined,
+  activeAllergens: string[]
+): string[] =>
+  flagAllergenKeys(flag).filter((allergen) =>
+    matchesActiveAllergen(allergen, activeAllergens)
+  )
+
+export const isAllergenUnchecked = (flag: AllergenFlag | null | undefined) =>
+  flag?.allergens == null && !flag?.allergen
+
+export const isAllergenActive = (
+  flag: AllergenFlag | null | undefined,
+  activeAllergens: string[]
+) => matchedAllergens(flag, activeAllergens).length > 0
+
 // A resolved linked recipe is the source of truth for its ingredient's allergens,
 // so the line's own flag is dropped unless the user already applied its substitute.
 export const effectiveAllergenFlag = <T extends AllergenFlag>(
   flag: T | null | undefined
 ): T | null | undefined =>
   flag && flag.linked_allergens != null && !flag.substitute_applied
-    ? { ...flag, allergen: null, substitute: null }
+    ? { ...flag, allergen: null, allergens: null, substitute: null }
     : flag
 
 export const flagAllergens = (
@@ -75,7 +94,5 @@ export const flagAllergens = (
   const effective = effectiveAllergenFlag(flag)
   if (!effective || effective.substitute_applied) return []
 
-  return (
-    effective.linked_allergens ?? (effective.allergen ? [effective.allergen] : [])
-  )
+  return effective.linked_allergens ?? flagAllergenKeys(effective)
 }

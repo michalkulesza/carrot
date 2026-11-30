@@ -10,7 +10,7 @@ import secrets
 
 from fastapi import APIRouter, Depends, File, Header, HTTPException, Query, Request, UploadFile
 from fastapi.responses import StreamingResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import and_, delete, exists, insert, or_, select, text
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -46,7 +46,17 @@ from api.services.orphan_cleanup import delete_orphan_recipes
 from api.services.recipe_edit_locks import recipe_edit_locks
 from api.services.related_recipes import add_related_recipes
 from api.services.monitoring import report_service_failure
-from api.services.allergen_rechecks import enqueue_recipe_allergen_check, household_recheck_status
+from api.constants import ALLERGENS
+from api.services import allergen_substitutes
+from api.services.allergen_keys import (
+    EMPTY_FLAG,
+    analysis_text,
+    check_key,
+    flag_at,
+    components_fully_checked,
+    viewer_components,
+)
+from api.services.allergen_rechecks import active_allergens_for, ensure_allergen_checks, household_recheck_status
 from api.services.linked_recipes import (
     import_linked_recipe,
     normalize_link,
@@ -149,26 +159,80 @@ async def _link_recipe_to_household(session: AsyncSession, recipe_id: uuid.UUID,
     )
 
 
-_EMPTY_INGREDIENT_FLAG = {"allergen": None, "substitute": None, "substitute_applied": False, "original_display": None}
+class _StoredFlags:
+    """Stored ingredient flags that each edited line can claim once, by check key."""
+
+    def __init__(self, stored_components: list[dict]) -> None:
+        self._entries = [
+            {"component": component_index, "line": line_index, "flag": flag, "used": False,
+             "key": flag.get("checked_text") or check_key(analysis_text(stored["ingredients"][line_index], flag))}
+            for component_index, stored in enumerate(stored_components)
+            for line_index, flag in enumerate(stored.get("ingredient_flags") or [])
+            if flag and line_index < len(stored.get("ingredients") or [])
+        ]
+        self._kept: dict[tuple[int, int], dict] = {}
+
+    def keep_unchanged_lines(self, stored_components: list[dict], components: list[SaveComponent]) -> None:
+        for component_index, component in enumerate(components):
+            stored = stored_components[component_index] if component_index < len(stored_components) else {}
+            stored_ingredients = stored.get("ingredients") or []
+            for line_index, ingredient in enumerate(component.ingredients):
+                if line_index >= len(stored_ingredients) or ingredient != stored_ingredients[line_index]:
+                    continue
+                entry = self._find(lambda candidate: candidate["component"] == component_index and candidate["line"] == line_index)
+                if entry is not None:
+                    entry["used"] = True
+                    self._kept[(component_index, line_index)] = entry["flag"]
+
+    def kept(self, component_index: int, line_index: int) -> dict | None:
+        return self._kept.get((component_index, line_index))
+
+    def take(self, key: str, component_index: int) -> dict | None:
+        entry = (
+            self._find(lambda candidate: candidate["key"] == key and candidate["component"] == component_index)
+            or self._find(lambda candidate: candidate["key"] == key)
+        )
+        if entry is None:
+            return None
+        entry["used"] = True
+        return entry["flag"]
+
+    def _find(self, matches) -> dict | None:
+        return next((entry for entry in self._entries if not entry["used"] and matches(entry)), None)
 
 
-def _merge_ingredient_flags(stored: dict, component: SaveComponent) -> list[dict]:
-    stored_ingredients = stored.get("ingredients", [])
-    stored_flags = stored.get("ingredient_flags", [])
+def _restored_flag(flag: dict) -> dict:
+    if not flag.get("substitute_applied"):
+        return dict(flag)
+    return {**flag, "substitute_applied": False, "original_display": None, "original_values": None}
+
+
+def _applied_substitution_flag(incoming_flag, pool: _StoredFlags, component_index: int) -> dict:
+    original = pool.take(check_key(incoming_flag.original_display), component_index)
+    known = {"allergen": None, "allergens": None, "checked_text": None}
+    if original:
+        known = {key: original.get(key) for key in known}
+    return {**incoming_flag.model_dump(), **known}
+
+
+def _merge_ingredient_flags(
+    stored: dict, component: SaveComponent, pool: _StoredFlags | None = None, component_index: int = 0,
+) -> list[dict]:
+    if pool is None:
+        pool = _StoredFlags([stored])
+        pool.keep_unchanged_lines([stored], [component])
     incoming_flags = component.ingredient_flags or []
     merged = []
     for index, ingredient in enumerate(component.ingredients):
-        stored_flag = stored_flags[index] if index < len(stored_flags) else None
         incoming_flag = incoming_flags[index] if index < len(incoming_flags) else None
-        if stored_flag is not None and index < len(stored_ingredients) and ingredient == stored_ingredients[index]:
-            merged.append(stored_flag)
+        kept = pool.kept(component_index, index)
+        if kept is not None:
+            merged.append(kept)
         elif incoming_flag is not None and incoming_flag.substitute_applied and incoming_flag.original_display:
-            merged.append(incoming_flag.model_dump())
-        elif stored_flag and stored_flag.get("substitute_applied") and stored_flag.get("original_display") == ingredient:
-            # A restored substitution is still the flagged original, so skip waiting for the allergen recheck.
-            merged.append({**stored_flag, "substitute_applied": False, "original_display": None, "original_values": None})
+            merged.append(_applied_substitution_flag(incoming_flag, pool, component_index))
         else:
-            merged.append(dict(_EMPTY_INGREDIENT_FLAG))
+            found = pool.take(check_key(ingredient), component_index)
+            merged.append(_restored_flag(found) if found else dict(EMPTY_FLAG))
     return merged
 
 
@@ -279,14 +343,21 @@ def _build_recipe_out(
     recipe: Recipe,
     favourite_ids: set[uuid.UUID] | None = None,
     household_ids: list[uuid.UUID] | None = None,
+    viewer_allergens: frozenset[str] | None = None,
 ) -> RecipeOut:
     out = RecipeOut.model_validate(recipe)
+    if viewer_allergens is not None:
+        out.components = viewer_components(out.components, viewer_allergens)
     if recipe.author is not None:
         out.added_by = recipe.author.nickname or recipe.author.email
     if favourite_ids is not None:
         out.is_favourite = recipe.id in favourite_ids
     out.household_ids = household_ids or []
     return out
+
+
+async def _viewer_allergens(session: AsyncSession, user: User, household_id: uuid.UUID | None = None) -> frozenset[str]:
+    return await active_allergens_for(session, user.id, household_id or user.active_household_id)
 
 
 @router.get("/stats")
@@ -396,10 +467,11 @@ async def import_recipes(
             components=components,
         )
         sanitize_recipe(recipe)
+        recipe.allergens_complete = components_fully_checked(recipe.components)
         session.add(recipe)
         await session.flush()
         await _link_recipe_to_household(session, recipe.id, household_id)
-        await enqueue_recipe_allergen_check(session, recipe.id)
+        await ensure_allergen_checks(session, [recipe.id])
         await queue_recipe_embedding(session, recipe)
         count += 1
 
@@ -421,8 +493,9 @@ async def list_recipes(
     recipes = result.scalars().all()
     favourite_ids = await _get_favourite_ids(session, user.id)
     household_ids_map = await _get_household_ids_map(session, [r.id for r in recipes])
+    viewer_allergens = await _viewer_allergens(session, user, household_id)
     return [
-        _build_recipe_out(r, favourite_ids, household_ids_map.get(r.id))
+        _build_recipe_out(r, favourite_ids, household_ids_map.get(r.id), viewer_allergens)
         for r in recipes
     ]
 
@@ -440,8 +513,9 @@ async def list_my_recipes(
     recipes = result.scalars().all()
     favourite_ids = await _get_favourite_ids(session, user.id)
     household_ids_map = await _get_household_ids_map(session, [r.id for r in recipes])
+    viewer_allergens = await _viewer_allergens(session, user)
     return [
-        _build_recipe_out(r, favourite_ids, household_ids_map.get(r.id))
+        _build_recipe_out(r, favourite_ids, household_ids_map.get(r.id), viewer_allergens)
         for r in recipes
     ]
 
@@ -481,7 +555,8 @@ async def search_recipes(
         )).unique().all())
         favourite_ids = await _get_favourite_ids(session, user.id)
         household_ids_map = await _get_household_ids_map(session, [r.id for r in recipes])
-        return [_build_recipe_out(recipe, favourite_ids, household_ids_map.get(recipe.id)) for recipe in recipes]
+        viewer_allergens = await _viewer_allergens(session, user, household_id)
+        return [_build_recipe_out(recipe, favourite_ids, household_ids_map.get(recipe.id), viewer_allergens) for recipe in recipes]
     except Exception as error:
         log.warning("semantic_search_failed query_length=%d error=%s", len(query), type(error).__name__)
         report_service_failure("semantic_search", error=error)
@@ -571,12 +646,13 @@ async def save_recipe(
         components=without_self_links([c.model_dump() for c in body.components], body.source_url),
     )
     sanitize_recipe(recipe)
+    recipe.allergens_complete = components_fully_checked(recipe.components)
     session.add(recipe)
     await session.flush()
     await _link_recipe_to_household(session, recipe.id, household_id)
     _apply_taxonomy(recipe, body.taxonomy)
     await session.flush()
-    await enqueue_recipe_allergen_check(session, recipe.id)
+    await ensure_allergen_checks(session, [recipe.id])
     await queue_recipe_embedding(session, recipe)
     await session.commit()
     await session.refresh(recipe)
@@ -584,7 +660,7 @@ async def save_recipe(
     scope = get_scope_key("recipes", user.id, household_id)
     await broadcaster.publish(scope, {"type": "recipe_changed", "id": str(recipe.id)})
 
-    return _build_recipe_out(recipe, household_ids=[household_id])
+    return _build_recipe_out(recipe, household_ids=[household_id], viewer_allergens=await _viewer_allergens(session, user, household_id))
 
 
 @router.patch("/order", status_code=204)
@@ -630,7 +706,8 @@ async def get_recipe(
 
     favourite_ids = await _get_favourite_ids(session, user.id)
     household_ids_map = await _get_household_ids_map(session, [recipe.id])
-    return _build_recipe_out(recipe, favourite_ids, household_ids_map.get(recipe.id))
+    viewer_allergens = await _viewer_allergens(session, user, household_id)
+    return _build_recipe_out(recipe, favourite_ids, household_ids_map.get(recipe.id), viewer_allergens)
 
 
 @router.post("/{recipe_id}/public-share", response_model=RecipePublicShareOut)
@@ -711,7 +788,8 @@ async def update_recipe(
     recipe.edit_version = recipe.edit_version + 1
     components = _reconcile_component_derivatives(recipe.components or [], body.components)
     stored_components = recipe.components or []
-    ingredients_changed = len(components) != len(stored_components)
+    stored_flags = _StoredFlags(stored_components)
+    stored_flags.keep_unchanged_lines(stored_components, components)
     serialized_components = []
     all_steps_unchanged = True
     has_steps = False
@@ -720,13 +798,12 @@ async def update_recipe(
         value = component.model_dump()
         stored = stored_components[index] if index < len(stored_components) else {}
         ingredients_unchanged = component.ingredients == stored.get("ingredients", [])
-        ingredients_changed = ingredients_changed or not ingredients_unchanged
         steps_unchanged = component.steps == stored.get("steps", [])
         all_steps_unchanged = all_steps_unchanged and steps_unchanged
         if ingredients_unchanged:
             value["ingredient_flags"] = stored.get("ingredient_flags", [])
         else:
-            value["ingredient_flags"] = _merge_ingredient_flags(stored, component)
+            value["ingredient_flags"] = _merge_ingredient_flags(stored, component, stored_flags, index)
         if ingredients_unchanged and not value.get("ingredient_links"):
             value["ingredient_links"] = stored.get("ingredient_links", [])
         # Resolved ids are server-owned: keep a stored id only while its line still has the same link.
@@ -754,10 +831,12 @@ async def update_recipe(
     ]
     _apply_taxonomy(recipe, body.taxonomy)
 
-    await session.flush()
-    if ingredients_changed:
+    recipe.allergens_complete = components_fully_checked(recipe.components)
+    if not recipe.allergens_complete:
         recipe.allergen_status = "unknown"
-        await enqueue_recipe_allergen_check(session, recipe.id)
+
+    await session.flush()
+    await ensure_allergen_checks(session, [recipe.id])
     await queue_recipe_embedding(session, recipe)
     await session.commit()
     await session.refresh(recipe)
@@ -770,7 +849,55 @@ async def update_recipe(
     await broadcaster.publish(scope, {"type": "recipe_changed", "id": str(recipe.id)})
 
     household_ids_map = await _get_household_ids_map(session, [recipe.id])
-    return _build_recipe_out(recipe, household_ids=household_ids_map.get(recipe.id))
+    viewer_allergens = await _viewer_allergens(session, user, household_id)
+    return _build_recipe_out(recipe, household_ids=household_ids_map.get(recipe.id), viewer_allergens=viewer_allergens)
+
+
+class SubstituteRequest(BaseModel):
+    component: int = Field(ge=0)
+    line: int = Field(ge=0)
+    avoid: list[str] = Field(min_length=1, max_length=len(ALLERGENS))
+
+
+class SubstituteResponse(BaseModel):
+    substitute: str
+
+
+@router.post("/{recipe_id}/substitutes", response_model=SubstituteResponse)
+async def suggest_substitute(
+    recipe_id: uuid.UUID,
+    body: SubstituteRequest,
+    user: User = Depends(current_active_user),
+    session: AsyncSession = Depends(get_async_session),
+    household_id: uuid.UUID = Depends(get_active_household_id),
+) -> SubstituteResponse:
+    unknown = set(body.avoid) - set(ALLERGENS)
+    if unknown:
+        raise HTTPException(status_code=422, detail="invalid_allergen")
+
+    recipe = await session.scalar(
+        select(Recipe).where(Recipe.id == recipe_id, or_(Recipe.author_id == user.id, _recipe_filter(household_id)))
+    )
+    if recipe is None:
+        raise HTTPException(status_code=404, detail="Recipe not found")
+
+    components = recipe.components or []
+    ingredients = components[body.component].get("ingredients") or [] if body.component < len(components) else []
+    if body.line >= len(ingredients):
+        raise HTTPException(status_code=404, detail="Ingredient not found")
+
+    flag = flag_at(components[body.component], body.line)
+    line = analysis_text(ingredients[body.line], flag)
+    try:
+        substitute = await allergen_substitutes.get_substitute(session, line, body.avoid)
+        await session.commit()
+    except Exception as error:
+        log.warning("substitute_suggestion_failed error=%s", type(error).__name__)
+        report_service_failure("allergen_substitute", error=error)
+        raise HTTPException(status_code=502, detail="substitute_unavailable")
+    if substitute is None:
+        raise HTTPException(status_code=404, detail="no_substitute")
+    return SubstituteResponse(substitute=substitute)
 
 
 @router.get("/{recipe_id}/source")
@@ -806,7 +933,7 @@ async def dismiss_recipe_issue(
     await session.commit()
     await session.refresh(recipe)
     await broadcaster.publish(get_scope_key("recipes", user.id, household_id), {"type": "recipe_changed", "id": str(recipe.id)})
-    return _build_recipe_out(recipe)
+    return _build_recipe_out(recipe, viewer_allergens=await _viewer_allergens(session, user, household_id))
 
 
 async def _user_household_ids(session: AsyncSession, user_id: uuid.UUID) -> set[uuid.UUID]:
@@ -846,6 +973,8 @@ async def set_recipe_households(
         await _link_recipe_to_household(session, recipe_id, household_id)
 
     await delete_orphan_recipes(session, [recipe_id])
+    await session.flush()
+    await ensure_allergen_checks(session, [recipe_id])
     await session.commit()
 
     # Households the recipe left need the removal too, not just the ones it joined.
@@ -857,7 +986,8 @@ async def set_recipe_households(
     if recipe is None:
         raise HTTPException(status_code=404, detail="Recipe not found")
     household_ids_map = await _get_household_ids_map(session, [recipe.id])
-    return _build_recipe_out(recipe, household_ids=household_ids_map.get(recipe.id))
+    viewer_allergens = await _viewer_allergens(session, user)
+    return _build_recipe_out(recipe, household_ids=household_ids_map.get(recipe.id), viewer_allergens=viewer_allergens)
 
 
 @router.delete("/{recipe_id}/households/{household_id}", status_code=204)
@@ -909,7 +1039,8 @@ async def list_related_recipes(
     )).all())
     favourite_ids = await _get_favourite_ids(session, user.id)
     household_ids_map = await _get_household_ids_map(session, [r.id for r in recipes])
-    return [_build_recipe_out(recipe, favourite_ids, household_ids_map.get(recipe.id)) for recipe in recipes]
+    viewer_allergens = await _viewer_allergens(session, user, household_id)
+    return [_build_recipe_out(recipe, favourite_ids, household_ids_map.get(recipe.id), viewer_allergens) for recipe in recipes]
 
 
 @router.put("/{recipe_id}/related", response_model=list[RecipeOut])
@@ -939,7 +1070,8 @@ async def set_related_recipes(
     await broadcaster.publish(scope, {"type": "recipe_changed", "id": str(recipe_id)})
     favourite_ids = await _get_favourite_ids(session, user.id)
     household_ids_map = await _get_household_ids_map(session, [t.id for t in targets])
-    return [_build_recipe_out(recipe, favourite_ids, household_ids_map.get(recipe.id)) for recipe in targets]
+    viewer_allergens = await _viewer_allergens(session, user, household_id)
+    return [_build_recipe_out(recipe, favourite_ids, household_ids_map.get(recipe.id), viewer_allergens) for recipe in targets]
 
 
 @router.post("/{recipe_id}/linked-recipes", response_model=LinkedRecipeImportOut)

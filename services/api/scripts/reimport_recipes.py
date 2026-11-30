@@ -11,12 +11,11 @@ from api.models import (
     ImportResult,
     Recipe,
     RecipeSourceEvidence,
-    UserPreferences,
-    recipe_households_table,
 )
 from api.services import allergen_rechecks
 from api.config import settings
-from api.services.import_worker import _archive_thumbnail, _get_allergens
+from api.services.allergen_substitutes import apply_auto_substitutes
+from api.services.import_worker import _archive_thumbnail
 from api.services.linked_recipes import (
     existing_linked_ids,
     is_component_recipe,
@@ -38,7 +37,7 @@ class ReimportFailure(Exception):
         self.retryable = retryable
 
 
-async def _extract(url: str, allergens: list[str]) -> ImportResult:
+async def _extract(url: str, audience: allergen_rechecks.ImportAudience) -> ImportResult:
     usage = gemini.UsageTracker()
     outcome, metadata, source_capture = await acquire_and_extract_url(url, usage)
     if isinstance(outcome, FailedOutcome):
@@ -48,7 +47,9 @@ async def _extract(url: str, allergens: list[str]) -> ImportResult:
             FailureReason.UNKNOWN_ERROR,
         }
         raise ReimportFailure(outcome.reason.value.lower(), retryable=retryable)
-    extraction = await gemini.enrich_v2_recipe(outcome.recipe, allergens or None, usage)
+    extraction = await gemini.enrich_v2_recipe(outcome.recipe, audience.avoids_anything, usage)
+    if audience.auto_substitute:
+        await apply_auto_substitutes(extraction, audience.active_allergens)
     return ImportResult(
         stage="transcript", recipe=extraction, metadata=metadata, outcome=outcome.outcome,
         issue_codes=[issue.value for issue in outcome.issue_codes],
@@ -131,7 +132,7 @@ async def _restore_links_and_spawn(session, recipe: Recipe, previous_links: dict
         return
 
     await spawn_linked_imports(session, recipe, user_id=recipe.author_id, household_id=household_id)
-    await allergen_rechecks.enqueue_recipe_allergen_check(session, recipe.id)
+    await allergen_rechecks.ensure_allergen_checks(session, [recipe.id], refresh_links=True)
 
 
 async def _reimport_recipe(recipe_id: uuid.UUID, preview: bool = False) -> tuple[bool, bool, str]:
@@ -143,23 +144,12 @@ async def _reimport_recipe(recipe_id: uuid.UUID, preview: bool = False) -> tuple
         recipe_title = recipe.title
         source_url = recipe.source_url
         try:
-            household_id = await session.scalar(
-                select(recipe_households_table.c.household_id)
-                .where(recipe_households_table.c.recipe_id == recipe.id)
-                .order_by(recipe_households_table.c.added_at)
-                .limit(1)
-            )
-            allergens = await _get_allergens(
-                session,
-                recipe.author_id,
-                household_id,
-            )
-            result = await _extract(source_url, allergens)
-            preferences = await session.get(UserPreferences, recipe.author_id) if recipe.author_id else None
+            audience = await allergen_rechecks.reimport_audience(session, recipe)
+            result = await _extract(source_url, audience)
             previous_links = existing_linked_ids(recipe.components or [])
             before = _snapshot(recipe)
             previous_thumbnail = recipe.thumbnail_url
-            apply_extraction(recipe, result, bool(preferences and preferences.auto_substitute))
+            apply_extraction(recipe, result, audience.auto_substitute)
             decision = await _settle_thumbnail(recipe, previous_thumbnail, archive=not preview)
             if preview:
                 message = _format_preview(recipe_id, before, _snapshot(recipe), decision)

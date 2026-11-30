@@ -10,6 +10,7 @@ import { palette, settleSpring, useMotion } from '../../theme'
 import { styles } from './styles'
 
 interface AllergenCheckStatusProps {
+  queued: boolean
   status: AllergenRecheckStatus | null
 }
 
@@ -37,6 +38,9 @@ const RunningCard = ({ status }: { status: AllergenRecheckStatus }) => {
         </AppText>
       </View>
       <ProgressBar value={progress} trackTone="actionTrack" />
+      <AppText variant="tileMeta" tone="textSecondary">
+        {t('settings.allergenChecksBackground')}
+      </AppText>
     </View>
   )
 }
@@ -70,10 +74,12 @@ const DoneCard = ({ status }: { status: AllergenRecheckStatus }) => {
   )
 }
 
-const AllergenCheckStatus = ({ status }: AllergenCheckStatusProps) => {
+const AllergenCheckStatus = ({ queued, status }: AllergenCheckStatusProps) => {
   const { t } = useTranslation()
   const { entering, exiting, layout } = useMotion()
-  const announcement = status?.done
+  const announcement = !queued
+    ? null
+    : status?.done
     ? status.failed > 0
       ? t('settings.allergenRecheckFailed', { failed: status.failed })
       : t('settings.allergenRecheckComplete')
@@ -83,7 +89,7 @@ const AllergenCheckStatus = ({ status }: AllergenCheckStatusProps) => {
 
   useAnnounce(announcement)
 
-  if (!status || status.total === 0) return null
+  if (!queued || !status || status.total === 0) return null
 
   const phase = status.done ? 'done' : 'running'
 

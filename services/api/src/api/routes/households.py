@@ -27,7 +27,7 @@ from api.services import push as push_svc
 from api.services.embeddings import queue_recipe_embedding
 from api.services.orphan_cleanup import delete_orphan_recipes
 from api.users import User, current_active_user
-from api.services.allergen_rechecks import enqueue_household_allergen_checks
+from api.services.allergen_rechecks import ensure_after_joining, ensure_allergen_checks, household_audience_recipe_ids
 
 router = APIRouter(tags=["households"])
 
@@ -60,6 +60,7 @@ class HouseholdOut(BaseModel):
     allergens: list[str] | None = None
     invite_code: str
     recipe_count: int = 0
+    checks_queued: int = 0
 
 
 class MemberOut(BaseModel):
@@ -211,6 +212,7 @@ async def _detach_member(session: AsyncSession, household_id: uuid.UUID, user_id
     remaining_members = list(remaining_members_result.scalars().all())
     remaining_member_ids = [m.user_id for m in remaining_members]
 
+    copy_ids: list[uuid.UUID] = []
     for recipe in authored_recipes:
         copy = Recipe(
             author_id=None,
@@ -225,6 +227,8 @@ async def _detach_member(session: AsyncSession, household_id: uuid.UUID, user_id
             creator_handle=recipe.creator_handle,
             source_url=recipe.source_url,
             components=recipe.components,
+            allergen_status=recipe.allergen_status,
+            allergens_complete=recipe.allergens_complete,
             notes=recipe.notes,
             position=recipe.position,
             created_at=recipe.created_at,
@@ -234,6 +238,7 @@ async def _detach_member(session: AsyncSession, household_id: uuid.UUID, user_id
         copy.set_taxonomy(recipe.taxonomy)
         session.add(copy)
         await session.flush()
+        copy_ids.append(copy.id)
 
         related_result = await session.execute(
             select(recipe_related_recipes_table.c.recipe_id, recipe_related_recipes_table.c.related_recipe_id).where(
@@ -306,6 +311,9 @@ async def _detach_member(session: AsyncSession, household_id: uuid.UUID, user_id
     if was_only_admin and remaining_members:
         successor = min(remaining_members, key=lambda m: m.joined_at)
         successor.role = "admin"
+
+    if remaining_members:
+        await ensure_allergen_checks(session, copy_ids)
 
     if not remaining_members:
         await _wipe_if_empty(session, household_id)
@@ -422,6 +430,8 @@ async def join_household(
     session.add(HouseholdMember(household_id=household.id, user_id=user.id, role="member"))
     user.active_household_id = household.id
     session.add(user)
+    await session.flush()
+    await ensure_after_joining(session, household.id, user.id)
     await session.commit()
     return {"active_household_id": str(household.id)}
 
@@ -487,16 +497,21 @@ async def update_household(
             household.name = stripped
     if body.color is not None and body.color in PRESET_COLORS:
         household.color = body.color
+    started_avoiding = False
     if body.allergens is not None:
-        allergens_changed = household.allergens != body.allergens
+        started_avoiding = not household.allergens and bool(body.allergens)
         household.allergens = body.allergens
 
-    if body.allergens is not None and allergens_changed:
-        await enqueue_household_allergen_checks(session, household_id)
+    checks_queued = 0
+    if started_avoiding:
+        await session.flush()
+        checks_queued = await ensure_allergen_checks(session, await household_audience_recipe_ids(session, household_id))
 
     await session.commit()
     await session.refresh(household)
-    return await _household_out(session, household)
+    out = await _household_out(session, household)
+    out.checks_queued = checks_queued
+    return out
 
 
 @router.get("/households/{household_id}/members", response_model=list[MemberOut])
@@ -740,6 +755,8 @@ async def accept_invitation(
     session.add(user)
 
     household_id = inv.household_id
+    await session.flush()
+    await ensure_after_joining(session, household_id, user.id)
     await session.commit()
     background_tasks.add_task(push_svc.retract_in_background, user.id, collapse_id=f"invite:{invitation_id}")
     return {"active_household_id": str(household_id)}

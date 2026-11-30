@@ -118,12 +118,9 @@ const PublicRecipeDetailContent = ({
           sessionAdded={new Set()}
           checkedIngredients={checkedIngredients}
           onToggleIngredient={toggle}
-          onReplaceIngredient={() => {}}
-          onRestoreIngredient={() => {}}
           onAddIngredient={() => {}}
           onAddAllIngredients={() => {}}
           fontSizeIndex={fontSizeIndex}
-          readOnly
         />
         {components.map((component, index) => (
           <ViewComponent
@@ -131,9 +128,6 @@ const PublicRecipeDetailContent = ({
             comp={component}
             unitSystem="metric"
             single={components.length === 1}
-            activeAllergens={[]}
-            onReplaceIngredient={() => {}}
-            onRestoreIngredient={() => {}}
             recipeId={token}
             recipeTitle={r.title}
             componentIndex={index}

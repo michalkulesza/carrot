@@ -15,7 +15,6 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from api.config import settings
 from api.database import async_session_maker
 from api.models import (
-    Household,
     HouseholdMember,
     ImportFailureCode,
     ImportJob,
@@ -38,7 +37,14 @@ from api.services import push as push_svc
 from api.services import r2 as r2_svc
 from api.services.image_fetch import ImageFetchError, fetch_image
 from api.services.embeddings import queue_recipe_embedding
-from api.services.allergen_rechecks import recover_running_jobs, settle_allergen_status, worker_loop as allergen_recheck_worker_loop
+from api.services.allergen_rechecks import (
+    ImportAudience,
+    import_audience,
+    recover_running_jobs,
+    settle_allergen_status,
+    worker_loop as allergen_recheck_worker_loop,
+)
+from api.services.allergen_substitutes import apply_auto_substitutes
 from api.services.embeddings import _vector_literal, build_embedding_document, embedding_document_hash, generate_embedding
 from api.services.health_probe import run_health_probe
 from api.services.taxonomy_backfill import run_taxonomy_backfill
@@ -113,9 +119,12 @@ def _record_residential(job: ImportJob, attempt: tuple[str, str] | None) -> None
         job.residential_step, job.residential_outcome = attempt[0][:16], attempt[1][:32]
 
 
-async def _enrich_v2(extracted, allergens: list[str], usage: gemini_svc.UsageTracker):
+async def _enrich_v2(extracted, audience: ImportAudience, usage: gemini_svc.UsageTracker):
     try:
-        return await gemini_svc.enrich_v2_recipe(extracted, allergens or None, usage)
+        recipe = await gemini_svc.enrich_v2_recipe(extracted, audience.avoids_anything, usage)
+        if audience.auto_substitute:
+            await apply_auto_substitutes(recipe, audience.active_allergens)
+        return recipe
     except TimeoutError:
         raise ImportPipelineFailure(FailureReason.MODEL_TIMEOUT.value.lower(), "enrichment") from None
     except ValidationError:
@@ -129,6 +138,13 @@ async def _enrich_v2(extracted, allergens: list[str], usage: gemini_svc.UsageTra
         else:
             reason = FailureReason.INVALID_MODEL_RESPONSE.value.lower()
         raise ImportPipelineFailure(reason, "enrichment") from None
+
+
+def _auto_substituted_count(components: list[dict]) -> int:
+    return sum(
+        bool(flag and flag.get("substitute_applied"))
+        for component in components for flag in component.get("ingredient_flags") or []
+    )
 
 
 def _normalize_ingredient_punctuation(value: str) -> str:
@@ -158,19 +174,6 @@ def _normalize_ingredient_punctuation(value: str) -> str:
         index += 1
 
     return normalized
-
-
-async def _get_allergens(
-    session,
-    user_id: uuid.UUID | None,
-    household_id: uuid.UUID | None,
-):
-    household = await session.get(Household, household_id) if household_id is not None else None
-
-    household_allergens = set(household.allergens) if household and household.allergens else set()
-    preferences = await session.get(UserPreferences, user_id) if user_id is not None else None
-    personal_allergens = set(preferences.personal_allergens) if preferences and preferences.personal_allergens else set()
-    return list(household_allergens | personal_allergens)
 
 
 async def _archive_thumbnail(recipe: Recipe) -> None:
@@ -336,7 +339,7 @@ async def _find_duplicate_recipe_id(session, job: ImportJob) -> uuid.UUID | None
     return None
 
 
-async def _run_pipeline(job: ImportJob, allergens: list[str]) -> ImportResult:
+async def _run_pipeline(job: ImportJob, audience: ImportAudience) -> ImportResult:
     if job.kind == ImportJobKind.URL:
         usage = gemini_svc.UsageTracker()
         captured_html = job.input.get("captured_html")
@@ -347,7 +350,7 @@ async def _run_pipeline(job: ImportJob, allergens: list[str]) -> ImportResult:
             outcome, metadata, source_capture = await acquire_and_extract_url(job.input["url"], usage)
         if isinstance(outcome, FailedOutcome):
             raise ImportPipelineFailure(outcome.reason.value.lower(), outcome.failed_stage.value, _residential_attempt(outcome), _failure_summary(outcome))
-        recipe = await _enrich_v2(outcome.recipe, allergens, usage)
+        recipe = await _enrich_v2(outcome.recipe, audience, usage)
         return ImportResult(
             stage="transcript", recipe=recipe, metadata=metadata,
             outcome=outcome.outcome, issue_codes=[code.value for code in outcome.issue_codes],
@@ -360,7 +363,7 @@ async def _run_pipeline(job: ImportJob, allergens: list[str]) -> ImportResult:
         outcome = await extract_pasted_text(job.input["text"], usage)
         if isinstance(outcome, FailedOutcome):
             raise ImportPipelineFailure(outcome.reason.value.lower(), outcome.failed_stage.value, summary=_failure_summary(outcome))
-        recipe = await _enrich_v2(outcome.recipe, allergens, usage)
+        recipe = await _enrich_v2(outcome.recipe, audience, usage)
         return ImportResult(
             stage="transcript", recipe=recipe, metadata=ImportMetadata(),
             outcome=outcome.outcome, issue_codes=[code.value for code in outcome.issue_codes],
@@ -396,7 +399,7 @@ async def _run_pipeline(job: ImportJob, allergens: list[str]) -> ImportResult:
         outcome = await extract_image_transcript(transcript, usage)
         if isinstance(outcome, FailedOutcome):
             raise ImportPipelineFailure(outcome.reason.value.lower(), outcome.failed_stage.value, summary=_failure_summary(outcome))
-        recipe = await _enrich_v2(outcome.recipe, allergens, usage)
+        recipe = await _enrich_v2(outcome.recipe, audience, usage)
         return ImportResult(
             stage="transcript", recipe=recipe, metadata=ImportMetadata(),
             outcome=outcome.outcome, issue_codes=[code.value for code in outcome.issue_codes],
@@ -539,9 +542,9 @@ async def _process_job_in_scope(job_id: uuid.UUID) -> None:
                     await _event_for_job(session, job, "import_job.failed")
                     await session.commit()
                     return
-            allergens = await _get_allergens(session, job.user_id, job.household_id)
+            audience = await import_audience(session, job.user_id, job.household_id, job.parent_recipe_id)
             session.expunge(job)
-        result = await _run_pipeline(job, allergens)
+        result = await _run_pipeline(job, audience)
         async with async_session_maker() as session:
             current = await session.scalar(select(ImportJob).where(ImportJob.id == job_id).with_for_update())
             if current is None or current.status == ImportJobStatus.CANCELLED:
@@ -609,9 +612,14 @@ async def _process_job_in_scope(job_id: uuid.UUID) -> None:
                     used_residential_proxy=current.residential_step is not None,
                     has_nutrition=recipe.nutrition_status != "unknown",
                 )
+            auto_substituted = _auto_substituted_count(recipe.components or [])
             await session.commit()
             if analytics_event is not None:
                 await analytics_svc.track_recipe_imported(**analytics_event)
+            if auto_substituted:
+                await analytics_svc.track_allergen_substitute_applied(
+                    user_id=current.user_id, auto=True, count=auto_substituted,
+                )
             report_missing_critical_fields(
                 input_kind=source_kind,
                 source_kind=source_kind,

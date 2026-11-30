@@ -64,8 +64,9 @@ const AllergiesSection = ({
           scopeLabel={scopeLabel}
           onSave={onSaveAllergens}
         />
-        {allergenRecheckStatus && (
+        {allergenRecheckStatus && allergenRecheckStatus.total > 0 && (
           <p className="text-xs text-zinc-500" role="status">
+            {t('settings.allergenChecksBackground')}{' '}
             {allergenRecheckStatus.done
               ? allergenRecheckStatus.failed > 0
                 ? t('settings.allergenRecheckFailed', {

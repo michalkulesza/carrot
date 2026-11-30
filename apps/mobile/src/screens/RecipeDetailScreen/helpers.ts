@@ -10,7 +10,7 @@ import type {
 } from '@carrot/shared/types'
 import { EMPTY_TAXONOMY, type RecipeTaxonomy } from '@carrot/shared/taxonomy'
 import { getImperialCupQty } from '@carrot/shared/utils/ingredientScaling'
-import { effectiveAllergenFlag } from '@carrot/shared/utils/allergenKeys'
+import { effectiveAllergenFlag, isAllergenUnchecked, matchedAllergens, matchesActiveAllergen } from '@carrot/shared/utils/allergenKeys'
 import {
   getIngredientQuantityCount,
   parseIngredient,
@@ -35,22 +35,13 @@ export const parseFontSizeIndex = (value: string | null) => {
 
 export const capitalizeFirst = (s: string) => s.charAt(0).toUpperCase() + s.slice(1)
 
-export const matchesActiveAllergen = (
-  allergen: string | null,
-  activeAllergens: string[],
-) =>
-  !!allergen &&
-  activeAllergens.some((activeAllergen) => {
-    const flagged = allergen.toLowerCase()
-    const active = activeAllergen.toLowerCase()
-    return flagged === active || flagged.includes(active) || active.includes(flagged)
-  })
-
 export const collectMatchedAllergens = (components: SaveComponent[], activeAllergens: string[]) => {
-  const flagged = components.flatMap((component) =>
-    (component.ingredient_flags ?? []).flatMap((flag) => [flag?.allergen ?? null, ...(flag?.linked_allergens ?? [])]),
+  const matched = components.flatMap((component) =>
+    (component.ingredient_flags ?? []).flatMap((flag) => [
+      ...matchedAllergens(flag, activeAllergens),
+      ...(flag?.linked_allergens ?? []).filter((allergen) => matchesActiveAllergen(allergen, activeAllergens)),
+    ]),
   )
-  const matched = flagged.filter((allergen): allergen is string => matchesActiveAllergen(allergen, activeAllergens))
 
   return [...new Map(matched.map((allergen) => [allergen.toLowerCase(), allergen])).values()]
 }
@@ -257,6 +248,13 @@ export const getSourceHost = (sourceUrl: string | null) => {
   }
 }
 
+export const getCheckingLines = (recipe: RecipeOut): boolean[][] | null =>
+  recipe.allergen_status === 'checking'
+    ? recipe.components.map((component) =>
+        component.ingredients.map((_, index) => isAllergenUnchecked(component.ingredient_flags?.[index])),
+      )
+    : null
+
 export interface IngredientEntry {
   key: string
   ingredient: string
@@ -264,6 +262,7 @@ export interface IngredientEntry {
   shoppingListValue: string
   shoppingCategory: ShoppingCategory
   allergenFlag: AllergenFlag | null
+  checking: boolean
   linkedRecipeUrl: string | null
   linkedRecipeKind: IngredientLinkKind | null
   linkedRecipeId: string | null
@@ -292,6 +291,7 @@ export const buildIngredientGroups = (
   unitSystem: string,
   servingScale: number,
   cupUnit: string,
+  recipeChecking: boolean,
 ): IngredientGroup[] =>
   components
     .map((component, componentIndex) => {
@@ -311,6 +311,7 @@ export const buildIngredientGroups = (
           shoppingListValue: servingScale === 1 && originalValue ? originalValue : ingredient,
           shoppingCategory: component.shopping_list_categories?.[ingredientIndex] ?? 'other',
           allergenFlag: effectiveAllergenFlag(flag) ?? null,
+          checking: recipeChecking && isAllergenUnchecked(flag),
           linkedRecipeUrl: component.ingredient_links?.[ingredientIndex] ?? null,
           linkedRecipeKind: component.ingredient_link_kinds?.[ingredientIndex] ?? null,
           linkedRecipeId: component.linked_recipe_ids?.[ingredientIndex] ?? null,

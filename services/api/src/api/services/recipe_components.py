@@ -1,6 +1,7 @@
 """Serialize extracted components consistently for imports and reimports."""
 
 from api.models import RecipeExtraction, ShoppingCategory
+from api.services.allergen_keys import check_key, legacy_allergen
 
 
 def serialize_components(extraction: RecipeExtraction, auto_substitute: bool) -> list[dict]:
@@ -32,7 +33,7 @@ def serialize_components(extraction: RecipeExtraction, auto_substitute: bool) ->
             "name_evidence": component.name_evidence,
         }
         for index, ingredient in enumerate(component.ingredients):
-            applied = bool(auto_substitute and ingredient.allergen and ingredient.substitute)
+            applied = bool(auto_substitute and ingredient.allergens and ingredient.substitute)
             originals = None
             if applied:
                 originals = {}
@@ -44,7 +45,9 @@ def serialize_components(extraction: RecipeExtraction, auto_substitute: bool) ->
                     value[field][index] = ingredient.substitute
                 value["ingredients"][index] = ingredient.substitute
             value["ingredient_flags"].append({
-                "allergen": ingredient.allergen, "substitute": ingredient.substitute,
+                "allergen": legacy_allergen(ingredient.allergens), "allergens": ingredient.allergens,
+                "checked_text": check_key(original[index]) if ingredient.allergens is not None else None,
+                "substitute": ingredient.substitute,
                 "substitute_applied": applied,
                 "original_display": original[index] if applied else None,
                 "original_values": originals,

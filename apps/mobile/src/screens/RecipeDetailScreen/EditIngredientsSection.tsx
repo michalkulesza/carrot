@@ -6,6 +6,7 @@ import type { EditComponent } from './helpers'
 
 interface EditIngredientsSectionProps {
   components: EditComponent[]
+  checkingLines: boolean[][] | null
   onNameChange: (ci: number, name: string) => void
   onOpenIngredient: (ci: number, ii: number) => void
   onAddIngredient: (ci: number) => void
@@ -15,6 +16,7 @@ const SECTION_TOP_GAP = 32
 
 const EditIngredientsSection = ({
   components,
+  checkingLines,
   onNameChange,
   onOpenIngredient,
   onAddIngredient,
@@ -30,6 +32,7 @@ const EditIngredientsSection = ({
         <EditIngredientGroupCard
           key={ci}
           comp={comp}
+          checkingLines={checkingLines?.[ci]}
           ci={ci}
           multiComponent={multiComponent}
           onNameChange={onNameChange}

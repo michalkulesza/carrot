@@ -9,7 +9,6 @@ import {
   getScaledIngredientValues,
 } from './helpers'
 import { effectiveAllergenFlag } from '@carrot/shared/utils/allergenKeys'
-import AllergenPopover from './AllergenPopover'
 import LinkedAllergenBadges from './LinkedAllergenBadges'
 import LinkedRecipeLink from './LinkedRecipeLink'
 
@@ -37,12 +36,9 @@ const UnifiedIngredientList = ({
   sessionAdded,
   checkedIngredients,
   onToggleIngredient,
-  onReplaceIngredient,
-  onRestoreIngredient,
   onAddIngredient,
   onAddAllIngredients,
   fontSizeIndex,
-  readOnly = false,
   collapsible = false,
   onOpenRecipe,
   recipeId,
@@ -55,12 +51,9 @@ const UnifiedIngredientList = ({
   sessionAdded: Set<string>
   checkedIngredients: Set<string>
   onToggleIngredient: (key: string) => void
-  onReplaceIngredient: (componentIndex: number, ingredientIndex: number) => void
-  onRestoreIngredient: (componentIndex: number, ingredientIndex: number) => void
   onAddIngredient: (componentIndex: number, ingredientIndex: number) => void
   onAddAllIngredients: () => void
   fontSizeIndex: number
-  readOnly?: boolean
   collapsible?: boolean
   onOpenRecipe?: (id: string) => void
   recipeId?: string
@@ -139,7 +132,8 @@ const UnifiedIngredientList = ({
                 component.ingredient_flags?.[ingredientIndex]
               )
               const link = component.ingredient_links?.[ingredientIndex]
-              const linkKind = component.ingredient_link_kinds?.[ingredientIndex]
+              const linkKind =
+                component.ingredient_link_kinds?.[ingredientIndex]
               const linkLabel =
                 linkKind === 'external'
                   ? t('recipes.openLink')
@@ -192,18 +186,6 @@ const UnifiedIngredientList = ({
                     allergens={flag?.linked_allergens}
                     activeAllergens={activeAllergens}
                   />
-                  {!readOnly && flag && (
-                    <AllergenPopover
-                      flag={flag}
-                      activeAllergens={activeAllergens}
-                      onReplace={() =>
-                        onReplaceIngredient(componentIndex, ingredientIndex)
-                      }
-                      onRestore={() =>
-                        onRestoreIngredient(componentIndex, ingredientIndex)
-                      }
-                    />
-                  )}
                   {addMode && (
                     <button
                       type="button"

@@ -6,6 +6,8 @@ from uuid import uuid4
 
 import pytest
 
+from api.services.allergen_rechecks import ImportAudience
+
 from api.services import r2 as r2_svc
 
 SCRIPTS = Path(__file__).resolve().parents[1] / "scripts"
@@ -99,7 +101,7 @@ async def test_preview_rolls_back_and_never_calls_r2(monkeypatch) -> None:
     r2_upload = Mock()
     monkeypatch.setattr(r2_svc, "upload_image", r2_upload)
     monkeypatch.setattr(reimport, "async_session_maker", lambda: session)
-    monkeypatch.setattr(reimport, "_get_allergens", AsyncMock(return_value=[]))
+    monkeypatch.setattr(reimport.allergen_rechecks, "reimport_audience", AsyncMock(return_value=ImportAudience(False, frozenset(), False)))
     monkeypatch.setattr(reimport, "_extract", AsyncMock(return_value=_result()))
     monkeypatch.setattr(reimport, "existing_linked_ids", lambda _components: {})
     monkeypatch.setattr(reimport, "_archive_thumbnail", archive)

@@ -8,6 +8,7 @@
     "./api/client": "./src/api/client.ts",
     "./api/context": "./src/api/context.ts",
     "./api/errors": "./src/api/errors.ts",
+    "./api/substituteQuery": "./src/api/substituteQuery.ts",
     "./hooks/useRecipes": "./src/hooks/useRecipes.ts",
     "./hooks/useMealPlan": "./src/hooks/useMealPlan.ts",
     "./hooks/useMealPlanDays": "./src/hooks/useMealPlanDays.ts",

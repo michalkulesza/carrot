@@ -6,11 +6,13 @@ from uuid import uuid4
 import pytest
 from fastapi import HTTPException
 
-from api.models import AllergenFlag, ImportJob, ImportJobStatus, ImportMetadata, ImportResult, LinkedRecipeImportRequest, RecipeExtraction
+from api.models import ImportJob, ImportJobStatus, ImportMetadata, ImportResult, LinkedRecipeImportRequest, RecipeExtraction
 from api.taxonomy import RecipeTaxonomy
 from api.routes import imports as imports_route
 from api.routes import recipes as recipes_route
-from api.services import allergen_rechecks, import_worker, linked_recipes
+from api.services import allergen_rechecks, gemini, import_worker, linked_recipes
+from api.services.allergen_keys import check_key
+from api.services.allergen_rechecks import ImportAudience
 
 
 class FakeSession:
@@ -185,7 +187,7 @@ def spawn_mocks(monkeypatch):
     monkeypatch.setattr(linked_recipes, "_household_recipes_by_url", mocks.existing)
     monkeypatch.setattr(linked_recipes, "add_related_recipes", mocks.related)
     monkeypatch.setattr(linked_recipes, "_event_for_job", mocks.event)
-    monkeypatch.setattr(allergen_rechecks, "enqueue_recipe_allergen_check", mocks.enqueue)
+    monkeypatch.setattr(allergen_rechecks, "ensure_allergen_checks", mocks.enqueue)
     return mocks
 
 
@@ -223,7 +225,7 @@ async def test_spawn_reuses_existing_household_recipe(spawn_mocks) -> None:
 
     assert parent.components[0]["linked_recipe_ids"] == [str(existing_id), None]
     spawn_mocks.related.assert_awaited_once()
-    spawn_mocks.enqueue.assert_awaited_once_with(session, parent.id)
+    spawn_mocks.enqueue.assert_awaited_once_with(session, [parent.id], refresh_links=True)
     assert session.scalar.await_count == 1
 
 
@@ -255,7 +257,7 @@ async def test_attach_links_parent_and_rechecks_it(spawn_mocks) -> None:
     assert parent.components[0]["linked_recipe_ids"] == [str(child.id)]
     assert parent.edit_version == 2
     spawn_mocks.related.assert_awaited_once_with(session, parent.id, [child.id])
-    spawn_mocks.enqueue.assert_awaited_once_with(session, parent.id)
+    spawn_mocks.enqueue.assert_awaited_once_with(session, [parent.id], refresh_links=True)
 
 
 @pytest.mark.asyncio
@@ -294,10 +296,10 @@ async def _run_recheck(monkeypatch, found_allergen):
     parent_id = uuid4()
     enqueue = AsyncMock()
     monkeypatch.setattr(allergen_rechecks, "async_session_maker", lambda: session)
-    monkeypatch.setattr(allergen_rechecks, "_allergens_for_recipe", AsyncMock(return_value=["milk"]))
     monkeypatch.setattr(allergen_rechecks, "_publish_recipe_changed", AsyncMock())
-    monkeypatch.setattr(allergen_rechecks, "enqueue_recipe_allergen_check", enqueue)
-    monkeypatch.setattr(allergen_rechecks.gemini_svc, "analyze_allergens", AsyncMock(return_value=[AllergenFlag(allergen=found_allergen)]))
+    monkeypatch.setattr(allergen_rechecks, "ensure_allergen_checks", enqueue)
+    found = [found_allergen] if found_allergen else []
+    monkeypatch.setattr(allergen_rechecks.gemini_svc, "analyze_allergens", AsyncMock(return_value=[gemini._IngredientFlag(allergens=found)]))
     monkeypatch.setattr(linked_recipes, "parent_recipe_ids", AsyncMock(return_value=[parent_id]))
 
     await allergen_rechecks._process(child.id, 1)
@@ -317,7 +319,8 @@ async def test_recheck_with_changed_summary_enqueues_parents(monkeypatch) -> Non
     enqueue, parent_id = await _run_recheck(monkeypatch, None)
 
     enqueue.assert_awaited_once()
-    assert enqueue.await_args.args[1] == parent_id
+    assert enqueue.await_args.args[1] == [parent_id]
+    assert enqueue.await_args.kwargs == {"refresh_links": True}
 
 
 def _job_row(status, **fields):
@@ -359,7 +362,7 @@ async def test_import_linked_recipe_attaches_existing_household_recipe(spawn_moc
 
     assert result == (existing_id, None)
     assert parent.components[0]["linked_recipe_ids"] == [str(existing_id)]
-    spawn_mocks.enqueue.assert_awaited_once_with(session, parent.id)
+    spawn_mocks.enqueue.assert_awaited_once_with(session, [parent.id], refresh_links=True)
 
 
 @pytest.mark.asyncio
@@ -557,7 +560,8 @@ async def test_stale_requeue_only_selects_running_jobs(monkeypatch) -> None:
 
 
 @pytest.mark.asyncio
-async def test_list_recipes_excludes_recipes_of_waiting_imports() -> None:
+async def test_list_recipes_excludes_recipes_of_waiting_imports(monkeypatch) -> None:
+    monkeypatch.setattr(recipes_route, "_viewer_allergens", AsyncMock(return_value=frozenset()))
     statements = []
 
     class Result:
@@ -607,7 +611,7 @@ async def _run_worker_job(monkeypatch, child_job_ids):
     result = SimpleNamespace(outcome="complete", source_capture={}, issue_codes=[], stage="transcript")
     monkeypatch.setattr(import_worker, "async_session_maker", lambda: next(sessions))
     monkeypatch.setattr(import_worker, "_find_duplicate_recipe_id", AsyncMock(return_value=None))
-    monkeypatch.setattr(import_worker, "_get_allergens", AsyncMock(return_value=[]))
+    monkeypatch.setattr(import_worker, "import_audience", AsyncMock(return_value=ImportAudience(False, frozenset(), False)))
     monkeypatch.setattr(import_worker, "_run_pipeline", AsyncMock(return_value=result))
     monkeypatch.setattr(import_worker, "_save_recipe", AsyncMock(return_value=_recipe()))
     monkeypatch.setattr(import_worker, "spawn_linked_imports", AsyncMock(return_value=child_job_ids))
@@ -689,7 +693,7 @@ async def test_mark_link_external_updates_parent_and_rechecks(spawn_mocks) -> No
 
     assert parent.components[0]["ingredient_link_kinds"] == ["external", "recipe"]
     assert parent.edit_version == 2
-    spawn_mocks.enqueue.assert_awaited_once_with(session, parent.id)
+    spawn_mocks.enqueue.assert_awaited_once_with(session, [parent.id], refresh_links=True)
 
 
 @pytest.mark.asyncio
@@ -842,6 +846,7 @@ async def test_personal_job_membership_requires_parent_owned_by_job_user() -> No
 
 @pytest.mark.asyncio
 async def test_save_recipe_without_household_stays_personal(monkeypatch) -> None:
+    monkeypatch.setattr(import_worker, "settle_allergen_status", AsyncMock())
     link = AsyncMock()
     monkeypatch.setattr(import_worker, "_link_recipe_to_household", link)
     monkeypatch.setattr(import_worker, "_archive_thumbnail", AsyncMock())
@@ -885,9 +890,16 @@ def test_job_out_tolerates_missing_household() -> None:
     assert imports_route._job_out(job, None).household_id is None
 
 
+def _checked(components):
+    return [
+        {**component, "ingredient_flags": [{"allergens": [], "checked_text": check_key(line)} for line in component["ingredients"]]}
+        for component in components
+    ]
+
+
 async def _settled(monkeypatch, allergens, components, child=None, source_url="https://p.test/r"):
-    recipe = _recipe(allergen_status="uncertain", components=components, source_url=source_url)
-    monkeypatch.setattr(allergen_rechecks, "_allergens_for_recipe", AsyncMock(return_value=allergens))
+    recipe = _recipe(allergen_status="uncertain", components=_checked(components), source_url=source_url)
+    monkeypatch.setattr(allergen_rechecks, "recipe_audience_avoids_anything", AsyncMock(return_value=bool(allergens)))
 
     await allergen_rechecks.settle_allergen_status(FakeSession([child] if child else []), recipe)
 
@@ -904,7 +916,7 @@ async def test_settle_without_allergens_is_unknown_and_skips_link_resolution(mon
     recipe = await _settled(monkeypatch, [], components)
 
     assert recipe.allergen_status == "unknown"
-    assert recipe.components == components
+    assert recipe.allergens_complete is True
     resolve.assert_not_awaited()
 
 
@@ -926,20 +938,3 @@ async def test_settle_with_unresolved_recipe_link_is_uncertain_until_child_is_an
     child.allergen_status = "analyzed"
     recipe = await _settled(monkeypatch, ["milk"], [component], child=child)
     assert recipe.allergen_status == "analyzed"
-
-
-@pytest.mark.asyncio
-async def test_recheck_without_allergens_marks_unknown_and_does_not_enqueue_parents(monkeypatch) -> None:
-    child = _recipe(components=[{"ingredients": ["1 cup milk"], "ingredient_flags": [{"allergen": None}]}])
-    session = RecheckSession(child)
-    enqueue = AsyncMock()
-    monkeypatch.setattr(allergen_rechecks, "async_session_maker", lambda: session)
-    monkeypatch.setattr(allergen_rechecks, "_allergens_for_recipe", AsyncMock(return_value=[]))
-    monkeypatch.setattr(allergen_rechecks, "_publish_recipe_changed", AsyncMock())
-    monkeypatch.setattr(allergen_rechecks, "enqueue_recipe_allergen_check", enqueue)
-    monkeypatch.setattr(linked_recipes, "parent_recipe_ids", AsyncMock(return_value=[uuid4()]))
-
-    await allergen_rechecks._process(child.id, 1)
-
-    assert child.allergen_status == "unknown"
-    enqueue.assert_not_awaited()

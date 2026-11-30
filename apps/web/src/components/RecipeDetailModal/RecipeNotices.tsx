@@ -1,6 +1,6 @@
-import { useTranslation } from 'react-i18next'
 import { useDismissRecipeIssue } from '@carrot/shared/hooks/useRecipes'
 import type { RecipeOut } from '@carrot/shared/types'
+import AllergenStatusNotice from './AllergenStatusNotice'
 import RecipeIssueBanner from './RecipeIssueBanner'
 
 interface RecipeNoticesProps {
@@ -16,8 +16,11 @@ const RecipeNotices = ({
   spacingClassName = '',
   hideAllergenNotice = false,
 }: RecipeNoticesProps) => {
-  const { t } = useTranslation()
   const dismissIssue = useDismissRecipeIssue()
+
+  const allergenNoticeShown =
+    recipe.allergen_status === 'uncertain' ||
+    recipe.allergen_status === 'checking'
 
   return (
     <>
@@ -31,12 +34,13 @@ const RecipeNotices = ({
             .then(() => undefined)
         }
       />
-      {!hideAllergenNotice && recipe.allergen_status === 'uncertain' && (
-        <p
-          className={`rounded-lg bg-warning/10 p-3 text-sm text-zinc-600 ${spacingClassName}`}
-        >
-          {t('recipes.allergensUncertain')}
-        </p>
+      {!hideAllergenNotice && allergenNoticeShown && (
+        <div className={spacingClassName}>
+          <AllergenStatusNotice
+            recipeId={recipe.id}
+            checking={recipe.allergen_status === 'checking'}
+          />
+        </div>
       )}
       {error && (
         <div

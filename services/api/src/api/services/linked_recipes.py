@@ -294,7 +294,7 @@ async def spawn_linked_imports(
 async def attach_existing_recipes(session: AsyncSession, parent: Recipe, recipe_ids_by_url: dict[str, uuid.UUID]) -> None:
     parent.components, _ = set_linked_recipe_ids(parent.components or [], recipe_ids_by_url)
     await add_related_recipes(session, parent.id, recipe_ids_by_url.values())
-    await allergen_rechecks.enqueue_recipe_allergen_check(session, parent.id)
+    await allergen_rechecks.ensure_allergen_checks(session, [parent.id], refresh_links=True)
 
 
 async def import_linked_recipe(
@@ -415,7 +415,7 @@ async def attach_child_to_parent(session: AsyncSession, parent_id: uuid.UUID, ch
     parent.components = components
     parent.edit_version += 1
     await add_related_recipes(session, parent.id, [child.id])
-    await allergen_rechecks.enqueue_recipe_allergen_check(session, parent.id)
+    await allergen_rechecks.ensure_allergen_checks(session, [parent.id], refresh_links=True)
 
 
 async def mark_link_external(session: AsyncSession, parent_id: uuid.UUID, url: str | None) -> None:
@@ -437,7 +437,7 @@ async def mark_link_external(session: AsyncSession, parent_id: uuid.UUID, url: s
         return
     parent.components = components
     parent.edit_version += 1
-    await allergen_rechecks.enqueue_recipe_allergen_check(session, parent.id)
+    await allergen_rechecks.ensure_allergen_checks(session, [parent.id], refresh_links=True)
 
 
 def recipe_allergens(components: list[dict]) -> list[str]:
@@ -448,7 +448,8 @@ def recipe_allergens(components: list[dict]) -> list[str]:
             if not flag or flag.get("substitute_applied"):
                 continue
             linked = flag.get("linked_allergens")
-            found.update(filter(None, linked if linked is not None else [flag.get("allergen")]))
+            own = flag.get("allergens")
+            found.update(filter(None, linked if linked is not None else own if own is not None else [flag.get("allergen")]))
     return sorted(found)
 
 
@@ -490,15 +491,41 @@ async def resolve_linked_allergens(
     return resolved_components, "uncertain" if unresolved else "analyzed"
 
 
+async def parent_recipe_ids_many(session: AsyncSession, recipe_ids: list[uuid.UUID]) -> dict[uuid.UUID, list[uuid.UUID]]:
+    """For each recipe, the related recipes whose components link to it, in two queries."""
+    parents: dict[uuid.UUID, list[uuid.UUID]] = {recipe_id: [] for recipe_id in recipe_ids}
+    if not parents:
+        return parents
+
+    table = recipe_related_recipes_table
+    ids = list(parents)
+    rows = (await session.execute(
+        select(table.c.recipe_id, table.c.related_recipe_id)
+        .where(or_(table.c.recipe_id.in_(ids), table.c.related_recipe_id.in_(ids)))
+    )).all()
+    neighbours: dict[uuid.UUID, set[uuid.UUID]] = {recipe_id: set() for recipe_id in parents}
+    for first, second in rows:
+        if first in neighbours:
+            neighbours[first].add(second)
+        if second in neighbours:
+            neighbours[second].add(first)
+
+    candidate_ids = set().union(*neighbours.values())
+    if not candidate_ids:
+        return parents
+
+    candidates = {recipe.id: recipe for recipe in (await session.scalars(select(Recipe).where(Recipe.id.in_(candidate_ids)))).all()}
+    for recipe_id, related_ids in neighbours.items():
+        target = str(recipe_id)
+        parents[recipe_id] = [
+            related_id for related_id in related_ids
+            if related_id in candidates and any(
+                target in (component.get("linked_recipe_ids") or []) for component in candidates[related_id].components or []
+            )
+        ]
+    return parents
+
+
 async def parent_recipe_ids(session: AsyncSession, recipe_id: uuid.UUID) -> list[uuid.UUID]:
     """Related recipes whose components link to `recipe_id`."""
-    table = recipe_related_recipes_table
-    related = select(table.c.related_recipe_id).where(table.c.recipe_id == recipe_id).union(
-        select(table.c.recipe_id).where(table.c.related_recipe_id == recipe_id)
-    )
-    candidates = (await session.scalars(select(Recipe).where(Recipe.id.in_(related)))).all()
-    target = str(recipe_id)
-    return [
-        recipe.id for recipe in candidates
-        if any(target in (component.get("linked_recipe_ids") or []) for component in recipe.components or [])
-    ]
+    return (await parent_recipe_ids_many(session, [recipe_id]))[recipe_id]

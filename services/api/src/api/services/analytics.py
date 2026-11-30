@@ -76,3 +76,15 @@ async def track_recipe_imported(
         await asyncio.to_thread(_send, client, user_id, "recipe_imported", properties)
     except Exception as error:
         log.warning("Mixpanel recipe_imported failed for job %s (%s)", job_id, type(error).__name__)
+
+
+async def track_allergen_substitute_applied(*, user_id: uuid.UUID, auto: bool, count: int) -> None:
+    try:
+        client = _client()
+        if client is None or not await _has_consent(user_id):
+            return
+
+        properties = {"auto": auto, "count": count}
+        await asyncio.to_thread(_send, client, user_id, "allergen_substitute_applied", properties)
+    except Exception as error:
+        log.warning("Mixpanel allergen_substitute_applied failed (%s)", type(error).__name__)

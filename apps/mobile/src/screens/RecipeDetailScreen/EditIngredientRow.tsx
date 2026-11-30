@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import type { StructuredIngredient } from '@carrot/shared/utils/ingredientUtils'
 import { lightHaptic } from '../../components/ui/haptics'
 import { palette } from '../../theme'
+import AllergenBadge from './AllergenBadge'
 import { formatEditIngredientQuantity } from './helpers'
 import { styles } from './styles'
 
@@ -13,12 +14,13 @@ interface EditIngredientRowProps {
   ii: number
   ingredient: StructuredIngredient
   isLast: boolean
+  checking: boolean
   onPress: (ci: number, ii: number) => void
 }
 
 const CHEVRON_SIZE = 13
 
-const EditIngredientRow = ({ ci, ii, ingredient, isLast, onPress }: EditIngredientRowProps) => {
+const EditIngredientRow = ({ ci, ii, ingredient, isLast, checking, onPress }: EditIngredientRowProps) => {
   const { t } = useTranslation()
 
   const quantity = useMemo(() => formatEditIngredientQuantity(ingredient, t), [ingredient, t])
@@ -49,6 +51,7 @@ const EditIngredientRow = ({ ci, ii, ingredient, isLast, onPress }: EditIngredie
       </Text>
       <View style={styles.ingredientBody}>
         <Text style={nameStyle}>{hasName ? ingredient.name : t('recipes.ingredientPlaceholder')}</Text>
+        {checking ? <AllergenBadge accessibilityLabel={t('recipes.ingredientChecking')} checking /> : null}
       </View>
       <View style={styles.editIngredientCol}>
         <SymbolView name="chevron.right" size={CHEVRON_SIZE} weight="semibold" tintColor={palette.textTertiary} />
