@@ -2,13 +2,14 @@ import { useCallback, useMemo, type ReactNode, type Ref } from 'react'
 import {
   BottomSheetBackdrop,
   BottomSheetModal,
+  useBottomSheetTimingConfigs,
   type BottomSheetBackdropProps,
   type BottomSheetBackgroundProps,
   type BottomSheetModalProps,
 } from '@gorhom/bottom-sheet'
 import { StyleSheet, View } from 'react-native'
 import Animated, { Extrapolation, interpolate, useAnimatedStyle } from 'react-native-reanimated'
-import { palette, sheetInset } from '../../theme'
+import { palette, sheetInset, sheetTiming } from '../../theme'
 import { useSheetCornerRadius } from './useSheetCornerRadius'
 
 const HANDLE_WIDTH = 40
@@ -59,6 +60,7 @@ type AppSheetProps = Omit<BottomSheetModalProps, 'children'> & { children: React
 export const AppSheet = ({ ref, style, children, ...props }: AppSheetProps) => {
   const mergedStyle = useMemo(() => [sheetStyles.inset, style], [style])
   const cornerRadius = useSheetCornerRadius()
+  const animationConfigs = useBottomSheetTimingConfigs(sheetTiming)
   const contentClipStyle = useMemo(
     () => [sheetStyles.contentClip, { borderBottomLeftRadius: cornerRadius, borderBottomRightRadius: cornerRadius }],
     [cornerRadius],
@@ -70,6 +72,7 @@ export const AppSheet = ({ ref, style, children, ...props }: AppSheetProps) => {
 
   return (
     <BottomSheetModal
+      animationConfigs={animationConfigs}
       {...props}
       ref={ref}
       detached

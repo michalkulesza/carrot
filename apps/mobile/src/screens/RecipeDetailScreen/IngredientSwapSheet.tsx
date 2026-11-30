@@ -5,7 +5,7 @@ import { SymbolView } from 'expo-symbols'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { AppSheet } from '../../components/ui/sheet'
-import { palette, sheetMinHeight } from '../../theme'
+import { palette } from '../../theme'
 import { createUnitTranslator, splitIngredient } from './helpers'
 import { styles } from './styles'
 import { getAllergenName, getUniqueGroupNames, type SwapPlan } from './swapHelpers'
@@ -87,7 +87,7 @@ const IngredientSwapSheet = ({ plan, onConfirm, onDismiss }: IngredientSwapSheet
   }, [onDismiss, present, clearDismissTimeout])
 
   const bodyStyle = useMemo(
-    () => [styles.swapSheetBody, { paddingBottom: Math.max(insets.bottom, MIN_BOTTOM_PADDING), minHeight: sheetMinHeight }],
+    () => [styles.swapSheetBody, { paddingBottom: Math.max(insets.bottom, MIN_BOTTOM_PADDING) }],
     [insets.bottom],
   )
 

@@ -194,20 +194,6 @@ export const countChangedRecipes = (previousIds: Set<string>, items: BrowseListI
   return changed
 }
 
-export const countPendingChanges = (liveIds: Set<string>, items: BrowseListItem[]) => {
-  let renderedCount = 0
-  let removed = 0
-  for (const item of items) {
-    if (item.type !== 'recipe') continue
-    renderedCount += 1
-    if (!liveIds.has(item.recipe.id)) removed += 1
-  }
-  const kept = renderedCount - removed
-  const added = liveIds.size - kept
-
-  return removed + added
-}
-
 export const buildGridLayouts = (rowHeight: number, headerHeight: number) => (
   _data: ArrayLike<BrowseListItem> | null | undefined,
   rowIndex: number,

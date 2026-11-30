@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, type ReactElement, type ReactNode } from 'react'
 import { ScrollView, Text, View } from 'react-native'
-import { type BottomSheetModal, useBottomSheetScrollableCreator, useBottomSheetSpringConfigs } from '@gorhom/bottom-sheet'
+import { type BottomSheetModal, useBottomSheetScrollableCreator } from '@gorhom/bottom-sheet'
 import { FlashList, type ListRenderItemInfo } from '@shopify/flash-list'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { AppSheet } from '../ui/sheet'
@@ -20,8 +20,6 @@ export type { DrawerAction } from './Header'
 export type { DrawerSection } from './types'
 
 const SNAP_POINTS = ['83%']
-// The default spring keeps creeping for a second or two after the sheet looks closed, leaving its shadow on screen.
-const SHEET_SPRING = { damping: 80, stiffness: 500, overshootClamping: true, restDisplacementThreshold: 0.1, restSpeedThreshold: 0.1 }
 
 export interface SelectionDrawerProps<T> {
   visible: boolean
@@ -79,8 +77,6 @@ export const SelectionDrawer = <T,>({
     }
   }, [visible])
 
-  const animationConfigs = useBottomSheetSpringConfigs(SHEET_SPRING)
-
   // Report the close as soon as it starts, so the drawer can be reopened without waiting for the modal to unmount.
   const notifyClosed = useCallback(() => {
     if (!wasPresentedRef.current) return
@@ -121,7 +117,6 @@ export const SelectionDrawer = <T,>({
       ref={sheetRef}
       snapPoints={SNAP_POINTS}
       enableDynamicSizing={false}
-      animationConfigs={animationConfigs}
       onAnimate={handleAnimate}
       onDismiss={handleDismiss}
       topInset={topInset}

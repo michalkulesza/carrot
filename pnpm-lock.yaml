@@ -10,7 +10,7 @@ overrides:
 
 patchedDependencies:
   '@react-native-menu/menu@2.0.0':
-    hash: 691c9a5bcc723bdeb60d2bcc2c3f6e4c0304e995ed5166d42d6fd9979740c6c8
+    hash: 19bd0b0cacde298a5e87a849640a05928f7c193026f3cb79909829b0e37b54ae
     path: patches/@react-native-menu__menu@2.0.0.patch
   react-native-drax@1.1.0:
     hash: 9cf3b6aaa39b0025cfacfadfa1002af93af3e7485a76d1d2427223cc05b4b521
@@ -49,7 +49,7 @@ importers:
         version: 16.1.2(expo@56.0.11)(react-native@0.85.3(@babel/core@7.29.7)(@react-native/metro-config@0.85.3(@babel/core@7.29.7))(@types/react@19.2.16)(react@19.2.3))(react@19.2.3)
       '@react-native-menu/menu':
         specifier: ^2.0.0
-        version: 2.0.0(patch_hash=691c9a5bcc723bdeb60d2bcc2c3f6e4c0304e995ed5166d42d6fd9979740c6c8)(react-native@0.85.3(@babel/core@7.29.7)(@react-native/metro-config@0.85.3(@babel/core@7.29.7))(@types/react@19.2.16)(react@19.2.3))(react@19.2.3)
+        version: 2.0.0(patch_hash=19bd0b0cacde298a5e87a849640a05928f7c193026f3cb79909829b0e37b54ae)(react-native@0.85.3(@babel/core@7.29.7)(@react-native/metro-config@0.85.3(@babel/core@7.29.7))(@types/react@19.2.16)(react@19.2.3))(react@19.2.3)
       '@react-native-picker/picker':
         specifier: 2.11.4
         version: 2.11.4(react-native@0.85.3(@babel/core@7.29.7)(@react-native/metro-config@0.85.3(@babel/core@7.29.7))(@types/react@19.2.16)(react@19.2.3))(react@19.2.3)
@@ -1105,7 +1105,7 @@ packages:
 
   '@expo/bunyan@4.0.1':
     resolution: {integrity: sha512-+Lla7nYSiHZirgK+U/uYzsLv/X+HaJienbD5AKX1UQZHYfWaP+9uuQluRB4GrEVWF0GZ7vEVp/jzaOT9k/SQlg==}
-    engines: {node: '>=0.10.0'}
+    engines: {'0': node >=0.10.0}
 
   '@expo/cli@56.1.15':
     resolution: {integrity: sha512-ik6++YzURB2d/mSEfYwbuNa19uOWZwVHy9THCQ/pPr6mzplKl4w9I4nlYF9lx7oluNC3NvxsSZ8/rgpVKEOJTA==}
@@ -8536,7 +8536,7 @@ snapshots:
       react: 19.2.3
       react-native: 0.85.3(@babel/core@7.29.7)(@react-native/metro-config@0.85.3(@babel/core@7.29.7))(@types/react@19.2.16)(react@19.2.3)
 
-  '@react-native-menu/menu@2.0.0(patch_hash=691c9a5bcc723bdeb60d2bcc2c3f6e4c0304e995ed5166d42d6fd9979740c6c8)(react-native@0.85.3(@babel/core@7.29.7)(@react-native/metro-config@0.85.3(@babel/core@7.29.7))(@types/react@19.2.16)(react@19.2.3))(react@19.2.3)':
+  '@react-native-menu/menu@2.0.0(patch_hash=19bd0b0cacde298a5e87a849640a05928f7c193026f3cb79909829b0e37b54ae)(react-native@0.85.3(@babel/core@7.29.7)(@react-native/metro-config@0.85.3(@babel/core@7.29.7))(@types/react@19.2.16)(react@19.2.3))(react@19.2.3)':
     dependencies:
       react: 19.2.3
       react-native: 0.85.3(@babel/core@7.29.7)(@react-native/metro-config@0.85.3(@babel/core@7.29.7))(@types/react@19.2.16)(react@19.2.3)
