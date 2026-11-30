@@ -5,7 +5,6 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { AppSheet } from '../../components/ui/sheet'
 import { lightHaptic } from '../../components/ui/haptics'
-import { sheetMinHeight } from '../../theme'
 import { styles } from './styles'
 
 interface EditSheetProps {
@@ -25,7 +24,7 @@ const EditSheet = ({ visible, title, removeLabel, canRemove, onRemove, onDismiss
   const wasPresentedRef = useRef(false)
 
   const bodyStyle = useMemo(
-    () => [styles.editSheetBody, { paddingBottom: insets.bottom, minHeight: sheetMinHeight }],
+    () => [styles.editSheetBody, { paddingBottom: insets.bottom }],
     [insets.bottom],
   )
 

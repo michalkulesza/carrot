@@ -21,6 +21,21 @@ const baseUrl = process.env.EXPO_PUBLIC_API_URL ?? ''
 const getAuthHeaders = (): Record<string, string> =>
   _token ? { Authorization: `Bearer ${_token}` } : {}
 
+// Dropped connections, timeouts and cancelled requests are everyday mobile conditions, not bugs; AppContextLost is a
+// request still in flight while the JS runtime reloads.
+const EXPECTED_NETWORK_ERROR =
+  /network connection was lost|request has been canceled|request timed out|could not connect|offline|network request failed|AppContextLost/i
+
+const reportApiError = (error: unknown, context: string) => {
+  const exception = error instanceof Error ? error : new Error(String(error))
+  if (EXPECTED_NETWORK_ERROR.test(exception.message)) {
+    Sentry.addBreadcrumb({ category: 'network', level: 'warning', message: exception.message, data: { apiContext: context } })
+    return
+  }
+
+  Sentry.captureException(exception, { tags: { apiContext: context } })
+}
+
 export const mobileClient = createApiClient({
   baseUrl,
   getAuthHeaders,
@@ -28,11 +43,7 @@ export const mobileClient = createApiClient({
   streamFetch: expoFetch,
   loginEndpoint: '/api/auth/jwt/login',
   logoutEndpoint: '/api/auth/jwt/logout',
-  reportError: (error, context) => {
-    Sentry.captureException(error instanceof Error ? error : new Error(String(error)), {
-      tags: { apiContext: context },
-    })
-  },
+  reportError: reportApiError,
   onUnauthorized: () => unauthorizedHandler?.(),
   isAuthenticated: () => _token !== null,
 })

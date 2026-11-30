@@ -56,6 +56,7 @@ async def test_text_extractor_preserves_groups_commas_and_segment_attribution() 
         ("Ingredients", "Instructions"),
         ("Składniki", "Przygotowanie"),
         ("Zutaten", "Zubereitung"),
+        ("Zutaten", "So geht\u2019s"),
         ("Ingrédients", "Préparation"),
         ("Ingredientes", "Preparación"),
     ],
@@ -395,6 +396,26 @@ async def test_html_extractor_combines_nested_step_heading_with_its_instruction(
     assert recipe.components[0].steps[0].text.startswith("Prepare the Chicken")
     assert "Season it with salt." in recipe.components[0].steps[0].text
     assert len(recipe.components[0].steps[0].references) == 3
+
+
+@pytest.mark.asyncio
+async def test_html_extractor_groups_steps_under_method_sub_headings() -> None:
+    html = """
+    <main><h3>Zutaten</h3><h4>Für den Boden:</h4><ul><li>200 g Kekse</li></ul>
+    <h4>Für die Creme:</h4><ul><li>600 g Frischkäse</li></ul>
+    <h3>So geht's:</h3>
+    <h4>Für den Boden:</h4><ul><li>Kekse zerkleinern.</li><li>Boden backen.</li></ul>
+    <h4>Für die Creme:</h4><ul><li>Frischkäse verrühren.</li></ul>
+    <h4>Für die Deko:</h4><ul><li>Mit Pistazien bestreuen.</li></ul></main>
+    """
+    recipe = await RecipeEvidenceExtractor().extract_html(ExtractionInput(content=html, evidence_ids=["html"]))
+
+    groups = [(item.name, [i.text for i in item.ingredients], [s.text for s in item.steps]) for item in recipe.components]
+    assert groups == [
+        ("Für den Boden", ["200 g Kekse"], ["Kekse zerkleinern.", "Boden backen."]),
+        ("Für die Creme", ["600 g Frischkäse"], ["Frischkäse verrühren."]),
+        ("Für die Deko", [], ["Mit Pistazien bestreuen."]),
+    ]
 
 
 @pytest.mark.asyncio

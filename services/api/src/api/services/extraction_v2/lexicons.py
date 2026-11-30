@@ -12,7 +12,7 @@ INGREDIENT_HEADINGS = {
 }
 INSTRUCTION_HEADINGS = {
     "instructions", "directions", "method", "preparation", "steps", "preparation", "przygotowanie", "wykonanie",
-    "instrukcje", "zubereitung", "anleitung", "schritte", "préparation", "instructions", "preparación", "pasos",
+    "instrukcje", "zubereitung", "anleitung", "schritte", "so geht's", "so geht es", "so wird's gemacht", "préparation", "instructions", "preparación", "pasos",
     "preparazione", "procedimento", "istruzioni", "modo de preparo", "modo de preparação", "modo de fazer", "preparo", "preparação",
     "instruções", "passo a passo", "método de preparo", "método de preparação", "modo de preparacao", "modo de preparaçao",
 }
@@ -41,7 +41,7 @@ _UNIT = re.compile(r"\b(?:g|kg|ml|l|oz|lb|tsp|tbsp|cup|cups|pinch|clove|cloves|s
 
 
 def heading_kind(text: str) -> str | None:
-    normalized = re.sub(r"\s+", " ", text).strip().casefold().rstrip(":")
+    normalized = re.sub(r"\s+", " ", text).strip().casefold().replace("\u2019", "'").rstrip(":")
     # "Ingredientes (8 porções)": a trailing parenthetical (servings) is not part of the heading.
     normalized = re.sub(r"\s*\([^)]*\)$", "", normalized).strip().rstrip(":")
     if normalized in INGREDIENT_HEADINGS:

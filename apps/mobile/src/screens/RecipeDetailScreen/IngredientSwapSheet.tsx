@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { useAnnounce } from '../../hooks/useAnnounce'
 import { AppSheet } from '../../components/ui/sheet'
-import { palette, sheetMinHeight } from '../../theme'
+import { palette } from '../../theme'
 import { createUnitTranslator, splitIngredient } from './helpers'
 import { styles } from './styles'
 import { getAllergenNames, getUniqueGroupNames, type SwapPlan } from './swapHelpers'
@@ -145,7 +145,7 @@ const IngredientSwapSheet = ({ plan, onConfirm, onDismiss, onRetry }: Ingredient
   }, [onDismiss, present, clearDismissTimeout])
 
   const bodyStyle = useMemo(
-    () => [styles.swapSheetBody, { paddingBottom: Math.max(insets.bottom, MIN_BOTTOM_PADDING), minHeight: sheetMinHeight }],
+    () => [styles.swapSheetBody, { paddingBottom: Math.max(insets.bottom, MIN_BOTTOM_PADDING) }],
     [insets.bottom],
   )
 

@@ -203,6 +203,10 @@ def report_residential_failure(kind: str, *, step: str, outcome: str, host: str)
     )
 
 
+# The source simply has no recipe on it: worth seeing, but not a fault in the import.
+_WARNING_IMPORT_REASONS = frozenset({"no_recipe_content"})
+
+
 def report_recipe_import_failure(
     *,
     input_kind: str,
@@ -231,8 +235,10 @@ def report_recipe_import_failure(
         retry_count=retry_count, diagnostic_error=diagnostic_error,
     )
 
+    level = "warning" if str(reason) in _WARNING_IMPORT_REASONS else "error"
+
     _emit(
-        "error", f"Recipe import failed: {reason}",
+        level, f"Recipe import failed: {reason}",
         tags=tags,
         contexts={"recipe_import": context},
         fingerprint=["recipe_import_failure", str(reason)],

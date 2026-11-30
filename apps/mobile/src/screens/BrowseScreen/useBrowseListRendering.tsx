@@ -1,4 +1,4 @@
-import { useCallback, type ComponentProps, type MutableRefObject } from 'react'
+import { useCallback, useRef, type ComponentProps, type MutableRefObject } from 'react'
 import type { ListRenderItemInfo } from 'react-native'
 import { RecipeRow } from '../../components/ui'
 import BrowseGridTile from './BrowseGridTile'
@@ -15,7 +15,6 @@ interface UseBrowseListRenderingParams {
   semanticLoadingLabel: string
   gridTileSize: number
   listEntering: GridTileProps['entering']
-  listExiting: GridTileProps['exiting']
   listLayout: GridTileProps['layout']
   onLongPress: GridTileProps['onLongPress']
   onToggleFavourite: GridTileProps['onToggleFavourite']
@@ -29,11 +28,14 @@ export const useBrowseListRendering = ({
   semanticLoadingLabel,
   gridTileSize,
   listEntering,
-  listExiting,
   listLayout,
   onLongPress,
   onToggleFavourite,
 }: UseBrowseListRenderingParams) => {
+  // Read at render time rather than as deps: a new renderItem would re-render every mounted row on each filter tap,
+  // and entering only matters to rows that are mounting now.
+  const enteringRef = useRef(listEntering)
+  enteringRef.current = listEntering
   const renderListItem = useCallback(
     ({ item }: ListRenderItemInfo<BrowseListItem>) => {
       if (item.type === 'semantic-header') return <SemanticHeader label={semanticHeaderLabel} />
@@ -46,8 +48,7 @@ export const useBrowseListRendering = ({
       return (
         <RecipeRow
           recipe={recipe}
-          entering={isNew ? listEntering : undefined}
-          exiting={listExiting}
+          entering={isNew ? enteringRef.current : undefined}
           showDivider={item.showDivider}
           showTags={false}
           popFavourite={false}
@@ -60,8 +61,6 @@ export const useBrowseListRendering = ({
       previousIdsRef,
       onLongPress,
       onToggleFavourite,
-      listEntering,
-      listExiting,
       searchActive,
       semanticHeaderLabel,
       semanticLoadingLabel,
@@ -80,15 +79,14 @@ export const useBrowseListRendering = ({
         <BrowseGridTile
           recipe={recipe}
           size={gridTileSize}
-          entering={isNew ? listEntering : undefined}
-          exiting={listExiting}
+          entering={isNew ? enteringRef.current : undefined}
           layout={listLayout}
           onLongPress={onLongPress}
           onToggleFavourite={onToggleFavourite}
         />
       )
     },
-    [previousIdsRef, gridTileSize, onLongPress, onToggleFavourite, listEntering, listExiting, listLayout],
+    [previousIdsRef, gridTileSize, onLongPress, onToggleFavourite, listLayout],
   )
 
   return { renderListItem, renderGridItem }

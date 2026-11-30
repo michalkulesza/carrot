@@ -1,6 +1,5 @@
-import { memo, useCallback, useEffect, useMemo, type ReactNode } from 'react'
+import { memo, useCallback, useMemo, type ReactNode } from 'react'
 import { Pressable, StyleSheet, Text, View, type AccessibilityActionEvent, type AccessibilityActionInfo } from 'react-native'
-import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated'
 import { MenuView } from '@react-native-menu/menu'
 import { LinearGradient } from 'expo-linear-gradient'
 import { SymbolView, type SFSymbol } from 'expo-symbols'
@@ -8,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import { DISH_TYPE_SF_SYMBOLS, taxonomyLabel, type DishType } from '@carrot/shared/taxonomy'
 import ThumbnailImage from '../ThumbnailImage'
 import { selectionHaptic } from '../ui/haptics'
-import { calmTiming, palette, radius, space, tileScrim, typography, useMotion, usePressScale } from '../../theme'
+import { palette, radius, space, tileScrim, typography } from '../../theme'
 import { DISH_TILE_HEIGHT, DISH_TILE_WIDTH } from './dishTypeMetrics'
 import { useDishTypeThumbnailMenu } from './useDishTypeThumbnailMenu'
 
@@ -75,21 +74,12 @@ const DishTileFrame = ({
   children,
 }: DishTileFrameProps) => {
   const { t } = useTranslation()
-  const motion = useMotion()
-  const reduceMotion = useReducedMotion()
-  const { animatedStyle: pressStyle, onPressIn, onPressOut } = usePressScale()
-  const scale = useSharedValue(1)
 
-  const targetScale = dimmed ? DIMMED_SCALE : 1
   const accessibilityLabel = `${label}, ${t('browse.recipeCount', { count })}`
-
-  useEffect(() => {
-    scale.value = reduceMotion ? targetScale : withTiming(targetScale, calmTiming)
-  }, [targetScale, reduceMotion, scale])
-
-  const selectionStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }))
-  const containerStyle = useMemo(() => [styles.container, pressStyle], [pressStyle])
-  const tileStyle = useMemo(() => [styles.tile, { backgroundColor }, selectionStyle], [backgroundColor, selectionStyle])
+  const tileStyle = useMemo(
+    () => [styles.tile, { backgroundColor }, dimmed && styles.dimmed],
+    [backgroundColor, dimmed],
+  )
   const labelStyle = useMemo(() => [styles.label, { color: labelColor }], [labelColor])
   const countStyle = useMemo(() => [styles.count, { color: countColor }], [countColor])
   const accessibilityState = useMemo(() => ({ selected }), [selected])
@@ -102,18 +92,15 @@ const DishTileFrame = ({
   return (
     <Pressable
       onPress={handlePress}
-      onPressIn={onPressIn}
-      onPressOut={onPressOut}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={accessibilityState}
       accessibilityActions={accessibilityActions}
       onAccessibilityAction={onAccessibilityAction}
     >
-      <Animated.View style={containerStyle}>
-        {selected ? <View style={styles.ringGap} pointerEvents="none" /> : null}
+      <View style={styles.container}>
         {selected ? <View style={styles.ring} pointerEvents="none" /> : null}
-        <Animated.View style={tileStyle}>
+        <View style={tileStyle}>
           {children}
           <View style={styles.caption}>
             <Text style={labelStyle} numberOfLines={1}>
@@ -121,13 +108,13 @@ const DishTileFrame = ({
             </Text>
             <Text style={countStyle}>{count}</Text>
           </View>
-        </Animated.View>
+        </View>
         {selected ? (
-          <Animated.View entering={motion.badgeIn} style={styles.badge}>
+          <View style={styles.badge}>
             <SymbolView name="checkmark" size={11} weight="heavy" tintColor={palette.onAction} />
-          </Animated.View>
+          </View>
         ) : null}
-      </Animated.View>
+      </View>
     </Pressable>
   )
 }
@@ -222,6 +209,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.tile,
     overflow: 'hidden',
   },
+  dimmed: { transform: [{ scale: DIMMED_SCALE }] },
   fallback: { ...ABSOLUTE_FILL, alignItems: 'center', justifyContent: 'center', paddingBottom: space.md },
   caption: {
     position: 'absolute',
@@ -234,16 +222,6 @@ const styles = StyleSheet.create({
   },
   label: { ...typography.tileLabel, flex: 1 },
   count: { ...typography.tileCount, opacity: 0.85, fontVariant: ['tabular-nums'] },
-  ringGap: {
-    position: 'absolute',
-    top: -RING_GAP,
-    left: -RING_GAP,
-    right: -RING_GAP,
-    bottom: -RING_GAP,
-    borderRadius: radius.tile + RING_GAP,
-    borderWidth: RING_GAP,
-    borderColor: palette.background,
-  },
   ring: {
     position: 'absolute',
     top: -RING_OFFSET,

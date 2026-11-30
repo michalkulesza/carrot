@@ -1,17 +1,21 @@
-import { memo, useMemo } from 'react'
+import { memo, useDeferredValue, useMemo } from 'react'
 import { StyleSheet } from 'react-native'
 import Animated, { useAnimatedStyle, useReducedMotion, type SharedValue } from 'react-native-reanimated'
 import FilterRows, { type FilterRowsProps } from './FilterRows'
 
-interface FloatingFilterBarProps extends Omit<FilterRowsProps, 'variant'> {
+interface FloatingFilterBarProps {
+  rows: Omit<FilterRowsProps, 'variant'>
   top: number
   height: number
   progress: SharedValue<number>
   interactive: boolean
 }
 
-const FloatingFilterBar = ({ top, height, progress, interactive, ...rowsProps }: FloatingFilterBarProps) => {
+const FloatingFilterBar = ({ rows, top, height, progress, interactive }: FloatingFilterBarProps) => {
   const reduceMotion = useReducedMotion()
+  // Hidden behind the header most of the time, so it catches up at low priority instead of on every filter tap.
+  const deferredRows = useDeferredValue(rows)
+  const shownRows = interactive ? rows : deferredRows
 
   const animatedStyle = useAnimatedStyle(() => ({
     opacity: progress.value,
@@ -26,7 +30,7 @@ const FloatingFilterBar = ({ top, height, progress, interactive, ...rowsProps }:
       accessibilityElementsHidden={!interactive}
       importantForAccessibility={interactive ? 'auto' : 'no-hide-descendants'}
     >
-      <FilterRows variant="mini" {...rowsProps} />
+      <FilterRows variant="mini" {...shownRows} />
     </Animated.View>
   )
 }

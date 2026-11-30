@@ -153,9 +153,16 @@ def _extract(
         ):
             pending_step_continues = bool(re.match(r"^step\s*\d+\s*[:.)-]", block.text, re.IGNORECASE))
             pending_step_index = None
-            if not pending_step_continues and instruction_group_variant(block.text) is not None:
+            is_variant = not pending_step_continues and instruction_group_variant(block.text) is not None
+            group = None if pending_step_continues or is_variant else _step_group(block, components)
+            if is_variant:
                 pending_step_heading = None
                 instruction_groups.append((block.text, active, len(active.steps)))
+            elif group is not None:
+                pending_step_heading = None
+                active = group
+                if group not in components:
+                    components.append(group)
             else:
                 pending_step_heading = block
             continue
@@ -298,6 +305,22 @@ def _extract(
         total_time_references=total_time_references or [],
         nutrition=nutrition or NutritionEvidence(),
     )
+
+
+def _step_group(block: Block, components: list[_Component]) -> _Component | None:
+    """A method sub-heading such as "For the base:" groups the steps under it, unlike a step title."""
+    name = clean_component_name(block.text)
+    if name is None:
+        return None
+
+    match = next((item for item in components if item.name and item.name.casefold() == name.casefold() and not item.steps), None)
+    if match is not None:
+        return match
+
+    if not block.text.rstrip().endswith(":"):
+        return None
+
+    return _Component(name, _references(block))
 
 
 def _promote_headingless_steps(components: list[_Component]) -> None:

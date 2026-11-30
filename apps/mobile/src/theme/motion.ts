@@ -43,11 +43,12 @@ export const popIn = ZoomIn.springify().damping(settleSpring.damping).stiffness(
 const CALM_EASING = Easing.out(Easing.cubic)
 
 export const listEnter = FadeIn.duration(200)
-export const listExit = FadeOut.duration(150)
 export const listLayout = LinearTransition.duration(200).easing(CALM_EASING)
-export const badgeIn = ZoomIn.duration(180).easing(CALM_EASING)
 
 export const calmTiming = { duration: 200, easing: CALM_EASING }
+
+// A fixed-duration ease-out: gorhom's default spring (and an over-damped one) crawls for ~1s before settling.
+export const sheetTiming = { duration: 280, easing: CALM_EASING }
 
 export const PRESS_SCALE = 0.97
 
@@ -69,9 +70,7 @@ export const useMotion = () => {
             rowLayout: undefined,
             pop: undefined,
             listEntering: undefined,
-            listExiting: undefined,
             listLayout: undefined,
-            badgeIn: undefined,
           }
         : {
             entering: enterFade,
@@ -83,9 +82,7 @@ export const useMotion = () => {
             rowLayout,
             pop: popIn,
             listEntering: listEnter,
-            listExiting: listExit,
             listLayout,
-            badgeIn,
           },
     [reduceMotion],
   )

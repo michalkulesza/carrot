@@ -18,7 +18,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import { SymbolView, SFSymbol } from 'expo-symbols'
 import { useResolvedColorScheme } from '../../context/ColorSchemeContext'
-import { palette, paletteTones, typography, useMotion } from '../../theme'
+import { palette, paletteTones, typography, useMotion, usePressScale } from '../../theme'
 import { lightHaptic } from './haptics'
 
 export type FilterPillTrailing = 'chevron' | 'none'
@@ -129,6 +129,8 @@ const FilterPill = ({
     backgroundColor: interpolateColor(progress.value, [0, 1], [restingFill, activeFill]),
   }))
 
+  const { animatedStyle: pressStyle, onPressIn, onPressOut } = usePressScale()
+
   const handlePress = useCallback(() => {
     lightHaptic()
     onPress?.()
@@ -140,8 +142,8 @@ const FilterPill = ({
   )
 
   const containerStyle = useMemo(
-    () => [styles.container, { borderWidth: spec.borderWidth }, surfaceStyle],
-    [spec.borderWidth, surfaceStyle],
+    () => [styles.container, { borderWidth: spec.borderWidth }, surfaceStyle, pressStyle],
+    [spec.borderWidth, surfaceStyle, pressStyle],
   )
   const segmentStyle = useMemo(
     () => [
@@ -157,6 +159,8 @@ const FilterPill = ({
     <Animated.View layout={motion.layout} entering={entering} exiting={exiting} style={containerStyle}>
       <Pressable
         onPress={handlePress}
+        onPressIn={onPressIn}
+        onPressOut={onPressOut}
         hitSlop={HIT_SLOP}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}

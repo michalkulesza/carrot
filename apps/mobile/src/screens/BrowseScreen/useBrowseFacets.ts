@@ -19,13 +19,6 @@ interface UseBrowseFacetsParams {
   tileOverrides: Record<string, string>
 }
 
-const collectMatchingIds = (recipes: RecipeOut[], filters: BrowseFilterState) => {
-  const ids = new Set<string>()
-  for (const recipe of recipes) if (matchesFilters(recipe, filters)) ids.add(recipe.id)
-
-  return ids
-}
-
 export const useBrowseFacets = ({ sortedRecipes, library, baseRecipes, filters, listFilters, tileOverrides }: UseBrowseFacetsParams) => {
   const filtered = useMemo(
     () =>
@@ -34,12 +27,11 @@ export const useBrowseFacets = ({ sortedRecipes, library, baseRecipes, filters, 
         : sortedRecipes,
     [sortedRecipes, listFilters],
   )
-  const liveMatchIds = useMemo(
-    () => (listFilters === filters ? null : collectMatchingIds(sortedRecipes, filters)),
-    [listFilters, filters, sortedRecipes],
-  )
-  const liveMatchCount = liveMatchIds ? liveMatchIds.size : filtered.length
   const counts = useMemo(() => facetCounts(library, filters), [library, filters])
+  const liveMatchCount = useMemo(
+    () => library.reduce((sum, recipe) => sum + (matchesFilters(recipe, filters) ? 1 : 0), 0),
+    [library, filters],
+  )
   const available = useMemo(() => availableGroups(baseRecipes), [baseRecipes])
   const tileImages = useMemo(() => {
     const images: Partial<Record<DishType, string | null>> = {}
@@ -48,5 +40,5 @@ export const useBrowseFacets = ({ sortedRecipes, library, baseRecipes, filters, 
     return images
   }, [baseRecipes, available.dishTypes, tileOverrides])
 
-  return { filtered, liveMatchIds, liveMatchCount, counts, available, tileImages }
+  return { filtered, counts, liveMatchCount, available, tileImages }
 }

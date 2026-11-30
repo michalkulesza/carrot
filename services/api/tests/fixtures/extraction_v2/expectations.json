@@ -6684,7 +6684,11 @@
                 "text": "meia xícara (chá) de Aveia Flocos NESTLÉ®"
               }
             ],
-            "steps": []
+            "steps": [
+              "Em um liquidificador, bata as cenouras com os ovos e o óleo.",
+              "Despeje em um recipiente e acrescente o açúcar, a farinha de trigo peneirada com o fermento e a Aveia.",
+              "Coloque em uma forma retangular (20 x 30 cm) untada com óleo e polvilhada com farinha de trigo e leve ao forno médio (180ºC), preaquecido, por cerca de 40 minutos. Quando o bolo estiver quase pronto, prepare a cobertura."
+            ]
           },
           {
             "name": "Cobertura",
@@ -6702,16 +6706,8 @@
                 "text": "meia xícara (chá) de NUTREN® Kids Chocolate"
               }
             ],
-            "steps": []
-          },
-          {
-            "name": null,
-            "ingredients": [],
             "steps": [
-              "Massa — Em um liquidificador, bata as cenouras com os ovos e o óleo.",
-              "Despeje em um recipiente e acrescente o açúcar, a farinha de trigo peneirada com o fermento e a Aveia.",
-              "Coloque em uma forma retangular (20 x 30 cm) untada com óleo e polvilhada com farinha de trigo e leve ao forno médio (180ºC), preaquecido, por cerca de 40 minutos. Quando o bolo estiver quase pronto, prepare a cobertura.",
-              "Cobertura — Em uma panela, misture o amido de milho com o Leite MOÇA e a água.",
+              "Em uma panela, misture o amido de milho com o Leite MOÇA e a água.",
               "Leve ao fogo baixo, mexendo sempre, por cerca de 7 minutos ou até engrossar.",
               "Desligue o fogo, acrescente o NUTREN Kids e misture. Coloque sobre o bolo e sirva."
             ]

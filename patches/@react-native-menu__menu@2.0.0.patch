@@ -1,3 +1,42 @@
+diff --git a/ios/NewArch/FabricMenuViewImplementation.swift b/ios/NewArch/FabricMenuViewImplementation.swift
+index 33d27c5a66593ae1a9b143804413578eb79f1a7d..d6999b4e938c0d62791f0ad796d82eabce815702 100644
+--- a/ios/NewArch/FabricMenuViewImplementation.swift
++++ b/ios/NewArch/FabricMenuViewImplementation.swift
+@@ -13,6 +13,34 @@ public class FabricMenuViewImplementation: MenuViewImplementation, FabricViewImp
+     public var onCloseMenu: (() -> Void)?
+     public var onOpenMenu: (() -> Void)?
+ 
++    // Fabric stacks this button above the React children, so a long-press menu would swallow every tap meant for them.
++    // The interaction lives on the container instead and touches fall through to the children.
++    private var hostedInteraction: UIContextMenuInteraction?
++
++    override func setup() {
++        super.setup()
++        updateInteractionHost()
++    }
++
++    public override func didMoveToSuperview() {
++        super.didMoveToSuperview()
++        updateInteractionHost()
++    }
++
++    private func updateInteractionHost() {
++        let host = shouldOpenOnLongPress ? superview : nil
++        isUserInteractionEnabled = host == nil
++        guard hostedInteraction?.view !== host else { return }
++
++        if let interaction = hostedInteraction { interaction.view?.removeInteraction(interaction) }
++        hostedInteraction = nil
++        guard let host else { return }
++
++        let interaction = UIContextMenuInteraction(delegate: self)
++        host.addInteraction(interaction)
++        hostedInteraction = interaction
++    }
++
+     @objc override func sendButtonAction(_ action: UIAction) {
+         if let onPress = onPressAction {
+             onPress(action.identifier.rawValue)
 diff --git a/ios/Shared/MenuViewImplementation.swift b/ios/Shared/MenuViewImplementation.swift
 index 5c4e0da4292b15d3a27b5ea1555f11452a470815..5ef6ad75de145d61d2b8081544139f35cdbc53f3 100644
 --- a/ios/Shared/MenuViewImplementation.swift

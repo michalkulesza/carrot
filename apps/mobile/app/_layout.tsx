@@ -21,6 +21,7 @@ const sentryEnvironment = __DEV__ ? 'development' : 'production'
 
 Sentry.init({
   dsn: process.env.EXPO_PUBLIC_SENTRY_DSN,
+  enabled: !__DEV__,
   environment: sentryEnvironment,
   tracesSampleRate: 1.0,
 })
