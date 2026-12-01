@@ -11,7 +11,7 @@ import { successHaptic } from '../../../components/ui/haptics'
 import { useAuth } from '../../../context/AuthContext'
 import { palette, settleSpring, space, typography } from '../../../theme'
 import AuthStep from '../AuthStep'
-import GlassLink from '../GlassLink'
+import AuthLink from '../AuthLink'
 import { buildAvatarItems } from './helpers'
 
 const TICK_SIZE = 56
@@ -58,29 +58,10 @@ const AllSetScreen = () => {
   const householdName = onboardingSummary?.householdName ?? null
   const messageKey = onboardingSummary?.joined ? 'onboarding.allSet.joined' : 'onboarding.allSet.created'
 
-  return (
-    <AuthStep>
-      <View style={styles.hero}>
-        <AvatarStack items={avatars} size={AVATAR_SIZE} />
-        <Animated.View entering={reduceMotion ? undefined : TICK_ENTERING} accessible={false}>
-          <SymbolView name="checkmark.circle.fill" size={TICK_SIZE} tintColor={palette.successCheck} />
-        </Animated.View>
-      </View>
-      <AppText variant="screenTitle" tone="glassInk" accessibilityRole="header" style={styles.centered}>
-        {t('onboarding.allSet.title', { name: displayName })}
-      </AppText>
-      {householdName ? (
-        <Text style={[typography.subtitle, styles.message]}>
-          <Trans
-            i18nKey={messageKey}
-            values={{ household: householdName }}
-            components={{ bold: <Text style={styles.bold} /> }}
-          />
-        </Text>
-      ) : null}
+  const footer = (
+    <>
       <Button
         label={t('onboarding.allSet.start')}
-        surface="glass"
         size="xl"
         radiusKey="option"
         fullWidth
@@ -88,18 +69,40 @@ const AllSetScreen = () => {
       />
       {notificationsGranted === false ? (
         <View style={styles.link}>
-          <GlassLink label={t('onboarding.allSet.notifications')} onPress={handleEnableNotifications} />
+          <AuthLink label={t('onboarding.allSet.notifications')} onPress={handleEnableNotifications} />
         </View>
+      ) : null}
+    </>
+  )
+
+  return (
+    <AuthStep footer={footer} centered>
+      <View style={styles.hero}>
+        <AvatarStack items={avatars} size={AVATAR_SIZE} />
+        <Animated.View entering={reduceMotion ? undefined : TICK_ENTERING} accessible={false}>
+          <SymbolView name="checkmark.circle.fill" size={TICK_SIZE} tintColor={palette.successCheck} />
+        </Animated.View>
+      </View>
+      <AppText variant="recipeTitle" accessibilityRole="header">
+        {t('onboarding.allSet.title', { name: displayName })}
+      </AppText>
+      {householdName ? (
+        <Text style={[typography.body, styles.message]}>
+          <Trans
+            i18nKey={messageKey}
+            values={{ household: householdName }}
+            components={{ bold: <Text style={styles.bold} /> }}
+          />
+        </Text>
       ) : null}
     </AuthStep>
   )
 }
 
 const styles = StyleSheet.create({
-  hero: { alignItems: 'center', gap: space.md },
-  centered: { textAlign: 'center' },
-  message: { textAlign: 'center', color: palette.glassTextSecondary },
-  bold: { fontWeight: '700', color: palette.glassInk },
+  hero: { flexDirection: 'row', alignItems: 'center', gap: space.md, marginTop: space.xl },
+  message: { color: palette.textSecondary },
+  bold: { fontWeight: '600', color: palette.ink },
   link: { alignItems: 'center' },
 })
 

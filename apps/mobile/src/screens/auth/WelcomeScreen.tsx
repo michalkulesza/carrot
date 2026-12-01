@@ -3,23 +3,27 @@ import { Linking, StyleSheet, Text } from 'react-native'
 import { useRouter } from 'expo-router'
 import { Trans, useTranslation } from 'react-i18next'
 import { AntDesign } from '@expo/vector-icons'
-import { AppText, Button } from '../../components/ui'
-import { palette, space } from '../../theme'
+import { AppText, BrandMark, Button } from '../../components/ui'
+import { palette } from '../../theme'
 import { useAuth } from '../../context/AuthContext'
 import { useTapGuard } from '../../hooks/useTapGuard'
 import { PRIVACY_POLICY_URL } from '../../constants/links'
+import AppleSignInButton from './AppleSignInButton'
 import AuthStep from './AuthStep'
 import InlineError from './InlineError'
+import OrDivider from './OrDivider'
+import StepHeader from './StepHeader'
 
 const GOOGLE_ICON_SIZE = 18
-const GOOGLE_ICON_COLOR = palette.glassInk as unknown as string
+const GOOGLE_ICON_COLOR = palette.ink as unknown as string
 
 const WelcomeScreen = () => {
   const { t } = useTranslation()
   const router = useRouter()
-  const { loginWithGoogle } = useAuth()
+  const { loginWithGoogle, loginWithApple } = useAuth()
   const [error, setError] = useState<string | null>(null)
   const googlePending = useRef(false)
+  const applePending = useRef(false)
   const acceptTap = useTapGuard()
 
   const googleIcon = useMemo(
@@ -44,6 +48,26 @@ const WelcomeScreen = () => {
     }
   }, [loginWithGoogle, router, t])
 
+  const handleApple = useCallback(async () => {
+    if (applePending.current) return
+
+    applePending.current = true
+    setError(null)
+
+    try {
+      const { isNewUser } = await loginWithApple()
+      if (isNewUser) router.replace('/(auth)/name')
+    } catch (e) {
+      const code = (e as { code?: string }).code
+      const message = e instanceof Error ? e.message : ''
+      if (code === 'ERR_REQUEST_CANCELED') return
+
+      setError(message === 'APPLE_EMAIL_MISSING' ? t('auth.appleEmailMissing') : t('auth.appleSignInError'))
+    } finally {
+      applePending.current = false
+    }
+  }, [loginWithApple, router, t])
+
   const handleOpenPrivacyPolicy = useCallback(() => {
     if (acceptTap()) void Linking.openURL(PRIVACY_POLICY_URL)
   }, [acceptTap])
@@ -57,45 +81,42 @@ const WelcomeScreen = () => {
 
   const handleEmail = useCallback(() => router.push('/(auth)/email'), [router])
 
+  const footer = (
+    <AppText variant="legal" tone="textTertiary" style={styles.legal}>
+      <Trans i18nKey="onboarding.welcome.legal" components={legalComponents} />
+    </AppText>
+  )
+
   return (
-    <AuthStep>
-      <AppText variant="recipeTitle" tone="glassInk" accessibilityRole="header">
-        {t('onboarding.welcome.title')}
-      </AppText>
-      <AppText variant="subtitle" tone="glassTextSecondary" style={styles.subtitle}>
-        {t('onboarding.welcome.subtitle')}
-      </AppText>
+    <AuthStep footer={footer} centered>
+      <BrandMark />
+      <StepHeader title={t('onboarding.welcome.title')} subtitle={t('onboarding.welcome.subtitle')} />
+      <Button
+        label={t('onboarding.welcome.email')}
+        size="xl"
+        radiusKey="option"
+        fullWidth
+        onPress={handleEmail}
+      />
+      <OrDivider />
+      <AppleSignInButton onPress={handleApple} />
       <Button
         label={t('auth.continueWithGoogle')}
         variant="outline"
-        surface="glass"
         size="xl"
         radiusKey="option"
         leading={googleIcon}
         fullWidth
         onPress={handleGoogle}
       />
-      <Button
-        label={t('onboarding.welcome.email')}
-        icon="envelope.fill"
-        surface="glass"
-        size="xl"
-        radiusKey="option"
-        fullWidth
-        onPress={handleEmail}
-      />
       <InlineError message={error} />
-      <AppText variant="legal" tone="glassTextTertiary" style={styles.legal}>
-        <Trans i18nKey="onboarding.welcome.legal" components={legalComponents} />
-      </AppText>
     </AuthStep>
   )
 }
 
 const styles = StyleSheet.create({
-  subtitle: { marginTop: -space.sm },
   legal: { textAlign: 'center' },
-  legalLink: { color: palette.glassLink, textDecorationLine: 'underline' },
+  legalLink: { color: palette.actionText, fontWeight: '600', textDecorationLine: 'underline' },
 })
 
 export default WelcomeScreen

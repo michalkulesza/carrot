@@ -7,7 +7,7 @@ from types import SimpleNamespace
 import pytest
 from fastapi import HTTPException
 
-from api.models import PendingSignup
+from api.models import InvitationStatus, PendingSignup
 from api.routes import signup
 from api.routes.signup import (
     CompleteSignupRequest,
@@ -217,3 +217,75 @@ async def test_complete_signup_without_password_generates_one():
 
     assert json.loads(response.body)["access_token"]
     assert len(created[0].password) >= 32
+
+
+class FakeInvitationRows:
+    def __init__(self, rows):
+        self.rows = rows
+
+    def all(self):
+        return self.rows
+
+
+class InvitationSession:
+    def __init__(self, rows):
+        self.rows = rows
+        self.statements = []
+
+    async def execute(self, stmt):
+        self.statements.append(stmt)
+        return FakeInvitationRows(self.rows)
+
+
+def _invitation_row():
+    invitation = SimpleNamespace(
+        id=uuid.uuid4(), household_id=uuid.uuid4(), created_at=datetime.utcnow()
+    )
+    household = SimpleNamespace(name="Home")
+    inviter = SimpleNamespace(email="host@example.com", nickname="Host")
+    return invitation, household, inviter
+
+
+@pytest.mark.asyncio
+async def test_signup_invitations_returns_invitation_out_shape():
+    row = _invitation_row()
+    session = InvitationSession([row])
+
+    result = await signup.signup_invitations(
+        signup.SignupInvitationsRequest(token=signup._encode_signup_token(EMAIL)), session
+    )
+
+    assert len(result) == 1
+    assert result[0].id == row[0].id
+    assert result[0].household_name == "Home"
+    assert result[0].invited_by_email == "host@example.com"
+    assert result[0].invited_by_nickname == "Host"
+
+
+@pytest.mark.asyncio
+async def test_signup_invitations_query_filters_to_unclaimed_pending_for_email():
+    session = InvitationSession([])
+
+    await signup.signup_invitations(
+        signup.SignupInvitationsRequest(token=signup._encode_signup_token(EMAIL)), session
+    )
+
+    compiled = session.statements[0].compile()
+    sql = str(compiled)
+
+    assert EMAIL in compiled.params.values()
+    assert "household_invitations.invited_email = " in sql
+    assert "household_invitations.status = " in sql
+    assert "household_invitations.invited_user_id IS NULL" in sql
+    assert InvitationStatus.PENDING in compiled.params.values()
+
+
+@pytest.mark.asyncio
+async def test_signup_invitations_rejects_bad_token():
+    session = InvitationSession([_invitation_row()])
+
+    with pytest.raises(HTTPException) as exc:
+        await signup.signup_invitations(signup.SignupInvitationsRequest(token="nope"), session)
+
+    assert exc.value.detail == "SIGNUP_TOKEN_INVALID"
+    assert session.statements == []

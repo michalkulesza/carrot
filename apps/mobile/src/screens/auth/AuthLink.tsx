@@ -1,10 +1,10 @@
 import { memo, useCallback, useMemo } from 'react'
-import { Pressable, StyleSheet } from 'react-native'
+import { Pressable } from 'react-native'
 import { AppText } from '../../components/ui'
 import { lightHaptic } from '../../components/ui/haptics'
 import type { TypographyVariant } from '../../theme'
 
-interface GlassLinkProps {
+interface AuthLinkProps {
   label: string
   onPress: () => void
   variant?: TypographyVariant
@@ -13,7 +13,7 @@ interface GlassLinkProps {
 
 const HIT_SLOP = 12
 
-const GlassLink = ({ label, onPress, variant = 'meta', disabled }: GlassLinkProps) => {
+const AuthLink = ({ label, onPress, variant = 'button', disabled }: AuthLinkProps) => {
   const handlePress = useCallback(() => {
     lightHaptic()
     onPress()
@@ -30,15 +30,11 @@ const GlassLink = ({ label, onPress, variant = 'meta', disabled }: GlassLinkProp
       accessibilityLabel={label}
       accessibilityState={accessibilityState}
     >
-      <AppText variant={variant} tone="glassLink" style={styles.label}>
+      <AppText variant={variant} tone="actionText">
         {label}
       </AppText>
     </Pressable>
   )
 }
 
-const styles = StyleSheet.create({
-  label: { fontWeight: '600' },
-})
-
-export default memo(GlassLink)
+export default memo(AuthLink)

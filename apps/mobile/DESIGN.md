@@ -146,10 +146,12 @@ Use tabular numerals for quantities, timers and counts.
 - Use "household" for the shared space. Counts read as "2 linked", "11/11" or "3 of 4".
 
 ## Auth & onboarding
-Spec: `docs/specs/auth-photo-onboarding.md`. Passwordless: email, 6-digit code, then (new accounts) name and household. Apple sign-in and invite links are out of scope.
-- **Photo + glass.** `(auth)/_layout.tsx` renders `PhotoBackdrop` and `BrandMark` once behind a transparent fade Stack, so the photo persists between steps. The backdrop is sharp with a Ken Burns loop on the landing route and blurred on every other step (cross-fade, no remount). Photos are an array; more than one adds a slideshow with story bars.
-- **Glass card.** Every step (except landing) is one `GlassCard`: `BlurView` plus `glassCardFill`, hairline `glassBorder`, `glassShadow`, radius 36, 8pt from the screen edges. Light glass in light mode, dark glass in dark mode, from the `glass*` tokens in `theme/colors.ts`. The card slides up and fades in, and its height animates when content appears or disappears.
-- **Components** (`src/components/ui`): `Button` (`surface="glass"`, `contrast` and `outline` variants, `radiusKey`, `leading`, `trailingIcon`), `IconButton` `glass` variant, `TextField`, `CodeInput`, `ChoiceCard` and `ChoiceGroup`, `AvatarStack` and `Avatar` `ring`, `RotatingWord`.
-- **Sizes.** Buttons 54 tall radius 18, fields 54 radius 16, code boxes 60 radius 14 with 8 gap, choice tiles min 76 radius 18. Photo scrims and the photo text shadow are fixed values in `theme/gradients.ts`.
-- **Motion.** Everything runs on the UI thread through reanimated and respects reduced motion: digit pop, error shake plus haptic, tick spring, row presets for invitations, animated invite-code field and error lines.
+Spec: `docs/specs/auth-onboarding.md`. Passwordless: email, 6-digit code, then (new accounts) name and household. Apple and Google sign-in sit beside the email path.
+- **Look.** A plain themed page (`background`), no photo, no card. Content is top-aligned and left-aligned inside a keyboard-avoiding scroll view (`AuthStep`), so the keyboard never covers titles. Optional footer pinned at the bottom (legal line, Get started).
+- **Logo.** `BrandMark` is an inline row at the top of Landing and Welcome: 52 `action` tile, white bookmark glyph, "carrot" wordmark (30/800) in `ink`.
+- **Type and colour.** Titles `recipeTitle`, subtitles `body` in `textSecondary`, field labels `caption` in `textSecondary`, links `actionText` semibold. Everything uses existing `paletteTones` (no auth-specific tokens).
+- **Controls.** Primary `Button` 54 tall radius 18 (`actionDisabled` until valid), Google `outline` button, native Apple button (black in light, white in dark, same size). `TextField` 54 radius 16 on `card`, `CodeInput` boxes 60 radius 14 with an orange caret and a red ring plus alert line on error. "or" divider with hairlines.
+- **Name step.** Initials avatar with caption, `NICKNAME` field, then either peach (`tint`) invitation cards with Decline / Join, or a primary "Create a household". The invite-code field has its own inline Join button.
+- **Navigation.** Native-stack back button (transparent header, minimal, `ink` tint) on Email and Verify only; Name disables swipe-back.
+- **Motion.** Everything runs on the UI thread through reanimated and respects reduced motion: digit pop, error shake plus haptic, tick spring, row presets for invitation cards and error lines.
 - **State.** `AuthContext` owns `requestEmailCode`, `verifyEmailCode`, `completeSignup(nickname)` and the `onboarding` flag, which keeps the root layout from redirecting a new user out of `(auth)` until "Start cooking" calls `finishOnboarding()`.

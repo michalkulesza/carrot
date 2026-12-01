@@ -19,7 +19,7 @@ export interface BrowseFilterChangeProps {
 }
 
 export interface AnalyticsEvents {
-  sign_up_completed: { sign_up_method: 'email' | 'google' }
+  sign_up_completed: { sign_up_method: 'email' | 'google' | 'apple' }
   browse_filter_applied: BrowseFilterChangeProps
   browse_filter_removed: BrowseFilterChangeProps
   browse_dish_type_toggled: { dish_type: string; selected: boolean; result_count?: number; view?: AnalyticsView }

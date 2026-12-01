@@ -4,10 +4,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-na
 import { calmTiming, palette, radius, space, typography, useMotion } from '../../theme'
 import { useAnnounce } from '../../hooks/useAnnounce'
 
-export type TextFieldVariant = 'default' | 'glass'
-
 interface TextFieldProps extends TextInputProps {
-  variant?: TextFieldVariant
   label?: string
   error?: string | null
   ref?: Ref<TextInput>
@@ -16,29 +13,17 @@ interface TextFieldProps extends TextInputProps {
 const FIELD_HEIGHT = 54
 const BORDER_WIDTH = 1.5
 
-const TONES = {
-  default: {
-    fill: palette.card,
-    border: palette.dividerStrong,
-    text: palette.ink,
-    placeholder: palette.placeholder,
-    label: palette.textSecondary,
-    error: palette.error,
-    focus: palette.action,
-  },
-  glass: {
-    fill: palette.glassFieldFill,
-    border: palette.glassFieldBorder,
-    text: palette.glassInk,
-    placeholder: palette.glassPlaceholder,
-    label: palette.glassTextSecondary,
-    error: palette.glassError,
-    focus: palette.glassAction,
-  },
+const tone = {
+  fill: palette.card,
+  border: palette.dividerStrong,
+  text: palette.ink,
+  placeholder: palette.placeholder,
+  label: palette.textSecondary,
+  error: palette.error,
+  focus: palette.action,
 }
 
 const TextField = ({
-  variant = 'default',
   label,
   error,
   ref,
@@ -48,7 +33,6 @@ const TextField = ({
   accessibilityLabel,
   ...inputProps
 }: TextFieldProps) => {
-  const tone = TONES[variant]
   const { entering, exiting } = useMotion()
   const [focused, setFocused] = useState(false)
   const focus = useSharedValue(0)
@@ -79,10 +63,10 @@ const TextField = ({
 
   const boxStyle = useMemo(
     () => [styles.box, { backgroundColor: tone.fill, borderColor: error ? tone.error : tone.border }],
-    [tone, error],
+    [error],
   )
-  const focusRingStyle = useMemo(() => [styles.focusRing, { borderColor: tone.focus }, focusStyle], [tone, focusStyle])
-  const inputStyle = useMemo(() => [styles.input, typography.bodyLarge, { color: tone.text }, style], [tone, style])
+  const focusRingStyle = useMemo(() => [styles.focusRing, { borderColor: tone.focus }, focusStyle], [focusStyle])
+  const inputStyle = useMemo(() => [styles.input, typography.bodyLarge, { color: tone.text }, style], [style])
 
   return (
     <View style={styles.container}>

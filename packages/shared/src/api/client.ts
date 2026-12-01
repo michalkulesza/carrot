@@ -700,6 +700,16 @@ export const createApiClient = (config: ApiClientConfig) => {
     return res.json() as Promise<InvitationOut[]>;
   };
 
+  const listSignupInvitations = async (token: string): Promise<InvitationOut[]> => {
+    const res = await apiFetch("/api/auth/signup-invitations", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ token }),
+    });
+    if (!res.ok) throw new Error("Failed to load invitations");
+    return res.json() as Promise<InvitationOut[]>;
+  };
+
   const acceptInvitation = async (id: string): Promise<void> => {
     const res = await apiFetch(`/api/invitations/${id}/accept`, {
       method: "POST",
@@ -862,6 +872,29 @@ export const createApiClient = (config: ApiClientConfig) => {
         credentials,
       },
       "googleLogin",
+    );
+    if (!res.ok) {
+      const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
+      throw new Error(parseAuthError(err.detail));
+    }
+    return res.json() as Promise<{ access_token: string; token_type: string; is_new_user?: boolean }>;
+  };
+
+  const appleLogin = async (payload: {
+    identity_token: string;
+    nonce: string;
+    authorization_code?: string | null;
+    full_name?: string | null;
+  }): Promise<{ access_token: string; token_type: string; is_new_user?: boolean }> => {
+    const res = await rawFetch(
+      `${baseUrl}/api/auth/apple`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        credentials,
+      },
+      "appleLogin",
     );
     if (!res.ok) {
       const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
@@ -1292,6 +1325,7 @@ export const createApiClient = (config: ApiClientConfig) => {
     switchHousehold,
     inviteUser,
     listInvitations,
+    listSignupInvitations,
     acceptInvitation,
     declineInvitation,
     requestSignupCode,
@@ -1300,6 +1334,7 @@ export const createApiClient = (config: ApiClientConfig) => {
     verifyEmailCode,
     completeSignup,
     googleLogin,
+    appleLogin,
     login,
     logout,
     getMe,

@@ -710,19 +710,12 @@ async def invite_user(
     return {"detail": "Invitation sent"}
 
 
-@router.get("/invitations", response_model=list[InvitationOut])
-async def list_my_invitations(
-    user: User = Depends(current_active_user),
-    session: AsyncSession = Depends(get_async_session),
-) -> list[InvitationOut]:
+async def pending_invitations_out(session: AsyncSession, *conditions) -> list[InvitationOut]:
     result = await session.execute(
         select(HouseholdInvitation, Household, User)
         .join(Household, Household.id == HouseholdInvitation.household_id)
         .join(User, User.id == HouseholdInvitation.invited_by_user_id)
-        .where(
-            HouseholdInvitation.invited_user_id == user.id,
-            HouseholdInvitation.status == InvitationStatus.PENDING,
-        )
+        .where(HouseholdInvitation.status == InvitationStatus.PENDING, *conditions)
         .order_by(HouseholdInvitation.created_at.desc())
     )
     return [
@@ -736,6 +729,14 @@ async def list_my_invitations(
         )
         for inv, h, inviter in result.all()
     ]
+
+
+@router.get("/invitations", response_model=list[InvitationOut])
+async def list_my_invitations(
+    user: User = Depends(current_active_user),
+    session: AsyncSession = Depends(get_async_session),
+) -> list[InvitationOut]:
+    return await pending_invitations_out(session, HouseholdInvitation.invited_user_id == user.id)
 
 
 @router.post("/invitations/{invitation_id}/accept", status_code=200)

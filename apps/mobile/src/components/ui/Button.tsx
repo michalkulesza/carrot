@@ -5,8 +5,7 @@ import { SymbolView, SFSymbol } from 'expo-symbols'
 import { calmTiming, palette, PaletteKey, radius, RadiusKey, space, typography, usePressScale } from '../../theme'
 import { lightHaptic } from './haptics'
 
-export type ButtonVariant = 'primary' | 'secondary' | 'surface' | 'destructive' | 'danger' | 'text' | 'onImage' | 'dark' | 'contrast' | 'outline'
-export type ButtonSurface = 'default' | 'glass'
+export type ButtonVariant = 'primary' | 'secondary' | 'surface' | 'destructive' | 'danger' | 'text' | 'onImage' | 'dark' | 'outline'
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'xl'
 
 interface ButtonProps {
@@ -17,7 +16,6 @@ interface ButtonProps {
   icon?: SFSymbol
   trailingIcon?: SFSymbol
   leading?: ReactNode
-  surface?: ButtonSurface
   radiusKey?: RadiusKey
   fullWidth?: boolean
   loading?: boolean
@@ -37,8 +35,7 @@ const BACKGROUNDS: Record<ButtonVariant, string> = {
   text: 'transparent',
   onImage: palette.onImage,
   dark: palette.ink,
-  contrast: palette.glassInk,
-  outline: palette.glassOutlineFill,
+  outline: palette.popoverSurface,
 }
 
 const FOREGROUNDS: Record<ButtonVariant, string> = {
@@ -50,8 +47,7 @@ const FOREGROUNDS: Record<ButtonVariant, string> = {
   text: palette.actionText,
   onImage: palette.onImageText,
   dark: palette.background,
-  contrast: palette.background,
-  outline: palette.glassInk,
+  outline: palette.ink,
 }
 
 const DISABLED_FOREGROUNDS: Partial<Record<ButtonVariant, PaletteKey>> = {
@@ -70,7 +66,6 @@ const Button = ({
   icon,
   trailingIcon,
   leading,
-  surface = 'default',
   radiusKey = 'control',
   fullWidth,
   loading,
@@ -88,21 +83,10 @@ const Button = ({
     [hitSlopInset],
   )
 
-  const isGlass = surface === 'glass'
   const disabledForeground = DISABLED_FOREGROUNDS[variant]
-  const glassDisabled = Boolean(disabled && isGlass && variant !== 'text')
-  const activeBackground = isGlass && variant === 'primary' ? palette.glassAction : BACKGROUNDS[variant]
-  const activeForeground = isGlass && variant === 'primary' ? palette.onImage : FOREGROUNDS[variant]
-  const disabledBackground = glassDisabled
-    ? palette.glassDisabledFill
-    : disabled && variant === 'primary'
-      ? palette.actionDisabled
-      : null
-  const foreground = glassDisabled
-    ? palette.glassDisabledText
-    : disabled && disabledForeground
-      ? palette[disabledForeground]
-      : activeForeground
+  const activeBackground = BACKGROUNDS[variant]
+  const disabledBackground = disabled && variant === 'primary' ? palette.actionDisabled : null
+  const foreground = disabled && disabledForeground ? palette[disabledForeground] : FOREGROUNDS[variant]
   const borderRadius = radius[radiusKey]
   const fadeEnabled = disabledBackground !== null
   const enabledOpacity = useSharedValue(disabled ? 0 : 1)
@@ -186,7 +170,7 @@ const Button = ({
 
 const styles = StyleSheet.create({
   container: { alignItems: 'center', justifyContent: 'center' },
-  outline: { borderWidth: OUTLINE_BORDER_WIDTH, borderColor: palette.glassOutlineBorder },
+  outline: { borderWidth: OUTLINE_BORDER_WIDTH, borderColor: palette.outlineSubtle },
   fullWidth: { alignSelf: 'stretch' },
   content: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
 })

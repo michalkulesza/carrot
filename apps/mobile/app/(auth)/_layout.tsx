@@ -1,39 +1,40 @@
-import { memo } from 'react'
-import { StyleSheet, View } from 'react-native'
-import { Stack, useSegments } from 'expo-router'
+import { useMemo } from 'react'
+import { Stack } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
-import { BrandMark, PhotoBackdrop } from '../../src/components/ui'
-
-const PHOTOS = [require('../../assets/auth/landing-1.jpg')]
+import { useResolvedColorScheme } from '../../src/context/ColorSchemeContext'
+import { palette, paletteTones } from '../../src/theme'
 
 const stackScreenOptions = {
   headerShown: false,
   animation: 'fade' as const,
-  contentStyle: { backgroundColor: 'transparent' },
+  contentStyle: { backgroundColor: palette.background },
 }
-
-const Backdrop = memo(({ landing }: { landing: boolean }) => (
-  <>
-    <PhotoBackdrop photos={PHOTOS} mode={landing ? 'landing' : 'blurred'} />
-    <BrandMark />
-  </>
-))
 
 const AuthLayout = () => {
-  const segments = useSegments() as string[]
-  const landing = segments[1] === 'landing'
+  const colorScheme = useResolvedColorScheme()
+
+  const backHeaderOptions = useMemo(
+    () => ({
+      headerShown: true,
+      headerTransparent: true,
+      headerTitle: '',
+      headerShadowVisible: false,
+      headerBackButtonDisplayMode: 'minimal' as const,
+      headerTintColor: paletteTones.ink[colorScheme === 'dark' ? 1 : 0],
+    }),
+    [colorScheme],
+  )
 
   return (
-    <View style={styles.root}>
-      <StatusBar style="light" />
-      <Backdrop landing={landing} />
-      <Stack screenOptions={stackScreenOptions} />
-    </View>
+    <>
+      <StatusBar style="auto" />
+      <Stack screenOptions={stackScreenOptions}>
+        <Stack.Screen name="email" options={backHeaderOptions} />
+        <Stack.Screen name="verify" options={backHeaderOptions} />
+        <Stack.Screen name="name" options={{ gestureEnabled: false }} />
+      </Stack>
+    </>
   )
 }
-
-const styles = StyleSheet.create({
-  root: { flex: 1 },
-})
 
 export default AuthLayout

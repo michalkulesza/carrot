@@ -3,52 +3,42 @@ import { StyleSheet, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { useTranslation } from 'react-i18next'
 import Avatar from '../../../components/Avatar'
-import { AppText, Button, ChoiceCard, ChoiceGroup, TextField } from '../../../components/ui'
+import { AppText, Button, TextField } from '../../../components/ui'
 import { useAuth } from '../../../context/AuthContext'
-import { useHouseholdOptional } from '../../../context/HouseholdContext'
 import { palette, space, useMotion } from '../../../theme'
+import AuthLink from '../AuthLink'
 import AuthStep from '../AuthStep'
-import GlassLink from '../GlassLink'
 import InlineError from '../InlineError'
+import StepHeader from '../StepHeader'
 import InvitedCard from './InvitedCard'
-import { findInvitation, INVITE_CODE_MAX_LENGTH, NICKNAME_MAX_LENGTH, type HouseholdChoice } from './helpers'
+import { INVITE_CODE_MAX_LENGTH, NICKNAME_MAX_LENGTH, type HouseholdChoice } from './helpers'
 import { useNameSubmit } from './useNameSubmit'
+import { useOnboardingInvitations } from './useOnboardingInvitations'
 
-const AVATAR_SIZE = 56
-const NO_INVITATIONS: never[] = []
+const AVATAR_SIZE = 64
 const CHOICE_NEW: HouseholdChoice = { kind: 'new' }
 const CHOICE_JOIN: HouseholdChoice = { kind: 'join' }
 
 const NameScreen = () => {
   const { t } = useTranslation()
   const { user } = useAuth()
-  const invitations = useHouseholdOptional()?.invitations ?? NO_INVITATIONS
-  const { entering, exiting, layout } = useMotion()
+  const invitations = useOnboardingInvitations()
+  const { layout } = useMotion()
   const { submit, submitting, error, clearError } = useNameSubmit()
 
   const [nickname, setNickname] = useState(user?.nickname ?? '')
   const [inviteCode, setInviteCode] = useState('')
   const [declinedInvitations, setDeclinedInvitations] = useState(false)
-  const [selection, setSelection] = useState<HouseholdChoice>(CHOICE_NEW)
-  const [selectedInvitationId, setSelectedInvitationId] = useState<string | null>(null)
+  const [pendingChoice, setPendingChoice] = useState<HouseholdChoice | null>(null)
 
   const showInvitations = invitations.length > 0 && !declinedInvitations
-  const activeInvitationId = selectedInvitationId ?? invitations[0]?.id ?? null
-  const choice: HouseholdChoice = useMemo(
-    () => (showInvitations && activeInvitationId ? { kind: 'invitation', id: activeInvitationId } : selection),
-    [showInvitations, activeInvitationId, selection],
-  )
-
   const trimmedNickname = nickname.trim()
-  const selectedInvitation = findInvitation(invitations, choice)
-  const joinNeedsCode = choice.kind === 'join' && inviteCode.trim().length === 0
-  const canSubmit = trimmedNickname.length > 0 && !joinNeedsCode
+  const hasNickname = trimmedNickname.length > 0
+  const hasInviteCode = inviteCode.trim().length > 0
 
-  const ctaLabel = selectedInvitation
-    ? t('onboarding.name.ctaJoinNamed', { name: selectedInvitation.household_name })
-    : choice.kind === 'join'
-      ? t('onboarding.name.ctaJoin')
-      : t('onboarding.name.cta')
+  const pendingInvitationId = pendingChoice?.kind === 'invitation' ? pendingChoice.id : null
+  const submittingNew = submitting && pendingChoice?.kind === 'new'
+  const submittingJoin = submitting && pendingChoice?.kind === 'join'
 
   const handleNicknameChange = useCallback(
     (value: string) => {
@@ -66,31 +56,53 @@ const NameScreen = () => {
     [clearError],
   )
 
-  const handleSelectNew = useCallback(() => setSelection(CHOICE_NEW), [])
-  const handleSelectJoin = useCallback(() => setSelection(CHOICE_JOIN), [])
   const handleDeclineInvitations = useCallback(() => setDeclinedInvitations(true), [])
 
-  const handleSubmit = useCallback(
-    () => submit({ nickname: trimmedNickname, choice, inviteCode, invitations }),
-    [submit, trimmedNickname, choice, inviteCode, invitations],
+  const submitChoice = useCallback(
+    (choice: HouseholdChoice) => {
+      if (submitting || !hasNickname) return
+
+      setPendingChoice(choice)
+      void submit({ nickname: trimmedNickname, choice, inviteCode, invitations })
+    },
+    [submitting, hasNickname, submit, trimmedNickname, inviteCode, invitations],
+  )
+
+  const handleJoinInvitation = useCallback(
+    (id: string) => submitChoice({ kind: 'invitation', id }),
+    [submitChoice],
+  )
+  const handleCreateHousehold = useCallback(() => submitChoice(CHOICE_NEW), [submitChoice])
+  const handleJoinWithCode = useCallback(() => {
+    if (hasInviteCode) submitChoice(CHOICE_JOIN)
+  }, [hasInviteCode, submitChoice])
+
+  const invitationCards = useMemo(
+    () =>
+      invitations.map((invitation) => (
+        <InvitedCard
+          key={invitation.id}
+          invitation={invitation}
+          disabled={!hasNickname || (submitting && pendingInvitationId !== invitation.id)}
+          loading={submitting && pendingInvitationId === invitation.id}
+          onJoin={handleJoinInvitation}
+          onDecline={handleDeclineInvitations}
+        />
+      )),
+    [invitations, hasNickname, submitting, pendingInvitationId, handleJoinInvitation, handleDeclineInvitations],
   )
 
   return (
     <AuthStep>
-      <View style={styles.header}>
-        <Avatar name={trimmedNickname} color={palette.glassAction} size={AVATAR_SIZE} />
-        <View style={styles.headerText}>
-          <AppText variant="screenTitle" tone="glassInk" accessibilityRole="header">
-            {t('onboarding.name.title')}
-          </AppText>
-          <AppText variant="subtitle" tone="glassTextSecondary">
-            {t('onboarding.name.subtitle')}
-          </AppText>
-        </View>
+      <StepHeader title={t('onboarding.name.title')} subtitle={t('onboarding.name.subtitle')} />
+      <View style={styles.identity}>
+        <Avatar name={trimmedNickname} color={palette.tint} textColor={palette.actionText} size={AVATAR_SIZE} />
+        <AppText variant="meta" tone="textSecondary" style={styles.caption}>
+          {t('onboarding.name.avatarCaption')}
+        </AppText>
       </View>
       <TextField
-        variant="glass"
-        label={t('onboarding.name.nameLabel')}
+        label={t('auth.nickname')}
         value={nickname}
         onChangeText={handleNicknameChange}
         placeholder={t('onboarding.name.namePlaceholder')}
@@ -102,72 +114,74 @@ const NameScreen = () => {
         returnKeyType="done"
       />
       <Animated.View layout={layout} style={styles.section}>
-        <AppText variant="caption" tone="glassTextSecondary">
-          {showInvitations ? t('onboarding.name.invitedLabel') : t('onboarding.name.householdLabel')}
-        </AppText>
         {showInvitations ? (
-          <>
-            {invitations.map((invitation) => (
-              <InvitedCard
-                key={invitation.id}
-                invitation={invitation}
-                selected={invitation.id === activeInvitationId}
-                onSelect={setSelectedInvitationId}
-              />
-            ))}
-            <GlassLink label={t('onboarding.name.startOwn')} onPress={handleDeclineInvitations} />
-          </>
+          <View style={styles.invitations}>
+            <AppText variant="caption" tone="textSecondary">
+              {t('onboarding.name.invitedLabel')}
+            </AppText>
+            {invitationCards}
+          </View>
         ) : (
-          <ChoiceGroup accessibilityLabel={t('onboarding.name.householdLabel')}>
-            <ChoiceCard
-              title={t('onboarding.name.startNew')}
-              subtitle={t('onboarding.name.startNewHint')}
-              selected={choice.kind === 'new'}
-              onPress={handleSelectNew}
+          <Button
+            label={t('onboarding.name.createHousehold')}
+            size="xl"
+            radiusKey="option"
+            disabled={!hasNickname || (submitting && !submittingNew)}
+            loading={submittingNew}
+            fullWidth
+            onPress={handleCreateHousehold}
+          />
+        )}
+        <View style={styles.invitations}>
+          <AppText variant="caption" tone="textSecondary">
+            {t('onboarding.name.haveCode')}
+          </AppText>
+          <View style={styles.codeRow}>
+            <View style={styles.codeField}>
+              <TextField
+                value={inviteCode}
+                onChangeText={handleInviteCodeChange}
+                placeholder={t('onboarding.name.inviteCodePlaceholder')}
+                accessibilityLabel={t('onboarding.name.inviteCodeLabel')}
+                maxLength={INVITE_CODE_MAX_LENGTH}
+                autoCapitalize="characters"
+                autoCorrect={false}
+                returnKeyType="done"
+              />
+            </View>
+            <Button
+              label={t('onboarding.name.join')}
+              size="xl"
+              radiusKey="field"
+              disabled={!hasNickname || !hasInviteCode || (submitting && !submittingJoin)}
+              loading={submittingJoin}
+              onPress={handleJoinWithCode}
             />
-            <ChoiceCard
-              title={t('onboarding.name.join')}
-              subtitle={t('onboarding.name.joinHint')}
-              selected={choice.kind === 'join'}
-              onPress={handleSelectJoin}
-            />
-          </ChoiceGroup>
+          </View>
+        </View>
+        {showInvitations ? (
+          <View style={styles.ownLink}>
+            <AuthLink label={t('onboarding.name.createOwnInstead')} onPress={handleDeclineInvitations} />
+          </View>
+        ) : (
+          <AppText variant="meta" tone="textTertiary">
+            {t('onboarding.name.invitesHint')}
+          </AppText>
         )}
       </Animated.View>
-      {choice.kind === 'join' ? (
-        <Animated.View entering={entering} exiting={exiting} layout={layout}>
-          <TextField
-            variant="glass"
-            value={inviteCode}
-            onChangeText={handleInviteCodeChange}
-            placeholder={t('onboarding.name.inviteCodePlaceholder')}
-            accessibilityLabel={t('onboarding.name.inviteCodeLabel')}
-            maxLength={INVITE_CODE_MAX_LENGTH}
-            autoCapitalize="characters"
-            autoCorrect={false}
-            autoFocus
-          />
-        </Animated.View>
-      ) : null}
       <InlineError message={error} />
-      <Button
-        label={ctaLabel}
-        surface="glass"
-        size="xl"
-        radiusKey="option"
-        disabled={!canSubmit}
-        loading={submitting}
-        fullWidth
-        onPress={handleSubmit}
-      />
     </AuthStep>
   )
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
-  headerText: { flex: 1, gap: space.xs },
-  section: { gap: space.sm },
+  identity: { flexDirection: 'row', alignItems: 'center', gap: space.lg },
+  caption: { flex: 1 },
+  section: { gap: space.xl },
+  invitations: { gap: space.sm },
+  codeRow: { flexDirection: 'row', alignItems: 'flex-start', gap: space.sm },
+  codeField: { flex: 1 },
+  ownLink: { alignItems: 'center' },
 })
 
 export default NameScreen

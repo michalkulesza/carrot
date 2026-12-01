@@ -7,7 +7,7 @@ from fastapi_users import BaseUserManager, FastAPIUsers, InvalidPasswordExceptio
 from fastapi_users.authentication import AuthenticationBackend, BearerTransport, CookieTransport, JWTStrategy
 from fastapi_users.db import SQLAlchemyBaseUserTableUUID, SQLAlchemyUserDatabase
 from fastapi_users import schemas
-from sqlalchemy import Boolean, String, update
+from sqlalchemy import Boolean, String, Text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy import DateTime, ForeignKey
@@ -15,6 +15,7 @@ from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 
 from api.config import settings
 from api.database import Base, get_async_session
+from api.services.apple import revoke_apple_refresh_token
 
 
 class User(SQLAlchemyBaseUserTableUUID, Base):
@@ -27,6 +28,8 @@ class User(SQLAlchemyBaseUserTableUUID, Base):
     )
     last_activity_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     google_account: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    apple_sub: Mapped[str | None] = mapped_column(String(255), unique=True, index=True, nullable=True)
+    apple_refresh_token: Mapped[str | None] = mapped_column(Text, nullable=True)
 
 
 def presence_nickname(user: User) -> str:
@@ -76,6 +79,7 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="The showcase account can't be deleted.",
             )
+        await revoke_apple_refresh_token(user.apple_refresh_token)
         return await super().delete(user, request=request)
 
 

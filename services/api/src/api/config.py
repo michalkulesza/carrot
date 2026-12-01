@@ -81,5 +81,14 @@ class Settings(BaseSettings):
     google_android_client_id: str = ""
     google_web_client_id: str = ""
 
+    apple_bundle_id: str = "com.kulesza.carrot"
+    apple_team_id: str = ""
+    apple_key_id: str = ""
+    apple_private_key: str = ""
+
+    @property
+    def apple_revocation_configured(self) -> bool:
+        return bool(self.apple_team_id and self.apple_key_id and self.apple_private_key)
+
 
 settings = Settings()  # type: ignore[call-arg]

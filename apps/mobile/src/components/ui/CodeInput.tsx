@@ -15,13 +15,10 @@ import Animated, {
 import { palette, radius, space, typography } from '../../theme'
 import { errorHaptic } from './haptics'
 
-export type CodeInputVariant = 'default' | 'glass'
-
 interface CodeInputProps {
   value: string
   onChangeText: (value: string) => void
   error?: boolean
-  variant?: CodeInputVariant
   length?: number
   autoFocus?: boolean
   editable?: boolean
@@ -34,7 +31,6 @@ interface CodeBoxProps {
   active: boolean
   error: boolean
   caretOpacity: SharedValue<number>
-  tone: CodeTone
   popIn: typeof POP_IN | undefined
 }
 
@@ -45,52 +41,39 @@ const BORDER_WIDTH = 1.5
 const SHAKE_DISTANCE = 8
 const SHAKE_STEP = 50
 
-const TONES = {
-  default: {
-    fill: palette.card,
-    ring: palette.dividerCard,
-    ringFilled: palette.dividerStrong,
-    active: palette.action,
-    errorFill: palette.errorBg,
-    error: palette.error,
-    text: palette.ink,
-  },
-  glass: {
-    fill: palette.glassCodeFill,
-    ring: palette.glassCodeRing,
-    ringFilled: palette.glassCodeRingFilled,
-    active: palette.glassAction,
-    errorFill: palette.glassErrorFill,
-    error: palette.glassError,
-    text: palette.glassInk,
-  },
+const TONE = {
+  fill: palette.card,
+  ring: palette.dividerCard,
+  ringFilled: palette.dividerStrong,
+  active: palette.action,
+  errorFill: palette.errorBg,
+  error: palette.error,
+  text: palette.ink,
 }
-
-type CodeTone = (typeof TONES)['default']
 
 const POP_IN = new Keyframe({
   0: { opacity: 0, transform: [{ scale: 0.6 }] },
   100: { opacity: 1, transform: [{ scale: 1 }] },
 }).duration(180)
 
-const CodeBox = memo(({ digit, active, error, caretOpacity, tone, popIn }: CodeBoxProps) => {
+const CodeBox = memo(({ digit, active, error, caretOpacity, popIn }: CodeBoxProps) => {
   const caretStyle = useAnimatedStyle(() => ({ opacity: caretOpacity.value }))
 
-  const ringColor = error ? tone.error : active ? tone.active : digit ? tone.ringFilled : tone.ring
+  const ringColor = error ? TONE.error : active ? TONE.active : digit ? TONE.ringFilled : TONE.ring
   const boxStyle = useMemo(
-    () => [styles.box, { backgroundColor: error ? tone.errorFill : tone.fill, borderColor: ringColor }],
-    [error, tone, ringColor],
+    () => [styles.box, { backgroundColor: error ? TONE.errorFill : TONE.fill, borderColor: ringColor }],
+    [error, ringColor],
   )
 
   return (
     <View style={boxStyle}>
       {digit ? (
-        <Animated.Text key={digit} entering={popIn} style={[typography.codeDigit, { color: tone.text }]}>
+        <Animated.Text key={digit} entering={popIn} style={[typography.codeDigit, { color: TONE.text }]}>
           {digit}
         </Animated.Text>
       ) : null}
       {active && !digit && !error ? (
-        <Animated.View style={[styles.caret, { backgroundColor: tone.active }, caretStyle]} />
+        <Animated.View style={[styles.caret, { backgroundColor: TONE.active }, caretStyle]} />
       ) : null}
     </View>
   )
@@ -100,14 +83,12 @@ const CodeInput = ({
   value,
   onChangeText,
   error = false,
-  variant = 'default',
   length = 6,
   autoFocus,
   editable = true,
   accessibilityLabel,
   ref,
 }: CodeInputProps) => {
-  const tone = TONES[variant]
   const reduceMotion = useReducedMotion()
   const [focused, setFocused] = useState(Boolean(autoFocus))
   const caretOpacity = useSharedValue(1)
@@ -163,7 +144,6 @@ const CodeInput = ({
             active={focused && index === activeIndex}
             error={error}
             caretOpacity={caretOpacity}
-            tone={tone}
             popIn={popIn}
           />
         ))}

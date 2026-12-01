@@ -7,7 +7,7 @@ import { successHaptic } from '../../../components/ui/haptics'
 import { useAuth } from '../../../context/AuthContext'
 import { palette, space, typography } from '../../../theme'
 import AuthStep from '../AuthStep'
-import GlassLink from '../GlassLink'
+import AuthLink from '../AuthLink'
 import InlineError from '../InlineError'
 import StepHeader from '../StepHeader'
 import { CODE_LENGTH, ERROR_SHAKE_CLEAR_MS, formatCooldown, verifyErrorKey } from './helpers'
@@ -28,8 +28,6 @@ const VerifyScreen = () => {
   useEffect(() => () => {
     if (clearTimer.current) clearTimeout(clearTimer.current)
   }, [])
-
-  const handleBack = useCallback(() => router.back(), [router])
 
   const handleChangeText = useCallback((value: string) => {
     setCode(value)
@@ -94,10 +92,10 @@ const VerifyScreen = () => {
   const hasError = error !== null
 
   return (
-    <AuthStep>
-      <StepHeader title={t('onboarding.verify.title')} onBack={handleBack} />
+    <AuthStep underHeader>
+      <StepHeader title={t('onboarding.verify.title')} />
       <View style={styles.sentRow}>
-        <Text style={[typography.subtitle, styles.secondary]}>
+        <Text style={[typography.body, styles.secondary]}>
           <Trans
             i18nKey="onboarding.verify.sentTo"
             values={{ email: signupEmail }}
@@ -105,13 +103,12 @@ const VerifyScreen = () => {
           />
           {' · '}
         </Text>
-        <GlassLink label={t('onboarding.verify.change')} onPress={handleChangeEmail} variant="subtitle" />
+        <AuthLink label={t('onboarding.verify.change')} onPress={handleChangeEmail} variant="body" />
       </View>
       <CodeInput
         value={code}
         onChangeText={handleChangeText}
         error={hasError}
-        variant="glass"
         autoFocus
         editable={!verifying}
         accessibilityLabel={t('onboarding.verify.codeLabel')}
@@ -119,7 +116,6 @@ const VerifyScreen = () => {
       <InlineError message={error} />
       <Button
         label={t('auth.verify')}
-        surface="glass"
         size="xl"
         radiusKey="option"
         disabled={!codeComplete}
@@ -128,17 +124,15 @@ const VerifyScreen = () => {
         onPress={handleVerifyPress}
       />
       <View style={styles.resendRow}>
+        <AppText variant="subtitle" tone="textSecondary">
+          {t('onboarding.verify.didntGetIt')}
+        </AppText>
         {seconds > 0 ? (
-          <AppText variant="meta" tone="glassTextTertiary">
+          <AppText variant="subtitle" tone="textSecondary" tabular>
             {t('onboarding.verify.resendIn', { time: formatCooldown(seconds) })}
           </AppText>
         ) : (
-          <>
-            <AppText variant="meta" tone="glassTextSecondary">
-              {t('onboarding.verify.didntGetIt')}
-            </AppText>
-            <GlassLink label={t('onboarding.verify.resend')} onPress={handleResend} />
-          </>
+          <AuthLink label={t('auth.resendCode')} onPress={handleResend} />
         )}
       </View>
     </AuthStep>
@@ -146,10 +140,10 @@ const VerifyScreen = () => {
 }
 
 const styles = StyleSheet.create({
-  sentRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline' },
-  secondary: { color: palette.glassTextSecondary },
-  bold: { ...typography.subtitle, fontWeight: '700', color: palette.glassInk },
-  resendRow: { flexDirection: 'row', justifyContent: 'center', gap: space.xs, minHeight: 19 },
+  sentRow: { flexDirection: 'row', flexWrap: 'wrap', alignItems: 'baseline', marginTop: -space.sm },
+  secondary: { color: palette.textSecondary },
+  bold: { ...typography.body, fontWeight: '600', color: palette.ink },
+  resendRow: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: space.xs, minHeight: 32 },
 })
 
 export default VerifyScreen

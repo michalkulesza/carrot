@@ -13,6 +13,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.kulesza.carrot",
+      "usesAppleSignIn": true,
       "appleTeamId": "Q8L6CUF7BC",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
@@ -60,6 +61,7 @@
     },
     "plugins": [
       "expo-router",
+      "expo-apple-authentication",
       [
         "expo-secure-store",
         {

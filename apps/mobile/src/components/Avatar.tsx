@@ -17,6 +17,7 @@ interface AvatarProps {
   name: string
   label?: string
   color?: string
+  textColor?: string
   size?: number
   shape?: AvatarShape
   ring?: boolean
@@ -32,13 +33,13 @@ const initialsFontSize = (size: number) =>
     Math.abs(candidate - size * INITIALS_RATIO) < Math.abs(best - size * INITIALS_RATIO) ? candidate : best,
   )
 
-const Avatar = ({ name, label, color, size = 32, shape = 'circle', ring }: AvatarProps) => {
+const Avatar = ({ name, label, color, textColor, size = 32, shape = 'circle', ring }: AvatarProps) => {
   const borderRadius = shape === 'rounded' ? Math.min(radius.control, size * ROUNDED_RATIO) : size / 2
   const dimensionStyle = { width: size, height: size, borderRadius }
 
   return (
     <View style={[styles.circle, dimensionStyle, ring && styles.ring, color ? { backgroundColor: color } : styles.circlePersonal]}>
-      <Text style={[styles.text, !color && styles.textPersonal, { fontSize: initialsFontSize(size) }]}>
+      <Text style={[styles.text, !color && styles.textPersonal, textColor ? { color: textColor } : null, { fontSize: initialsFontSize(size) }]}>
         {label ?? getInitials(name)}
       </Text>
     </View>
@@ -46,7 +47,7 @@ const Avatar = ({ name, label, color, size = 32, shape = 'circle', ring }: Avata
 }
 
 const styles = StyleSheet.create({
-  ring: { borderWidth: RING_WIDTH, borderColor: palette.glassAvatarRing },
+  ring: { borderWidth: RING_WIDTH, borderColor: palette.avatarRing },
   circle: { alignItems: 'center', justifyContent: 'center' },
   circlePersonal: { backgroundColor: palette.dividerStrong },
   text: { fontWeight: '700', color: palette.onImage },

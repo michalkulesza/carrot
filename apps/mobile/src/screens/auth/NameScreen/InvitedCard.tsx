@@ -1,71 +1,78 @@
-import { memo, useCallback, useMemo } from 'react'
-import { Pressable, StyleSheet, View } from 'react-native'
+import { memo, useCallback } from 'react'
+import { StyleSheet, Text, View } from 'react-native'
 import Animated from 'react-native-reanimated'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import type { InvitationOut } from '@carrot/shared/types'
 import Avatar from '../../../components/Avatar'
-import { AppText } from '../../../components/ui'
-import { selectionHaptic } from '../../../components/ui/haptics'
-import { palette, radius, space, useMotion } from '../../../theme'
+import { Button } from '../../../components/ui'
+import { palette, radius, space, typography, useMotion } from '../../../theme'
 import { inviterName } from './helpers'
 
 interface InvitedCardProps {
   invitation: InvitationOut
-  selected: boolean
-  onSelect: (id: string) => void
+  disabled: boolean
+  loading: boolean
+  onJoin: (id: string) => void
+  onDecline: () => void
 }
 
-const BORDER_WIDTH = 1.5
+const AVATAR_SIZE = 44
 
-const InvitedCard = ({ invitation, selected, onSelect }: InvitedCardProps) => {
+const InvitedCard = ({ invitation, disabled, loading, onJoin, onDecline }: InvitedCardProps) => {
   const { t } = useTranslation()
   const { rowEntering, rowExiting, rowLayout } = useMotion()
 
-  const handlePress = useCallback(() => {
-    selectionHaptic()
-    onSelect(invitation.id)
-  }, [onSelect, invitation.id])
+  const handleJoin = useCallback(() => onJoin(invitation.id), [onJoin, invitation.id])
 
-  const accessibilityState = useMemo(() => ({ checked: selected }), [selected])
-  const cardStyle = useMemo(() => [styles.card, selected && styles.selected], [selected])
-  const invitedBy = t('onboarding.name.invitedBy', { name: inviterName(invitation) })
+  const inviter = inviterName(invitation)
+  const accessibilityLabel = t('onboarding.name.invitedToJoin', {
+    inviter,
+    household: invitation.household_name,
+    interpolation: { escapeValue: false },
+  }).replace(/<\/?bold>/g, '')
 
   return (
-    <Animated.View entering={rowEntering} exiting={rowExiting} layout={rowLayout}>
-      <Pressable
-        onPress={handlePress}
-        accessibilityRole="radio"
-        accessibilityState={accessibilityState}
-        accessibilityLabel={`${invitation.household_name}. ${invitedBy}`}
-        style={cardStyle}
-      >
-        <Avatar name={invitation.household_name} color={palette.avatarHousehold} size={44} shape="rounded" />
-        <View style={styles.text}>
-          <AppText variant="rowTitle" tone="glassInk" numberOfLines={1}>
-            {invitation.household_name}
-          </AppText>
-          <AppText variant="tileMeta" tone="glassTextSecondary" numberOfLines={1}>
-            {invitedBy}
-          </AppText>
+    <Animated.View entering={rowEntering} exiting={rowExiting} layout={rowLayout} style={styles.card}>
+      <View style={styles.summary} accessible accessibilityLabel={accessibilityLabel}>
+        <Avatar name={invitation.household_name} color={palette.avatarHousehold} size={AVATAR_SIZE} />
+        <Text style={[typography.subtitle, styles.text]}>
+          <Trans
+            i18nKey="onboarding.name.invitedToJoin"
+            values={{ inviter, household: invitation.household_name }}
+            components={{ bold: <Text style={styles.bold} /> }}
+          />
+        </Text>
+      </View>
+      <View style={styles.actions}>
+        <Button
+          label={t('onboarding.name.decline')}
+          variant="surface"
+          size="lg"
+          disabled={disabled}
+          onPress={onDecline}
+        />
+        <View style={styles.join}>
+          <Button
+            label={t('onboarding.name.ctaJoinNamed', { name: invitation.household_name })}
+            size="lg"
+            disabled={disabled}
+            loading={loading}
+            fullWidth
+            onPress={handleJoin}
+          />
         </View>
-      </Pressable>
+      </View>
     </Animated.View>
   )
 }
 
 const styles = StyleSheet.create({
-  card: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: space.md,
-    padding: space.md,
-    borderRadius: radius.option,
-    borderWidth: BORDER_WIDTH,
-    borderColor: palette.glassChoiceBorder,
-    backgroundColor: palette.glassChoiceFill,
-  },
-  selected: { borderColor: palette.glassAction, backgroundColor: palette.glassChoiceSelectedFill },
-  text: { flex: 1, gap: space.xs },
+  card: { padding: space.lg, gap: space.md, borderRadius: radius.card, backgroundColor: palette.tint },
+  summary: { flexDirection: 'row', alignItems: 'center', gap: space.md },
+  text: { flex: 1, color: palette.bodyOnCard },
+  bold: { fontWeight: '600', color: palette.ink },
+  actions: { flexDirection: 'row', gap: space.sm },
+  join: { flex: 1 },
 })
 
 export default memo(InvitedCard)

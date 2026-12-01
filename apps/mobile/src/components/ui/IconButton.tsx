@@ -6,7 +6,7 @@ import FrostedSurface from './FrostedSurface'
 import { palette, PaletteKey, radius, typography, usePressScale } from '../../theme'
 import { lightHaptic } from './haptics'
 
-export type IconButtonVariant = 'primary' | 'control' | 'frosted' | 'glass'
+export type IconButtonVariant = 'primary' | 'control' | 'frosted'
 export type IconButtonSize = 40 | 44
 
 interface IconButtonProps {
@@ -27,14 +27,12 @@ const PILL_PADDING = 16
 
 const FLAT_BACKGROUNDS = {
   control: palette.control,
-  glass: palette.glassControl,
 }
 
 const FOREGROUNDS = {
   primary: palette.onAction,
   control: palette.ink,
   frosted: palette.ink,
-  glass: palette.glassInk,
 }
 
 const IconButton = ({
@@ -64,7 +62,7 @@ const IconButton = ({
 
   const foreground = iconTone ? palette[iconTone] : FOREGROUNDS[variant]
   const surfaceTone = variant === 'primary' ? 'action' : 'neutral'
-  const flatBackground = variant === 'control' || variant === 'glass' ? FLAT_BACKGROUNDS[variant] : null
+  const flatBackground = variant === 'control' ? FLAT_BACKGROUNDS[variant] : null
   const hasSurface = flatBackground === null
   const isPill = Boolean(label) && !icon
   const isInert = disabled || loading

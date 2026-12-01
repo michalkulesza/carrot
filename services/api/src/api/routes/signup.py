@@ -14,7 +14,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.config import settings
 from api.database import async_session_maker, get_async_session
-from api.models import PendingSignup
+from api.models import HouseholdInvitation, PendingSignup
+from api.routes.households import InvitationOut, pending_invitations_out
 from api.services.email import send_verification_code
 from api.services.invitations import claim_email_invitations
 from api.users import (
@@ -50,6 +51,10 @@ class CompleteSignupRequest(BaseModel):
     token: str
     password: str | None = None
     nickname: str | None = None
+
+
+class SignupInvitationsRequest(BaseModel):
+    token: str
 
 
 def _encode_signup_token(email: str) -> str:
@@ -231,3 +236,17 @@ async def complete_signup(
     await session.commit()
 
     return await _issue_token_response(user)
+
+
+@router.post("/signup-invitations", response_model=list[InvitationOut])
+async def signup_invitations(
+    body: SignupInvitationsRequest,
+    session: AsyncSession = Depends(get_async_session),
+) -> list[InvitationOut]:
+    email = _decode_signup_token(body.token)
+
+    return await pending_invitations_out(
+        session,
+        HouseholdInvitation.invited_email == email,
+        HouseholdInvitation.invited_user_id.is_(None),
+    )

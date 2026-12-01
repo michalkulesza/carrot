@@ -20,6 +20,7 @@ from api.services.orphan_cleanup import delete_orphan_recipes
 from api.routes.auth import router as auth_verify_router
 from api.routes.events import router as events_router
 from api.routes.export import router as export_router
+from api.routes.apple_auth import router as apple_auth_router
 from api.routes.google_auth import router as google_auth_router
 from api.routes.households import router as households_router
 from api.routes.images import router as images_router
@@ -107,6 +108,9 @@ async def lifespan(app: FastAPI):
         await conn.execute(text("ALTER TABLE household_invitations ALTER COLUMN invited_user_id DROP NOT NULL"))
         await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS last_activity_at TIMESTAMP"))
         await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS google_account BOOLEAN NOT NULL DEFAULT FALSE"))
+        await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS apple_sub VARCHAR(255)"))
+        await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS apple_refresh_token TEXT"))
+        await conn.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_users_apple_sub ON users (apple_sub)"))
         await conn.execute(text("ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS share_imports_to_personal BOOLEAN NOT NULL DEFAULT FALSE"))
         await conn.execute(text("ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS recipe_serving_overrides JSONB NOT NULL DEFAULT '{}'::jsonb"))
         await conn.execute(text("ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS dish_type_tile_overrides JSONB NOT NULL DEFAULT '{}'::jsonb"))
@@ -307,6 +311,7 @@ app.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=6)
 app.include_router(auth_verify_router, prefix="/api/auth", tags=["auth"])
 app.include_router(signup_router, prefix="/api/auth", tags=["auth"])
 app.include_router(google_auth_router, prefix="/api/auth", tags=["auth"])
+app.include_router(apple_auth_router, prefix="/api/auth", tags=["auth"])
 app.include_router(events_router, prefix="/api")
 app.include_router(export_router, prefix="/api")
 app.include_router(households_router, prefix="/api")

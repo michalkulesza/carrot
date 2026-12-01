@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useRef, useState } from 'react'
 import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
-import { AppText, Button, TextField } from '../../components/ui'
+import { Button, TextField } from '../../components/ui'
 import { useAuth } from '../../context/AuthContext'
 import AuthStep from './AuthStep'
 import StepHeader from './StepHeader'
@@ -22,8 +22,6 @@ const EmailScreen = () => {
     setError(null)
   }, [])
 
-  const handleBack = useCallback(() => router.back(), [router])
-
   const handleSubmit = useCallback(async () => {
     if (pending.current || !canSubmit) return
 
@@ -41,19 +39,15 @@ const EmailScreen = () => {
   }, [canSubmit, email, requestEmailCode, router, t])
 
   return (
-    <AuthStep>
-      <StepHeader title={t('onboarding.welcome.email')} onBack={handleBack} />
-      <AppText variant="subtitle" tone="glassTextSecondary">
-        {t('onboarding.email.body')}
-      </AppText>
+    <AuthStep underHeader>
+      <StepHeader title={t('onboarding.welcome.email')} subtitle={t('onboarding.email.body')} />
       <TextField
-        variant="glass"
+        label={t('auth.email')}
         value={email}
         onChangeText={handleChangeText}
         onSubmitEditing={handleSubmit}
         error={error}
         placeholder={t('onboarding.email.placeholder')}
-        accessibilityLabel={t('auth.email')}
         keyboardType="email-address"
         autoCapitalize="none"
         autoCorrect={false}
@@ -64,7 +58,6 @@ const EmailScreen = () => {
       />
       <Button
         label={t('onboarding.email.send')}
-        surface="glass"
         size="xl"
         radiusKey="option"
         disabled={!canSubmit}

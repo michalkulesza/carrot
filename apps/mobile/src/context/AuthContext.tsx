@@ -4,6 +4,7 @@ import * as SecureStore from 'expo-secure-store'
 import { useQueryClient } from '@tanstack/react-query'
 import * as Sentry from '@sentry/react-native'
 import { mobileClient, setToken, setUnauthorizedHandler, updateMyNickname } from '../api/client'
+import { signInWithApple } from '../utils/appleAuth'
 import { revokeGoogleSignin, signInWithGoogle } from '../utils/googleAuth'
 import { analytics } from '@carrot/shared/analytics'
 import type { AuthUser } from '@carrot/shared/types'
@@ -45,6 +46,7 @@ interface AuthContextValue {
   onboarding: boolean
   onboardingSummary: OnboardingSummary | null
   loginWithGoogle: () => Promise<{ isNewUser: boolean }>
+  loginWithApple: () => Promise<{ isNewUser: boolean }>
   requestEmailCode: (email: string, options?: { resend?: boolean }) => Promise<{ codePending: boolean }>
   verifyEmailCode: (email: string, code: string) => Promise<'signed_in' | 'signup_required'>
   completeSignup: (nickname?: string) => Promise<void>
@@ -139,6 +141,23 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     if (isNewUser) setOnboarding(true)
     await storeSession(result.access_token)
     if (isNewUser) analytics.track('sign_up_completed', { sign_up_method: 'google' })
+
+    return { isNewUser }
+  }, [storeSession])
+
+  const loginWithApple = useCallback(async (): Promise<{ isNewUser: boolean }> => {
+    const { identityToken, nonce, authorizationCode, fullName } = await signInWithApple()
+    const result = await mobileClient.appleLogin({
+      identity_token: identityToken,
+      nonce,
+      authorization_code: authorizationCode,
+      full_name: fullName,
+    })
+    const isNewUser = result.is_new_user === true
+
+    if (isNewUser) setOnboarding(true)
+    await storeSession(result.access_token)
+    if (isNewUser) analytics.track('sign_up_completed', { sign_up_method: 'apple' })
 
     return { isNewUser }
   }, [storeSession])
@@ -263,6 +282,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         onboarding,
         onboardingSummary,
         loginWithGoogle,
+        loginWithApple,
         requestEmailCode,
         verifyEmailCode,
         completeSignup,
