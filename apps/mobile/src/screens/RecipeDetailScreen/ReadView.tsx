@@ -27,6 +27,7 @@ import { buildIngredientGroups } from './helpers'
 import { styles } from './styles'
 import { useGroceryMode } from './useGroceryMode'
 import { useIngredientSwap } from './useIngredientSwap'
+import { useScrollToStep, type StepFocusTarget } from './useScrollToStep'
 import { KEYBOARD_SCROLL_EVENT_THROTTLE, useKeyboardScroll } from './useKeyboardScroll'
 
 interface ReadViewProps {
@@ -50,6 +51,7 @@ interface ReadViewProps {
   mealPlanSheetRef: RefObject<AddToMealPlanSheetHandle | null>
   onRecipeRemoved: () => void
   contentReady: boolean
+  focusTarget: StepFocusTarget | null
 }
 
 const ReadView = ({
@@ -73,6 +75,7 @@ const ReadView = ({
   mealPlanSheetRef,
   onRecipeRemoved,
   contentReady,
+  focusTarget,
 }: ReadViewProps) => {
   const { t } = useTranslation()
   const [stagedMount] = useState(!contentReady)
@@ -97,6 +100,12 @@ const ReadView = ({
   const groceryMode = useGroceryMode(entries)
   const swap = useIngredientSwap({ recipe, entries, activeAllergens, servingScale, onRecipeRemoved })
   const keyboardScroll = useKeyboardScroll()
+  const handleFocusRow = useScrollToStep({
+    scrollRef: keyboardScroll.scrollRef,
+    offsetRef: keyboardScroll.offsetRef,
+    topInset: insets.top,
+    focusKey: focusTarget?.key ?? null,
+  })
   const swapSheetMounted = useLatchedTrue(swap.plan !== null)
 
   const toastMessage =
@@ -180,6 +189,8 @@ const ReadView = ({
               unitSystem={unitSystem}
               fontSizeIndex={fontSizeIndex}
               scrollIntoViewActions={keyboardScroll.actions}
+              focusTarget={focusTarget}
+              onFocusRow={handleFocusRow}
             />
           ) : null}
         </ScrollView>

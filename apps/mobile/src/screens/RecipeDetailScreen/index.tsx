@@ -26,6 +26,8 @@ import {
 import { RECIPES_STALE_TIME_MS } from "./helpers";
 import EditView from "./EditView";
 import ReadView from "./ReadView";
+import { parseIndexParam } from "../../lib/parseIndexParam";
+import type { StepFocusTarget } from "./useScrollToStep";
 import { createMobilePublicShare } from '../../api/client'
 
 const showPublicShareSheet = async (title: string, url: string): Promise<void> => {
@@ -98,6 +100,15 @@ const RecipeDetailScreen = () => {
     [recipes, recipeId],
   );
   const hasSteps = recipe?.components.some((component) => component.steps.length > 0) ?? false
+  const focusTarget = useMemo<StepFocusTarget | null>(() => {
+    if (cookModeParam === '1') return null
+
+    const componentIndex = parseIndexParam(componentIndexParam)
+    const stepIndex = parseIndexParam(stepIndexParam)
+    if (componentIndex === null || stepIndex === null) return null
+
+    return { componentIndex, stepIndex, key: `${componentIndex}|${stepIndex}|${navAtParam}` }
+  }, [cookModeParam, componentIndexParam, stepIndexParam, navAtParam])
   const forwardedCookKeyRef = useRef<string | null>(null)
 
   useEffect(() => {
@@ -404,6 +415,7 @@ const RecipeDetailScreen = () => {
       mealPlanSheetRef={mealPlanSheetRef}
       onRecipeRemoved={handleRecipeRemoved}
       contentReady={contentReady}
+      focusTarget={focusTarget}
     />
   );
 };

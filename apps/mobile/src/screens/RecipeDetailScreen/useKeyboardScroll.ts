@@ -52,5 +52,5 @@ export const useKeyboardScroll = () => {
 
   const actions = useMemo<ScrollIntoViewActions>(() => ({ scrollIntoView, release }), [scrollIntoView, release])
 
-  return { scrollRef, handleScroll, handleTouchStart, actions }
+  return { scrollRef, offsetRef, handleScroll, handleTouchStart, actions }
 }
