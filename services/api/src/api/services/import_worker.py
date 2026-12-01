@@ -231,6 +231,7 @@ async def _save_recipe(session, job: ImportJob, result: ImportResult) -> Recipe:
         total_time_provenance=recipe_data.total_time_provenance,
         allergen_status=recipe_data.allergen_status,
         overview=recipe_data.overview,
+        source_notes=recipe_data.source_notes,
         title_evidence=recipe_data.title_evidence,
         taxonomy_version=1,
     )

@@ -53,7 +53,7 @@ async def get_public_recipe(token: str, session: AsyncSession = Depends(get_asyn
         carbs_per_serving=recipe.carbs_per_serving,
         nutrition_provenance=recipe.nutrition_provenance or {},
         nutrition_status=recipe.nutrition_status or "unknown",
-        allergen_status=recipe.allergen_status or "unknown", overview=recipe.overview,
+        allergen_status=recipe.allergen_status or "unknown", overview=recipe.overview, source_notes=recipe.source_notes,
         thumbnail_url=recipe.thumbnail_url,
         source_url=recipe.source_url, components=recipe.components, taxonomy=recipe.taxonomy,
     )
@@ -95,7 +95,7 @@ async def add_public_recipe_to_library(
         total_time_provenance=copy.deepcopy(source.total_time_provenance),
         allergen_status=source.allergen_status,
         allergens_complete=source.allergens_complete,
-        overview=source.overview,
+        overview=source.overview, source_notes=source.source_notes,
         thumbnail_url=source.thumbnail_url, creator_handle=None, source_url=source.source_url,
         notes=None, components=copy.deepcopy(source.components),
     )

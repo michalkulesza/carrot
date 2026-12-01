@@ -6,6 +6,7 @@
       "detected_languages": "en",
       "recipe": {
         "title": "Beef Stew",
+        "notes": null,
         "yield": "4",
         "total_time_minutes": 165,
         "nutrition": {
@@ -44,6 +45,7 @@
       "detected_languages": "en",
       "recipe": {
         "title": "Easy Overnight Bread Rolls",
+        "notes_contains": ["Trust the process!", "Adding water to the hot oven creates steam"],
         "yield": "8",
         "total_time_minutes": 505,
         "nutrition": {
@@ -79,6 +81,7 @@
       "detected_languages": "en",
       "recipe": {
         "title": "Easy Oatmeal Recipe (with Healthy Toppings)",
+        "notes": null,
         "yield": "1",
         "total_time_minutes": 7,
         "nutrition": {
@@ -110,6 +113,7 @@
       "detected_languages": "en",
       "recipe": {
         "title": "Copycat Nando's Chicken and Halloumi Burger",
+        "notes": null,
         "yield": "1",
         "total_time_minutes": 20,
         "nutrition": {
@@ -164,6 +168,7 @@
       "detected_languages": "en",
       "recipe": {
         "title": "Easy Fish Tacos Recipe",
+        "notes_contains": ["- Store: Refrigerate leftover cooked fish", "Double the recipe for 4+ people"],
         "yield": "9",
         "total_time_minutes": 25,
         "nutrition": {
@@ -256,6 +261,7 @@
       "detected_languages": "en",
       "recipe": {
         "title": "Pork Bulgogi With Spring Vegetables",
+        "notes": null,
         "yield": "4",
         "total_time_minutes": 60,
         "nutrition": {
@@ -308,6 +314,7 @@
       "detected_languages": "en",
       "recipe": {
         "title": "Prawn Gyoza ( Pan Fried Dumplings )",
+        "notes_contains": ["- Gyoza wrappers - are made of wheat flour", "Can you reheat fried gyoza?"],
         "yield": "30",
         "total_time_minutes": null,
         "nutrition": {
@@ -404,6 +411,7 @@
       "detected_languages": "en",
       "recipe": {
         "title": "Mongolian Beef Recipe",
+        "notes": null,
         "yield": "8",
         "total_time_minutes": null,
         "nutrition": {
@@ -480,6 +488,7 @@
       "detected_languages": "en",
       "recipe": {
         "title": "Nashville-Style Hot Chicken Sandwich",
+        "notes": null,
         "yield": "4",
         "total_time_minutes": 60,
         "nutrition": {
@@ -578,6 +587,7 @@
       "detected_languages": "en",
       "recipe": {
         "title": "Korean Style Popcorn Chicken",
+        "notes": "1 Tbsp = 15 ml, 1 Cup = 250 ml",
         "yield": "3",
         "total_time_minutes": 65,
         "nutrition": {
@@ -669,6 +679,7 @@
       "detected_languages": "en",
       "recipe": {
         "title": "Baked Salmon with Amazing Lemon Sauce",
+        "notes_contains": ["For those looking for the old sauce recipe", "Lindsay updated this recipe"],
         "yield": "3",
         "total_time_minutes": 50,
         "nutrition": {
@@ -743,6 +754,7 @@
       "detected_languages": "en",
       "recipe": {
         "title": "Sheet Pan Chicken Thighs with Broccoli",
+        "notes": null,
         "yield": "4",
         "total_time_minutes": 30,
         "nutrition": {
@@ -844,6 +856,7 @@
       "detected_languages": "en",
       "recipe": {
         "title": "Sticky Glazed Pork Rice Bowls",
+        "notes_contains": ["Cut the pork tenderloin against the grain"],
         "yield": "4",
         "total_time_minutes": 25,
         "nutrition": {
@@ -920,6 +933,7 @@
       "detected_languages": "en",
       "recipe": {
         "title": "Grilled Orange Chicken Skewers",
+        "notes_contains": ["Equipment used: skewers", "Marinate the chicken."],
         "yield": "6",
         "total_time_minutes": 86,
         "nutrition": {
@@ -975,6 +989,7 @@
       "detected_languages": "en",
       "recipe": {
         "title": "Chicken teriyaki",
+        "notes": null,
         "yield": "4",
         "total_time_minutes": 25,
         "nutrition": {
@@ -1045,6 +1060,7 @@
       "detected_languages": "en",
       "recipe": {
         "title": "Easy Beetroot soup",
+        "notes": null,
         "yield": "4",
         "total_time_minutes": 75,
         "nutrition": {
@@ -1104,6 +1120,7 @@
       "detected_languages": "en",
       "recipe": {
         "title": "Chicken pasta bake",
+        "notes": null,
         "yield": "6",
         "total_time_minutes": 75,
         "nutrition": {
@@ -1168,6 +1185,7 @@
       "detected_languages": "en",
       "recipe": {
         "title": "Loaded Baked Potato Soup",
+        "notes_contains": ["Look for thicker green onions"],
         "yield": "6",
         "total_time_minutes": 105,
         "nutrition": {
@@ -1248,6 +1266,7 @@
       "detected_languages": "en",
       "recipe": {
         "title": "Salmon Rice Bowl",
+        "notes_contains": ["store-bought coleslaw blend"],
         "yield": "5",
         "total_time_minutes": null,
         "nutrition": {
@@ -1336,6 +1355,7 @@
       "detected_languages": "en",
       "recipe": {
         "title": "BBQ Chicken Nachos",
+        "notes": null,
         "yield": "4",
         "total_time_minutes": 25,
         "nutrition": {
@@ -1390,6 +1410,7 @@
       "detected_languages": "en",
       "recipe": {
         "title": "One-Pan Coconut-Lime Chicken",
+        "notes": null,
         "yield": "4",
         "total_time_minutes": 30,
         "nutrition": {
@@ -1462,6 +1483,7 @@
       "detected_languages": "en",
       "recipe": {
         "title": "Shredded Buffalo Chicken Wraps",
+        "notes_contains": ["How to make Shredded Chicken"],
         "yield": "4",
         "total_time_minutes": 10,
         "nutrition": {
@@ -1509,6 +1531,7 @@
       "detected_languages": "en",
       "recipe": {
         "title": "Honey Mustard Chicken Bowls with Asparagus",
+        "notes": null,
         "yield": "4",
         "total_time_minutes": 30,
         "nutrition": {
@@ -1572,6 +1595,7 @@
       "detected_languages": "en",
       "recipe": {
         "title": "Sesame ramen with caramelized pork",
+        "notes": null,
         "yield": "2",
         "total_time_minutes": 50,
         "nutrition": {
@@ -1671,6 +1695,7 @@
       "detected_languages": "en",
       "recipe": {
         "title": "Leftover squash pancakes",
+        "notes": null,
         "yield": "12",
         "total_time_minutes": 15,
         "nutrition": {
@@ -1728,6 +1753,7 @@
       "detected_languages": "en",
       "recipe": {
         "title": "Herb Roasted Chicken With Spring Veggies",
+        "notes": null,
         "yield": "4",
         "total_time_minutes": null,
         "nutrition": {
@@ -1803,6 +1829,7 @@
       "detected_languages": "en",
       "recipe": {
         "title": "Carrot, halloumi and dill balls",
+        "notes": null,
         "yield": "16",
         "total_time_minutes": 20,
         "nutrition": {
@@ -6530,6 +6557,7 @@
       "issue_codes": [],
       "recipe": {
         "title": "Bolzano apple cake",
+        "notes": null,
         "yield_servings": "8",
         "total_time_minutes": 75,
         "nutrition": {
@@ -6587,6 +6615,7 @@
       "issue_codes": [],
       "recipe": {
         "title": "Torta di mele: ricetta classica facile e soffice",
+        "notes": null,
         "yield_servings": "8",
         "total_time_minutes": 80,
         "components": [
@@ -6650,6 +6679,7 @@
       "issue_codes": [],
       "recipe": {
         "title": "Bolo de Cenoura com Nutren Kids Chocolate",
+        "notes": null,
         "yield_servings": "24",
         "total_time_minutes": 60,
         "nutrition": {
@@ -6721,6 +6751,7 @@
       "outcome": "complete",
       "issue_codes": [],
       "recipe": {
+        "notes": null,
         "total_time_minutes": 130,
         "components": [
           {

@@ -15,6 +15,7 @@ from api.services.extraction_v2.contracts import (
 )
 from api.services.extraction_v2.evidence import html_reference, normalize_evidence_text, text_reference
 from api.services.extraction_v2.lexicons import clean_component_name, heading_kind, instruction_group_variant, looks_like_ingredient, looks_like_step
+from api.services.extraction_v2.source_notes import extract_source_notes
 
 MAX_CONTENT_CHARS = 500_000
 MAX_BLOCKS = 5_000
@@ -68,10 +69,11 @@ class RecipeEvidenceExtractor:
             return recipe
         blocks, title, title_reference = _html_blocks(source)
         yield_text, yield_references, total_time_minutes, total_time_text, total_time_references, nutrition = _html_metadata(source)
-        return _extract(blocks, title, title_reference, allow_unheaded=False, yield_text=yield_text,
-                        yield_servings=parse_yield_servings(yield_text, allow_unlabelled=True),
-                        yield_references=yield_references, total_time_minutes=total_time_minutes,
-                        total_time_text=total_time_text, total_time_references=total_time_references, nutrition=nutrition)
+        recipe = _extract(blocks, title, title_reference, allow_unheaded=False, yield_text=yield_text,
+                          yield_servings=parse_yield_servings(yield_text, allow_unlabelled=True),
+                          yield_references=yield_references, total_time_minutes=total_time_minutes,
+                          total_time_text=total_time_text, total_time_references=total_time_references, nutrition=nutrition)
+        return recipe.model_copy(update={"notes": extract_source_notes(source.content)})
 
     async def extract_text(self, source: ExtractionInput) -> ExtractedRecipe:
         self._validate_input(source)

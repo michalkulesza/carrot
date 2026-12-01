@@ -2,7 +2,7 @@ import re
 from typing import Any
 
 _UNSAFE_CHARS = re.compile("[\x00-\x08\x0b\x0c\x0e-\x1f\x7f-\x9f\ud800-\udfff]")
-_TEXT_FIELDS = ("title", "source_title", "overview", "notes", "creator_handle")
+_TEXT_FIELDS = ("title", "source_title", "overview", "notes", "source_notes", "creator_handle")
 
 
 def sanitize_text(value: str) -> str:

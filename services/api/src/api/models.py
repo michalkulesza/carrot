@@ -6,7 +6,7 @@ from enum import StrEnum
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field, computed_field, field_validator, model_validator
-from sqlalchemy import JSON, Boolean, CheckConstraint, Column, Date, ForeignKey, Index, Integer, SmallInteger, String, DateTime, Table, UniqueConstraint, func, text
+from sqlalchemy import JSON, Boolean, CheckConstraint, Column, Date, ForeignKey, Index, Integer, SmallInteger, String, DateTime, Table, Text, UniqueConstraint, func, text
 from sqlalchemy.types import UserDefinedType
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID as PG_UUID
@@ -207,6 +207,7 @@ class Recipe(Base):
     overview: Mapped[str | None] = mapped_column(String, nullable=True)
     title_evidence: Mapped[list[dict[str, Any]]] = mapped_column(JSON, default=list, nullable=False, deferred=True)
     notes: Mapped[str | None] = mapped_column(String, nullable=True)
+    source_notes: Mapped[str | None] = mapped_column(Text, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
     position: Mapped[int | None] = mapped_column(Integer, nullable=True)
@@ -389,6 +390,7 @@ class RecipeExtraction(BaseModel):
     total_time_provenance: dict[str, Any] = {"status": "unknown"}
     allergen_status: str = "unknown"
     overview: str | None = None
+    source_notes: str | None = None
     title_evidence: list[dict[str, Any]] = []
     taxonomy: RecipeTaxonomy = Field(default_factory=RecipeTaxonomy)
     components: list[RecipeComponent] = []
@@ -542,6 +544,7 @@ class RecipeOut(BaseModel):
     creator_handle: str | None
     source_url: str | None
     notes: str | None = None
+    source_notes: str | None = None
     issue_codes: list[str] = []
     nutrition_provenance: dict[str, Any] = {}
     nutrition_status: str = "unknown"
@@ -582,6 +585,7 @@ class PublicRecipeOut(BaseModel):
     nutrition_status: str = "unknown"
     allergen_status: str = "unknown"
     overview: str | None = None
+    source_notes: str | None = None
     thumbnail_url: str | None
     source_url: str | None
     components: list[Any]

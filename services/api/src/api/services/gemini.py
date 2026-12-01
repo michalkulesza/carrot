@@ -781,6 +781,7 @@ async def enrich_v2_recipe(
         {"status": "ai"} if enrichment.total_time_minutes is not None else {"status": "unknown"}
     )
     assembled.title_evidence = [ref.model_dump(mode="json") for ref in extracted.title_references]
+    assembled.source_notes = extracted.notes
     if not any(component.steps for component in extracted.components):
         assembled.overview = None
     assembled.components = [

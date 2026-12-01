@@ -154,6 +154,7 @@
     "deleteThisRecipe": "¿Eliminar esta receta?",
     "deleteRecipe": "Eliminar receta",
     "notes": "Notas",
+    "sourceNotes": "Notas de la receta",
     "alsoInPrivate": "También en mis recetas privadas",
     "recipeUpdated": "Receta actualizada",
     "failedToSave": "Error al guardar",

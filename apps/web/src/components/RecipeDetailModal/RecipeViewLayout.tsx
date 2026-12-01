@@ -16,6 +16,7 @@ import { proxyUrl } from '../../utils/imageUtils'
 import NetworkImage from '../NetworkImage'
 import { getRecipeAllergens } from './helpers'
 import PopupNotes from './PopupNotes'
+import PopupSourceNotes from './PopupSourceNotes'
 import {
   ChevronDownIcon,
   CloseIcon,
@@ -264,6 +265,10 @@ const RecipeViewLayout = ({
       />
     </>
   )
+  const sourceNotes = recipe.source_notes?.trim()
+  const sourceNotesSection = sourceNotes ? (
+    <PopupSourceNotes notes={sourceNotes} desktop={desktop} />
+  ) : null
   const notes_ = (
     <PopupNotes
       value={notes}
@@ -311,6 +316,7 @@ const RecipeViewLayout = ({
           </div>
           <div className="flex flex-col gap-[18px] px-[22px] pb-6 pt-[18px]">
             {infoPanel}
+            {sourceNotesSection}
             {notes_}
             {renderRelated(true)}
           </div>
@@ -399,6 +405,7 @@ const RecipeViewLayout = ({
           {infoPanel}
           {banners}
           {stepList}
+          {sourceNotesSection}
           {notes_}
           {renderRelated(false)}
         </div>

@@ -160,6 +160,7 @@
     "deleteThisRecipe": "Delete this recipe?",
     "deleteRecipe": "Delete recipe",
     "notes": "Notes",
+    "sourceNotes": "Notes from the recipe",
     "alsoInPrivate": "Also in my private recipes",
     "recipeUpdated": "Recipe updated",
     "failedToSave": "Failed to save",

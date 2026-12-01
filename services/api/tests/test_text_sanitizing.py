@@ -26,7 +26,7 @@ def test_sanitize_value_cleans_nested_structures_and_keeps_other_types() -> None
 
 
 def _recipe(**overrides):
-    fields = dict(title="Soup", source_title=None, overview=None, notes=None, creator_handle=None, components=[])
+    fields = dict(title="Soup", source_title=None, overview=None, notes=None, source_notes=None, creator_handle=None, components=[])
     return SimpleNamespace(**{**fields, "title": "Soup", **overrides})
 
 

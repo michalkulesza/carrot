@@ -106,5 +106,6 @@ def merge_recipes(left: ExtractedRecipe, right: ExtractedRecipe) -> ExtractedRec
         total_time_evidence_ids=left.total_time_evidence_ids or right.total_time_evidence_ids,
         total_time_references=left.total_time_references or right.total_time_references,
         nutrition=left.nutrition if _has_nutrition(left.nutrition) else right.nutrition,
+        notes=left.notes or right.notes,
         failure_reason=left.failure_reason or right.failure_reason,
     )

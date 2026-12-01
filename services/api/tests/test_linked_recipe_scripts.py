@@ -210,7 +210,7 @@ def _dirty_recipe():
     recipe.source_url = "https://own.test/r"
     recipe.title = "Rice\x00"
     recipe.components[0]["steps"] = ["saut\x00"]
-    for field in ("source_title", "overview", "notes", "creator_handle"):
+    for field in ("source_title", "overview", "notes", "source_notes", "creator_handle"):
         setattr(recipe, field, None)
     return recipe
 

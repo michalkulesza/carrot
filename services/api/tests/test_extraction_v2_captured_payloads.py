@@ -111,6 +111,7 @@ def _recipe_projection(recipe: dict[str, Any] | None) -> dict[str, Any] | None:
         "yield_servings": recipe.get("yield_servings"),
         "total_time_minutes": recipe.get("total_time_minutes"),
         "nutrition": recipe.get("nutrition"),
+        "notes": recipe.get("notes"),
         "components": [
             {
                 "name": component.get("name"),
@@ -184,7 +185,11 @@ async def test_captured_payload(capture_path: Path, monkeypatch: pytest.MonkeyPa
         if capture_path.name == DXW_AUDIO_QUALITY_EXCEPTION:
             expected_result.pop("recipe", None)
             actual_result.pop("recipe", None)
+        notes_contains = (expected_result.get("recipe") or {}).pop("notes_contains", [])
         _assert_subset(expected_result, actual_result)
+        notes = (actual_result.get("recipe") or {}).get("notes")
+        for fragment in notes_contains:
+            assert notes is not None and fragment in notes, f"notes must contain {fragment!r}"
 
 
 def test_every_expectation_references_a_capture() -> None:

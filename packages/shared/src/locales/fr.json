@@ -156,6 +156,7 @@
     "deleteThisRecipe": "Supprimer cette recette ?",
     "deleteRecipe": "Supprimer la recette",
     "notes": "Notes",
+    "sourceNotes": "Notes de la recette",
     "alsoInPrivate": "Aussi dans mes recettes privées",
     "recipeUpdated": "Recette mise à jour",
     "failedToSave": "Échec de la sauvegarde",

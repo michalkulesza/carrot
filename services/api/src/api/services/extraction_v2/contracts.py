@@ -254,6 +254,7 @@ class ExtractedRecipe(BaseModel):
     total_time_evidence_ids: list[str] = Field(default_factory=list)
     total_time_references: list[EvidenceReference] = Field(default_factory=list)
     nutrition: NutritionEvidence = Field(default_factory=NutritionEvidence)
+    notes: str | None = None
     failure_reason: FailureReason | None = None
 
     @field_validator("title", "yield_text", "yield_servings", "total_time_text")

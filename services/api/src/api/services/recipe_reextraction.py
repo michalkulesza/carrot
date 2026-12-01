@@ -24,6 +24,7 @@ def apply_extraction(recipe: Recipe, result: ImportResult, auto_substitute: bool
     recipe.total_time_provenance = extraction.total_time_provenance
     recipe.allergen_status = extraction.allergen_status
     recipe.overview = extraction.overview
+    recipe.source_notes = extraction.source_notes
     recipe.title_evidence = extraction.title_evidence
     recipe.edit_version = recipe.edit_version + 1
     if not recipe.taxonomy_user_edited:

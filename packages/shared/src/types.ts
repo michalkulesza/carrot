@@ -313,6 +313,7 @@ export interface RecipeOut {
   creator_handle: string | null;
   source_url: string | null;
   notes: string | null;
+  source_notes?: string | null;
   issue_codes: RecipeIssueCode[];
   nutrition_provenance: Partial<
     Record<
@@ -370,6 +371,7 @@ export interface PublicRecipeOut {
   nutrition_status: RecipeOut["nutrition_status"];
   allergen_status: RecipeOut["allergen_status"];
   overview: string | null;
+  source_notes?: string | null;
   thumbnail_url: string | null;
   source_url: string | null;
   components: SaveComponent[];

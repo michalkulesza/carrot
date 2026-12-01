@@ -160,6 +160,7 @@
     "deleteThisRecipe": "Excluir esta receita?",
     "deleteRecipe": "Excluir receita",
     "notes": "Notas",
+    "sourceNotes": "Notas da receita",
     "alsoInPrivate": "Também nas minhas receitas privadas",
     "recipeUpdated": "Receita atualizada",
     "failedToSave": "Falha ao salvar",
