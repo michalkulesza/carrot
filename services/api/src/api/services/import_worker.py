@@ -46,6 +46,7 @@ from api.services.allergen_rechecks import (
 )
 from api.services.allergen_substitutes import apply_auto_substitutes
 from api.services.embeddings import _vector_literal, build_embedding_document, embedding_document_hash, generate_embedding
+from api.services.live_activity import live_activity_loop
 from api.services.health_probe import run_health_probe
 from api.services.taxonomy_backfill import run_taxonomy_backfill
 from api.services.monitoring import apply_job_identity, job_sentry_scope, report_recipe_import_failure, report_missing_critical_fields, report_service_failure
@@ -893,6 +894,7 @@ async def run() -> None:
         *(_embedding_worker_loop() for _ in range(settings.embedding_worker_batch_size)),
         allergen_recheck_worker_loop(_POLL_INTERVAL_SECONDS),
         _push_loop(),
+        live_activity_loop(),
         _awaiting_children_loop(),
         run_health_probe(),
         run_taxonomy_backfill(),

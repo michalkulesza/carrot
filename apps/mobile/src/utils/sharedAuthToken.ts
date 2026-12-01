@@ -4,12 +4,17 @@ import * as Sentry from '@sentry/react-native'
 
 const SHARED_TOKEN_KEY = 'pk_shared_auth_token'
 const SHARED_KEYCHAIN_OPTIONS = { accessGroup: 'Q8L6CUF7BC.com.kulesza.carrot.shared' }
+const SHARED_KEYCHAIN_WRITE_OPTIONS = {
+  ...SHARED_KEYCHAIN_OPTIONS,
+  keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK,
+}
 
 export const writeSharedToken = async (token: string): Promise<void> => {
   if (Platform.OS !== 'ios') return
 
   try {
-    await SecureStore.setItemAsync(SHARED_TOKEN_KEY, token, SHARED_KEYCHAIN_OPTIONS)
+    await SecureStore.deleteItemAsync(SHARED_TOKEN_KEY, SHARED_KEYCHAIN_OPTIONS)
+    await SecureStore.setItemAsync(SHARED_TOKEN_KEY, token, SHARED_KEYCHAIN_WRITE_OPTIONS)
   } catch (error) {
     Sentry.captureException(error, { tags: { sharedToken: 'write' } })
   }

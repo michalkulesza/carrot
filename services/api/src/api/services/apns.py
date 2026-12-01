@@ -75,6 +75,7 @@ async def _send(
     *,
     priority: int = 10,
     collapse_id: str | None = None,
+    expiration: int | None = None,
 ) -> PushResult:
     if not settings.apns_configured:
         log.debug("APNs not configured — skipping push to %s", device_token[:8])
@@ -90,6 +91,8 @@ async def _send(
             "apns-push-type": push_type,
             "apns-priority": str(priority),
         }
+        if expiration is not None:
+            headers["apns-expiration"] = str(expiration)
         if collapse_id:
             headers["apns-collapse-id"] = header_collapse_id(collapse_id)
         resp = await _get_client().post(
@@ -131,3 +134,8 @@ async def send_alert(
 async def send_background(device_token: str, data: dict[str, Any]) -> PushResult:
     payload = {"aps": {"content-available": 1}, **data}
     return await _send(device_token, "background", settings.apns_bundle_id, payload, priority=5)
+
+
+async def send_live_activity(token: str, payload: dict[str, Any], *, expiration: int) -> PushResult:
+    topic = f"{settings.apns_bundle_id}.push-type.liveactivity"
+    return await _send(token, "liveactivity", topic, payload, expiration=expiration)

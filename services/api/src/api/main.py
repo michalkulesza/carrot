@@ -23,6 +23,7 @@ from api.routes.export import router as export_router
 from api.routes.google_auth import router as google_auth_router
 from api.routes.households import router as households_router
 from api.routes.images import router as images_router
+from api.routes.live_activity import router as live_activity_router
 from api.routes.imports import devices_router, router as imports_router
 from api.routes.meal_plan import router as meal_plan_router
 from api.routes.preferences import router as preferences_router
@@ -311,6 +312,7 @@ app.include_router(households_router, prefix="/api")
 app.include_router(images_router, prefix="/api")
 app.include_router(imports_router, prefix="/api")
 app.include_router(devices_router, prefix="/api")
+app.include_router(live_activity_router, prefix="/api")
 app.include_router(meal_plan_router, prefix="/api")
 app.include_router(preferences_router, prefix="/api")
 app.include_router(proxy_router, prefix="/api")

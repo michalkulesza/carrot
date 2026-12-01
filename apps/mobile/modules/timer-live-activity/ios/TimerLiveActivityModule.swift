@@ -34,10 +34,50 @@ private func timerItem(_ record: TimerActivityRecord) -> TimerItem {
   )
 }
 
+private let observedActivityIds = ObservedActivityIds()
+
+private final class ObservedActivityIds: @unchecked Sendable {
+  private let lock = NSLock()
+  private var ids = Set<String>()
+
+  func insert(_ id: String) -> Bool {
+    lock.lock()
+    defer { lock.unlock() }
+    return ids.insert(id).inserted
+  }
+
+  func remove(_ id: String) {
+    lock.lock()
+    defer { lock.unlock() }
+    ids.remove(id)
+  }
+}
+
+private func observe(_ activity: Activity<TimerAttributes>) {
+  guard observedActivityIds.insert(activity.id) else { return }
+
+  Task {
+    for await tokenData in activity.pushTokenUpdates {
+      UserDefaults(suiteName: timerAppGroupId)?.set(hexString(tokenData), forKey: liveActivityPushTokenKey)
+      await LiveActivityScheduleClient.shared.upload(activity.content.state, pushToken: tokenData)
+    }
+  }
+
+  Task {
+    for await state in activity.activityStateUpdates {
+      guard state == .ended || state == .dismissed else { continue }
+      observedActivityIds.remove(activity.id)
+      await LiveActivityScheduleClient.shared.delete()
+      break
+    }
+  }
+}
+
 private func endAllActivities() async {
   for activity in Activity<TimerAttributes>.activities {
     await activity.end(nil, dismissalPolicy: .immediate)
   }
+  await LiveActivityScheduleClient.shared.delete()
 }
 
 private func sync(_ records: [TimerActivityRecord], moreFormat: String, doneLabel: String) async -> Bool {
@@ -51,12 +91,16 @@ private func sync(_ records: [TimerActivityRecord], moreFormat: String, doneLabe
   let content = state.sorted().content()
 
   if let existing = Activity<TimerAttributes>.activities.first {
+    observe(existing)
     await existing.update(content)
+    await LiveActivityScheduleClient.shared.upload(state, pushToken: existing.pushToken)
     return true
   }
 
   do {
-    _ = try Activity.request(attributes: TimerAttributes(name: "Carrot"), content: content, pushType: nil)
+    let activity = try Activity.request(attributes: TimerAttributes(name: "Carrot"), content: content, pushType: .token)
+    observe(activity)
+    await LiveActivityScheduleClient.shared.upload(state, pushToken: activity.pushToken)
     return true
   } catch {
     return false
@@ -67,12 +111,22 @@ public class TimerLiveActivityModule: Module {
   public func definition() -> ModuleDefinition {
     Name("TimerLiveActivity")
 
+    OnCreate {
+      Activity<TimerAttributes>.activities.forEach(observe)
+    }
+
     Function("isSupported") { () -> Bool in
       ActivityAuthorizationInfo().areActivitiesEnabled
     }
 
     AsyncFunction("sync") { (records: [TimerActivityRecord], moreFormat: String, doneLabel: String) -> Bool in
       await sync(records, moreFormat: moreFormat, doneLabel: doneLabel)
+    }
+
+    Function("configureSchedule") { (apiBaseUrl: String, installationId: String) in
+      let defaults = UserDefaults(suiteName: timerAppGroupId)
+      defaults?.set(apiBaseUrl, forKey: liveActivityApiBaseUrlKey)
+      defaults?.set(installationId, forKey: liveActivityInstallationIdKey)
     }
 
     AsyncFunction("endAll") { () in

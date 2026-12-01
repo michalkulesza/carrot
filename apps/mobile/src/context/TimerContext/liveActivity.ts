@@ -1,5 +1,6 @@
 import { Platform } from 'react-native'
 import {
+  configureSchedule,
   endAll,
   isSupported,
   readPendingChanges,
@@ -88,6 +89,14 @@ export const syncActivity = (
   syncQueue = syncQueue.then(run)
 
   return syncQueue as Promise<void>
+}
+
+export const configureLiveActivitySchedule = (apiBaseUrl: string, installationId: string): void => {
+  if (!isAvailable()) return
+
+  try {
+    configureSchedule(apiBaseUrl, installationId)
+  } catch {}
 }
 
 export const endAllActivities = async (): Promise<void> => {

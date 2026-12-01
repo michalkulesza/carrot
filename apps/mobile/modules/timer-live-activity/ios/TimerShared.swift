@@ -1,6 +1,7 @@
 import ActivityKit
 import AppIntents
 import Foundation
+import Security
 import UserNotifications
 
 let timerAppGroupId = "group.com.kulesza.carrot"
@@ -34,17 +35,19 @@ struct TimerAttributes: ActivityAttributes {
     var doneLabel: String
 
     func headline(at now: Date) -> TimerItem? {
-      timers.first { $0.isRunning && !$0.isDone(at: now) } ?? timers.first { !$0.isRunning } ?? timers.first
+      sorted(at: now).timers.first
     }
 
-    func sorted() -> ContentState {
+    func sorted(at now: Date = Date()) -> ContentState {
       var copy = self
-      let running = timers.filter(\.isRunning).sorted { ($0.endDate ?? .distantFuture) < ($1.endDate ?? .distantFuture) }
-      copy.timers = running + timers.filter { !$0.isRunning }
+      let endDate: (TimerItem) -> Date = { $0.endDate ?? .distantFuture }
+      let running = timers.filter { $0.isRunning && !$0.isDone(at: now) }.sorted { endDate($0) < endDate($1) }
+      let paused = timers.filter { !$0.isRunning }
+      copy.timers = running + paused
       return copy
     }
 
-    // iOS can't run code when a timer ends, but it re-renders at staleDate, which flips that row to "Done".
+    // iOS can't run code when a timer ends, but it re-renders at staleDate, which hides the finished timer.
     func content() -> ActivityContent<ContentState> {
       let now = Date()
       let nextEnd = timers.compactMap { $0.isRunning ? $0.endDate : nil }.filter { $0 > now }.min()
@@ -86,6 +89,115 @@ enum TimerPendingStore {
   }
 }
 
+let liveActivityApiBaseUrlKey = "live-activity-api-base-url"
+let liveActivityInstallationIdKey = "live-activity-installation-id"
+let liveActivityPushTokenKey = "live-activity-push-token"
+
+private let sharedKeychainService = "app:no-auth"
+private let sharedKeychainKey = "pk_shared_auth_token"
+private let sharedKeychainAccessGroup = "Q8L6CUF7BC.com.kulesza.carrot.shared"
+
+private func readSharedAuthToken() -> String? {
+  let encodedKey = Data(sharedKeychainKey.utf8)
+  let query: [String: Any] = [
+    kSecClass as String: kSecClassGenericPassword,
+    kSecAttrService as String: sharedKeychainService,
+    kSecAttrGeneric as String: encodedKey,
+    kSecAttrAccount as String: encodedKey,
+    kSecAttrAccessGroup as String: sharedKeychainAccessGroup,
+    kSecReturnData as String: true,
+    kSecMatchLimit as String: kSecMatchLimitOne,
+  ]
+
+  var item: CFTypeRef?
+  guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,
+        let data = item as? Data,
+        let token = String(data: data, encoding: .utf8),
+        !token.isEmpty
+  else { return nil }
+
+  return token
+}
+
+func hexString(_ data: Data) -> String {
+  data.map { String(format: "%02x", $0) }.joined()
+}
+
+private struct LiveActivityScheduleBody: Encodable {
+  var installation_id: String
+  var activity_token: String
+  var content_state: TimerAttributes.ContentState
+}
+
+actor LiveActivityScheduleClient {
+  static let shared = LiveActivityScheduleClient()
+
+  private enum Job {
+    case upload(TimerAttributes.ContentState, Data?)
+    case delete
+  }
+
+  private var pending: Job?
+  private var draining = false
+
+  func upload(_ state: TimerAttributes.ContentState, pushToken: Data?) async {
+    await submit(.upload(state, pushToken))
+  }
+
+  func delete() async {
+    await submit(.delete)
+  }
+
+  private func submit(_ job: Job) async {
+    pending = job
+    guard !draining else { return }
+
+    draining = true
+    while let next = pending {
+      pending = nil
+      await send(next)
+    }
+    draining = false
+  }
+
+  private func send(_ job: Job) async {
+    let defaults = UserDefaults(suiteName: timerAppGroupId)
+    guard let defaults,
+          let base = defaults.string(forKey: liveActivityApiBaseUrlKey), !base.isEmpty,
+          let installationId = defaults.string(forKey: liveActivityInstallationIdKey), !installationId.isEmpty,
+          let bearer = readSharedAuthToken()
+    else { return }
+
+    var request: URLRequest
+    switch job {
+    case .upload(let state, let pushToken):
+      let token = pushToken.map(hexString) ?? defaults.string(forKey: liveActivityPushTokenKey)
+      guard let token, !token.isEmpty, let url = URL(string: base + "/api/live-activity") else { return }
+
+      let body = LiveActivityScheduleBody(
+        installation_id: installationId, activity_token: token, content_state: state.sorted(at: Date())
+      )
+      guard let data = try? JSONEncoder().encode(body) else { return }
+
+      request = URLRequest(url: url)
+      request.httpMethod = "PUT"
+      request.httpBody = data
+      request.setValue("application/json", forHTTPHeaderField: "Content-Type")
+    case .delete:
+      var components = URLComponents(string: base + "/api/live-activity")
+      components?.queryItems = [URLQueryItem(name: "installation_id", value: installationId)]
+      guard let url = components?.url else { return }
+
+      request = URLRequest(url: url)
+      request.httpMethod = "DELETE"
+    }
+
+    request.timeoutInterval = 8
+    request.setValue("Bearer \(bearer)", forHTTPHeaderField: "Authorization")
+    _ = try? await URLSession.shared.data(for: request)
+  }
+}
+
 @available(iOS 17.0, *)
 enum TimerActivityActions {
   static var activity: Activity<TimerAttributes>? { Activity<TimerAttributes>.activities.first }
@@ -100,6 +212,7 @@ enum TimerActivityActions {
     item.endDate = nil
 
     await replace(item, in: activity)
+    await LiveActivityScheduleClient.shared.upload(activity.content.state, pushToken: activity.pushToken)
     TimerPendingStore.record(TimerPendingChange(
       id: timerId, status: "paused", remainingSeconds: remaining, endDateMs: nil, changedAtMs: nowMs()
     ))
@@ -116,6 +229,7 @@ enum TimerActivityActions {
 
     await scheduleDoneNotification(item)
     await replace(item, in: activity)
+    await LiveActivityScheduleClient.shared.upload(activity.content.state, pushToken: activity.pushToken)
     TimerPendingStore.record(TimerPendingChange(
       id: timerId, status: "running", remainingSeconds: remaining,
       endDateMs: end.timeIntervalSince1970 * 1000, changedAtMs: nowMs()
@@ -129,10 +243,12 @@ enum TimerActivityActions {
     let remaining = activity.content.state.timers.filter { $0.id != timerId }
     if remaining.isEmpty {
       await activity.end(nil, dismissalPolicy: .immediate)
+      await LiveActivityScheduleClient.shared.delete()
     } else {
       var state = activity.content.state
       state.timers = remaining
       await activity.update(state.content())
+      await LiveActivityScheduleClient.shared.upload(state, pushToken: activity.pushToken)
     }
 
     TimerPendingStore.record(TimerPendingChange(

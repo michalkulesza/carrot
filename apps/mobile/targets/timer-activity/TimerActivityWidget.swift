@@ -10,9 +10,7 @@ struct TimerActivityBundle: WidgetBundle {
   }
 }
 
-// iOS caps a Live Activity at ~160pt, which fits two stacked rows.
-private let expandedRowLimit = 2
-private let lockScreenRowLimit = 2
+private let maxChipSlots = 3
 private let lockScreenBackground = Color(red: 0xC2 / 255, green: 0x41 / 255, blue: 0x0C / 255)
 
 private func formatRemaining(_ seconds: Int) -> String {
@@ -30,12 +28,9 @@ private func deepLinkURL(_ item: TimerItem?) -> URL? {
 
 private struct TimerCountdownText: View {
   let item: TimerItem
-  let doneLabel: String
 
   var body: some View {
-    if item.isDone(at: Date()) {
-      Label(doneLabel, systemImage: "checkmark")
-    } else if item.isRunning, let endDate = item.endDate {
+    if item.isRunning, let endDate = item.endDate {
       Text(timerInterval: Date()...endDate, countsDown: true)
         .monospacedDigit()
     } else {
@@ -52,88 +47,138 @@ private struct TimerControls: View {
   var body: some View {
     if #available(iOS 17.0, *) {
       HStack(spacing: 8) {
-        if item.isRunning && !item.isDone(at: Date()) {
+        if item.isRunning {
           Button(intent: PauseTimerIntent(timerId: item.id)) {
-            Image(systemName: "pause.fill")
+            Image(systemName: "pause.fill").frame(width: 20, height: 20)
           }
         } else if !item.isRunning {
           Button(intent: ResumeTimerIntent(timerId: item.id)) {
-            Image(systemName: "play.fill")
+            Image(systemName: "play.fill").frame(width: 20, height: 20)
           }
         }
         Button(intent: CancelTimerIntent(timerId: item.id)) {
-          Image(systemName: "xmark")
+          Image(systemName: "xmark").frame(width: 20, height: 20)
         }
       }
       .buttonStyle(.bordered)
+      .buttonBorderShape(.circle)
+      .controlSize(.small)
       .tint(accent)
     }
   }
 }
 
-private struct TimerRowLabel: View {
+private struct HeroHeader: View {
   let item: TimerItem
-
-  var body: some View {
-    VStack(alignment: .leading, spacing: 2) {
-      Text(item.recipeTitle)
-        .font(.subheadline)
-        .fontWeight(.semibold)
-        .foregroundStyle(.primary)
-        .lineLimit(2)
-      Text(item.stepLabel)
-        .font(.caption)
-        .foregroundStyle(.secondary)
-        .lineLimit(1)
-    }
-  }
-}
-
-private struct TimerRow: View {
-  let item: TimerItem
-  let doneLabel: String
   let accent: Color
 
   var body: some View {
-    VStack(alignment: .leading, spacing: 4) {
+    let title = "\(item.recipeTitle) · \(item.stepLabel)"
+
+    HStack(spacing: 8) {
       if let url = deepLinkURL(item) {
-        Link(destination: url) { TimerRowLabel(item: item) }
+        Link(destination: url) { heroTitle(title) }
       } else {
-        TimerRowLabel(item: item)
+        heroTitle(title)
       }
-      HStack(spacing: 8) {
-        TimerCountdownText(item: item, doneLabel: doneLabel)
-          .font(.title3)
-          .fontWeight(.semibold)
-          .foregroundStyle(item.isRunning ? HierarchicalShapeStyle.primary : HierarchicalShapeStyle.secondary)
-          .multilineTextAlignment(.leading)
-          .frame(maxWidth: .infinity, alignment: .leading)
-        TimerControls(item: item, accent: accent)
-      }
+      TimerControls(item: item, accent: accent)
     }
-    .frame(maxWidth: .infinity, alignment: .leading)
+  }
+
+  private func heroTitle(_ title: String) -> some View {
+    Text(title)
+      .font(.subheadline)
+      .fontWeight(.semibold)
+      .lineLimit(1)
+      .frame(maxWidth: .infinity, alignment: .leading)
   }
 }
 
-private struct TimerList: View {
+private struct TimerChip: View {
+  let item: TimerItem
+
+  var body: some View {
+    if let url = deepLinkURL(item) {
+      Link(destination: url) { content }
+    } else {
+      content
+    }
+  }
+
+  private var content: some View {
+    HStack(spacing: 4) {
+      if !item.isRunning {
+        Image(systemName: "pause.fill")
+      }
+      Text(item.stepLabel)
+        .lineLimit(1)
+        .truncationMode(.tail)
+      TimerCountdownText(item: item)
+        .lineLimit(1)
+        .frame(maxWidth: 56, alignment: .leading)
+        .layoutPriority(1)
+    }
+    .font(.caption)
+    .fontWeight(.semibold)
+    .padding(.horizontal, 8)
+    .padding(.vertical, 4)
+    .background(.white.opacity(0.2), in: Capsule())
+  }
+}
+
+private struct OverflowChip: View {
+  let text: String
+
+  var body: some View {
+    Text(text)
+      .font(.caption)
+      .fontWeight(.semibold)
+      .lineLimit(1)
+      .padding(.horizontal, 8)
+      .padding(.vertical, 4)
+      .background(.white.opacity(0.2), in: Capsule())
+  }
+}
+
+private struct TimerChips: View {
   let timers: [TimerItem]
   let moreFormat: String
-  let doneLabel: String
-  let limit: Int
+
+  var body: some View {
+    let overflows = timers.count > maxChipSlots
+    let visible = Array(timers.prefix(overflows ? maxChipSlots - 1 : maxChipSlots))
+    let hidden = timers.count - visible.count
+
+    HStack(spacing: 6) {
+      ForEach(visible) { item in
+        TimerChip(item: item)
+      }
+      if hidden > 0 {
+        OverflowChip(text: moreFormat.replacingOccurrences(of: "{{count}}", with: "\(hidden)"))
+      }
+      Spacer(minLength: 0)
+    }
+  }
+}
+
+private struct TimerSummary: View {
+  let state: TimerAttributes.ContentState
   let accent: Color
 
   var body: some View {
-    let visible = Array(timers.prefix(limit))
-    let hidden = timers.count - visible.count
+    let ordered = state.sorted().timers
 
-    VStack(alignment: .leading, spacing: 8) {
-      ForEach(visible) { item in
-        TimerRow(item: item, doneLabel: doneLabel, accent: accent)
-      }
-      if hidden > 0 {
-        Text(moreFormat.replacingOccurrences(of: "{{count}}", with: "\(hidden)"))
-          .font(.caption)
-          .foregroundStyle(.secondary)
+    if let hero = ordered.first {
+      VStack(alignment: .leading, spacing: 4) {
+        HeroHeader(item: hero, accent: accent)
+        TimerCountdownText(item: hero)
+          .font(.system(size: 28, weight: .semibold))
+          .foregroundStyle(hero.isRunning ? HierarchicalShapeStyle.primary : HierarchicalShapeStyle.secondary)
+          .frame(maxWidth: .infinity, alignment: .leading)
+        if ordered.count > 1 {
+          TimerChips(timers: Array(ordered.dropFirst()), moreFormat: state.moreFormat)
+            .padding(.top, 4)
+        }
       }
     }
   }
@@ -144,12 +189,7 @@ private struct HeadlineCountdown: View {
 
   var body: some View {
     if let item = state.headline(at: Date()) {
-      if item.isDone(at: Date()) {
-        Image(systemName: "checkmark")
-          .foregroundStyle(.green)
-      } else {
-        TimerCountdownText(item: item, doneLabel: state.doneLabel)
-      }
+      TimerCountdownText(item: item)
     }
   }
 }
@@ -157,8 +197,9 @@ private struct HeadlineCountdown: View {
 struct TimerActivityWidget: Widget {
   var body: some WidgetConfiguration {
     ActivityConfiguration(for: TimerAttributes.self) { context in
-      TimerList(timers: context.state.timers, moreFormat: context.state.moreFormat, doneLabel: context.state.doneLabel, limit: lockScreenRowLimit, accent: .white)
-        .padding(16)
+      TimerSummary(state: context.state, accent: .white)
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .foregroundStyle(.white)
         // The tint alone is drawn slightly translucent; the solid fill keeps the card opaque.
@@ -169,7 +210,7 @@ struct TimerActivityWidget: Widget {
     } dynamicIsland: { context in
       DynamicIsland {
         DynamicIslandExpandedRegion(.bottom) {
-          TimerList(timers: context.state.timers, moreFormat: context.state.moreFormat, doneLabel: context.state.doneLabel, limit: expandedRowLimit, accent: .orange)
+          TimerSummary(state: context.state, accent: .orange)
         }
       } compactLeading: {
         Image(systemName: "timer")
