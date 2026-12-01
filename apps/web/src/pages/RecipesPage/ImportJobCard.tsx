@@ -1,7 +1,10 @@
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { AlertCircle } from 'react-feather'
 import { Button } from '@heroui/react'
+import CreepingProgressBar from '../../components/CreepingProgressBar'
 import type { ImportJob } from '@carrot/shared/types'
+import { getImportProgress } from '@carrot/shared/utils/importProgress'
 import { getImportJobMessageKey, importJobNeedsAttention } from './helpers'
 
 interface ImportJobCardProps {
@@ -24,6 +27,9 @@ const ImportJobCard = ({
   const { t } = useTranslation()
   const needsAttention = importJobNeedsAttention(job)
   const message = t(getImportJobMessageKey(job))
+  const progress = useMemo(() => getImportProgress(job), [job])
+  const showProgress = job.status !== 'failed' && progress !== null
+  const isLinking = showProgress && progress.step === 'linking'
   const cardClassName = needsAttention
     ? 'cursor-pointer border-warning-400 bg-warning-100'
     : 'border-zinc-200 bg-zinc-50'
@@ -41,7 +47,9 @@ const ImportJobCard = ({
       <div className="min-w-0 flex-1">
         <p className="font-medium text-sm">{message}</p>
         <p className="truncate text-xs text-zinc-500">
-          {job.kind === 'url' && job.source_url ? (
+          {isLinking ? (
+            t('importJobs.progress.linking')
+          ) : job.kind === 'url' && job.source_url ? (
             <a
               href={job.source_url}
               target="_blank"
@@ -56,6 +64,15 @@ const ImportJobCard = ({
           )}{' '}
           · {job.created_by_name ?? t('importJobs.someone')}
         </p>
+        {showProgress ? (
+          <div className="mt-1.5">
+            <CreepingProgressBar
+              reached={progress.reached}
+              creepTarget={progress.creepTarget}
+              label={message}
+            />
+          </div>
+        ) : null}
       </div>
       {needsAttention ? (
         <button

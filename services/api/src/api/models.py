@@ -885,6 +885,29 @@ class ImportJobKind(StrEnum):
     IMAGE = "image"
 
 
+class ImportProgressStep(StrEnum):
+    FETCHING = "fetching"
+    READING = "reading"
+    EXTRACTING = "extracting"
+    ENRICHING = "enriching"
+    SAVING = "saving"
+    LINKING = "linking"
+
+
+_IMPORT_STEPS_BY_KIND = {
+    ImportJobKind.URL: (ImportProgressStep.FETCHING, ImportProgressStep.EXTRACTING, ImportProgressStep.ENRICHING, ImportProgressStep.SAVING),
+    ImportJobKind.IMAGE: (ImportProgressStep.READING, ImportProgressStep.EXTRACTING, ImportProgressStep.ENRICHING, ImportProgressStep.SAVING),
+    ImportJobKind.TEXT: (ImportProgressStep.EXTRACTING, ImportProgressStep.ENRICHING, ImportProgressStep.SAVING),
+}
+
+
+def import_progress_sequence(kind: str, status: str) -> tuple[ImportProgressStep, ...]:
+    steps = _IMPORT_STEPS_BY_KIND.get(kind, ())
+    if status == ImportJobStatus.AWAITING_CHILDREN:
+        return (*steps, ImportProgressStep.LINKING)
+    return steps
+
+
 class ImportJob(Base):
     __tablename__ = "import_jobs"
     __table_args__ = (
@@ -920,6 +943,7 @@ class ImportJob(Base):
     failure_stage: Mapped[str | None] = mapped_column(String(32), nullable=True)
     outcome: Mapped[str | None] = mapped_column(String(20), nullable=True)
     residential_step: Mapped[str | None] = mapped_column(String(16), nullable=True)  # render | raw
+    progress_step: Mapped[str | None] = mapped_column(String(32), nullable=True)
     residential_outcome: Mapped[str | None] = mapped_column(String(32), nullable=True)
     diagnostic_error: Mapped[str | None] = mapped_column(String, nullable=True)
     attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
@@ -956,6 +980,9 @@ class ImportJobOut(BaseModel):
     retry_count: int
     next_attempt_at: datetime | None = None
     device_capture_eligible: bool = False
+    progress_step: str | None = None
+    progress_step_index: int | None = None
+    progress_step_count: int | None = None
     created_at: datetime
     updated_at: datetime
 

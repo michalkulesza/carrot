@@ -207,6 +207,14 @@ export interface ImportJobEnqueue {
   entry_point?: ImportEntryPoint;
 }
 
+export type ImportProgressStep =
+  | "fetching"
+  | "reading"
+  | "extracting"
+  | "enriching"
+  | "saving"
+  | "linking";
+
 export interface ImportJob {
   id: string;
   status: ImportJobStatus;
@@ -223,6 +231,9 @@ export interface ImportJob {
   retry_count: number;
   next_attempt_at: string | null;
   device_capture_eligible: boolean;
+  progress_step: ImportProgressStep | null;
+  progress_step_index: number | null;
+  progress_step_count: number | null;
   created_at: string;
   updated_at: string;
 }

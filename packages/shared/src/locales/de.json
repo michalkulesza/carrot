@@ -936,6 +936,9 @@
     "queued": "Rezeptimport vorgemerkt",
     "pending": "Der Import startet bald",
     "running": "Rezept wird importiert…",
+    "progress": {
+      "linking": "Verknüpfte Rezepte werden importiert"
+    },
     "takingLonger": "Es dauert länger als gewöhnlich…",
     "retry": "Erneut versuchen",
     "cancel": "Abbrechen",

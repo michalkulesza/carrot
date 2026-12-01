@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import functools
 import logging
 import uuid
 from datetime import datetime, timedelta
@@ -22,12 +23,14 @@ from api.models import (
     ImportJobKind,
     ImportJobStatus,
     ImportMetadata,
+    ImportProgressStep,
     ImportResult,
     Recipe,
     RecipeSourceEvidence,
     RecipeEmbedding,
     EmbeddingStatus,
     UserPreferences,
+    import_progress_sequence,
     recipe_households_table,
 )
 from api.routes.imports import _event_for_job
@@ -298,11 +301,26 @@ async def _claim_job() -> uuid.UUID | None:
         if job is None:
             return None
         job.status = ImportJobStatus.RUNNING
+        job.progress_step = import_progress_sequence(job.kind, job.status)[0]
         job.started_at = job.started_at or now
         job.updated_at = now
         await _event_for_job(session, job, "import_job.running")
         await session.commit()
         return job.id
+
+
+async def _set_progress_step(job_id: uuid.UUID, step: ImportProgressStep) -> None:
+    try:
+        async with async_session_maker() as session:
+            job = await session.scalar(select(ImportJob).where(ImportJob.id == job_id).with_for_update())
+            if job is None or job.status != ImportJobStatus.RUNNING or job.progress_step == step:
+                return
+            job.progress_step = step
+            job.updated_at = datetime.utcnow()
+            await _event_for_job(session, job, "import_job.running")
+            await session.commit()
+    except Exception as error:
+        log.warning("Could not record progress step %s for job %s (%s)", step, job_id, type(error).__name__)
 
 
 async def _is_member(session, job: ImportJob) -> bool:
@@ -345,13 +363,17 @@ async def _run_pipeline(job: ImportJob, audience: ImportAudience) -> ImportResul
     if job.kind == ImportJobKind.URL:
         usage = gemini_svc.UsageTracker()
         captured_html = job.input.get("captured_html")
+        on_extracting = functools.partial(_set_progress_step, job.id, ImportProgressStep.EXTRACTING)
         if captured_html:
             final_url = job.input.get("captured_final_url") or job.input["url"]
-            outcome, metadata, source_capture = await extract_captured_html(job.input["url"], final_url, captured_html, usage)
+            outcome, metadata, source_capture = await extract_captured_html(
+                job.input["url"], final_url, captured_html, usage, on_extracting=on_extracting,
+            )
         else:
-            outcome, metadata, source_capture = await acquire_and_extract_url(job.input["url"], usage)
+            outcome, metadata, source_capture = await acquire_and_extract_url(job.input["url"], usage, on_extracting=on_extracting)
         if isinstance(outcome, FailedOutcome):
             raise ImportPipelineFailure(outcome.reason.value.lower(), outcome.failed_stage.value, _residential_attempt(outcome), _failure_summary(outcome))
+        await _set_progress_step(job.id, ImportProgressStep.ENRICHING)
         recipe = await _enrich_v2(outcome.recipe, audience, usage)
         return ImportResult(
             stage="transcript", recipe=recipe, metadata=metadata,
@@ -365,6 +387,7 @@ async def _run_pipeline(job: ImportJob, audience: ImportAudience) -> ImportResul
         outcome = await extract_pasted_text(job.input["text"], usage)
         if isinstance(outcome, FailedOutcome):
             raise ImportPipelineFailure(outcome.reason.value.lower(), outcome.failed_stage.value, summary=_failure_summary(outcome))
+        await _set_progress_step(job.id, ImportProgressStep.ENRICHING)
         recipe = await _enrich_v2(outcome.recipe, audience, usage)
         return ImportResult(
             stage="transcript", recipe=recipe, metadata=ImportMetadata(),
@@ -398,9 +421,11 @@ async def _run_pipeline(job: ImportJob, audience: ImportAudience) -> ImportResul
             raise ImportPipelineFailure(FailureReason.UNREADABLE_CONTENT.value.lower(), "transcript")
         if len(transcript) > _MAX_TRANSCRIPT_CHARS:
             raise ImportPipelineFailure(FailureReason.INVALID_INPUT.value.lower(), "transcript")
+        await _set_progress_step(job.id, ImportProgressStep.EXTRACTING)
         outcome = await extract_image_transcript(transcript, usage)
         if isinstance(outcome, FailedOutcome):
             raise ImportPipelineFailure(outcome.reason.value.lower(), outcome.failed_stage.value, summary=_failure_summary(outcome))
+        await _set_progress_step(job.id, ImportProgressStep.ENRICHING)
         recipe = await _enrich_v2(outcome.recipe, audience, usage)
         return ImportResult(
             stage="transcript", recipe=recipe, metadata=ImportMetadata(),
@@ -457,6 +482,7 @@ async def _fail_or_retry(job_id: uuid.UUID, error: Exception) -> None:
         _record_residential(job, getattr(error, "residential", None))
         if _is_transient(error) and job.retry_count < _MAX_IMPORT_RETRIES:
             job.status = ImportJobStatus.PENDING
+            job.progress_step = None
             job.retry_count += 1
             job.next_attempt_at = now + timedelta(seconds=_IMPORT_RETRY_DELAY_SECONDS)
             job.diagnostic_error = str(error)[:500]
@@ -468,6 +494,7 @@ async def _fail_or_retry(job_id: uuid.UUID, error: Exception) -> None:
             await _event_for_job(session, job, "import_job.retry_scheduled")
         else:
             job.status = ImportJobStatus.FAILED
+            job.progress_step = None
             job.input = _without_captured_html(job.input)
             if isinstance(error, ImportPipelineFailure) and error.code in ImportFailureCode._value2member_map_:
                 job.failure_code = error.code
@@ -526,6 +553,7 @@ async def _process_job_in_scope(job_id: uuid.UUID) -> None:
             )
             if not await _is_member(session, job):
                 job.status = ImportJobStatus.FAILED
+                job.progress_step = None
                 job.failure_code = ImportFailureCode.HOUSEHOLD_ACCESS_CHANGED
                 job.input = _without_captured_html(job.input)
                 job.next_attempt_at = None
@@ -537,6 +565,7 @@ async def _process_job_in_scope(job_id: uuid.UUID) -> None:
                 duplicate_id = await _find_duplicate_recipe_id(session, job)
                 if duplicate_id is not None:
                     job.status = ImportJobStatus.FAILED
+                    job.progress_step = None
                     job.failure_code = ImportFailureCode.DUPLICATE_RECIPE
                     job.duplicate_recipe_id = duplicate_id
                     job.next_attempt_at = None
@@ -547,12 +576,14 @@ async def _process_job_in_scope(job_id: uuid.UUID) -> None:
             audience = await import_audience(session, job.user_id, job.household_id, job.parent_recipe_id)
             session.expunge(job)
         result = await _run_pipeline(job, audience)
+        await _set_progress_step(job_id, ImportProgressStep.SAVING)
         async with async_session_maker() as session:
             current = await session.scalar(select(ImportJob).where(ImportJob.id == job_id).with_for_update())
             if current is None or current.status == ImportJobStatus.CANCELLED:
                 return
             if current.result_recipe_id is not None:
                 current.status = ImportJobStatus.SUCCEEDED
+                current.progress_step = None
                 current.updated_at = datetime.utcnow()
                 if current.parent_recipe_id is not None:
                     existing = await session.get(Recipe, current.result_recipe_id)
@@ -563,6 +594,7 @@ async def _process_job_in_scope(job_id: uuid.UUID) -> None:
                 return
             if not await _is_member(session, current):
                 current.status = ImportJobStatus.FAILED
+                current.progress_step = None
                 current.failure_code = ImportFailureCode.HOUSEHOLD_ACCESS_CHANGED
                 current.input = _without_captured_html(current.input)
                 current.next_attempt_at = None
@@ -586,6 +618,7 @@ async def _process_job_in_scope(job_id: uuid.UUID) -> None:
                 report_service_failure("linked_recipe_handling", error=error)
             awaiting_children = bool(child_job_ids)
             current.status = ImportJobStatus.AWAITING_CHILDREN if awaiting_children else ImportJobStatus.SUCCEEDED
+            current.progress_step = ImportProgressStep.LINKING if awaiting_children else None
             current.outcome = result.outcome or "complete"
             current.failure_code = None
             current.failure_stage = None
@@ -647,6 +680,7 @@ async def _requeue_stale() -> None:
         )).all())
         for job in stale:
             job.status = ImportJobStatus.PENDING
+            job.progress_step = None
             job.next_attempt_at = datetime.utcnow()
             job.updated_at = datetime.utcnow()
             await _event_for_job(session, job, "import_job.retry_scheduled")

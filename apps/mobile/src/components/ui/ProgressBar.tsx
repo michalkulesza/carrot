@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { LayoutChangeEvent, StyleSheet, View } from 'react-native'
 import Animated, {
   Easing,
@@ -6,12 +6,15 @@ import Animated, {
   useReducedMotion,
   useSharedValue,
   withRepeat,
+  withSequence,
   withTiming,
 } from 'react-native-reanimated'
+import { IMPORT_PROGRESS_CREEP_MS, IMPORT_PROGRESS_REACH_MS } from '@carrot/shared/utils/importProgress'
 import { palette, PaletteKey } from '../../theme'
 
 interface ProgressBarProps {
   value?: number
+  creepTo?: number
   size?: 'regular' | 'thick'
   tone?: PaletteKey
   trackTone?: PaletteKey
@@ -22,7 +25,7 @@ const SEGMENT_RATIO = 0.35
 const LOOP_MS = 1100
 const FILL_MS = 250
 
-const ProgressBar = ({ value, size = 'regular', tone = 'action', trackTone = 'track' }: ProgressBarProps) => {
+const ProgressBar = ({ value, creepTo, size = 'regular', tone = 'action', trackTone = 'track' }: ProgressBarProps) => {
   const height = HEIGHTS[size]
   const trackStyle = useMemo(
     () => [styles.track, { height, borderRadius: height / 2, backgroundColor: palette[trackTone] }],
@@ -56,11 +59,29 @@ const ProgressBar = ({ value, size = 'regular', tone = 'action', trackTone = 'tr
   }))
 
   const clampedValue = Math.min(1, Math.max(0, value ?? 0))
+  const clampedCreepTo = creepTo === undefined ? undefined : Math.min(1, Math.max(clampedValue, creepTo))
   const fillProgress = useSharedValue(clampedValue)
+  const highestReached = useRef(clampedValue)
 
   useEffect(() => {
-    fillProgress.value = reduceMotion ? clampedValue : withTiming(clampedValue, { duration: FILL_MS })
-  }, [clampedValue, fillProgress, reduceMotion])
+    if (clampedCreepTo !== undefined && clampedValue < highestReached.current) return
+    highestReached.current = clampedValue
+
+    if (reduceMotion) {
+      fillProgress.value = clampedValue
+      return
+    }
+
+    if (clampedCreepTo === undefined) {
+      fillProgress.value = withTiming(clampedValue, { duration: FILL_MS })
+      return
+    }
+
+    fillProgress.value = withSequence(
+      withTiming(clampedValue, { duration: IMPORT_PROGRESS_REACH_MS, easing: Easing.out(Easing.cubic) }),
+      withTiming(clampedCreepTo, { duration: IMPORT_PROGRESS_CREEP_MS, easing: Easing.out(Easing.cubic) }),
+    )
+  }, [clampedValue, clampedCreepTo, fillProgress, reduceMotion])
 
   const determinateStyle = useAnimatedStyle(() => ({ width: `${fillProgress.value * 100}%` }))
 

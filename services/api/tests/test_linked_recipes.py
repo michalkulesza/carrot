@@ -519,7 +519,7 @@ async def test_cancelling_waiting_parent_cancels_children_and_finishes_it(spawn_
 def test_job_out_serialises_awaiting_children_as_running() -> None:
     job = _job_row(
         ImportJobStatus.AWAITING_CHILDREN, kind="url", created_by=None, failure_code=None, failure_stage=None, duplicate_recipe_id=None, outcome=None,
-        retry_count=0, next_attempt_at=None, created_at=datetime(2026, 1, 1),
+        retry_count=0, next_attempt_at=None, progress_step=None, created_at=datetime(2026, 1, 1),
     )
 
     assert imports_route._job_out(job, None).status == "running"
@@ -604,7 +604,7 @@ async def _run_worker_job(monkeypatch, child_job_ids):
         id=uuid4(), user_id=uuid4(), household_id=uuid4(), status=ImportJobStatus.RUNNING, kind="url",
         input={"url": "https://p.test/r"}, parent_recipe_id=None, result_recipe_id=None, failure_code=None,
         failure_stage=None, next_attempt_at=None, outcome=None, updated_at=None,
-        entry_point="app", started_at=None, created_at=datetime.utcnow(), residential_step=None,
+        entry_point="app", started_at=None, created_at=datetime.utcnow(), residential_step=None, progress_step="saving",
     )
     sessions = iter([WorkerSession(job), WorkerSession(job)])
     event = AsyncMock()
@@ -613,6 +613,7 @@ async def _run_worker_job(monkeypatch, child_job_ids):
     monkeypatch.setattr(import_worker, "_find_duplicate_recipe_id", AsyncMock(return_value=None))
     monkeypatch.setattr(import_worker, "import_audience", AsyncMock(return_value=ImportAudience(False, frozenset(), False)))
     monkeypatch.setattr(import_worker, "_run_pipeline", AsyncMock(return_value=result))
+    monkeypatch.setattr(import_worker, "_set_progress_step", AsyncMock())
     monkeypatch.setattr(import_worker, "_save_recipe", AsyncMock(return_value=_recipe()))
     monkeypatch.setattr(import_worker, "spawn_linked_imports", AsyncMock(return_value=child_job_ids))
     monkeypatch.setattr(import_worker, "finalize_parent_of_child", AsyncMock())
@@ -631,6 +632,7 @@ async def test_worker_keeps_parent_busy_without_success_event_while_children_run
 
     assert job.status == ImportJobStatus.AWAITING_CHILDREN
     assert job.result_recipe_id is not None
+    assert job.progress_step == "linking"
     assert event.await_args.args[2] == "import_job.running"
 
 

@@ -1,8 +1,9 @@
-import { memo } from 'react'
+import { memo, useMemo } from 'react'
 import { Pressable, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { useTranslation } from 'react-i18next'
 import type { ImportJob } from '@carrot/shared/types'
+import { getImportProgress } from '@carrot/shared/utils/importProgress'
 import { AppText, IconCircle, ProgressBar, Thumbnail } from '../../components/ui'
 import { useMotion } from '../../theme'
 import { getSourceLabel } from './helpers'
@@ -35,9 +36,12 @@ const ImportRow = ({ job, actions, duplicateThumbnailUrl }: ImportRowProps) => {
   const isPlainFailure = isFailedCard && !isDuplicate
   const thumbnailUrl = isDuplicate ? duplicateThumbnailUrl : null
   const badgeTone = isDuplicate ? 'attention' : 'error'
-  const rowLabel = isFailedCard
-    ? `${t('home.imports.needsAttention')}. ${title}`
-    : job.source_url ?? title
+  const progress = useMemo(() => getImportProgress(job), [job])
+  const linkingLabel = isInProgress && progress?.step === 'linking' ? t('importJobs.progress.linking') : null
+  const subtitle = linkingLabel ?? sourceLabel
+  const baseLabel = job.source_url ?? title
+  const inProgressLabel = linkingLabel ? `${baseLabel}. ${linkingLabel}` : baseLabel
+  const rowLabel = isFailedCard ? `${t('home.imports.needsAttention')}. ${title}` : inProgressLabel
   const isTappable = isFailedCard || isInProgress
   const rowHint = isTappable && handleMenu ? t('home.imports.showOptions') : undefined
 
@@ -58,14 +62,14 @@ const ImportRow = ({ job, actions, duplicateThumbnailUrl }: ImportRowProps) => {
         <AppText variant="rowTitle" tone={isPlainFailure ? 'error' : 'ink'} numberOfLines={1}>
           {title}
         </AppText>
-        {sourceLabel ? (
+        {subtitle ? (
           <AppText variant="tileMeta" tone="textTertiary" numberOfLines={1}>
-            {sourceLabel}
+            {subtitle}
           </AppText>
         ) : null}
         {isInProgress ? (
           <Animated.View entering={fade} exiting={exiting} style={styles.importProgress}>
-            <ProgressBar />
+            <ProgressBar value={progress?.reached} creepTo={progress?.creepTarget} />
           </Animated.View>
         ) : null}
       </View>

@@ -5,6 +5,7 @@ from __future__ import annotations
 import asyncio
 import logging
 import time
+from collections.abc import Awaitable, Callable
 from contextlib import contextmanager
 from urllib.parse import urljoin, urlsplit
 from urllib.parse import urlunsplit
@@ -47,6 +48,8 @@ class SourceBlocked(Exception):
 class EgressUnavailable(Exception):
     """The residential egress could not be reached at all."""
 
+
+ExtractingCallback = Callable[[], Awaitable[None]]
 
 _MAX_HTML_BYTES = 2 * 1024 * 1024
 _MAX_REDIRECTS = 5
@@ -243,7 +246,9 @@ def _og_image(html: str, base_url: str) -> str | None:
     return url if url and urlsplit(url).scheme in ("http", "https") else None
 
 
-async def acquire_and_extract_url(url: str, usage: gemini.UsageTracker) -> tuple[ExtractionOutcome, ImportMetadata, dict]:
+async def acquire_and_extract_url(
+    url: str, usage: gemini.UsageTracker, *, on_extracting: ExtractingCallback | None = None,
+) -> tuple[ExtractionOutcome, ImportMetadata, dict]:
     if not await is_safe_public_destination(url):
         return _failure(url, FailureReason.INVALID_INPUT, ExtractionStage.INPUT), ImportMetadata(source_url=url), {}
     host = (urlsplit(url).hostname or "").casefold().rstrip(".")
@@ -265,6 +270,8 @@ async def acquire_and_extract_url(url: str, usage: gemini.UsageTracker) -> tuple
             scrapecreators_response=metadata.raw_response, comments=comments,
             audio={"video_url": safe_video, "status": "available" if safe_video else "unavailable"},
         ).model_dump(mode="json")
+        if on_extracting is not None:
+            await on_extracting()
         outcome = await create_production_orchestrator(usage).extract(envelope)
         source_capture = {
             "schema_version": 1, "kind": "social", "raw_response": metadata.raw_response,
@@ -320,23 +327,27 @@ async def acquire_and_extract_url(url: str, usage: gemini.UsageTracker) -> tuple
         return _failure(url, FailureReason.SOURCE_FETCH_FAILED, ExtractionStage.INPUT), ImportMetadata(source_url=url), {}
     return await _extract_html(
         url, final_url, html, usage, render_status=render_status, renderer_failure=renderer_failure,
+        on_extracting=on_extracting,
     )
 
 
 async def extract_captured_html(
     url: str, final_url: str, html: str, usage: gemini.UsageTracker,
+    *, on_extracting: ExtractingCallback | None = None,
 ) -> tuple[ExtractionOutcome, ImportMetadata, dict]:
-    return await _extract_html(url, final_url, html, usage, render_status="device_capture")
+    return await _extract_html(url, final_url, html, usage, render_status="device_capture", on_extracting=on_extracting)
 
 
 async def _extract_html(
     url: str, final_url: str, html: str, usage: gemini.UsageTracker,
-    *, render_status: str, renderer_failure: str | None = None,
+    *, render_status: str, renderer_failure: str | None = None, on_extracting: ExtractingCallback | None = None,
 ) -> tuple[ExtractionOutcome, ImportMetadata, dict]:
     payload = HtmlPayload(
         schema_version=1, kind="html", source_url=final_url,
         capture=Capture(status="complete"), html=html,
     )
+    if on_extracting is not None:
+        await on_extracting()
     outcome = await create_production_orchestrator(usage).extract(payload.model_dump(mode="json"))
     outcome.trace.append(TraceEvent(
         stage=ExtractionStage.INPUT, event=f"html_{render_status}", detail=renderer_failure,
