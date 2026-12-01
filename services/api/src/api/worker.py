@@ -36,6 +36,7 @@ async def main() -> None:
         await connection.execute(text("ALTER TABLE import_jobs ADD COLUMN IF NOT EXISTS failure_stage VARCHAR(32)"))
         await connection.execute(text("ALTER TABLE import_jobs ADD COLUMN IF NOT EXISTS outcome VARCHAR(20)"))
         await connection.execute(text("ALTER TABLE import_jobs ADD COLUMN IF NOT EXISTS entry_point VARCHAR(20)"))
+        await connection.execute(text("ALTER TABLE import_jobs ADD COLUMN IF NOT EXISTS progress_step VARCHAR(32)"))
     await run()
 
 

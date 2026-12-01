@@ -941,6 +941,9 @@
     "queued": "Importation de recette mise en file d’attente",
     "pending": "L’importation commencera bientôt",
     "running": "Importation de la recette…",
+    "progress": {
+      "linking": "Import des recettes liées"
+    },
     "takingLonger": "Cela prend plus de temps que prévu…",
     "retry": "Réessayer",
     "cancel": "Annuler",

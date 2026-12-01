@@ -973,6 +973,9 @@
     "queued": "Import przepisu dodany do kolejki",
     "pending": "Import rozpocznie się wkrótce",
     "running": "Importowanie przepisu…",
+    "progress": {
+      "linking": "Importowanie powiązanych przepisów"
+    },
     "takingLonger": "To trwa dłużej niż zwykle…",
     "retry": "Spróbuj ponownie",
     "cancel": "Anuluj",

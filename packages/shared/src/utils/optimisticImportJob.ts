@@ -36,6 +36,9 @@ export const buildOptimisticImportJob = ({
     retry_count: 0,
     next_attempt_at: null,
     device_capture_eligible: false,
+    progress_step: null,
+    progress_step_index: null,
+    progress_step_count: null,
     created_at: now,
     updated_at: now,
   }

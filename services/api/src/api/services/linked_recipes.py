@@ -317,6 +317,7 @@ async def import_linked_recipe(
     )
     if job.status in _RESETTABLE_STATUSES:
         job.status = ImportJobStatus.PENDING
+        job.progress_step = None
         job.input = {"url": url, "requested_by_user": True}
         job.failure_code = None
         job.failure_stage = None
@@ -354,6 +355,7 @@ async def finalize_parent_if_ready(
         if waiting:
             return False
     parent_job.status = ImportJobStatus.SUCCEEDED
+    parent_job.progress_step = None
     parent_job.updated_at = datetime.utcnow()
     await _event_for_job(session, parent_job, event_type)
     return True
@@ -385,6 +387,7 @@ async def cancel_awaiting_parent(session: AsyncSession, parent_job: ImportJob) -
     )).all()
     for child in children:
         child.status = ImportJobStatus.CANCELLED
+        child.progress_step = None
         child.next_attempt_at = None
         child.updated_at = datetime.utcnow()
         await _event_for_job(session, child, "import_job.cancelled")

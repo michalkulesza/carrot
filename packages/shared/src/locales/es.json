@@ -941,6 +941,9 @@
     "queued": "Importación de receta en cola",
     "pending": "La importación comenzará pronto",
     "running": "Importando una receta…",
+    "progress": {
+      "linking": "Importando recetas vinculadas"
+    },
     "takingLonger": "Está tardando más de lo habitual…",
     "retry": "Reintentar",
     "cancel": "Cancelar",

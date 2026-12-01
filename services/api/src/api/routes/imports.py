@@ -25,6 +25,7 @@ from api.models import (
     ImportJobKind,
     ImportJobOut,
     ImportJobStatus,
+    import_progress_sequence,
 )
 from api.routes.context import get_active_household_id
 from api.services.extraction_v2.production import is_html_source
@@ -67,6 +68,13 @@ def _hosts_are_related(first: str, second: str) -> bool:
 def _job_out(job: ImportJob, creator_name: str | None) -> ImportJobOut:
     source_url = job.input.get("url") if job.kind == "url" else None
     status = ImportJobStatus.RUNNING if job.status == ImportJobStatus.AWAITING_CHILDREN else job.status
+    progress_step = progress_step_index = progress_step_count = None
+    if job.status in (ImportJobStatus.RUNNING, ImportJobStatus.AWAITING_CHILDREN) and job.progress_step:
+        sequence = import_progress_sequence(job.kind, job.status)
+        if job.progress_step in sequence:
+            progress_step = job.progress_step
+            progress_step_index = sequence.index(job.progress_step) + 1
+            progress_step_count = len(sequence)
     return ImportJobOut(
         id=job.id,
         status=status,
@@ -83,6 +91,9 @@ def _job_out(job: ImportJob, creator_name: str | None) -> ImportJobOut:
         retry_count=job.retry_count,
         next_attempt_at=job.next_attempt_at,
         device_capture_eligible=is_device_capture_eligible(job),
+        progress_step=progress_step,
+        progress_step_index=progress_step_index,
+        progress_step_count=progress_step_count,
         created_at=job.created_at,
         updated_at=job.updated_at,
     )
@@ -321,6 +332,7 @@ async def retry_import_job(job_id: uuid.UUID, user: User = Depends(current_activ
     if job.status != ImportJobStatus.FAILED or not job.input:
         raise HTTPException(status_code=409, detail="import_job_cannot_retry")
     job.status = ImportJobStatus.PENDING
+    job.progress_step = None
     job.failure_code = None
     job.diagnostic_error = None
     job.retry_count = 0
@@ -339,6 +351,7 @@ async def import_anyway(job_id: uuid.UUID, user: User = Depends(current_active_u
         raise HTTPException(status_code=409, detail="import_job_cannot_import_anyway")
     job.input = {**job.input, "allow_duplicate": True}
     job.status = ImportJobStatus.PENDING
+    job.progress_step = None
     job.failure_code = None
     job.duplicate_recipe_id = None
     job.diagnostic_error = None
@@ -368,6 +381,7 @@ async def submit_captured_html(
         raise HTTPException(status_code=422, detail="invalid_captured_html")
     job.input = {**job.input, "captured_html": body.html, "captured_final_url": body.final_url, "device_capture_used": True}
     job.status = ImportJobStatus.PENDING
+    job.progress_step = None
     job.failure_code = None
     job.failure_stage = None
     job.outcome = None
@@ -393,6 +407,7 @@ async def cancel_import_job(job_id: uuid.UUID, user: User = Depends(current_acti
         await session.commit()
         return _job_out(job, await _creator_name(session, job.user_id))
     job.status = ImportJobStatus.CANCELLED
+    job.progress_step = None
     job.input = {}
     job.next_attempt_at = None
     job.updated_at = datetime.utcnow()

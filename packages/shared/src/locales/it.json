@@ -883,6 +883,9 @@
     "queued": "Importazione della ricetta in coda",
     "pending": "L'importazione inizierà a breve",
     "running": "Importazione di una ricetta…",
+    "progress": {
+      "linking": "Importazione delle ricette collegate"
+    },
     "takingLonger": "Ci sta mettendo più del solito…",
     "retry": "Riprova",
     "cancel": "Annulla",

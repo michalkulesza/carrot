@@ -883,6 +883,9 @@
     "queued": "Importação de receita na fila",
     "pending": "A importação começará em breve",
     "running": "Importando uma receita…",
+    "progress": {
+      "linking": "A importar receitas associadas"
+    },
     "takingLonger": "Está demorando mais que o normal…",
     "retry": "Tentar novamente",
     "cancel": "Cancelar",
