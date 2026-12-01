@@ -21,7 +21,6 @@ log = logging.getLogger(__name__)
 _APPLE_REFERENCE_UNIX_OFFSET = 978307200
 _MAX_PAYLOAD_BYTES = 4096
 _POLL_INTERVAL_SECONDS = 1
-_DISMISSAL_DELAY = timedelta(minutes=15)
 _EXPIRATION_DELAY = timedelta(hours=8)
 _RETRY_WINDOW = timedelta(minutes=2)
 
@@ -69,49 +68,41 @@ def _is_done(timer: dict[str, Any], now_ref: float) -> bool:
     return timer["status"] == "running" and end is not None and end <= now_ref
 
 
-def _sort_timers(timers: list[dict[str, Any]], now_ref: float) -> list[dict[str, Any]]:
-    running = sorted((t for t in timers if t["status"] == "running" and not _is_done(t, now_ref)), key=lambda t: t["endDate"])
+def _sort_timers(timers: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    running = sorted((t for t in timers if t["status"] == "running"), key=lambda t: t["endDate"])
     paused = [t for t in timers if t["status"] != "running"]
-    done = sorted((t for t in timers if _is_done(t, now_ref)), key=lambda t: t["endDate"])
-    return running + paused + done
-
-
-def _mark_done(timer: dict[str, Any]) -> dict[str, Any]:
-    return {**timer, "remainingSeconds": 0, "notificationTitle": "", "notificationBody": "", "notificationPayload": ""}
+    return running + paused
 
 
 def _encoded_size(payload: dict[str, Any]) -> int:
     return len(json.dumps(payload).encode())
 
 
-def _fit_to_limit(payload: dict[str, Any], now_ref: float) -> None:
+def _fit_to_limit(payload: dict[str, Any]) -> None:
     timers = payload["aps"]["content-state"]["timers"]
     while len(timers) > 1 and _encoded_size(payload) > _MAX_PAYLOAD_BYTES:
-        done_indexes = [i for i, t in enumerate(timers) if _is_done(t, now_ref)]
-        timers.pop(done_indexes[-1] if done_indexes else -1)
+        timers.pop()
 
 
 def build_push_payload(content_state: dict[str, Any], now: datetime) -> dict[str, Any]:
     now_ref = apple_reference_seconds(now)
 
-    timers = [_mark_done(t) if _is_done(t, now_ref) else dict(t) for t in content_state["timers"]]
-    timers = _sort_timers(timers, now_ref)
+    remaining = [dict(t) for t in content_state["timers"] if not _is_done(t, now_ref)]
+    timers = _sort_timers(remaining)
     state = {**content_state, "timers": timers}
 
-    pending_ends = [t["endDate"] for t in timers if t["status"] == "running" and not _is_done(t, now_ref)]
-    has_paused = any(t["status"] != "running" for t in timers)
-
     aps: dict[str, Any] = {"timestamp": _unix_seconds(now), "content-state": state}
-    if pending_ends or has_paused:
+    if timers:
         aps["event"] = "update"
-        if pending_ends:
-            aps["stale-date"] = _unix_seconds(from_apple_reference_seconds(min(pending_ends)))
+        running_ends = [t["endDate"] for t in timers if t["status"] == "running"]
+        if running_ends:
+            aps["stale-date"] = _unix_seconds(from_apple_reference_seconds(min(running_ends)))
     else:
         aps["event"] = "end"
-        aps["dismissal-date"] = _unix_seconds(now + _DISMISSAL_DELAY)
+        aps["dismissal-date"] = _unix_seconds(now)
 
     payload = {"aps": aps}
-    _fit_to_limit(payload, now_ref)
+    _fit_to_limit(payload)
     return payload
 
 

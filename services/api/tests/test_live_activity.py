@@ -42,31 +42,31 @@ def _ids(payload):
     return [t["id"] for t in payload["aps"]["content-state"]["timers"]]
 
 
-def test_marks_done_and_orders_running_paused_done():
-    state = _state(_timer("a", end_in=-5), _timer("p", status="paused"), _timer("b", end_in=60), _timer("c", end_in=-20))
+def test_drops_ended_timers_and_orders_running_then_paused():
+    state = _state(_timer("a", end_in=-5), _timer("p", status="paused"), _timer("b", end_in=60), _timer("c", end_in=-20), _timer("d", end_in=30))
 
     payload = build_push_payload(state, NOW)
 
     timers = payload["aps"]["content-state"]["timers"]
-    assert _ids(payload) == ["b", "p", "c", "a"]
-    done = [t for t in timers if t["id"] in ("a", "c")]
-    assert all(t["remainingSeconds"] == 0 and t["notificationPayload"] == "" for t in done)
+    assert _ids(payload) == ["d", "b", "p"]
     assert timers[0]["notificationPayload"] == "{}"
     assert payload["aps"]["event"] == "update"
 
 
-def test_end_event_when_all_done():
+def test_end_event_with_immediate_dismissal_when_all_ended():
     payload = build_push_payload(_state(_timer("a", end_in=-1), _timer("b", end_in=0)), NOW)
 
     aps = payload["aps"]
     assert aps["event"] == "end"
-    assert aps["dismissal-date"] == aps["timestamp"] + 15 * 60
+    assert aps["dismissal-date"] == aps["timestamp"]
+    assert aps["content-state"]["timers"] == []
     assert "stale-date" not in aps
 
 
-def test_no_end_event_while_paused_timer_remains():
+def test_paused_only_keeps_activity_alive():
     payload = build_push_payload(_state(_timer("a", end_in=-1), _timer("p", status="paused")), NOW)
 
+    assert _ids(payload) == ["p"]
     assert payload["aps"]["event"] == "update"
     assert "stale-date" not in payload["aps"]
     assert "dismissal-date" not in payload["aps"]
@@ -80,7 +80,7 @@ def test_stale_date_is_next_future_end():
 
 
 def test_payload_fits_apns_limit_with_large_timers():
-    state = _state(*[_timer(str(i), end_in=-i, big=True) for i in range(3)], *[_timer(f"r{i}", end_in=60 + i, big=True) for i in range(3)])
+    state = _state(*[_timer(f"r{i}", end_in=60 + i, big=True) for i in range(6)])
 
     payload = build_push_payload(state, NOW)
 

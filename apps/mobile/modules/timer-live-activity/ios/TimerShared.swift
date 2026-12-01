@@ -35,20 +35,19 @@ struct TimerAttributes: ActivityAttributes {
     var doneLabel: String
 
     func headline(at now: Date) -> TimerItem? {
-      timers.first { $0.isRunning && !$0.isDone(at: now) } ?? timers.first { !$0.isRunning } ?? timers.first
+      sorted(at: now).timers.first
     }
 
     func sorted(at now: Date = Date()) -> ContentState {
       var copy = self
-      let byEnd: (TimerItem, TimerItem) -> Bool = { ($0.endDate ?? .distantFuture) < ($1.endDate ?? .distantFuture) }
-      let running = timers.filter { $0.isRunning && !$0.isDone(at: now) }.sorted(by: byEnd)
+      let endDate: (TimerItem) -> Date = { $0.endDate ?? .distantFuture }
+      let running = timers.filter { $0.isRunning && !$0.isDone(at: now) }.sorted { endDate($0) < endDate($1) }
       let paused = timers.filter { !$0.isRunning }
-      let done = timers.filter { $0.isDone(at: now) }.sorted(by: byEnd)
-      copy.timers = running + paused + done
+      copy.timers = running + paused
       return copy
     }
 
-    // iOS can't run code when a timer ends, but it re-renders at staleDate, which flips that row to "Done".
+    // iOS can't run code when a timer ends, but it re-renders at staleDate, which hides the finished timer.
     func content() -> ActivityContent<ContentState> {
       let now = Date()
       let nextEnd = timers.compactMap { $0.isRunning ? $0.endDate : nil }.filter { $0 > now }.min()

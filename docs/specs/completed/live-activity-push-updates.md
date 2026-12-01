@@ -2,30 +2,41 @@
 
 ## Problem
 
-A Live Activity can't run code while the app is suspended. With several timers running, only the first
-to finish flips to "Done" (via the activity's `staleDate`); the others freeze at 0:00 until the app opens.
+A Live Activity can't run code while the app is suspended. With several timers running, finished
+timers would freeze at 0:00 until the app opens.
 
 ## Acceptance
 
-With 3 timers ending at different times and the app suspended, each row flips to "Done" within a few
-seconds of its end time, and the activity ends once all are done. Android is out of scope.
+With 3 timers ending at different times and the app suspended, each finished timer disappears from the
+activity within a few seconds of its end time, and the activity ends once none remain (running or
+paused). Behaviour is the same when the app is alive (JS drops finished timers from the activity and
+calls `endAll` when none are left). The "Timer done" local notification covers the alert. Android is
+out of scope.
 
-## How "Done" is represented (no ContentState schema change)
+## How finished timers are represented (no ContentState schema change)
 
-`TimerAttributes.ContentState` stays `{timers, moreFormat, doneLabel}`. A timer is done when
-`status == "running"` and `endDate <= now` (`TimerItem.isDone(at:)`), evaluated at render time. Any
-content update that arrives after a timer's end therefore renders it as Done. To make each push a real
-content change, the backend sets a done timer's `remainingSeconds` to `0` (unused for running timers in
-the UI) and blanks its `notificationTitle/Body/Payload` (a done timer can't be resumed, and this saves
-payload bytes).
+`TimerAttributes.ContentState` stays `{timers, moreFormat, doneLabel}` (`doneLabel` is kept for contract
+compatibility but no longer rendered). A timer is finished when `status == "running"` and
+`endDate <= now` (`TimerItem.isDone(at:)`). Finished timers are never shown: the widget filters them out
+at render time (so a stale-date re-render hides one before the push lands) and the backend removes them
+from the pushed `content-state`.
 
 ### Ordering (shared by Swift `sorted(at:)` and the backend)
 
-1. running, not done — by `endDate` ascending
-2. paused — original relative order
-3. done — by `endDate` ascending
+1. running, not finished - by `endDate` ascending
+2. paused - original relative order
 
-Done rows go last so the 2 visible lock-screen rows always show the timers still counting down.
+The widget re-sorts at render time. The first timer is the hero; the rest are chips. If nothing is left
+the widget renders nothing.
+
+### Layout (Lock Screen and Dynamic Island expanded)
+
+Hero + chips, ~125pt tall including 12pt vertical padding (iOS caps a Live Activity at ~160pt):
+
+- Hero line: `recipe - step` with small circular pause/resume + cancel buttons, then a 28pt countdown
+  (or static paused time).
+- One row of chips (step label + countdown, pause glyph when paused). At most 3 chip slots; when more
+  timers remain the tail collapses into a `moreFormat` "+N" chip.
 
 ### Wire format
 
@@ -56,7 +67,7 @@ and builder output use exactly those keys and JSON types.
   `PauseTimerIntent` / `ResumeTimerIntent` / `CancelTimerIntent` buttons (they run in the app process,
   launched in background). Ending the activity (`endAll`, last timer cancelled) → DELETE.
 - If an upload fails (offline, no token, killed mid-request) the schedule stays as last uploaded until
-  the app next opens and syncs. Worst case: a timer paused from the lock screen is shown as Done at its
+  the app next opens and syncs. Worst case: a timer paused from the lock screen disappears at its
   old end time. Accepted.
 
 ## Backend
@@ -76,7 +87,7 @@ and builder output use exactly those keys and JSON types.
 | created_at | timestamp |
 
 Unique `(user_id, installation_id, timer_id)`; index on `end_at` where `sent_at IS NULL`.
-One row per **running** timer whose `end_at > now` at upload time. Paused and done timers live only in
+One row per **running** timer whose `end_at > now` at upload time. Paused timers live only in
 the snapshot.
 
 ### Routes (authenticated, `routes/live_activity.py`, mounted at `/api`)
@@ -91,18 +102,19 @@ the snapshot.
 Every 1 s: select due rows (`sent_at IS NULL AND end_at <= utcnow`) `FOR UPDATE SKIP LOCKED`, group by
 `(user_id, installation_id)`. For each group build the state from the snapshot at `now`:
 
-- mark every timer with `endDate <= now` done, re-sort;
-- if no running-not-done and no paused timers remain → `event: "end"` with
-  `dismissal-date = now + 15 min` (and the final content-state); otherwise `event: "update"` with
-  `stale-date` = next future end (so the local stale flip still works if a later push is lost).
+- drop every timer with `endDate <= now` (all already-ended timers, not only the row being processed,
+  so delayed or batched delivery stays correct), re-sort;
+- if no timers remain (paused timers keep the activity alive) → `event: "end"` with
+  `dismissal-date = now` (immediate dismissal) and an empty timer list; otherwise `event: "update"` with
+  the remaining timers and, when any are running, `stale-date` = next future end (so the local re-render
+  still hides it if a later push is lost).
 
 Payload `{"aps": {"timestamp": <unix now>, "event", "content-state", "stale-date"|"dismissal-date"}}`,
 headers `apns-push-type: liveactivity`, `apns-topic: <bundle id>.push-type.liveactivity`,
 `apns-priority: 10`, `apns-expiration: now + 8 h` (a phone that was offline still gets the latest state;
 state is computed from the clock, so a late update is still correct).
 
-Payload cap 4096 bytes: if the encoded payload is too large, drop done timers from the end, then the
-last timers, until it fits (the app already caps at 6 timers).
+Payload cap 4096 bytes: if the encoded payload is too large, drop the last timers until it fits (the app already caps at 6 timers).
 
 Results: `SENT` → `sent_at = now` on the group's due rows. `DEAD_TOKEN` → delete all of that
 installation's rows. `FAILED` → leave unsent to retry next tick, unless `end_at` is more than 2 minutes
