@@ -7,5 +7,6 @@ module.exports = (config) => ({
   frameworks: ['SwiftUI', 'ActivityKit', 'AppIntents'],
   entitlements: {
     'com.apple.security.application-groups': config.ios.entitlements['com.apple.security.application-groups'],
+    'keychain-access-groups': config.ios.entitlements['keychain-access-groups'],
   },
 })

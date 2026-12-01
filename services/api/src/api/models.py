@@ -1001,3 +1001,49 @@ class DeviceSubscription(Base):
 class DeviceSubscriptionCreate(BaseModel):
     installation_id: str
     token: str
+
+
+class LiveActivityTimer(BaseModel):
+    id: str = Field(max_length=255)
+    recipeTitle: str = Field(max_length=300)
+    stepLabel: str = Field(max_length=300)
+    status: Literal["running", "paused"]
+    remainingSeconds: int = Field(ge=0)
+    endDate: float | None = None
+    deepLink: str = Field(max_length=500)
+    notificationId: str = Field(max_length=255)
+    notificationTitle: str = Field(max_length=300)
+    notificationBody: str = Field(max_length=500)
+    notificationPayload: str = Field(max_length=1000)
+
+
+class LiveActivityContentState(BaseModel):
+    timers: list[LiveActivityTimer] = Field(max_length=6)
+    moreFormat: str = Field(max_length=100)
+    doneLabel: str = Field(max_length=100)
+
+
+class LiveActivityScheduleUpsert(BaseModel):
+    installation_id: str = Field(min_length=1, max_length=255)
+    activity_token: str = Field(min_length=1, max_length=512)
+    content_state: LiveActivityContentState
+
+
+class LiveActivitySchedule(Base):
+    __tablename__ = "live_activity_schedules"
+    __table_args__ = (
+        UniqueConstraint("user_id", "installation_id", "timer_id", name="uq_live_activity_schedules_timer"),
+        Index("ix_live_activity_schedules_due", "end_at", postgresql_where=text("sent_at IS NULL")),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    installation_id: Mapped[str] = mapped_column(String(255), nullable=False)
+    activity_token: Mapped[str] = mapped_column(String, nullable=False)
+    timer_id: Mapped[str] = mapped_column(String(255), nullable=False)
+    end_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    content_state: Mapped[dict] = mapped_column(JSON, nullable=False)
+    sent_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)

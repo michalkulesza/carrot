@@ -3,9 +3,11 @@ import AsyncStorage from '@react-native-async-storage/async-storage'
 import * as Notifications from 'expo-notifications'
 import { useApiClient } from '@carrot/shared/api/context'
 import { getToken } from '../api/client'
+import { configureLiveActivitySchedule } from '../context/TimerContext/liveActivity'
 import { isExpoGo } from '../context/TimerContext/helpers'
 import { createUuid } from '../utils/uuid'
 
+const API_BASE_URL = process.env.EXPO_PUBLIC_API_URL ?? ''
 const PUSH_INSTALLATION_ID_KEY = 'push-installation-id'
 
 const getInstallationId = async () => {
@@ -28,10 +30,14 @@ export const usePushRegistration = (userId: string | undefined) => {
 
     const register = async () => {
       try {
+        installationId = await getInstallationId()
+        if (!active) return
+
+        configureLiveActivitySchedule(API_BASE_URL, installationId)
+
         const permissions = await Notifications.requestPermissionsAsync()
         if (!permissions.granted || !active) return
 
-        installationId = await getInstallationId()
         const token = await Notifications.getDevicePushTokenAsync()
         if (active) await api.registerDevice(installationId, token.data)
       } catch {}

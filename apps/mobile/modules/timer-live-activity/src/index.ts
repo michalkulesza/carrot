@@ -26,6 +26,7 @@ interface TimerLiveActivityNativeModule {
   isSupported(): boolean
   sync(timers: TimerActivityItem[], moreFormat: string, doneLabel: string): Promise<boolean>
   endAll(): Promise<void>
+  configureSchedule(apiBaseUrl: string, installationId: string): void
   readPendingChanges(): PendingTimerChange[]
 }
 
@@ -36,3 +37,5 @@ export const sync = async (timers: TimerActivityItem[], moreFormat: string, done
   (await native?.sync(timers, moreFormat, doneLabel)) ?? false
 export const endAll = async () => native?.endAll()
 export const readPendingChanges = () => native?.readPendingChanges() ?? []
+export const configureSchedule = (apiBaseUrl: string, installationId: string) =>
+  native?.configureSchedule(apiBaseUrl, installationId)
