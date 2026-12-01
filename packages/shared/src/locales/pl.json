@@ -407,7 +407,6 @@
       "good": "Dobre",
       "strong": "Silne hasło"
     },
-    "termsNotice": "Tworząc konto, akceptujesz Regulamin i Politykę prywatności.",
     "features": {
       "dotLabel": "Pokaż funkcję {{index}}",
       "household": {
@@ -1342,5 +1341,71 @@
     "message": "Udostępniaj anonimowe dane o użyciu, np. z jakich funkcji korzystasz. Nigdy nie zbieramy Twojego e-maila, imienia ani treści przepisów. Możesz to zmienić w dowolnym momencie w Ustawieniach.",
     "allow": "Zezwól",
     "notNow": "Nie teraz"
+  },
+  "onboarding": {
+    "landing": {
+      "lead": "Jedna aplikacja, by",
+      "words": [
+        "zapisywać.",
+        "porządkować.",
+        "planować.",
+        "kupować.",
+        "gotować.",
+        "dzielić się."
+      ],
+      "getStarted": "Zaczynamy",
+      "haveAccount": "Masz już konto?",
+      "signIn": "Zaloguj się"
+    },
+    "welcome": {
+      "title": "Wszystkie ulubione przepisy w jednym miejscu",
+      "subtitle": "Zapisuj z dowolnej strony, planuj tydzień, rób zakupy razem.",
+      "email": "Kontynuuj z e-mailem",
+      "legal": "Kontynuując, akceptujesz naszą <link>Politykę prywatności</link>."
+    },
+    "email": {
+      "body": "Bez hasła do zapamiętania — przy każdym logowaniu wyślemy Ci e-mailem 6-cyfrowy kod. Nowy tutaj? Te same kroki.",
+      "placeholder": "ty@example.com",
+      "send": "Wyślij mi kod",
+      "sendError": "Nie udało się wysłać kodu. Spróbuj ponownie."
+    },
+    "verify": {
+      "title": "Sprawdź swoją skrzynkę",
+      "sentTo": "Kod wysłano na <bold>{{email}}</bold>",
+      "change": "Zmień",
+      "codeLabel": "6-cyfrowy kod",
+      "error": "Ten kod nie działa. Sprawdź go lub wyślij ponownie.",
+      "didntGetIt": "Nie dotarł?",
+      "resend": "Wyślij ponownie",
+      "resendIn": "Wyślij ponownie za {{time}}"
+    },
+    "name": {
+      "title": "Jesteś w środku! 🎉",
+      "subtitle": "Dwie szybkie rzeczy i gotujesz.",
+      "nameLabel": "Twoje imię",
+      "namePlaceholder": "Jak mamy się do Ciebie zwracać?",
+      "householdLabel": "Twoje gospodarstwo",
+      "startNew": "Załóż nowe",
+      "startNewHint": "Własne gospodarstwo",
+      "join": "Dołącz",
+      "joinHint": "Z kodem zaproszenia",
+      "inviteCodeLabel": "Kod zaproszenia",
+      "inviteCodePlaceholder": "ABC123",
+      "invitedLabel": "Masz zaproszenie",
+      "invitedBy": "{{name}} Cię zaprasza",
+      "startOwn": "Załóż jednak własne gospodarstwo",
+      "cta": "Zaczynam gotować",
+      "ctaJoin": "Dołącz do gospodarstwa",
+      "ctaJoinNamed": "Dołącz do: {{name}}",
+      "kitchenName": "Kuchnia – {{name}}",
+      "error": "Coś poszło nie tak. Spróbuj ponownie."
+    },
+    "allSet": {
+      "title": "Wszystko gotowe, {{name}}",
+      "joined": "Dołączasz do <bold>{{household}}</bold>. Przepisy, plany i listy są wspólne dla wszystkich tam.",
+      "created": "Twoje gospodarstwo <bold>{{household}}</bold> jest gotowe. Zaproś innych w dowolnej chwili w Ustawieniach.",
+      "start": "Zaczynam gotować",
+      "notifications": "Włącz powiadomienia o planie posiłków"
+    }
   }
 }

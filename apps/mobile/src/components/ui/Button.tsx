@@ -1,11 +1,12 @@
-import { useCallback, useMemo, useRef } from 'react'
+import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
-import Animated from 'react-native-reanimated'
+import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { SymbolView, SFSymbol } from 'expo-symbols'
-import { palette, PaletteKey, radius, space, typography, usePressScale } from '../../theme'
+import { calmTiming, palette, PaletteKey, radius, RadiusKey, space, typography, usePressScale } from '../../theme'
 import { lightHaptic } from './haptics'
 
-export type ButtonVariant = 'primary' | 'secondary' | 'surface' | 'destructive' | 'danger' | 'text' | 'onImage' | 'dark'
+export type ButtonVariant = 'primary' | 'secondary' | 'surface' | 'destructive' | 'danger' | 'text' | 'onImage' | 'dark' | 'contrast' | 'outline'
+export type ButtonSurface = 'default' | 'glass'
 export type ButtonSize = 'sm' | 'md' | 'lg' | 'xl'
 
 interface ButtonProps {
@@ -14,6 +15,10 @@ interface ButtonProps {
   variant?: ButtonVariant
   size?: ButtonSize
   icon?: SFSymbol
+  trailingIcon?: SFSymbol
+  leading?: ReactNode
+  surface?: ButtonSurface
+  radiusKey?: RadiusKey
   fullWidth?: boolean
   loading?: boolean
   disabled?: boolean
@@ -32,6 +37,8 @@ const BACKGROUNDS: Record<ButtonVariant, string> = {
   text: 'transparent',
   onImage: palette.onImage,
   dark: palette.ink,
+  contrast: palette.glassInk,
+  outline: palette.glassOutlineFill,
 }
 
 const FOREGROUNDS: Record<ButtonVariant, string> = {
@@ -43,6 +50,8 @@ const FOREGROUNDS: Record<ButtonVariant, string> = {
   text: palette.actionText,
   onImage: palette.onImageText,
   dark: palette.background,
+  contrast: palette.background,
+  outline: palette.glassInk,
 }
 
 const DISABLED_FOREGROUNDS: Partial<Record<ButtonVariant, PaletteKey>> = {
@@ -51,12 +60,18 @@ const DISABLED_FOREGROUNDS: Partial<Record<ButtonVariant, PaletteKey>> = {
   text: 'placeholder',
 }
 
+const OUTLINE_BORDER_WIDTH = 1.5
+
 const Button = ({
   label,
   onPress,
   variant = 'primary',
   size = 'md',
   icon,
+  trailingIcon,
+  leading,
+  surface = 'default',
+  radiusKey = 'control',
   fullWidth,
   loading,
   disabled,
@@ -73,9 +88,31 @@ const Button = ({
     [hitSlopInset],
   )
 
+  const isGlass = surface === 'glass'
   const disabledForeground = DISABLED_FOREGROUNDS[variant]
-  const foreground = disabled && disabledForeground ? palette[disabledForeground] : FOREGROUNDS[variant]
-  const background = disabled && variant === 'primary' ? palette.actionDisabled : BACKGROUNDS[variant]
+  const glassDisabled = Boolean(disabled && isGlass && variant !== 'text')
+  const activeBackground = isGlass && variant === 'primary' ? palette.glassAction : BACKGROUNDS[variant]
+  const activeForeground = isGlass && variant === 'primary' ? palette.onImage : FOREGROUNDS[variant]
+  const disabledBackground = glassDisabled
+    ? palette.glassDisabledFill
+    : disabled && variant === 'primary'
+      ? palette.actionDisabled
+      : null
+  const foreground = glassDisabled
+    ? palette.glassDisabledText
+    : disabled && disabledForeground
+      ? palette[disabledForeground]
+      : activeForeground
+  const borderRadius = radius[radiusKey]
+  const fadeEnabled = disabledBackground !== null
+  const enabledOpacity = useSharedValue(disabled ? 0 : 1)
+
+  useEffect(() => {
+    enabledOpacity.value = withTiming(disabled ? 0 : 1, calmTiming)
+  }, [disabled, enabledOpacity])
+
+  const enabledLayerStyle = useAnimatedStyle(() => ({ opacity: enabledOpacity.value }))
+
   const labelTypography = size === 'xl' ? typography.buttonLarge : typography.button
   const horizontalPadding = variant === 'text' ? space.xs : size === 'sm' ? space.md : space.lg
 
@@ -94,11 +131,17 @@ const Button = ({
   const containerStyle = useMemo(
     () => [
       styles.container,
-      { height, backgroundColor: background, paddingHorizontal: horizontalPadding },
+      {
+        height,
+        borderRadius,
+        backgroundColor: disabledBackground ?? activeBackground,
+        paddingHorizontal: horizontalPadding,
+      },
+      variant === 'outline' && styles.outline,
       fullWidth && styles.fullWidth,
       animatedStyle,
     ],
-    [height, background, horizontalPadding, fullWidth, animatedStyle],
+    [height, borderRadius, disabledBackground, activeBackground, horizontalPadding, variant, fullWidth, animatedStyle],
   )
 
   const accessibilityState = useMemo(() => ({ disabled: inactive, busy: loading }), [inactive, loading])
@@ -116,14 +159,24 @@ const Button = ({
       style={fullWidth ? styles.fullWidth : undefined}
     >
       <Animated.View style={containerStyle}>
+        {fadeEnabled ? (
+          <Animated.View
+            pointerEvents="none"
+            style={[StyleSheet.absoluteFill, { borderRadius, backgroundColor: activeBackground }, enabledLayerStyle]}
+          />
+        ) : null}
         {loading ? (
           <ActivityIndicator color={foreground} />
         ) : (
           <View style={styles.content}>
+            {leading}
             {icon ? <SymbolView name={icon} size={labelTypography.fontSize} tintColor={foreground} /> : null}
             <Text style={[labelTypography, { color: foreground }]} numberOfLines={1}>
               {label}
             </Text>
+            {trailingIcon ? (
+              <SymbolView name={trailingIcon} size={labelTypography.fontSize} weight="semibold" tintColor={foreground} />
+            ) : null}
           </View>
         )}
       </Animated.View>
@@ -132,7 +185,8 @@ const Button = ({
 }
 
 const styles = StyleSheet.create({
-  container: { borderRadius: radius.control, alignItems: 'center', justifyContent: 'center' },
+  container: { alignItems: 'center', justifyContent: 'center' },
+  outline: { borderWidth: OUTLINE_BORDER_WIDTH, borderColor: palette.glassOutlineBorder },
   fullWidth: { alignSelf: 'stretch' },
   content: { flexDirection: 'row', alignItems: 'center', gap: space.sm },
 })

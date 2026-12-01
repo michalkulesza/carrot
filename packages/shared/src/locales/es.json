@@ -393,7 +393,6 @@
       "good": "Buena",
       "strong": "Contraseña segura"
     },
-    "termsNotice": "Al crear una cuenta aceptas los Términos y la Política de privacidad.",
     "features": {
       "dotLabel": "Mostrar función {{index}}",
       "household": {
@@ -1290,5 +1289,71 @@
     "message": "Comparte datos de uso anónimos, como qué funciones utilizas. Nunca recopilamos tu correo, tu nombre ni el contenido de tus recetas. Puedes cambiarlo en cualquier momento en Ajustes.",
     "allow": "Permitir",
     "notNow": "Ahora no"
+  },
+  "onboarding": {
+    "landing": {
+      "lead": "Una app para",
+      "words": [
+        "guardar.",
+        "organizar.",
+        "planificar.",
+        "comprar.",
+        "cocinar.",
+        "compartir."
+      ],
+      "getStarted": "Empezar",
+      "haveAccount": "¿Ya tienes una cuenta?",
+      "signIn": "Iniciar sesión"
+    },
+    "welcome": {
+      "title": "Todas las recetas que te gustan, en un solo lugar",
+      "subtitle": "Guarda desde cualquier web, planifica la semana, compra en equipo.",
+      "email": "Continuar con correo",
+      "legal": "Al continuar, aceptas nuestra <link>Política de privacidad</link>."
+    },
+    "email": {
+      "body": "Sin contraseña que recordar: te enviamos por correo un código de 6 dígitos cada vez que inicies sesión. ¿Nuevo aquí? Mismos pasos.",
+      "placeholder": "tu@example.com",
+      "send": "Envíame un código",
+      "sendError": "No pudimos enviar el código. Inténtalo de nuevo."
+    },
+    "verify": {
+      "title": "Revisa tu correo",
+      "sentTo": "Código enviado a <bold>{{email}}</bold>",
+      "change": "Cambiar",
+      "codeLabel": "Código de 6 dígitos",
+      "error": "Ese código no funcionó. Revísalo o reenvíalo.",
+      "didntGetIt": "¿No te llegó?",
+      "resend": "Reenviar",
+      "resendIn": "Reenviar en {{time}}"
+    },
+    "name": {
+      "title": "¡Ya estás dentro! 🎉",
+      "subtitle": "Dos cosas rápidas y a cocinar.",
+      "nameLabel": "Tu nombre",
+      "namePlaceholder": "¿Cómo te llamamos?",
+      "householdLabel": "Tu hogar",
+      "startNew": "Crear uno",
+      "startNewHint": "Tu propio hogar",
+      "join": "Unirme",
+      "joinHint": "Con un código de invitación",
+      "inviteCodeLabel": "Código de invitación",
+      "inviteCodePlaceholder": "ABC123",
+      "invitedLabel": "Estás invitado",
+      "invitedBy": "{{name}} te invitó",
+      "startOwn": "Crear mi propio hogar",
+      "cta": "Empezar a cocinar",
+      "ctaJoin": "Unirme al hogar",
+      "ctaJoinNamed": "Unirme a {{name}}",
+      "kitchenName": "La cocina de {{name}}",
+      "error": "Algo salió mal. Inténtalo de nuevo."
+    },
+    "allSet": {
+      "title": "Todo listo, {{name}}",
+      "joined": "Te uniste a <bold>{{household}}</bold>. Las recetas, planes y listas se comparten con todos allí.",
+      "created": "Tu hogar <bold>{{household}}</bold> está listo. Invita a quien quieras desde Ajustes.",
+      "start": "Empezar a cocinar",
+      "notifications": "Activar notificaciones del plan de comidas"
+    }
   }
 }

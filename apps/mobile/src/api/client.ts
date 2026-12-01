@@ -75,3 +75,13 @@ export const createMobilePublicShare = async (recipeId: string): Promise<RecipeP
 
   return response.json() as Promise<RecipePublicShare>
 }
+
+export const updateMyNickname = async (nickname: string): Promise<void> => {
+  const response = await fetch(`${baseUrl}/api/users/me`, {
+    method: 'PATCH',
+    headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
+    body: JSON.stringify({ nickname }),
+  })
+
+  if (!response.ok) throw new Error('Failed to update nickname')
+}

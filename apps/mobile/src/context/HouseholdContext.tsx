@@ -33,9 +33,11 @@ export const HouseholdProvider = ({ children }: { children: ReactNode }) => {
   const { user, refreshUser } = useAuth()
   const qc = useQC()
 
-  const { households, isLoading: isLoadingHouseholds } = useHouseholds()
+  const hasUser = user !== null
+  const { households, isLoading: isLoadingHouseholds } = useHouseholds({ enabled: hasUser })
   const { invitations } = useInvitations(
     households.length === 0 ? GATE_INVITATIONS_POLL_MS : INVITATIONS_POLL_MS,
+    { enabled: hasUser },
   )
 
   const activeHouseholdId = user?.active_household_id ?? null
@@ -51,15 +53,17 @@ export const HouseholdProvider = ({ children }: { children: ReactNode }) => {
   }, [qc])
 
   // Invalidate all household-scoped data when the active household changes
-  const prevHouseholdId = useRef(activeHouseholdId)
+  const userId = user?.id ?? null
+  const prevScope = useRef({ userId, activeHouseholdId })
   useEffect(() => {
-    if (prevHouseholdId.current === activeHouseholdId) return
-    prevHouseholdId.current = activeHouseholdId
+    const prev = prevScope.current
+    prevScope.current = { userId, activeHouseholdId }
+    if (prev.userId !== userId || prev.activeHouseholdId === activeHouseholdId) return
     void qc.invalidateQueries({ queryKey: ['recipes'] })
     void qc.invalidateQueries({ queryKey: ['recipes', 'stats'] })
     void qc.invalidateQueries({ queryKey: ['preferences'] })
     void qc.invalidateQueries({ queryKey: ['mealPlan'] })
-  }, [activeHouseholdId, qc])
+  }, [userId, activeHouseholdId, qc])
 
   const switchHousehold = useCallback(async (id: string | null) => {
     await mobileClient.switchHousehold(id)
@@ -89,3 +93,5 @@ export const useHousehold = () => {
   if (!ctx) throw new Error('useHousehold must be used within HouseholdProvider')
   return ctx
 }
+
+export const useHouseholdOptional = () => useContext(HouseholdContext)

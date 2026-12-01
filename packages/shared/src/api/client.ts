@@ -28,6 +28,10 @@ import type {
 import { ApiError } from "./errors";
 import { createLiveEventHub, type LiveEvent } from "../utils/liveEventHub";
 
+export type VerifyEmailCodeResult =
+  | { status: "signed_in"; accessToken: string }
+  | { status: "signup_required"; token: string };
+
 export interface StreamFetchInit {
   headers: Record<string, string>;
   credentials?: RequestCredentials;
@@ -759,9 +763,70 @@ export const createApiClient = (config: ApiClientConfig) => {
     return res.json() as Promise<{ token: string }>;
   };
 
+  const requestEmailCode = async (
+    email: string,
+    options?: { resend?: boolean; locale?: string },
+  ): Promise<{ codePending: boolean; accountExists: boolean }> => {
+    const res = await rawFetch(
+      `${baseUrl}/api/auth/request-email-code`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          resend: options?.resend ?? false,
+          locale: options?.locale,
+        }),
+        credentials,
+      },
+      "requestEmailCode",
+    );
+    if (!res.ok) {
+      const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
+      throw new Error(parseAuthError(err.detail));
+    }
+    const data = (await res.json()) as {
+      code_pending?: boolean;
+      account_exists?: boolean;
+    };
+    return {
+      codePending: data.code_pending === true,
+      accountExists: data.account_exists === true,
+    };
+  };
+
+  const verifyEmailCode = async (
+    email: string,
+    code: string,
+  ): Promise<VerifyEmailCodeResult> => {
+    const res = await rawFetch(
+      `${baseUrl}/api/auth/verify-email-code`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, code }),
+        credentials,
+      },
+      "verifyEmailCode",
+    );
+    if (!res.ok) {
+      const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
+      throw new Error(parseAuthError(err.detail));
+    }
+    const data = (await res.json()) as {
+      status: "signed_in" | "signup_required";
+      access_token?: string;
+      token?: string;
+    };
+    if (data.status === "signed_in") {
+      return { status: "signed_in", accessToken: data.access_token ?? "" };
+    }
+    return { status: "signup_required", token: data.token ?? "" };
+  };
+
   const completeSignup = async (
     token: string,
-    password: string,
+    password?: string,
     nickname?: string,
   ): Promise<{ access_token: string; token_type: string }> => {
     const res = await rawFetch(
@@ -769,7 +834,11 @@ export const createApiClient = (config: ApiClientConfig) => {
       {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ token, password, nickname: nickname ?? null }),
+        body: JSON.stringify({
+          token,
+          password: password ?? null,
+          nickname: nickname ?? null,
+        }),
         credentials,
       },
       "completeSignup",
@@ -1227,6 +1296,8 @@ export const createApiClient = (config: ApiClientConfig) => {
     declineInvitation,
     requestSignupCode,
     verifySignupCode,
+    requestEmailCode,
+    verifyEmailCode,
     completeSignup,
     googleLogin,
     login,

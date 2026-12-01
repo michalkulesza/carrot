@@ -24,5 +24,3 @@ export const UNIT_OPTIONS = [
 ] as const
 
 export const KEEP_AWAKE_SHOPPING_STORAGE_KEY = 'shopping-list-keep-screen-on'
-
-export const PRIVACY_POLICY_URL = 'https://carrot.xcxz.xyz/privacy-policy'

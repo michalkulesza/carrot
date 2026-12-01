@@ -391,7 +391,6 @@
       "good": "Gut",
       "strong": "Starkes Passwort"
     },
-    "termsNotice": "Mit der Kontoerstellung stimmst du den Nutzungsbedingungen und der Datenschutzerklärung zu.",
     "features": {
       "dotLabel": "Funktion {{index}} anzeigen",
       "household": {
@@ -1284,5 +1283,71 @@
     "message": "Teile anonyme Nutzungsdaten, z. B. welche Funktionen du verwendest. Wir erfassen niemals deine E-Mail-Adresse, deinen Namen oder Rezeptinhalte. Du kannst das jederzeit in den Einstellungen ändern.",
     "allow": "Erlauben",
     "notNow": "Jetzt nicht"
+  },
+  "onboarding": {
+    "landing": {
+      "lead": "Eine App zum",
+      "words": [
+        "Speichern.",
+        "Ordnen.",
+        "Planen.",
+        "Einkaufen.",
+        "Kochen.",
+        "Teilen."
+      ],
+      "getStarted": "Los geht's",
+      "haveAccount": "Schon ein Konto?",
+      "signIn": "Anmelden"
+    },
+    "welcome": {
+      "title": "Alle Lieblingsrezepte an einem Ort",
+      "subtitle": "Von jeder Website speichern, die Woche planen, gemeinsam einkaufen.",
+      "email": "Weiter mit E-Mail",
+      "legal": "Wenn du fortfährst, stimmst du unserer <link>Datenschutzerklärung</link> zu."
+    },
+    "email": {
+      "body": "Kein Passwort zum Merken — bei jeder Anmeldung senden wir dir einen 6-stelligen Code per E-Mail. Neu hier? Gleiche Schritte.",
+      "placeholder": "du@example.com",
+      "send": "Code senden",
+      "sendError": "Der Code konnte nicht gesendet werden. Bitte versuche es erneut."
+    },
+    "verify": {
+      "title": "Prüfe dein Postfach",
+      "sentTo": "Code gesendet an <bold>{{email}}</bold>",
+      "change": "Ändern",
+      "codeLabel": "6-stelliger Code",
+      "error": "Dieser Code hat nicht funktioniert. Prüfe ihn oder sende ihn erneut.",
+      "didntGetIt": "Nichts erhalten?",
+      "resend": "Erneut senden",
+      "resendIn": "Erneut senden in {{time}}"
+    },
+    "name": {
+      "title": "Du bist dabei! 🎉",
+      "subtitle": "Zwei kurze Dinge, dann geht's ans Kochen.",
+      "nameLabel": "Dein Name",
+      "namePlaceholder": "Wie sollen wir dich nennen?",
+      "householdLabel": "Dein Haushalt",
+      "startNew": "Neu starten",
+      "startNewHint": "Dein eigener Haushalt",
+      "join": "Beitreten",
+      "joinHint": "Mit Einladungscode",
+      "inviteCodeLabel": "Einladungscode",
+      "inviteCodePlaceholder": "ABC123",
+      "invitedLabel": "Du bist eingeladen",
+      "invitedBy": "{{name}} hat dich eingeladen",
+      "startOwn": "Stattdessen eigenen Haushalt starten",
+      "cta": "Los kochen",
+      "ctaJoin": "Haushalt beitreten",
+      "ctaJoinNamed": "{{name}} beitreten",
+      "kitchenName": "{{name}}s Küche",
+      "error": "Etwas ist schiefgelaufen. Bitte versuche es erneut."
+    },
+    "allSet": {
+      "title": "Alles bereit, {{name}}",
+      "joined": "Du bist <bold>{{household}}</bold> beigetreten. Rezepte, Pläne und Listen werden mit allen dort geteilt.",
+      "created": "Dein Haushalt <bold>{{household}}</bold> ist bereit. Lade jederzeit in den Einstellungen Leute ein.",
+      "start": "Los kochen",
+      "notifications": "Benachrichtigungen für den Essensplan aktivieren"
+    }
   }
 }

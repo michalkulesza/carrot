@@ -186,7 +186,7 @@ const AllergenRecheckSync = ({ scopeKey }: { scopeKey: string }) => {
 
 function RootLayoutNav() {
   const { t } = useTranslation()
-  const { user, loading, signupEmail, signupToken } = useAuth()
+  const { user, loading, signupEmail, signupToken, onboarding } = useAuth()
   const segments = useSegments()
   const router = useRouter()
   const qc = useQueryClient()
@@ -280,10 +280,10 @@ function RootLayoutNav() {
 
   const inAuth = segments[0] === '(auth)'
 
-  // Inside (auth) the screens push verify/complete-profile themselves; redirecting here too swapped the navigator
-  // out mid-push and dropped the user on login. These only resume a pending signup from outside the auth flow.
+  // Inside (auth) the screens navigate themselves; redirecting here too swapped the navigator out mid-push.
+  // These only resume a pending signup from outside the auth flow.
   if (!user && signupToken && !inAuth) {
-    return <Redirect href="/(auth)/complete-profile" />
+    return <Redirect href="/(auth)/name" />
   }
 
   if (!user && signupEmail && !signupToken && !inAuth) {
@@ -291,10 +291,10 @@ function RootLayoutNav() {
   }
 
   if (!user && !signupEmail && !signupToken && !inAuth) {
-    return <Redirect href="/(auth)/login" />
+    return <Redirect href="/(auth)/start" />
   }
 
-  if (user && inAuth) {
+  if (user && inAuth && !onboarding) {
     return <Redirect href="/(tabs)" />
   }
 
@@ -346,7 +346,7 @@ const styles = StyleSheet.create({
 })
 
 const AuthenticatedApp = () => {
-  const { user, loading } = useAuth()
+  const { loading } = useAuth()
 
   if (loading) {
     return (
@@ -357,15 +357,11 @@ const AuthenticatedApp = () => {
   }
 
   return (
-    user ? (
-      <TimerProvider>
-        <HouseholdProvider>
-          <RootLayoutNav />
-        </HouseholdProvider>
-      </TimerProvider>
-    ) : (
-      <RootLayoutNav />
-    )
+    <TimerProvider>
+      <HouseholdProvider>
+        <RootLayoutNav />
+      </HouseholdProvider>
+    </TimerProvider>
   )
 }
 

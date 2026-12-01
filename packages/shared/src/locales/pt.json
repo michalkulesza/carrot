@@ -393,7 +393,6 @@
       "good": "Boa",
       "strong": "Senha forte"
     },
-    "termsNotice": "Ao criar uma conta, você concorda com os Termos e a Política de Privacidade.",
     "features": {
       "dotLabel": "Mostrar recurso {{index}}",
       "household": {
@@ -1290,5 +1289,71 @@
     "message": "Partilhe dados de utilização anónimos, como as funcionalidades que usa. Nunca recolhemos o seu e-mail, nome ou conteúdo das receitas. Pode alterar isto a qualquer momento nas Definições.",
     "allow": "Permitir",
     "notNow": "Agora não"
+  },
+  "onboarding": {
+    "landing": {
+      "lead": "Uma app para",
+      "words": [
+        "guardar.",
+        "organizar.",
+        "planear.",
+        "comprar.",
+        "cozinhar.",
+        "partilhar."
+      ],
+      "getStarted": "Começar",
+      "haveAccount": "Já tem conta?",
+      "signIn": "Iniciar sessão"
+    },
+    "welcome": {
+      "title": "Todas as receitas de que gosta, num só lugar",
+      "subtitle": "Guarde de qualquer site, planeie a semana, faça compras em conjunto.",
+      "email": "Continuar com e-mail",
+      "legal": "Ao continuar, você concorda com nossa <link>Política de Privacidade</link>."
+    },
+    "email": {
+      "body": "Sem palavra-passe para decorar: enviamos-lhe um código de 6 dígitos por e-mail sempre que iniciar sessão. Novo por aqui? Os mesmos passos.",
+      "placeholder": "voce@example.com",
+      "send": "Enviar-me um código",
+      "sendError": "Não foi possível enviar o código. Tente novamente."
+    },
+    "verify": {
+      "title": "Verifique o seu e-mail",
+      "sentTo": "Código enviado para <bold>{{email}}</bold>",
+      "change": "Alterar",
+      "codeLabel": "Código de 6 dígitos",
+      "error": "Esse código não funcionou. Verifique-o ou reenvie.",
+      "didntGetIt": "Não recebeu?",
+      "resend": "Reenviar",
+      "resendIn": "Reenviar em {{time}}"
+    },
+    "name": {
+      "title": "Já está dentro! 🎉",
+      "subtitle": "Duas coisas rápidas e já está a cozinhar.",
+      "nameLabel": "O seu nome",
+      "namePlaceholder": "Como devemos chamá-lo?",
+      "householdLabel": "O seu agregado",
+      "startNew": "Criar novo",
+      "startNewHint": "O seu próprio agregado",
+      "join": "Juntar-me",
+      "joinHint": "Com um código de convite",
+      "inviteCodeLabel": "Código de convite",
+      "inviteCodePlaceholder": "ABC123",
+      "invitedLabel": "Foi convidado",
+      "invitedBy": "{{name}} convidou-o",
+      "startOwn": "Criar antes o meu próprio agregado",
+      "cta": "Começar a cozinhar",
+      "ctaJoin": "Juntar-me ao agregado",
+      "ctaJoinNamed": "Juntar-me a {{name}}",
+      "kitchenName": "Cozinha de {{name}}",
+      "error": "Algo correu mal. Tente novamente."
+    },
+    "allSet": {
+      "title": "Tudo pronto, {{name}}",
+      "joined": "Juntou-se a <bold>{{household}}</bold>. Receitas, planos e listas são partilhados com todos.",
+      "created": "O seu agregado <bold>{{household}}</bold> está pronto. Convide pessoas quando quiser nas Definições.",
+      "start": "Começar a cozinhar",
+      "notifications": "Ativar notificações do plano de refeições"
+    }
   }
 }

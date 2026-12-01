@@ -51,6 +51,10 @@ export const typography = StyleSheet.create({
   cookBody: { fontSize: 23, lineHeight: 32, fontWeight: '400' },
   timerValue: { fontSize: 22, lineHeight: 26, fontWeight: '700' },
   microBadge: { fontSize: 11, lineHeight: 14, fontWeight: '700', letterSpacing: em(11, 0.06) },
+  displayTitle: { fontSize: 42, lineHeight: 44, fontWeight: '800', letterSpacing: em(42, -0.03) },
+  wordmark: { fontSize: 26, lineHeight: 30, fontWeight: '800', letterSpacing: em(26, -0.03) },
+  codeDigit: { fontSize: 26, lineHeight: 32, fontWeight: '700', fontVariant: ['tabular-nums'] },
+  legal: { fontSize: 12, lineHeight: 16, fontWeight: '400' },
   tabularNums: { fontVariant: ['tabular-nums'] },
 })
 

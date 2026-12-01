@@ -1,7 +1,7 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useApiClient } from '../api/context'
 
-export const useInvitations = (refetchIntervalMs = 30_000) => {
+export const useInvitations = (refetchIntervalMs = 30_000, { enabled = true }: { enabled?: boolean } = {}) => {
   const api = useApiClient()
   const qc = useQueryClient()
 
@@ -9,6 +9,7 @@ export const useInvitations = (refetchIntervalMs = 30_000) => {
     queryKey: ['invitations'],
     queryFn: api.listInvitations,
     refetchInterval: refetchIntervalMs,
+    enabled,
   })
 
   const accept = useMutation({

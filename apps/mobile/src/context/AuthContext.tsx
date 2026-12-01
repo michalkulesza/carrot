@@ -1,10 +1,9 @@
 import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
 import { Platform } from 'react-native'
 import * as SecureStore from 'expo-secure-store'
-import AsyncStorage from '@react-native-async-storage/async-storage'
 import { useQueryClient } from '@tanstack/react-query'
 import * as Sentry from '@sentry/react-native'
-import { mobileClient, setToken, setUnauthorizedHandler } from '../api/client'
+import { mobileClient, setToken, setUnauthorizedHandler, updateMyNickname } from '../api/client'
 import { revokeGoogleSignin, signInWithGoogle } from '../utils/googleAuth'
 import { analytics } from '@carrot/shared/analytics'
 import type { AuthUser } from '@carrot/shared/types'
@@ -33,17 +32,25 @@ const syncAnalyticsUser = (user: AuthUser | null) => {
   })
 }
 
+export interface OnboardingSummary {
+  householdName: string | null
+  joined: boolean
+}
+
 interface AuthContextValue {
   user: AuthUser | null
   loading: boolean
   signupEmail: string | null
   signupToken: string | null
-  signupCodePending: boolean
-  login: (email: string, password: string) => Promise<void>
-  loginWithGoogle: () => Promise<void>
-  requestSignupCode: (email: string, options?: { resend?: boolean }) => Promise<{ codePending: boolean }>
-  verifySignupCode: (email: string, code: string) => Promise<void>
-  completeSignup: (password: string, nickname?: string) => Promise<void>
+  onboarding: boolean
+  onboardingSummary: OnboardingSummary | null
+  loginWithGoogle: () => Promise<{ isNewUser: boolean }>
+  requestEmailCode: (email: string, options?: { resend?: boolean }) => Promise<{ codePending: boolean }>
+  verifyEmailCode: (email: string, code: string) => Promise<'signed_in' | 'signup_required'>
+  completeSignup: (nickname?: string) => Promise<void>
+  updateNickname: (nickname: string) => Promise<void>
+  setOnboardingSummary: (summary: OnboardingSummary) => void
+  finishOnboarding: () => void
   clearPendingSignup: () => Promise<void>
   logout: () => Promise<void>
   deleteAccount: () => Promise<void>
@@ -57,7 +64,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [loading, setLoading] = useState(true)
   const [signupEmail, setSignupEmail] = useState<string | null>(null)
   const [signupToken, setSignupToken] = useState<string | null>(null)
-  const [signupCodePending, setSignupCodePending] = useState(false)
+  const [onboarding, setOnboarding] = useState(false)
+  const [onboardingSummary, setOnboardingSummary] = useState<OnboardingSummary | null>(null)
   const queryClient = useQueryClient()
 
   // Query keys aren't scoped by user, so the next account would see this one's cached (and persisted) data.
@@ -71,6 +79,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     const handleUnauthorized = () => {
       setToken(null)
       setUser(null)
+      setOnboarding(false)
       clearUserData()
       analytics.reset()
       void SecureStore.deleteItemAsync(TOKEN_KEY)
@@ -112,80 +121,104 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     init()
   }, [])
 
-  const login = useCallback(async (email: string, password: string): Promise<void> => {
-    const result = await mobileClient.login(email, password)
-    if (result?.access_token) {
-      await SecureStore.setItemAsync(TOKEN_KEY, result.access_token)
-      await writeSharedToken(result.access_token)
-      setToken(result.access_token)
-    }
+  const storeSession = useCallback(async (accessToken: string): Promise<void> => {
+    await SecureStore.setItemAsync(TOKEN_KEY, accessToken)
+    await writeSharedToken(accessToken)
+    setToken(accessToken)
+
     const me = await mobileClient.getMe()
     setUser(me)
     syncAnalyticsUser(me)
   }, [])
 
-  const loginWithGoogle = useCallback(async (): Promise<void> => {
+  const loginWithGoogle = useCallback(async (): Promise<{ isNewUser: boolean }> => {
     const idToken = await signInWithGoogle()
     const result = await mobileClient.googleLogin(idToken)
-    await SecureStore.setItemAsync(TOKEN_KEY, result.access_token)
-    await writeSharedToken(result.access_token)
-    setToken(result.access_token)
-    const me = await mobileClient.getMe()
-    setUser(me)
-    syncAnalyticsUser(me)
-    if (result.is_new_user) analytics.track('sign_up_completed', { sign_up_method: 'google' })
-  }, [])
+    const isNewUser = result.is_new_user === true
 
-  const requestSignupCode = useCallback(
+    if (isNewUser) setOnboarding(true)
+    await storeSession(result.access_token)
+    if (isNewUser) analytics.track('sign_up_completed', { sign_up_method: 'google' })
+
+    return { isNewUser }
+  }, [storeSession])
+
+  const requestEmailCode = useCallback(
     async (email: string, options?: { resend?: boolean }): Promise<{ codePending: boolean }> => {
-      const { codePending } = await mobileClient.requestSignupCode(email, { ...options, locale: i18n.language })
+      const { codePending } = await mobileClient.requestEmailCode(email, { ...options, locale: i18n.language })
+      const pending: PendingSignup = { email, token: null }
+
       setSignupEmail(email)
       setSignupToken(null)
-      setSignupCodePending(codePending)
-      const pending: PendingSignup = { email, token: null }
       await SecureStore.setItemAsync(PENDING_SIGNUP_KEY, JSON.stringify(pending))
+
       return { codePending }
     },
     [],
   )
 
-  const verifySignupCode = useCallback(async (email: string, code: string): Promise<void> => {
-    try {
-      const { token } = await mobileClient.verifySignupCode(email, code)
-      setSignupEmail(email)
-      setSignupToken(token)
-      setSignupCodePending(false)
-      const pending: PendingSignup = { email, token }
-      await SecureStore.setItemAsync(PENDING_SIGNUP_KEY, JSON.stringify(pending))
-    } catch (e) {
-      const message = e instanceof Error ? e.message : ''
-      if (CLEARING_VERIFY_ERRORS.includes(message)) {
-        await SecureStore.deleteItemAsync(PENDING_SIGNUP_KEY)
-      }
-      throw e
-    }
-  }, [])
+  const verifyEmailCode = useCallback(
+    async (email: string, code: string): Promise<'signed_in' | 'signup_required'> => {
+      try {
+        const result = await mobileClient.verifyEmailCode(email, code)
 
-  const completeSignup = useCallback(async (password: string, nickname?: string): Promise<void> => {
-    if (!signupToken) throw new Error('No pending signup')
-    const result = await mobileClient.completeSignup(signupToken, password, nickname)
-    await SecureStore.setItemAsync(TOKEN_KEY, result.access_token)
-    await writeSharedToken(result.access_token)
-    setToken(result.access_token)
-    await SecureStore.deleteItemAsync(PENDING_SIGNUP_KEY)
+        if (result.status === 'signed_in') {
+          await storeSession(result.accessToken)
+          await SecureStore.deleteItemAsync(PENDING_SIGNUP_KEY)
+          setSignupEmail(null)
+          setSignupToken(null)
+
+          return 'signed_in'
+        }
+
+        const pending: PendingSignup = { email, token: result.token }
+
+        setSignupEmail(email)
+        setSignupToken(result.token)
+        await SecureStore.setItemAsync(PENDING_SIGNUP_KEY, JSON.stringify(pending))
+
+        return 'signup_required'
+      } catch (e) {
+        const message = e instanceof Error ? e.message : ''
+        if (CLEARING_VERIFY_ERRORS.includes(message)) {
+          await SecureStore.deleteItemAsync(PENDING_SIGNUP_KEY)
+        }
+        throw e
+      }
+    },
+    [storeSession],
+  )
+
+  const completeSignup = useCallback(
+    async (nickname?: string): Promise<void> => {
+      if (!signupToken) throw new Error('No pending signup')
+
+      const result = await mobileClient.completeSignup(signupToken, undefined, nickname)
+
+      setOnboarding(true)
+      await SecureStore.deleteItemAsync(PENDING_SIGNUP_KEY)
+      await storeSession(result.access_token)
+      analytics.track('sign_up_completed', { sign_up_method: 'email' })
+      setSignupEmail(null)
+      setSignupToken(null)
+    },
+    [signupToken, storeSession],
+  )
+
+  const updateNickname = useCallback(async (nickname: string): Promise<void> => {
+    await updateMyNickname(nickname)
     const me = await mobileClient.getMe()
     setUser(me)
-    syncAnalyticsUser(me)
-    analytics.track('sign_up_completed', { sign_up_method: 'email' })
-    setSignupEmail(null)
-    setSignupToken(null)
-    setSignupCodePending(false)
-  }, [signupToken])
+  }, [])
+
+  const finishOnboarding = useCallback(() => {
+    setOnboarding(false)
+    setOnboardingSummary(null)
+  }, [])
 
   const clearPendingSignup = useCallback(async (): Promise<void> => {
     setSignupEmail(null)
     setSignupToken(null)
-    setSignupCodePending(false)
     await SecureStore.deleteItemAsync(PENDING_SIGNUP_KEY)
   }, [])
 
@@ -196,9 +229,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     clearPendingShareImports()
     setToken(null)
     setUser(null)
+    finishOnboarding()
     clearUserData()
     analytics.reset()
-  }, [clearUserData])
+  }, [clearUserData, finishOnboarding])
 
   const deleteAccount = useCallback(async (): Promise<void> => {
     await mobileClient.deleteAccount()
@@ -208,9 +242,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     clearPendingShareImports()
     setToken(null)
     setUser(null)
+    finishOnboarding()
     clearUserData()
     analytics.reset()
-  }, [clearUserData])
+  }, [clearUserData, finishOnboarding])
 
   const refreshUser = useCallback(async (): Promise<void> => {
     const me = await mobileClient.getMe()
@@ -225,12 +260,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         loading,
         signupEmail,
         signupToken,
-        signupCodePending,
-        login,
+        onboarding,
+        onboardingSummary,
         loginWithGoogle,
-        requestSignupCode,
-        verifySignupCode,
+        requestEmailCode,
+        verifyEmailCode,
         completeSignup,
+        updateNickname,
+        setOnboardingSummary,
+        finishOnboarding,
         clearPendingSignup,
         logout,
         deleteAccount,

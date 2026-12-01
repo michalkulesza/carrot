@@ -1,1 +1,1 @@
-C:/Users/kules/Projects/resources/ml-guidelines/general.md
+../resources/ml-guidelines/general.md

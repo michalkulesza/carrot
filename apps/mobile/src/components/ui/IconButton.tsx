@@ -6,7 +6,7 @@ import FrostedSurface from './FrostedSurface'
 import { palette, PaletteKey, radius, typography, usePressScale } from '../../theme'
 import { lightHaptic } from './haptics'
 
-export type IconButtonVariant = 'primary' | 'control' | 'frosted'
+export type IconButtonVariant = 'primary' | 'control' | 'frosted' | 'glass'
 export type IconButtonSize = 40 | 44
 
 interface IconButtonProps {
@@ -25,14 +25,16 @@ interface IconButtonProps {
 const ICON_SIZE = 18
 const PILL_PADDING = 16
 
-const BACKGROUNDS = {
+const FLAT_BACKGROUNDS = {
   control: palette.control,
+  glass: palette.glassControl,
 }
 
 const FOREGROUNDS = {
   primary: palette.onAction,
   control: palette.ink,
   frosted: palette.ink,
+  glass: palette.glassInk,
 }
 
 const IconButton = ({
@@ -62,7 +64,8 @@ const IconButton = ({
 
   const foreground = iconTone ? palette[iconTone] : FOREGROUNDS[variant]
   const surfaceTone = variant === 'primary' ? 'action' : 'neutral'
-  const hasSurface = variant !== 'control'
+  const flatBackground = variant === 'control' || variant === 'glass' ? FLAT_BACKGROUNDS[variant] : null
+  const hasSurface = flatBackground === null
   const isPill = Boolean(label) && !icon
   const isInert = disabled || loading
   const dimmed = disabled && !loading
@@ -70,11 +73,11 @@ const IconButton = ({
     () => [
       styles.circle,
       isPill ? { minWidth: size, height: size, paddingHorizontal: PILL_PADDING } : { width: size, height: size },
-      !hasSurface && { backgroundColor: BACKGROUNDS.control },
+      flatBackground !== null && { backgroundColor: flatBackground },
       dimmed && styles.dimmed,
       pressStyle,
     ],
-    [size, isPill, hasSurface, dimmed, pressStyle],
+    [size, isPill, flatBackground, dimmed, pressStyle],
   )
 
   const circle = (

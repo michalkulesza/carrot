@@ -393,7 +393,6 @@
       "good": "Bien",
       "strong": "Mot de passe robuste"
     },
-    "termsNotice": "En créant un compte, vous acceptez les Conditions d'utilisation et la Politique de confidentialité.",
     "features": {
       "dotLabel": "Afficher la fonctionnalité {{index}}",
       "household": {
@@ -1290,5 +1289,71 @@
     "message": "Partagez des données d'usage anonymes, comme les fonctionnalités que vous utilisez. Nous ne collectons jamais votre e-mail, votre nom ni le contenu de vos recettes. Vous pouvez modifier ce choix à tout moment dans les Réglages.",
     "allow": "Autoriser",
     "notNow": "Pas maintenant"
+  },
+  "onboarding": {
+    "landing": {
+      "lead": "Une seule appli pour",
+      "words": [
+        "enregistrer.",
+        "organiser.",
+        "planifier.",
+        "faire les courses.",
+        "cuisiner.",
+        "partager."
+      ],
+      "getStarted": "Commencer",
+      "haveAccount": "Vous avez déjà un compte ?",
+      "signIn": "Se connecter"
+    },
+    "welcome": {
+      "title": "Toutes vos recettes préférées au même endroit",
+      "subtitle": "Enregistrez depuis n'importe quel site, planifiez la semaine, faites les courses ensemble.",
+      "email": "Continuer avec l'e-mail",
+      "legal": "En continuant, vous acceptez notre <link>Politique de confidentialité</link>."
+    },
+    "email": {
+      "body": "Pas de mot de passe à retenir — nous vous envoyons un code à 6 chiffres par e-mail à chaque connexion. Nouveau ici ? Mêmes étapes.",
+      "placeholder": "vous@example.com",
+      "send": "Envoyez-moi un code",
+      "sendError": "Impossible d'envoyer le code. Veuillez réessayer."
+    },
+    "verify": {
+      "title": "Vérifiez vos e-mails",
+      "sentTo": "Code envoyé à <bold>{{email}}</bold>",
+      "change": "Modifier",
+      "codeLabel": "Code à 6 chiffres",
+      "error": "Ce code n'a pas fonctionné. Vérifiez-le ou renvoyez-le.",
+      "didntGetIt": "Pas reçu ?",
+      "resend": "Renvoyer",
+      "resendIn": "Renvoyer dans {{time}}"
+    },
+    "name": {
+      "title": "Vous y êtes ! 🎉",
+      "subtitle": "Deux petites choses et vous cuisinez.",
+      "nameLabel": "Votre nom",
+      "namePlaceholder": "Comment doit-on vous appeler ?",
+      "householdLabel": "Votre foyer",
+      "startNew": "Créer",
+      "startNewHint": "Votre propre foyer",
+      "join": "Rejoindre",
+      "joinHint": "Avec un code d'invitation",
+      "inviteCodeLabel": "Code d'invitation",
+      "inviteCodePlaceholder": "ABC123",
+      "invitedLabel": "Vous êtes invité",
+      "invitedBy": "{{name}} vous a invité",
+      "startOwn": "Créer plutôt mon propre foyer",
+      "cta": "Commencer à cuisiner",
+      "ctaJoin": "Rejoindre le foyer",
+      "ctaJoinNamed": "Rejoindre {{name}}",
+      "kitchenName": "La cuisine de {{name}}",
+      "error": "Une erreur s'est produite. Veuillez réessayer."
+    },
+    "allSet": {
+      "title": "Tout est prêt, {{name}}",
+      "joined": "Vous avez rejoint <bold>{{household}}</bold>. Recettes, plannings et listes sont partagés avec tout le monde.",
+      "created": "Votre foyer <bold>{{household}}</bold> est prêt. Invitez des proches à tout moment depuis les Réglages.",
+      "start": "Commencer à cuisiner",
+      "notifications": "Activer les notifications pour le planning des repas"
+    }
   }
 }

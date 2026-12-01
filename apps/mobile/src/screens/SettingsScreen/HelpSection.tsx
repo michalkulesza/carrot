@@ -4,7 +4,7 @@ import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { SectionHeader, SettingsGroup, SettingsRow } from '../../components/ui'
 import { useTapGuard } from '../../hooks/useTapGuard'
-import { PRIVACY_POLICY_URL } from './helpers'
+import { PRIVACY_POLICY_URL } from '../../constants/links'
 
 const HelpSection = () => {
   const { t } = useTranslation()

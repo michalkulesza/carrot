@@ -391,7 +391,6 @@
       "good": "Good",
       "strong": "Strong password"
     },
-    "termsNotice": "By creating an account you agree to the Terms and Privacy Policy.",
     "features": {
       "dotLabel": "Show feature {{index}}",
       "household": {
@@ -1284,5 +1283,71 @@
     "message": "Share anonymous usage data, such as which features you use. We never collect your email, name or recipe content. You can change this anytime in Settings.",
     "allow": "Allow",
     "notNow": "Not now"
+  },
+  "onboarding": {
+    "landing": {
+      "lead": "One app to",
+      "words": [
+        "save.",
+        "organise.",
+        "plan.",
+        "shop.",
+        "cook.",
+        "share."
+      ],
+      "getStarted": "Get started",
+      "haveAccount": "Already have an account?",
+      "signIn": "Sign in"
+    },
+    "welcome": {
+      "title": "Every recipe you love, in one place",
+      "subtitle": "Save from any site, plan the week, shop together.",
+      "email": "Continue with email",
+      "legal": "By continuing you agree to our <link>Privacy Policy</link>."
+    },
+    "email": {
+      "body": "No password to remember — we'll email you a 6-digit code each time you sign in. New here? Same steps.",
+      "placeholder": "you@example.com",
+      "send": "Send me a code",
+      "sendError": "We couldn't send the code. Please try again."
+    },
+    "verify": {
+      "title": "Check your email",
+      "sentTo": "Code sent to <bold>{{email}}</bold>",
+      "change": "Change",
+      "codeLabel": "6-digit code",
+      "error": "That code didn't work. Check it or resend.",
+      "didntGetIt": "Didn't get it?",
+      "resend": "Resend",
+      "resendIn": "Resend in {{time}}"
+    },
+    "name": {
+      "title": "You're in! 🎉",
+      "subtitle": "Two quick things and you're cooking.",
+      "nameLabel": "Your name",
+      "namePlaceholder": "What should we call you?",
+      "householdLabel": "Your household",
+      "startNew": "Start new",
+      "startNewHint": "Your own household",
+      "join": "Join",
+      "joinHint": "With an invite code",
+      "inviteCodeLabel": "Invite code",
+      "inviteCodePlaceholder": "ABC123",
+      "invitedLabel": "You're invited",
+      "invitedBy": "{{name}} invited you",
+      "startOwn": "Start my own household instead",
+      "cta": "Start cooking",
+      "ctaJoin": "Join household",
+      "ctaJoinNamed": "Join {{name}}",
+      "kitchenName": "{{name}}'s kitchen",
+      "error": "Something went wrong. Please try again."
+    },
+    "allSet": {
+      "title": "You're all set, {{name}}",
+      "joined": "You joined <bold>{{household}}</bold>. Recipes, plans and lists are shared with everyone there.",
+      "created": "Your household <bold>{{household}}</bold> is ready. Invite people anytime from Settings.",
+      "start": "Start cooking",
+      "notifications": "Turn on notifications for the meal plan"
+    }
   }
 }

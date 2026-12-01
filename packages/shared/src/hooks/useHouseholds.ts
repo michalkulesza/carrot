@@ -1,11 +1,11 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useApiClient } from '../api/context'
 
-export const useHouseholds = () => {
+export const useHouseholds = ({ enabled = true }: { enabled?: boolean } = {}) => {
   const api = useApiClient()
   const qc = useQueryClient()
 
-  const query = useQuery({ queryKey: ['households'], queryFn: api.listHouseholds })
+  const query = useQuery({ queryKey: ['households'], queryFn: api.listHouseholds, enabled })
 
   const create = useMutation({
     mutationFn: ({ name, color }: { name: string; color?: string }) =>
