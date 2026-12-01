@@ -20,6 +20,7 @@ interface ButtonProps {
   fullWidth?: boolean
   loading?: boolean
   disabled?: boolean
+  expanded?: boolean
   accessibilityLabel?: string
 }
 
@@ -70,6 +71,7 @@ const Button = ({
   fullWidth,
   loading,
   disabled,
+  expanded,
   accessibilityLabel,
 }: ButtonProps) => {
   const pending = useRef(false)
@@ -128,7 +130,10 @@ const Button = ({
     [height, borderRadius, disabledBackground, activeBackground, horizontalPadding, variant, fullWidth, animatedStyle],
   )
 
-  const accessibilityState = useMemo(() => ({ disabled: inactive, busy: loading }), [inactive, loading])
+  const accessibilityState = useMemo(
+    () => ({ disabled: inactive, busy: loading, expanded }),
+    [inactive, loading, expanded],
+  )
 
   return (
     <Pressable

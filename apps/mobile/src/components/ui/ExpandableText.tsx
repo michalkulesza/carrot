@@ -55,7 +55,7 @@ const ExpandableText = ({ text, collapsedLines = 6, selectable = false }: Expand
       </Animated.View>
       {overflowing ? (
         <View style={styles.toggle}>
-          <Button variant="text" size="sm" label={toggleLabel} onPress={handleToggle} />
+          <Button variant="text" size="sm" label={toggleLabel} expanded={expanded} onPress={handleToggle} />
         </View>
       ) : null}
     </View>
