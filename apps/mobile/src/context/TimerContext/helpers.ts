@@ -36,14 +36,15 @@ type TimerDestination = Pick<TimerEntry, 'recipeId' | 'componentIndex' | 'stepIn
 }
 
 export const getTimerDestination = ({ recipeId, componentIndex, stepIndex, source }: TimerDestination) => {
-  if (source !== 'cook-mode') return `/recipe/${recipeId}`
+  const stepParams = `componentIndex=${componentIndex}&stepIndex=${stepIndex}`
+  if (source !== 'cook-mode') return `/recipe/${recipeId}?${stepParams}`
 
-  return `/recipe/${recipeId}?cookMode=1&componentIndex=${componentIndex}&stepIndex=${stepIndex}`
+  return `/recipe/${recipeId}?cookMode=1&${stepParams}`
 }
 
 // A fresh navAt makes an already-open recipe screen jump back to the timer's step even when the other params are unchanged.
 export const withNavigationNonce = (path: string) => {
-  if (!path.includes('cookMode=1')) return path
+  if (!path.includes('stepIndex=')) return path
 
   return `${path}&navAt=${Date.now()}`
 }

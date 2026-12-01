@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { SymbolView } from 'expo-symbols'
@@ -23,6 +23,8 @@ interface StepRowProps {
   onToggleDone: (key: string) => void
   metrics: ReadingMetrics
   animateLayout: boolean
+  isFocusTarget: boolean
+  onFocusRow: (row: View | null) => void
 }
 
 const CHECK_SIZE = 17
@@ -40,10 +42,18 @@ const StepRow = ({
   onToggleDone,
   metrics,
   animateLayout,
+  isFocusTarget,
+  onFocusRow,
 }: StepRowProps) => {
   const { t } = useTranslation()
   const { fade, exiting, layout } = useMotion()
   const { animatedStyle, onPressIn, onPressOut } = usePressScale()
+
+  const rootRef = useRef<View>(null)
+
+  useEffect(() => {
+    if (isFocusTarget) onFocusRow(rootRef.current)
+  }, [isFocusTarget, onFocusRow])
 
   const durationMatch = useMemo(() => parseDurationMatch(step), [step])
   const timerId = `${recipeId}-c${componentIndex}-s${stepIndex}`
@@ -69,7 +79,7 @@ const StepRow = ({
   const rowLayout = animateLayout ? layout : undefined
 
   return (
-    <Animated.View layout={rowLayout} style={styles.stepRow}>
+    <Animated.View ref={rootRef} layout={rowLayout} style={styles.stepRow}>
       <View style={styles.stepTimeline}>
         <Pressable
           onPress={handleToggle}

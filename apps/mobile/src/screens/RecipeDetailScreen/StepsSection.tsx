@@ -5,17 +5,20 @@ import type { RecipeOut } from '@carrot/shared/types'
 import { AppText, SectionHeader } from '../../components/ui'
 import { capitalizeFirst, getReadingMetrics, getVariantSteps } from './helpers'
 import StepRow from './StepRow'
+import type { StepFocusTarget } from './useScrollToStep'
 import { styles } from './styles'
 
 interface StepsSectionProps {
   recipe: RecipeOut
   unitSystem: string
   fontSizeIndex: number
+  focusTarget: StepFocusTarget | null
+  onFocusRow: (row: View | null) => void
 }
 
 const SECTION_TOP_GAP = 36
 
-const StepsSection = ({ recipe, unitSystem, fontSizeIndex }: StepsSectionProps) => {
+const StepsSection = ({ recipe, unitSystem, fontSizeIndex, focusTarget, onFocusRow }: StepsSectionProps) => {
   const { t } = useTranslation()
   const [doneKeys, setDoneKeys] = useState<Set<string>>(() => new Set())
   const [animateLayout, setAnimateLayout] = useState(false)
@@ -66,6 +69,8 @@ const StepsSection = ({ recipe, unitSystem, fontSizeIndex }: StepsSectionProps) 
             ) : null}
             {group.steps.map((step, stepIndex) => {
               const key = `${group.componentIndex}-${stepIndex}`
+              const isFocusTarget =
+                focusTarget?.componentIndex === group.componentIndex && focusTarget.stepIndex === stepIndex
 
               return (
                 <StepRow
@@ -82,6 +87,8 @@ const StepsSection = ({ recipe, unitSystem, fontSizeIndex }: StepsSectionProps) 
                   onToggleDone={handleToggleDone}
                   metrics={metrics}
                   animateLayout={animateLayout}
+                  isFocusTarget={isFocusTarget}
+                  onFocusRow={onFocusRow}
                 />
               )
             })}

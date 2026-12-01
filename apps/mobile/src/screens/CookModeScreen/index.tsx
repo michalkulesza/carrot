@@ -27,18 +27,12 @@ import {
 } from './helpers'
 import { styles } from './styles'
 import useCheckedIngredients from './useCheckedIngredients'
+import { parseIndexParam } from '../../lib/parseIndexParam'
 import useCookFontScale from './useCookFontScale'
 import useCookSession from './useCookSession'
 import useTabPager, { type CookTab } from './useTabPager'
 
 const COUNTED_UNITS = ['cl', 'piece', 'sprig', 'leaf', 'sheet']
-
-const parseIndexParam = (value: string | undefined) => {
-  if (value === undefined || value === '') return null
-  const parsed = Number(value)
-
-  return Number.isInteger(parsed) ? parsed : null
-}
 
 interface CookModeContentProps {
   recipe: RecipeOut
