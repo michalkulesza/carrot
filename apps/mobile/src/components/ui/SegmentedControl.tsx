@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useMemo, useState } from 'react'
+import { memo, useCallback, useEffect, useMemo } from 'react'
 import { LayoutChangeEvent, Pressable, StyleSheet, Text, View } from 'react-native'
 import Animated, {
   SharedValue,
@@ -33,11 +33,11 @@ const COUNT_OPACITY = 0.55
 
 const SegmentedControl = <T extends string>({ options, value, onChange, progress, size = 'md' }: SegmentedControlProps<T>) => {
   const reduceMotion = useReducedMotion()
-  const [trackWidth, setTrackWidth] = useState(0)
+  const trackWidth = useSharedValue(0)
   const selectedIndex = Math.max(0, options.findIndex((option) => option.value === value))
   const ownProgress = useSharedValue(selectedIndex)
   const activeProgress = progress ?? ownProgress
-  const segmentWidth = Math.max(0, (trackWidth - TRACK_PADDING * 2) / options.length)
+  const segmentCount = options.length
   const segmentMinHeight = SEGMENT_MIN_HEIGHTS[size]
 
   useEffect(() => {
@@ -46,14 +46,23 @@ const SegmentedControl = <T extends string>({ options, value, onChange, progress
     ownProgress.value = reduceMotion ? selectedIndex : withTiming(selectedIndex, { duration: SLIDE_MS })
   }, [progress, ownProgress, selectedIndex, reduceMotion])
 
-  const handleLayout = useCallback((event: LayoutChangeEvent) => {
-    setTrackWidth(event.nativeEvent.layout.width)
-  }, [])
+  // Width lives in a shared value so the indicator re-renders on layout even when the selection never changes.
+  const handleLayout = useCallback(
+    (event: LayoutChangeEvent) => {
+      trackWidth.value = event.nativeEvent.layout.width
+    },
+    [trackWidth],
+  )
 
-  const indicatorStyle = useAnimatedStyle(() => ({
-    width: segmentWidth,
-    transform: [{ translateX: activeProgress.value * segmentWidth }],
-  }))
+  const indicatorStyle = useAnimatedStyle(() => {
+    const segmentWidth = Math.max(0, (trackWidth.value - TRACK_PADDING * 2) / segmentCount)
+
+    return {
+      opacity: segmentWidth > 0 ? 1 : 0,
+      width: segmentWidth,
+      transform: [{ translateX: activeProgress.value * segmentWidth }],
+    }
+  })
 
   const indicatorStyles = useMemo(() => [styles.indicator, indicatorStyle], [indicatorStyle])
 
@@ -125,7 +134,7 @@ const styles = StyleSheet.create({
     bottom: TRACK_PADDING,
     left: TRACK_PADDING,
     borderRadius: 11,
-    backgroundColor: palette.popoverSurface,
+    backgroundColor: palette.background,
     shadowColor: palette.shadowSoft,
     shadowOffset: { width: 0, height: 1 },
     shadowOpacity: 1,

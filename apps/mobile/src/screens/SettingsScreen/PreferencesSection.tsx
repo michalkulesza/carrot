@@ -1,9 +1,9 @@
-import { useCallback, useMemo, type ReactNode } from 'react'
-import { ActivityIndicator, Alert, useWindowDimensions, View } from 'react-native'
+import { useCallback, type ReactNode } from 'react'
+import { ActivityIndicator, Alert, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
-import type { UserPreferences } from '@carrot/shared/types'
-import { AppText, Button, SectionHeader, SegmentedControl, SettingsGroup, SettingsRow } from '../../components/ui'
+import type { UnitSystem, UserPreferences } from '@carrot/shared/types'
+import { AppText, Button, SectionHeader, SettingsGroup, SettingsRow } from '../../components/ui'
 import { useAppearanceMode } from '../../context/ColorSchemeContext'
 import { useActionMenu } from '../../context/DialogContext'
 import { useScreenLoading } from '../../hooks/useScreenLoading'
@@ -11,10 +11,7 @@ import { persistLanguage } from '../../i18n'
 import { APPEARANCE_OPTIONS, LANGUAGES, UNIT_OPTIONS, WEEK_START_OPTIONS } from './helpers'
 import { styles } from './styles'
 
-type UnitSystem = (typeof UNIT_OPTIONS)[number]['value']
-
 const DEFAULT_WEEK_START = 1
-const STACK_FONT_SCALE = 1.3
 
 interface PreferencesBodyProps {
   loading: boolean
@@ -52,24 +49,19 @@ const PreferencesSection = () => {
   const { t, i18n } = useTranslation()
   const { preferences, isLoading, error, refetch, update } = usePreferences()
   const showActionMenu = useActionMenu()
-  const { fontScale } = useWindowDimensions()
   const { showSpinner } = useScreenLoading(isLoading)
   const { mode: appearanceMode, setMode: setAppearanceMode } = useAppearanceMode()
 
-  const unitOptions = useMemo(() => UNIT_OPTIONS.map(({ value, labelKey }) => ({ value, label: t(labelKey) })), [t])
-  const appearanceOptions = useMemo(
-    () => APPEARANCE_OPTIONS.map(({ value, labelKey }) => ({ value, label: t(labelKey) })),
-    [t],
-  )
 
   const languageCode = preferences?.language ?? i18n.language
   const languageLabel = t(LANGUAGES.find((language) => language.code === languageCode)?.labelKey ?? 'languages.en')
   const weekStartDay = preferences?.week_start_day ?? DEFAULT_WEEK_START
   const weekStartLabel = t(WEEK_START_OPTIONS.find((option) => option.value === weekStartDay)?.labelKey ?? 'settings.monday')
   const unitSystem: UnitSystem = preferences?.unit_system ?? 'metric'
-
-  const stacked = fontScale > STACK_FONT_SCALE
-  const segmentStyle = useMemo(() => [styles.segment, stacked && styles.segmentStacked], [stacked])
+  const unitLabel = t(UNIT_OPTIONS.find((option) => option.value === unitSystem)?.labelKey ?? 'settings.metric')
+  const appearanceLabel = t(
+    APPEARANCE_OPTIONS.find((option) => option.value === appearanceMode)?.labelKey ?? 'settings.appearanceAuto',
+  )
 
   const savePreferences = useCallback(
     (data: Partial<UserPreferences>) => {
@@ -80,10 +72,29 @@ const PreferencesSection = () => {
     [update, t],
   )
 
-  const handleUnitChange = useCallback(
-    (value: UnitSystem) => savePreferences({ unit_system: value }),
-    [savePreferences],
-  )
+  const handleUnitPicker = useCallback(() => {
+    const options = UNIT_OPTIONS.map(({ value, labelKey }) => ({
+      label: t(labelKey),
+      selected: value === unitSystem,
+      onPress: () => {
+        if (value !== unitSystem) savePreferences({ unit_system: value })
+      },
+    }))
+
+    showActionMenu({ options })
+  }, [t, showActionMenu, unitSystem, savePreferences])
+
+  const handleAppearancePicker = useCallback(() => {
+    const options = APPEARANCE_OPTIONS.map(({ value, labelKey }) => ({
+      label: t(labelKey),
+      selected: value === appearanceMode,
+      onPress: () => {
+        if (value !== appearanceMode) setAppearanceMode(value)
+      },
+    }))
+
+    showActionMenu({ options })
+  }, [t, showActionMenu, appearanceMode, setAppearanceMode])
 
   const handleRetry = useCallback(() => void refetch(), [refetch])
 
@@ -116,29 +127,18 @@ const PreferencesSection = () => {
     showActionMenu({ options })
   }, [t, showActionMenu, weekStartDay, savePreferences])
 
-  const unitsControl = useMemo(
-    () => (
-      <View style={segmentStyle}>
-        <SegmentedControl size="sm" options={unitOptions} value={unitSystem} onChange={handleUnitChange} />
-      </View>
-    ),
-    [segmentStyle, unitOptions, unitSystem, handleUnitChange],
-  )
-  const lookControl = useMemo(
-    () => (
-      <View style={segmentStyle}>
-        <SegmentedControl size="sm" options={appearanceOptions} value={appearanceMode} onChange={setAppearanceMode} />
-      </View>
-    ),
-    [segmentStyle, appearanceOptions, appearanceMode, setAppearanceMode],
-  )
-
   return (
     <>
       <SectionHeader variant="caption" title={t('settings.preferences')} />
       <PreferencesBody loading={showSpinner} error={error} onRetry={handleRetry}>
         <SettingsGroup>
-          <SettingsRow icon="scalemass" title={t('settings.units')} accessory={unitsControl} stacked={stacked} />
+          <SettingsRow
+            icon="scalemass"
+            title={t('settings.units')}
+            value={unitLabel}
+            accessory="chevron"
+            onPress={handleUnitPicker}
+          />
           <SettingsRow
             icon="globe"
             title={t('settings.language')}
@@ -153,7 +153,13 @@ const PreferencesSection = () => {
             accessory="chevron"
             onPress={handleWeekStartPicker}
           />
-          <SettingsRow icon="circle.lefthalf.filled" title={t('settings.look')} accessory={lookControl} stacked={stacked} />
+          <SettingsRow
+            icon="circle.lefthalf.filled"
+            title={t('settings.look')}
+            value={appearanceLabel}
+            accessory="chevron"
+            onPress={handleAppearancePicker}
+          />
         </SettingsGroup>
       </PreferencesBody>
     </>
