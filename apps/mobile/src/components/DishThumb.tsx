@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native'
 import { SymbolView } from 'expo-symbols'
 import type { MealPlanEntry } from '@carrot/shared/types'
 import { palette, radius, type RadiusKey } from '../theme'
+import QuickMealPattern from './QuickMealPattern'
 import { Thumbnail } from './ui'
 
 export const DISH_THUMB_SIZE = 48
@@ -40,8 +41,28 @@ interface DishThumbProps {
   variant?: DishThumbVariant
 }
 
+interface QuickMealPatternThumbProps {
+  name: string
+  size: number
+  radiusKey: RadiusKey
+}
+
+export const QuickMealPatternThumb = memo(({ name, size, radiusKey }: QuickMealPatternThumbProps) => {
+  const boxStyle = [styles.patternThumb, { width: size, height: size, borderRadius: radius[radiusKey] }]
+
+  return (
+    <View style={boxStyle}>
+      <QuickMealPattern name={name} width={size} height={size} />
+    </View>
+  )
+})
+
 const DishThumb = ({ entry, variant = 'row' }: DishThumbProps) => {
   const { size, glyphSize, radiusKey } = VARIANTS[variant]
+
+  if (!entry.recipe && variant === 'row') {
+    return <QuickMealPatternThumb name={entry.text ?? ''} size={size} radiusKey={radiusKey} />
+  }
 
   if (!entry.recipe) {
     return <QuickMealThumb size={size} glyphSize={glyphSize} radiusKey={radiusKey} tone="tinted" />
@@ -51,6 +72,7 @@ const DishThumb = ({ entry, variant = 'row' }: DishThumbProps) => {
 }
 
 const styles = StyleSheet.create({
+  patternThumb: { overflow: 'hidden' },
   quickThumb: { alignItems: 'center', justifyContent: 'center' },
   quickThumbTinted: { backgroundColor: palette.tint },
   quickThumbPlain: { backgroundColor: palette.onImage },

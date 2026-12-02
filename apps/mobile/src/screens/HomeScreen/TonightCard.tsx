@@ -1,5 +1,5 @@
-import { useCallback, useRef } from 'react'
-import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native'
+import { useCallback, useRef, useState } from 'react'
+import { LayoutChangeEvent, Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native'
 import Animated, { LayoutAnimationConfig } from 'react-native-reanimated'
 import { LinearGradient } from 'expo-linear-gradient'
 import { SymbolView } from 'expo-symbols'
@@ -8,10 +8,12 @@ import { useTranslation } from 'react-i18next'
 import { useNextMealPlanDay } from '@carrot/shared/hooks/useNextMealPlanDay'
 import type { MealPlanEntry } from '@carrot/shared/types'
 import ImageShimmer from '../../components/ImageShimmer'
+import QuickMealPattern from '../../components/QuickMealPattern'
 import ThumbnailImage from '../../components/ThumbnailImage'
 import { AppText, Button, Card, CardRowList } from '../../components/ui'
+import { useResolvedColorScheme } from '../../context/ColorSchemeContext'
 import { useTapGuard } from '../../hooks/useTapGuard'
-import { imageScrim, palette, useMotion } from '../../theme'
+import { imageScrim, palette, paletteTones, useMotion, withAlpha } from '../../theme'
 import { getCourseLabel, getTonightKicker, getTonightState } from './helpers'
 import TonightDishRow from './TonightDishRow'
 import TonightEmptyCard from './TonightEmptyCard'
@@ -29,6 +31,32 @@ const TonightHeroBackdrop = ({ url }: TonightHeroBackdropProps) => (
   </>
 )
 
+interface QuickMealHeroBackdropProps {
+  name: string
+}
+
+const QUICK_MEAL_FADE_LOCATIONS = [0.25, 0.92] as const
+
+const QuickMealHeroBackdrop = ({ name }: QuickMealHeroBackdropProps) => {
+  const isDark = useResolvedColorScheme() === 'dark'
+  const [size, setSize] = useState({ width: 0, height: 0 })
+
+  const background = paletteTones.quickMealBackground[isDark ? 1 : 0]
+  const fadeColors = [withAlpha(background, 0), withAlpha(background, 0.96)] as const
+
+  const handleLayout = useCallback((event: LayoutChangeEvent) => {
+    const { width, height } = event.nativeEvent.layout
+    setSize({ width, height })
+  }, [])
+
+  return (
+    <View style={StyleSheet.absoluteFill} onLayout={handleLayout} pointerEvents="none">
+      {size.width > 0 ? <QuickMealPattern name={name} width={size.width} height={size.height} /> : null}
+      <LinearGradient colors={fadeColors} locations={QUICK_MEAL_FADE_LOCATIONS} style={StyleSheet.absoluteFill} />
+    </View>
+  )
+}
+
 interface TonightHeroProps {
   entry: MealPlanEntry
   todayIso: string
@@ -42,7 +70,8 @@ const TonightHero = ({ entry, todayIso, compact, onOpen, onCook }: TonightHeroPr
   const { recipe, title, cookLabel, handleOpen, handleCook } = useTonightDish(entry, onOpen, onCook)
   const thumbnailUrl = recipe?.thumbnail_url
   const hasPhoto = Boolean(thumbnailUrl)
-  const course = compact ? getCourseLabel(entry, 0, t) : undefined
+  const recipeCourse = compact ? getCourseLabel(entry, 0, t) : undefined
+  const course = recipe ? recipeCourse : t('mealPlan.quickMeal')
   const kicker = getTonightKicker(entry.date, todayIso, recipe?.total_time_minutes, i18n.language, t, course)
   const accessibilityLabel = `${kicker}: ${title}`
   const kickerTone = hasPhoto ? 'onImage' : 'actionText'
@@ -52,6 +81,7 @@ const TonightHero = ({ entry, todayIso, compact, onOpen, onCook }: TonightHeroPr
   return (
     <Pressable accessible={false} onPress={handleOpen} style={heroStyle}>
       {thumbnailUrl ? <TonightHeroBackdrop url={thumbnailUrl} /> : null}
+      {recipe ? null : <QuickMealHeroBackdrop name={title} />}
       <View style={styles.tonightContent}>
         <Pressable
           style={styles.tonightText}

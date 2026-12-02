@@ -1,6 +1,7 @@
 import { Pressable, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import type { MealPlanEntry } from '@carrot/shared/types'
+import { QuickMealPatternThumb } from '../../components/DishThumb'
 import { AppText, Button, Thumbnail } from '../../components/ui'
 import { getCourseLabel, getDishRowKicker, TONIGHT_ROW_THUMB } from './helpers'
 import { styles } from './styles'
@@ -22,7 +23,11 @@ const TonightDishRow = ({ entry, index, onOpen, onCook }: TonightDishRowProps) =
   return (
     <Pressable accessible={false} onPress={handleOpen}>
       <View style={styles.tonightRow}>
-        <Thumbnail url={recipe?.thumbnail_url ?? null} size={TONIGHT_ROW_THUMB} radiusKey="thumb" />
+        {recipe ? (
+          <Thumbnail url={recipe.thumbnail_url} size={TONIGHT_ROW_THUMB} radiusKey="thumb" />
+        ) : (
+          <QuickMealPatternThumb name={title} size={TONIGHT_ROW_THUMB} radiusKey="thumb" />
+        )}
         <Pressable
           style={styles.tonightText}
           onPress={handleOpen}

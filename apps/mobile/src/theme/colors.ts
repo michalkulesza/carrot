@@ -77,6 +77,8 @@ export const paletteTones = {
   todayCard: ['#FFF4EA', '#2E2016'],
   tileBlue: ['#E7EEF7', '#1F2A38'],
   tileLilac: ['#F1E7F5', '#2C2236'],
+  quickMealBackground: ['#EFE8DF', '#1E1915'],
+  quickMealInk: ['#3C2C20', '#F7F2EC'],
   anchorLine: ['#F3C9AC', '#6B4326'],
   tintText: ['#7E3C14', '#F5B98C'],
   noteText: ['#7E3C14', '#F5B98C'],
