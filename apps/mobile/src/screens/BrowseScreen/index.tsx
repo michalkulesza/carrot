@@ -30,7 +30,6 @@ import {
   GRID_COLUMN_GAP,
   GRID_ROW_GAP,
   GRID_TOP_PAD,
-  applyFavouriteOverrides,
   buildBrowseItems,
   buildGridLayouts,
   buildItemLayouts,
@@ -71,7 +70,7 @@ const BrowseScreen = () => {
   const { user, loading: authLoading } = useAuth()
   const { isLoadingHouseholds, activeHouseholdId } = useHousehold()
   const dataQueriesEnabled = !authLoading && user !== null && !isLoadingHouseholds && activeHouseholdId != null
-  const { recipes, isLoading, isFetching, error } = useRecipes(dataQueriesEnabled)
+  const { recipes, isLoading, isFetching, error, toggleFavourite } = useRecipes(dataQueriesEnabled)
 
   const [query, setQuery] = useState('')
   const deferredQuery = useDeferredValue(query)
@@ -134,29 +133,21 @@ const BrowseScreen = () => {
 
   const recipeLookupRef = useRef(new Map<string, RecipeOut>())
   const getRecipe = useCallback((id: string) => recipeLookupRef.current.get(id), [])
-  const { favouriteOverrides, handleRecipeLongPress, handleToggleFavourite } = useRecipeActions(getRecipe)
+  const { handleRecipeLongPress, handleToggleFavourite } = useRecipeActions(getRecipe, toggleFavourite.mutateAsync)
 
   const previousIdsRef = useRef<Set<string> | null>(null)
 
   const recipeIndex = useMemo(() => buildRecipeIndex(recipes), [recipes])
-  const recipesWithOverrides = useMemo(
-    () => applyFavouriteOverrides(recipes, favouriteOverrides),
-    [recipes, favouriteOverrides],
-  )
-  const semanticWithOverrides = useMemo(
-    () => applyFavouriteOverrides(semanticRecipes, favouriteOverrides),
-    [semanticRecipes, favouriteOverrides],
-  )
   const sortedRecipes = useMemo(
-    () => sortRecipes(recipesWithOverrides, sort, recipeIndex),
-    [recipesWithOverrides, sort, recipeIndex],
+    () => sortRecipes(recipes, sort, recipeIndex),
+    [recipes, sort, recipeIndex],
   )
 
   const thumbnails = useDishTypeThumbnails()
 
   const { filtered, counts, liveMatchCount, available, tileImages } = useBrowseFacets({
     sortedRecipes,
-    library: recipesWithOverrides,
+    library: recipes,
     baseRecipes: recipes,
     filters,
     listFilters,
@@ -173,8 +164,8 @@ const BrowseScreen = () => {
     if (!searchActive) return []
     const literalIds = new Set(literalRecipes.map((r) => r.id))
 
-    return semanticWithOverrides.filter((r) => !literalIds.has(r.id))
-  }, [searchActive, literalRecipes, semanticWithOverrides])
+    return semanticRecipes.filter((r) => !literalIds.has(r.id))
+  }, [searchActive, literalRecipes, semanticRecipes])
 
   const items = useMemo(
     () =>
@@ -273,15 +264,15 @@ const BrowseScreen = () => {
 
   recipeLookupRef.current = useMemo(() => {
     const lookup = new Map<string, RecipeOut>()
-    for (const r of recipesWithOverrides) lookup.set(r.id, r)
-    for (const r of semanticWithOverrides) if (!lookup.has(r.id)) lookup.set(r.id, r)
+    for (const r of recipes) lookup.set(r.id, r)
+    for (const r of semanticRecipes) if (!lookup.has(r.id)) lookup.set(r.id, r)
     return lookup
-  }, [recipesWithOverrides, semanticWithOverrides])
+  }, [recipes, semanticRecipes])
 
   const isEmptyBecauseOfFilters = hasActiveFilters && !isListPending && !searchActive && !busy && viewReady && literalRecipes.length === 0
   const browseAnalytics = useBrowseAnalytics({
     filters,
-    library: recipesWithOverrides,
+    library: recipes,
     view,
     handlers: { setSort, toggleGroupValue, toggleFavourites, clearGroup, setTime, removeActiveFilter, clearFilters },
     trimmedQuery,
@@ -353,7 +344,7 @@ const BrowseScreen = () => {
 
   const filterRowsProps = useFilterRowsProps({
     filters,
-    libraryCount: recipesWithOverrides.length,
+    libraryCount: recipes.length,
     dishTypes: available.dishTypes,
     dishTypeCounts: counts.dishType,
     tileImages,
@@ -402,7 +393,7 @@ const BrowseScreen = () => {
     () =>
       hasActiveFilters ? (
         <NothingMatches
-          library={recipesWithOverrides}
+          library={recipes}
           filters={listFilters}
           onRemoveFilter={trackedRemoveActiveFilter}
           onRemoveMostRestrictive={removeMostRestrictive}
@@ -411,7 +402,7 @@ const BrowseScreen = () => {
       ) : (
         <BrowseEmpty onAddRecipe={handleAddRecipe} />
       ),
-    [hasActiveFilters, recipesWithOverrides, listFilters, trackedRemoveActiveFilter, removeMostRestrictive, handleClearFromEmptyState, handleAddRecipe],
+    [hasActiveFilters, recipes, listFilters, trackedRemoveActiveFilter, removeMostRestrictive, handleClearFromEmptyState, handleAddRecipe],
   )
 
   const gridProps = isGrid ? { numColumns: GRID_COLUMNS, columnWrapperStyle: GRID_COLUMN_WRAPPER_STYLE } : null
@@ -484,7 +475,7 @@ const BrowseScreen = () => {
           filters={filters}
           counts={counts[group]}
           resultCount={liveMatchCount}
-          library={recipesWithOverrides}
+          library={recipes}
           warm={sheetsWarm}
           warmOrder={order}
           onRegister={registerGroupSheet}

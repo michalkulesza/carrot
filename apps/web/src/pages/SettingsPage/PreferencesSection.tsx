@@ -2,42 +2,37 @@ import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ListBox, ListBoxItem, Select, Switch } from '@heroui/react'
 import type { UserPreferences } from '@carrot/shared/types'
-import { updatePreferences } from '../../api/client'
+import { usePreferences } from '@carrot/shared/hooks/usePreferences'
 import { LANGUAGE_CODES, WEEK_DAY_OPTIONS } from './helpers'
 
 interface PreferencesSectionProps {
   preferences: UserPreferences | null
-  onPreferencesChange: (prefs: UserPreferences) => void
   wakeLockDefault: boolean
   onWakeLockDefaultChange: (enabled: boolean) => void
 }
 
 const PreferencesSection = ({
   preferences,
-  onPreferencesChange,
   wakeLockDefault,
   onWakeLockDefaultChange,
 }: PreferencesSectionProps) => {
   const { t, i18n } = useTranslation()
+  const { mutate: updatePreferences } = usePreferences().update
 
   const handleWeekStartChange = useCallback(
     (key: React.Key | null) => {
       if (key == null) return
       updatePreferences({ week_start_day: Number(key) })
-        .then(onPreferencesChange)
-        .catch(() => {})
     },
-    [onPreferencesChange]
+    [updatePreferences]
   )
 
   const handleUnitSystemChange = useCallback(
     (key: React.Key | null) => {
       if (key == null) return
       updatePreferences({ unit_system: String(key) })
-        .then(onPreferencesChange)
-        .catch(() => {})
     },
-    [onPreferencesChange]
+    [updatePreferences]
   )
 
   const handleLanguageChange = useCallback(
@@ -46,10 +41,8 @@ const PreferencesSection = ({
       const lang = String(key)
       i18n.changeLanguage(lang)
       updatePreferences({ language: lang })
-        .then(onPreferencesChange)
-        .catch(() => {})
     },
-    [i18n, onPreferencesChange]
+    [i18n, updatePreferences]
   )
 
   const handleWakeLockDefaultChange = useCallback(

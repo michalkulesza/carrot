@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { useCallback, useRef } from 'react'
 import { ActionSheetIOS, Alert } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import * as Haptics from 'expo-haptics'
@@ -11,14 +11,16 @@ import { useAuth } from '../../context/AuthContext'
 import { useHousehold } from '../../context/HouseholdContext'
 import { TOGGLE_HOUSEHOLD_PREFIX } from '../RecipeDetailScreen/useRecipeDetailHeader'
 
-export const useRecipeActions = (getRecipe: (id: string) => RecipeOut | undefined) => {
+export const useRecipeActions = (
+  getRecipe: (id: string) => RecipeOut | undefined,
+  toggleFavourite: (id: string) => Promise<unknown>,
+) => {
   const { t } = useTranslation()
   const router = useRouter()
   const api = useApiClient()
   const qc = useQueryClient()
   const { user } = useAuth()
   const { households, activeHouseholdId, activeHousehold } = useHousehold()
-  const [favouriteOverrides, setFavouriteOverrides] = useState<Map<string, boolean>>(new Map())
   const pendingFavourites = useRef(new Set<string>())
 
   const removeFromCache = useCallback(
@@ -86,20 +88,15 @@ export const useRecipeActions = (getRecipe: (id: string) => RecipeOut | undefine
       if (!recipe || pendingFavourites.current.has(recipeId)) return
 
       pendingFavourites.current.add(recipeId)
-      const current = recipe.is_favourite
-      setFavouriteOverrides((prev) => new Map(prev).set(recipeId, !current))
-
       try {
-        const result = await api.toggleFavourite(recipeId)
-        setFavouriteOverrides((prev) => new Map(prev).set(recipeId, result.is_favourite))
-        await qc.invalidateQueries({ queryKey: ['recipes'] })
+        await toggleFavourite(recipeId)
       } catch {
-        setFavouriteOverrides((prev) => new Map(prev).set(recipeId, current))
+        // the shared mutation rolls the cached value back
       } finally {
         pendingFavourites.current.delete(recipeId)
       }
     },
-    [api, getRecipe, qc],
+    [getRecipe, toggleFavourite],
   )
 
   const handleShareAction = useCallback(
@@ -162,5 +159,5 @@ export const useRecipeActions = (getRecipe: (id: string) => RecipeOut | undefine
     [getRecipe, households, handleToggleFavourite, router, handleDelete, handleShareAction, t],
   )
 
-  return { favouriteOverrides, handleRecipeLongPress, handleToggleFavourite }
+  return { handleRecipeLongPress, handleToggleFavourite }
 }

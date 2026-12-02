@@ -173,7 +173,7 @@ const RecipeDetailScreen = () => {
   }, []);
 
   const handleToggleFavourite = useCallback(() => {
-    if (!recipe) return;
+    if (!recipe || toggleFavourite.isPending) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
     toggleFavourite.mutate(recipe.id);
   }, [recipe, toggleFavourite]);

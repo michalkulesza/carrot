@@ -26,6 +26,26 @@ const recipeDetailFilter = (id: string) => ({
   predicate: (query: { queryKey: readonly unknown[] }) => query.queryKey[3] === id,
 })
 
+const isRecipe = (value: unknown): value is RecipeOut =>
+  typeof value === 'object' && value !== null && 'id' in value && 'is_favourite' in value
+
+const findCachedFavourite = (qc: QueryClient, id: string) => {
+  for (const [, data] of qc.getQueriesData({ queryKey: ['recipes'] })) {
+    const candidates = Array.isArray(data) ? data : [data]
+    const match = candidates.filter(isRecipe).find((recipe) => recipe.id === id)
+    if (match) return match.is_favourite
+  }
+
+  return undefined
+}
+
+const setCachedFavourite = (qc: QueryClient, id: string, isFavourite: boolean) => {
+  const patch = (item: unknown) =>
+    isRecipe(item) && item.id === id ? { ...item, is_favourite: isFavourite } : item
+
+  qc.setQueriesData({ queryKey: ['recipes'] }, (data: unknown) => (Array.isArray(data) ? data.map(patch) : patch(data)))
+}
+
 const sameHouseholds = (a: string[] | undefined, b: string[] | undefined) => {
   const left = [...(a ?? [])].sort()
   const right = [...(b ?? [])].sort()
@@ -155,7 +175,18 @@ export const useRecipes = (enabled = true, staleTime?: number) => {
 
   const toggleFavourite = useMutation({
     mutationFn: api.toggleFavourite,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['recipes'] }),
+    onMutate: async (id: string) => {
+      await qc.cancelQueries({ queryKey: ['recipes'] })
+      const previous = findCachedFavourite(qc, id)
+      if (previous !== undefined) setCachedFavourite(qc, id, !previous)
+
+      return { previous }
+    },
+    onSuccess: ({ is_favourite: isFavourite }, id) => setCachedFavourite(qc, id, isFavourite),
+    onError: (_error, id, context) => {
+      if (context?.previous !== undefined) setCachedFavourite(qc, id, context.previous)
+    },
+    onSettled: () => qc.invalidateQueries({ queryKey: ['recipes'] }),
   })
 
   const dismissIssue = useMutation({

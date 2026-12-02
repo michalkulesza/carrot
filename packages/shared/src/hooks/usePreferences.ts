@@ -3,6 +3,8 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useApiClient } from '../api/context'
 import type { UserPreferences } from '../types'
 
+const PREFERENCES_MUTATION_KEY = ['preferences', 'update']
+
 export const usePreferences = () => {
   const api = useApiClient()
   const qc = useQueryClient()
@@ -10,8 +12,22 @@ export const usePreferences = () => {
   const query = useQuery({ queryKey: ['preferences'], queryFn: api.getPreferences })
 
   const update = useMutation({
+    mutationKey: PREFERENCES_MUTATION_KEY,
     mutationFn: (data: Partial<UserPreferences>) => api.updatePreferences(data),
-    onSuccess: (updated) => qc.setQueryData(['preferences'], updated),
+    onMutate: async (data) => {
+      await qc.cancelQueries({ queryKey: ['preferences'] })
+      const previous = qc.getQueryData<UserPreferences>(['preferences'])
+      if (previous) qc.setQueryData<UserPreferences>(['preferences'], { ...previous, ...data })
+
+      return { previous }
+    },
+    onSuccess: (updated) => {
+      // A newer in-flight update's optimistic value must not be overwritten by this older response.
+      if (qc.isMutating({ mutationKey: PREFERENCES_MUTATION_KEY }) === 1) qc.setQueryData(['preferences'], updated)
+    },
+    onError: (_error, _data, context) => {
+      if (context?.previous) qc.setQueryData(['preferences'], context.previous)
+    },
   })
 
   return {

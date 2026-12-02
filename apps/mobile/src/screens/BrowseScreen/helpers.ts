@@ -117,15 +117,6 @@ export const sortRecipes = (recipes: RecipeOut[], sort: SortMode, index: RecipeI
   })
 }
 
-export const applyFavouriteOverrides = (recipes: RecipeOut[], overrides: Map<string, boolean>) => {
-  if (overrides.size === 0) return recipes
-
-  return recipes.map((recipe) => {
-    const override = overrides.get(recipe.id)
-    return override === undefined || override === recipe.is_favourite ? recipe : { ...recipe, is_favourite: override }
-  })
-}
-
 export const getBrowseItemKey = (item: BrowseListItem) => (item.type === 'recipe' ? item.recipe.id : item.type)
 
 const toRecipeItems = (recipes: RecipeOut[]): BrowseListItem[] =>

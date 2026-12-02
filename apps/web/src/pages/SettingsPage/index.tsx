@@ -242,7 +242,6 @@ const SettingsPage = ({
             onSaveAllergens={handleSaveAllergens}
             allergenRecheckStatus={checksQueued ? allergenRecheckStatus : null}
             autoSubstitute={preferences?.auto_substitute ?? false}
-            onPreferencesChange={onPreferencesChange}
           />
         </section>
 
@@ -256,7 +255,6 @@ const SettingsPage = ({
         <section id="preferences" tabIndex={-1}>
           <PreferencesSection
             preferences={preferences}
-            onPreferencesChange={onPreferencesChange}
             wakeLockDefault={wakeLockDefault}
             onWakeLockDefaultChange={setWakeLockDefault}
           />

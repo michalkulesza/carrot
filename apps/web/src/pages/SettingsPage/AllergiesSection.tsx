@@ -1,15 +1,12 @@
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Switch } from '@heroui/react'
-import type {
-  AllergenRecheckStatus,
-  UserPreferences,
-} from '@carrot/shared/types'
+import type { AllergenRecheckStatus } from '@carrot/shared/types'
 import {
   ALLERGEN_KEYS,
   INTOLERANCE_KEYS,
 } from '@carrot/shared/utils/allergenKeys'
-import { updatePreferences } from '../../api/client'
+import { usePreferences } from '@carrot/shared/hooks/usePreferences'
 import AllergenSection from './AllergenSection'
 import CountPill from './CountPill'
 
@@ -20,7 +17,6 @@ interface AllergiesSectionProps {
   onSaveAllergens: (data: string[]) => Promise<void>
   allergenRecheckStatus: AllergenRecheckStatus | null
   autoSubstitute: boolean
-  onPreferencesChange: (prefs: UserPreferences) => void
 }
 
 const AllergiesSection = ({
@@ -30,17 +26,15 @@ const AllergiesSection = ({
   onSaveAllergens,
   allergenRecheckStatus,
   autoSubstitute,
-  onPreferencesChange,
 }: AllergiesSectionProps) => {
   const { t } = useTranslation()
+  const { mutate: updatePreferences } = usePreferences().update
 
   const handleAutoSubstituteChange = useCallback(
     (value: boolean) => {
       updatePreferences({ auto_substitute: value })
-        .then(onPreferencesChange)
-        .catch(() => {})
     },
-    [onPreferencesChange]
+    [updatePreferences]
   )
 
   const activeCount = useMemo(
