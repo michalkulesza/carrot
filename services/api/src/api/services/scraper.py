@@ -107,7 +107,7 @@ class ScrapeCreatorsClient:
     def __init__(self) -> None:
         self._headers = {
             "x-api-key": settings.scrapecreators_api_key,
-            "x-cache-max-age": "7d",
+            "x-cache-max-age": "30d",
         }
 
     def _platform(self, url: str) -> str:
