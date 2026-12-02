@@ -76,8 +76,8 @@
     "web": "expo start --web",
     "build:android": "node scripts/eas-build-local.mjs android",
     "build:ios": "node scripts/eas-build-local.mjs ios",
-    "submit:android": "pnpm exec eas submit -p android --latest",
-    "submit:ios": "pnpm exec eas submit -p ios --latest"
+    "submit:android": "node scripts/eas-submit-local.mjs android",
+    "submit:ios": "node scripts/eas-submit-local.mjs ios"
   },
   "private": true
 }

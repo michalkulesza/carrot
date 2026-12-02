@@ -37,7 +37,7 @@
           "remote-notification"
         ]
       },
-      "buildNumber": "45",
+      "buildNumber": "47",
       "entitlements": {
         "com.apple.security.application-groups": [
           "group.com.kulesza.carrot"
