@@ -12,6 +12,7 @@ class Settings(BaseSettings):
     )
 
     scrapecreators_api_key: str = ""
+    transcript_cache_ttl_days: int | None = None
     gemini_api_key: str = ""
     gemini_extraction_model: str = "gemini-3.1-flash-lite"
     gemini_audio_evidence_model: str = "gemini-3.1-flash-lite"

@@ -10,6 +10,7 @@ from api.services.extraction_v2.contracts import (
 )
 from api.services.extraction_v2.language import LinguaLanguageDetector
 from api.services.extraction_v2.orchestrator import ExtractionDependencies, ExtractionOrchestrator
+from api.services.extraction_v2.sources import TranscriptionRequest
 from test_extraction_orchestrator import FakeAudioExtractor, FakeExtractor, FakePages, _social_payload
 
 CAPTION = (
@@ -118,7 +119,7 @@ async def test_video_url_is_transcribed_once_then_used_for_missing_steps() -> No
     class Transcriber:
         calls = 0
 
-        async def transcribe(self, video_url: str) -> str:
+        async def transcribe(self, request: TranscriptionRequest) -> str:
             Transcriber.calls += 1
             return TRANSCRIPT
 

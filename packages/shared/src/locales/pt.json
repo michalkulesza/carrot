@@ -799,7 +799,7 @@
     "noMatchingTags": "Nenhuma tag correspondente"
   },
   "addRecipe": {
-    "urlPlaceholder": "URL do Instagram, TikTok ou de qualquer página de receita",
+    "urlPlaceholder": "URL do Instagram, TikTok, YouTube ou de qualquer página de receita",
     "importRecipe": "Importar receita",
     "fromPersonalLibrary": "Da biblioteca pessoal",
     "fromMyRecipes": "Adicionar das minhas receitas",
@@ -813,7 +813,7 @@
     "discardChangesTitle": "Descartar alterações?",
     "discardChangesMessage": "Suas alterações serão perdidas.",
     "import": "Importar",
-    "unsupportedUrl": "Este link ainda não é suportado. O Carrot importa sites de receitas, Instagram e TikTok.",
+    "unsupportedUrl": "Este link ainda não é suportado. O Carrot importa sites de receitas, Instagram, TikTok e YouTube.",
     "failedToSave": "Falha ao salvar a receita",
     "saveError": "Não foi possível salvar suas alterações. Tente novamente.",
     "recipeAddedToHousehold": "Receita adicionada à casa",
@@ -878,7 +878,8 @@
     "textPlaceholder": "Cole uma receita — título, ingredientes e passos. A gente organiza.",
     "source": {
       "instagram": "Reel do Instagram",
-      "tiktok": "Vídeo do TikTok"
+      "tiktok": "Vídeo do TikTok",
+      "youtube": "Vídeo do YouTube"
     }
   },
   "importJobs": {
@@ -1152,9 +1153,9 @@
   },
   "addMenu": {
     "label": "Adicionar receita",
-    "tip": "Dica: no Safari ou Instagram, toque em Compartilhar → Carrot para importar na hora.",
+    "tip": "Dica: no Safari, Instagram ou YouTube, toque em Compartilhar → Carrot para importar na hora.",
     "importLink": "Importar de link",
-    "importLinkSubtitle": "Instagram, TikTok ou qualquer site de receitas",
+    "importLinkSubtitle": "Instagram, TikTok, YouTube ou qualquer site de receitas",
     "takePhoto": "Tirar foto",
     "takePhotoSubtitle": "Página de livro de receitas ou cartão escrito à mão",
     "fromPhotos": "Das fotos",

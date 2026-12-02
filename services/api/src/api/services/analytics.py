@@ -15,7 +15,9 @@ log = logging.getLogger(__name__)
 
 EU_API_HOST = "api-eu.mixpanel.com"
 _REQUEST_TIMEOUT_SECONDS = 5
-_SOCIAL_SOURCE_TYPES = {"instagram.com": "instagram", "tiktok.com": "tiktok"}
+_SOCIAL_SOURCE_TYPES = {
+    "instagram.com": "instagram", "tiktok.com": "tiktok", "youtube.com": "youtube", "youtu.be": "youtube",
+}
 
 
 @lru_cache(maxsize=1)

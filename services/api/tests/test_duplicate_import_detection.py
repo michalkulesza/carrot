@@ -35,6 +35,10 @@ def _job(**overrides) -> ImportJob:
     ("https://recipes.example/", "https://recipes.example"),
     ("https://recipes.example:8080/pasta", "https://recipes.example:8080/pasta"),
     ("  https://recipes.example/pasta  ", "https://recipes.example/pasta"),
+    ("https://recipes.example/pasta?si=a&feature=b", "https://recipes.example/pasta"),
+    ("https://youtu.be/dQw4w9WgXcQ?si=abc", "youtube:dQw4w9WgXcQ"),
+    ("https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PL1&t=9", "youtube:dQw4w9WgXcQ"),
+    ("https://www.youtube.com/shorts/dQw4w9WgXcQ", "youtube:dQw4w9WgXcQ"),
 ])
 def test_normalize_source_url(url, expected) -> None:
     assert normalize_source_url(url) == expected

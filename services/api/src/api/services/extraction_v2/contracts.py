@@ -89,11 +89,20 @@ class Comment(BaseModel):
     authorship_evidence: str | None = None
 
 
+class AudioIdentity(BaseModel):
+    platform: str
+    video_id: str
+
+
 class Audio(BaseModel):
     video_url: str | None = None
     audio_url: str | None = None
     audio_title: str | None = None
     transcript: str | None = None
+    identity: AudioIdentity | None = None
+    duration_ms: int | None = None
+    transcript_source: str | None = None
+    speech_detected: bool | None = None
     status: str
     transcription_error: str | None = None
 

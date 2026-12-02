@@ -4,6 +4,7 @@ import Animated from 'react-native-reanimated'
 import { useTranslation } from 'react-i18next'
 import type { ImportJob } from '@carrot/shared/types'
 import { getImportProgress } from '@carrot/shared/utils/importProgress'
+import { getKnownImportSource } from '@carrot/shared/utils/importSource'
 import { AppText, IconCircle, ProgressBar, Thumbnail } from '../../components/ui'
 import { useMotion } from '../../theme'
 import { getSourceLabel } from './helpers'
@@ -31,7 +32,8 @@ const ImportRow = ({ job, actions, duplicateThumbnailUrl }: ImportRowProps) => {
   const { fade, exiting } = useMotion()
 
   const { glyph, tone } = getThumbnailGlyph(job, isFailedCard)
-  const sourceLabel = getSourceLabel(job.source_url)
+  const knownSource = job.source_url ? getKnownImportSource(job.source_url) : null
+  const sourceLabel = knownSource ? t(`addRecipe.source.${knownSource}`) : getSourceLabel(job.source_url)
   const isInProgress = !isFailedCard && job.status !== 'succeeded'
   const isPlainFailure = isFailedCard && !isDuplicate
   const thumbnailUrl = isDuplicate ? duplicateThumbnailUrl : null

@@ -71,7 +71,7 @@ from api.services.linked_recipes import (
 )
 from api.services.recipe_components import serialize_components
 from api.services.recipe_reextraction import apply_extraction
-from api.services.source_urls import normalize_source_url, source_url_host
+from api.services.source_urls import duplicate_lookup_host, normalize_source_url
 from api.taxonomy import normalize_taxonomy
 from api.users import User
 from api.services.text_sanitizing import sanitize_recipe
@@ -342,7 +342,7 @@ def _checks_for_duplicate(job: ImportJob) -> bool:
 
 async def _find_duplicate_recipe_id(session, job: ImportJob) -> uuid.UUID | None:
     url = job.input["url"]
-    host = source_url_host(url)
+    host = duplicate_lookup_host(url)
     if not host:
         return None
     query = select(Recipe.id, Recipe.source_url).where(Recipe.source_url.icontains(host, autoescape=True))

@@ -3,7 +3,7 @@ from __future__ import annotations
 import asyncio
 import tempfile
 from pathlib import Path
-from urllib.parse import urlparse
+from urllib.parse import urljoin, urlparse
 
 import httpx
 
@@ -24,7 +24,6 @@ async def _download_video(url: str, destination: Path) -> None:
     if not _is_http_url(url):
         raise ValueError("video URL must use HTTP or HTTPS")
     timeout = httpx.Timeout(connect=10, read=60, write=10, pool=10)
-    from urllib.parse import urljoin
     current_url = url
     async with httpx.AsyncClient(timeout=timeout, follow_redirects=False) as client:
         for _ in range(6):

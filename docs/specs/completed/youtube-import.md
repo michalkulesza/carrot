@@ -30,13 +30,24 @@ YouTube maps onto the existing social pipeline (`SocialPayload` -> `ExtractionOr
 - `parse_scrapecreators_reel_response(data, url)` gets a `youtube` branch (platform detection by host, replacing the `"tiktok.com" in url` check):
   - `description = (data.get("title") or "")` + `"\n\n"` + `(data.get("description") or "")` stripped; title is included so a title-only recipe ("Easy carbonara") still yields caption evidence. Verify with a live call whether titles pollute extraction; if so, use description only and fall back to title when description is empty.
   - `thumbnail_url = data["thumbnail"]` (verify it is a string, not an object list).
+  - `title = clean_youtube_title(data["title"])` on `ReelMetadata`: strip `#hashtags` (incl. `#shorts`), collapse whitespace, trim; emojis and wording untouched; empty -> None.
+- **Recipe name (decided 2026-12-02):** for YouTube only, `production.acquire_and_extract_url` replaces the extracted recipe's `title` with the cleaned video title (via the shared `_with_source_title` override; TikTok/Instagram use their caption's first sentence, see `tiktok-native-captions.md`) (and clears `title_references`, since the cleaned title is no longer a verbatim evidence span). If the cleaned title is None, the extractor's title stays. The raw title stays in the caption evidence (title + description): it still helps title-only recipes, language detection and ingredient context, and it does not duplicate anything in the stored recipe.
   - `creator_handle = channel.handle` stripped of `@` (fallback `uploader.author`); `creator_id = channel.id` (fallback `uploader.channelId`).
   - `video_url = None` always.
-  - `linked_urls = [url for url in descriptionLinks (string or {url}) ] + _URL_RE.findall(description)`, de-duplicated preserving order. Drop links back to youtube.com / youtu.be and obvious non-recipe link types is NOT done here; the existing `unique_safe_links` and linked-page extractor handle it.
+  - `linked_urls = [url for url in descriptionLinks (string or {url}) ] + _URL_RE.findall(description)`, de-duplicated preserving order. Filtering and ranking happen later in `unique_safe_links` (see "Linked-page selection").
   - `comments = []` (no creator comments in v1).
   - `canonical_url = https://www.youtube.com/watch?v=<id>` for videos and `https://www.youtube.com/shorts/<id>` for `type == "short"` (verify the `type` value), built from `data["id"]`, so tracking params never reach stored `source_url`.
 - New `ScrapeCreatorsClient.fetch_youtube_transcript(url, *, language: str | None = None) -> YoutubeTranscript | None`, endpoint `/v1/youtube/video/transcript`, `cache_max_age=30d`, timeout 60 s (connect 8) via a `timeout` parameter on `_get` (default stays 20 s for the other calls). Returns `None` for a null / empty `transcript_only_text` (the `transcript[]` array is never read); otherwise `YoutubeTranscript(text, language)` where `text = transcript_only_text`. HTTP errors raise `ScrapeCreatorsHttpError` (existing class).
 - Do not pass `original_audio` or `language` in v1 (default behaviour); revisit if the language gate misfires (see open questions).
+
+### Linked-page selection (decided 2026-12-02; all social sources)
+
+YouTube descriptions put sponsor, shop and social links before the recipe link, so a plain first-3 rule wasted the linked-page budget. `sources.unique_safe_links(urls, base_url, limit, text)` (called by the orchestrator with the caption/description plus verified creator comments as `text`) now:
+
+1. Drops unsafe and duplicate links as before.
+2. Drops links to hosts that are never recipe pages, by host-suffix match: youtube.com, youtu.be, instagram.com, tiktok.com, facebook.com, fb.com, fb.me, fb.watch, x.com, twitter.com, threads.net/.com, any `amazon.*` host, amzn.to, amzn.eu, a.co, patreon.com, spotify.com, discord.gg/.com, podcasts.apple.com, and link hubs (linktr.ee, beacons.ai, lnk.bio, bio.link, linkin.bio). Link hubs are skipped: the hub page itself never holds a recipe and we don't follow a second hop, so fetching it only burns a slot. Each is traced as `link_skipped` with `link:<url>:non_recipe_host`.
+3. Ranks the rest with `rank_candidate_links(urls, text)` (stable within tiers): (a) a recipe word (recipe, przepis, receta, rezept, recette, ricetta, receita; case- and diacritic-insensitive) in the label: up to 60 characters before the URL, stopping at the previous URL, so "Full recipe:" on the line above counts but a neighbouring link's label doesn't; (b) a URL path segment starting with one of those words (`/recipes/`, `/rezepte/`); (c) the rest in original order. `descriptionLinks` not present verbatim in the text rank by URL only.
+4. Keeps the top 3 (`MAX_LINKED_PAGES`); the rest are traced `link:<url>:limit`.
 
 ### URL identity and acceptance
 
@@ -55,8 +66,8 @@ YouTube maps onto the existing social pipeline (`SocialPayload` -> `ExtractionOr
 - A router provider `PlatformTranscriptionProvider` picks by `request.identity.platform`: `youtube` -> ScrapeCreators provider, else -> `GeminiTranscriptionProvider`. Production wiring: `CachedTranscriptionProvider(PlatformTranscriptionProvider(...))`, so cache rows get `source = "scrapecreators_youtube"`, `model = None`, `language = response language`. Cached hits cost 0 credits and skip the HTTP call.
 - Lazy rule unchanged: the orchestrator only requests a transcript after caption/description + verified comments + linked pages failed to yield both ingredients and instructions (`orchestrator.py` ~line 396). No new eager call in `production.py`.
 - Length cap before Gemini: audio path caps at 10 min (`_MAX_AUDIO_SECONDS = 600`). Equivalent for YouTube:
-  - If `durationMs` is known (carry it in `Audio` / `TranscriptionRequest.duration_ms`) and exceeds 20 min, skip the transcript call and record `transcription_failed` with `detail="video_too_long"`; long videos are rarely single recipes and each costs a credit. (Pick 20 min, since a typed transcript is cheap to cap by characters and 10 min of speech is ~1,500 words.)
-  - Truncate `text` to the first 12,000 characters (about 10 minutes of speech at ~150 wpm, with headroom for non-English) before returning, never mid-word. Constants `_MAX_YOUTUBE_TRANSCRIPT_CHARS`, `_MAX_YOUTUBE_DURATION_MS` in `sources.py`.
+  - If `durationMs` is known (carry it in `Audio` / `TranscriptionRequest.duration_ms`) and exceeds 30 min, skip the transcript call and record `transcription_failed` with `detail="video_too_long"`; long videos are rarely single recipes and each costs a credit. (30 min decided 2026-12-02: the transcript credit is flat and Gemini text cost is ~$0.001 extra, so the cap is about relevance and latency, not cost.)
+  - Truncate `text` to the first 45,000 characters (about 30 minutes of speech at ~150 wpm; decided 2026-12-02: covers long-form recipe videos, costs ~$0.001 more per import than a 10-min cap) before returning, never mid-word. Constants `_MAX_YOUTUBE_TRANSCRIPT_CHARS`, `_MAX_YOUTUBE_DURATION_MS` in `sources.py`.
 - Timeouts and failures: 60 s HTTP timeout on the transcript endpoint; any failure (402, 403, 404, 5xx, timeout, `None` transcript) -> `transcription_failed` trace with the exception type, partial recipe as today. 402 additionally logs a Sentry-visible error via the existing monitoring helper (out of credits is an operator problem, not a user one).
 - Caption-less + transcript-less video -> existing failure classification (`incomplete`/`no_recipe_found`); no new failure code.
 
@@ -107,7 +118,7 @@ Also grep the share extension's own strings (`apps/mobile/targets/share/*`, any 
 `services/api/tests/test_youtube_import.py` (+ fixtures under `tests/fixtures/` captured from a live call; scrub nothing sensitive, API key is a header only):
 
 - `youtube_video_id` / `canonicalize_youtube_url`: watch with extra params, `youtu.be/ID?si=`, shorts, mobile host, live/embed; reject music, channel, playlist-only, garbage id length.
-- `parse_scrapecreators_reel_response` youtube branch with: full fixture; `description: null`; missing `descriptionLinks`; links as strings vs objects; `channel` missing but `uploader` present; `video_url` always None.
+- `parse_scrapecreators_reel_response` youtube branch with: full fixture; `description: null`; missing `descriptionLinks`; links as strings vs objects; `channel` missing but `uploader` present; `video_url` always None. Title cleanup (hashtags stripped, emojis kept, hashtag-only -> None); production path: video title overrides the extracted title, hashtag-only title keeps the extracted one.
 - `fetch_youtube_transcript` with `httpx.MockTransport`: success, null transcript -> None, 402/403/404/500 raise `ScrapeCreatorsHttpError`, 60 s timeout is applied (assert the `httpx.Timeout`).
 - Production path (follow `test_extraction_v2_production_path.py`, monkeypatch `production.scraper.fetch_reel` and `fetch_youtube_transcript`):
   - description with full recipe -> `fetch_youtube_transcript` never called (lazy rule).
@@ -130,9 +141,11 @@ Also grep the share extension's own strings (`apps/mobile/targets/share/*`, any 
 
 ## Open questions (resolve with one live call before coding)
 
+Checked against `https://docs.scrapecreators.com/openapi.json` on 2026-12-02 (no paid calls):
+
 - Resolved 2026-12-02 (live call by the user): `/v1/youtube/video` returns a populated `description`. Still open: on a Short with only auto-generated captions (`captionTracks[].kind == "asr"`), does the transcript endpoint return an ASR transcript or null?
-- `language` parameter format: docs example suggests a name ("English"), not an ISO code. Confirm the response `language` format (store as returned) and whether passing `language` changes or gates the result; v1 omits it.
-- `type` value for Shorts, `thumbnail` shape (string vs object), `descriptionLinks` item shape.
-- Max video length / latency of the transcript endpoint for long videos (undocumented); tune the 60 s timeout and the 20 min cap from observed data.
-- Whether `cache_max_age` is honoured as a query param on both endpoints (and whether the header form is ignored).
-- Credit expiry (undocumented). 402 handling is decided: Sentry-visible error, see "Timeouts and failures".
+- `language` parameter: resolved. Both endpoints document a 2-letter (or `en-US`) code. The transcript response `language` is a display name ("English"), stored as returned. v1 still omits the request parameter.
+- Shorts `type` value: `"short"` (seen in channel listings; the video endpoint example only shows `"video"`, so the parser keys off `type == "short"` and verify with one live Short). `thumbnail` is a string in the docs example (parser also accepts object/list). `descriptionLinks` is `[]` in the example and its item shape is undocumented (parser accepts strings and `{url}` objects).
+- Still open: max video length / latency of the transcript endpoint; tune the 60 s timeout and the 30 min cap from observed data.
+- `cache_max_age` is documented as a query param on both endpoints (header form not documented); the YouTube calls send the query param and the existing header is left as is.
+- Credit expiry (undocumented). 402 handling is decided: Sentry-visible error (`report_service_failure("scrapecreators_out_of_credits")`), see "Timeouts and failures".

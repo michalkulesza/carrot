@@ -1,18 +1,25 @@
 from __future__ import annotations
 
+import json
 import logging
 import re
 from dataclasses import dataclass, field
+from urllib.parse import urlsplit
 
 import httpx
 
 from api.config import settings
+from api.services.video_identity import tiktok_video_id_from_response, youtube_video_id
+from api.services.video_titles import clean_youtube_title
 
 log = logging.getLogger(__name__)
 
 _BASE = "https://api.scrapecreators.com"
 _URL_RE = re.compile(r"https?://[^\s]+")
 _MAX_SCRAPER_RESPONSE_BYTES = 4 * 1024 * 1024
+_DEFAULT_TIMEOUT = httpx.Timeout(20, connect=8)
+_TRANSCRIPT_TIMEOUT = httpx.Timeout(60, connect=8)
+_YOUTUBE_CACHE_MAX_AGE = "30d"
 
 
 class ScrapeCreatorsHttpError(httpx.HTTPStatusError):
@@ -23,6 +30,12 @@ class ScrapeCreatorsHttpError(httpx.HTTPStatusError):
             response=response,
         )
         self.endpoint = endpoint
+
+
+@dataclass(frozen=True)
+class YoutubeTranscript:
+    text: str
+    language: str | None
 
 
 @dataclass
@@ -37,12 +50,167 @@ class ReelMetadata:
     linked_urls: list[str] = field(default_factory=list)
     raw_response: dict = field(default_factory=dict)
     comments: list[dict] = field(default_factory=list)
+    video_id: str | None = None
+    duration_ms: int | None = None
+    transcript: str | None = None
+    speech_detected: bool | None = None
+    language: str | None = None
+    title: str | None = None
+
+
+_VTT_TIMING = re.compile(r"^\s*(?:\d+:)?\d{2}:\d{2}[.,]\d{3}\s+-->")
+_VTT_TAG = re.compile(r"<[^>]*>")
+
+
+def vtt_to_text(vtt: str) -> str | None:
+    lines: list[str] = []
+    for block in re.split(r"\r?\n\s*\r?\n", vtt.replace("\ufeff", "")):
+        block_lines = [line.strip() for line in block.splitlines() if line.strip()]
+        if not block_lines or block_lines[0].startswith(("WEBVTT", "NOTE", "STYLE", "REGION")):
+            continue
+        timing = next((index for index, line in enumerate(block_lines) if _VTT_TIMING.match(line)), None)
+        if timing is None:
+            continue
+        for line in block_lines[timing + 1:]:
+            text = _VTT_TAG.sub("", line).strip()
+            if text and (not lines or lines[-1] != text):
+                lines.append(text)
+    return " ".join(lines) or None
+
+
+def _json_object(value: object) -> dict:
+    if isinstance(value, str):
+        try:
+            value = json.loads(value)
+        except ValueError:
+            return {}
+    return value if isinstance(value, dict) else {}
+
+
+def _speech_detected(detail: dict) -> bool | None:
+    meta = _json_object((detail.get("video") or {}).get("meta"))
+    metrics = _json_object(_json_object(meta.get("VolumeInfoJson")).get("Metrics"))
+    speech_ratio = _json_object(metrics.get("AEDInfo")).get("SpeechRatio")
+    has_human_voice = (detail.get("music") or {}).get("has_human_voice")
+    if isinstance(speech_ratio, bool) or not isinstance(speech_ratio, (int, float)):
+        return None
+    if speech_ratio == 0 and has_human_voice is False:
+        return False
+    return None
+
+
+def _jpeg_first(urls: object) -> str | None:
+    candidates = [item for item in urls if isinstance(item, str)] if isinstance(urls, list) else []
+    for candidate in candidates:
+        if urlsplit(candidate).path.lower().endswith((".jpeg", ".jpg")):
+            return candidate
+    return candidates[0] if candidates else None
+
+
+def _first_url(address: object) -> str | None:
+    urls = (address or {}).get("url_list") if isinstance(address, dict) else None
+    return next((item for item in urls if isinstance(item, str)), None) if isinstance(urls, list) else None
+
+
+def _caption_language(detail: dict) -> str | None:
+    infos = (detail.get("video") or {}).get("cla_info", {}) or {}
+    tracks = infos.get("caption_infos") if isinstance(infos, dict) else None
+    track = next((item for item in tracks or [] if isinstance(item, dict) and item.get("language_code")), None)
+    language = track["language_code"] if track else detail.get("desc_language")
+    return language if isinstance(language, str) and language else None
+
+
+def _is_youtube_host(url: str) -> bool:
+    host = (urlsplit(url.strip()).hostname or "").casefold().rstrip(".")
+    return host in {"youtu.be", "youtube.com"} or host.endswith(".youtube.com")
+
+
+def _platform_for_url(url: str) -> str:
+    if _is_youtube_host(url):
+        return "youtube"
+    return "tiktok" if "tiktok.com" in url else "instagram"
+
+
+def _string(value: object) -> str | None:
+    return value.strip() or None if isinstance(value, str) else None
+
+
+def _youtube_thumbnail(value: object) -> str | None:
+    if isinstance(value, list):
+        return next((found for item in value if (found := _youtube_thumbnail(item))), None)
+    if isinstance(value, dict):
+        return _string(value.get("url"))
+    return _string(value)
+
+
+def _youtube_links(description: str, links: object) -> list[str]:
+    declared = [
+        _string(item.get("url") if isinstance(item, dict) else item)
+        for item in (links if isinstance(links, list) else [])
+    ]
+    return list(dict.fromkeys([link for link in declared if link] + _URL_RE.findall(description)))
+
+
+def _youtube_canonical_url(data: dict, url: str) -> str:
+    video_id = _string(data.get("id")) or youtube_video_id(url)
+    if not video_id:
+        return url
+    if data.get("type") == "short":
+        return f"https://www.youtube.com/shorts/{video_id}"
+    return f"https://www.youtube.com/watch?v={video_id}"
+
+
+def _parse_youtube_response(data: dict, url: str) -> ReelMetadata:
+    title = _string(data.get("title")) or ""
+    body = _string(data.get("description")) or ""
+    description = f"{title}\n\n{body}".strip()
+    channel = data.get("channel") if isinstance(data.get("channel"), dict) else {}
+    uploader = data.get("uploader") if isinstance(data.get("uploader"), dict) else {}
+    handle = _string(channel.get("handle")) or _string(uploader.get("author"))
+    creator_id = _string(channel.get("id")) or _string(uploader.get("channelId"))
+    duration = data.get("durationMs")
+
+    return ReelMetadata(
+        source_url=url,
+        canonical_url=_youtube_canonical_url(data, url),
+        description=description,
+        thumbnail_url=_youtube_thumbnail(data.get("thumbnail")),
+        creator_handle=handle.removeprefix("@") if handle else None,
+        creator_id=creator_id,
+        video_url=None,
+        linked_urls=_youtube_links(body, data.get("descriptionLinks")),
+        raw_response=data,
+        comments=[],
+        video_id=_string(data.get("id")) or youtube_video_id(url),
+        duration_ms=duration if isinstance(duration, int) and not isinstance(duration, bool) else None,
+        title=clean_youtube_title(title),
+    )
 
 
 def parse_scrapecreators_reel_response(data: dict, url: str) -> ReelMetadata:
-    platform = "tiktok" if "tiktok.com" in url else "instagram"
+    platform = _platform_for_url(url)
+    if platform == "youtube":
+        return _parse_youtube_response(data, url)
 
-    if platform == "tiktok":
+    video_id = duration_ms = transcript = speech_detected = language = None
+    if platform == "tiktok" and isinstance(data.get("aweme_detail"), dict):
+        detail = data["aweme_detail"]
+        video = detail.get("video") or {}
+        author = detail.get("author") or {}
+        description = detail.get("desc") or ""
+        thumbnail_url = _jpeg_first((video.get("cover") or {}).get("url_list"))
+        creator_handle = author.get("unique_id")
+        creator_id = author.get("uid") or detail.get("author_user_id")
+        video_url = _first_url(video.get("play_addr"))
+        canonical_url = detail.get("url") or url
+        video_id = tiktok_video_id_from_response(data)
+        duration = video.get("duration")
+        duration_ms = duration if isinstance(duration, int) and not isinstance(duration, bool) else None
+        raw_transcript = data.get("transcript")
+        transcript = vtt_to_text(raw_transcript) if isinstance(raw_transcript, str) else None
+        speech_detected = _speech_detected(detail)
+        language = _caption_language(detail)
+    elif platform == "tiktok":
         description = data.get("desc", "") or ""
         thumbnail_url = data.get("cover", data.get("dynamicCover"))
         creator_handle = (data.get("author") or {}).get("uniqueId")
@@ -100,6 +268,11 @@ def parse_scrapecreators_reel_response(data: dict, url: str) -> ReelMetadata:
         linked_urls=linked_urls,
         raw_response=data,
         comments=normalized_comments,
+        video_id=video_id,
+        duration_ms=duration_ms,
+        transcript=transcript,
+        speech_detected=speech_detected,
+        language=language,
     )
 
 
@@ -110,14 +283,12 @@ class ScrapeCreatorsClient:
             "x-cache-max-age": "30d",
         }
 
-    def _platform(self, url: str) -> str:
-        if "tiktok.com" in url:
-            return "tiktok"
-        return "instagram"
-
-    async def _get(self, endpoint: str, url: str) -> dict:
-        async with httpx.AsyncClient(timeout=httpx.Timeout(20, connect=8)) as client:
-            async with client.stream("GET", endpoint, headers=self._headers, params={"url": url}) as response:
+    async def _get(
+        self, endpoint: str, url: str, extra_params: dict[str, str] | None = None,
+        timeout: httpx.Timeout = _DEFAULT_TIMEOUT,
+    ) -> dict:
+        async with httpx.AsyncClient(timeout=timeout) as client:
+            async with client.stream("GET", endpoint, headers=self._headers, params={"url": url, **(extra_params or {})}) as response:
                 if response.is_error:
                     await response.aread()
                     raise ScrapeCreatorsHttpError(response, endpoint)
@@ -137,14 +308,23 @@ class ScrapeCreatorsClient:
         return response.json()
 
     async def fetch_reel(self, url: str) -> ReelMetadata:
-        platform = self._platform(url)
-        endpoint = (
-            f"{_BASE}/v1/tiktok/video" if platform == "tiktok"
-            else f"{_BASE}/v1/instagram/post"
-        )
-        data = await self._get(endpoint, url)
+        platform = _platform_for_url(url)
+        if platform == "youtube":
+            data = await self._get(f"{_BASE}/v1/youtube/video", url, {"cache_max_age": _YOUTUBE_CACHE_MAX_AGE})
+        elif platform == "tiktok":
+            data = await self._get(f"{_BASE}/v2/tiktok/video", url, {"get_transcript": "true"})
+        else:
+            data = await self._get(f"{_BASE}/v1/instagram/post", url)
 
         return parse_scrapecreators_reel_response(data, url)
+
+    async def fetch_youtube_transcript(self, url: str, *, language: str | None = None) -> YoutubeTranscript | None:
+        params = {"cache_max_age": _YOUTUBE_CACHE_MAX_AGE, **({"language": language} if language else {})}
+        data = await self._get(f"{_BASE}/v1/youtube/video/transcript", url, params, timeout=_TRANSCRIPT_TIMEOUT)
+        text = _string(data.get("transcript_only_text"))
+        if text is None:
+            return None
+        return YoutubeTranscript(text=text, language=_string(data.get("language")))
 
 
 scraper = ScrapeCreatorsClient()

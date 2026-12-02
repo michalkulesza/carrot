@@ -338,6 +338,19 @@ class AllergenSubstituteCache(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
 
 
+class TranscriptCache(Base):
+    __tablename__ = "transcript_cache"
+
+    platform: Mapped[str] = mapped_column(String(20), primary_key=True)
+    video_id: Mapped[str] = mapped_column(String(64), primary_key=True)
+    transcript: Mapped[str] = mapped_column(Text, nullable=False)
+    language: Mapped[str | None] = mapped_column(String(32), nullable=True)
+    source: Mapped[str] = mapped_column(String(30), nullable=False)
+    model: Mapped[str | None] = mapped_column(String(60), nullable=True)
+    audio_seconds: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False, server_default=func.now())
+
+
 # ── Gemini extraction schema ──────────────────────────────────────────────────
 
 class Ingredient(BaseModel):

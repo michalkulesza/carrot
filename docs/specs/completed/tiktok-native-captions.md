@@ -47,6 +47,26 @@ Many recipe TikToks have only music. Today we download and transcribe them anywa
 - When `speech_detected` is `True` or `None` and there is no caption transcript: today's Gemini path runs unchanged.
 - Do not add `media_url_unavailable` to capture errors in this case; the video URL exists, we just chose not to use it.
 
+### Recipe name from the caption (decided 2026-12-02, hybrid rule; also applies to Instagram)
+
+TikTok (`aweme_detail.desc`, or v1 `desc`) and Instagram (`edge_media_to_caption` first node text, i.e. `ReelMetadata.description`) share one post-extraction rule, `production._with_social_title` -> `video_titles.caption_title_override(extracted_title, caption)`. YouTube instead always uses its cleaned video title (`youtube-import.md`).
+
+1. **Caption body:** strip the ScrapeCreators Instagram wrapper (`13K likes, 99 comments - handle on May 1, 2026: "<caption>".`). Caption matching and the first sentence use only this text: no comments, linked pages or transcript.
+2. **Keep a linked-page title:** if the extractor's title has a `title_references` entry pointing at `linked_page:N` evidence (an `h1`/JSON-LD title from a fetched creator-linked recipe page), keep it and its references as-is, even when it is not in the caption.
+3. **Keep a caption-grounded extractor title:** normalize both the extractor's title and the caption body (NFC, casefold, diacritics kept, every non-alphanumeric character incl. punctuation and emoji -> space, whitespace collapsed). If the title appears in the caption as a whole-word substring, keep the extractor's title and its `title_references` unchanged.
+4. **Otherwise use the first sentence** (`caption_title`):
+   - remove `#hashtags` and `@mentions`;
+   - a sentence ends at `. ! ? …` followed by whitespace or the end (so `1.5` and URLs don't split), at a line break, or after an emoji run followed by whitespace and a capital letter (`pasta🍝🤤 This pasta...`);
+   - emojis attached after the end punctuation stay (`ramen!🍜` -> `ramen🍜`), and the punctuation itself is dropped;
+   - sentences with no letters or digits (a leading `🥚`, `♡`, `⇩`) are skipped;
+   - collapse whitespace, trim, and cap at 80 characters on a word boundary with no ellipsis.
+   The override replaces `title` and clears `title_references`, since the cleaned text is not a verbatim evidence span.
+5. **If the first sentence is empty, keep the extractor's title.**
+
+Order: linked-page title -> title found in caption -> caption first sentence -> extractor title. Decided: no extra Gemini call for naming. Hooks are accepted for caption-only recipes; they affect about 25% of the caption-only Instagram captures (11 of 44).
+
+Observed on the 44 Instagram captures: the reviewed expectations have `title: null` for all of them. Caption-only social extraction produces no title; titles only come from merged linked pages (HTML `h1`/JSON-LD). So for these captures the result equals the first-sentence rule: about 25 clean dish names, 8 dish names with an extra phrase, and 11 hooks ("GUARDA ESTA", "Lepszych nie zjecie", "Przepis obowiązkowo do zapisania", ...).
+
 ## Non-goals
 
 - No ScrapeCreators AI transcription (`/v1/tiktok/video/transcript` with `use_ai_as_fallback`): 1 credit up to 2 min but 10 credits/min beyond, ~15x our Gemini cost for long videos.

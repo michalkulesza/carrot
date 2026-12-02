@@ -19,7 +19,7 @@ from api.services import gemini
 from api.services.extraction_v2.adapters import GeminiAudioEvidenceExtractor
 from api.services.extraction_v2.challenge import looks_like_bot_challenge
 from api.services.extraction_v2.contracts import (
-    Capture, Comment, ExtractionOutcome, FailureReason, FailedOutcome,
+    Capture, Comment, ExtractedRecipe, ExtractionOutcome, FailureReason, FailedOutcome,
     ExtractionStage, HtmlPayload, ImageTextPayload, SocialPayload, TextPayload, TraceEvent,
 )
 from api.services.extraction_v2.extractor import RecipeEvidenceExtractor
@@ -28,14 +28,17 @@ from api.services.extraction_v2.gemini_selection import (
 )
 from api.services.extraction_v2.language import LinguaLanguageDetector
 from api.services.extraction_v2.orchestrator import (
-    ExtractionDependencies, ExtractionOrchestrator,
+    NATIVE_CAPTIONS_SOURCE, ExtractionDependencies, ExtractionOrchestrator,
 )
 from api.services.extraction_v2.sources import (
-    BROWSER_HEADERS, GeminiTranscriptionProvider, HttpLinkedPageProvider,
-    is_safe_public_destination,
+    BROWSER_HEADERS, GeminiTranscriptionProvider, HttpLinkedPageProvider, PlatformTranscriptionProvider,
+    ScrapeCreatorsTranscriptionProvider, is_safe_public_destination,
 )
 from api.services.monitoring import log_fetch_attempt, report_residential_failure
-from api.services.scraper import scraper
+from api.services.scraper import ReelMetadata, scraper
+from api.services.transcript_cache import CachedTranscriptionProvider, TranscriptStore
+from api.services.video_identity import VideoIdentity, canonicalize_youtube_url, response_video_identity
+from api.services.video_titles import caption_title_override
 from api.services.html_renderer import RendererFailure, render_url
 
 log = logging.getLogger(__name__)
@@ -54,11 +57,11 @@ ExtractingCallback = Callable[[], Awaitable[None]]
 _MAX_HTML_BYTES = 2 * 1024 * 1024
 _MAX_REDIRECTS = 5
 _CHALLENGE_STATUSES = (202, 403, 429, 503)
-_SOCIAL_SUFFIXES = ("instagram.com", "tiktok.com")
+_SOCIAL_SUFFIXES = ("instagram.com", "tiktok.com", "youtube.com", "youtu.be")
 # Must stay in sync with UNSUPPORTED_HOST_SUFFIXES in packages/shared/src/utils/importSource.ts
-# and apps/mobile/targets/share/UnsupportedHosts.swift.
+# and apps/mobile/targets/share/UnsupportedHosts.swift. music.youtube.com is still blocked.
 _UNSUPPORTED_SOCIAL_SUFFIXES = (
-    "facebook.com", "fb.watch", "youtube.com", "youtu.be", "pinterest.com",
+    "facebook.com", "fb.watch", "music.youtube.com", "pinterest.com",
     "x.com", "twitter.com", "snapchat.com",
 )
 
@@ -86,7 +89,10 @@ def create_production_orchestrator(usage: gemini.UsageTracker) -> ExtractionOrch
         extractor=extractor,
         language_detector=LinguaLanguageDetector(),
         linked_page_provider=HttpLinkedPageProvider(),
-        transcription_provider=GeminiTranscriptionProvider(),
+        transcription_provider=CachedTranscriptionProvider(
+            PlatformTranscriptionProvider(GeminiTranscriptionProvider(), ScrapeCreatorsTranscriptionProvider()),
+            TranscriptStore(),
+        ),
         audio_evidence_extractor=GeminiAudioEvidenceExtractor(usage=usage),
     ))
 
@@ -246,6 +252,38 @@ def _og_image(html: str, base_url: str) -> str | None:
     return url if url and urlsplit(url).scheme in ("http", "https") else None
 
 
+async def _cache_native_captions(identity: VideoIdentity, metadata: ReelMetadata) -> None:
+    audio_seconds = metadata.duration_ms // 1000 if metadata.duration_ms else None
+    try:
+        await TranscriptStore().put(
+            identity, metadata.transcript, source=NATIVE_CAPTIONS_SOURCE, model=None,
+            language=metadata.language, audio_seconds=audio_seconds,
+        )
+    except Exception:
+        log.warning("event=transcript_cache_write_failed", exc_info=True)
+
+
+def _title_from_linked_page(recipe: ExtractedRecipe) -> bool:
+    return bool(recipe.title) and any(
+        reference.evidence_id.startswith("linked_page:") for reference in recipe.title_references
+    )
+
+
+def _with_social_title(outcome: ExtractionOutcome, metadata: ReelMetadata, *, is_youtube: bool) -> ExtractionOutcome:
+    if isinstance(outcome, FailedOutcome):
+        return outcome
+
+    if not is_youtube and _title_from_linked_page(outcome.recipe):
+        return outcome
+
+    title = metadata.title if is_youtube else caption_title_override(outcome.recipe.title, metadata.description)
+    if title is None:
+        return outcome
+
+    recipe = outcome.recipe.model_copy(update={"title": title, "title_references": []})
+    return outcome.model_copy(update={"recipe": recipe})
+
+
 async def acquire_and_extract_url(
     url: str, usage: gemini.UsageTracker, *, on_extracting: ExtractingCallback | None = None,
 ) -> tuple[ExtractionOutcome, ImportMetadata, dict]:
@@ -253,6 +291,12 @@ async def acquire_and_extract_url(
         return _failure(url, FailureReason.INVALID_INPUT, ExtractionStage.INPUT), ImportMetadata(source_url=url), {}
     host = (urlsplit(url).hostname or "").casefold().rstrip(".")
     if _host_matches(host, _SOCIAL_SUFFIXES):
+        is_youtube = _host_matches(host, ("youtube.com", "youtu.be"))
+        if is_youtube:
+            canonical_youtube_url = canonicalize_youtube_url(url)
+            if canonical_youtube_url is None:
+                return _failure(url, FailureReason.UNSUPPORTED_SOURCE, ExtractionStage.INPUT), ImportMetadata(source_url=url), {}
+            url = canonical_youtube_url
         try:
             metadata = await scraper.fetch_reel(url)
         except Exception:
@@ -262,17 +306,29 @@ async def acquire_and_extract_url(
         capture_errors = []
         if not metadata.description.strip():
             capture_errors.append("caption_unavailable")
-        if safe_video is None:
+        if safe_video is None and not is_youtube:
             capture_errors.append("media_url_unavailable")
+        identity = response_video_identity(url, metadata.raw_response)
+        audio_identity = {"platform": identity.platform, "video_id": identity.video_id} if identity else None
+        if identity and metadata.transcript:
+            await _cache_native_captions(identity, metadata)
+        audio_status = "transcript_provider" if is_youtube else "available" if safe_video else "unavailable"
         envelope = SocialPayload(
             schema_version=1, kind="social", source_url=metadata.canonical_url,
             capture=Capture(status="partial" if capture_errors else "complete", errors=capture_errors),
             scrapecreators_response=metadata.raw_response, comments=comments,
-            audio={"video_url": safe_video, "status": "available" if safe_video else "unavailable"},
+            audio={
+                "video_url": safe_video, "identity": audio_identity, "duration_ms": metadata.duration_ms,
+                "transcript": metadata.transcript,
+                "transcript_source": NATIVE_CAPTIONS_SOURCE if metadata.transcript else None,
+                "speech_detected": metadata.speech_detected,
+                "status": audio_status,
+            },
         ).model_dump(mode="json")
         if on_extracting is not None:
             await on_extracting()
         outcome = await create_production_orchestrator(usage).extract(envelope)
+        outcome = _with_social_title(outcome, metadata, is_youtube=is_youtube)
         source_capture = {
             "schema_version": 1, "kind": "social", "raw_response": metadata.raw_response,
             "capture": envelope["capture"],

@@ -27,7 +27,8 @@ flowchart TD
         adapter[Reuse ScrapeCreators response parser<br/>caption, creator, thumbnail, video URL, linked URLs]
         authorship[Verify creator authorship<br/>include only creator comments/replies]
         evidence[Order and select evidence<br/>caption, then verified creator content, linked page, transcript]
-        fetchLinked[Fetch linked recipe page]
+        fetchLinked[Fetch up to 3 linked pages<br/>non-recipe hosts skipped, recipe-labelled links first]
+        transcript[Transcript fallback<br/>transcript cache Postgres before Gemini]
         cleaner[HTML cleaner<br/>remove page chrome; retain recipe structure]
         normalize[Normalize selected text<br/>and retain provenance]
         completeness{Complete recipe?}
@@ -36,6 +37,7 @@ flowchart TD
         socialPayload --> adapter --> authorship --> evidence
         rawHtml --> cleaner
         evidence -->|linked URL selected| fetchLinked --> cleaner
+        evidence -->|caption and links incomplete| transcript --> evidence
         evidence -->|caption, verified creator text, transcript| normalize
         cleaner -->|cleaned body HTML| v2html
         normalize -->|normalized plain text| v2text

@@ -25,14 +25,15 @@ from api.services.extraction_v2.extractor import parse_yield_servings
 from api.services.extraction_v2.lexicons import heading_kind, looks_like_ingredient, looks_like_step
 from api.services.extraction_v2.merge import has_ingredients, has_instructions, merge_recipes, recipes_can_merge
 from api.services.extraction_v2.sources import (
-    LinkedPageProvider, TextSegment, TranscriptionProvider, is_safe_http_url, normalize_segments,
+    URL_IN_TEXT, LinkedPageProvider, TextSegment, TranscriptionProvider, TranscriptionRequest, is_safe_http_url, normalize_segments,
     parse_social_metadata, text_segments, unique_safe_links, verified_creator_comments,
 )
 from api.services.html_cleaner import clean_html_body
+from api.services.video_identity import VideoIdentity
 
 log = logging.getLogger(__name__)
 MAX_LINKED_PAGES = 3
-_URL_IN_TEXT = re.compile(r"https?://[^\s<>()]+", re.IGNORECASE)
+NATIVE_CAPTIONS_SOURCE = "tiktok_captions"
 
 
 def _ground_image_title(recipe: ExtractedRecipe, source: ExtractionInput) -> ExtractedRecipe:
@@ -101,6 +102,14 @@ def _ground_image_title(recipe: ExtractedRecipe, source: ExtractionInput) -> Ext
         "title": " ".join(line[0] for line in candidate),
         "title_references": [text_reference(source, start, end) for _, start, end in candidate],
     })
+
+
+def _transcription_request(payload: SocialPayload) -> TranscriptionRequest:
+    audio_identity = payload.audio.identity
+    identity = VideoIdentity(audio_identity.platform, audio_identity.video_id) if audio_identity else None
+    return TranscriptionRequest(
+        video_url=payload.audio.video_url, identity=identity, duration_ms=payload.audio.duration_ms, source_url=str(payload.source_url),
+    )
 
 
 def _supported_social_segments(
@@ -271,7 +280,11 @@ class ExtractionOrchestrator:
             self._dependencies.audio_evidence_extractor
             and (
                 payload.audio.transcript
-                or (payload.audio.video_url and self._dependencies.transcription_provider)
+                or (
+                    (payload.audio.video_url or payload.audio.identity)
+                    and payload.audio.speech_detected is not False
+                    and self._dependencies.transcription_provider
+                )
             )
         )
         deferred_language_reason: FailureReason | None = None
@@ -339,12 +352,13 @@ class ExtractionOrchestrator:
         creator_comment_links = [
             match.group(0).rstrip(".,;:!?) ]}")
             for comment in verified
-            for match in _URL_IN_TEXT.finditer(comment.text)
+            for match in URL_IN_TEXT.finditer(comment.text)
         ]
         links, skipped = unique_safe_links(
             [*metadata.linked_urls, *creator_comment_links],
             metadata.canonical_url,
             MAX_LINKED_PAGES,
+            "\n".join([metadata.description, *(comment.text for comment in verified)]),
         )
         trace.extend(TraceEvent(stage=ExtractionStage.LINKED_PAGE, event="link_skipped", detail=item) for item in skipped)
         if self._dependencies.linked_page_provider:
@@ -394,13 +408,18 @@ class ExtractionOrchestrator:
                     return self._classify(source_url, recipe, evidence, trace)
 
         transcript = payload.audio.transcript
-        if not transcript and payload.audio.video_url and self._dependencies.transcription_provider:
+        if transcript and payload.audio.transcript_source == NATIVE_CAPTIONS_SOURCE:
+            trace.append(TraceEvent(stage=ExtractionStage.TRANSCRIPT, event="native_captions_used"))
+        elif not transcript and payload.audio.speech_detected is False:
+            trace.append(TraceEvent(stage=ExtractionStage.TRANSCRIPT, event="no_speech_detected"))
+        elif not transcript and (payload.audio.video_url or payload.audio.identity) and self._dependencies.transcription_provider:
             try:
-                transcript = await self._dependencies.transcription_provider.transcribe(payload.audio.video_url)
+                transcript = await self._dependencies.transcription_provider.transcribe(_transcription_request(payload))
                 trace.append(TraceEvent(stage=ExtractionStage.TRANSCRIPT, event="transcribed"))
             except Exception as error:
                 last_operational_failure = (FailureReason.TRANSCRIPTION_FAILED, ExtractionStage.TRANSCRIPT)
-                trace.append(TraceEvent(stage=ExtractionStage.TRANSCRIPT, event="transcription_failed", detail=type(error).__name__))
+                detail = getattr(error, "trace_detail", None) or type(error).__name__
+                trace.append(TraceEvent(stage=ExtractionStage.TRANSCRIPT, event="transcription_failed", detail=detail))
         if transcript and self._dependencies.audio_evidence_extractor:
             language = self._dependencies.language_detector.detect(transcript)
             source = EvidenceSource(id="transcript:0", kind=EvidenceKind.TRANSCRIPT, source_url=source_url, text=transcript, language=language)

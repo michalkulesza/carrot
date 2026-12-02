@@ -18,6 +18,7 @@ from api.services.extraction_v2.evidence import reference_matches
 from api.services.extraction_v2.gemini_selection import HybridTextExtractor
 from api.services.extraction_v2.language import LinguaLanguageDetector
 from api.services.extraction_v2.orchestrator import ExtractionDependencies, ExtractionOrchestrator
+from api.services.scraper import parse_scrapecreators_reel_response
 
 CAPTURE_DIR = Path(__file__).parent / "captured-payloads"
 EXPECTATIONS_PATH = Path(__file__).parent / "fixtures" / "extraction_v2" / "expectations.json"
@@ -33,6 +34,21 @@ class _ReviewedSelection:
 
     async def select(self, source: object) -> TextSelection:
         return self._selection
+
+
+def _load_capture(path: Path) -> dict[str, Any]:
+    document = json.loads(path.read_text(encoding="utf-8"))
+    if "kind" in document or "aweme_detail" not in document:
+        return document
+    metadata = parse_scrapecreators_reel_response(document, document["aweme_detail"]["url"])
+    return {
+        "schema_version": 1, "kind": "social", "source_url": metadata.canonical_url,
+        "capture": {"status": "complete", "errors": []}, "scrapecreators_response": document,
+        "audio": {
+            "video_url": metadata.video_url, "transcript": metadata.transcript,
+            "speech_detected": metadata.speech_detected, "status": "available",
+        },
+    }
 
 
 def _captures() -> list[Path]:
@@ -157,7 +173,7 @@ def _assert_subset(expected: object, actual: object, path: str = "result") -> No
 async def test_captured_payload(capture_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     """Keep reviewed captures exact when audio output is replayable or unnecessary."""
 
-    payload = json.loads(capture_path.read_text(encoding="utf-8"))
+    payload = _load_capture(capture_path)
     SOURCE_PAYLOAD_ADAPTER.validate_python(payload)
     expected = _expectations().get(capture_path.name)
     response_path = _audio_response_path(capture_path)
@@ -205,7 +221,7 @@ async def test_every_capture_has_an_offline_execution_smoke(
 ) -> None:
     """Every captured envelope validates and reaches a legal outcome offline."""
 
-    payload = json.loads(capture_path.read_text(encoding="utf-8"))
+    payload = _load_capture(capture_path)
     SOURCE_PAYLOAD_ADAPTER.validate_python(payload)
     monkeypatch.setattr(gemini, "_build_client", _block_gemini_client)
     outcome = await ExtractionOrchestrator(ExtractionDependencies(
