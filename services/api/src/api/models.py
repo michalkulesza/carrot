@@ -6,7 +6,7 @@ from enum import StrEnum
 from typing import Any, Literal
 
 from pydantic import BaseModel, Field, computed_field, field_validator, model_validator
-from sqlalchemy import JSON, Boolean, CheckConstraint, Column, Date, ForeignKey, Index, Integer, SmallInteger, String, DateTime, Table, Text, UniqueConstraint, func, text
+from sqlalchemy import JSON, Boolean, CheckConstraint, Column, Date, Float, ForeignKey, Index, Integer, SmallInteger, String, DateTime, Table, Text, UniqueConstraint, func, text
 from sqlalchemy.types import UserDefinedType
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID as PG_UUID
@@ -73,6 +73,7 @@ class AllergenFlag(BaseModel):
     substitute_applied: bool = False
     original_display: str | None = None
     original_values: dict[str, str] | None = None
+    original_conversions: dict[str, dict[str, Any] | None] | None = None
     linked_allergens: list[str] | None = None
 
 
@@ -371,6 +372,8 @@ class RecipeComponent(BaseModel):
     steps: list[str] = []
     metric_ingredients: list[str] = []
     imperial_ingredients: list[str] = []
+    metric_ingredient_conversions: list[dict[str, Any] | None] = []
+    imperial_ingredient_conversions: list[dict[str, Any] | None] = []
     metric_steps: list[str] = []
     imperial_steps: list[str] = []
     shopping_list_categories: list[ShoppingCategory] = []
@@ -508,6 +511,8 @@ class SaveComponent(BaseModel):
     steps: list[str]
     metric_ingredients: list[str] | None = None
     imperial_ingredients: list[str] | None = None
+    metric_ingredient_conversions: list[dict[str, Any] | None] | None = None
+    imperial_ingredient_conversions: list[dict[str, Any] | None] | None = None
     metric_steps: list[str] | None = None
     imperial_steps: list[str] | None = None
     ingredient_flags: list[AllergenFlag] | None = None
@@ -759,7 +764,7 @@ class UserPreferencesUpdate(BaseModel):
     auto_substitute: bool | None = None
     personal_allergens: list[str] | None = None
     language: str | None = None
-    unit_system: str | None = None
+    unit_system: Literal["metric", "imperial", "original"] | None = None
     shopping_categories: list[ShoppingCategory] | None = None
     show_completed_shopping_items: bool | None = None
     analytics_consent: bool | None = None
@@ -1087,3 +1092,58 @@ class LiveActivitySchedule(Base):
     content_state: Mapped[dict] = mapped_column(JSON, nullable=False)
     sent_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
+class FdcFood(Base):
+    __tablename__ = "fdc_foods"
+
+    fdc_id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
+    description: Mapped[str] = mapped_column(Text, nullable=False)
+    food_category: Mapped[str | None] = mapped_column(Text, nullable=True)
+
+
+class FdcPortion(Base):
+    __tablename__ = "fdc_portions"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=False)
+    fdc_id: Mapped[int] = mapped_column(
+        Integer, ForeignKey("fdc_foods.fdc_id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    measure: Mapped[str] = mapped_column(Text, nullable=False)
+    gram_weight: Mapped[float] = mapped_column(Float, nullable=False)
+    amount: Mapped[float | None] = mapped_column(Float, nullable=True)
+
+
+class IngredientConversion(Base):
+    __tablename__ = "ingredient_conversions"
+    __table_args__ = (
+        CheckConstraint("unit IN ('ml', 'g')", name="ck_ingredient_conversions_unit"),
+        CheckConstraint("source IN ('fdc', 'alias', 'llm_estimate', 'manual')", name="ck_ingredient_conversions_source"),
+    )
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
+    normalized_name: Mapped[str] = mapped_column(Text, nullable=False, unique=True)
+    unit: Mapped[str] = mapped_column(String(2), nullable=False)
+    grams_per_cup: Mapped[float | None] = mapped_column(Float, nullable=True)
+    fdc_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("fdc_foods.fdc_id"), nullable=True)
+    fdc_portion_id: Mapped[int | None] = mapped_column(Integer, ForeignKey("fdc_portions.id"), nullable=True)
+    source: Mapped[str] = mapped_column(String(16), nullable=False)
+    verified: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
+
+
+class ConversionSeedState(Base):
+    __tablename__ = "conversion_seed_state"
+
+    key: Mapped[str] = mapped_column(String(64), primary_key=True)
+    value: Mapped[str] = mapped_column(Text, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow, nullable=False)
+
+
+class IngredientConversionFailure(Base):
+    __tablename__ = "ingredient_conversion_failures"
+
+    normalized_name: Mapped[str] = mapped_column(Text, primary_key=True)
+    reason: Mapped[str] = mapped_column(String(64), nullable=False)
+    retry_after: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)

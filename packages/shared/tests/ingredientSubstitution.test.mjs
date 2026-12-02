@@ -39,3 +39,29 @@ test('missing arrays and legacy flags fall back to complete ingredient text', ()
   assert.deepEqual(restored.metric_ingredients, ['100 g peanut butter', '1 banana'])
   assert.equal(substituteIngredient(original, original.ingredients, 1, true), original)
 })
+
+test('apply clears the conversion entry for the substituted line only', () => {
+  const conversion = { original_qty: 3.5, original_unit: 'oz', converted_qty: 100, converted_unit: 'g', kind: 'weight', cup_ml: null }
+  const original = { ...component(), metric_ingredient_conversions: [conversion, null], imperial_ingredient_conversions: [null, conversion] }
+  const applied = substituteIngredient(original, original.ingredients, 0, true)
+  assert.deepEqual(applied.metric_ingredient_conversions, [null, null])
+  assert.deepEqual(applied.imperial_ingredient_conversions, [null, conversion])
+  const restored = substituteIngredient(applied, ['60 g tahini', '1 banana'], 0, false)
+  assert.deepEqual(restored.metric_ingredient_conversions, [conversion, null])
+  assert.deepEqual(restored.imperial_ingredient_conversions, [null, conversion])
+  assert.equal(restored.ingredient_flags[0].original_conversions, null)
+})
+
+test('restore brings back a conversion parked by a server-side auto-substitute', () => {
+  const conversion = { original_qty: 1, original_unit: 'cup', converted_qty: 235, converted_unit: 'ml', kind: 'volume', cup_ml: 236.6 }
+  const applied = {
+    ...component(),
+    ingredients: ['60 g tahini', '1 banana'],
+    metric_ingredient_conversions: [null, null],
+    ingredient_flags: [{ allergen: 'peanuts', substitute: '60 g tahini', substitute_applied: true, original_display: '1 cup milk',
+      original_values: { metric_ingredients: '235 ml milk' }, original_conversions: { metric_ingredient_conversions: conversion } }, null],
+  }
+  const restored = substituteIngredient(applied, applied.ingredients, 0, false)
+  assert.deepEqual(restored.metric_ingredients, ['235 ml milk', '1 banana'])
+  assert.deepEqual(restored.metric_ingredient_conversions, [conversion, null])
+})

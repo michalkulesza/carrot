@@ -2,19 +2,28 @@ import { useMemo, useState } from 'react'
 import { ChevronDown, ChevronUp } from 'react-feather'
 import { useTranslation } from 'react-i18next'
 import type { SaveComponent } from '@carrot/shared/types'
+import {
+  getVariantSteps,
+  hasIngredientConversions,
+  resolveUnitMode,
+} from '@carrot/shared/utils/unitConversions'
 import { getIngredientQuantityCount } from '@carrot/shared/utils/ingredientUtils'
 import {
   INTERNAL_COMPONENT_NAMES,
   TEXT_SIZE_CLASSES,
   displayIngredientWithLocalizedUnit,
-  getMetricCupHint,
+  getConversionAt,
   getScaledIngredientValues,
 } from './helpers'
+import ConversionLegend from './ConversionLegend'
+import ConversionMarker from './ConversionMarker'
+import { formatIngredientParts } from '../../utils/ingredientDisplay'
 import StepText from './StepText'
 
 interface ViewComponentProps {
   comp: SaveComponent
   unitSystem: string
+  showOriginal?: boolean
   single: boolean
   recipeId: string
   recipeTitle: string
@@ -35,6 +44,7 @@ interface ViewComponentProps {
 const ViewComponent = ({
   comp,
   unitSystem,
+  showOriginal = false,
   single,
   recipeId,
   recipeTitle,
@@ -52,26 +62,26 @@ const ViewComponent = ({
   showGroupHeader = true,
 }: ViewComponentProps) => {
   const { t } = useTranslation()
+  const translateUnit = (unit: string, qty: string) =>
+    t(`units.${unit}`, {
+      count:
+        ['cl', 'piece', 'sprig', 'leaf', 'sheet'].includes(unit) && qty
+          ? getIngredientQuantityCount(qty)
+          : 1,
+      defaultValue: unit,
+    })
   const formatIngredient = (ingredient: string) =>
-    displayIngredientWithLocalizedUnit(ingredient, (unit, qty) =>
-      t(`units.${unit}`, {
-        count:
-          ['cl', 'piece', 'sprig', 'leaf', 'sheet'].includes(unit) && qty
-            ? getIngredientQuantityCount(qty)
-            : 1,
-        defaultValue: unit,
-      })
-    )
+    displayIngredientWithLocalizedUnit(ingredient, translateUnit)
   const [ingredientsExpanded, setIngredientsExpanded] = useState(true)
   const displayName = INTERNAL_COMPONENT_NAMES.has(comp.name) ? '' : comp.name
+  const mode = resolveUnitMode(unitSystem, showOriginal)
   const ingredients = useMemo(
-    () => getScaledIngredientValues(comp, unitSystem, servingScale),
-    [comp, servingScale, unitSystem]
+    () => getScaledIngredientValues(comp, mode, servingScale),
+    [comp, servingScale, mode]
   )
-  const steps =
-    unitSystem === 'imperial'
-      ? (comp.imperial_steps ?? comp.steps)
-      : (comp.metric_steps ?? comp.steps)
+  const steps = getVariantSteps(comp, mode)
+  const showLegend =
+    !showOriginal && hasIngredientConversions([comp], unitSystem)
 
   const allIngredientsAdded = ingredients.every((_, i) =>
     sessionAdded?.has(`${componentIndex}-${i}`)
@@ -123,9 +133,14 @@ const ViewComponent = ({
               </button>
             )}
           </div>
+          {showLegend && (
+            <ConversionLegend unitSystem={unitSystem} className="mb-2" />
+          )}
           <ul className="space-y-1 mb-3">
             {ingredients.map((ing, i) => {
               const key = `${componentIndex}-${i}`
+              const conversion = getConversionAt(comp, unitSystem, i)
+              const parts = formatIngredientParts(ing, translateUnit)
               const added = sessionAdded?.has(`${componentIndex}-${i}`) ?? false
               const checked = checkedIngredients.has(key)
               const addButtonLabel = added
@@ -149,8 +164,21 @@ const ViewComponent = ({
                       checked ? 'text-zinc-400 line-through' : ''
                     }`}
                   >
-                    {formatIngredient(ing)}
-                    {getMetricCupHint(comp, i, unitSystem, servingScale, t)}
+                    {conversion ? (
+                      <>
+                        <ConversionMarker
+                          conversion={conversion}
+                          unitSystem={unitSystem}
+                          showOriginal={showOriginal}
+                          servingScale={servingScale}
+                          amount={parts.amount}
+                          name={parts.name}
+                        />{' '}
+                        {parts.name}
+                      </>
+                    ) : (
+                      formatIngredient(ing)
+                    )}
                   </span>
                   {addMode && (
                     <button

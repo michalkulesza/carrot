@@ -1,4 +1,4 @@
-import type { AllergenFlag, SaveComponent } from "../types";
+import type { AllergenFlag, IngredientConversion, IngredientConversionField, SaveComponent } from "../types";
 
 const fields = [
   "shopping_list_ingredients",
@@ -6,11 +6,18 @@ const fields = [
   "imperial_ingredients",
 ] as const;
 
+const conversionFields: IngredientConversionField[] = [
+  "metric_ingredient_conversions",
+  "imperial_ingredient_conversions",
+];
+
 interface SubstitutionComponent {
   ingredient_flags?: (AllergenFlag | null)[] | null;
   shopping_list_ingredients?: string[] | null;
   metric_ingredients?: string[] | null;
   imperial_ingredients?: string[] | null;
+  metric_ingredient_conversions?: (IngredientConversion | null)[] | null;
+  imperial_ingredient_conversions?: (IngredientConversion | null)[] | null;
 }
 
 // The caller supplies serialized ingredients so this also works with editable forms.
@@ -36,6 +43,15 @@ export function substituteIngredient<T extends SubstitutionComponent>(
       : (flag.original_values?.[field] ?? display);
     result[field] = values;
   }
+  // Substitute text carries its own measure, so its conversion entry is parked on the flag until undo.
+  const originalConversions: Partial<Record<IngredientConversionField, IngredientConversion | null>> = {};
+  for (const field of conversionFields) {
+    const entries = component[field];
+    if (!entries || index >= entries.length) continue;
+    originalConversions[field] = entries[index];
+    const restoredEntry = flag.original_conversions?.[field] ?? null;
+    result[field] = entries.map((entry, i) => (i === index ? (apply ? null : restoredEntry) : entry));
+  }
   result.ingredient_flags = (component.ingredient_flags ?? []).map(
     (value, i) =>
       i === index
@@ -45,6 +61,7 @@ export function substituteIngredient<T extends SubstitutionComponent>(
             substitute_applied: apply,
             original_display: apply ? ingredients[index] : null,
             original_values: apply ? originals : null,
+            original_conversions: apply ? originalConversions : null,
           }
         : value,
   );

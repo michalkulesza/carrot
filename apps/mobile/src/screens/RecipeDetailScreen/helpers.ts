@@ -2,6 +2,7 @@ import { parseServings } from '@carrot/shared/utils/servings'
 import type { TFunction } from 'i18next'
 import type {
   AllergenFlag,
+  IngredientConversion,
   IngredientLinkKind,
   RecipeOut,
   RecipeSaveRequest,
@@ -9,7 +10,7 @@ import type {
   ShoppingCategory,
 } from '@carrot/shared/types'
 import { EMPTY_TAXONOMY, type RecipeTaxonomy } from '@carrot/shared/taxonomy'
-import { getImperialCupQty } from '@carrot/shared/utils/ingredientScaling'
+import { getIngredientConversions, getVariantIngredients } from '@carrot/shared/utils/unitConversions'
 import { effectiveAllergenFlag, isAllergenUnchecked, matchedAllergens, matchesActiveAllergen } from '@carrot/shared/utils/allergenKeys'
 import {
   getIngredientQuantityCount,
@@ -192,6 +193,8 @@ export const buildEditRecipeSaveRequest = (recipe: RecipeOut, draft: EditDraft):
         imperial_ingredients: stored?.imperial_ingredients ?? null,
         metric_steps: stored?.metric_steps ?? null,
         imperial_steps: stored?.imperial_steps ?? null,
+        metric_ingredient_conversions: stored?.metric_ingredient_conversions ?? null,
+        imperial_ingredient_conversions: stored?.imperial_ingredient_conversions ?? null,
       }
     }),
     taxonomy: isTaxonomyChanged ? draft.taxonomy : undefined,
@@ -212,6 +215,8 @@ export const buildNewRecipeSaveRequest = (
     imperial_ingredients: null,
     metric_steps: null,
     imperial_steps: null,
+    metric_ingredient_conversions: null,
+    imperial_ingredient_conversions: null,
   })),
   taxonomy: draft.taxonomy,
 })
@@ -258,7 +263,7 @@ export const getCheckingLines = (recipe: RecipeOut): boolean[][] | null =>
 export interface IngredientEntry {
   key: string
   ingredient: string
-  cupHint: string
+  conversion: IngredientConversion | null
   shoppingListValue: string
   shoppingCategory: ShoppingCategory
   allergenFlag: AllergenFlag | null
@@ -272,42 +277,37 @@ export interface IngredientEntry {
   groupName: string | null
 }
 
+export interface UnitView {
+  servingScale: number
+  unitSetting: string
+  showingOriginal: boolean
+}
+
 export interface IngredientGroup {
   key: string
   name: string | null
   entries: IngredientEntry[]
 }
 
-export const getVariantIngredients = (component: SaveComponent, unitSystem: string): string[] =>
-  unitSystem === 'imperial'
-    ? component.imperial_ingredients ?? component.ingredients
-    : component.metric_ingredients ?? component.ingredients
-
-export const getVariantSteps = (component: SaveComponent, unitSystem: string): string[] =>
-  unitSystem === 'imperial' ? component.imperial_steps ?? component.steps : component.metric_steps ?? component.steps
-
 export const buildIngredientGroups = (
   components: SaveComponent[],
-  unitSystem: string,
+  mode: string,
+  unitSetting: string,
   servingScale: number,
-  cupUnit: string,
   recipeChecking: boolean,
 ): IngredientGroup[] =>
   components
     .map((component, componentIndex) => {
-      const entries = getVariantIngredients(component, unitSystem).map((value, ingredientIndex): IngredientEntry => {
+      const conversions = getIngredientConversions(component, unitSetting)
+      const entries = getVariantIngredients(component, mode).map((value, ingredientIndex): IngredientEntry => {
         const ingredient = scaleIngredientQuantity(value, servingScale)
         const originalValue = component.shopping_list_ingredients?.[ingredientIndex]
-        const cupQty =
-          unitSystem === 'imperial'
-            ? null
-            : getImperialCupQty(component.imperial_ingredients?.[ingredientIndex], servingScale, value)
         const flag = component.ingredient_flags?.[ingredientIndex]
 
         return {
           key: `${componentIndex}-${ingredientIndex}`,
           ingredient,
-          cupHint: cupQty ? `${cupQty} ${cupUnit}` : '',
+          conversion: conversions[ingredientIndex] ?? null,
           shoppingListValue: servingScale === 1 && originalValue ? originalValue : ingredient,
           shoppingCategory: component.shopping_list_categories?.[ingredientIndex] ?? 'other',
           allergenFlag: effectiveAllergenFlag(flag) ?? null,

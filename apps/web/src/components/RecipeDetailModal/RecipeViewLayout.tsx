@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next'
 import { trackAllergenCheckingSeen } from '@carrot/shared/analytics'
 import { taxonomyEntries, taxonomyLabel } from '@carrot/shared/taxonomy'
 import type { RecipeOut, SaveComponent } from '@carrot/shared/types'
+import { hasIngredientConversions } from '@carrot/shared/utils/unitConversions'
 import { isAllergenUnchecked } from '@carrot/shared/utils/allergenKeys'
 import { normalizeAllergenKey } from '../../pages/SettingsPage/helpers'
 import { proxyUrl } from '../../utils/imageUtils'
@@ -40,6 +41,8 @@ interface RecipeViewLayoutProps {
   recipe: RecipeOut
   components: SaveComponent[]
   unitSystem: string
+  showOriginal: boolean
+  onToggleShowOriginal: () => void
   servingScale: number
   selectedServings: number | null
   onDecreaseServings: () => void
@@ -94,6 +97,8 @@ const RecipeViewLayout = ({
   recipe,
   components,
   unitSystem,
+  showOriginal,
+  onToggleShowOriginal,
   servingScale,
   selectedServings,
   onDecreaseServings,
@@ -133,6 +138,7 @@ const RecipeViewLayout = ({
   const { items, formatParts } = useUnifiedIngredients(
     components,
     unitSystem,
+    showOriginal,
     servingScale
   )
   const thumbnail = proxyUrl(recipe.thumbnail_url)
@@ -140,6 +146,8 @@ const RecipeViewLayout = ({
   const allAdded =
     items.length > 0 && items.every(({ key }) => sessionAdded.has(key))
   const allergens = getRecipeAllergens(recipe)
+  const hasConversions = hasIngredientConversions(components, unitSystem)
+  const conversionLegend = hasConversions && !showOriginal
 
   const handleToggleStep = (key: string) =>
     setDoneSteps((current) => {
@@ -175,6 +183,8 @@ const RecipeViewLayout = ({
     onRestoreIngredient,
     activeAllergens,
     unitSystem,
+    showOriginal,
+    conversionLegend,
     servingScale,
     shoppingMode,
     sessionAdded,
@@ -190,6 +200,7 @@ const RecipeViewLayout = ({
     <RecipeStepList
       components={components}
       unitSystem={unitSystem}
+      showOriginal={showOriginal}
       recipeId={recipe.id}
       recipeTitle={recipe.title}
       doneSteps={doneSteps}
@@ -252,6 +263,9 @@ const RecipeViewLayout = ({
         onOpenMealPlan={onOpenMealPlan}
         onEdit={onEdit}
         editPending={editPending}
+        showOriginalToggle={unitSystem !== 'original'}
+        showOriginal={showOriginal}
+        onToggleShowOriginal={onToggleShowOriginal}
         desktop={desktop}
       />
       <RecipeSpecSheet

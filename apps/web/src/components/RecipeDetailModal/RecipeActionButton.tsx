@@ -37,7 +37,7 @@ const RecipeActionButton = ({
       className={`${layoutClassName} ${colorClassName} disabled:cursor-wait`}
     >
       <span className="flex">{icon}</span>
-      <span className="relative">
+      <span className="relative text-center leading-tight">
         <span className={labelVisibility}>{label}</span>
         {pending && (
           <span className="absolute inset-0 flex items-center justify-center">

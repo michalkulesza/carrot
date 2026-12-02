@@ -69,7 +69,11 @@ async def _seed_demo_user() -> None:
 async def lifespan(app: FastAPI):
     async with engine.begin() as conn:
         await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
+        await conn.execute(text("CREATE EXTENSION IF NOT EXISTS pg_trgm"))
         await conn.run_sync(Base.metadata.create_all)
+        await conn.execute(
+            text("CREATE INDEX IF NOT EXISTS ix_fdc_foods_description_trgm ON fdc_foods USING gin (description gin_trgm_ops)")
+        )
         await initialize_vector_schema(conn)
         await conn.execute(text("ALTER TABLE recipe_embeddings ADD COLUMN IF NOT EXISTS dimensions INTEGER NOT NULL DEFAULT 768"))
         await conn.execute(text("ALTER TABLE recipe_embeddings ADD COLUMN IF NOT EXISTS document_version VARCHAR(30) NOT NULL DEFAULT 'v1'"))

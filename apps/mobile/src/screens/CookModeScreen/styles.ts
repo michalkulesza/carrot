@@ -88,6 +88,7 @@ export const styles = StyleSheet.create({
     borderBottomWidth: 1,
     borderBottomColor: palette.dividerCard,
   },
+  conversionLegend: { paddingTop: space.md },
   ingredientRowLast: { borderBottomWidth: 0, paddingBottom: 0 },
   ingredientTexts: { flex: 1, flexDirection: 'row', gap: space.md },
   ingredientQuantity: { ...typography.bodyLarge, ...typography.tabularNums, fontWeight: '600', color: palette.ink },

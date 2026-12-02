@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import IngredientChecklist, {
   type IngredientChecklistProps,
 } from './IngredientChecklist'
+import ConversionLegend from './ConversionLegend'
 import { ChevronDownIcon } from './PopupIcons'
 
 const PEEK_THRESHOLD = 6
@@ -61,6 +62,9 @@ const RecipeIngredientsCard = ({
           {t('shoppingList.addToList')}
         </button>
       </div>
+      {checklist.conversionLegend && (
+        <ConversionLegend unitSystem={checklist.unitSystem} className="pb-1" />
+      )}
       <div
         className={`relative overflow-hidden transition-[max-height] duration-300 ${
           collapsed ? 'max-h-[122px]' : 'max-h-[600px]'

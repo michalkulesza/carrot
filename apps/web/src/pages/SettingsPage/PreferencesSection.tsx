@@ -1,7 +1,7 @@
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ListBox, ListBoxItem, Select, Switch } from '@heroui/react'
-import type { UserPreferences } from '@carrot/shared/types'
+import type { UnitSystem, UserPreferences } from '@carrot/shared/types'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
 import { LANGUAGE_CODES, WEEK_DAY_OPTIONS } from './helpers'
 
@@ -30,7 +30,7 @@ const PreferencesSection = ({
   const handleUnitSystemChange = useCallback(
     (key: React.Key | null) => {
       if (key == null) return
-      updatePreferences({ unit_system: String(key) })
+      updatePreferences({ unit_system: key as UnitSystem })
     },
     [updatePreferences]
   )
@@ -106,6 +106,9 @@ const PreferencesSection = ({
                 </ListBoxItem>
                 <ListBoxItem key="imperial" id="imperial">
                   {t('settings.imperial')}
+                </ListBoxItem>
+                <ListBoxItem key="original" id="original">
+                  {t('settings.original')}
                 </ListBoxItem>
               </ListBox>
             </Select.Popover>

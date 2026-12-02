@@ -2,6 +2,7 @@ import { memo } from 'react'
 import Animated from 'react-native-reanimated'
 import { Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
+import ConversionLegendItem from '../../components/ConvertedAmount/ConversionLegendItem'
 import { LINK_LEGEND_ICON_SIZE } from './ingredientRowLayout'
 import LinkIcon from './LinkIcon'
 import { styles } from './styles'
@@ -9,16 +10,18 @@ import { useGroceryLegendStyles, type GroceryModeTransition } from './useGrocery
 
 interface LinkLegendProps {
   hasLinks: boolean
+  conversionSetting: 'metric' | 'imperial' | null
   groceryMode: boolean
   transition: GroceryModeTransition
   selectedCount: number
   total: number
 }
 
-const LinkLegend = ({ hasLinks, groceryMode, transition, selectedCount, total }: LinkLegendProps) => {
+const LinkLegend = ({ hasLinks, conversionSetting, groceryMode, transition, selectedCount, total }: LinkLegendProps) => {
   const { t } = useTranslation()
   const { legendStyle, countStyle } = useGroceryLegendStyles(transition)
 
+  const hasLegend = hasLinks || conversionSetting !== null
   const countLabel = t('recipes.grocerySelectionCount', { selected: selectedCount, total })
 
   return (
@@ -26,8 +29,8 @@ const LinkLegend = ({ hasLinks, groceryMode, transition, selectedCount, total }:
       <Animated.View
         style={[styles.linkLegend, legendStyle]}
         pointerEvents="none"
-        accessibilityElementsHidden={groceryMode || !hasLinks}
-        importantForAccessibility={groceryMode || !hasLinks ? 'no-hide-descendants' : 'auto'}
+        accessibilityElementsHidden={groceryMode || !hasLegend}
+        importantForAccessibility={groceryMode || !hasLegend ? 'no-hide-descendants' : 'auto'}
       >
         {hasLinks ? (
           <>
@@ -45,6 +48,7 @@ const LinkLegend = ({ hasLinks, groceryMode, transition, selectedCount, total }:
             </View>
           </>
         ) : null}
+        {conversionSetting ? <ConversionLegendItem unitSetting={conversionSetting} /> : null}
       </Animated.View>
       <Animated.View
         style={[styles.grocerySelectionCount, countStyle]}

@@ -3,8 +3,11 @@
 from __future__ import annotations
 
 import re
-from decimal import Decimal, InvalidOperation
+from collections.abc import Mapping
+from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
+from typing import Any
 
+from api.services.ingredient_conversions import US_CUP_ML, CupConversion, normalize_ingredient_name
 from api.services.ingredient_parser_v2 import parse_ingredient
 
 
@@ -22,6 +25,24 @@ _SOURCE_MEASURE = re.compile(
     r"lit(?:er|re)s?|l|litr(?:a|y|ow|ze)?|litros?|litr[oi]|quarts?|qt|inch(?:es)?|centimeters?|centimetres?|cm)\b",
     re.I,
 )
+_UNICODE_FRACTIONS = {
+    "½": " 1/2", "¼": " 1/4", "¾": " 3/4", "⅓": " 1/3", "⅔": " 2/3",
+    "⅛": " 1/8", "⅜": " 3/8", "⅝": " 5/8", "⅞": " 7/8",
+}
+_FRACTION_CHARS = "".join(_UNICODE_FRACTIONS)
+_CUP_MEASURE = re.compile(
+    r"^(?P<prefix>\s*(?:(?:about|approx(?:imately)?|around|roughly|ca\.?)\s+)?)"
+    rf"(?P<amount>\d+\s+\d+\s*/\s*\d+|\d+\s*/\s*\d+|\d+\s*[{_FRACTION_CHARS}]|[{_FRACTION_CHARS}]|\d+(?:[.,]\d+)?)"
+    r"\s*(?P<unit>[^\W\d_]+)(?:\.(?=\s))?"
+    r"(?P<metric>\s*\(\s*(?:about\s+|approx\.?\s+|~\s*)?(?P<metric_amount>\d+(?:[.,]\d+)?)\s*"
+    r"(?P<metric_unit>ml|g|grams?|millilit(?:er|re)s?)\s*\))?",
+    re.I,
+)
+_KIND_BY_SOURCE_UNIT = {
+    "oz": "weight", "lb": "weight", "g": "weight", "kg": "weight",
+    "ml": "volume", "cl": "volume", "l": "volume", "floz": "volume", "qt": "volume",
+    "in": "length", "cm": "length",
+}
 
 
 def _number(value: str) -> Decimal | None:
@@ -40,33 +61,98 @@ def _number(value: str) -> Decimal | None:
         return None
 
 
+def _source_amount(token: str) -> Decimal | None:
+    for char, ascii_fraction in _UNICODE_FRACTIONS.items():
+        token = token.replace(char, ascii_fraction)
+    return _number(re.sub(r"\s+", " ", token).strip())
+
+
+def _round_half_up(value: Decimal, step: int) -> Decimal:
+    return (value / step).to_integral_value(ROUND_HALF_UP) * step
+
+
+def _round_metric(value: Decimal) -> Decimal:
+    return _round_half_up(value, 1 if value < 50 else 5)
+
+
 def _display(value: Decimal) -> str:
     rounded = value.quantize(Decimal("0.01" if abs(value) < 1 else "0.1"))
     return str(rounded.quantize(Decimal("1"))) if rounded == rounded.to_integral() else format(rounded.normalize(), "f")
 
 
-def convert_ingredient(source: str, target: str) -> str:
+def _conversion_entry(
+    original_qty: Decimal, original_unit: str, converted: str, converted_unit: str, kind: str, cup_ml: Decimal | None = None,
+) -> dict[str, Any]:
+    return {
+        "original_qty": float(original_qty),
+        "original_unit": original_unit,
+        "converted_qty": float(Decimal(converted)),
+        "converted_unit": converted_unit,
+        "kind": kind,
+        "cup_ml": float(cup_ml) if cup_ml is not None else None,
+    }
+
+
+def _convert_cup(
+    source: str,
+    amount: Decimal,
+    cup_conversions: Mapping[str, CupConversion] | None,
+    cup_ml: Decimal,
+) -> tuple[str, dict[str, Any] | None]:
+    cup_match = _CUP_MEASURE.match(source)
+    if cup_match is None or _source_amount(cup_match.group("amount")) != amount:
+        return source, None
+
+    stated = cup_match.group("metric_amount")
+    if stated:
+        unit = "ml" if cup_match.group("metric_unit").casefold().startswith("m") else "g"
+        shown = _display(Decimal(stated.replace(",", ".")))
+        kind = "volume" if unit == "ml" else "density"
+    else:
+        name = normalize_ingredient_name(source)
+        conversion = (cup_conversions or {}).get(name) if name else None
+        if conversion is None:
+            return source, None
+        if conversion.unit == "ml":
+            unit, kind = "ml", "volume"
+            shown = _display(_round_metric(amount * cup_ml))
+        elif conversion.grams_per_cup is not None:
+            unit, kind = "g", "density"
+            shown = _display(_round_metric(amount * conversion.grams_per_cup * cup_ml / US_CUP_ML))
+        else:
+            return source, None
+    if shown == "0":
+        return source, None
+
+    line = f"{cup_match.group('prefix')}{shown} {unit}{source[cup_match.end():]}"
+    return line, _conversion_entry(amount, "cup", shown, unit, kind, cup_ml)
+
+
+def convert_ingredient_with_metadata(
+    source: str,
+    target: str,
+    cup_conversions: Mapping[str, CupConversion] | None = None,
+    cup_ml: Decimal = US_CUP_ML,
+) -> tuple[str, dict[str, Any] | None]:
     """Convert an unambiguous parsed quantity; retain source for all other cases."""
     parsed = parse_ingredient(source)
     if parsed.status != "parsed" or not parsed.qty or not parsed.unit or parsed.unit in _COUNT_UNITS:
-        return source
-    # A cup in the line fixes both variants to the original wording. No density
-    # or volume assumption is made for cup measures.
-    if parsed.unit == "cup" or re.search(r"\bcups?\b", source, re.I):
-        return source
+        return source, None
     amount = _number(parsed.qty)
     if amount is None:
-        return source
+        return source, None
+    if parsed.unit == "cup":
+        return _convert_cup(source, amount, cup_conversions, cup_ml) if target == "metric" else (source, None)
 
     unit = parsed.unit
     measure_match = _SOURCE_MEASURE.match(source)
     if measure_match is None:
-        return source
+        return source, None
     # The parsed unit and original span must agree; this guards against changing
     # a number elsewhere in a line with an unusual or ambiguous layout.
     source_amount = _number(measure_match.group("amount"))
     if source_amount != amount:
-        return source
+        return source, None
     source_unit = measure_match.group("unit").casefold().replace(" ", "")
     aliases = {
         "ounce": "oz", "ounces": "oz", "oz": "oz", "pound": "lb", "pounds": "lb", "lb": "lb", "lbs": "lb", "funt": "lb", "funty": "lb", "funtow": "lb", "pfund": "lb", "pfunde": "lb", "livre": "lb", "livres": "lb", "libra": "lb", "libras": "lb",
@@ -80,32 +166,45 @@ def convert_ingredient(source: str, target: str) -> str:
     unit = aliases.get(source_unit, unit)
     if target == "metric":
         if unit in {"g", "kg", "ml", "cl", "l"}:
-            return source
+            return source, None
         factors = {"oz": (Decimal("28.3495"), "g"), "lb": (Decimal("453.592"), "g"), "floz": (Decimal("29.5735"), "ml"), "qt": (Decimal("946.353"), "ml"), "in": (Decimal("2.54"), "cm")}
         if unit not in factors:
-            return source
+            return source, None
         factor, out_unit = factors[unit]
         converted = amount * factor
         if _display(converted) == "0":
-            return source
+            return source, None
         if unit in {"oz", "lb"} and converted >= 1000:
             converted, out_unit = converted / 1000, "kg"
-        return _replace_measure(source, measure_match, converted, out_unit)
+        return _converted_line(source, measure_match, amount, unit, converted, out_unit)
 
     if unit in {"oz", "lb"}:
-        return source
+        return source, None
     factors = {"g": (Decimal("0.035274"), "oz"), "kg": (Decimal("2.20462"), "lb"), "ml": (Decimal("0.033814"), "fl oz"), "cl": (Decimal("0.33814"), "fl oz"), "l": (Decimal("1.05669"), "qt"), "cm": (Decimal("0.393701"), "inch")}
     if unit not in factors:
-        return source
+        return source, None
     factor, out_unit = factors[unit]
     converted = amount * factor
     if _display(converted) == "0":
-        return source
+        return source, None
     if unit == "g" and converted >= 16:
         converted, out_unit = converted / 16, "lb"
     if unit == "ml" and converted >= 32:
         converted, out_unit = converted / 32, "qt"
-    return _replace_measure(source, measure_match, converted, out_unit)
+    return _converted_line(source, measure_match, amount, unit, converted, out_unit)
+
+
+def convert_ingredient(source: str, target: str) -> str:
+    return convert_ingredient_with_metadata(source, target)[0]
+
+
+def _converted_line(
+    source: str, match: re.Match[str], amount: Decimal, unit: str, converted: Decimal, out_unit: str,
+) -> tuple[str, dict[str, Any]]:
+    shown = _display(converted)
+    original_unit = "fl oz" if unit == "floz" else unit
+    entry = _conversion_entry(amount, original_unit, shown, out_unit, _KIND_BY_SOURCE_UNIT[unit])
+    return _replace_measure(source, match, converted, out_unit), entry
 
 
 def _replace_measure(source: str, match: re.Match[str], amount: Decimal, unit: str) -> str:
@@ -135,10 +234,20 @@ def convert_step(source: str, target: str) -> str:
     return _TEMP.sub(replace, source)
 
 
-def build_variants(ingredients: list[str], steps: list[str]) -> dict[str, list[str]]:
+def build_variants(
+    ingredients: list[str],
+    steps: list[str],
+    *,
+    cup_conversions: Mapping[str, CupConversion] | None = None,
+    cup_ml: Decimal = US_CUP_ML,
+) -> dict[str, list[Any]]:
+    metric = [convert_ingredient_with_metadata(value, "metric", cup_conversions, cup_ml) for value in ingredients]
+    imperial = [convert_ingredient_with_metadata(value, "imperial", cup_conversions, cup_ml) for value in ingredients]
     return {
-        "metric_ingredients": [convert_ingredient(value, "metric") for value in ingredients],
-        "imperial_ingredients": [convert_ingredient(value, "imperial") for value in ingredients],
+        "metric_ingredients": [line for line, _ in metric],
+        "imperial_ingredients": [line for line, _ in imperial],
+        "metric_ingredient_conversions": [entry for _, entry in metric],
+        "imperial_ingredient_conversions": [entry for _, entry in imperial],
         "metric_steps": [convert_step(value, "metric") for value in steps],
         "imperial_steps": [convert_step(value, "imperial") for value in steps],
     }

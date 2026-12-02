@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { effectiveAllergenFlag } from '@carrot/shared/utils/allergenKeys'
 import AllergenPopover from './AllergenPopover'
-import { getMetricCupHint } from './helpers'
+import ConversionMarker from './ConversionMarker'
+import { getConversionAt } from './helpers'
 import LinkedAllergenBadges from './LinkedAllergenBadges'
 import LinkedRecipeLink from './LinkedRecipeLink'
 import { CheckIcon, HelpIcon, PlusIcon } from './PopupIcons'
@@ -23,6 +24,8 @@ export interface IngredientChecklistProps {
   onRestoreIngredient: (componentIndex: number, ingredientIndex: number) => void
   activeAllergens: string[]
   unitSystem: string
+  showOriginal: boolean
+  conversionLegend: boolean
   servingScale: number
   shoppingMode: boolean
   sessionAdded: Set<string>
@@ -46,6 +49,7 @@ const IngredientChecklist = ({
   onRestoreIngredient,
   activeAllergens,
   unitSystem,
+  showOriginal,
   servingScale,
   shoppingMode,
   sessionAdded,
@@ -75,6 +79,11 @@ const IngredientChecklist = ({
           )
           const { amount, name } = formatParts(ingredient)
           const formatted = `${amount} ${name}`.trim()
+          const conversion = getConversionAt(
+            component,
+            unitSystem,
+            ingredientIndex
+          )
           const link = component.ingredient_links?.[ingredientIndex]
           const linkedRecipeId = component.linked_recipe_ids?.[ingredientIndex]
           const linkKind = component.ingredient_link_kinds?.[ingredientIndex]
@@ -124,7 +133,20 @@ const IngredientChecklist = ({
                       : 'text-[#1F1D2B]'
                   }`}
                 >
-                  {amount && <b className="font-extrabold">{amount}</b>} {name}
+                  {conversion ? (
+                    <ConversionMarker
+                      conversion={conversion}
+                      unitSystem={unitSystem}
+                      showOriginal={showOriginal}
+                      servingScale={servingScale}
+                      amount={amount}
+                      name={name}
+                      className="font-extrabold"
+                    />
+                  ) : (
+                    amount && <b className="font-extrabold">{amount}</b>
+                  )}{' '}
+                  {name}
                   {allergenUncertain &&
                     link &&
                     !isExternalLink &&
@@ -138,13 +160,6 @@ const IngredientChecklist = ({
                         <HelpIcon size={15} />
                       </span>
                     )}
-                  {getMetricCupHint(
-                    component,
-                    ingredientIndex,
-                    unitSystem,
-                    servingScale,
-                    t
-                  )}
                 </span>
                 {link && (
                   <LinkedRecipeLink

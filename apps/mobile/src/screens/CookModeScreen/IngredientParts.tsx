@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useMemo } from 'react'
 import { LayoutChangeEvent, PixelRatio, Pressable, Text, View } from 'react-native'
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated'
 import { useTranslation } from 'react-i18next'
+import ConvertedAmountBox from '../../components/ConvertedAmount/ConvertedAmountBox'
 import { CHECKBOX_SIZE, Checkbox } from '../../components/ui'
 import { scaleTextStyle, type CookIngredient } from './helpers'
 import { styles } from './styles'
@@ -89,15 +90,13 @@ export const IngredientRow = memo(({ ingredient, checked, fontScale, last, onTog
     [firstLineOffset, textsStyle],
   )
   const checkboxStyle = useMemo(() => ({ marginTop: Math.max(0, -firstLineOffset) }), [firstLineOffset])
+  const quantityWidth = Math.round(QUANTITY_WIDTH * fontScale)
+  const quantityTextStyle = useMemo(() => scaleTextStyle(styles.ingredientQuantity, fontScale), [fontScale])
   const quantityStyle = useMemo(
-    () => [
-      styles.ingredientQuantity,
-      scaleTextStyle(styles.ingredientQuantity, fontScale),
-      { width: Math.round(QUANTITY_WIDTH * fontScale) },
-      checked && styles.struck,
-    ],
-    [checked, fontScale],
+    () => [styles.ingredientQuantity, quantityTextStyle, { width: quantityWidth }, checked && styles.struck],
+    [checked, quantityTextStyle, quantityWidth],
   )
+  const convertedWrapperStyle = useMemo(() => ({ width: quantityWidth }), [quantityWidth])
   const nameStyle = useMemo(
     () => [styles.ingredientName, scaleTextStyle(styles.ingredientName, fontScale), checked && styles.struck],
     [checked, fontScale],
@@ -112,7 +111,13 @@ export const IngredientRow = memo(({ ingredient, checked, fontScale, last, onTog
           <Checkbox checked={checked} onToggle={handleToggle} accessibilityLabel={accessibilityLabel} />
         </View>
         <Animated.View style={textsStyles}>
-          <Text style={quantityStyle}>{ingredient.quantity}</Text>
+          {ingredient.converted ? (
+            <View style={convertedWrapperStyle}>
+              <ConvertedAmountBox info={ingredient.converted} textStyle={quantityTextStyle} struck={checked} />
+            </View>
+          ) : (
+            <Text style={quantityStyle}>{ingredient.quantity}</Text>
+          )}
           <Text style={nameStyle}>{ingredient.name}</Text>
         </Animated.View>
       </Pressable>

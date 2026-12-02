@@ -69,6 +69,7 @@ export const paletteTones = {
   action: ['#CF6528', '#E8894A'],
   actionDisabled: ['#E8C4AA', '#5A3A24'],
   actionText: ['#A9521D', '#F0A06A'],
+  approxMark: ['#A9521D', '#E8894A'],
   actionTrack: ['rgba(169,82,29,0.18)', 'rgba(240,160,106,0.2)'],
   linkRing: ['#E8B994', '#6B4326'],
   tint: ['#FCEBDD', '#3A2618'],

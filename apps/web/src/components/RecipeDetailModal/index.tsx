@@ -101,6 +101,15 @@ const RecipeDetailModal = ({
   const [imgUploading, setImgUploading] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const unitSystem = preferences?.unit_system ?? 'metric'
+  const [showOriginal, setShowOriginal] = useState(false)
+  const recipeId = recipe?.id
+  useEffect(() => {
+    setShowOriginal(false)
+  }, [recipeId])
+  const toggleShowOriginal = useCallback(
+    () => setShowOriginal((current) => !current),
+    []
+  )
   const originalServings = recipe?.servings ?? null
   const { selectedServings, setServings } = useRecipeServingPreference(
     recipe?.id,
@@ -243,6 +252,8 @@ const RecipeDetailModal = ({
         recipe={r}
         onClose={onCloseCookMode ?? onClose}
         unitSystem={unitSystem}
+        showOriginal={showOriginal}
+        onToggleShowOriginal={toggleShowOriginal}
         servingScale={servingScale}
       />
     )
@@ -411,6 +422,8 @@ const RecipeDetailModal = ({
       recipe={{ ...r, is_favourite: localFavourite ?? r.is_favourite }}
       components={components}
       unitSystem={unitSystem}
+      showOriginal={showOriginal}
+      onToggleShowOriginal={toggleShowOriginal}
       servingScale={servingScale}
       selectedServings={selectedServings}
       onDecreaseServings={handleDecreaseServings}

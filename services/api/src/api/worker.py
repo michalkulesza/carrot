@@ -4,6 +4,7 @@ import logging
 from sqlalchemy import text
 
 from api.database import Base, engine, initialize_vector_schema
+from api.services.conversion_bootstrap import bootstrap_conversions
 from api.services.import_worker import run
 from api.services.monitoring import init_sentry
 from api.services.taxonomy_migration import add_taxonomy_columns
@@ -37,7 +38,11 @@ async def main() -> None:
         await connection.execute(text("ALTER TABLE import_jobs ADD COLUMN IF NOT EXISTS outcome VARCHAR(20)"))
         await connection.execute(text("ALTER TABLE import_jobs ADD COLUMN IF NOT EXISTS entry_point VARCHAR(20)"))
         await connection.execute(text("ALTER TABLE import_jobs ADD COLUMN IF NOT EXISTS progress_step VARCHAR(32)"))
-    await run()
+    bootstrap = asyncio.create_task(bootstrap_conversions())
+    try:
+        await run()
+    finally:
+        bootstrap.cancel()
 
 
 if __name__ == "__main__":

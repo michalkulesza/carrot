@@ -35,7 +35,7 @@ def _recipe(thumbnail):
 
 
 def _result():
-    return SimpleNamespace(source_capture={"render_status": "residential_rendered"})
+    return SimpleNamespace(recipe=None, source_capture={"render_status": "residential_rendered"})
 
 
 @pytest.mark.asyncio

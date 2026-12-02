@@ -1,0 +1,85 @@
+import { describe, expect, it } from 'vitest'
+import type { IngredientConversion, SaveComponent } from '../src/types'
+import {
+  formatConversionAmount,
+  getConversionNoteKey,
+  getIngredientConversions,
+  getVariantIngredients,
+  getVariantSteps,
+  hasIngredientConversions,
+  resolveUnitMode,
+} from '../src/utils/unitConversions'
+
+const conversion = (overrides: Partial<IngredientConversion> = {}): IngredientConversion => ({
+  original_qty: 1,
+  original_unit: 'cup',
+  converted_qty: 240,
+  converted_unit: 'ml',
+  kind: 'volume',
+  cup_ml: 236.6,
+  ...overrides,
+})
+
+const component: SaveComponent = {
+  name: '',
+  yield_note: '',
+  ingredients: ['1 cup flour'],
+  steps: ['mix'],
+  metric_ingredients: ['125 g flour'],
+  metric_steps: ['mix m'],
+  metric_ingredient_conversions: [conversion()],
+  imperial_ingredient_conversions: [null],
+}
+
+describe('resolveUnitMode', () => {
+  it('resolves settings', () => {
+    expect(resolveUnitMode('imperial', false)).toBe('imperial')
+    expect(resolveUnitMode('metric', false)).toBe('metric')
+    expect(resolveUnitMode(undefined, false)).toBe('metric')
+    expect(resolveUnitMode('original', false)).toBe('original')
+    expect(resolveUnitMode('imperial', true)).toBe('original')
+  })
+})
+
+describe('variants', () => {
+  it('picks and falls back', () => {
+    expect(getVariantIngredients(component, 'original')).toEqual(['1 cup flour'])
+    expect(getVariantIngredients(component, 'metric')).toEqual(['125 g flour'])
+    expect(getVariantIngredients(component, 'imperial')).toEqual(['1 cup flour'])
+    expect(getVariantSteps(component, 'metric')).toEqual(['mix m'])
+    expect(getVariantSteps(component, 'imperial')).toEqual(['mix'])
+  })
+})
+
+describe('conversions', () => {
+  it('reads metadata for the setting', () => {
+    expect(getIngredientConversions(component, 'metric')).toHaveLength(1)
+    expect(getIngredientConversions(component, 'original')).toEqual([])
+    expect(getIngredientConversions({ ...component, metric_ingredient_conversions: undefined }, 'metric')).toEqual([])
+    expect(hasIngredientConversions([component], 'metric')).toBe(true)
+    expect(hasIngredientConversions([component], 'imperial')).toBe(false)
+  })
+
+  it('formats scaled amounts', () => {
+    expect(formatConversionAmount(125, 'g', 2)).toBe('250 g')
+    expect(formatConversionAmount(236.6, 'ml', 1)).toBe('235 ml')
+    expect(formatConversionAmount(59, 'ml', 1)).toBe('60 ml')
+    expect(formatConversionAmount(62.5, 'g', 1)).toBe('65 g')
+    expect(formatConversionAmount(47.4, 'g', 1)).toBe('47 g')
+    expect(formatConversionAmount(12, 'g', 1.5)).toBe('18 g')
+    expect(formatConversionAmount(1, 'cup', 1.5)).toBe('1½ cup')
+    expect(formatConversionAmount(14, 'oz', 1)).toBe('14 oz')
+  })
+
+  it('maps note keys', () => {
+    expect(getConversionNoteKey(conversion({ kind: 'density' }), 'metric')).toBe('conversion.noteDensity')
+    expect(getConversionNoteKey(conversion({ kind: 'weight' }), 'imperial')).toBe('conversion.noteWeightUs')
+    expect(getConversionNoteKey(conversion({ kind: 'weight' }), 'metric')).toBe('conversion.noteWeightMetric')
+    expect(getConversionNoteKey(conversion(), 'imperial')).toBe('conversion.noteVolumeUs')
+    expect(getConversionNoteKey(conversion({ cup_ml: 250 }), 'metric')).toBe('conversion.noteVolumeMetricCup250')
+    expect(getConversionNoteKey(conversion(), 'metric')).toBe('conversion.noteVolumeMetricCupUs')
+    expect(getConversionNoteKey(conversion({ cup_ml: null }), 'metric')).toBe('conversion.noteVolumeMetric')
+    expect(getConversionNoteKey(conversion({ kind: 'length' }), 'imperial')).toBe('conversion.noteLengthUs')
+    expect(getConversionNoteKey(conversion({ kind: 'length' }), 'metric')).toBe('conversion.noteLengthMetric')
+  })
+})

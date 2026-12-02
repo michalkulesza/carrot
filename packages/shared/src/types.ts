@@ -88,6 +88,7 @@ export interface AllergenFlag {
   substitute_applied: boolean;
   original_display: string | null;
   original_values?: Record<string, string> | null;
+  original_conversions?: Partial<Record<IngredientConversionField, IngredientConversion | null>> | null;
   linked_allergens?: string[] | null;
   ingredient_name?: string | null;
 }
@@ -102,6 +103,21 @@ export interface Ingredient {
   substitute?: string | null;
 }
 
+export type UnitSystem = 'metric' | 'imperial' | 'original';
+
+export type IngredientConversionField = 'metric_ingredient_conversions' | 'imperial_ingredient_conversions';
+
+export type IngredientConversionKind = 'weight' | 'volume' | 'density' | 'length';
+
+export interface IngredientConversion {
+  original_qty: number;
+  original_unit: string;
+  converted_qty: number;
+  converted_unit: string;
+  kind: IngredientConversionKind;
+  cup_ml: number | null;
+}
+
 export interface RecipeComponent {
   role: string;
   name: string | null;
@@ -112,6 +128,8 @@ export interface RecipeComponent {
   imperial_ingredients: string[];
   metric_steps: string[];
   imperial_steps: string[];
+  metric_ingredient_conversions?: (IngredientConversion | null)[] | null;
+  imperial_ingredient_conversions?: (IngredientConversion | null)[] | null;
   shopping_list_categories?: ShoppingCategory[] | null;
   step_ingredient_line?: (number | null)[] | null;
   step_ingredient_component?: (number | null)[] | null;
@@ -282,6 +300,8 @@ export interface SaveComponent {
   imperial_ingredients?: string[] | null;
   metric_steps?: string[] | null;
   imperial_steps?: string[] | null;
+  metric_ingredient_conversions?: (IngredientConversion | null)[] | null;
+  imperial_ingredient_conversions?: (IngredientConversion | null)[] | null;
   ingredient_flags?: AllergenFlag[];
   step_ingredient_line?: (number | null)[] | null;
   step_ingredient_component?: (number | null)[] | null;
@@ -421,7 +441,7 @@ export interface UserPreferences {
   auto_substitute: boolean;
   personal_allergens: string[] | null;
   language: string;
-  unit_system: string; // "metric" | "imperial"
+  unit_system: UnitSystem;
   recipe_serving_overrides: Record<string, number>;
   dish_type_tile_overrides: Record<string, string>;
   shopping_categories: ShoppingCategory[];

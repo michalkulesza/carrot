@@ -2,12 +2,19 @@ import { useMemo, useState } from 'react'
 import { ChevronDown, ChevronUp } from 'react-feather'
 import { useTranslation } from 'react-i18next'
 import type { SaveComponent } from '@carrot/shared/types'
+import {
+  hasIngredientConversions,
+  resolveUnitMode,
+} from '@carrot/shared/utils/unitConversions'
 import { getIngredientQuantityCount } from '@carrot/shared/utils/ingredientUtils'
 import {
   displayIngredientWithLocalizedUnit,
-  getMetricCupHint,
+  getConversionAt,
   getScaledIngredientValues,
 } from './helpers'
+import ConversionLegend from './ConversionLegend'
+import ConversionMarker from './ConversionMarker'
+import { formatIngredientParts } from '../../utils/ingredientDisplay'
 import { effectiveAllergenFlag } from '@carrot/shared/utils/allergenKeys'
 import LinkedAllergenBadges from './LinkedAllergenBadges'
 import LinkedRecipeLink from './LinkedRecipeLink'
@@ -30,6 +37,7 @@ interface UnifiedIngredient {
 const UnifiedIngredientList = ({
   components,
   unitSystem,
+  showOriginal = false,
   servingScale,
   activeAllergens,
   addMode,
@@ -45,6 +53,7 @@ const UnifiedIngredientList = ({
 }: {
   components: SaveComponent[]
   unitSystem: string
+  showOriginal?: boolean
   servingScale: number
   activeAllergens: string[]
   addMode: boolean
@@ -60,20 +69,21 @@ const UnifiedIngredientList = ({
 }) => {
   const { t } = useTranslation()
   const [expanded, setExpanded] = useState(!collapsible)
+  const mode = resolveUnitMode(unitSystem, showOriginal)
+  const translateUnit = (unit: string, qty: string) =>
+    t(`units.${unit}`, {
+      count:
+        ['cl', 'piece', 'sprig', 'leaf', 'sheet'].includes(unit) && qty
+          ? getIngredientQuantityCount(qty)
+          : 1,
+      defaultValue: unit,
+    })
   const formatIngredient = (ingredient: string) =>
-    displayIngredientWithLocalizedUnit(ingredient, (unit, qty) =>
-      t(`units.${unit}`, {
-        count:
-          ['cl', 'piece', 'sprig', 'leaf', 'sheet'].includes(unit) && qty
-            ? getIngredientQuantityCount(qty)
-            : 1,
-        defaultValue: unit,
-      })
-    )
+    displayIngredientWithLocalizedUnit(ingredient, translateUnit)
   const ingredients = useMemo<UnifiedIngredient[]>(
     () =>
       components.flatMap((component, componentIndex) =>
-        getScaledIngredientValues(component, unitSystem, servingScale).map(
+        getScaledIngredientValues(component, mode, servingScale).map(
           (ingredient, ingredientIndex) => ({
             component,
             componentIndex,
@@ -82,13 +92,16 @@ const UnifiedIngredientList = ({
           })
         )
       ),
-    [components, servingScale, unitSystem]
+    [components, servingScale, mode]
   )
   const allIngredientsAdded =
     ingredients.length > 0 &&
     ingredients.every(({ componentIndex, ingredientIndex }) =>
       sessionAdded.has(`${componentIndex}-${ingredientIndex}`)
     )
+
+  const showLegend =
+    !showOriginal && hasIngredientConversions(components, unitSystem)
 
   if (ingredients.length === 0) return null
 
@@ -123,6 +136,9 @@ const UnifiedIngredientList = ({
           </button>
         )}
       </div>
+      {expanded && showLegend && (
+        <ConversionLegend unitSystem={unitSystem} className="mb-2" />
+      )}
       {expanded && (
         <ul className="space-y-1">
           {ingredients.map(
@@ -138,6 +154,12 @@ const UnifiedIngredientList = ({
                 linkKind === 'external'
                   ? t('recipes.openLink')
                   : t('recipes.openLinkedRecipe')
+              const conversion = getConversionAt(
+                component,
+                unitSystem,
+                ingredientIndex
+              )
+              const parts = formatIngredientParts(ingredient, translateUnit)
               const added = sessionAdded.has(key)
               const checked = checkedIngredients.has(key)
               const addButtonLabel = added
@@ -161,13 +183,20 @@ const UnifiedIngredientList = ({
                       checked ? 'text-zinc-400 line-through' : ''
                     }`}
                   >
-                    {formatIngredient(ingredient)}
-                    {getMetricCupHint(
-                      component,
-                      ingredientIndex,
-                      unitSystem,
-                      servingScale,
-                      t
+                    {conversion ? (
+                      <>
+                        <ConversionMarker
+                          conversion={conversion}
+                          unitSystem={unitSystem}
+                          showOriginal={showOriginal}
+                          servingScale={servingScale}
+                          amount={parts.amount}
+                          name={parts.name}
+                        />{' '}
+                        {parts.name}
+                      </>
+                    ) : (
+                      formatIngredient(ingredient)
                     )}
                   </span>
                   {link && (

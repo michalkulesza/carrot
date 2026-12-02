@@ -10,9 +10,13 @@ import { useRecipes } from '@carrot/shared/hooks/useRecipes'
 import { usePreferences, useRecipeServingPreference } from '@carrot/shared/hooks/usePreferences'
 import type { RecipeOut } from '@carrot/shared/types'
 import { getIngredientQuantityCount } from '@carrot/shared/utils/ingredientUtils'
+import { getConversionLegendMode, resolveUnitMode } from '@carrot/shared/utils/unitConversions'
+import { BottomSheetModalProvider } from '@gorhom/bottom-sheet'
+import { ConvertedAmountProvider } from '../../components/ConvertedAmount/ConvertedAmountProvider'
 import { SegmentedControl, type SegmentedControlOption } from '../../components/ui'
 import { useResolvedColorScheme } from '../../context/ColorSchemeContext'
 import { useIsAppActive } from '../../hooks/useIsAppActive'
+import { useShowOriginalUnits } from '../../lib/originalUnitsOverride'
 import BottomBar from './BottomBar'
 import IngredientsTab from './IngredientsTab'
 import StepsTab from './StepsTab'
@@ -52,10 +56,12 @@ const CookModeContent = ({ recipe, initialComponentIndex, initialStepIndex, jump
   const [pageWidth, setPageWidth] = useState(0)
   const finishingRef = useRef(false)
 
-  const unitSystem = preferences?.unit_system ?? 'metric'
+  const unitSetting = preferences?.unit_system ?? 'metric'
+  const showOriginalUnits = useShowOriginalUnits(recipe.id)
+  const unitMode = resolveUnitMode(unitSetting, showOriginalUnits)
   const servingScale = recipe.servings && selectedServings ? selectedServings / recipe.servings : 1
 
-  const steps = useMemo(() => buildCookSteps(recipe.components), [recipe.components])
+  const steps = useMemo(() => buildCookSteps(recipe.components, unitMode), [recipe.components, unitMode])
   const anchorKeys = useMemo(() => resolveStepAnchorKeys(recipe.components), [recipe.components])
 
   const translateUnit = useCallback(
@@ -68,8 +74,12 @@ const CookModeContent = ({ recipe, initialComponentIndex, initialStepIndex, jump
   )
 
   const groups = useMemo(
-    () => buildCookIngredientGroups(recipe.components, unitSystem, servingScale, translateUnit),
-    [recipe.components, unitSystem, servingScale, translateUnit],
+    () => buildCookIngredientGroups(recipe.components, unitMode, unitSetting, servingScale, translateUnit),
+    [recipe.components, unitMode, unitSetting, servingScale, translateUnit],
+  )
+  const conversionSetting = useMemo(
+    () => getConversionLegendMode(recipe.components, unitSetting, unitMode === 'original'),
+    [recipe.components, unitSetting, unitMode],
   )
 
   const { ready, index, isLastStep, goBy, finish } = useCookSession({
@@ -143,41 +153,46 @@ const CookModeContent = ({ recipe, initialComponentIndex, initialStepIndex, jump
       stepNumber={index + 1}
       active={tab === 'ingredients'}
       fallbackGroupTitle={t('cookMode.ingredients')}
+      conversionSetting={conversionSetting}
       onToggle={handleIngredientToggle}
     />
   )
 
   return (
-    <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
-      <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} animated />
-      <TopBar
-        stepLabel={stepLabel}
-        closeLabel={t('cookMode.close')}
-        textSizeLabel={t('cookMode.textSize')}
-        onClose={onClose}
-        onCycleTextSize={cycleFontScale}
-      />
-      <View style={styles.segmentedWrap}>
-        <SegmentedControl options={tabOptions} value={tab} onChange={selectTab} progress={progress} />
-      </View>
-      <TabPager
-        progress={progress}
-        gesture={gesture}
-        width={pageWidth}
-        onWidthChange={setPageWidth}
-        steps={stepsPage}
-        ingredients={ingredientsPage}
-      />
-      <BottomBar
-        swipeHint={swipeHint}
-        backLabel={t('cookMode.previousStep')}
-        nextSmallLabel={nextSmallLabel}
-        nextTitle={nextTitle}
-        canGoBack={index > 0}
-        onBack={handleBack}
-        onNext={handleNext}
-      />
-    </View>
+    <BottomSheetModalProvider>
+      <ConvertedAmountProvider>
+        <View style={[styles.root, { paddingTop: insets.top, paddingBottom: insets.bottom }]}>
+          <StatusBar style={colorScheme === 'dark' ? 'light' : 'dark'} animated />
+          <TopBar
+            stepLabel={stepLabel}
+            closeLabel={t('cookMode.close')}
+            textSizeLabel={t('cookMode.textSize')}
+            onClose={onClose}
+            onCycleTextSize={cycleFontScale}
+          />
+          <View style={styles.segmentedWrap}>
+            <SegmentedControl options={tabOptions} value={tab} onChange={selectTab} progress={progress} />
+          </View>
+          <TabPager
+            progress={progress}
+            gesture={gesture}
+            width={pageWidth}
+            onWidthChange={setPageWidth}
+            steps={stepsPage}
+            ingredients={ingredientsPage}
+          />
+          <BottomBar
+            swipeHint={swipeHint}
+            backLabel={t('cookMode.previousStep')}
+            nextSmallLabel={nextSmallLabel}
+            nextTitle={nextTitle}
+            canGoBack={index > 0}
+            onBack={handleBack}
+            onNext={handleNext}
+          />
+        </View>
+      </ConvertedAmountProvider>
+    </BottomSheetModalProvider>
   )
 }
 

@@ -66,7 +66,7 @@ const PreferencesSection = () => {
   const languageLabel = t(LANGUAGES.find((language) => language.code === languageCode)?.labelKey ?? 'languages.en')
   const weekStartDay = preferences?.week_start_day ?? DEFAULT_WEEK_START
   const weekStartLabel = t(WEEK_START_OPTIONS.find((option) => option.value === weekStartDay)?.labelKey ?? 'settings.monday')
-  const unitSystem: UnitSystem = preferences?.unit_system === 'imperial' ? 'imperial' : 'metric'
+  const unitSystem: UnitSystem = preferences?.unit_system ?? 'metric'
 
   const stacked = fontScale > STACK_FONT_SCALE
   const segmentStyle = useMemo(() => [styles.segment, stacked && styles.segmentStacked], [stacked])

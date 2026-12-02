@@ -1,15 +1,19 @@
 import type { RecipeTaxonomy } from '@carrot/shared/taxonomy'
 import { parseServings } from '@carrot/shared/utils/servings'
 import type {
+  IngredientConversion,
   RecipeOut,
   RecipeSaveRequest,
   SaveComponent,
 } from '@carrot/shared/types'
 import { displayIngredientWithLocalizedUnit as formatIngredientWithLocalizedUnit } from '@carrot/shared/utils/ingredientUtils'
+import { scaleIngredientQuantity } from '@carrot/shared/utils/ingredientScaling'
 import {
-  getImperialCupQty,
-  scaleIngredientQuantity,
-} from '@carrot/shared/utils/ingredientScaling'
+  getIngredientConversions,
+  getVariantIngredients,
+  resolveUnitMode,
+} from '@carrot/shared/utils/unitConversions'
+import { formatIngredientParts } from '../../utils/ingredientDisplay'
 import { UNITS } from '../../api/client'
 import { flagAllergens } from '@carrot/shared/utils/allergenKeys'
 import { resolveStepAnchors } from '@carrot/shared/utils/stepAnchors'
@@ -148,36 +152,24 @@ export const displayIngredientWithLocalizedUnit = (
 
 export const getScaledIngredientValues = (
   component: SaveComponent,
-  unitSystem: string,
+  mode: string,
   servingScale: number
-): string[] => {
-  const ingredients =
-    unitSystem === 'imperial'
-      ? (component.imperial_ingredients ?? component.ingredients)
-      : (component.metric_ingredients ?? component.ingredients)
-
-  return ingredients.map((ingredient) =>
+): string[] =>
+  getVariantIngredients(component, mode).map((ingredient) =>
     scaleIngredientQuantity(ingredient, servingScale)
   )
-}
 
-export const getMetricCupHint = (
+export const CONVERSION_BOX_CLASS =
+  'inline-flex items-center gap-0.5 rounded-md bg-carrot-tint px-1.5 py-px font-semibold tabular-nums text-ink ring-1 ring-inset ring-carrot-muted dark:bg-carrot/15 dark:text-zinc-100 dark:ring-carrot/40'
+
+export const CONVERSION_APPROX_CLASS = 'text-carrot-ink dark:text-carrot-strong'
+
+export const getConversionAt = (
   component: SaveComponent,
-  ingredientIndex: number,
-  unitSystem: string,
-  servingScale: number,
-  t: (key: string, opts: { defaultValue: string }) => string
-): string => {
-  if (unitSystem === 'imperial') return ''
-
-  const qty = getImperialCupQty(
-    component.imperial_ingredients?.[ingredientIndex],
-    servingScale,
-    (component.metric_ingredients ?? component.ingredients)[ingredientIndex]
-  )
-
-  return qty ? ` (${qty} ${t('units.cup', { defaultValue: 'cup' })})` : ''
-}
+  setting: string,
+  ingredientIndex: number
+): IngredientConversion | null =>
+  getIngredientConversions(component, setting)[ingredientIndex] ?? null
 
 export const getShoppingListIngredient = (
   component: SaveComponent,
@@ -185,10 +177,7 @@ export const getShoppingListIngredient = (
   unitSystem: string,
   servingScale: number
 ): string => {
-  const ingredients =
-    unitSystem === 'imperial'
-      ? (component.imperial_ingredients ?? component.ingredients)
-      : (component.metric_ingredients ?? component.ingredients)
+  const ingredients = getVariantIngredients(component, unitSystem)
   const scaledIngredient = scaleIngredientQuantity(
     ingredients[ingredientIndex] ??
       component.ingredients[ingredientIndex] ??
@@ -257,6 +246,9 @@ export interface RailRow {
   key: string
   kind: 'header' | 'ingredient'
   text: string
+  amount: string
+  name: string
+  conversion: IngredientConversion | null
 }
 
 export const showRailComponentHeaders = (
@@ -266,10 +258,12 @@ export const showRailComponentHeaders = (
 export const buildIngredientRailRows = (
   components: SaveComponent[],
   unitSystem: string,
+  showOriginal: boolean,
   servingScale: number,
   translateUnit: (unit: string, qty: string) => string
 ): RailRow[] => {
   const showHeaders = showRailComponentHeaders(components)
+  const mode = resolveUnitMode(unitSystem, showOriginal)
   const rows: RailRow[] = []
   components.forEach((component, componentIndex) => {
     if (showHeaders) {
@@ -277,14 +271,24 @@ export const buildIngredientRailRows = (
         key: `h${componentIndex}`,
         kind: 'header',
         text: component.name ?? '',
+        amount: '',
+        name: '',
+        conversion: null,
       })
     }
-    getScaledIngredientValues(component, unitSystem, servingScale).forEach(
+    getScaledIngredientValues(component, mode, servingScale).forEach(
       (ingredient, ingredientIndex) => {
+        const { amount, name } = formatIngredientParts(
+          ingredient,
+          translateUnit
+        )
         rows.push({
           key: `${componentIndex}-${ingredientIndex}`,
           kind: 'ingredient',
           text: displayIngredientWithLocalizedUnit(ingredient, translateUnit),
+          amount,
+          name,
+          conversion: getConversionAt(component, unitSystem, ingredientIndex),
         })
       }
     )

@@ -4,6 +4,10 @@ from api.models import RecipeExtraction, ShoppingCategory
 from api.services.allergen_keys import check_key, legacy_allergen
 
 
+def _aligned_conversions(conversions: list[dict | None], length: int) -> list[dict | None]:
+    return list(conversions) if len(conversions) == length else [None] * length
+
+
 def serialize_components(extraction: RecipeExtraction, auto_substitute: bool) -> list[dict]:
     components = []
     for component in extraction.components:
@@ -21,6 +25,8 @@ def serialize_components(extraction: RecipeExtraction, auto_substitute: bool) ->
             "steps": component.steps,
             "metric_ingredients": list(component.metric_ingredients or original),
             "imperial_ingredients": list(component.imperial_ingredients or original),
+            "metric_ingredient_conversions": _aligned_conversions(component.metric_ingredient_conversions, len(original)),
+            "imperial_ingredient_conversions": _aligned_conversions(component.imperial_ingredient_conversions, len(original)),
             "metric_steps": component.metric_steps or component.steps,
             "imperial_steps": component.imperial_steps or component.steps,
             "ingredient_flags": [],
@@ -35,6 +41,7 @@ def serialize_components(extraction: RecipeExtraction, auto_substitute: bool) ->
         for index, ingredient in enumerate(component.ingredients):
             applied = bool(auto_substitute and ingredient.allergens and ingredient.substitute)
             originals = None
+            original_conversions = None
             if applied:
                 originals = {}
                 for field in ("shopping_list_ingredients", "metric_ingredients", "imperial_ingredients"):
@@ -44,6 +51,10 @@ def serialize_components(extraction: RecipeExtraction, auto_substitute: bool) ->
                         value[field].extend(original[len(value[field]):])
                     value[field][index] = ingredient.substitute
                 value["ingredients"][index] = ingredient.substitute
+                original_conversions = {}
+                for field in ("metric_ingredient_conversions", "imperial_ingredient_conversions"):
+                    original_conversions[field] = value[field][index]
+                    value[field][index] = None
             value["ingredient_flags"].append({
                 "allergen": legacy_allergen(ingredient.allergens), "allergens": ingredient.allergens,
                 "checked_text": check_key(original[index]) if ingredient.allergens is not None else None,
@@ -51,6 +62,7 @@ def serialize_components(extraction: RecipeExtraction, auto_substitute: bool) ->
                 "substitute_applied": applied,
                 "original_display": original[index] if applied else None,
                 "original_values": originals,
+                "original_conversions": original_conversions,
             })
         components.append(value)
     return components

@@ -21,6 +21,7 @@ export const APPEARANCE_OPTIONS: { value: AppearanceMode; labelKey: string }[] =
 export const UNIT_OPTIONS = [
   { value: 'metric', labelKey: 'settings.metric' },
   { value: 'imperial', labelKey: 'settings.unitsUS' },
+  { value: 'original', labelKey: 'settings.original' },
 ] as const
 
 export const KEEP_AWAKE_SHOPPING_STORAGE_KEY = 'shopping-list-keep-screen-on'

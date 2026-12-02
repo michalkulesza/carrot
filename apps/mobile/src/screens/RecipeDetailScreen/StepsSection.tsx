@@ -3,14 +3,15 @@ import { View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import type { RecipeOut } from '@carrot/shared/types'
 import { AppText, SectionHeader } from '../../components/ui'
-import { capitalizeFirst, getReadingMetrics, getVariantSteps } from './helpers'
+import { getVariantSteps } from '@carrot/shared/utils/unitConversions'
+import { capitalizeFirst, getReadingMetrics } from './helpers'
 import StepRow from './StepRow'
 import type { StepFocusTarget } from './useScrollToStep'
 import { styles } from './styles'
 
 interface StepsSectionProps {
   recipe: RecipeOut
-  unitSystem: string
+  unitMode: string
   fontSizeIndex: number
   focusTarget: StepFocusTarget | null
   onFocusRow: (row: View | null) => void
@@ -18,7 +19,7 @@ interface StepsSectionProps {
 
 const SECTION_TOP_GAP = 36
 
-const StepsSection = ({ recipe, unitSystem, fontSizeIndex, focusTarget, onFocusRow }: StepsSectionProps) => {
+const StepsSection = ({ recipe, unitMode, fontSizeIndex, focusTarget, onFocusRow }: StepsSectionProps) => {
   const { t } = useTranslation()
   const [doneKeys, setDoneKeys] = useState<Set<string>>(() => new Set())
   const [animateLayout, setAnimateLayout] = useState(false)
@@ -36,10 +37,10 @@ const StepsSection = ({ recipe, unitSystem, fontSizeIndex, focusTarget, onFocusR
         .map((component, componentIndex) => ({
           componentIndex,
           name: component.name,
-          steps: getVariantSteps(component, unitSystem),
+          steps: getVariantSteps(component, unitMode),
         }))
         .filter((group) => group.steps.length > 0),
-    [recipe.components, unitSystem],
+    [recipe.components, unitMode],
   )
 
   const handleToggleDone = useCallback((key: string) => {

@@ -70,6 +70,7 @@ from api.services.linked_recipes import (
     spawn_linked_imports,
 )
 from api.services.recipe_components import serialize_components
+from api.services.cup_variants import apply_cup_conversions
 from api.services.recipe_reextraction import apply_extraction
 from api.services.source_urls import duplicate_lookup_host, normalize_source_url
 from api.taxonomy import normalize_taxonomy
@@ -209,6 +210,7 @@ async def _save_recipe(session, job: ImportJob, result: ImportResult) -> Recipe:
     preferences = await session.get(UserPreferences, job.user_id)
     auto_substitute = bool(preferences and preferences.auto_substitute)
     metadata = result.metadata
+    await apply_cup_conversions(recipe_data, metadata.source_url)
     components = with_link_kinds(
         without_self_links(serialize_components(recipe_data, auto_substitute), metadata.source_url), metadata.source_url,
     )
@@ -272,6 +274,8 @@ async def _replace_recipe(session, job: ImportJob, result: ImportResult) -> Reci
         return None
     preferences = await session.get(UserPreferences, job.user_id)
     previous_links = existing_linked_ids(recipe.components or [])
+    if result.recipe is not None:
+        await apply_cup_conversions(result.recipe, result.metadata.source_url or recipe.source_url)
     apply_extraction(recipe, result, bool(preferences and preferences.auto_substitute))
     recipe.components, _ = set_linked_recipe_ids(recipe.components, previous_links)
     await settle_allergen_status(session, recipe)

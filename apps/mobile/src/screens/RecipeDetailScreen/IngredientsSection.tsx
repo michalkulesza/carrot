@@ -7,7 +7,7 @@ import HeaderPillButton from './HeaderPillButton'
 import IngredientGroupCard from './IngredientGroupCard'
 import type { IngredientSwapState } from './IngredientSwapContext'
 import LinkLegend from './LinkLegend'
-import { capitalizeFirst, getReadingMetrics, type IngredientEntry, type IngredientGroup } from './helpers'
+import { capitalizeFirst, getReadingMetrics, type IngredientEntry, type IngredientGroup, type UnitView } from './helpers'
 import { useGroceryModeTransition } from './useGroceryRowAnimation'
 import { useGroupSelections } from './useGroupSelections'
 
@@ -26,6 +26,8 @@ interface IngredientsSectionProps {
   selectedCount: number
   contentReady: boolean
   stagedMount: boolean
+  unitView: UnitView
+  conversionSetting: 'metric' | 'imperial' | null
 }
 
 const SECTION_TOP_GAP = 32
@@ -47,6 +49,8 @@ const IngredientsSection = ({
   selectedCount,
   contentReady,
   stagedMount,
+  unitView,
+  conversionSetting,
 }: IngredientsSectionProps) => {
   const { t } = useTranslation()
 
@@ -88,6 +92,7 @@ const IngredientsSection = ({
       onToggleSelected={onToggleSelected}
       activeAllergens={activeAllergens}
       metrics={metrics}
+      unitView={unitView}
       swapState={swapState}
     />
   )
@@ -113,6 +118,7 @@ const IngredientsSection = ({
       />
       <LinkLegend
         hasLinks={hasLinks}
+        conversionSetting={conversionSetting}
         groceryMode={groceryMode}
         transition={transition}
         selectedCount={selectedCount}

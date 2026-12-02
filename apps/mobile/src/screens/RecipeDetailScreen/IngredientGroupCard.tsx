@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { AppText, Card, Expandable } from '../../components/ui'
 import type { IngredientSwapState } from './IngredientSwapContext'
 import IngredientRow from './IngredientRow'
-import type { IngredientGroup, ReadingMetrics } from './helpers'
+import type { IngredientGroup, ReadingMetrics, UnitView } from './helpers'
 import { styles } from './styles'
 import type { GroceryModeTransition } from './useGroceryRowAnimation'
 
@@ -18,6 +18,7 @@ interface IngredientGroupCardProps {
   onToggleSelected: (key: string) => void
   activeAllergens: string[]
   metrics: ReadingMetrics
+  unitView: UnitView
   defaultExpanded: boolean
   lazyBody: boolean
   recipesById: Map<string, RecipeOut>
@@ -33,6 +34,7 @@ const IngredientGroupCard = ({
   onToggleSelected,
   activeAllergens,
   metrics,
+  unitView,
   defaultExpanded,
   lazyBody,
   recipesById,
@@ -93,6 +95,7 @@ const IngredientGroupCard = ({
               onToggleSelected={onToggleSelected}
               activeAllergens={activeAllergens}
               metrics={metrics}
+              unitView={unitView}
             />
           ))}
         </View>

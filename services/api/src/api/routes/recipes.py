@@ -204,7 +204,8 @@ class _StoredFlags:
 def _restored_flag(flag: dict) -> dict:
     if not flag.get("substitute_applied"):
         return dict(flag)
-    return {**flag, "substitute_applied": False, "original_display": None, "original_values": None}
+    return {**flag, "substitute_applied": False, "original_display": None, "original_values": None,
+            "original_conversions": None}
 
 
 def _applied_substitution_flag(incoming_flag, pool: _StoredFlags, component_index: int) -> dict:
@@ -263,6 +264,25 @@ def _step_anchors_still_valid(
     )
 
 
+def _only_substitution_toggles(component: SaveComponent, stored: dict) -> bool:
+    stored_lines = stored.get("ingredients", [])
+    if len(component.ingredients) != len(stored_lines):
+        return False
+
+    incoming_flags = component.ingredient_flags or []
+    stored_flags = stored.get("ingredient_flags") or []
+    for index, (line, stored_line) in enumerate(zip(component.ingredients, stored_lines)):
+        if line == stored_line:
+            continue
+        incoming_flag = incoming_flags[index] if index < len(incoming_flags) else None
+        stored_flag = stored_flags[index] if index < len(stored_flags) else None
+        if incoming_flag is None or not isinstance(stored_flag, dict):
+            return False
+        if incoming_flag.substitute_applied == bool(stored_flag.get("substitute_applied")):
+            return False
+    return True
+
+
 def _reconcile_component_derivatives(
     stored_components: list[dict],
     new_components: list[SaveComponent],
@@ -275,12 +295,20 @@ def _reconcile_component_derivatives(
             continue
 
         ingredients_unchanged = component.ingredients == stored.get("ingredients", [])
+        # A swap or undo rewrites the affected lines in every variant on the client, so its variants stay valid.
+        substitution_only = not ingredients_unchanged and _only_substitution_toggles(component, stored)
         steps_unchanged = component.steps == stored.get("steps", [])
         updates: dict[str, object] = {}
 
-        for field in ("metric_ingredients", "imperial_ingredients"):
+        for field in (
+            "metric_ingredients", "imperial_ingredients",
+            "metric_ingredient_conversions", "imperial_ingredient_conversions",
+        ):
             incoming = getattr(component, field)
-            updates[field] = (incoming or stored.get(field)) if ingredients_unchanged else None
+            if ingredients_unchanged:
+                updates[field] = incoming or stored.get(field)
+            else:
+                updates[field] = incoming if substitution_only else None
 
         for field in ("metric_steps", "imperial_steps"):
             incoming = getattr(component, field)

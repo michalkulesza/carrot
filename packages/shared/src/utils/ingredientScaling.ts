@@ -24,10 +24,6 @@ const EMBEDDED_QUANTITY_PATTERN = new RegExp(
   `(?:${QUANTITY_RANGE_PATTERN}|(${SIMPLE_QUANTITY_PATTERN}))(\\s*)((?:${UNIT_PATTERN})(?:es|s)?)\\b`,
   'gi',
 )
-const CUP_PATTERN = new RegExp(
-  `(?:${QUANTITY_RANGE_PATTERN}|(${SIMPLE_QUANTITY_PATTERN}))\\s+cups?\\b`,
-  'i',
-)
 
 const parseSlashFraction = (value: string): number | null => {
   const [numeratorText, denominatorText] = value.split(/[\/⁄]/)
@@ -70,7 +66,7 @@ const parseQuantity = (quantity: string): number | null => {
   return Number.isFinite(decimal) ? decimal : null
 }
 
-const formatQuantity = (value: number, decimalSeparator: '.' | ','): string => {
+export const formatQuantity = (value: number, decimalSeparator: '.' | ','): string => {
   if (value > 0 && value < 0.005) {
     const decimal = Number(value.toPrecision(6)).toString()
 
@@ -136,21 +132,4 @@ export const scaleIngredientQuantity = (ingredient: string, scale: number): stri
   const rest = scaleEmbeddedQuantities(ingredient.slice(match[0].length), scale)
 
   return `${match[1]}${scaledQuantity}${rest}`
-}
-
-export const getImperialCupQty = (
-  imperialIngredient: string | undefined,
-  servingScale: number,
-  metricIngredient?: string,
-): string | null => {
-  if (!imperialIngredient || (metricIngredient && CUP_PATTERN.test(metricIngredient))) {
-    return null
-  }
-
-  const scaled = scaleIngredientQuantity(imperialIngredient, servingScale)
-  const match = scaled.match(CUP_PATTERN)
-
-  if (!match) return null
-
-  return match[1] && match[2] ? `${match[1]}-${match[2]}` : (match[3] ?? null)
 }

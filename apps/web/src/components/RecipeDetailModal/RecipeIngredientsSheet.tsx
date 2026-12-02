@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import ConversionLegend from './ConversionLegend'
 import IngredientChecklist, {
   type IngredientChecklistProps,
 } from './IngredientChecklist'
@@ -72,6 +73,12 @@ const RecipeIngredientsSheet = ({
           )}
         </div>
         <div className="flex-1 overflow-auto px-5 py-1 [scrollbar-width:none]">
+          {checklist.conversionLegend && (
+            <ConversionLegend
+              unitSystem={checklist.unitSystem}
+              className="py-2"
+            />
+          )}
           <IngredientChecklist {...checklist} desktop={false} />
           {notice && <div className="py-3">{notice}</div>}
         </div>

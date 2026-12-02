@@ -22,11 +22,13 @@ import { useEditDraft } from "./useEditDraft";
 import {
   useRecipeDetailHeader,
   TOGGLE_HOUSEHOLD_PREFIX,
+  TOGGLE_ORIGINAL_UNITS,
 } from "./useRecipeDetailHeader";
 import { RECIPES_STALE_TIME_MS } from "./helpers";
 import EditView from "./EditView";
 import ReadView from "./ReadView";
 import { parseIndexParam } from "../../lib/parseIndexParam";
+import { clearShowOriginalUnits, toggleShowOriginalUnits, useShowOriginalUnits } from "../../lib/originalUnitsOverride";
 import type { StepFocusTarget } from "./useScrollToStep";
 import { createMobilePublicShare } from '../../api/client'
 
@@ -78,6 +80,8 @@ const RecipeDetailScreen = () => {
     removeFromHousehold,
   } = useRecipes(true, RECIPES_STALE_TIME_MS);
   const { preferences } = usePreferences();
+  const unitSetting = preferences?.unit_system ?? "metric";
+  const showOriginalUnits = useShowOriginalUnits(recipeId);
   const { households, activeHouseholdId, activeHousehold } = useHousehold();
   const { user } = useAuth();
   const [heroImageErrored, setHeroImageErrored] = useState(false);
@@ -166,6 +170,8 @@ const RecipeDetailScreen = () => {
     onSaveSuccess: handleEditSaveSuccess,
     onRecipeRemoved: handleRecipeRemoved,
   });
+
+  useEffect(() => () => clearShowOriginalUnits(recipeId), [recipeId]);
 
   const handleOpenMealPlanSheet = useCallback(() => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
@@ -290,6 +296,10 @@ const RecipeDetailScreen = () => {
 
   const handlePressRecipeAction = useCallback(
     ({ nativeEvent }: { nativeEvent: { event: string } }) => {
+      if (nativeEvent.event === TOGGLE_ORIGINAL_UNITS) {
+        toggleShowOriginalUnits(recipeId);
+        return;
+      }
       if (!recipe) return;
       if (!nativeEvent.event.startsWith(TOGGLE_HOUSEHOLD_PREFIX)) return;
       const householdId = nativeEvent.event.slice(TOGGLE_HOUSEHOLD_PREFIX.length);
@@ -307,7 +317,7 @@ const RecipeDetailScreen = () => {
         },
       );
     },
-    [recipe, setHouseholds, t],
+    [recipe, recipeId, setHouseholds, t],
   );
 
   const activeAllergens = useMemo(
@@ -336,6 +346,8 @@ const RecipeDetailScreen = () => {
     households,
     handlePressRecipeAction,
     handleSharePublicly: startPublicShare,
+    unitSetting,
+    showOriginalUnits,
   });
 
   if (isLoading) {
@@ -398,7 +410,8 @@ const RecipeDetailScreen = () => {
       recipe={recipe}
       activeAllergens={activeAllergens}
       selectedServings={selectedServings}
-      unitSystem={preferences?.unit_system ?? "metric"}
+      unitSetting={unitSetting}
+      showOriginalUnits={showOriginalUnits}
       fontSizeIndex={displayPrefs.fontSizeIndex}
       keepScreenOn={displayPrefs.keepScreenOn}
       insets={insets}

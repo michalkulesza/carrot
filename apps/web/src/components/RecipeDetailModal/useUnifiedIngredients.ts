@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SaveComponent } from '@carrot/shared/types'
+import { resolveUnitMode } from '@carrot/shared/utils/unitConversions'
 import { getIngredientQuantityCount } from '@carrot/shared/utils/ingredientUtils'
 import {
   displayIngredientWithLocalizedUnit,
@@ -24,13 +25,15 @@ export interface IngredientParts {
 export const useUnifiedIngredients = (
   components: SaveComponent[],
   unitSystem: string,
+  showOriginal: boolean,
   servingScale: number
 ) => {
   const { t } = useTranslation()
+  const mode = resolveUnitMode(unitSystem, showOriginal)
   const items = useMemo<UnifiedIngredient[]>(
     () =>
       components.flatMap((component, componentIndex) =>
-        getScaledIngredientValues(component, unitSystem, servingScale).map(
+        getScaledIngredientValues(component, mode, servingScale).map(
           (ingredient, ingredientIndex) => ({
             key: `${componentIndex}-${ingredientIndex}`,
             component,
@@ -40,7 +43,7 @@ export const useUnifiedIngredients = (
           })
         )
       ),
-    [components, servingScale, unitSystem]
+    [components, servingScale, mode]
   )
   const translateUnit = (unit: string, qty: string) =>
     t(`units.${unit}`, {

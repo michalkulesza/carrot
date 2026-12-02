@@ -9,6 +9,7 @@ import { IconButton } from '../../components/ui'
 
 export const TOGGLE_HOUSEHOLD_PREFIX = 'toggle-household-'
 export const SHARE_PUBLICLY = 'share-publicly'
+export const TOGGLE_ORIGINAL_UNITS = 'toggle-original-units'
 
 type RecipeDetailNavigation = Omit<NavigationProp<ReactNavigation.RootParamList>, 'getState'> & {
   getState(): NavigationState | undefined
@@ -22,6 +23,8 @@ const useViewHeaderItems = ({
   onSharePublicly,
   onEdit,
   editPending,
+  unitSetting,
+  showOriginalUnits,
 }: {
   recipeHouseholdIds: string[]
   onOpenMealPlanSheet: () => void
@@ -30,13 +33,18 @@ const useViewHeaderItems = ({
   onSharePublicly: () => void
   onEdit: () => void
   editPending: boolean
+  unitSetting: string
+  showOriginalUnits: boolean
 }) => {
   const { t } = useTranslation()
   const publicShareSelectedRef = useRef(false)
   const recipeActions = useMemo<MenuAction[]>(
     () => {
       const publicAction: MenuAction = { id: SHARE_PUBLICLY, title: t('publicShare.sharePublicly') }
-      if (households.length === 0) return [publicAction]
+      const unitsTitle = t(showOriginalUnits ? 'conversion.showConverted' : 'conversion.showOriginal')
+      const unitsActions: MenuAction[] =
+        unitSetting === 'original' ? [] : [{ id: TOGGLE_ORIGINAL_UNITS, title: unitsTitle }]
+      if (households.length === 0) return [publicAction, ...unitsActions]
       return [
         publicAction,
         {
@@ -48,9 +56,10 @@ const useViewHeaderItems = ({
             state: recipeHouseholdIds.includes(h.id) ? 'on' : 'off',
           })),
         },
+        ...unitsActions,
       ]
     },
-    [households, recipeHouseholdIds, t],
+    [households, recipeHouseholdIds, showOriginalUnits, unitSetting, t],
   )
   const handleMenuAction = useCallback(({ nativeEvent }: { nativeEvent: { event: string } }) => {
     if (nativeEvent.event === SHARE_PUBLICLY) {
@@ -125,6 +134,8 @@ export const useRecipeDetailHeader = ({
   households,
   handlePressRecipeAction,
   handleSharePublicly,
+  unitSetting,
+  showOriginalUnits,
 }: {
   navigation: RecipeDetailNavigation
   editing: boolean
@@ -139,6 +150,8 @@ export const useRecipeDetailHeader = ({
   households: HouseholdOut[]
   handlePressRecipeAction: ({ nativeEvent }: { nativeEvent: { event: string } }) => void
   handleSharePublicly: () => void
+  unitSetting: string
+  showOriginalUnits: boolean
 }) => {
   const { t } = useTranslation()
   const cancelRef = useRef(handleCancelEdit)
@@ -160,6 +173,8 @@ export const useRecipeDetailHeader = ({
     onSharePublicly: handleSharePublicly,
     onEdit: handleEdit,
     editPending,
+    unitSetting,
+    showOriginalUnits,
   })
 
   useLayoutEffect(() => {

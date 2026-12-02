@@ -1,8 +1,17 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { ChevronLeft, ChevronRight, Clock, List, Play, X } from 'react-feather'
+import {
+  ChevronLeft,
+  ChevronRight,
+  Clock,
+  List,
+  Play,
+  Repeat,
+  X,
+} from 'react-feather'
 import { useTranslation } from 'react-i18next'
 import type { RecipeOut } from '@carrot/shared/types'
 import { getIngredientQuantityCount } from '@carrot/shared/utils/ingredientUtils'
+import { hasIngredientConversions } from '@carrot/shared/utils/unitConversions'
 import { parseDurationMatches } from '@carrot/shared/utils/timerUtils'
 import {
   getRemainingSeconds,
@@ -15,6 +24,8 @@ import {
   RAIL_VISIBLE_STORAGE_KEY,
   resolveRailTargets,
 } from './helpers'
+import ConversionLegend from './ConversionLegend'
+import ConversionMarker from './ConversionMarker'
 
 interface CookStep {
   componentIndex: number
@@ -32,11 +43,15 @@ const CookMode = ({
   recipe,
   onClose,
   unitSystem,
+  showOriginal,
+  onToggleShowOriginal,
   servingScale,
 }: {
   recipe: RecipeOut
   onClose: () => void
   unitSystem: string
+  showOriginal: boolean
+  onToggleShowOriginal: () => void
   servingScale: number
 }) => {
   const { t } = useTranslation()
@@ -56,6 +71,7 @@ const CookMode = ({
       buildIngredientRailRows(
         recipe.components,
         unitSystem,
+        showOriginal,
         servingScale,
         (unit, qty) =>
           t(`units.${unit}`, {
@@ -66,7 +82,12 @@ const CookMode = ({
             defaultValue: unit,
           })
       ),
-    [recipe.components, unitSystem, servingScale, t]
+    [recipe.components, unitSystem, showOriginal, servingScale, t]
+  )
+  const showLegend =
+    !showOriginal && hasIngredientConversions(recipe.components, unitSystem)
+  const unitsToggleLabel = t(
+    showOriginal ? 'conversion.showConverted' : 'conversion.showOriginal'
   )
   const railTargets = useMemo(
     () => resolveRailTargets(recipe.components),
@@ -174,6 +195,17 @@ const CookMode = ({
           <h1 className="min-w-0 flex-1 truncate font-serif text-xl font-semibold tracking-tight sm:text-2xl">
             {recipe.title}
           </h1>
+          {unitSystem !== 'original' && (
+            <button
+              type="button"
+              onClick={onToggleShowOriginal}
+              className="rounded-full p-3 text-zinc-500 hover:bg-black/5 dark:hover:bg-white/10"
+              aria-label={unitsToggleLabel}
+              title={unitsToggleLabel}
+            >
+              <Repeat size={22} aria-hidden="true" />
+            </button>
+          )}
           <button
             type="button"
             onClick={toggleRail}
@@ -267,6 +299,9 @@ const CookMode = ({
               })}
             </div>
           )}
+          {railVisible && showLegend && (
+            <ConversionLegend unitSystem={unitSystem} className="mt-6 -mb-3" />
+          )}
           {railVisible && railRows.length > 0 && (
             <div
               ref={railRef}
@@ -294,7 +329,22 @@ const CookMode = ({
                     className="flex items-center truncate text-base text-zinc-800 dark:text-zinc-200"
                     style={{ height: RAIL_ROW_H }}
                   >
-                    {row.text}
+                    {row.conversion ? (
+                      <>
+                        <ConversionMarker
+                          conversion={row.conversion}
+                          unitSystem={unitSystem}
+                          showOriginal={showOriginal}
+                          servingScale={servingScale}
+                          amount={row.amount}
+                          name={row.name}
+                          className="shrink-0"
+                        />
+                        <span className="ml-1.5 truncate">{row.name}</span>
+                      </>
+                    ) : (
+                      row.text
+                    )}
                   </div>
                 )
               )}

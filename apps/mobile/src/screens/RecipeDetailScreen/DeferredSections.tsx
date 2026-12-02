@@ -11,7 +11,7 @@ import type { StepFocusTarget } from './useScrollToStep'
 
 interface DeferredSectionsProps {
   recipe: RecipeOut
-  unitSystem: string
+  unitMode: string
   fontSizeIndex: number
   scrollIntoViewActions: ScrollIntoViewActions
   focusTarget: StepFocusTarget | null
@@ -20,7 +20,7 @@ interface DeferredSectionsProps {
 
 const DeferredSections = ({
   recipe,
-  unitSystem,
+  unitMode,
   fontSizeIndex,
   scrollIntoViewActions,
   focusTarget,
@@ -33,7 +33,7 @@ const DeferredSections = ({
       <FadeSection>
         <StepsSection
           recipe={recipe}
-          unitSystem={unitSystem}
+          unitMode={unitMode}
           fontSizeIndex={fontSizeIndex}
           focusTarget={focusTarget}
           onFocusRow={onFocusRow}

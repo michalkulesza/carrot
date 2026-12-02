@@ -2,7 +2,9 @@ import { memo, useCallback, useMemo } from 'react'
 import { Pressable } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { useTranslation } from 'react-i18next'
-import { AppText, CheckboxCircle } from '../../components/ui'
+import ConvertedAmountBox from '../../components/ConvertedAmount/ConvertedAmountBox'
+import { buildConvertedAmountInfo } from '../../components/ConvertedAmount/helpers'
+import { CheckboxCircle } from '../../components/ui'
 import AllergenBadge from './AllergenBadge'
 import IngredientAllergenAction from './IngredientAllergenAction'
 import IngredientLinkButton from './IngredientLinkButton'
@@ -10,7 +12,7 @@ import { useIngredientSwapActions } from './IngredientSwapContext'
 import SwapChip from './SwapChip'
 import SwapHighlight from './SwapHighlight'
 import SwapNameBlock from './SwapNameBlock'
-import { createUnitTranslator, splitIngredient, type IngredientEntry, type ReadingMetrics } from './helpers'
+import { createUnitTranslator, splitIngredient, type IngredientEntry, type ReadingMetrics, type UnitView } from './helpers'
 import { styles } from './styles'
 import { isAppliedEntry, isSwappableEntry } from './swapHelpers'
 import { useGroceryRowAnimation, type GroceryModeTransition } from './useGroceryRowAnimation'
@@ -28,6 +30,7 @@ interface IngredientRowProps {
   onToggleSelected: (key: string) => void
   activeAllergens: string[]
   metrics: ReadingMetrics
+  unitView: UnitView
   linkedRecipeTitle: string | undefined
   highlighted: boolean
   rewrite: SwapRewrite | undefined
@@ -43,6 +46,7 @@ const IngredientRow = ({
   onToggleSelected,
   activeAllergens,
   metrics,
+  unitView,
   linkedRecipeTitle,
   highlighted,
   rewrite,
@@ -51,7 +55,7 @@ const IngredientRow = ({
   const { t } = useTranslation()
   const swapActions = useIngredientSwapActions()
 
-  const { key, ingredient, cupHint, checking } = entry
+  const { key, ingredient, conversion, checking } = entry
   const { fontSize, ingredientLineHeight } = metrics
 
   const { quantity, name } = useMemo(
@@ -67,10 +71,18 @@ const IngredientRow = ({
   const labels = useIngredientAllergenLabels(entry, name, needsAllergenLabels, activeAllergens)
   const linkedAllergenText = useLinkedAllergenText(entry, activeAllergens)
   const hasLink = Boolean(entry.linkedRecipeUrl)
-  const cupHintLabel = cupHint ? `(${cupHint})` : null
   const swapDisabled = groceryMode || swapBusy || rewrite !== undefined
 
   const animation = useGroceryRowAnimation(modeTransition, groceryMode, selected)
+
+  const { servingScale, unitSetting, showingOriginal } = unitView
+  const convertedInfo = useMemo(
+    () =>
+      conversion
+        ? buildConvertedAmountInfo({ conversion, quantity, name, servingScale, unitSetting, showingOriginal })
+        : null,
+    [conversion, quantity, name, servingScale, unitSetting, showingOriginal],
+  )
 
   const rowStyle = useMemo(
     () => [
@@ -86,6 +98,14 @@ const IngredientRow = ({
       animation.quantityStyle,
     ],
     [fontSize, ingredientLineHeight, animation.quantityStyle],
+  )
+  const amountTextStyle = useMemo(
+    () => ({ fontSize, lineHeight: ingredientLineHeight }),
+    [fontSize, ingredientLineHeight],
+  )
+  const convertedWrapperStyle = useMemo(
+    () => [styles.readIngredientAmountBox, animation.quantityStyle],
+    [animation.quantityStyle],
   )
   const leadingStyle = useMemo(() => [styles.readIngredientLeading, animation.leadingStyle], [animation.leadingStyle])
   const bodyStyle = useMemo(() => [styles.readIngredientBody, animation.bodyStyle], [animation.bodyStyle])
@@ -158,17 +178,18 @@ const IngredientRow = ({
         <Animated.View style={checkboxStyle} pointerEvents="none">
           <CheckboxCircle checked={selected} itemKey={key} size={ROW_CHECKBOX_SIZE} />
         </Animated.View>
-        <Animated.Text style={quantityStyle} numberOfLines={3}>
-          {quantity}
-        </Animated.Text>
+        {convertedInfo ? (
+          <Animated.View style={convertedWrapperStyle}>
+            <ConvertedAmountBox info={convertedInfo} textStyle={amountTextStyle} inactive={groceryMode} />
+          </Animated.View>
+        ) : (
+          <Animated.Text style={quantityStyle} numberOfLines={3}>
+            {quantity}
+          </Animated.Text>
+        )}
       </Animated.View>
       <Animated.View style={bodyStyle}>
         {nameContent}
-        {cupHintLabel ? (
-          <AppText variant="meta" tone="textTertiary">
-            {cupHintLabel}
-          </AppText>
-        ) : null}
         {linkedAllergenText ? (
           <AllergenBadge label={linkedAllergenText} accessibilityLabel={linkedAllergenText} />
         ) : null}

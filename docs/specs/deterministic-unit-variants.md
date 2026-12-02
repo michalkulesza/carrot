@@ -8,7 +8,7 @@ Imported recipes currently ask Gemini to write metric and US ingredient and step
 
 ## Conversion rules
 
-- Never convert a measurement from cups or to cups. Keep source cup quantities and units in both variants.
+- Never convert a measurement from cups or to cups. Keep source cup quantities and units in both variants. *(Superseded for the metric variant by [cup-conversion.md](cup-conversion.md): cups now convert to g or ml in Metric mode.)*
 - Convert only recognized, dimensionally compatible weights, volumes other than cups, lengths, and temperatures. Preserve teaspoon and tablespoon measurements, counts, ingredient names, preparation notes, and recipe actions.
 - Recognize a step temperature with any numeric value when it has a degree marker (`°` or `degree(s)`). Without a marker, recognize `C` only when its numeric value is at least 30; leave lower unmarked `C` values and unmarked `F` unchanged.
 - Keep unknown, ambiguous, alternative, or unsupported measurements in their source wording in both variants. Do not estimate ingredient density or can weight.

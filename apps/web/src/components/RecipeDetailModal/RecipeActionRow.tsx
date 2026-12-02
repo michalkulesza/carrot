@@ -1,5 +1,11 @@
 import { useTranslation } from 'react-i18next'
-import { EditIcon, PlanIcon, ShareIcon, StarIcon } from './PopupIcons'
+import {
+  EditIcon,
+  PlanIcon,
+  ShareIcon,
+  StarIcon,
+  UnitsIcon,
+} from './PopupIcons'
 import RecipeActionButton from './RecipeActionButton'
 
 interface RecipeActionRowProps {
@@ -9,6 +15,9 @@ interface RecipeActionRowProps {
   onOpenMealPlan: () => void
   onEdit: () => void
   editPending: boolean
+  showOriginalToggle: boolean
+  showOriginal: boolean
+  onToggleShowOriginal: () => void
   desktop: boolean
 }
 
@@ -19,6 +28,9 @@ const RecipeActionRow = ({
   onOpenMealPlan,
   onEdit,
   editPending,
+  showOriginalToggle,
+  showOriginal,
+  onToggleShowOriginal,
   desktop,
 }: RecipeActionRowProps) => {
   const { t } = useTranslation()
@@ -28,6 +40,9 @@ const RecipeActionRow = ({
     : t('recipes.addToFavourites')
   const favouriteColor = isFavourite ? 'text-[#E8894A]' : 'text-[#4A4858]'
   const favouriteFill = isFavourite ? '#E8894A' : 'none'
+  const unitsLabel = t(
+    showOriginal ? 'conversion.showConverted' : 'conversion.showOriginal'
+  )
   const rowClassName = desktop
     ? 'flex flex-wrap gap-4 text-sm font-bold'
     : 'flex gap-1 border-y border-[#ECEAF0] py-1 text-xs font-bold'
@@ -56,6 +71,15 @@ const RecipeActionRow = ({
         onClick={onOpenMealPlan}
         desktop={desktop}
       />
+      {showOriginalToggle && (
+        <RecipeActionButton
+          icon={<UnitsIcon />}
+          label={unitsLabel}
+          ariaLabel={unitsLabel}
+          onClick={onToggleShowOriginal}
+          desktop={desktop}
+        />
+      )}
       <RecipeActionButton
         icon={<EditIcon />}
         label={t('common.edit')}

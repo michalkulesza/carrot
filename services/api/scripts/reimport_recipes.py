@@ -23,6 +23,7 @@ from api.services.linked_recipes import (
     set_linked_recipe_ids,
     spawn_linked_imports,
 )
+from api.services.cup_variants import apply_cup_conversions
 from api.services.recipe_reextraction import apply_extraction
 from api.services.monitoring import init_sentry
 from api.services import gemini
@@ -149,6 +150,8 @@ async def _reimport_recipe(recipe_id: uuid.UUID, preview: bool = False) -> tuple
             previous_links = existing_linked_ids(recipe.components or [])
             before = _snapshot(recipe)
             previous_thumbnail = recipe.thumbnail_url
+            if result.recipe is not None:
+                await apply_cup_conversions(result.recipe, result.metadata.source_url or recipe.source_url)
             apply_extraction(recipe, result, audience.auto_substitute)
             decision = await _settle_thumbnail(recipe, previous_thumbnail, archive=not preview)
             if preview:

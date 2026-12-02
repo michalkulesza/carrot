@@ -1,5 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import type { SaveComponent } from '@carrot/shared/types'
+import {
+  getVariantSteps,
+  resolveUnitMode,
+} from '@carrot/shared/utils/unitConversions'
 import { parseDurationMatch } from '../../context/TimerContext'
 import { INTERNAL_COMPONENT_NAMES } from './helpers'
 import StepTimerChip from './StepTimerChip'
@@ -7,6 +11,7 @@ import StepTimerChip from './StepTimerChip'
 interface RecipeStepListProps {
   components: SaveComponent[]
   unitSystem: string
+  showOriginal: boolean
   recipeId: string
   recipeTitle: string
   doneSteps: Set<string>
@@ -14,14 +19,10 @@ interface RecipeStepListProps {
   desktop: boolean
 }
 
-const getSteps = (component: SaveComponent, unitSystem: string) =>
-  unitSystem === 'imperial'
-    ? (component.imperial_steps ?? component.steps)
-    : (component.metric_steps ?? component.steps)
-
 const RecipeStepList = ({
   components,
   unitSystem,
+  showOriginal,
   recipeId,
   recipeTitle,
   doneSteps,
@@ -29,10 +30,11 @@ const RecipeStepList = ({
   desktop,
 }: RecipeStepListProps) => {
   const { t } = useTranslation()
+  const mode = resolveUnitMode(unitSystem, showOriginal)
   const groups = components.map((component, componentIndex) => ({
     componentIndex,
     name: INTERNAL_COMPONENT_NAMES.has(component.name) ? '' : component.name,
-    steps: getSteps(component, unitSystem),
+    steps: getVariantSteps(component, mode),
   }))
   const total = groups.reduce((sum, group) => sum + group.steps.length, 0)
   if (total === 0) return null

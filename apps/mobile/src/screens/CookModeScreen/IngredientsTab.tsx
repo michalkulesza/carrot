@@ -1,6 +1,7 @@
 import { memo, useCallback, useEffect, useMemo, useRef } from 'react'
 import { LayoutChangeEvent, PixelRatio, ScrollView, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
+import ConversionLegendItem from '../../components/ConvertedAmount/ConversionLegendItem'
 import { ProgressBar } from '../../components/ui'
 import { countGathered, type CookIngredientGroup } from './helpers'
 import { AnchorMarker, GroupFooter, GroupHeader, IngredientRow } from './IngredientParts'
@@ -14,6 +15,7 @@ interface IngredientsTabProps {
   stepNumber: number
   active: boolean
   fallbackGroupTitle: string
+  conversionSetting: 'metric' | 'imperial' | null
   onToggle: (key: string) => void
 }
 
@@ -25,6 +27,7 @@ const IngredientsTab = ({
   stepNumber,
   active,
   fallbackGroupTitle,
+  conversionSetting,
   onToggle,
 }: IngredientsTabProps) => {
   const { t } = useTranslation()
@@ -122,6 +125,11 @@ const IngredientsTab = ({
           <Text style={styles.toGoText}>{t('cookMode.toGo', { count: total - gathered })}</Text>
         </View>
         <ProgressBar value={progress} />
+        {conversionSetting ? (
+          <View style={styles.conversionLegend}>
+            <ConversionLegendItem unitSetting={conversionSetting} />
+          </View>
+        ) : null}
       </View>
       <ScrollView
         ref={scrollRef}

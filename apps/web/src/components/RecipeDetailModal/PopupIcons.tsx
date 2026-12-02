@@ -200,3 +200,19 @@ export const HelpIcon = ({ size = 16, className }: IconProps) => (
     <path d="M12 17.8h.01" />
   </svg>
 )
+
+export const UnitsIcon = ({ size = 16 }: IconProps) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M7 4 3 8l4 4M3 8h14M17 12l4 4-4 4M21 16H7" />
+  </svg>
+)

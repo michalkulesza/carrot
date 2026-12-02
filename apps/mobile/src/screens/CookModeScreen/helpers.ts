@@ -2,7 +2,9 @@ import type { SaveComponent } from '@carrot/shared/types'
 import { scaleIngredientQuantity } from '@carrot/shared/utils/ingredientScaling'
 import { parseDurationMatches, type DurationMatch } from '@carrot/shared/utils/timerUtils'
 import { resolveStepAnchors } from '@carrot/shared/utils/stepAnchors'
-import { getVariantIngredients, splitIngredient } from '../RecipeDetailScreen/helpers'
+import { getIngredientConversions, getVariantIngredients, getVariantSteps } from '@carrot/shared/utils/unitConversions'
+import { buildConvertedAmountInfo, type ConvertedAmountInfo } from '../../components/ConvertedAmount/helpers'
+import { splitIngredient } from '../RecipeDetailScreen/helpers'
 
 export const KEEP_AWAKE_COOK_TAG = 'cook-mode'
 export const FONT_SCALE_STORAGE_KEY = 'cook-mode-font-scale'
@@ -35,12 +37,18 @@ export interface CookStep {
   componentName: string | null
 }
 
-export const buildCookSteps = (components: SaveComponent[]): CookStep[] => {
+const getCookStepTexts = (component: SaveComponent, mode: string): string[] => {
+  const variantSteps = getVariantSteps(component, mode)
+
+  return variantSteps.length === component.steps.length ? variantSteps : component.steps
+}
+
+export const buildCookSteps = (components: SaveComponent[], mode: string): CookStep[] => {
   const componentsWithSteps = components.filter((component) => component.steps.length > 0)
   const showComponentName = componentsWithSteps.length > 1
 
   return components.flatMap((component, componentIndex) =>
-    component.steps.map((text, stepIndex) => ({
+    getCookStepTexts(component, mode).map((text, stepIndex) => ({
       componentIndex,
       stepIndex,
       text,
@@ -59,6 +67,7 @@ export interface CookIngredient {
   key: string
   quantity: string
   name: string
+  converted: ConvertedAmountInfo | null
 }
 
 export interface CookIngredientGroup {
@@ -69,20 +78,35 @@ export interface CookIngredientGroup {
 
 export const buildCookIngredientGroups = (
   components: SaveComponent[],
-  unitSystem: string,
+  mode: string,
+  unitSetting: string,
   servingScale: number,
   translateUnit: (unit: string, qty: string) => string,
 ): CookIngredientGroup[] =>
   components
-    .map((component, componentIndex) => ({
-      key: `group-${componentIndex}`,
-      name: component.name || null,
-      ingredients: getVariantIngredients(component, unitSystem).map((ingredient, ingredientIndex) => {
-        const scaled = scaleIngredientQuantity(ingredient, servingScale)
+    .map((component, componentIndex) => {
+      const conversions = getIngredientConversions(component, unitSetting)
 
-        return { key: getIngredientKey(componentIndex, ingredientIndex), ...splitIngredient(scaled, translateUnit) }
-      }),
-    }))
+      const ingredients = getVariantIngredients(component, mode).map((ingredient, ingredientIndex) => {
+        const scaled = scaleIngredientQuantity(ingredient, servingScale)
+        const { quantity, name } = splitIngredient(scaled, translateUnit)
+        const conversion = conversions[ingredientIndex]
+        const converted = conversion
+          ? buildConvertedAmountInfo({
+              conversion,
+              quantity,
+              name,
+              servingScale,
+              unitSetting,
+              showingOriginal: mode === 'original',
+            })
+          : null
+
+        return { key: getIngredientKey(componentIndex, ingredientIndex), quantity, name, converted }
+      })
+
+      return { key: `group-${componentIndex}`, name: component.name || null, ingredients }
+    })
     .filter((group) => group.ingredients.length > 0)
 
 export const resolveStepAnchorKeys = (components: SaveComponent[]): (string | undefined)[] =>

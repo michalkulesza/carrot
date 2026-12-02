@@ -287,3 +287,35 @@ def report_missing_critical_fields(
         fingerprint=["recipe_import_missing_critical_fields", *missing],
         job_id=job_id, job_kind=job_kind, user_id=user_id,
     )
+
+
+def report_ingredient_conversion(
+    outcome: str,
+    *,
+    line: str,
+    normalized_name: str,
+    fdc_description: str | None,
+    portion_measure: str | None,
+    unit: str | None,
+    grams_per_cup: float | None,
+    reason: str | None = None,
+) -> None:
+    """Report a new or failed cup-conversion link for review; outcome is alias, fdc, llm_estimate or unresolved."""
+    level = "error" if outcome == "llm_estimate" else "warning"
+    tags = {"operation": "ingredient_conversion", "outcome": outcome}
+    if unit:
+        tags["unit"] = unit
+    _emit(
+        level, f"Ingredient conversion {outcome}: {normalized_name}",
+        tags=tags,
+        contexts={"ingredient_conversion": {
+            "line": line,
+            "normalized_name": normalized_name,
+            "fdc_description": fdc_description,
+            "portion_measure": portion_measure,
+            "unit": unit,
+            "grams_per_cup": grams_per_cup,
+            "reason": reason,
+        }},
+        fingerprint=["ingredient_conversion", outcome, normalized_name],
+    )
