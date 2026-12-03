@@ -41,13 +41,15 @@ TODO item "Visual recipe library / grid view".
 | Preview actions | Plan = existing meal-plan picker; Add to list = all ingredients at default servings with toast + Undo; Cook = cook mode; Open full recipe = current **Recipe details**. |
 | List / grid | Remembered per browser, default list. |
 | Shipping | One branch `web-redesign`, commit per section, merged to master when the shell and Recipes page are complete. |
+| Observability | Web matches mobile: API errors go to Sentry through the shared client (expected network drops as breadcrumbs only), Sentry is off in development, and the redesign's new actions send Mixpanel events from the shared catalogue so web and mobile can be compared. See O1 and O2. |
 
 ## Section template
 
 Every section uses the same headings: **Design** (from App Screens), **Today** (current code and
 files that change), **Backend**, **Text** (new strings, added to all 7 locales: en, pl, de, fr,
 es, it, pt), **States** (loading / empty / error), **Repeat clicks** (what prevents duplicate
-work), **Done when** (checklist).
+work), **Done when** (checklist). Error reporting and analytics events for every section are listed
+in O1 and O2; a section is not done until its rows there are done.
 
 ---
 
@@ -55,7 +57,7 @@ work), **Done when** (checklist).
 
 Backend sections land first; the UI sections that need them say so.
 
-### B1 · Cook count ☐
+### B1 · Cook count ☑
 
 **Design:** the "Most cooked" sort option (F2). Nothing displays the number yet.
 
@@ -79,9 +81,9 @@ logs it.
 **Repeat clicks:** read-only.
 
 **Done when:**
-- ☐ Endpoint + pytest: distinct days, today excluded, other household's plan ignored, deleted
+- ☑ Endpoint + pytest: distinct days, today excluded, other household's plan ignored, deleted
   entries not counted.
-- ☐ Shared client + `useCookCounts` hook in `packages/shared`, query key includes `today` and
+- ☑ Shared client + `useCookCounts` hook in `packages/shared`, query key includes `today` and
   household; invalidated on meal-plan changes.
 
 ### B2 · Duplicate recipe ☐
@@ -151,7 +153,7 @@ delete; already-deleted ids are ignored so retries succeed.
 
 ## UI sections
 
-### 1 · Design tokens and typography ☐
+### 1 · Design tokens and typography ◐
 
 **Design:** warm neutral palette from `project/design.md` (ink `#1C1C1E`, cards `#F7F5F2`,
 controls `#EFEBE6`, action orange `#CF6528`, orange text `#A9521D`, tint `#FCEBDD`, dividers
@@ -171,8 +173,8 @@ semantic tokens, no hex values.
 **Text:** none.
 
 **Done when:**
-- ☐ Tokens for light and dark defined; old tokens that are no longer used removed.
-- ☐ Nunito removed (CSS, font files/links, `font-nunito` classes).
+- ☑ Tokens for light and dark defined; old tokens that are no longer used removed.
+- ☑ Nunito removed (CSS, font files/links, `font-nunito` classes).
 - ☐ Every page still renders legibly in light mode before later sections restyle it.
 
 ### 2 · Sidebar ☐
@@ -533,7 +535,8 @@ present).
 
 **Design:** D1 (Recipes, dark) and D2 (Search, dark).
 
-**Plan:** dark values for every semantic token (section 1); applies to every signed-in page,
+**Plan:** dark values for every semantic token (section 1, done — defined under
+`[data-theme='dark']` in `index.css`; nothing sets the attribute yet); applies to every signed-in page,
 the existing **Recipe details** modal and cook mode, sign-in and sign-up. Marketing and `/r/:token`
 forced light. Images, shadows and glass effects tuned for dark.
 
@@ -562,10 +565,115 @@ card "Carrot lives on your phone", short pitch, App Store button, "Continue in b
 
 ---
 
+## Observability
+
+### What mobile does today
+
+- **Sentry** (`apps/mobile/app/_layout.tsx`): DSN from `EXPO_PUBLIC_SENTRY_DSN`, disabled in
+  development, root wrapped with `Sentry.wrap`. `apps/mobile/src/api/client.ts` passes
+  `reportError` to the shared `createApiClient`: expected network errors (dropped connection,
+  timeout, offline…) become `network` breadcrumbs, everything else is `captureException` tagged
+  `apiContext`. `Sentry.setUser` on sign-in/out, `captureFeedback` from the bug-report screen,
+  targeted `captureException` for edit-lock and shared-token failures.
+- **Mixpanel**: consent-gated adapter (`src/lib/analytics`), events typed in
+  `packages/shared/src/analytics/events.ts`, browse events fired from `useBrowseAnalytics`
+  (filters, dish types, favourites, clear all, most-restrictive removal, view toggle, sort, search,
+  empty state).
+
+### What web does today
+
+- `apps/web/src/main.tsx`: Sentry with the DSN hard-coded, **enabled in development**,
+  `browserTracingIntegration`, and the feedback widget auto-injected as a floating button.
+  `ErrorBoundary` captures render errors; `AuthContext` sets the Sentry user.
+- `apps/web/src/api/client.ts` does **not** pass `reportError`, so failed API calls never reach
+  Sentry.
+- Mixpanel adapter matches mobile (`apps/web/src/lib/analytics.ts`, consent-gated). Web fires only
+  part of the browse catalogue (favourites, clear all, sort, search, allergen swap).
+
+### O1 · Sentry ☐
+
+**Plan:**
+- Move the "expected network error" filter and the report function into `packages/shared`
+  (`createErrorReporter({ captureException, addBreadcrumb, expectedNetworkPattern })`), so mobile
+  and web share one implementation. Web's pattern covers browser fetch errors ("Failed to fetch",
+  "NetworkError when attempting to fetch resource", "Load failed", `AbortError`).
+- Pass `reportError` to `webClient`. Every mutation added by this plan (duplicate, move/add to
+  household, bulk delete, units, household switch, add to list) then reports failures with its
+  `apiContext`.
+- DSN from `VITE_SENTRY_DSN`; `enabled: !import.meta.env.DEV`. Check the Sentry Vite plugin
+  uploads source maps for each release in CI.
+- Route-named transactions with the React Router tracing integration instead of bare
+  `browserTracingIntegration`.
+- `Sentry.ErrorBoundary` around the sidebar, the **Recipe preview** and the Sort & filter card
+  (tag `region`), each with a small inline fallback, so one failing region doesn't blank the page.
+- Targeted reports:
+
+  | Where | Report |
+  | --- | --- |
+  | Bulk actions (13) | Partial failure → `captureMessage` (warning), tags `bulkAction`, extra `{ failed, total }` |
+  | Cook counts (B1, 16) | Network errors via `reportError`; also report a non-OK response (`captureMessage`, tag `apiContext: cookCounts`, extra `status`) — a 400 means the device clock is more than a day off. The UI falls back to zeros |
+  | Carrot AI search (8, 18) | Breadcrumb only — the server already reports `semantic_search` failures |
+  | Timer whose recipe was deleted (5) | Breadcrumb `timer_removed_recipe_deleted` |
+  | Theme applied before first paint (4) | No Sentry (runs before init); wrapped in try/catch, falls back to light |
+
+- **Open question:** should sidebar **Help & feedback** (section 2) open Sentry's feedback form,
+  as mobile's bug-report screen does, and the floating auto-injected feedback button be removed?
+  Until decided, the item has no destination and the floating button stays.
+
+**Done when:**
+- ☐ Shared reporter used by mobile and web; mobile behaviour unchanged.
+- ☐ Web API errors appear in Sentry with `apiContext`; network drops appear only as breadcrumbs.
+- ☐ No events from local development.
+- ☐ Region error boundaries in place; source maps resolve in a production stack trace.
+
+### O2 · Analytics events ☐
+
+Event names go in `packages/shared/src/analytics/events.ts` so mobile can adopt the same ones.
+No recipe titles, search text or ingredient names are sent — only kinds, counts and lengths.
+Everything stays behind the existing consent banner.
+
+**Existing events, wired on web:**
+
+| Event | Section |
+| --- | --- |
+| `browse_dish_type_toggled`, `browse_favourites_toggled` | 9 |
+| `browse_filter_applied`, `browse_filter_removed` | 10, 16 |
+| `browse_filters_cleared` (new `source` values `filter_card`, `chip_row`) | 10, 16 |
+| `browse_sort_changed` (`sort`: `recent`, `name`, `time`, `kcal`, `most_cooked`) | 16 |
+| `browse_view_toggled` | 7 |
+| `browse_searched` (already on web) | 8 |
+| `browse_empty_state_shown` (via `useEmptyStateTracking`) | 18 |
+
+**New events:**
+
+| Event | Props | Section |
+| --- | --- | --- |
+| `search_result_opened` | `kind: 'match' \| 'carrot_ai'`, `position` | 8 |
+| `browse_suggested_filter_removed` | `filter_group`, `filter_value`, `result_count` | 18 (E2) |
+| `browse_ai_asked_from_empty_state` | `active_filter_count` | 18 (E2) |
+| `recipe_preview_opened` | `view` | 15 |
+| `recipe_preview_action` | `action: 'plan' \| 'add_to_list' \| 'cook' \| 'open_full'` | 15 |
+| `recipe_menu_action` | `action: 'plan' \| 'add_to_list' \| 'select' \| 'edit' \| 'duplicate' \| 'move_household' \| 'add_household' \| 'share_link' \| 'delete'` | 12 |
+| `recipe_bulk_action` | `action: 'plan' \| 'add_to_list' \| 'move_household' \| 'add_household' \| 'delete'`, `count` | 13 |
+| `add_recipe_started` | `kind: 'url' \| 'text' \| 'photo' \| 'blank'` | 17 |
+| `household_switched` | `source: 'sidebar'` | 3 |
+| `theme_changed` | `theme: 'light' \| 'dark' \| 'auto'` | 4 |
+| `units_changed` | `units: 'metric' \| 'us'` | 4 |
+| `sidebar_timer_opened` | `origin: 'view' \| 'cook'` | 5 |
+| `tonight_cook_started` | — | 6 |
+| `get_app_shown`, `get_app_store_clicked`, `get_app_continued_in_browser` | — | 20 |
+
+**Done when:**
+- ☐ Types added to the shared catalogue.
+- ☐ Each event fires once per user action (not on re-render), checked in Mixpanel's live view.
+- ☐ No event fires without consent.
+
+---
+
 ## Order of work
 
 1. Section 1 (tokens, font) → 19 (dark-mode token values) so later sections are built in both themes.
-2. Backend B1–B5.
+2. O1 (Sentry parity), then backend B1–B5. O2 events are added inside each UI section as it is built.
 3. Shell: 2, 3, 4, 5, 6.
 4. Recipes page: 7, 8, 9, 10, 11, 14, 15, 16, 12, 13, 17, 18.
 5. Section 20 (W1).

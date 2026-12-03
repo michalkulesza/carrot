@@ -24,6 +24,7 @@ import type {
   RecipePublicShare,
   ShoppingListItemInput,
   ShoppingCategoryOrders,
+  CookCounts,
 } from "../types";
 import { ApiError } from "./errors";
 import { createLiveEventHub, type LiveEvent } from "../utils/liveEventHub";
@@ -483,6 +484,14 @@ export const createApiClient = (config: ApiClientConfig) => {
     );
     if (!res.ok) throw new Error("Failed to load next meal plan day");
     return res.json() as Promise<MealPlanEntry[]>;
+  };
+
+  const getCookCounts = async (today: string): Promise<CookCounts> => {
+    const res = await apiFetch(
+      `/api/recipes/cook-counts?today=${encodeURIComponent(today)}`,
+    );
+    if (!res.ok) throw new Error("Failed to load cook counts");
+    return res.json() as Promise<CookCounts>;
   };
 
   const addMealPlanEntries = async (
@@ -1303,6 +1312,7 @@ export const createApiClient = (config: ApiClientConfig) => {
     listMealPlan,
     getNextMealPlanEntry,
     getNextMealPlanDay,
+    getCookCounts,
     addMealPlanEntries,
     deleteMealPlanEntryById,
     moveMealPlanEntryById,

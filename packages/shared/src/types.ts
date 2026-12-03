@@ -427,6 +427,8 @@ export interface RecipeStats {
   with_carbs: number;
 }
 
+export type CookCounts = Record<string, number>
+
 export interface MealPlanEntry {
   id: string;
   date: string; // "YYYY-MM-DD"

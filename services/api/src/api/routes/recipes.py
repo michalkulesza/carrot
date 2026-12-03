@@ -3,15 +3,16 @@ import csv
 import io
 import json
 import logging
+import re
 import uuid
 from typing import Literal
-from datetime import datetime, timedelta
+from datetime import date as DateType, datetime, timedelta, timezone
 import secrets
 
 from fastapi import APIRouter, Depends, File, Header, HTTPException, Query, Request, UploadFile
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
-from sqlalchemy import and_, delete, exists, insert, or_, select, text
+from sqlalchemy import and_, delete, exists, func, insert, or_, select, text
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -24,6 +25,7 @@ from api.models import (
     ImportJobStatus,
     LinkedRecipeImportOut,
     LinkedRecipeImportRequest,
+    MealPlanEntry,
     Recipe,
     RecipeSourceEvidence,
     RecipeHouseholdsRequest,
@@ -386,6 +388,48 @@ def _build_recipe_out(
 
 async def _viewer_allergens(session: AsyncSession, user: User, household_id: uuid.UUID | None = None) -> frozenset[str]:
     return await active_allergens_for(session, user.id, household_id or user.active_household_id)
+
+
+_ISO_DATE_PATTERN = re.compile(r"\d{4}-\d{2}-\d{2}")
+
+
+def _parse_cook_counts_today(value: str, server_today: DateType) -> DateType:
+    if _ISO_DATE_PATTERN.fullmatch(value) is None:
+        raise HTTPException(status_code=400, detail="Invalid date format, use YYYY-MM-DD")
+    try:
+        parsed = DateType.fromisoformat(value)
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid date format, use YYYY-MM-DD")
+
+    if abs((parsed - server_today).days) > 1:
+        raise HTTPException(status_code=400, detail="today is too far from the server date")
+
+    return parsed
+
+
+def _cook_counts_statement(household_id: uuid.UUID, today: DateType):
+    return (
+        select(MealPlanEntry.recipe_id, func.count(MealPlanEntry.date.distinct()))
+        .where(
+            MealPlanEntry.household_id == household_id,
+            MealPlanEntry.date < today,
+            MealPlanEntry.recipe_id.is_not(None),
+        )
+        .group_by(MealPlanEntry.recipe_id)
+    )
+
+
+@router.get("/cook-counts")
+async def recipe_cook_counts(
+    today: str = Query(...),
+    user: User = Depends(current_active_user),
+    session: AsyncSession = Depends(get_async_session),
+    household_id: uuid.UUID = Depends(get_active_household_id),
+) -> dict[str, int]:
+    parsed_today = _parse_cook_counts_today(today, datetime.now(timezone.utc).date())
+    result = await session.execute(_cook_counts_statement(household_id, parsed_today))
+
+    return {str(recipe_id): count for recipe_id, count in result.all() if count > 0}
 
 
 @router.get("/stats")
