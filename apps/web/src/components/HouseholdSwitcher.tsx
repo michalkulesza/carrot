@@ -32,14 +32,14 @@ const HouseholdOptionRow = ({
   }, [onSelect, option.id])
 
   const buttonClassName = `w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors ${
-    active ? 'bg-zinc-100 font-semibold' : 'hover:bg-zinc-50'
+    active ? 'bg-control font-semibold' : 'hover:bg-surface-card'
   }`
 
   return (
     <li>
       <button type="button" className={buttonClassName} onClick={handleClick}>
         <span
-          className="w-4 h-4 rounded-full shrink-0 border border-zinc-200"
+          className="w-4 h-4 rounded-full shrink-0 border border-line"
           style={{ backgroundColor: option.color ?? 'transparent' }}
         />
         <span className="text-sm">{option.name}</span>
@@ -47,7 +47,7 @@ const HouseholdOptionRow = ({
           <Check
             size={16}
             strokeWidth={2.5}
-            className="ml-auto text-primary shrink-0"
+            className="ml-auto text-action-ink shrink-0"
           />
         )}
       </button>

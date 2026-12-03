@@ -85,8 +85,8 @@ const Chip = ({
   <span
     className={`rounded-full px-[9px] py-[3px] text-xs font-bold ${
       tone === 'tag'
-        ? 'bg-[#EEEAFE] text-[#5B4BC4]'
-        : 'bg-[#FEF3DC] text-[#A85A0B]'
+        ? 'bg-action-tint text-action-tint-ink'
+        : 'bg-note text-allergen-ink'
     }`}
   >
     {children}
@@ -234,7 +234,7 @@ const RecipeViewLayout = ({
             href={recipe.source_url}
             target="_blank"
             rel="noopener noreferrer"
-            className={`${titleClass} hover:text-[#E07B39]`}
+            className={`${titleClass} hover:text-action-ink`}
           >
             {recipe.title}
           </a>
@@ -242,7 +242,7 @@ const RecipeViewLayout = ({
           <h2 className={titleClass}>{recipe.title}</h2>
         )}
         {(recipe.creator_handle || recipe.added_by) && (
-          <p className="text-[13px] font-semibold text-[#8C8A99]">
+          <p className="text-[13px] font-semibold text-ink-tertiary">
             {[
               recipe.creator_handle
                 ? t('recipes.byCreator', { handle: recipe.creator_handle })
@@ -301,10 +301,10 @@ const RecipeViewLayout = ({
 
   if (desktop) {
     return (
-      <div className="grid h-full min-h-0 grid-cols-[340px_minmax(0,1fr)] bg-white font-['Nunito',system-ui,sans-serif] text-[#1F1D2B]">
+      <div className="grid h-full min-h-0 grid-cols-[340px_minmax(0,1fr)] bg-surface-raised text-ink">
         <aside
           ref={railRef}
-          className="flex min-h-0 flex-col overflow-auto border-r border-[#ECEAF0] bg-white"
+          className="flex min-h-0 flex-col overflow-auto border-r border-line bg-surface-raised"
         >
           <RecipeRailBar
             title={recipe.title}
@@ -316,7 +316,7 @@ const RecipeViewLayout = ({
           />
           <div
             ref={photoRef}
-            className="mx-3 mt-3 h-[200px] shrink-0 overflow-hidden rounded-[14px] bg-[#EDE7E0]"
+            className="mx-3 mt-3 h-[200px] shrink-0 overflow-hidden rounded-[14px] bg-control"
             role="img"
             aria-label={recipe.title}
           >
@@ -336,7 +336,7 @@ const RecipeViewLayout = ({
           </div>
         </aside>
         <div className="flex min-h-0 flex-col">
-          <header className="flex items-center gap-4 border-b border-[#ECEAF0] px-7 py-5">
+          <header className="flex items-center gap-4 border-b border-line px-7 py-5">
             <div className="flex-1 text-lg font-extrabold">
               {t('recipes.recipeHeading')}
             </div>
@@ -344,7 +344,7 @@ const RecipeViewLayout = ({
               type="button"
               onClick={onOpenCookMode}
               disabled={!hasSteps}
-              className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-[#E8894A] px-5 py-[11px] text-[15px] font-extrabold text-white hover:bg-[#DD7A38] disabled:opacity-50"
+              className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-action px-5 py-[11px] text-[15px] font-extrabold text-action-foreground hover:bg-action-hover disabled:opacity-50"
             >
               <PlayIcon size={15} />
               {t('cookMode.start')}
@@ -353,7 +353,7 @@ const RecipeViewLayout = ({
               type="button"
               onClick={onClose}
               aria-label={t('common.close')}
-              className="flex h-10 w-10 items-center justify-center rounded-[10px] text-[#6B6A78] hover:bg-[#F4F3F7]"
+              className="flex h-10 w-10 items-center justify-center rounded-[10px] text-ink-secondary hover:bg-control"
             >
               <CloseIcon size={18} />
             </button>
@@ -379,9 +379,9 @@ const RecipeViewLayout = ({
   }
 
   return (
-    <div className="relative flex h-full min-h-0 flex-col bg-white font-['Nunito',system-ui,sans-serif] text-[#1F1D2B]">
+    <div className="relative flex h-full min-h-0 flex-col bg-surface-raised text-ink">
       <div className="flex-1 overflow-auto pb-[120px] [scrollbar-width:none]">
-        <div className="relative h-[340px] bg-[#EDE7E0]">
+        <div className="relative h-[340px] bg-control">
           {thumbnail && (
             <NetworkImage
               src={thumbnail}
@@ -408,14 +408,16 @@ const RecipeViewLayout = ({
                   : t('recipes.addToFavourites')
               }
               className={`flex h-11 w-11 items-center justify-center rounded-full bg-white/[0.94] ${
-                recipe.is_favourite ? 'text-[#E8894A]' : 'text-[#4A4858]'
+                recipe.is_favourite ? 'text-action' : 'text-ink-body'
               }`}
             >
-              <StarIcon fill={recipe.is_favourite ? '#E8894A' : 'none'} />
+              <StarIcon
+                fill={recipe.is_favourite ? 'var(--color-action)' : 'none'}
+              />
             </button>
           </div>
         </div>
-        <div className="relative -mt-6 flex flex-col gap-[18px] rounded-t-3xl bg-white px-5 pt-[22px]">
+        <div className="relative -mt-6 flex flex-col gap-[18px] rounded-t-3xl bg-surface-raised px-5 pt-[22px]">
           {infoPanel}
           {banners}
           {stepList}
@@ -424,21 +426,21 @@ const RecipeViewLayout = ({
           {renderRelated(false)}
         </div>
       </div>
-      <div className="absolute inset-x-0 bottom-0 flex gap-2.5 bg-gradient-to-b from-white/0 to-white to-[22%] px-4 pb-[30px] pt-3">
+      <div className="absolute inset-x-0 bottom-0 flex gap-2.5 bg-gradient-to-b from-surface-raised/0 to-surface-raised to-[22%] px-4 pb-[30px] pt-3">
         <button
           type="button"
           onClick={() => setIngredientsOpen(true)}
-          className="flex h-[52px] flex-1 items-center justify-center gap-2 rounded-[14px] border border-[#E4E1EA] bg-white text-base font-extrabold shadow-[0_4px_14px_rgba(31,29,43,0.08)]"
+          className="flex h-[52px] flex-1 items-center justify-center gap-2 rounded-[14px] border border-line bg-surface-raised text-base font-extrabold shadow-[0_4px_14px_rgba(40,30,20,0.08)]"
         >
           <ListIcon size={17} />
           {t('recipes.sectionIngredients')}
-          <span className="font-bold text-[#8C8A99]">{items.length}</span>
+          <span className="font-bold text-ink-tertiary">{items.length}</span>
         </button>
         <button
           type="button"
           onClick={onOpenCookMode}
           disabled={!hasSteps}
-          className="flex h-[52px] flex-1 items-center justify-center gap-2 rounded-[14px] bg-[#E8894A] text-base font-extrabold text-white shadow-[0_4px_14px_rgba(232,137,74,0.35)] disabled:opacity-50"
+          className="flex h-[52px] flex-1 items-center justify-center gap-2 rounded-[14px] bg-action text-base font-extrabold text-action-foreground shadow-[0_4px_14px_rgba(232,137,74,0.35)] disabled:opacity-50"
         >
           <PlayIcon size={15} />
           {t('cookMode.start')}

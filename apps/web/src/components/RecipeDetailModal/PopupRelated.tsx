@@ -27,7 +27,7 @@ const PopupRelated = ({
 
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-xs font-bold uppercase tracking-[0.07em] text-[#8C8A99]">
+      <span className="text-xs font-bold uppercase tracking-[0.07em] text-ink-tertiary">
         {t('relatedRecipes.title')}
       </span>
       <div className={`flex overflow-x-auto ${desktop ? 'gap-2' : 'gap-2.5'}`}>
@@ -41,7 +41,7 @@ const PopupRelated = ({
             <NetworkImage
               src={proxyUrl(item.thumbnail_url)}
               alt={item.title}
-              className={`${image} w-full bg-[#EDE7E0]`}
+              className={`${image} w-full bg-control`}
             />
             <span
               className={`font-bold ${desktop ? 'text-xs leading-tight' : 'text-[13px]'}`}
@@ -53,7 +53,7 @@ const PopupRelated = ({
         <button
           type="button"
           onClick={onLink}
-          className={`flex shrink-0 items-center justify-center border-[1.5px] border-dashed border-[#E4E1EA] font-extrabold text-[#E07B39] hover:bg-[#FDF4EC] ${tile} ${
+          className={`flex shrink-0 items-center justify-center border-[1.5px] border-dashed border-line font-extrabold text-action-ink hover:bg-action-tint ${tile} ${
             desktop
               ? 'h-[68px] rounded-[10px] text-[13px]'
               : 'h-20 rounded-xl text-sm'

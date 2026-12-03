@@ -10,13 +10,13 @@ interface EditSpecSheetProps {
 }
 
 const MACROS = [
-  { field: 'protein', labelKey: 'recipes.protein', color: 'bg-[#7C6AE0]' },
-  { field: 'fat', labelKey: 'recipes.fat', color: 'bg-[#F0A43A]' },
-  { field: 'carbs', labelKey: 'recipes.carbs', color: 'bg-[#E8894A]' },
+  { field: 'protein', labelKey: 'recipes.protein', color: 'bg-protein' },
+  { field: 'fat', labelKey: 'recipes.fat', color: 'bg-fat' },
+  { field: 'carbs', labelKey: 'recipes.carbs', color: 'bg-carbs' },
 ] as const
 
 const FIELD_FOCUS =
-  'focus-within:border-[#E8894A] focus-within:ring-[3px] focus-within:ring-[#FDEFE4]'
+  'focus-within:border-action focus-within:ring-[3px] focus-within:ring-action-tint'
 
 // Number-only text so typing stays free-form; the draft keeps it as a string.
 const sanitizeNumber = (value: string) => value.replace(/[^\d.]/g, '')
@@ -38,7 +38,7 @@ const NumberInput = ({
     aria-label={label}
     value={value}
     onChange={(event) => onChange(sanitizeNumber(event.target.value))}
-    className={`min-w-0 bg-transparent font-extrabold text-[#1F1D2B] outline-none ${className}`}
+    className={`min-w-0 bg-transparent font-extrabold text-ink outline-none ${className}`}
   />
 )
 
@@ -49,8 +49,8 @@ const SpecRow = ({
   label: string
   children: ReactNode
 }) => (
-  <div className="flex min-h-14 items-center justify-between border-b border-[#ECEAF0] lg:min-h-[52px]">
-    <span className="text-[15px] font-semibold text-[#6B6A78] lg:text-sm">
+  <div className="flex min-h-14 items-center justify-between border-b border-line lg:min-h-[52px]">
+    <span className="text-[15px] font-semibold text-ink-secondary lg:text-sm">
       {label}
     </span>
     {children}
@@ -70,7 +70,7 @@ const UnitField = ({
 }) => (
   <div className="flex items-center gap-2">
     <div
-      className={`flex h-11 w-[76px] items-center rounded-[10px] border border-[#ECEAF0] px-3 lg:h-9 lg:w-16 lg:rounded-lg lg:px-2.5 ${FIELD_FOCUS}`}
+      className={`flex h-11 w-[76px] items-center rounded-[10px] border border-line px-3 lg:h-9 lg:w-16 lg:rounded-lg lg:px-2.5 ${FIELD_FOCUS}`}
     >
       <NumberInput
         value={value}
@@ -79,7 +79,7 @@ const UnitField = ({
         className="w-full text-right text-base lg:text-[15px]"
       />
     </div>
-    <span className="w-8 text-sm font-semibold text-[#8C8A99] lg:w-[30px]">
+    <span className="w-8 text-sm font-semibold text-ink-tertiary lg:w-[30px]">
       {unit}
     </span>
   </div>
@@ -95,7 +95,7 @@ const ServesStepper = ({
   const { t } = useTranslation()
   const servings = Number(value) || 0
   const button =
-    'flex h-11 w-11 items-center justify-center rounded-[10px] text-[22px] font-extrabold text-[#E07B39] hover:bg-[#FDEFE4] lg:h-8 lg:w-8 lg:rounded-lg lg:text-lg'
+    'flex h-11 w-11 items-center justify-center rounded-[10px] text-[22px] font-extrabold text-action-ink hover:bg-action-tint lg:h-8 lg:w-8 lg:rounded-lg lg:text-lg'
 
   return (
     <div className="flex items-center">
@@ -130,7 +130,7 @@ const EditSpecSheet = ({ draft, onField }: EditSpecSheetProps) => {
   )
 
   return (
-    <div className="flex flex-col border-t border-[#ECEAF0]">
+    <div className="flex flex-col border-t border-line">
       <SpecRow label={t('recipes.totalTime')}>
         <UnitField
           value={draft.totalTimeMinutes}
@@ -147,16 +147,16 @@ const EditSpecSheet = ({ draft, onField }: EditSpecSheetProps) => {
           unit="kcal"
         />
       </SpecRow>
-      <div className="flex flex-col gap-2.5 border-b border-[#ECEAF0] pb-3.5 pt-3">
+      <div className="flex flex-col gap-2.5 border-b border-line pb-3.5 pt-3">
         <div className="flex justify-between">
-          <span className="text-[15px] font-semibold text-[#6B6A78] lg:text-sm">
+          <span className="text-[15px] font-semibold text-ink-secondary lg:text-sm">
             {t('recipes.macros')}
           </span>
-          <span className="text-[13px] font-semibold text-[#8C8A99]">
+          <span className="text-[13px] font-semibold text-ink-tertiary">
             {t('recipes.perServing')}
           </span>
         </div>
-        <div className="flex h-2 gap-0.5 overflow-hidden rounded-full bg-[#F4F3F7]">
+        <div className="flex h-2 gap-0.5 overflow-hidden rounded-full bg-control">
           {MACROS.map(({ field, color }) => (
             <div
               key={field}
@@ -168,12 +168,12 @@ const EditSpecSheet = ({ draft, onField }: EditSpecSheetProps) => {
         <div className="grid grid-cols-3 gap-2">
           {MACROS.map(({ field, labelKey, color }) => (
             <label key={field} className="flex flex-col gap-1">
-              <span className="flex items-center gap-[5px] text-xs font-bold text-[#4A4858]">
+              <span className="flex items-center gap-[5px] text-xs font-bold text-ink-body">
                 <span className={`h-2 w-2 rounded-full ${color}`} />
                 {t(labelKey)}
               </span>
               <div
-                className={`flex h-11 items-center rounded-[10px] border border-[#ECEAF0] px-3 lg:h-9 lg:rounded-lg lg:px-2.5 ${FIELD_FOCUS}`}
+                className={`flex h-11 items-center rounded-[10px] border border-line px-3 lg:h-9 lg:rounded-lg lg:px-2.5 ${FIELD_FOCUS}`}
               >
                 <NumberInput
                   value={draft[field]}
@@ -181,7 +181,7 @@ const EditSpecSheet = ({ draft, onField }: EditSpecSheetProps) => {
                   label={t(labelKey)}
                   className="w-full text-base lg:text-[15px]"
                 />
-                <span className="text-[13px] font-semibold text-[#8C8A99]">
+                <span className="text-[13px] font-semibold text-ink-tertiary">
                   g
                 </span>
               </div>

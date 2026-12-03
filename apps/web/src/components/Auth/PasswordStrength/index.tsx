@@ -4,19 +4,19 @@ import { getPasswordScore, type PasswordScore } from './passwordStrength'
 const SEGMENTS = [1, 2, 3, 4] as const
 
 const SEGMENT_COLORS: Record<PasswordScore, string> = {
-  0: 'bg-mist-soft',
+  0: 'bg-control',
   1: 'bg-danger',
-  2: 'bg-warning',
-  3: 'bg-mint-border',
-  4: 'bg-mint',
+  2: 'bg-allergen',
+  3: 'bg-success-check/50',
+  4: 'bg-success-check',
 }
 
 const LABEL_COLORS: Record<PasswordScore, string> = {
-  0: 'text-ink-subtle',
+  0: 'text-ink-tertiary',
   1: 'text-danger',
-  2: 'text-warning-700',
-  3: 'text-mint-ink',
-  4: 'text-mint-ink',
+  2: 'text-allergen-ink',
+  3: 'text-success-ink',
+  4: 'text-success-ink',
 }
 
 const LABEL_KEYS: Record<PasswordScore, string> = {
@@ -42,7 +42,7 @@ const PasswordStrength = ({ password }: PasswordStrengthProps) => {
           <span
             key={segment}
             className={`h-[5px] flex-1 rounded-full transition-colors ${
-              segment <= score ? SEGMENT_COLORS[score] : 'bg-mist-soft'
+              segment <= score ? SEGMENT_COLORS[score] : 'bg-control'
             }`}
           />
         ))}

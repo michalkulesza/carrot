@@ -35,7 +35,7 @@ const HouseholdCheckboxRow = ({
         checked={checked}
         disabled={busy}
         onChange={handleChange}
-        className="rounded border-zinc-300 text-primary focus:ring-primary/30"
+        className="rounded border-line-strong text-action-ink focus:ring-action/30"
       />
       <span
         className="w-3 h-3 rounded-full shrink-0"
@@ -68,7 +68,7 @@ const RecipeHouseholdsPicker = ({
 
   return (
     <div className="flex flex-col gap-1 px-1">
-      <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
+      <p className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary">
         {t('recipes.inHouseholds')}
       </p>
       {households.map((h) => (

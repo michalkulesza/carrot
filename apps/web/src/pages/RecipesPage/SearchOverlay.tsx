@@ -26,18 +26,18 @@ const SearchOverlay = ({
     semanticMatches.length > 0
 
   return (
-    <PopupSurface className="absolute left-0 right-0 top-full z-40 bg-white rounded-xl shadow-xl border border-zinc-200 overflow-hidden">
+    <PopupSurface className="absolute left-0 right-0 top-full z-40 bg-surface-raised rounded-xl shadow-xl border border-line overflow-hidden">
       <div className="max-h-[60vh] overflow-y-auto">
         {!hasResults && !isSemanticLoading ? (
-          <p className="px-4 py-8 text-sm text-zinc-400 text-center">
+          <p className="px-4 py-8 text-sm text-ink-tertiary text-center">
             {t('recipes.noResults')}
           </p>
         ) : hasResults ? (
           <>
             {titleMatches.length > 0 && (
               <>
-                <div className="px-4 py-2 bg-zinc-50 border-b border-zinc-100">
-                  <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wide">
+                <div className="px-4 py-2 bg-surface-card border-b border-divider">
+                  <span className="text-[11px] font-semibold text-ink-tertiary uppercase tracking-wide">
                     {t('recipes.sectionRecipes')}
                   </span>
                 </div>
@@ -52,8 +52,8 @@ const SearchOverlay = ({
             )}
             {ingredientMatches.length > 0 && (
               <>
-                <div className="px-4 py-2 bg-zinc-50 border-b border-zinc-100">
-                  <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wide">
+                <div className="px-4 py-2 bg-surface-card border-b border-divider">
+                  <span className="text-[11px] font-semibold text-ink-tertiary uppercase tracking-wide">
                     {t('recipes.sectionIngredients')}
                   </span>
                 </div>
@@ -69,8 +69,8 @@ const SearchOverlay = ({
             )}
             {semanticMatches.length > 0 && (
               <>
-                <div className="px-4 py-2 bg-zinc-50 border-b border-zinc-100">
-                  <span className="text-[11px] font-semibold text-zinc-400 uppercase tracking-wide">
+                <div className="px-4 py-2 bg-surface-card border-b border-divider">
+                  <span className="text-[11px] font-semibold text-ink-tertiary uppercase tracking-wide">
                     {t('recipes.sectionSuggested')}
                   </span>
                 </div>
@@ -87,10 +87,10 @@ const SearchOverlay = ({
         ) : null}
         {isSemanticLoading && (
           <div
-            className="flex items-center justify-center gap-2 px-4 py-8 text-sm text-zinc-400"
+            className="flex items-center justify-center gap-2 px-4 py-8 text-sm text-ink-tertiary"
             role="status"
           >
-            <span className="h-4 w-4 rounded-full border-2 border-zinc-300 border-t-primary animate-spin" />
+            <span className="h-4 w-4 rounded-full border-2 border-line-strong border-t-action animate-spin" />
             {t('recipes.semanticSearchLoading')}
           </div>
         )}

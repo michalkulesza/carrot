@@ -21,7 +21,7 @@ interface EditIdentityProps {
 }
 
 const PHOTO_BUTTON =
-  'flex items-center justify-center rounded-full bg-white/95 disabled:opacity-60'
+  'flex items-center justify-center rounded-full bg-surface-raised/95 disabled:opacity-60'
 
 const Trash = () => (
   <svg
@@ -74,7 +74,7 @@ const EditIdentity = ({
     <>
       <div
         ref={photoRef}
-        className="relative h-[190px] shrink-0 overflow-hidden rounded-[18px] bg-[#EDE7E0] lg:-mx-2.5 lg:h-[200px] lg:rounded-[14px]"
+        className="relative h-[190px] shrink-0 overflow-hidden rounded-[18px] bg-control lg:-mx-2.5 lg:h-[200px] lg:rounded-[14px]"
       >
         {thumbnail && (
           <NetworkImage
@@ -104,7 +104,7 @@ const EditIdentity = ({
               type="button"
               onClick={onRemovePhoto}
               aria-label={t('recipes.removePhoto')}
-              className={`${PHOTO_BUTTON} h-11 w-11 text-[#A83434] lg:h-[34px] lg:w-[34px]`}
+              className={`${PHOTO_BUTTON} h-11 w-11 text-danger-ink lg:h-[34px] lg:w-[34px]`}
             >
               <Trash />
             </button>
@@ -117,7 +117,7 @@ const EditIdentity = ({
             {allergens.map((allergen) => (
               <span
                 key={allergen}
-                className="rounded-full bg-[#F1EFF5] px-[9px] py-[3px] text-xs font-bold text-[#8C8A99]"
+                className="rounded-full bg-control px-[9px] py-[3px] text-xs font-bold text-ink-tertiary"
               >
                 ⚠{' '}
                 {t(`allergens.${normalizeAllergenKey(allergen)}`, {
@@ -133,7 +133,7 @@ const EditIdentity = ({
           rows={2}
           placeholder={t('recipes.recipeNamePlaceholder')}
           aria-label={t('recipes.recipeNamePlaceholder')}
-          className="resize-none rounded-xl border-[1.5px] border-[#ECEAF0] bg-white px-3 py-2.5 text-2xl font-extrabold leading-[1.2] text-[#1F1D2B] outline-none focus:border-[#E8894A] focus:ring-[3px] focus:ring-[#FDEFE4] lg:-mx-[9px] lg:rounded-[10px] lg:border-transparent lg:bg-transparent lg:px-2 lg:py-1.5 lg:hover:bg-[#F8F7FA] lg:focus:bg-white"
+          className="resize-none rounded-xl border-[1.5px] border-line bg-surface-raised px-3 py-2.5 text-2xl font-extrabold leading-[1.2] text-ink outline-none focus:border-action focus:ring-[3px] focus:ring-action-tint lg:-mx-[9px] lg:rounded-[10px] lg:border-transparent lg:bg-transparent lg:px-2 lg:py-1.5 lg:hover:bg-surface-card lg:focus:bg-surface-raised"
         />
         <TaxonomyRow taxonomy={taxonomy} onChange={onTaxonomyChange} />
       </div>

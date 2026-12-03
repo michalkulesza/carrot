@@ -7,8 +7,9 @@ const CYCLE_MS = 2600
 const AMOUNT_CLASS = 'inline-block min-w-15 font-extrabold text-cyan-800'
 const SEGMENT_CLASS =
   'flex-1 rounded-lg p-[5px] text-center text-[13px] font-extrabold transition-all duration-300'
-const SEGMENT_ON = 'bg-white text-ink shadow-[0_1px_3px_rgba(31,29,43,.12)]'
-const SEGMENT_OFF = 'text-ink-subtle'
+const SEGMENT_ON =
+  'bg-surface-raised text-ink shadow-[0_1px_3px_rgba(40,30,20,.12)]'
+const SEGMENT_OFF = 'text-ink-tertiary'
 
 // Literal demo data: chicken, broth, oil.
 const SYSTEMS = [
@@ -27,7 +28,7 @@ const UnitsCard = () => {
       icon={<UnitsIcon />}
       accentClassName="bg-cyan-100 text-cyan-800"
     >
-      <div className="flex rounded-[10px] bg-mist p-0.75">
+      <div className="flex rounded-[10px] bg-control p-0.75">
         <span
           className={`${SEGMENT_CLASS} ${isMetric ? SEGMENT_ON : SEGMENT_OFF}`}
         >

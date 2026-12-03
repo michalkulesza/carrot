@@ -262,7 +262,7 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
       <div className="md:hidden">
         <div
           ref={stickyRef}
-          className="sticky top-14 z-20 bg-background/95 backdrop-blur-md border-b border-zinc-200"
+          className="sticky top-14 z-20 bg-background/95 backdrop-blur-md border-b border-line"
         >
           <div className="flex items-center justify-between px-4 md:px-6 py-3">
             <h2 className="text-base font-semibold">
@@ -271,20 +271,20 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
             <div className="flex items-center gap-1">
               <button
                 onClick={goToToday}
-                className="px-2.5 py-1 text-xs font-medium rounded-lg border border-zinc-200 active:bg-zinc-100 transition-colors mr-1"
+                className="px-2.5 py-1 text-xs font-medium rounded-lg border border-line active:bg-control transition-colors mr-1"
               >
                 {t('mealPlan.today')}
               </button>
               <button
                 onClick={goToPrevMonth}
-                className="p-1.5 rounded-lg active:bg-zinc-100 transition-colors"
+                className="p-1.5 rounded-lg active:bg-control transition-colors"
                 aria-label={t('mealPlan.prevMonth')}
               >
                 <ChevronLeft size={16} />
               </button>
               <button
                 onClick={goToNextMonth}
-                className="p-1.5 rounded-lg active:bg-zinc-100 transition-colors"
+                className="p-1.5 rounded-lg active:bg-control transition-colors"
                 aria-label={t('mealPlan.nextMonth')}
               >
                 <ChevronRight size={16} />

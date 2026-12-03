@@ -55,7 +55,7 @@ const RecipeCard = ({
       tabIndex={0}
       onClick={onView}
       onKeyDown={handleKeyDown}
-      className="flex gap-3 items-start p-3 rounded-xl bg-white shadow-sm w-full text-left active:opacity-70 transition-opacity cursor-pointer"
+      className="flex gap-3 items-start p-3 rounded-xl bg-surface-raised shadow-sm w-full text-left active:opacity-70 transition-opacity cursor-pointer"
     >
       {thumb && <RecipeThumb src={thumb} alt={recipe.title} />}
       <div className="flex-1 min-w-0">
@@ -63,33 +63,33 @@ const RecipeCard = ({
           {recipe.title}
         </p>
         {recipe.creator_handle && (
-          <p className="text-xs text-zinc-400 mt-0.5">
+          <p className="text-xs text-ink-tertiary mt-0.5">
             @{recipe.creator_handle}
           </p>
         )}
         <div className="flex gap-2 mt-1.5 flex-wrap">
           {recipe.servings != null && (
-            <span className="text-xs text-primary font-medium bg-primary/10 px-2 py-0.5 rounded-full">
+            <span className="text-xs text-action-ink font-medium bg-action/10 px-2 py-0.5 rounded-full">
               {t('recipes.servings', { count: recipe.servings })}
             </span>
           )}
           {recipe.kcal_per_serving != null && (
-            <span className="text-xs text-warning-700 font-medium bg-warning/10 px-2 py-0.5 rounded-full">
+            <span className="text-xs text-allergen-ink font-medium bg-allergen px-2 py-0.5 rounded-full">
               {recipe.kcal_per_serving} kcal
             </span>
           )}
           {recipe.protein_per_serving != null && (
-            <span className="text-xs text-zinc-600 font-medium bg-zinc-100 px-2 py-0.5 rounded-full">
+            <span className="text-xs text-ink-secondary font-medium bg-control px-2 py-0.5 rounded-full">
               {recipe.protein_per_serving}g {t('recipes.protein')}
             </span>
           )}
           {recipe.fat_per_serving != null && (
-            <span className="text-xs text-zinc-600 font-medium bg-zinc-100 px-2 py-0.5 rounded-full">
+            <span className="text-xs text-ink-secondary font-medium bg-control px-2 py-0.5 rounded-full">
               {recipe.fat_per_serving}g {t('recipes.fat')}
             </span>
           )}
           {recipe.carbs_per_serving != null && (
-            <span className="text-xs text-zinc-600 font-medium bg-zinc-100 px-2 py-0.5 rounded-full">
+            <span className="text-xs text-ink-secondary font-medium bg-control px-2 py-0.5 rounded-full">
               {recipe.carbs_per_serving}g {t('recipes.carbs')}
             </span>
           )}
@@ -113,7 +113,7 @@ const RecipeCard = ({
         <button
           type="button"
           onClick={onToggleFavourite}
-          className={`w-8 h-8 flex items-center justify-center rounded-lg transition-colors ${recipe.is_favourite ? 'text-amber-400' : 'text-zinc-300 hover:text-amber-400'}`}
+          className={`w-8 h-8 flex items-center justify-center rounded-lg transition-colors ${recipe.is_favourite ? 'text-action' : 'text-ink-placeholder hover:text-action'}`}
           aria-label={favouriteLabel}
         >
           <Star
@@ -160,7 +160,7 @@ const RecipeCardTag = ({ entry, onToggleTag }: RecipeCardTagProps) => {
       tabIndex={0}
       onClick={handleClick}
       onKeyDown={handleKeyDown}
-      className="text-xs font-medium px-2 py-0.5 rounded-full bg-secondary/15 text-secondary-700 cursor-pointer hover:bg-secondary/25 transition-colors"
+      className="text-xs font-medium px-2 py-0.5 rounded-full bg-action-tint/15 text-action-tint-ink cursor-pointer hover:bg-action-tint/25 transition-colors"
     >
       {taxonomyLabel(t, entry.group, entry.slug)}
     </span>

@@ -29,20 +29,20 @@ const ExpiredTimerItem = ({ timer, onGoToStep }: ExpiredTimerItemProps) => {
   }, [onGoToStep, timer])
 
   return (
-    <div className="flex flex-col gap-2 rounded-xl bg-zinc-50 p-3">
+    <div className="flex flex-col gap-2 rounded-xl bg-surface-card p-3">
       <div className="flex items-start gap-2.5">
-        <span className="shrink-0 w-6 h-6 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xs font-bold mt-0.5">
+        <span className="shrink-0 w-6 h-6 rounded-full bg-success-tint text-success-ink flex items-center justify-center text-xs font-bold mt-0.5">
           ✓
         </span>
         <div className="min-w-0">
-          <p className="text-sm font-semibold text-zinc-800 leading-snug">
+          <p className="text-sm font-semibold text-ink leading-snug">
             {timer.recipeTitle}
           </p>
-          <p className="text-xs text-zinc-500 mt-0.5">
+          <p className="text-xs text-ink-secondary mt-0.5">
             {t('common.step')} {timer.stepIndex + 1} ·{' '}
             {formatDurationLabel(timer.totalSeconds)}
           </p>
-          <p className="text-xs text-zinc-400 mt-0.5 leading-snug line-clamp-2">
+          <p className="text-xs text-ink-tertiary mt-0.5 leading-snug line-clamp-2">
             {timer.stepText}
           </p>
         </div>

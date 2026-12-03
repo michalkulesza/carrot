@@ -39,77 +39,171 @@ html {
   }
 }
 
-/* Override HeroUI accent to meet WCAG AA contrast (4.5:1) */
+/* Warm palette from the design project; HeroUI's own variables are mapped onto it so its components follow the theme. */
 :root,
-.light,
-.default,
-[data-theme='light'],
-[data-theme='default'] {
-  --accent: #ea8e4e;
+[data-theme='light'] {
+  color-scheme: light;
+
+  --background: var(--color-surface-page);
+  --foreground: var(--color-ink);
+  --surface: #ffffff;
+  --surface-secondary: var(--color-surface-card);
+  --surface-tertiary: var(--color-control);
+  --overlay: #ffffff;
+  --muted: var(--color-ink-secondary);
+  --default: var(--color-control);
+  --default-foreground: var(--color-ink);
+  --accent: var(--color-action);
+  --accent-foreground: var(--color-action-foreground);
+  --field-background: #ffffff;
+  --field-foreground: var(--color-ink);
+  --field-placeholder: var(--color-ink-placeholder);
+  --segment: #ffffff;
+  --segment-foreground: var(--color-ink);
+  --border: var(--color-line);
+  --separator: var(--color-divider);
+  --danger: var(--color-danger-ink);
+  --success: var(--color-success-check);
+  --backdrop: rgba(20, 15, 10, 0.4);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+
+  --color-surface-page: #14100d;
+  --color-surface-card: #1f1a16;
+  --color-surface-raised: #1f1a16;
+  --color-surface-overlay: #26201b;
+  --color-control: #2a231f;
+  --color-control-hover: #342c27;
+
+  --color-ink: #f2ede7;
+  --color-ink-body: #d8d0c8;
+  --color-ink-secondary: #a39a92;
+  --color-ink-tertiary: #8a817a;
+  --color-ink-placeholder: #7d746d;
+  --color-ink-inverse: #1c1511;
+
+  --color-divider: rgba(255, 255, 255, 0.08);
+  --color-line: rgba(255, 255, 255, 0.1);
+  --color-line-strong: rgba(255, 255, 255, 0.16);
+
+  --color-action-hover: #e3773c;
+  --color-action-ink: #f3a673;
+  --color-action-tint: rgba(207, 101, 40, 0.16);
+  --color-action-tint-ink: #f3a673;
+
+  --color-note: rgba(242, 169, 59, 0.12);
+  --color-note-ink: #f2c46b;
+  --color-allergen: rgba(242, 169, 59, 0.18);
+  --color-allergen-ink: #f2c46b;
+  --color-danger-ink: #f2b8b5;
+  --color-danger-tint: rgba(179, 38, 30, 0.24);
+  --color-success-ink: #7dd69a;
+  --color-success-tint: rgba(52, 168, 83, 0.18);
+
+  --color-sidebar-from: #1d1814;
+  --color-sidebar-to: #17120f;
+  --color-sidebar-ink: #ede6df;
+  --color-sidebar-icon: #9c928a;
+  --color-sidebar-border: rgba(255, 255, 255, 0.06);
+  --color-sidebar-active: #f2ede7;
+  --color-sidebar-active-ink: #1c1511;
+
+  --color-protein: #9b83f0;
+  --color-protein-ink: #b9a8f7;
+  --color-protein-track: rgba(124, 92, 224, 0.2);
+  --color-fat-ink: #f2c46b;
+  --color-fat-track: rgba(242, 169, 59, 0.18);
+  --color-carbs-ink: #f3a673;
+  --color-carbs-track: rgba(232, 137, 74, 0.18);
+
+  --background: var(--color-surface-page);
+  --foreground: var(--color-ink);
+  --surface: var(--color-surface-raised);
+  --surface-secondary: var(--color-surface-card);
+  --surface-tertiary: var(--color-control);
+  --overlay: var(--color-surface-overlay);
+  --muted: var(--color-ink-secondary);
+  --default: var(--color-control);
+  --default-foreground: var(--color-ink);
+  --accent: var(--color-action);
+  --accent-foreground: var(--color-action-foreground);
+  --field-background: var(--color-surface-raised);
+  --field-foreground: var(--color-ink);
+  --field-placeholder: var(--color-ink-placeholder);
+  --segment: var(--color-control-hover);
+  --segment-foreground: var(--color-ink);
+  --border: var(--color-line);
+  --separator: var(--color-divider);
+  --danger: #e5534b;
+  --success: var(--color-success-check);
+  --backdrop: rgba(0, 0, 0, 0.55);
 }
 
 @theme {
-  /* primary — Carrot brand orange (#ea8e4e) */
-  --color-primary: #ea8e4e;
-  /* near-black (#111) — white fails 4.5:1 AA on this orange */
-  --color-primary-foreground: oklch(0.15 0 0);
+  --font-sans:
+    -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue',
+    system-ui, sans-serif;
 
-  /* secondary — violet, used for tags */
-  --color-secondary: oklch(0.6 0.185 300);
-  --color-secondary-foreground: oklch(1 0 0);
-  --color-secondary-100: oklch(0.93 0.035 300);
-  --color-secondary-400: oklch(0.72 0.15 300);
-  --color-secondary-700: oklch(0.48 0.18 300);
+  --radius-card: 20px;
+  --radius-control: 14px;
+  --radius-field: 10px;
 
-  /* warning shades */
-  --color-warning-100: oklch(0.97 0.03 72);
-  --color-warning-400: oklch(0.83 0.12 72);
-  --color-warning-700: oklch(0.62 0.17 55);
+  --color-surface-page: #fbf8f4;
+  --color-surface-card: #f7f5f2;
+  --color-surface-raised: #ffffff;
+  --color-surface-overlay: #ffffff;
+  --color-control: #efebe6;
+  --color-control-hover: #e6e0d9;
 
-  /* danger shades */
-  --color-danger-50: oklch(0.97 0.015 25);
-  --color-danger-100: oklch(0.95 0.04 25);
+  --color-ink: #1c1c1e;
+  --color-ink-body: #3a332e;
+  --color-ink-secondary: #6b625b;
+  --color-ink-tertiary: #7d746d;
+  --color-ink-placeholder: #a39a92;
+  --color-ink-inverse: #ffffff;
 
-  /* success shades */
-  --color-success-700: oklch(0.56 0.16 150);
+  --color-divider: #e6dfd6;
+  --color-line: #e8e2db;
+  --color-line-strong: #d6cec5;
 
-  /* design palette — text, surfaces and accents from the claude.ai designs */
-  --color-ink: #1f1d2b;
-  --color-ink-soft: #4a4858;
-  --color-ink-muted: #6b6a78;
-  --color-ink-subtle: #8c8a99;
-  --color-ink-faint: #a9a6b4;
-  --color-line: #eceaf0;
-  --color-line-strong: #e4e1ea;
-  --color-mist: #f4f3f7;
-  --color-mist-soft: #f1eff5;
-  --color-canvas: #f7f6fa;
-  --color-carrot: #e8894a;
-  --color-carrot-hover: #dd7a38;
-  --color-carrot-strong: #e07b39;
-  --color-carrot-ink: #a84b14;
-  --color-carrot-muted: #f3c5a6;
-  --color-carrot-tint: #fdefe4;
-  --color-carrot-wash: #fff8f2;
-  --color-mint: #2f9e5b;
-  --color-mint-ink: #2f7a4a;
-  --color-mint-border: #7cc48f;
-  --color-mint-wash: #f1faf4;
-  --color-ink-ghost: #c9c6d2;
+  --color-action: #cf6528;
+  --color-action-hover: #b8571f;
+  --color-action-foreground: #ffffff;
+  --color-action-ink: #a9521d;
+  --color-action-tint: #fcebdd;
+  --color-action-tint-ink: #7e3c14;
 
-  --color-protein: #7c6ae0;
-  --color-protein-ink: #5b4bc4;
+  --color-note: #fff7e8;
+  --color-note-ink: #7a4e00;
+  --color-allergen: #fff2d1;
+  --color-allergen-ink: #7a4e00;
+  --color-danger-ink: #b3261e;
+  --color-danger-tint: #fbe4e1;
+  --color-success-ink: #1f7a3a;
+  --color-success-tint: #e3f5e7;
+  --color-success-check: #34a853;
+  --color-household: #e0439a;
+
+  --color-sidebar-from: #ece9e5;
+  --color-sidebar-to: #e3dfda;
+  --color-sidebar-ink: #26201c;
+  --color-sidebar-icon: #776e67;
+  --color-sidebar-border: rgba(28, 28, 30, 0.06);
+  --color-sidebar-active: #1c1511;
+  --color-sidebar-active-ink: #f7f2ec;
+  --color-sidebar-active-icon: #f3a673;
+
+  --color-protein: #7c5ce0;
+  --color-protein-ink: #5b3fc4;
   --color-protein-track: #eeebfa;
-  --color-fat: #f0a43a;
-  --color-fat-ink: #b87516;
+  --color-fat: #f2a93b;
+  --color-fat-ink: #b97a12;
   --color-fat-track: #fcf0dc;
   --color-carbs: #e8894a;
-  --color-carbs-ink: #c4652a;
+  --color-carbs-ink: #a9521d;
   --color-carbs-track: #fbe9dc;
-  --color-row-hover: #fbfafd;
-  --color-toolbar: #f8f7fa;
-
-  --font-nunito: 'Nunito', system-ui, sans-serif;
 }
 
 @layer utilities {

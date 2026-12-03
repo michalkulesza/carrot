@@ -81,7 +81,7 @@ const MyRecipeRowMenu = ({
         type="button"
         disabled={busy}
         onClick={openMenu}
-        className="w-8 h-8 rounded-lg flex items-center justify-center text-zinc-400 hover:text-zinc-600 hover:bg-zinc-100 transition-colors text-base leading-none disabled:opacity-50 cursor-pointer disabled:cursor-default"
+        className="w-8 h-8 rounded-lg flex items-center justify-center text-ink-tertiary hover:text-ink-secondary hover:bg-control transition-colors text-base leading-none disabled:opacity-50 cursor-pointer disabled:cursor-default"
         aria-label={t('recipes.rowActions')}
       >
         ⋯
@@ -92,28 +92,31 @@ const MyRecipeRowMenu = ({
             <PopupSurface
               ref={menuRef}
               style={menuStyle}
-              className="w-52 rounded-xl bg-white shadow-xl border border-zinc-100 py-1"
+              className="w-52 rounded-xl bg-surface-raised shadow-xl border border-divider py-1"
               onClick={(e) => e.stopPropagation()}
             >
               <button
-                className="w-full text-left px-4 py-2 text-sm hover:bg-zinc-50 transition-colors cursor-pointer"
+                className="w-full text-left px-4 py-2 text-sm hover:bg-surface-card transition-colors cursor-pointer"
                 onClick={handleAddToHouseholdClick}
               >
                 {t('recipes.addToHousehold')}
               </button>
               {showDeleteFromHousehold && (
                 <button
-                  className="w-full text-left px-4 py-2 text-sm text-danger hover:bg-danger-50 transition-colors cursor-pointer"
+                  className="w-full text-left px-4 py-2 text-sm text-danger-ink hover:bg-danger-tint transition-colors cursor-pointer"
                   onClick={handleDeleteFromHouseholdClick}
                 >
                   {t('recipes.deleteFromHousehold', { name: householdName })}
                 </button>
               )}
               <button
-                className="w-full text-left px-4 py-2 text-sm text-danger hover:bg-danger-50 transition-colors cursor-pointer"
+                className="w-full text-left px-4 py-2 text-sm text-danger-ink hover:bg-danger-tint transition-colors cursor-pointer"
                 onClick={handleDeleteEverywhereClick}
               >
-                {getFullDeleteLabel(t, showDeleteFromHousehold ? householdName : null)}
+                {getFullDeleteLabel(
+                  t,
+                  showDeleteFromHousehold ? householdName : null
+                )}
               </button>
             </PopupSurface>
           )}

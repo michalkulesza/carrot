@@ -35,7 +35,7 @@ const PublicRecipeRoute = () => {
 
 const PublicRecipeLayout = () => (
   <TimerProvider>
-    <div className="min-h-screen bg-background md:bg-zinc-100">
+    <div className="min-h-screen bg-background md:bg-control">
       <div className="md:mx-auto md:flex md:min-h-screen md:max-w-screen-2xl">
         <PublicSidebar />
         <div className="min-w-0 flex-1 pb-[env(safe-area-inset-bottom)] md:my-2 md:mr-2 md:rounded-xl md:bg-background md:shadow-sm">

@@ -29,12 +29,12 @@ const RecipeIngredientsCard = ({
   const collapsed = collapsible && !expanded
 
   return (
-    <section className="flex flex-col gap-1.5 rounded-[14px] border border-[#ECEAF0] px-[18px] pb-2.5 pt-4">
+    <section className="flex flex-col gap-1.5 rounded-[14px] border border-line px-[18px] pb-2.5 pt-4">
       <div className="flex items-baseline gap-2">
         <h3 className="text-lg font-extrabold">
           {t('recipes.sectionIngredients')}
         </h3>
-        <span className="text-sm font-semibold text-[#8C8A99]">
+        <span className="text-sm font-semibold text-ink-tertiary">
           {count}
           {servings !== null &&
             ` · ${t('recipes.forServings', { count: servings })}`}
@@ -44,7 +44,7 @@ const RecipeIngredientsCard = ({
           <button
             type="button"
             onClick={onAddAll}
-            className="mr-1 text-[13px] font-bold text-[#E07B39] hover:underline"
+            className="mr-1 text-[13px] font-bold text-action-ink hover:underline"
           >
             {t('shoppingList.addAll')}
           </button>
@@ -55,8 +55,8 @@ const RecipeIngredientsCard = ({
           aria-pressed={checklist.shoppingMode}
           className={`rounded-full text-[13px] font-bold ${
             checklist.shoppingMode
-              ? 'bg-[#E8894A] px-2.5 py-0.5 text-white'
-              : 'text-[#E07B39] hover:underline'
+              ? 'bg-action px-2.5 py-0.5 text-action-foreground'
+              : 'text-action-ink hover:underline'
           }`}
         >
           {t('shoppingList.addToList')}
@@ -72,7 +72,7 @@ const RecipeIngredientsCard = ({
       >
         <IngredientChecklist {...checklist} desktop />
         {collapsed && (
-          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-b from-white/0 to-white" />
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-b from-surface-raised/0 to-surface-raised" />
         )}
       </div>
       {collapsible && (
@@ -80,7 +80,7 @@ const RecipeIngredientsCard = ({
           type="button"
           onClick={() => setExpanded((current) => !current)}
           aria-expanded={expanded}
-          className="flex items-center gap-1.5 self-center rounded-full px-3.5 py-2 text-sm font-bold text-[#E07B39] hover:bg-[#FDEFE4]"
+          className="flex items-center gap-1.5 self-center rounded-full px-3.5 py-2 text-sm font-bold text-action-ink hover:bg-action-tint"
         >
           {expanded
             ? t('common.showLess')

@@ -26,16 +26,16 @@ const NutritionBoxEditable = ({
   item,
   onChangeValue,
 }: NutritionBoxEditableProps) => (
-  <div className="flex flex-col items-center justify-center rounded-[10px] bg-zinc-100 px-2 py-2 min-w-0">
+  <div className="flex flex-col items-center justify-center rounded-[10px] bg-control px-2 py-2 min-w-0">
     <input
       type="number"
       value={item.value}
       onChange={(e) => onChangeValue(e.target.value)}
       placeholder="—"
       aria-label={item.accessibilityLabel}
-      className="w-full bg-transparent text-zinc-900 font-semibold text-base text-center focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+      className="w-full bg-transparent text-ink font-semibold text-base text-center focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
     />
-    <span className="mt-1 text-xs text-zinc-500 truncate max-w-full">
+    <span className="mt-1 text-xs text-ink-secondary truncate max-w-full">
       {item.label}
     </span>
   </div>
@@ -51,13 +51,13 @@ const NutritionBoxDisplay = ({ item, onToggle }: NutritionBoxDisplayProps) => {
 
   if (item.showDisclaimer !== true) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-[10px] bg-zinc-100 px-2 py-2 min-w-0">
+      <div className="flex flex-col items-center justify-center rounded-[10px] bg-control px-2 py-2 min-w-0">
         <span
-          className={`text-base font-semibold text-zinc-900 ${item.blurred ? 'blur-[4px] select-none' : ''}`}
+          className={`text-base font-semibold text-ink ${item.blurred ? 'blur-[4px] select-none' : ''}`}
         >
           {displayValue}
         </span>
-        <span className="mt-1 text-xs text-zinc-500 truncate max-w-full">
+        <span className="mt-1 text-xs text-ink-secondary truncate max-w-full">
           {item.label}
         </span>
       </div>
@@ -69,14 +69,14 @@ const NutritionBoxDisplay = ({ item, onToggle }: NutritionBoxDisplayProps) => {
       type="button"
       onClick={onToggle}
       aria-label={item.accessibilityLabel}
-      className="w-full flex flex-col items-center justify-center rounded-[10px] bg-zinc-100 px-2 py-2 min-w-0 hover:bg-zinc-200 transition-colors"
+      className="w-full flex flex-col items-center justify-center rounded-[10px] bg-control px-2 py-2 min-w-0 hover:bg-control-hover transition-colors"
     >
       <span
-        className={`text-base font-semibold text-zinc-900 ${item.blurred ? 'blur-[4px] select-none' : ''}`}
+        className={`text-base font-semibold text-ink ${item.blurred ? 'blur-[4px] select-none' : ''}`}
       >
         {displayValue}
       </span>
-      <span className="mt-1 text-xs text-zinc-500 truncate max-w-full">
+      <span className="mt-1 text-xs text-ink-secondary truncate max-w-full">
         {item.label}
       </span>
     </button>
@@ -84,7 +84,7 @@ const NutritionBoxDisplay = ({ item, onToggle }: NutritionBoxDisplayProps) => {
 }
 
 const NutritionDisclaimer = ({ text }: { text: string }) => (
-  <PopupSurface className="absolute left-1/2 -translate-x-1/2 top-full mt-1.5 w-48 rounded-lg border border-zinc-200 bg-white p-2.5 text-xs text-zinc-600 shadow-lg z-20">
+  <PopupSurface className="absolute left-1/2 -translate-x-1/2 top-full mt-1.5 w-48 rounded-lg border border-line bg-surface-raised p-2.5 text-xs text-ink-secondary shadow-lg z-20">
     {text}
   </PopupSurface>
 )

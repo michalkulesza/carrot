@@ -156,11 +156,11 @@ const AllergenSwapPopover = ({
 
   const suggestion = substitute.data ? (
     <>
-      <p className="text-zinc-600 mb-2">
+      <p className="text-ink-secondary mb-2">
         {t('recipes.contains')}{' '}
-        <strong className="text-zinc-800">{allergenNames}</strong>.{' '}
+        <strong className="text-ink">{allergenNames}</strong>.{' '}
         {t('recipes.suggestedSubstitute')}{' '}
-        <strong className="text-zinc-800">{substitute.data}</strong>.
+        <strong className="text-ink">{substitute.data}</strong>.
       </p>
       <div className="flex gap-2">
         <Button size="sm" variant="primary" onPress={handleReplaceClick}>
@@ -172,9 +172,9 @@ const AllergenSwapPopover = ({
       </div>
     </>
   ) : (
-    <p className="text-zinc-600" role="status">
+    <p className="text-ink-secondary" role="status">
       {t('recipes.contains')}{' '}
-      <strong className="text-zinc-800">{allergenNames}</strong>.{' '}
+      <strong className="text-ink">{allergenNames}</strong>.{' '}
       {loading && t('recipes.swapLoading')}
       {noSubstitute && t('recipes.swapNone')}
       {failed && !noSubstitute && (
@@ -205,11 +205,11 @@ const AllergenSwapPopover = ({
         aria-label={buttonTitle}
         className={
           pill
-            ? `flex items-center rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap ${applied ? 'bg-emerald-50 text-emerald-700' : 'bg-[#FEF3DC] text-[#A85A0B]'}`
+            ? `flex items-center rounded-full px-2 py-0.5 text-xs font-bold whitespace-nowrap ${applied ? 'bg-success-tint text-success-ink' : 'bg-note text-allergen-ink'}`
             : `flex items-center gap-1 px-2 py-0.5 rounded-md border text-xs font-medium whitespace-nowrap ${
                 applied
-                  ? 'bg-emerald-50 border-emerald-200 text-emerald-700 hover:bg-emerald-100'
-                  : 'bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100'
+                  ? 'bg-success-tint border-success-check/50 text-success-ink hover:bg-success-tint'
+                  : 'bg-allergen border-allergen-ink/40 text-allergen-ink hover:bg-allergen'
               }`
         }
         title={buttonTitle}
@@ -227,17 +227,15 @@ const AllergenSwapPopover = ({
             role="dialog"
             aria-label={buttonTitle}
             style={panelStyle}
-            className="bg-white border border-zinc-200 rounded-xl shadow-lg p-3 min-w-[220px] max-w-[330px] text-sm"
+            className="bg-surface-raised border border-line rounded-xl shadow-lg p-3 min-w-[220px] max-w-[330px] text-sm"
           >
             {applied && flag.original_display ? (
               <>
-                <p className="text-zinc-600 mb-2">
+                <p className="text-ink-secondary mb-2">
                   {t('recipes.originally')}{' '}
-                  <strong className="text-zinc-800">
-                    {flag.original_display}
-                  </strong>
-                  , {t('recipes.replacedWith')}{' '}
-                  <strong className="text-zinc-800">{flag.substitute}</strong>{' '}
+                  <strong className="text-ink">{flag.original_display}</strong>,{' '}
+                  {t('recipes.replacedWith')}{' '}
+                  <strong className="text-ink">{flag.substitute}</strong>{' '}
                   {t('recipes.dueTo')} {allergenNames}.
                 </p>
                 <Button

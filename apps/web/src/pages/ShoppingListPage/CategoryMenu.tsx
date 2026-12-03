@@ -45,7 +45,7 @@ const CategoryMenu = ({
   return (
     <PopupSurface
       role="menu"
-      className={`absolute right-0 z-40 flex min-w-[170px] flex-col gap-0.5 rounded-xl border border-[#ECEAF0] bg-white p-1.5 font-['Nunito',system-ui,sans-serif] shadow-[0_8px_24px_rgba(31,29,43,0.14)] ${
+      className={`absolute right-0 z-40 flex min-w-[170px] flex-col gap-0.5 rounded-xl border border-line bg-surface-raised p-1.5 shadow-[0_8px_24px_rgba(40,30,20,0.14)] ${
         placement === 'above'
           ? 'bottom-[calc(100%+6px)]'
           : 'top-[calc(100%+6px)]'
@@ -61,7 +61,7 @@ const CategoryMenu = ({
             role="menuitemradio"
             aria-checked={option === category}
             onClick={() => onPick(option)}
-            className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm font-bold hover:bg-[#FBFAFC]"
+            className="flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-sm font-bold hover:bg-surface-card"
             style={{ color: optionStyle.fg }}
           >
             <span

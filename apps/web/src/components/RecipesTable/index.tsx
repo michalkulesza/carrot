@@ -35,14 +35,14 @@ const RecipesTable = ({
   const tableContentStyle = { minWidth: getTableMinWidth(showAddedBy) }
 
   return (
-    <div className="h-full min-h-0 min-w-0 w-full flex-1 overflow-auto bg-white font-nunito text-ink">
+    <div className="h-full min-h-0 min-w-0 w-full flex-1 overflow-auto bg-surface-raised text-ink">
       <div style={tableContentStyle}>
         <div
-          className="sticky top-0 z-10 grid items-center gap-4 border-b border-mist-soft bg-white px-5 py-3"
+          className="sticky top-0 z-10 grid items-center gap-4 border-b border-control bg-surface-raised px-5 py-3"
           style={{ gridTemplateColumns: cols }}
         >
           <div
-            className="flex items-center justify-center text-ink-ghost"
+            className="flex items-center justify-center text-ink-placeholder"
             title={t('recipes.dragToReorder')}
           >
             <GripIcon />
@@ -89,7 +89,7 @@ const RecipesTable = ({
             onToggleSort={toggleSort}
             idleClassName="text-carbs-ink"
           />
-          <div className="text-xs font-extrabold uppercase tracking-[.06em] text-ink-subtle">
+          <div className="text-xs font-extrabold uppercase tracking-[.06em] text-ink-tertiary">
             {t('recipes.colHousehold')}
           </div>
           <ColHeader
@@ -112,7 +112,7 @@ const RecipesTable = ({
             sort={sort}
             onToggleSort={toggleSort}
           />
-          <div className="sticky right-0 z-[1] bg-white" />
+          <div className="sticky right-0 z-[1] bg-surface-raised" />
         </div>
 
         <DndContext

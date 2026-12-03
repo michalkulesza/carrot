@@ -15,7 +15,7 @@ const PopupNotes = ({ value, onChange, onBlur, desktop }: PopupNotesProps) => {
     <div className={`flex flex-col gap-2 ${desktop ? '' : 'pt-1.5'}`}>
       <label
         htmlFor="popup-notes"
-        className="text-xs font-bold uppercase tracking-[0.07em] text-[#8C8A99]"
+        className="text-xs font-bold uppercase tracking-[0.07em] text-ink-tertiary"
       >
         {t('recipes.notes')}
       </label>
@@ -27,7 +27,7 @@ const PopupNotes = ({ value, onChange, onBlur, desktop }: PopupNotesProps) => {
         }
         onBlur={onBlur}
         placeholder={t('recipes.notesPlaceholder')}
-        className={`w-full rounded-xl border border-[#ECEAF0] bg-[#FBFAFC] text-[#1F1D2B] outline-none placeholder:text-[#8C8A99] focus:border-[#E8894A] ${
+        className={`w-full rounded-xl border border-line bg-surface-card text-ink outline-none placeholder:text-ink-tertiary focus:border-action ${
           desktop
             ? 'min-h-[76px] resize-y px-3 py-2.5 text-sm'
             : 'min-h-[84px] resize-none p-3 text-base'

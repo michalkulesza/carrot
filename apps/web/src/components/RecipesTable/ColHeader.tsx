@@ -16,7 +16,7 @@ const ColHeader = ({
   sort,
   onToggleSort,
   align = 'left',
-  idleClassName = 'text-ink-subtle hover:text-ink-soft',
+  idleClassName = 'text-ink-tertiary hover:text-ink-body',
 }: ColHeaderProps) => {
   const active = sort?.field === field
   const justifyClassName =

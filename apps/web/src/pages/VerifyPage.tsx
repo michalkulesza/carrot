@@ -159,7 +159,7 @@ const VerifyPage = () => {
           <button
             type="button"
             onClick={handleChangeEmail}
-            className="font-extrabold text-carrot-strong"
+            className="font-extrabold text-action-ink"
           >
             {t('auth.useDifferentEmail')}
           </button>
@@ -182,14 +182,16 @@ const VerifyPage = () => {
         </AuthSubmitButton>
       </form>
 
-      <div className="flex items-center justify-between gap-3 text-sm font-semibold text-ink-subtle">
+      <div className="flex items-center justify-between gap-3 text-sm font-semibold text-ink-tertiary">
         <span>{t('auth.checkSpam')}</span>
         <button
           type="button"
           onClick={handleResend}
           aria-disabled={!canResend}
           className={`font-extrabold tabular-nums ${
-            canResend ? 'text-carrot-strong' : 'cursor-default text-ink-faint'
+            canResend
+              ? 'text-action-ink'
+              : 'cursor-default text-ink-placeholder'
           }`}
         >
           {secondsLeft > 0

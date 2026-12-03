@@ -103,21 +103,21 @@ const DesktopCalendar = ({
         <div className="flex items-center gap-2">
           <button
             onClick={onToday}
-            className="px-3 py-1.5 text-sm font-medium rounded-lg border border-zinc-200 hover:bg-zinc-100 transition-colors"
+            className="px-3 py-1.5 text-sm font-medium rounded-lg border border-line hover:bg-control transition-colors"
           >
             {t('mealPlan.today')}
           </button>
           <div className="flex">
             <button
               onClick={onPrev}
-              className="p-1.5 rounded-l-lg border border-zinc-200 hover:bg-zinc-100 transition-colors"
+              className="p-1.5 rounded-l-lg border border-line hover:bg-control transition-colors"
               aria-label={t('mealPlan.prevMonth')}
             >
               <ChevronLeft size={16} />
             </button>
             <button
               onClick={onNext}
-              className="p-1.5 rounded-r-lg border border-l-0 border-zinc-200 hover:bg-zinc-100 transition-colors"
+              className="p-1.5 rounded-r-lg border border-l-0 border-line hover:bg-control transition-colors"
               aria-label={t('mealPlan.nextMonth')}
             >
               <ChevronRight size={16} />
@@ -126,11 +126,11 @@ const DesktopCalendar = ({
         </div>
       </div>
 
-      <div className="grid grid-cols-7 border-l border-t border-zinc-200 rounded-xl overflow-hidden">
+      <div className="grid grid-cols-7 border-l border-t border-line rounded-xl overflow-hidden">
         {dayHeaders.map((h) => (
           <div
             key={h}
-            className="border-r border-b border-zinc-200 bg-zinc-50 py-2.5 text-center text-xs font-semibold uppercase tracking-wide text-zinc-400"
+            className="border-r border-b border-line bg-surface-card py-2.5 text-center text-xs font-semibold uppercase tracking-wide text-ink-tertiary"
           >
             {h}
           </div>

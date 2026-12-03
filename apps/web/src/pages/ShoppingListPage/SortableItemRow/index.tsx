@@ -112,7 +112,7 @@ const ShoppingItemRow = ({
         transform: isDragging ? undefined : CSS.Translate.toString(transform),
         transition,
       }}
-      className={`group relative flex items-center gap-3 border-b border-[#F4F3F7] -mx-3 px-3.5 py-3 last:border-b-0 hover:bg-[#FBFAFC] md:py-2 ${
+      className={`group relative flex items-center gap-3 border-b border-divider -mx-3 px-3.5 py-3 last:border-b-0 hover:bg-surface-card md:py-2 ${
         done ? 'opacity-75' : ''
       } ${isDragging ? 'opacity-0' : ''}`}
     >
@@ -125,7 +125,7 @@ const ShoppingItemRow = ({
         className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-200 md:h-5 md:w-5"
         style={{
           borderColor: style.dot,
-          background: done ? style.dot : '#fff',
+          background: done ? style.dot : 'var(--color-surface-raised)',
         }}
       >
         {done && (
@@ -154,19 +154,19 @@ const ShoppingItemRow = ({
             onChange={(event) => setDraft(event.target.value)}
             onBlur={handleEditEnd}
             onKeyDown={handleDraftKeyDown}
-            className="w-full border-b border-primary bg-transparent text-base focus:outline-none md:text-[15px]"
+            className="w-full border-b border-action bg-transparent text-base focus:outline-none md:text-[15px]"
           />
         ) : (
           <button
             type="button"
             onClick={locked ? undefined : onToggle}
             className={`w-full text-left text-base md:text-[15px] ${
-              done ? 'text-[#A9A6B4] line-through' : 'text-[#1F1D2B]'
+              done ? 'text-ink-placeholder line-through' : 'text-ink'
             }`}
           >
             {amount && (
               <b
-                className={`font-extrabold ${done ? 'text-[#A9A6B4]' : 'text-[#1F1D2B]'}`}
+                className={`font-extrabold ${done ? 'text-ink-placeholder' : 'text-ink'}`}
               >
                 {amount}{' '}
               </b>
@@ -178,7 +178,7 @@ const ShoppingItemRow = ({
                   className="h-1.5 w-1.5 shrink-0 rounded-full"
                   style={{ backgroundColor: editor.color }}
                 />
-                <span className="text-[11px] text-zinc-400">
+                <span className="text-[11px] text-ink-tertiary">
                   {t('shoppingList.presenceEditing', { name: editor.nickname })}
                 </span>
               </span>
@@ -189,7 +189,7 @@ const ShoppingItemRow = ({
 
       {!isEditing && (
         <div
-          className={`absolute right-2.5 top-1/2 flex -translate-y-1/2 items-center gap-0.5 rounded-lg border border-[#E4E1EA] bg-white px-1 py-0.5 shadow-[0_2px_8px_rgba(31,29,43,0.1)] transition-opacity duration-150 focus-within:pointer-events-auto focus-within:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100 ${
+          className={`absolute right-2.5 top-1/2 flex -translate-y-1/2 items-center gap-0.5 rounded-lg border border-line bg-surface-raised px-1 py-0.5 shadow-[0_2px_8px_rgba(40,30,20,0.1)] transition-opacity duration-150 focus-within:pointer-events-auto focus-within:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100 ${
             toolsVisible
               ? 'pointer-events-auto opacity-100'
               : 'pointer-events-none opacity-0'
@@ -200,7 +200,7 @@ const ShoppingItemRow = ({
               type="button"
               onClick={handleEditStart}
               aria-label={t('shoppingList.editItem')}
-              className="flex h-7 w-7 items-center justify-center rounded text-zinc-300 transition-colors hover:bg-zinc-100 hover:text-zinc-600"
+              className="flex h-7 w-7 items-center justify-center rounded text-ink-placeholder transition-colors hover:bg-control hover:text-ink-secondary"
             >
               <Edit2 size={13} />
             </button>
@@ -209,13 +209,13 @@ const ShoppingItemRow = ({
             type="button"
             onClick={onDelete}
             aria-label={t('common.delete')}
-            className="flex h-7 w-7 items-center justify-center rounded text-zinc-300 transition-colors hover:bg-danger-50 hover:text-danger"
+            className="flex h-7 w-7 items-center justify-center rounded text-ink-placeholder transition-colors hover:bg-danger-tint hover:text-danger"
           >
             <Trash2 size={13} />
           </button>
           {sortable &&
             (locked ? (
-              <div className="flex h-7 w-7 items-center justify-center text-zinc-300">
+              <div className="flex h-7 w-7 items-center justify-center text-ink-placeholder">
                 <LockIcon />
               </div>
             ) : (
@@ -224,7 +224,7 @@ const ShoppingItemRow = ({
                 {...attributes}
                 {...listeners}
                 aria-label={t('recipes.dragToReorder')}
-                className="flex h-7 w-7 cursor-grab items-center justify-center rounded text-zinc-300 transition-colors hover:text-zinc-500 active:cursor-grabbing"
+                className="flex h-7 w-7 cursor-grab items-center justify-center rounded text-ink-placeholder transition-colors hover:text-ink-secondary active:cursor-grabbing"
               >
                 <GripIcon />
               </button>

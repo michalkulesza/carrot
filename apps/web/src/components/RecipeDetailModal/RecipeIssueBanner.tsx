@@ -37,7 +37,7 @@ const RecipeIssueBanner = ({
 
   return (
     <section
-      className="mx-5 my-4 rounded-xl border border-warning/40 bg-warning/10 p-4 text-sm text-foreground sm:mx-10"
+      className="mx-5 my-4 rounded-xl border border-allergen-ink/40 bg-allergen p-4 text-sm text-foreground sm:mx-10"
       aria-live="polite"
     >
       <div className="space-y-3">
@@ -57,7 +57,7 @@ const RecipeIssueBanner = ({
               type="button"
               onClick={() => void handleDismiss(code)}
               disabled={busyCode !== null}
-              className="rounded-md px-2 py-1 text-xs font-semibold text-primary hover:underline disabled:opacity-50"
+              className="rounded-md px-2 py-1 text-xs font-semibold text-action-ink hover:underline disabled:opacity-50"
             >
               {busyCode === code
                 ? t('common.saving')
@@ -67,13 +67,13 @@ const RecipeIssueBanner = ({
         ))}
       </div>
       {hasError && (
-        <p role="alert" className="mt-2 text-danger">
+        <p role="alert" className="mt-2 text-danger-ink">
           {t('common.somethingWentWrong')}
         </p>
       )}
       {sourceUrl && (
         <a
-          className="mt-3 inline-block font-semibold text-primary underline"
+          className="mt-3 inline-block font-semibold text-action-ink underline"
           href={sourceUrl}
           target="_blank"
           rel="noreferrer"

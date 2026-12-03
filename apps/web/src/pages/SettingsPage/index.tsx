@@ -281,7 +281,7 @@ const SettingsPage = ({
         </section>
 
         {error && (
-          <div className="bg-danger-50 text-danger rounded-lg p-3 text-sm">
+          <div className="bg-danger-tint text-danger-ink rounded-lg p-3 text-sm">
             {error}
           </div>
         )}

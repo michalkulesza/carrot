@@ -6,7 +6,7 @@ import { ScaleIcon } from '../../Icons'
 const CYCLE_MS = 2200
 const AMOUNT_CLASS = 'inline-block min-w-13 font-extrabold text-orange-700'
 const STEP_CLASS =
-  'flex size-6.5 items-center justify-center font-extrabold text-carrot-strong'
+  'flex size-6.5 items-center justify-center font-extrabold text-action-ink'
 
 // Literal demo data: serves, chicken, rice, garlic.
 const SCALES = [
@@ -24,10 +24,10 @@ const ScalingCard = () => {
     <FeatureCard
       label={t('auth.features.scaling.label')}
       icon={<ScaleIcon />}
-      accentClassName="bg-carrot-tint text-orange-700"
+      accentClassName="bg-action-tint text-orange-700"
     >
-      <div className="flex items-center justify-between rounded-[10px] bg-canvas py-1 pr-1 pl-3">
-        <span className="text-[13px] font-bold text-ink-muted">
+      <div className="flex items-center justify-between rounded-[10px] bg-surface-page py-1 pr-1 pl-3">
+        <span className="text-[13px] font-bold text-ink-secondary">
           {t('auth.features.scaling.serves')}
         </span>
         <div className="flex items-center">

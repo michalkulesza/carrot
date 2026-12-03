@@ -113,13 +113,13 @@ const UnifiedIngredientList = ({
             type="button"
             onClick={() => setExpanded((current) => !current)}
             aria-expanded={expanded}
-            className="flex min-h-11 flex-1 items-center justify-between text-left text-sm font-semibold text-zinc-600"
+            className="flex min-h-11 flex-1 items-center justify-between text-left text-sm font-semibold text-ink-secondary"
           >
             <span>{t('recipes.allIngredients')}</span>
             {expanded ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
           </button>
         ) : (
-          <p className="text-xs font-semibold uppercase text-zinc-400">
+          <p className="text-xs font-semibold uppercase text-ink-tertiary">
             {t('recipes.sectionIngredients')}
           </p>
         )}
@@ -128,7 +128,7 @@ const UnifiedIngredientList = ({
             type="button"
             onClick={onAddAllIngredients}
             disabled={allIngredientsAdded}
-            className="text-sm font-medium text-primary hover:underline cursor-pointer disabled:text-zinc-300 disabled:no-underline disabled:cursor-default px-1 py-0.5"
+            className="text-sm font-medium text-action-ink hover:underline cursor-pointer disabled:text-ink-placeholder disabled:no-underline disabled:cursor-default px-1 py-0.5"
           >
             {allIngredientsAdded
               ? t('shoppingList.addedToList')
@@ -176,11 +176,11 @@ const UnifiedIngredientList = ({
                     checked={checked}
                     onChange={() => onToggleIngredient(key)}
                     aria-label={formatIngredient(ingredient)}
-                    className="mt-1 h-4 w-4 shrink-0 accent-primary"
+                    className="mt-1 h-4 w-4 shrink-0 accent-action"
                   />
                   <span
                     className={`flex-1 transition-colors ${
-                      checked ? 'text-zinc-400 line-through' : ''
+                      checked ? 'text-ink-tertiary line-through' : ''
                     }`}
                   >
                     {conversion ? (
@@ -206,7 +206,7 @@ const UnifiedIngredientList = ({
                       recipeId={component.linked_recipe_ids?.[ingredientIndex]}
                       parentRecipeId={recipeId}
                       onOpenRecipe={onOpenRecipe}
-                      className="shrink-0 cursor-pointer text-xs font-medium text-primary underline"
+                      className="shrink-0 cursor-pointer text-xs font-medium text-action-ink underline"
                     >
                       {linkLabel}
                     </LinkedRecipeLink>
@@ -227,8 +227,8 @@ const UnifiedIngredientList = ({
                       aria-label={addButtonLabel}
                       className={`shrink-0 -mt-0.5 -mr-1 flex items-center justify-center w-7 h-7 rounded-full transition-colors ${
                         added
-                          ? 'text-emerald-500 cursor-default'
-                          : 'text-primary hover:bg-primary/10 hover:text-primary-600 cursor-pointer'
+                          ? 'text-success-check cursor-default'
+                          : 'text-action-ink hover:bg-action/10 hover:text-action-hover cursor-pointer'
                       }`}
                     >
                       {added ? '✓' : '+'}

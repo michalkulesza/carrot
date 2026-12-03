@@ -32,12 +32,12 @@ const InvitationRow = ({
   )
 
   return (
-    <li className="rounded-xl border border-zinc-200 bg-white p-3 flex items-center gap-3">
+    <li className="rounded-xl border border-line bg-surface-raised p-3 flex items-center gap-3">
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium truncate">
           {invitation.household_name}
         </p>
-        <p className="text-xs text-zinc-400 truncate">
+        <p className="text-xs text-ink-tertiary truncate">
           {t('invitations.invitedBy', { name: inviter })}
         </p>
       </div>
@@ -126,7 +126,7 @@ const InvitationsSection = () => {
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
+      <h2 className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary">
         {t('invitations.sectionTitle')}
       </h2>
       <ul className="flex flex-col gap-2">

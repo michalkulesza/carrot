@@ -10,8 +10,8 @@ const FavouritesChip = ({ active, onToggle }: FavouritesChipProps) => {
   const { t } = useTranslation()
   const label = t('recipes.filterFavourites')
   const stateClass = active
-    ? 'border-carrot text-carrot-strong'
-    : 'border-line text-ink-soft hover:border-line-strong'
+    ? 'border-action text-action-ink'
+    : 'border-line text-ink-body hover:border-line-strong'
 
   return (
     <button
@@ -19,7 +19,7 @@ const FavouritesChip = ({ active, onToggle }: FavouritesChipProps) => {
       onClick={onToggle}
       aria-label={label}
       aria-pressed={active}
-      className={`shrink-0 flex items-center justify-center gap-1.5 rounded-[10px] border bg-white px-2 py-1.5 text-sm font-bold transition-colors md:px-3 md:py-2 ${stateClass}`}
+      className={`shrink-0 flex items-center justify-center gap-1.5 rounded-[10px] border bg-surface-raised px-2 py-1.5 text-sm font-bold transition-colors md:px-3 md:py-2 ${stateClass}`}
     >
       <Star
         size={14}

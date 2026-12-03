@@ -4,7 +4,7 @@ const EmptyState = () => {
   const { t } = useTranslation()
 
   return (
-    <div className="flex flex-col items-center justify-center py-16 text-zinc-400 px-4 md:px-6 text-center">
+    <div className="flex flex-col items-center justify-center py-16 text-ink-tertiary px-4 md:px-6 text-center">
       <p className="text-sm">{t('shoppingList.addItemPlaceholder')}</p>
     </div>
   )

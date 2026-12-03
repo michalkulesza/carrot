@@ -15,7 +15,7 @@ interface AuthTextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
 
 const TONE_CLASSES: Record<FieldTone, string> = {
   default: 'border-line',
-  valid: 'border-mint-border',
+  valid: 'border-success-check/50',
 }
 
 const TRAILING_PADDING: Record<TrailingSize, string> = {
@@ -43,7 +43,7 @@ const AuthTextField = ({
           {label}
         </label>
         {labelAside && (
-          <span className="text-[13px] font-semibold text-ink-faint">
+          <span className="text-[13px] font-semibold text-ink-placeholder">
             {labelAside}
           </span>
         )}
@@ -51,7 +51,7 @@ const AuthTextField = ({
       <div className="relative flex items-center">
         <input
           id={id}
-          className={`h-[52px] w-full rounded-xl border-[1.5px] bg-white pl-3.5 text-base text-ink transition-colors placeholder:text-ink-faint focus:border-carrot focus:outline-none focus:ring-3 focus:ring-carrot-tint disabled:opacity-60 lg:h-12 ${TONE_CLASSES[tone]} ${paddingClass} ${className}`}
+          className={`h-[52px] w-full rounded-xl border-[1.5px] bg-surface-raised pl-3.5 text-base text-ink transition-colors placeholder:text-ink-placeholder focus:border-action focus:outline-none focus:ring-3 focus:ring-action-tint disabled:opacity-60 lg:h-12 ${TONE_CLASSES[tone]} ${paddingClass} ${className}`}
           {...inputProps}
         />
         {trailing && <div className="absolute right-3 flex">{trailing}</div>}

@@ -96,7 +96,7 @@ const ViewComponent = ({
           type="button"
           onClick={() => setIngredientsExpanded((current) => !current)}
           aria-expanded={ingredientsExpanded}
-          className="w-full min-h-11 flex items-center justify-between text-left text-sm font-semibold text-zinc-600"
+          className="w-full min-h-11 flex items-center justify-between text-left text-sm font-semibold text-ink-secondary"
         >
           <span>{displayName || t('recipes.sectionIngredients')}</span>
           {ingredientsExpanded ? (
@@ -109,7 +109,7 @@ const ViewComponent = ({
         showGroupHeader &&
         !single &&
         displayName && (
-          <h3 className="text-sm font-semibold text-zinc-600 mb-2">
+          <h3 className="text-sm font-semibold text-ink-secondary mb-2">
             {displayName}
           </h3>
         )
@@ -117,7 +117,7 @@ const ViewComponent = ({
       {showIngredients && ingredientsExpanded && ingredients.length > 0 && (
         <>
           <div className="flex items-center justify-between mb-1">
-            <p className="text-xs font-semibold uppercase text-zinc-400">
+            <p className="text-xs font-semibold uppercase text-ink-tertiary">
               {t('recipes.sectionIngredients')}
             </p>
             {addMode && (
@@ -125,7 +125,7 @@ const ViewComponent = ({
                 type="button"
                 onClick={onAddAllIngredients}
                 disabled={allIngredientsAdded}
-                className="text-sm font-medium text-primary hover:underline cursor-pointer disabled:text-zinc-300 disabled:no-underline disabled:cursor-default px-1 py-0.5"
+                className="text-sm font-medium text-action-ink hover:underline cursor-pointer disabled:text-ink-placeholder disabled:no-underline disabled:cursor-default px-1 py-0.5"
               >
                 {allIngredientsAdded
                   ? t('shoppingList.addedToList')
@@ -157,11 +157,11 @@ const ViewComponent = ({
                     checked={checked}
                     onChange={() => onToggleIngredient(key)}
                     aria-label={formatIngredient(ing)}
-                    className="mt-1 h-4 w-4 shrink-0 accent-primary"
+                    className="mt-1 h-4 w-4 shrink-0 accent-action"
                   />
                   <span
                     className={`flex-1 transition-colors ${
-                      checked ? 'text-zinc-400 line-through' : ''
+                      checked ? 'text-ink-tertiary line-through' : ''
                     }`}
                   >
                     {conversion ? (
@@ -187,8 +187,8 @@ const ViewComponent = ({
                       aria-label={addButtonLabel}
                       className={`shrink-0 -mt-0.5 -mr-1 flex items-center justify-center w-7 h-7 rounded-full transition-colors ${
                         added
-                          ? 'text-emerald-500 cursor-default'
-                          : 'text-primary hover:bg-primary/10 hover:text-primary-600 cursor-pointer'
+                          ? 'text-success-check cursor-default'
+                          : 'text-action-ink hover:bg-action/10 hover:text-action-hover cursor-pointer'
                       }`}
                     >
                       {added ? (
@@ -224,7 +224,7 @@ const ViewComponent = ({
       )}
       {steps.length > 0 && (
         <>
-          <p className="text-xs font-semibold uppercase text-zinc-400 mb-1">
+          <p className="text-xs font-semibold uppercase text-ink-tertiary mb-1">
             {t('recipes.steps')}
           </p>
           <ol className="space-y-2">
@@ -237,7 +237,7 @@ const ViewComponent = ({
                   id={`timer-step-${componentIndex}-${i}`}
                   className={`flex items-start gap-2 ${TEXT_SIZE_CLASSES[fontSizeIndex]} transition-colors duration-300`}
                 >
-                  <span className="text-zinc-400 font-medium shrink-0">
+                  <span className="text-ink-tertiary font-medium shrink-0">
                     {i + 1}.
                   </span>
                   <StepText

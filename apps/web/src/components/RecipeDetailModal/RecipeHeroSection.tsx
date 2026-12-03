@@ -95,8 +95,8 @@ const RecipeHeroSection = ({
         aria-label={t('publicShare.open')}
         className={
           desktopToolbar
-            ? 'inline-flex h-9 items-center gap-2 rounded-lg border border-zinc-200 px-3 text-sm text-zinc-700 hover:bg-zinc-50'
-            : 'w-8 h-8 flex items-center justify-center rounded-full bg-white/90 text-zinc-600 hover:bg-white shadow-sm transition-colors'
+            ? 'inline-flex h-9 items-center gap-2 rounded-lg border border-line px-3 text-sm text-ink-body hover:bg-surface-card'
+            : 'w-8 h-8 flex items-center justify-center rounded-full bg-surface-raised/90 text-ink-secondary hover:bg-surface-raised shadow-sm transition-colors'
         }
       >
         <Share2 className="w-4 h-4" />
@@ -107,12 +107,12 @@ const RecipeHeroSection = ({
         onClick={onToggleAddMode}
         aria-label={t('shoppingList.addToList')}
         aria-pressed={addMode}
-        className={`${desktopToolbar ? 'inline-flex h-9 items-center gap-2 rounded-lg border border-zinc-200 px-3 text-sm' : 'w-8 h-8 flex items-center justify-center rounded-full'} transition-colors ${
+        className={`${desktopToolbar ? 'inline-flex h-9 items-center gap-2 rounded-lg border border-line px-3 text-sm' : 'w-8 h-8 flex items-center justify-center rounded-full'} transition-colors ${
           addMode
-            ? 'bg-primary text-primary-foreground'
+            ? 'bg-action text-action-foreground'
             : desktopToolbar
-              ? 'text-zinc-700 hover:bg-zinc-50'
-              : 'bg-white/90 text-zinc-600 hover:bg-white shadow-sm'
+              ? 'text-ink-body hover:bg-surface-card'
+              : 'bg-surface-raised/90 text-ink-secondary hover:bg-surface-raised shadow-sm'
         }`}
       >
         <ShoppingCart className="w-4 h-4" />
@@ -124,8 +124,8 @@ const RecipeHeroSection = ({
         aria-label={t('mealPlan.addToMealPlan')}
         className={
           desktopToolbar
-            ? 'inline-flex h-9 items-center gap-2 rounded-lg border border-zinc-200 px-3 text-sm text-zinc-700 hover:bg-zinc-50'
-            : 'w-8 h-8 flex items-center justify-center rounded-full bg-white/90 text-zinc-600 hover:bg-white shadow-sm transition-colors'
+            ? 'inline-flex h-9 items-center gap-2 rounded-lg border border-line px-3 text-sm text-ink-body hover:bg-surface-card'
+            : 'w-8 h-8 flex items-center justify-center rounded-full bg-surface-raised/90 text-ink-secondary hover:bg-surface-raised shadow-sm transition-colors'
         }
       >
         <Calendar className="w-4 h-4" />
@@ -137,8 +137,8 @@ const RecipeHeroSection = ({
         aria-label={t('common.edit')}
         className={
           desktopToolbar
-            ? 'inline-flex h-9 items-center gap-2 rounded-lg border border-zinc-200 px-3 text-sm text-zinc-700 hover:bg-zinc-50'
-            : 'w-8 h-8 flex items-center justify-center rounded-full bg-white/90 text-zinc-600 hover:bg-white shadow-sm transition-colors'
+            ? 'inline-flex h-9 items-center gap-2 rounded-lg border border-line px-3 text-sm text-ink-body hover:bg-surface-card'
+            : 'w-8 h-8 flex items-center justify-center rounded-full bg-surface-raised/90 text-ink-secondary hover:bg-surface-raised shadow-sm transition-colors'
         }
       >
         <Edit2 className="w-4 h-4" />
@@ -170,7 +170,7 @@ const RecipeHeroSection = ({
           )}
 
           {!proxied && part === 'image' && (
-            <div className="h-28 bg-zinc-100" aria-hidden="true" />
+            <div className="h-28 bg-control" aria-hidden="true" />
           )}
 
           {part === 'all' && toolbar}
@@ -210,8 +210,8 @@ const RecipeHeroSection = ({
                 }
                 className={`mt-0.5 shrink-0 p-1 transition-colors ${
                   r.is_favourite
-                    ? 'text-amber-400'
-                    : 'text-zinc-300 hover:text-amber-400'
+                    ? 'text-fat'
+                    : 'text-ink-placeholder hover:text-fat'
                 }`}
               >
                 <Star
@@ -232,7 +232,7 @@ const RecipeHeroSection = ({
                 href={r.source_url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="flex items-start gap-1.5 text-2xl font-bold leading-snug text-zinc-900 hover:text-primary transition-colors"
+                className="flex items-start gap-1.5 text-2xl font-bold leading-snug text-ink hover:text-action-ink transition-colors"
               >
                 <span>{r.title}</span>
                 <Link className="mt-1.5 h-4 w-4 shrink-0" aria-hidden="true" />
@@ -255,7 +255,7 @@ const RecipeHeroSection = ({
             type="button"
             onClick={() => fileInputRef.current?.click()}
             disabled={imgUploading}
-            className="text-sm text-primary underline disabled:opacity-60"
+            className="text-sm text-action-ink underline disabled:opacity-60"
           >
             {imgUploading ? t('common.uploading') : t('common.addPhoto')}
           </button>
@@ -267,7 +267,7 @@ const RecipeHeroSection = ({
           type="button"
           onClick={() => fileInputRef.current?.click()}
           disabled={imgUploading}
-          className="mt-2 text-sm text-primary underline disabled:opacity-60"
+          className="mt-2 text-sm text-action-ink underline disabled:opacity-60"
         >
           {imgUploading ? t('common.uploading') : t('common.changePhoto')}
         </button>

@@ -38,12 +38,12 @@ const ShoppingItemPreview = ({ item }: { item: ShoppingListItem }) => {
   const { amount, name } = useItemDisplay(item)
 
   return (
-    <div className="flex cursor-grabbing items-center gap-3 rounded-xl border border-[#ECEAF0] bg-white px-3 py-3 font-['Nunito',system-ui,sans-serif] shadow-[0_10px_28px_rgba(31,29,43,0.2)] md:py-2.5">
+    <div className="flex cursor-grabbing items-center gap-3 rounded-xl border border-line bg-surface-raised px-3 py-3 shadow-[0_10px_28px_rgba(40,30,20,0.2)] md:py-2.5">
       <span
-        className="h-6 w-6 shrink-0 rounded-full border-2 bg-white md:h-5 md:w-5"
+        className="h-6 w-6 shrink-0 rounded-full border-2 bg-surface-raised md:h-5 md:w-5"
         style={{ borderColor: style.dot }}
       />
-      <span className="min-w-0 flex-1 truncate text-base text-[#1F1D2B] md:text-[15px]">
+      <span className="min-w-0 flex-1 truncate text-base text-ink md:text-[15px]">
         {amount && <b className="font-extrabold">{amount} </b>}
         {name}
       </span>

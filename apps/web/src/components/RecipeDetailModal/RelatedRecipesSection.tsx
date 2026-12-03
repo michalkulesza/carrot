@@ -28,7 +28,7 @@ const RelatedRecipesSection = ({
   )
   return (
     <section className="mb-5">
-      <p className="text-xs font-semibold uppercase text-zinc-400 mb-2">
+      <p className="text-xs font-semibold uppercase text-ink-tertiary mb-2">
         {t('relatedRecipes.title')}
       </p>
       <div className="flex gap-3 overflow-x-auto pb-1">
@@ -65,14 +65,14 @@ const RelatedRecipesSection = ({
         <button
           type="button"
           onClick={openPicker}
-          className="w-20 h-16 shrink-0 rounded-lg border border-dashed border-zinc-300 flex flex-col items-center justify-center text-primary"
+          className="w-20 h-16 shrink-0 rounded-lg border border-dashed border-line-strong flex flex-col items-center justify-center text-action-ink"
         >
           <Plus size={20} />
           <span className="text-xs">{t('common.add')}</span>
         </button>
       </div>
       {editing && (
-        <div className="mt-3 rounded-lg border border-zinc-200 p-3">
+        <div className="mt-3 rounded-lg border border-line p-3">
           <div className="max-h-44 overflow-y-auto space-y-2">
             {candidates.map((recipe) => (
               <label key={recipe.id} className="flex gap-2 text-sm">
@@ -98,7 +98,7 @@ const RelatedRecipesSection = ({
             <button
               type="button"
               disabled={save.isPending}
-              className="text-primary disabled:opacity-50"
+              className="text-action-ink disabled:opacity-50"
               onClick={() =>
                 void save.mutateAsync(selected).then(() => setEditing(false))
               }

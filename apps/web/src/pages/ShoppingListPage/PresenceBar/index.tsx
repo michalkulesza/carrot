@@ -11,7 +11,7 @@ const PresenceBar = ({ users, currentUserId }: PresenceBarProps) => {
   if (otherUsers.length === 0) return null
 
   return (
-    <div className="flex items-center gap-1.5 px-4 md:px-6 py-2 border-b border-zinc-100">
+    <div className="flex items-center gap-1.5 px-4 md:px-6 py-2 border-b border-divider">
       {otherUsers.map((user) => (
         <div
           key={user.user_id}

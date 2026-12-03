@@ -39,7 +39,7 @@ const TimerCard = () => {
             r="26"
             fill="none"
             strokeWidth="7"
-            className="stroke-mist"
+            className="stroke-control"
           />
           <circle
             cx="32"
@@ -51,14 +51,14 @@ const TimerCard = () => {
             strokeDasharray={RING_LENGTH}
             strokeDashoffset={dashOffset.toFixed(1)}
             transform="rotate(-90 32 32)"
-            className="stroke-carrot"
+            className="stroke-action"
           />
         </svg>
         <div className="flex flex-col gap-0.5">
           <span className="text-2xl font-extrabold tabular-nums">
             {formatClock(remaining)}
           </span>
-          <span className="text-xs font-bold text-ink-subtle">
+          <span className="text-xs font-bold text-ink-tertiary">
             {t('auth.features.timers.step')}
           </span>
         </div>

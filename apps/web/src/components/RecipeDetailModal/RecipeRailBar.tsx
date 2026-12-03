@@ -29,13 +29,13 @@ const RecipeRailBar = ({
         onClick={onBackToTop}
         aria-label={t('recipes.backToTop')}
         tabIndex={visible ? 0 : -1}
-        className={`absolute inset-x-0 top-0 flex items-center gap-2.5 border-b border-[#ECEAF0] bg-white/95 py-2.5 pl-3.5 pr-3 text-left shadow-[0_6px_16px_rgba(31,29,43,0.06)] transition-[opacity,transform] duration-200 ${
+        className={`absolute inset-x-0 top-0 flex items-center gap-2.5 border-b border-line bg-surface-raised/95 py-2.5 pl-3.5 pr-3 text-left shadow-[0_6px_16px_rgba(40,30,20,0.06)] transition-[opacity,transform] duration-200 ${
           visible
             ? 'translate-y-0 opacity-100'
             : 'pointer-events-none -translate-y-2 opacity-0'
         }`}
       >
-        <span className="h-9 w-9 shrink-0 overflow-hidden rounded-[9px] bg-[#EDE7E0]">
+        <span className="h-9 w-9 shrink-0 overflow-hidden rounded-[9px] bg-control">
           {thumbnail && (
             <NetworkImage
               src={thumbnail}
@@ -47,7 +47,7 @@ const RecipeRailBar = ({
         <span className="min-w-0 flex-1 truncate text-[15px] font-extrabold">
           {title || t('recipes.recipeNamePlaceholder')}
         </span>
-        <span className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-lg bg-[#F4F3F7] text-[#6B6A78]">
+        <span className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-lg bg-control text-ink-secondary">
           <svg
             width="14"
             height="14"

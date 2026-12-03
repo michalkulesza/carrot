@@ -38,7 +38,9 @@ const HouseholdAvatarIndicators = ({
     () =>
       recipe.household_ids
         .map((id) => households.find((household) => household.id === id))
-        .filter((household): household is NonNullable<typeof household> => !!household)
+        .filter(
+          (household): household is NonNullable<typeof household> => !!household
+        )
         .map((household) => ({
           id: household.id,
           name: household.name,
@@ -61,8 +63,8 @@ const HouseholdAvatarIndicators = ({
       {avatars.map((avatar) => (
         <span
           key={avatar.id}
-          className={`inline-flex ${avatarClassName} items-center justify-center rounded-full border-2 border-white font-bold ${
-            avatar.color ? 'text-white' : 'bg-zinc-200 text-zinc-500'
+          className={`inline-flex ${avatarClassName} items-center justify-center rounded-full border-2 border-surface-raised font-bold ${
+            avatar.color ? 'text-white' : 'bg-control-hover text-ink-secondary'
           }`}
           style={avatar.color ? { backgroundColor: avatar.color } : undefined}
           title={avatar.tooltip}

@@ -46,10 +46,10 @@ const AisleCard = ({
   return (
     <section
       ref={setNodeRef}
-      className="flex flex-col overflow-hidden rounded-2xl border bg-white px-3 pb-0 pt-3 transition-colors"
+      className="flex flex-col overflow-hidden rounded-2xl border bg-surface-raised px-3 pb-0 pt-3 transition-colors"
       style={{
-        borderColor: highlight ? style.dot : '#ECEAF0',
-        background: highlight ? style.bg : '#fff',
+        borderColor: highlight ? style.dot : 'var(--color-line)',
+        background: highlight ? style.bg : 'var(--color-surface-raised)',
       }}
     >
       <div className="flex flex-col gap-1.5 px-1 pb-2 pt-0.5">
@@ -64,7 +64,7 @@ const AisleCard = ({
           >
             {t(`shoppingList.categories.${category}`)}
           </h3>
-          <span className="text-xs font-bold text-[#8C8A99]">
+          <span className="text-xs font-bold text-ink-secondary">
             {items.length === 0
               ? t('shoppingList.dropHere')
               : open.length === 0
@@ -72,7 +72,7 @@ const AisleCard = ({
                 : t('shoppingList.aisleLeft', { count: open.length })}
           </span>
         </div>
-        <div className="h-1 overflow-hidden rounded-full bg-[#F4F3F7]">
+        <div className="h-1 overflow-hidden rounded-full bg-control">
           <div
             className="h-full rounded-full transition-[width] duration-300"
             style={{

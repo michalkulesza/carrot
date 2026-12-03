@@ -63,7 +63,7 @@ const ConversionMarker = ({
             aria-label={buttonLabel}
             aria-haspopup="dialog"
             aria-expanded={open}
-            className={`${CONVERSION_BOX_CLASS} cursor-pointer hover:bg-carrot-muted/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-carrot-strong ${className}`}
+            className={`${CONVERSION_BOX_CLASS} cursor-pointer hover:bg-action/40 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action ${className}`}
           />
         )}
       >
@@ -81,11 +81,11 @@ const ConversionMarker = ({
       <Popover.Content placement="bottom start" offset={6}>
         <Popover.Dialog
           aria-label={t('conversion.sheetLabel')}
-          className="flex w-72 max-w-[calc(100vw-2rem)] flex-col gap-3 p-4 text-sm text-ink dark:text-zinc-100"
+          className="flex w-72 max-w-[calc(100vw-2rem)] flex-col gap-3 p-4 text-sm text-ink"
         >
           <h3 className="text-base font-extrabold">{title}</h3>
           <div className="flex flex-col gap-0.5">
-            <span className="text-xs font-bold uppercase tracking-wide text-ink-subtle">
+            <span className="text-xs font-bold uppercase tracking-wide text-ink-tertiary">
               {t('conversion.originalLabel')}
             </span>
             <span className="font-semibold">
@@ -93,7 +93,7 @@ const ConversionMarker = ({
             </span>
           </div>
           <div className="flex flex-col gap-0.5">
-            <span className="text-xs font-bold uppercase tracking-wide text-ink-subtle">
+            <span className="text-xs font-bold uppercase tracking-wide text-ink-tertiary">
               {convertedLabel}
             </span>
             <span className="font-semibold">
@@ -103,7 +103,7 @@ const ConversionMarker = ({
               {convertedAmount}
             </span>
           </div>
-          <p className="text-ink-muted dark:text-zinc-400">{note}</p>
+          <p className="text-ink-secondary">{note}</p>
           <Button size="sm" variant="secondary" onPress={handleClose}>
             {t('conversion.done')}
           </Button>

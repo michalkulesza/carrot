@@ -14,7 +14,9 @@ const GoogleSection = ({
   onError,
 }: GoogleSectionProps) => {
   if (loading) {
-    return <p className="text-center text-sm text-ink-muted">{loadingLabel}</p>
+    return (
+      <p className="text-center text-sm text-ink-secondary">{loadingLabel}</p>
+    )
   }
 
   return <GoogleSignInButton onCredential={onCredential} onError={onError} />

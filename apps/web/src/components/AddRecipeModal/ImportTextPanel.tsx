@@ -27,16 +27,20 @@ const ImportTextPanel = ({
     <div className="flex flex-col gap-3">
       <div
         className="flex flex-col overflow-hidden rounded-[18px] border-[1.5px] transition-colors"
-        style={{ borderColor: text.trim() ? '#3F9B62' : '#E4E1EA' }}
+        style={{
+          borderColor: text.trim()
+            ? 'var(--color-success-check)'
+            : 'var(--color-line)',
+        }}
       >
-        <div className="flex items-center gap-2 border-b border-[#E5F4EA] bg-[#F5FAF7] py-2.5 pl-4 pr-3">
-          <span className="flex-1 text-[13px] font-bold text-[#2F7A4A]">
+        <div className="flex items-center gap-2 border-b border-success-tint bg-success-tint py-2.5 pl-4 pr-3">
+          <span className="flex-1 text-[13px] font-bold text-success-ink">
             {t('addRecipe.pasteAnything')}
           </span>
           <button
             type="button"
             onClick={onPasteText}
-            className="flex items-center gap-1.5 rounded-[9px] bg-[#3F9B62] px-3 py-[7px] text-[13px] font-extrabold text-white"
+            className="flex items-center gap-1.5 rounded-[9px] bg-success-check px-3 py-[7px] text-[13px] font-extrabold text-white"
           >
             <PasteIcon />
             {t('addRecipe.paste')}
@@ -48,17 +52,17 @@ const ImportTextPanel = ({
           onChange={(event) => onTextChange(event.target.value)}
           placeholder={t('addRecipe.pasteTextPlaceholder')}
           aria-label={t('addRecipe.methodText')}
-          className="h-[260px] w-full resize-none bg-white p-4 text-base leading-[1.55] text-[#1F1D2B] outline-none placeholder:text-[#A9A6B4] sm:h-[220px]"
+          className="h-[260px] w-full resize-none bg-surface-raised p-4 text-base leading-[1.55] text-ink outline-none placeholder:text-ink-placeholder sm:h-[220px]"
         />
-        <div className="flex items-center border-t border-[#F4F3F7] px-4 py-2">
-          <span className="flex-1 text-[13px] font-semibold text-[#8C8A99]">
+        <div className="flex items-center border-t border-control px-4 py-2">
+          <span className="flex-1 text-[13px] font-semibold text-ink-tertiary">
             {!parsed.chars
               ? ''
               : parsed.ingredients && parsed.steps
                 ? t('addRecipe.hintReady')
                 : t('addRecipe.hintMissing')}
           </span>
-          <span className="text-xs font-semibold text-[#A9A6B4]">
+          <span className="text-xs font-semibold text-ink-placeholder">
             {parsed.chars
               ? t('addRecipe.charCount', { count: parsed.chars })
               : ''}

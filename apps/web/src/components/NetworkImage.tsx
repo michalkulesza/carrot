@@ -63,16 +63,24 @@ const NetworkImage = ({
   )
 
   return (
-    <div className={`relative overflow-hidden bg-zinc-100 ${className}`}>
+    <div className={`relative overflow-hidden bg-control ${className}`}>
       {imageState === 'loading' && (
-        <div className="absolute inset-0 animate-pulse bg-zinc-200" />
+        <div className="absolute inset-0 animate-pulse bg-control-hover" />
       )}
       {imageState === 'failed' ? (
-        <div className="absolute inset-0" role="img" aria-label={`Image unavailable for ${alt}`}>
+        <div
+          className="absolute inset-0"
+          role="img"
+          aria-label={`Image unavailable for ${alt}`}
+        >
           {PLACEHOLDER_URL ? (
-            <img src={PLACEHOLDER_URL} alt="" className="h-full w-full object-cover" />
+            <img
+              src={PLACEHOLDER_URL}
+              alt=""
+              className="h-full w-full object-cover"
+            />
           ) : (
-            <div className="h-full w-full bg-zinc-200 dark:bg-zinc-700" />
+            <div className="h-full w-full bg-control-hover" />
           )}
         </div>
       ) : (

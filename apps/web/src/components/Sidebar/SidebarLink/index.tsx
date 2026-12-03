@@ -29,8 +29,8 @@ const SidebarLink = ({
     className={({ isActive }) =>
       `flex items-center justify-start gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
         isActive
-          ? 'bg-primary/10 text-primary'
-          : 'text-zinc-600 hover:bg-zinc-200/60 hover:text-zinc-900'
+          ? 'bg-action/10 text-action-ink'
+          : 'text-ink-secondary hover:bg-control-hover/60 hover:text-ink'
       }`
     }
     data-sidebar-nav-link

@@ -51,7 +51,7 @@ const MembersList = ({
   const { t } = useTranslation()
 
   if (loading) {
-    return <p className="text-sm text-zinc-400">{t('common.loading')}</p>
+    return <p className="text-sm text-ink-tertiary">{t('common.loading')}</p>
   }
 
   return (
@@ -61,12 +61,12 @@ const MembersList = ({
           key={m.user_id.toString()}
           className="text-sm flex items-center gap-2"
         >
-          <span className="w-6 h-6 rounded-full bg-zinc-200 flex items-center justify-center text-xs font-semibold uppercase shrink-0">
+          <span className="w-6 h-6 rounded-full bg-control-hover flex items-center justify-center text-xs font-semibold uppercase shrink-0">
             {(m.nickname || m.email)[0]}
           </span>
           <span className="truncate">{m.nickname || m.email}</span>
           {m.role === 'admin' && (
-            <span className="text-[10px] font-semibold uppercase tracking-wide text-primary bg-primary/10 rounded-full px-2 py-0.5 shrink-0">
+            <span className="text-[10px] font-semibold uppercase tracking-wide text-action-ink bg-action-tint rounded-full px-2 py-0.5 shrink-0">
               {t('settings.admin')}
             </span>
           )}
@@ -247,19 +247,19 @@ const ManageHouseholdModal = ({
           <ModalHeader>{t('settings.manageHousehold')}</ModalHeader>
           <ModalBody className="flex flex-col gap-5">
             <div className="flex flex-col gap-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
+              <p className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary">
                 {t('settings.nameLabel')}
               </p>
               <input
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="px-3 py-1.5 text-sm rounded-lg border border-zinc-200 focus:outline-none focus:ring-2 focus:ring-primary/30"
+                className="px-3 py-1.5 text-sm rounded-lg border border-line focus:outline-none focus:ring-2 focus:ring-action/30"
               />
             </div>
 
             <div className="flex flex-col gap-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
+              <p className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary">
                 {t('settings.colorLabel')}
               </p>
               <div className="flex gap-2 flex-wrap">
@@ -285,11 +285,11 @@ const ManageHouseholdModal = ({
             </Button>
 
             <div className="flex flex-col gap-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
+              <p className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary">
                 {t('settings.inviteCode')}
               </p>
               <div className="flex items-center gap-2">
-                <span className="font-mono text-lg tracking-widest px-3 py-1.5 rounded-lg bg-zinc-100 flex-1 text-center">
+                <span className="font-mono text-lg tracking-widest px-3 py-1.5 rounded-lg bg-control flex-1 text-center">
                   {inviteCode}
                 </span>
                 <Button size="sm" variant="secondary" onPress={handleCopyCode}>
@@ -309,7 +309,7 @@ const ManageHouseholdModal = ({
             </div>
 
             <div className="flex flex-col gap-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
+              <p className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary">
                 {t('settings.members')}
               </p>
               <MembersList
@@ -324,7 +324,7 @@ const ManageHouseholdModal = ({
             </div>
 
             <div className="flex flex-col gap-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
+              <p className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary">
                 {t('settings.inviteByEmail')}
               </p>
               <div className="flex gap-2">
@@ -333,7 +333,7 @@ const ManageHouseholdModal = ({
                   placeholder={t('settings.inviteEmailPlaceholder')}
                   value={inviteEmail}
                   onChange={(e) => setInviteEmail(e.target.value)}
-                  className="flex-1 px-3 py-1.5 text-sm rounded-lg border border-zinc-200 focus:outline-none focus:ring-2 focus:ring-primary/30"
+                  className="flex-1 px-3 py-1.5 text-sm rounded-lg border border-line focus:outline-none focus:ring-2 focus:ring-action/30"
                 />
                 <Button
                   size="sm"
@@ -346,9 +346,9 @@ const ManageHouseholdModal = ({
               </div>
             </div>
 
-            {error && <p className="text-sm text-danger">{error}</p>}
+            {error && <p className="text-sm text-danger-ink">{error}</p>}
 
-            <div className="border-t border-zinc-200 pt-3">
+            <div className="border-t border-line pt-3">
               {!confirmLeave ? (
                 <Button
                   size="sm"
@@ -359,7 +359,7 @@ const ManageHouseholdModal = ({
                 </Button>
               ) : (
                 <div className="flex items-center gap-2">
-                  <span className="text-sm text-danger font-medium">
+                  <span className="text-sm text-danger-ink font-medium">
                     {t('settings.areYouSure')}
                   </span>
                   <Button

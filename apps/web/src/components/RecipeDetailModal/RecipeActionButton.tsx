@@ -13,7 +13,7 @@ interface RecipeActionButtonProps {
 
 const DESKTOP_CLASS_NAME = 'flex items-center gap-1.5'
 const MOBILE_CLASS_NAME =
-  'flex h-14 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-xs active:bg-[#F4F3F7]'
+  'flex h-14 flex-1 flex-col items-center justify-center gap-1 rounded-xl text-xs active:bg-control'
 
 const RecipeActionButton = ({
   icon,
@@ -21,7 +21,7 @@ const RecipeActionButton = ({
   ariaLabel,
   onClick,
   desktop,
-  colorClassName = 'text-[#4A4858]',
+  colorClassName = 'text-ink-body',
   pending = false,
 }: RecipeActionButtonProps) => {
   const layoutClassName = desktop ? DESKTOP_CLASS_NAME : MOBILE_CLASS_NAME

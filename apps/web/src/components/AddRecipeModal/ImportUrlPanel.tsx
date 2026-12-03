@@ -24,7 +24,7 @@ const ImportUrlPanel = ({
       <div className="flex flex-col gap-3 sm:flex-row sm:gap-2">
         <div
           className="flex h-14 items-center gap-2.5 sm:flex-1 rounded-[14px] border-[1.5px] px-3.5 transition-colors sm:h-[52px]"
-          style={{ borderColor: platformColors?.fg ?? '#E4E1EA' }}
+          style={{ borderColor: platformColors?.fg ?? 'var(--color-line)' }}
         >
           {platform && platformColors && (
             <span
@@ -44,13 +44,13 @@ const ImportUrlPanel = ({
             onChange={(event) => onUrlChange(event.target.value)}
             placeholder={t('addRecipe.pasteLinkPlaceholder')}
             aria-label={t('addRecipe.recipeUrl')}
-            className="min-w-0 flex-1 bg-transparent text-base text-[#1F1D2B] outline-none placeholder:text-[#A9A6B4]"
+            className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-placeholder"
           />
         </div>
         <button
           type="button"
           onClick={onPasteUrl}
-          className="flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-[#FDEFE4] px-[18px] text-base font-extrabold text-[#C4652A] hover:bg-[#FBE2CF] sm:text-[15px]"
+          className="flex h-[52px] items-center justify-center gap-2 rounded-[14px] bg-action-tint px-[18px] text-base font-extrabold text-action-ink hover:bg-action-tint sm:text-[15px]"
         >
           <span className="sm:hidden">
             <PasteIcon size={16} />

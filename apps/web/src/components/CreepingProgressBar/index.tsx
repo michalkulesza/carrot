@@ -53,10 +53,10 @@ const CreepingProgressBar = ({
       aria-valuemin={0}
       aria-valuemax={100}
       aria-valuenow={Math.round(reached * 100)}
-      className="h-1 overflow-hidden rounded-full bg-zinc-200"
+      className="h-1 overflow-hidden rounded-full bg-control-hover"
     >
       <div
-        className="h-full rounded-full bg-primary ease-out transition-[width]"
+        className="h-full rounded-full bg-action ease-out transition-[width]"
         style={{
           width: `${fill.width * 100}%`,
           transitionDuration: `${fill.durationMs}ms`,

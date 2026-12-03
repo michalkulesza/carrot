@@ -57,8 +57,10 @@ const PublicRecipePage = ({
     return (
       <main className="min-h-screen grid place-items-center p-6 text-center">
         <div>
-          <h1 className="text-3xl font-bold text-primary">Carrot</h1>
-          <p className="mt-3 text-zinc-600">{t('publicShare.marketing')}</p>
+          <h1 className="text-3xl font-bold text-action-ink">Carrot</h1>
+          <p className="mt-3 text-ink-secondary">
+            {t('publicShare.marketing')}
+          </p>
         </div>
       </main>
     )
@@ -99,7 +101,7 @@ const PublicRecipePage = ({
       <select
         value={householdId ?? ''}
         onChange={(event) => setHouseholdId(event.target.value || null)}
-        className="min-w-0 flex-1 rounded-lg border border-zinc-300 px-3 py-2 text-sm"
+        className="min-w-0 flex-1 rounded-lg border border-line-strong px-3 py-2 text-sm"
       >
         {households.map((household) => (
           <option key={household.id} value={household.id}>
@@ -111,14 +113,14 @@ const PublicRecipePage = ({
         type="button"
         disabled={adding || !householdId}
         onClick={() => void handleAdd()}
-        className="shrink-0 cursor-pointer rounded-lg bg-primary px-4 py-2 text-sm font-medium text-white disabled:cursor-default disabled:opacity-60"
+        className="shrink-0 cursor-pointer rounded-lg bg-action px-4 py-2 text-sm font-medium text-action-foreground disabled:cursor-default disabled:opacity-60"
       >
         {adding ? t('common.loading') : t('publicShare.addToLibrary')}
       </button>
     </div>
   ) : undefined
   const publicHeader = !signedIn && (
-    <header className="sticky top-0 z-20 flex items-center justify-between border-b border-zinc-100 bg-white px-5 py-4 md:px-8">
+    <header className="sticky top-0 z-20 flex items-center justify-between border-b border-divider bg-surface-raised px-5 py-4 md:px-8">
       <Link
         to="/marketing"
         target="_blank"
@@ -132,14 +134,14 @@ const PublicRecipePage = ({
         to="/register"
         target="_blank"
         rel="noreferrer"
-        className="rounded-lg bg-primary px-3 py-2 text-sm font-medium text-white hover:brightness-95"
+        className="rounded-lg bg-action px-3 py-2 text-sm font-medium text-action-foreground hover:brightness-95"
       >
         {t('publicShare.register')}
       </Link>
     </header>
   )
   const content = (
-    <article className="bg-white">
+    <article className="bg-surface-page">
       {publicHeader}
       <PublicRecipeDetailContent
         recipe={recipe}

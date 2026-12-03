@@ -72,7 +72,7 @@ const DayActionModal = ({
                 className="w-12 h-12 rounded-xl shrink-0"
               />
             ) : (
-              <div className="w-12 h-12 rounded-xl bg-zinc-100 shrink-0 flex items-center justify-center text-xl">
+              <div className="w-12 h-12 rounded-xl bg-control shrink-0 flex items-center justify-center text-xl">
                 🍽
               </div>
             )}
@@ -81,7 +81,9 @@ const DayActionModal = ({
                 {entryTitle}
               </p>
               {macroSummary && (
-                <p className="text-xs text-zinc-400 mt-0.5">{macroSummary}</p>
+                <p className="text-xs text-ink-tertiary mt-0.5">
+                  {macroSummary}
+                </p>
               )}
             </div>
           </ModalHeader>
@@ -114,7 +116,7 @@ const DayActionModal = ({
                     value={moveToDate}
                     onChange={(e) => setMoveToDate(e.target.value)}
                     aria-label={t('mealPlan.moveTo')}
-                    className="flex-1 min-w-0 rounded-lg border border-zinc-200 px-2 text-sm"
+                    className="flex-1 min-w-0 rounded-lg border border-line px-2 text-sm"
                   />
                   <Button
                     variant="secondary"

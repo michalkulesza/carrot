@@ -5,7 +5,7 @@ interface NextMealCardLabelProps {
 }
 
 const NextMealCardLabel = ({ children }: NextMealCardLabelProps) => (
-  <span className="block text-[11px] font-extrabold uppercase tracking-[.08em] text-ink-muted">
+  <span className="block text-[11px] font-extrabold uppercase tracking-[.08em] text-ink-secondary">
     {children}
   </span>
 )

@@ -59,13 +59,14 @@ const getDayCellClassName = (
   isAlreadyAssigned: boolean,
   isToday: boolean
 ) => {
-  if (isJustAssigned) return `${dayCellBaseClassName} bg-emerald-500 text-white`
+  if (isJustAssigned)
+    return `${dayCellBaseClassName} bg-success-check text-white`
   if (isAlreadyAssigned)
-    return `${dayCellBaseClassName} border-2 border-emerald-500 text-emerald-600 font-semibold`
+    return `${dayCellBaseClassName} border-2 border-success-check text-success-ink font-semibold`
   if (isToday)
-    return `${dayCellBaseClassName} border-2 border-primary text-primary font-semibold`
+    return `${dayCellBaseClassName} border-2 border-action text-action-ink font-semibold`
 
-  return `${dayCellBaseClassName} text-zinc-700 hover:bg-zinc-100`
+  return `${dayCellBaseClassName} text-ink-body hover:bg-control`
 }
 
 interface MonthNavButtonProps {
@@ -83,7 +84,7 @@ const MonthNavButton = ({
     type="button"
     onClick={onClick}
     aria-label={ariaLabel}
-    className="p-1.5 rounded-lg text-zinc-500 hover:bg-zinc-100 transition-colors"
+    className="p-1.5 rounded-lg text-ink-secondary hover:bg-control transition-colors"
   >
     {direction === 'prev' ? (
       <ChevronLeft size={18} />
@@ -243,7 +244,7 @@ const AssignToMealPlanModal = ({
               {weekdayLabels.map((label, i) => (
                 <span
                   key={i}
-                  className="text-center text-[11px] font-semibold uppercase tracking-wide text-zinc-400"
+                  className="text-center text-[11px] font-semibold uppercase tracking-wide text-ink-tertiary"
                 >
                   {label}
                 </span>

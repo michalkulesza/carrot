@@ -4,7 +4,7 @@ import { DESKTOP_QUERY, useMediaQuery } from './useMediaQuery'
 import { useFeatureOrbit } from './useFeatureOrbit'
 
 const CARD_CLASS =
-  'absolute top-0 left-0 rounded-[20px] shadow-[0_18px_40px_rgba(31,29,43,.12)] will-change-transform select-none data-[active=true]:shadow-[0_30px_60px_rgba(31,29,43,.22)] data-[active=true]:ring-3 data-[active=true]:ring-carrot'
+  'absolute top-0 left-0 rounded-[20px] shadow-[0_18px_40px_rgba(40,30,20,.12)] will-change-transform select-none data-[active=true]:shadow-[0_30px_60px_rgba(40,30,20,.22)] data-[active=true]:ring-3 data-[active=true]:ring-action'
 
 /**
  * Decorative orbit of feature demo cards plus its caption. It renders (and

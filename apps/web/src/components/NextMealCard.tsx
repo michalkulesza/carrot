@@ -12,7 +12,7 @@ import { formatCookingTime } from '../utils/formatCookingTime'
 import { useRouteNavigation } from '../routing/RouteNavigationContext'
 
 const CARD_SHELL =
-  'flex flex-col gap-2.5 rounded-2xl border border-line bg-white p-3 font-nunito'
+  'flex flex-col gap-2.5 rounded-2xl border border-line bg-surface-raised p-3'
 const CARD_HOVER = 'transition-colors hover:border-line-strong hover:shadow-sm'
 
 interface NextMealCardProps {
@@ -59,7 +59,7 @@ const NextMealCard = ({
         onClick={handleClick}
         title={label}
         aria-label={label}
-        className={`flex min-h-11 w-full items-center justify-center rounded-xl p-2.5 text-zinc-600 transition-colors hover:bg-zinc-200/60 hover:text-zinc-900 ${className}`}
+        className={`flex min-h-11 w-full items-center justify-center rounded-xl p-2.5 text-ink-secondary transition-colors hover:bg-control-hover/60 hover:text-ink ${className}`}
       >
         <Calendar size={20} />
       </button>
@@ -70,13 +70,13 @@ const NextMealCard = ({
     return (
       <div className={`${CARD_SHELL} ${className}`}>
         <NextMealCardLabel>{t('nextMeal.title')}</NextMealCardLabel>
-        <p className="text-sm font-semibold text-red-700">
+        <p className="text-sm font-semibold text-danger-ink">
           {t('nextMeal.error')}
         </p>
         <button
           type="button"
           onClick={handleRetry}
-          className="min-h-11 self-start text-sm font-bold text-carrot-strong underline underline-offset-2"
+          className="min-h-11 self-start text-sm font-bold text-action-ink underline underline-offset-2"
         >
           {t('nextMeal.retry')}
         </button>
@@ -96,7 +96,7 @@ const NextMealCard = ({
           <span className="text-[15px] font-extrabold leading-tight text-ink">
             {t('nextMeal.empty')}
           </span>
-          <span className="text-xs font-semibold text-carrot-strong">
+          <span className="text-xs font-semibold text-action-ink">
             {t('nextMeal.openPlan')}
           </span>
         </span>
@@ -136,7 +136,7 @@ const NextMealCard = ({
           className="h-[132px] w-full shrink-0 rounded-xl"
         />
       ) : (
-        <span className="flex h-[132px] w-full shrink-0 items-center justify-center rounded-xl bg-carrot-tint text-carrot">
+        <span className="flex h-[132px] w-full shrink-0 items-center justify-center rounded-xl bg-action-tint text-action-ink">
           <Calendar size={32} aria-hidden="true" />
         </span>
       )}
@@ -144,7 +144,7 @@ const NextMealCard = ({
         <span className="line-clamp-2 text-[15px] font-extrabold leading-tight text-ink">
           {entryTitle}
         </span>
-        <span className="text-xs font-semibold text-ink-muted">
+        <span className="text-xs font-semibold text-ink-secondary">
           {metaLabel}
         </span>
       </span>

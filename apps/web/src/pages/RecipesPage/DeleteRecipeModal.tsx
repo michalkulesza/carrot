@@ -37,7 +37,7 @@ const DeleteRecipeModal = ({
             {t('recipes.deleteTitle')}
           </ModalHeader>
           <ModalBody>
-            <p className="text-sm text-zinc-600">
+            <p className="text-sm text-ink-secondary">
               {t('recipes.deleteConfirm', { title: deleteTarget?.title })}
             </p>
           </ModalBody>

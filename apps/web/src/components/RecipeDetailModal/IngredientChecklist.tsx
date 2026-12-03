@@ -99,7 +99,7 @@ const IngredientChecklist = ({
           return (
             <li
               key={key}
-              className={`flex items-center border-b border-[#F4F3F7] ${
+              className={`flex items-center border-b border-divider ${
                 desktop ? 'gap-3 py-2' : 'min-h-[52px] gap-3.5'
               }`}
             >
@@ -111,12 +111,12 @@ const IngredientChecklist = ({
                 onClick={handleClick}
                 className={`flex shrink-0 items-center justify-center border-[1.5px] ${box} ${
                   showPlus
-                    ? 'border-[#E8894A] bg-[#FDEFE4] text-[#E07B39]'
+                    ? 'border-action bg-action-tint text-action-ink'
                     : done
                       ? shoppingMode
-                        ? 'border-emerald-500 bg-emerald-500'
-                        : 'border-[#E8894A] bg-[#E8894A]'
-                      : 'border-[#CFCBD8] bg-white'
+                        ? 'border-success-check/50 bg-success-check'
+                        : 'border-action bg-action'
+                      : 'border-line-strong bg-surface-raised'
                 }`}
               >
                 {showPlus ? (
@@ -129,8 +129,8 @@ const IngredientChecklist = ({
                 <span
                   className={`${desktop ? 'text-[15px]' : 'text-base'} ${
                     done && !shoppingMode
-                      ? 'text-[#B4B1BF] line-through'
-                      : 'text-[#1F1D2B]'
+                      ? 'text-ink-placeholder line-through'
+                      : 'text-ink'
                   }`}
                 >
                   {conversion ? (
@@ -155,7 +155,7 @@ const IngredientChecklist = ({
                         role="img"
                         aria-label={t('recipes.allergensUncertain')}
                         title={t('recipes.allergensUncertain')}
-                        className="ml-1.5 inline-block align-[-2px] text-[#C27A12]"
+                        className="ml-1.5 inline-block align-[-2px] text-allergen-ink"
                       >
                         <HelpIcon size={15} />
                       </span>
@@ -168,7 +168,7 @@ const IngredientChecklist = ({
                     recipeId={linkedRecipeId}
                     parentRecipeId={recipeId}
                     onOpenRecipe={onOpenRecipe}
-                    className="inline-flex items-center gap-1 rounded-full bg-[#EEEAFE] px-2.5 py-0.5 text-xs font-bold text-[#5B4BC4] hover:bg-[#E4DFF7]"
+                    className="inline-flex items-center gap-1 rounded-full bg-action-tint px-2.5 py-0.5 text-xs font-bold text-action-tint-ink hover:bg-action-tint"
                   >
                     <svg
                       width="11"

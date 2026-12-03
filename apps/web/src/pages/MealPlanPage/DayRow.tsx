@@ -41,14 +41,14 @@ const DayRowEntry = ({ entry, onTap }: DayRowEntryProps) => {
         className="w-12 h-12 rounded-xl shrink-0"
       />
       <div className="min-w-0 flex-1 text-left">
-        <p className="text-sm font-semibold line-clamp-2 text-zinc-800 leading-snug">
+        <p className="text-sm font-semibold line-clamp-2 text-ink leading-snug">
           {entryTitle}
         </p>
         {macroSummary && (
-          <p className="text-xs text-zinc-400 mt-0.5">{macroSummary}</p>
+          <p className="text-xs text-ink-tertiary mt-0.5">{macroSummary}</p>
         )}
       </div>
-      <ChevronRight className="w-4 h-4 text-zinc-300 shrink-0" />
+      <ChevronRight className="w-4 h-4 text-ink-placeholder shrink-0" />
     </button>
   )
 }
@@ -68,15 +68,15 @@ const DayRow = ({
   const { t } = useTranslation()
   const date = new Date(year, month - 1, day)
   const dayName = formatWeekdayShort(date, locale)
-  const dateColumnClassName = `w-12 shrink-0 text-center ${isToday || isSelected ? 'text-primary' : 'text-zinc-500'}`
-  const dayNumberClassName = `text-2xl font-bold leading-tight ${isSelected ? 'text-primary' : 'text-zinc-800'}`
-  const dividerClassName = `w-px self-stretch ${isToday || isSelected ? 'bg-primary/30' : 'bg-zinc-200'}`
+  const dateColumnClassName = `w-12 shrink-0 text-center ${isToday || isSelected ? 'text-action-ink' : 'text-ink-secondary'}`
+  const dayNumberClassName = `text-2xl font-bold leading-tight ${isSelected ? 'text-action-ink' : 'text-ink'}`
+  const dividerClassName = `w-px self-stretch ${isToday || isSelected ? 'bg-action/30' : 'bg-line'}`
 
   return (
     <div
       ref={setRef}
-      className={`flex items-center gap-3 py-3 border-b border-zinc-200 border-l-[3px] transition-colors ${
-        isSelected ? 'border-l-primary bg-primary/10' : 'border-l-transparent'
+      className={`flex items-center gap-3 py-3 border-b border-line border-l-[3px] transition-colors ${
+        isSelected ? 'border-l-action bg-action/10' : 'border-l-transparent'
       } pl-[13px] pr-4`}
     >
       <div className={dateColumnClassName}>
@@ -84,7 +84,7 @@ const DayRow = ({
           {dayName}
         </p>
         {isToday ? (
-          <p className="text-2xl font-bold leading-none flex items-center justify-center mx-auto w-9 h-9 rounded-full bg-primary text-primary-foreground">
+          <p className="text-2xl font-bold leading-none flex items-center justify-center mx-auto w-9 h-9 rounded-full bg-action text-action-foreground">
             {day}
           </p>
         ) : (
@@ -101,7 +101,7 @@ const DayRow = ({
         {entries.length === 0 ? (
           <button
             onClick={onAdd}
-            className="flex items-center gap-2 py-3 px-4 rounded-xl border border-dashed border-zinc-200 text-zinc-400 text-sm hover:border-zinc-400 hover:text-zinc-600 active:opacity-60 transition-all"
+            className="flex items-center gap-2 py-3 px-4 rounded-xl border border-dashed border-line text-ink-tertiary text-sm hover:border-line-strong hover:text-ink-secondary active:opacity-60 transition-all"
           >
             <Plus className="w-4 h-4 shrink-0" />
             <span>{t('mealPlan.addDish')}</span>
@@ -110,7 +110,7 @@ const DayRow = ({
           <button
             onClick={onAdd}
             aria-label={t('mealPlan.addDish')}
-            className="flex items-center gap-1 self-start text-xs text-zinc-400 hover:text-zinc-600 active:opacity-60 transition-colors"
+            className="flex items-center gap-1 self-start text-xs text-ink-tertiary hover:text-ink-secondary active:opacity-60 transition-colors"
           >
             <Plus className="w-3 h-3 shrink-0" />
             <span>{t('mealPlan.addDish')}</span>

@@ -21,7 +21,7 @@ const PageHeader = ({ title, action, searchSlot }: PageHeaderProps) => {
     : t('nav.personalLibrary')
 
   const headerClassName = `sticky top-0 z-30 backdrop-blur-md border-b md:rounded-t-xl ${
-    bandColor ? 'border-zinc-200' : 'bg-background/80 border-zinc-200'
+    bandColor ? 'border-line' : 'bg-background/80 border-line'
   }`
   const headerStyle = bandColor
     ? {

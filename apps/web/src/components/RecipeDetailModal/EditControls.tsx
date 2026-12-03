@@ -7,7 +7,7 @@ export const GripIcon = ({ className = '' }: { className?: string }) => (
     viewBox="0 0 12 16"
     fill="currentColor"
     aria-hidden="true"
-    className={`shrink-0 text-[#C9C6D1] ${className}`}
+    className={`shrink-0 text-ink-placeholder ${className}`}
   >
     <circle cx="3" cy="3" r="1.5" />
     <circle cx="9" cy="3" r="1.5" />
@@ -45,7 +45,7 @@ export const AddRowButton = ({
   <button
     type="button"
     onClick={onClick}
-    className={`flex items-center justify-center rounded-xl border-[1.5px] border-dashed border-[#E4E1EA] text-[15px] font-extrabold text-[#E07B39] hover:border-[#F2C6A6] hover:bg-[#FDF4EC] lg:text-sm ${className}`}
+    className={`flex items-center justify-center rounded-xl border-[1.5px] border-dashed border-line text-[15px] font-extrabold text-action-ink hover:border-action/40 hover:bg-action-tint lg:text-sm ${className}`}
   >
     {children}
   </button>
@@ -62,7 +62,9 @@ export const SectionHeading = ({
 }) => (
   <div className="flex items-center gap-2 lg:gap-2.5">
     <span className="text-xl font-extrabold lg:text-lg">{title}</span>
-    <span className="flex-1 text-sm font-semibold text-[#8C8A99]">{count}</span>
+    <span className="flex-1 text-sm font-semibold text-ink-tertiary">
+      {count}
+    </span>
     {children}
   </div>
 )

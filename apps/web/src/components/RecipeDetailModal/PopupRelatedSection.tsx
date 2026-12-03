@@ -47,7 +47,7 @@ const PopupRelatedSection = ({
         desktop={desktop}
       />
       {picking && (
-        <div className="rounded-xl border border-[#ECEAF0] p-3">
+        <div className="rounded-xl border border-line p-3">
           <div className="max-h-44 space-y-2 overflow-y-auto">
             {candidates.map((recipe) => (
               <label key={recipe.id} className="flex gap-2 text-sm">
@@ -55,7 +55,7 @@ const PopupRelatedSection = ({
                   type="checkbox"
                   checked={selected.includes(recipe.id)}
                   onChange={() => toggle(recipe.id)}
-                  className="accent-[#E8894A]"
+                  className="accent-action"
                 />
                 {recipe.title}
               </label>
@@ -69,7 +69,7 @@ const PopupRelatedSection = ({
               type="button"
               disabled={save.isPending}
               onClick={handleDone}
-              className="text-[#E07B39] disabled:opacity-50"
+              className="text-action-ink disabled:opacity-50"
             >
               {t('common.done')}
             </button>

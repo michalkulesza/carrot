@@ -9,9 +9,9 @@ interface AuthSubmitButtonProps {
 }
 
 const VARIANT_CLASSES: Record<SubmitVariant, string> = {
-  ready: 'bg-carrot hover:-translate-y-px hover:bg-carrot-hover',
-  muted: 'cursor-default bg-carrot-muted',
-  success: 'bg-mint',
+  ready: 'bg-action hover:-translate-y-px hover:bg-action-hover',
+  muted: 'cursor-default bg-action-tint',
+  success: 'bg-success-check',
 }
 
 const AuthSubmitButton = ({
@@ -32,7 +32,7 @@ const AuthSubmitButton = ({
       aria-disabled={isBlocked}
       aria-busy={isBusy}
       onClick={handleClick}
-      className={`h-[50px] w-full rounded-[14px] text-base font-extrabold text-white transition active:scale-[.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-carrot ${VARIANT_CLASSES[variant]}`}
+      className={`h-[50px] w-full rounded-[14px] text-base font-extrabold text-action-foreground transition active:scale-[.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action ${VARIANT_CLASSES[variant]}`}
     >
       {children}
     </button>

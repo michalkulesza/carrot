@@ -8,16 +8,16 @@ const PrivacySection = () => {
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
+      <h2 className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary">
         {t('settings.privacy')}
       </h2>
-      <div className="rounded-xl border border-zinc-200 bg-white p-4">
+      <div className="rounded-xl border border-line bg-surface-raised p-4">
         <div className="flex items-center justify-between gap-2">
           <div>
             <p className="text-sm font-medium">
               {t('settings.shareUsageData')}
             </p>
-            <p className="text-xs text-zinc-400">
+            <p className="text-xs text-ink-tertiary">
               {t('settings.shareUsageDataDesc')}
             </p>
           </div>

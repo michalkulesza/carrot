@@ -10,9 +10,9 @@ interface BottomNavProps {
 }
 
 const active =
-  'text-primary flex flex-col items-center gap-0.5 flex-1 pt-3 pb-2 text-xs font-medium'
+  'text-action-ink flex flex-col items-center gap-0.5 flex-1 pt-3 pb-2 text-xs font-medium'
 const idle =
-  'text-zinc-400 flex flex-col items-center gap-0.5 flex-1 pt-3 pb-2 text-xs'
+  'text-ink-tertiary flex flex-col items-center gap-0.5 flex-1 pt-3 pb-2 text-xs'
 
 const getNavLinkClassName = ({ isActive }: { isActive: boolean }) =>
   isActive ? active : idle
@@ -60,12 +60,12 @@ const AddRecipeButton = ({ onAddRecipe, label }: AddRecipeButtonProps) => (
   <div className="flex flex-col items-center flex-1 -mt-6 pb-2">
     <button
       onClick={onAddRecipe}
-      className="w-14 h-14 rounded-full bg-primary text-white shadow-lg flex items-center justify-center text-2xl active:scale-95 transition-transform"
+      className="w-14 h-14 rounded-full bg-action text-action-foreground shadow-lg flex items-center justify-center text-2xl active:scale-95 transition-transform"
       aria-label={label}
     >
       <Plus size={20} strokeWidth={2.5} />
     </button>
-    <span className="text-xs text-zinc-400 mt-1">{label}</span>
+    <span className="text-xs text-ink-tertiary mt-1">{label}</span>
   </div>
 )
 
@@ -80,7 +80,7 @@ const BottomNav = ({ onAddRecipe }: BottomNavProps) => {
       : undefined
 
   return (
-    <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-white/95 backdrop-blur-md border-t border-zinc-100 pb-[env(safe-area-inset-bottom)]">
+    <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-surface-raised/95 backdrop-blur-md border-t border-divider pb-[env(safe-area-inset-bottom)]">
       <div className="flex items-end max-w-lg mx-auto">
         {!gated && (
           <>

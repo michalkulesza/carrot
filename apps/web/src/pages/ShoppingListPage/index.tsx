@@ -278,17 +278,17 @@ const ShoppingListPage = () => {
   return (
     <>
       <PageHeader title={t('shoppingList.title')} />
-      <div className="mx-auto max-w-[1640px] pb-[150px] font-['Nunito',system-ui,sans-serif] text-[#1F1D2B] md:pb-7">
+      <div className="mx-auto max-w-[1640px] pb-[150px] text-ink md:pb-7">
         {isLoading ? (
           <LoadingState />
         ) : (
           <>
-            <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-20 flex flex-col gap-2 border-b border-[#ECEAF0] bg-white px-5 pb-4 pt-3 md:static md:border-0 md:bg-transparent md:px-7 md:pb-0 md:pt-[22px]">
+            <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-20 flex flex-col gap-2 border-b border-line bg-surface-raised px-5 pb-4 pt-3 md:static md:border-0 md:bg-transparent md:px-7 md:pb-0 md:pt-[22px]">
               <div className="flex items-baseline gap-2">
                 <span className="text-[22px] font-extrabold">
                   {t('shoppingList.toGet', { count: incompleteItems.length })}
                 </span>
-                <span className="flex-1 text-sm font-semibold text-[#8C8A99]">
+                <span className="flex-1 text-sm font-semibold text-ink-secondary">
                   {t('shoppingList.inBasket', { done, total })}
                 </span>
                 {done > 0 && (
@@ -296,7 +296,7 @@ const ShoppingListPage = () => {
                     type="button"
                     onClick={() => setShowCompletedOverride(!showCompleted)}
                     aria-pressed={showCompleted}
-                    className="text-[13px] font-bold text-[#E07B39] hover:underline"
+                    className="text-[13px] font-bold text-action hover:underline"
                   >
                     {showCompleted
                       ? t('shoppingList.hideCompleted')
@@ -308,15 +308,15 @@ const ShoppingListPage = () => {
                     type="button"
                     onClick={() => clearCompleted.mutate()}
                     disabled={clearCompleted.isPending}
-                    className="text-[13px] font-bold text-[#E07B39] hover:underline disabled:opacity-50"
+                    className="text-[13px] font-bold text-action hover:underline disabled:opacity-50"
                   >
                     {t('shoppingList.clearCompleted')}
                   </button>
                 )}
               </div>
-              <div className="h-1.5 overflow-hidden rounded-full bg-[#F1EFF5]">
+              <div className="h-1.5 overflow-hidden rounded-full bg-control">
                 <div
-                  className="h-full rounded-full bg-[#E8894A] transition-[width] duration-300"
+                  className="h-full rounded-full bg-action transition-[width] duration-300"
                   style={{ width: total ? `${(done / total) * 100}%` : '0%' }}
                 />
               </div>
@@ -333,7 +333,7 @@ const ShoppingListPage = () => {
 
               {!showCompleted && doneAisles.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[13px] font-bold text-[#8C8A99]">
+                  <span className="text-[13px] font-bold text-ink-secondary">
                     {t('shoppingList.doneLabel')}
                   </span>
                   {doneAisles.map(({ category }) => (

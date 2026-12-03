@@ -75,8 +75,8 @@ const SortableRow = ({
     transition,
     gridTemplateColumns: cols,
   }
-  const rowClassName = `group grid items-center gap-4 px-5 py-2.5 border-b border-mist text-[15px] hover:bg-row-hover transition-colors cursor-pointer select-none ${isDragging ? 'opacity-50 z-10 relative' : ''}`
-  const starButtonClassName = `flex items-center justify-center w-full h-8 transition-colors rounded ${recipe.is_favourite ? 'text-amber-400 hover:text-amber-300' : 'text-ink-ghost hover:text-amber-400'}`
+  const rowClassName = `group grid items-center gap-4 px-5 py-2.5 border-b border-control text-[15px] hover:bg-surface-card transition-colors cursor-pointer select-none ${isDragging ? 'opacity-50 z-10 relative' : ''}`
+  const starButtonClassName = `flex items-center justify-center w-full h-8 transition-colors rounded ${recipe.is_favourite ? 'text-action hover:text-action-hover' : 'text-ink-placeholder hover:text-action'}`
   const favouriteAriaLabel = recipe.is_favourite
     ? t('recipes.removeFromFavourites')
     : t('recipes.addToFavourites')
@@ -93,7 +93,7 @@ const SortableRow = ({
         {...attributes}
         {...listeners}
         onClick={handleGripClick}
-        className="flex items-center justify-center w-full h-8 cursor-grab active:cursor-grabbing text-ink-ghost hover:text-ink-faint transition-colors rounded"
+        className="flex items-center justify-center w-full h-8 cursor-grab active:cursor-grabbing text-ink-placeholder hover:text-ink-placeholder transition-colors rounded"
         aria-label={t('recipes.dragToReorder')}
       >
         <GripIcon />
@@ -138,22 +138,22 @@ const SortableRow = ({
 
       <HouseholdAvatarIndicators recipe={recipe} size="sm" />
 
-      <div className="text-ink-soft truncate overflow-hidden">
+      <div className="text-ink-body truncate overflow-hidden">
         {recipe.creator_handle ? `@${recipe.creator_handle}` : <EmptyDash />}
       </div>
 
       {showAddedBy && (
-        <div className="text-ink-soft truncate overflow-hidden">
+        <div className="text-ink-body truncate overflow-hidden">
           {recipe.added_by ?? <EmptyDash />}
         </div>
       )}
 
-      <div className="text-[13px] text-ink-subtle whitespace-nowrap overflow-hidden">
+      <div className="text-[13px] text-ink-tertiary whitespace-nowrap overflow-hidden">
         {formatDate(recipe.created_at)}
       </div>
 
       <div
-        className="sticky right-0 z-[1] bg-white group-hover:bg-row-hover transition-colors"
+        className="sticky right-0 z-[1] bg-surface-raised group-hover:bg-surface-card transition-colors"
         onClick={handleMenuClick}
       >
         <RowMenu onView={onView} onEdit={onEdit} onDelete={onDelete} />

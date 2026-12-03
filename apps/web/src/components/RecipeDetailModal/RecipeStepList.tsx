@@ -56,7 +56,7 @@ const RecipeStepList = ({
           <h3 className={`font-extrabold ${desktop ? 'text-lg' : 'text-xl'}`}>
             {t('recipes.method')}
           </h3>
-          <span className="text-sm font-semibold text-[#8C8A99]">
+          <span className="text-sm font-semibold text-ink-tertiary">
             {t('recipes.stepsDone', { done, total })}
           </span>
         </div>
@@ -65,10 +65,10 @@ const RecipeStepList = ({
           aria-valuemin={0}
           aria-valuemax={total}
           aria-valuenow={done}
-          className="h-1.5 overflow-hidden rounded-full bg-[#F1EFF5]"
+          className="h-1.5 overflow-hidden rounded-full bg-control"
         >
           <div
-            className="h-full rounded-full bg-[#E8894A] transition-[width] duration-300"
+            className="h-full rounded-full bg-action transition-[width] duration-300"
             style={{ width: `${(done / total) * 100}%` }}
           />
         </div>
@@ -79,7 +79,9 @@ const RecipeStepList = ({
           className={`flex flex-col ${desktop ? 'gap-3' : 'gap-2.5'}`}
         >
           {group.name && groups.length > 1 && group.steps.length > 0 && (
-            <h4 className="text-sm font-bold text-[#6B6A78]">{group.name}</h4>
+            <h4 className="text-sm font-bold text-ink-secondary">
+              {group.name}
+            </h4>
           )}
           {group.steps.map((step, i) => {
             const key = `${group.componentIndex}-${i}`
@@ -108,8 +110,8 @@ const RecipeStepList = ({
                   desktop ? 'gap-4 px-[18px] py-4' : 'gap-3 p-3.5'
                 } ${
                   isDone
-                    ? 'border-[#F1EFF5] bg-[#FBFAFC] opacity-60'
-                    : 'border-[#ECEAF0] bg-white'
+                    ? 'border-divider bg-surface-card opacity-60'
+                    : 'border-line bg-surface-raised'
                 }`}
               >
                 <div
@@ -117,7 +119,7 @@ const RecipeStepList = ({
                     desktop
                       ? 'h-[30px] w-[30px] text-sm'
                       : 'h-7 w-7 text-[13px]'
-                  } ${isDone ? 'bg-[#E8894A] text-white' : 'bg-[#F1EFF5] text-[#4A4858]'}`}
+                  } ${isDone ? 'bg-action text-action-foreground' : 'bg-control text-ink-body'}`}
                 >
                   {isDone ? '✓' : i + 1}
                 </div>

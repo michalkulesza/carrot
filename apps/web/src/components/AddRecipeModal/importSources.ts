@@ -13,12 +13,12 @@ export interface SourceStyle {
 
 export const SOURCE_STYLES: Record<ImportMode, SourceStyle> = {
   url: {
-    tile: '#FDEFE4',
-    solid: '#E8894A',
+    tile: 'var(--color-action-tint)',
+    solid: 'var(--color-action)',
     title: '#7A3A12',
     hint: '#9A5A30',
-    ring: '#E8894A',
-    soft: '#FDEFE4',
+    ring: 'var(--color-action)',
+    soft: 'var(--color-action-tint)',
   },
   image: {
     tile: '#EEEAFE',
@@ -29,12 +29,12 @@ export const SOURCE_STYLES: Record<ImportMode, SourceStyle> = {
     soft: '#EEEAFE',
   },
   text: {
-    tile: '#E5F4EA',
-    solid: '#3F9B62',
+    tile: 'var(--color-success-tint)',
+    solid: 'var(--color-success-check)',
     title: '#1E5634',
-    hint: '#2F7A4A',
-    ring: '#3F9B62',
-    soft: '#E5F4EA',
+    hint: 'var(--color-success-ink)',
+    ring: 'var(--color-success-check)',
+    soft: 'var(--color-success-tint)',
   },
 }
 

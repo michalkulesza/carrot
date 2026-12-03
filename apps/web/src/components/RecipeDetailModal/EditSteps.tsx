@@ -11,7 +11,7 @@ interface EditStepsProps {
 }
 
 const REMOVE_BUTTON =
-  'flex shrink-0 items-center justify-center rounded-lg text-[#A9A6B4] hover:bg-[#FDE8E8] hover:text-[#C53030]'
+  'flex shrink-0 items-center justify-center rounded-lg text-ink-placeholder hover:bg-danger-tint hover:text-danger-ink'
 
 const StepCard = ({
   index,
@@ -33,21 +33,21 @@ const StepCard = ({
       rows={Math.max(2, Math.ceil(value.length / 34))}
       placeholder={t('recipes.stepPlaceholder')}
       aria-label={t('recipes.stepLabel', { n: number })}
-      className="w-full resize-none rounded-lg border border-transparent bg-transparent px-1 py-0.5 text-base leading-normal text-[#1F1D2B] outline-none hover:bg-[#FBFAFC] focus:border-[#E8894A] focus:bg-white focus:ring-[3px] focus:ring-[#FDEFE4] lg:-my-[3px] lg:flex-1 lg:px-2 lg:py-[3px] lg:text-[15px] lg:leading-[1.55]"
+      className="w-full resize-none rounded-lg border border-transparent bg-transparent px-1 py-0.5 text-base leading-normal text-ink outline-none hover:bg-surface-card focus:border-action focus:bg-surface-raised focus:ring-[3px] focus:ring-action-tint lg:-my-[3px] lg:flex-1 lg:px-2 lg:py-[3px] lg:text-[15px] lg:leading-[1.55]"
     />
   )
   const badge = (
-    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[#F1EFF5] text-[13px] font-extrabold text-[#4A4858]">
+    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-control text-[13px] font-extrabold text-ink-body">
       {number}
     </span>
   )
 
   return (
-    <div className="rounded-[14px] border border-[#ECEAF0] bg-white p-3 hover:border-[#DDD9E4] lg:flex lg:items-start lg:gap-3 lg:py-3 lg:pl-2 lg:pr-2.5">
+    <div className="rounded-[14px] border border-line bg-surface-raised p-3 hover:border-line-strong lg:flex lg:items-start lg:gap-3 lg:py-3 lg:pl-2 lg:pr-2.5">
       <div className="flex items-center gap-2.5 lg:hidden">
         <GripIcon />
         {badge}
-        <span className="flex-1 text-[13px] font-bold text-[#8C8A99]">
+        <span className="flex-1 text-[13px] font-bold text-ink-tertiary">
           {t('recipes.stepLabel', { n: number })}
         </span>
         <button

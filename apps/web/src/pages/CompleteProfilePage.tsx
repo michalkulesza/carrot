@@ -67,7 +67,7 @@ const CompleteProfilePage = () => {
       type="button"
       onClick={togglePassword}
       aria-pressed={showPassword}
-      className="text-[13px] font-extrabold text-carrot-strong"
+      className="text-[13px] font-extrabold text-action-ink"
     >
       {showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
     </button>
@@ -95,10 +95,10 @@ const CompleteProfilePage = () => {
             placeholder={t('auth.nicknamePlaceholder')}
             disabled={loading}
           >
-            <div className="flex items-center gap-2 text-[13px] font-semibold text-ink-subtle">
+            <div className="flex items-center gap-2 text-[13px] font-semibold text-ink-tertiary">
               <span
                 aria-hidden="true"
-                className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-secondary text-[11px] font-extrabold text-white"
+                className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-action text-[11px] font-extrabold text-action-foreground"
               >
                 {shownName.charAt(0).toUpperCase()}
               </span>
@@ -106,7 +106,7 @@ const CompleteProfilePage = () => {
                 <Trans
                   i18nKey="auth.shownAs"
                   values={{ name: shownName }}
-                  components={{ bold: <b className="text-ink-soft" /> }}
+                  components={{ bold: <b className="text-ink-body" /> }}
                 />
               </span>
             </div>
@@ -139,7 +139,7 @@ const CompleteProfilePage = () => {
         </AuthSubmitButton>
       </form>
 
-      <p className="text-center text-xs font-semibold leading-normal text-ink-faint">
+      <p className="text-center text-xs font-semibold leading-normal text-ink-placeholder">
         {t('auth.termsNotice')}
       </p>
     </AuthLayout>

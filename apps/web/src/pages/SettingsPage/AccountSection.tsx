@@ -11,10 +11,10 @@ const AccountSection = ({ loggingOut, onLogoutClick }: AccountSectionProps) => {
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
+      <h2 className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary">
         {t('settings.account')}
       </h2>
-      <div className="rounded-xl border border-zinc-200 bg-white p-4">
+      <div className="rounded-xl border border-line bg-surface-raised p-4">
         <Button
           size="sm"
           variant="danger-soft"

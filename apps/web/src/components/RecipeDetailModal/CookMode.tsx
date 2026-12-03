@@ -179,7 +179,7 @@ const CookMode = ({
 
   return (
     <div
-      className="fixed inset-0 z-[100] select-none overflow-y-auto bg-zinc-50 text-zinc-900 dark:bg-zinc-900 dark:text-zinc-100"
+      className="fixed inset-0 z-[100] select-none overflow-y-auto bg-surface-card text-ink"
       onTouchStart={(e) => {
         touchStart.current = e.touches[0].clientX
       }}
@@ -199,7 +199,7 @@ const CookMode = ({
             <button
               type="button"
               onClick={onToggleShowOriginal}
-              className="rounded-full p-3 text-zinc-500 hover:bg-black/5 dark:hover:bg-white/10"
+              className="rounded-full p-3 text-ink-secondary hover:bg-control"
               aria-label={unitsToggleLabel}
               title={unitsToggleLabel}
             >
@@ -210,7 +210,7 @@ const CookMode = ({
             type="button"
             onClick={toggleRail}
             aria-pressed={railVisible}
-            className={`rounded-full p-3 hover:bg-black/5 dark:hover:bg-white/10 ${railVisible ? 'text-zinc-900 dark:text-zinc-100' : 'text-zinc-400 dark:text-zinc-600'}`}
+            className={`rounded-full p-3 hover:bg-control ${railVisible ? 'text-ink' : 'text-ink-tertiary'}`}
             aria-label={t('cookMode.toggleIngredientRail')}
           >
             <List size={22} aria-hidden="true" />
@@ -218,7 +218,7 @@ const CookMode = ({
           <button
             type="button"
             onClick={onClose}
-            className="rounded-full p-3 text-zinc-500 hover:bg-black/5 dark:hover:bg-white/10"
+            className="rounded-full p-3 text-ink-secondary hover:bg-control"
             aria-label="Close cook mode"
           >
             <X />
@@ -231,13 +231,13 @@ const CookMode = ({
           {steps.map((_, i) => (
             <div
               key={i}
-              className={`h-1 flex-1 rounded-full ${i <= index ? 'bg-zinc-900 dark:bg-zinc-100' : 'bg-zinc-300 dark:bg-zinc-700'}`}
+              className={`h-1 flex-1 rounded-full ${i <= index ? 'bg-ink' : 'bg-ink-tertiary'}`}
             />
           ))}
         </div>
         <main className="flex flex-1 flex-col items-center py-10 text-center">
           <div className="flex flex-1 flex-col items-center justify-center">
-            <p className="mb-5 text-sm font-semibold uppercase tracking-[0.18em] text-zinc-500">
+            <p className="mb-5 text-sm font-semibold uppercase tracking-[0.18em] text-ink-secondary">
               Step {index + 1}
             </p>
             <p className="max-w-3xl font-serif text-4xl leading-tight sm:text-6xl">
@@ -272,9 +272,9 @@ const CookMode = ({
                           })
                         : !done && (running ? pauseTimer(id) : resumeTimer(id))
                     }
-                    className="flex-shrink-0 rounded-2xl border border-zinc-200 bg-white/80 p-3 text-left shadow-sm transition hover:scale-[1.01] dark:border-zinc-700 dark:bg-zinc-800/80"
+                    className="flex-shrink-0 rounded-2xl border border-line bg-surface-raised/80 p-3 text-left shadow-sm transition hover:scale-[1.01]"
                   >
-                    <span className="flex items-center gap-1 text-xs font-medium text-zinc-500">
+                    <span className="flex items-center gap-1 text-xs font-medium text-ink-secondary">
                       <Clock size={11} />{' '}
                       {done
                         ? 'Done'
@@ -290,7 +290,7 @@ const CookMode = ({
                         : formatDurationLabel(duration.seconds)}
                     </span>
                     {!timer && (
-                      <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-primary">
+                      <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-action-ink">
                         <Play size={10} /> Start timer
                       </span>
                     )}
@@ -305,7 +305,7 @@ const CookMode = ({
           {railVisible && railRows.length > 0 && (
             <div
               ref={railRef}
-              className="relative mt-6 mb-3 w-full max-w-md overflow-y-auto rounded-2xl border border-zinc-300/40 px-3.5 dark:border-zinc-600/40"
+              className="relative mt-6 mb-3 w-full max-w-md overflow-y-auto rounded-2xl border border-line-strong/40 px-3.5"
               style={{
                 height: RAIL_HEIGHT,
                 maskImage:
@@ -318,7 +318,7 @@ const CookMode = ({
                 row.kind === 'header' ? (
                   <div
                     key={row.key}
-                    className="flex items-center truncate text-xs font-semibold uppercase tracking-wide text-zinc-500"
+                    className="flex items-center truncate text-xs font-semibold uppercase tracking-wide text-ink-secondary"
                     style={{ height: RAIL_ROW_H }}
                   >
                     {row.text}
@@ -326,7 +326,7 @@ const CookMode = ({
                 ) : (
                   <div
                     key={row.key}
-                    className="flex items-center truncate text-base text-zinc-800 dark:text-zinc-200"
+                    className="flex items-center truncate text-base text-ink"
                     style={{ height: RAIL_ROW_H }}
                   >
                     {row.conversion ? (
@@ -356,7 +356,7 @@ const CookMode = ({
             type="button"
             disabled={index === 0}
             onClick={() => go(index - 1)}
-            className="grid h-14 w-14 cursor-pointer place-items-center rounded-full bg-zinc-200/70 text-zinc-700 disabled:cursor-not-allowed disabled:opacity-35 dark:bg-zinc-800 dark:text-zinc-200"
+            className="grid h-14 w-14 cursor-pointer place-items-center rounded-full bg-control-hover/70 text-ink-body disabled:cursor-not-allowed disabled:opacity-35"
           >
             <ChevronLeft />
           </button>
@@ -367,7 +367,7 @@ const CookMode = ({
             type="button"
             disabled={index === steps.length - 1}
             onClick={() => go(index + 1)}
-            className="grid h-14 w-14 cursor-pointer place-items-center rounded-full bg-zinc-900 text-white disabled:cursor-not-allowed disabled:opacity-35 dark:bg-zinc-100 dark:text-zinc-900"
+            className="grid h-14 w-14 cursor-pointer place-items-center rounded-full bg-ink text-ink-inverse disabled:cursor-not-allowed disabled:opacity-35"
           >
             <ChevronRight />
           </button>

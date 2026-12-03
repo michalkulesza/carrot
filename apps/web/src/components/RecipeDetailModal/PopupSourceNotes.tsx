@@ -36,14 +36,14 @@ const PopupSourceNotes = ({ notes, desktop }: PopupSourceNotesProps) => {
     >
       <h3
         id={`${bodyId}-title`}
-        className="text-xs font-bold uppercase tracking-[0.07em] text-[#8C8A99]"
+        className="text-xs font-bold uppercase tracking-[0.07em] text-ink-tertiary"
       >
         {t('recipes.sourceNotes')}
       </h3>
       <p
         ref={bodyRef}
         id={bodyId}
-        className={`whitespace-pre-line break-words text-[#1F1D2B] ${clampClass} ${
+        className={`whitespace-pre-line break-words text-ink ${clampClass} ${
           desktop ? 'text-sm' : 'text-base'
         }`}
       >
@@ -55,7 +55,7 @@ const PopupSourceNotes = ({ notes, desktop }: PopupSourceNotesProps) => {
           aria-expanded={expanded}
           aria-controls={bodyId}
           onClick={() => setExpanded((prev) => !prev)}
-          className="self-start rounded text-sm font-bold text-[#E8894A] hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#E8894A]/40"
+          className="self-start rounded text-sm font-bold text-action hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action/40"
         >
           {toggleLabel}
         </button>

@@ -16,7 +16,7 @@ const ImportLoadingState = ({ mode }: ImportLoadingStateProps) => {
       style={{ background: style.tile }}
     >
       <div
-        className="h-11 w-11 animate-spin rounded-full border-4 border-white/80"
+        className="h-11 w-11 animate-spin rounded-full border-4 border-surface-raised/80"
         style={{ borderTopColor: style.title }}
       />
       <span className="text-xl font-extrabold" style={{ color: style.title }}>

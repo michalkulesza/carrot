@@ -14,7 +14,7 @@ interface UnresolvedLinkMenuProps {
 }
 
 const MENU_ITEM_CLASS_NAME =
-  'block w-full px-3 py-2 text-left text-sm text-zinc-700 transition-colors hover:bg-zinc-50 disabled:opacity-50'
+  'block w-full px-3 py-2 text-left text-sm text-ink-body transition-colors hover:bg-surface-card disabled:opacity-50'
 
 const UnresolvedLinkMenu = ({
   url,
@@ -87,7 +87,7 @@ const UnresolvedLinkMenu = ({
         {children}
       </button>
       {linkedImport.isError && (
-        <span role="alert" className="ml-2 text-xs text-red-600">
+        <span role="alert" className="ml-2 text-xs text-danger-ink">
           {t('recipes.linkedImportFailed')}
         </span>
       )}
@@ -95,7 +95,7 @@ const UnresolvedLinkMenu = ({
         {open && (
           <PopupSurface
             role="menu"
-            className="absolute right-0 top-full z-20 mt-1 w-56 overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-lg"
+            className="absolute right-0 top-full z-20 mt-1 w-56 overflow-hidden rounded-xl border border-line bg-surface-raised shadow-lg"
           >
             <button
               type="button"

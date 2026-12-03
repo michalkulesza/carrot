@@ -24,19 +24,19 @@ const InterruptedTimersList = ({ timers }: InterruptedTimersListProps) => {
 
   return (
     <div className="flex flex-col gap-1.5">
-      <p className="text-xs font-semibold uppercase tracking-wide text-amber-600">
+      <p className="text-xs font-semibold uppercase tracking-wide text-allergen-ink">
         {t('timers.resumedAutomatically')}
       </p>
       {timers.map((timer) => (
         <div
           key={timer.id}
-          className="flex items-center justify-between text-sm text-zinc-600"
+          className="flex items-center justify-between text-sm text-ink-secondary"
         >
           <span>
             <span className="font-medium">{timer.recipeTitle}</span> —{' '}
             {t('common.step')} {timer.stepIndex + 1}
           </span>
-          <span className="font-mono text-xs tabular-nums text-zinc-400">
+          <span className="font-mono text-xs tabular-nums text-ink-tertiary">
             {formatCountdown(timer.remainingAtStart)}
           </span>
         </div>
@@ -54,11 +54,11 @@ const ExpiredTimersList = ({ timers }: ExpiredTimersListProps) => {
 
   return (
     <div className="flex flex-col gap-1.5">
-      <p className="text-xs font-semibold uppercase tracking-wide text-emerald-600">
+      <p className="text-xs font-semibold uppercase tracking-wide text-success-ink">
         {t('timers.finishedWhileAway')}
       </p>
       {timers.map((timer) => (
-        <p key={timer.id} className="text-sm text-zinc-600">
+        <p key={timer.id} className="text-sm text-ink-secondary">
           <span className="font-medium">{timer.recipeTitle}</span> —{' '}
           {t('common.step')} {timer.stepIndex + 1}
         </p>

@@ -57,12 +57,14 @@ const MyRecipesSection = ({
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
+      <h2 className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary">
         {t('settings.myRecipes')}
       </h2>
 
       {myRecipes.length === 0 ? (
-        <p className="text-sm text-zinc-400">{t('settings.myRecipesEmpty')}</p>
+        <p className="text-sm text-ink-tertiary">
+          {t('settings.myRecipesEmpty')}
+        </p>
       ) : (
         <>
           <ul
@@ -85,7 +87,7 @@ const MyRecipesSection = ({
             <button
               type="button"
               onClick={handleToggleExpanded}
-              className="self-start text-sm font-medium text-primary hover:underline"
+              className="self-start text-sm font-medium text-action-ink hover:underline"
             >
               {expanded ? t('common.showLess') : t('common.showMore')}
             </button>

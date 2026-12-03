@@ -19,7 +19,7 @@ const SearchResultItem = ({
     <button
       type="button"
       onClick={onClick}
-      className="flex items-center gap-3 px-4 py-3 w-full text-left cursor-pointer hover:bg-zinc-50 transition-colors border-b border-zinc-100 last:border-b-0"
+      className="flex items-center gap-3 px-4 py-3 w-full text-left cursor-pointer hover:bg-surface-card transition-colors border-b border-divider last:border-b-0"
     >
       {thumb ? (
         <NetworkImage
@@ -28,12 +28,12 @@ const SearchResultItem = ({
           className="w-10 h-10 rounded-lg shrink-0"
         />
       ) : (
-        <div className="w-10 h-10 rounded-lg bg-zinc-100 shrink-0" />
+        <div className="w-10 h-10 rounded-lg bg-control shrink-0" />
       )}
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium truncate">{recipe.title}</p>
         {matchedIngredient && (
-          <p className="text-xs text-zinc-400 truncate mt-0.5">
+          <p className="text-xs text-ink-tertiary truncate mt-0.5">
             {matchedIngredient}
           </p>
         )}

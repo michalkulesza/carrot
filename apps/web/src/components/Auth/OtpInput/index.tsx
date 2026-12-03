@@ -23,10 +23,12 @@ interface OtpInputProps {
 const toDigits = (raw: string) => raw.replace(/\D/g, '')
 
 const getBoxClasses = (hasDigit: boolean, state: OtpState) => {
-  if (state === 'verified') return 'border-mint-border bg-mint-wash'
-  if (state === 'error') return 'border-danger bg-white'
+  if (state === 'verified') return 'border-success-check/50 bg-success-tint'
+  if (state === 'error') return 'border-danger bg-surface-raised'
 
-  return hasDigit ? 'border-carrot bg-carrot-wash' : 'border-line bg-white'
+  return hasDigit
+    ? 'border-action bg-action-tint'
+    : 'border-line bg-surface-raised'
 }
 
 const OtpInput = ({
@@ -140,7 +142,7 @@ const OtpInput = ({
           onKeyDown={(event) => handleKeyDown(index, event)}
           onPaste={(event) => handlePaste(index, event)}
           onFocus={(event) => event.target.select()}
-          className={`h-[58px] w-full min-w-0 rounded-xl border-[1.5px] p-0 text-center text-2xl font-extrabold text-ink transition-colors placeholder:text-ink-faint focus:border-carrot focus:outline-none focus:ring-3 focus:ring-carrot-tint disabled:opacity-60 ${getBoxClasses(Boolean(value[index]), state)}`}
+          className={`h-[58px] w-full min-w-0 rounded-xl border-[1.5px] p-0 text-center text-2xl font-extrabold text-ink transition-colors placeholder:text-ink-placeholder focus:border-action focus:outline-none focus:ring-3 focus:ring-action-tint disabled:opacity-60 ${getBoxClasses(Boolean(value[index]), state)}`}
         />
       ))}
     </div>

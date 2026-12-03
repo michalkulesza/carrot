@@ -47,18 +47,18 @@ const RecipeIngredientsSheet = ({
       <PopupSurface
         role="dialog"
         aria-label={t('recipes.sectionIngredients')}
-        className="absolute inset-x-0 bottom-0 flex max-h-[78%] flex-col rounded-t-3xl bg-white shadow-[0_-10px_40px_rgba(0,0,0,0.18)]"
+        className="absolute inset-x-0 bottom-0 flex max-h-[78%] flex-col rounded-t-3xl bg-surface-raised shadow-[0_-10px_40px_rgba(0,0,0,0.18)]"
       >
         <div className="flex justify-center pb-1 pt-2.5">
-          <div className="h-[5px] w-10 rounded-full bg-[#DDD9E4]" />
+          <div className="h-[5px] w-10 rounded-full bg-line-strong" />
         </div>
-        <div className="flex items-center gap-2.5 border-b border-[#F1EFF5] px-5 pb-3 pt-2">
+        <div className="flex items-center gap-2.5 border-b border-divider px-5 pb-3 pt-2">
           <div className="flex flex-1 flex-col">
             <span className="text-xl font-extrabold">
               {t('recipes.sectionIngredients')}
             </span>
             {servings !== null && (
-              <span className="text-[13px] font-semibold text-[#8C8A99]">
+              <span className="text-[13px] font-semibold text-ink-tertiary">
                 {t('recipes.ingredientsForServings', { count: servings })}
               </span>
             )}
@@ -87,7 +87,7 @@ const RecipeIngredientsSheet = ({
             <button
               type="button"
               onClick={onAddAll}
-              className="flex h-[52px] flex-1 items-center justify-center rounded-[14px] border border-[#E4E1EA] text-base font-extrabold text-[#E07B39]"
+              className="flex h-[52px] flex-1 items-center justify-center rounded-[14px] border border-line text-base font-extrabold text-action-ink"
             >
               {t('shoppingList.addAll')}
             </button>
@@ -98,8 +98,8 @@ const RecipeIngredientsSheet = ({
             aria-pressed={checklist.shoppingMode}
             className={`flex h-[52px] flex-1 items-center justify-center rounded-[14px] border text-base font-extrabold ${
               checklist.shoppingMode
-                ? 'border-[#E8894A] bg-[#E8894A] text-white'
-                : 'border-[#E4E1EA] text-[#E07B39]'
+                ? 'border-action bg-action text-action-foreground'
+                : 'border-line text-action-ink'
             }`}
           >
             {t('shoppingList.addToList')}

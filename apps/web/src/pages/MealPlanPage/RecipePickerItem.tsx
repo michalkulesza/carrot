@@ -19,7 +19,7 @@ const RecipePickerItem = ({
     <button
       onClick={onSelect}
       disabled={disabled}
-      className="flex items-center gap-3 px-4 py-3 w-full text-left border-b border-zinc-200 last:border-0 active:bg-zinc-100 transition-colors disabled:opacity-50"
+      className="flex items-center gap-3 px-4 py-3 w-full text-left border-b border-line last:border-0 active:bg-control transition-colors disabled:opacity-50"
     >
       <RecipeThumb
         src={thumb}
@@ -32,27 +32,27 @@ const RecipePickerItem = ({
         </p>
         <div className="flex gap-2 mt-0.5">
           {recipe.kcal_per_serving != null && (
-            <span className="text-xs text-zinc-400">
+            <span className="text-xs text-ink-tertiary">
               {recipe.kcal_per_serving} kcal
             </span>
           )}
           {recipe.protein_per_serving != null && (
-            <span className="text-xs text-zinc-400">
+            <span className="text-xs text-ink-tertiary">
               {recipe.protein_per_serving}g P
             </span>
           )}
           {recipe.fat_per_serving != null && (
-            <span className="text-xs text-zinc-400">
+            <span className="text-xs text-ink-tertiary">
               {recipe.fat_per_serving}g F
             </span>
           )}
           {recipe.carbs_per_serving != null && (
-            <span className="text-xs text-zinc-400">
+            <span className="text-xs text-ink-tertiary">
               {recipe.carbs_per_serving}g C
             </span>
           )}
           {recipe.creator_handle && (
-            <span className="text-xs text-zinc-400">
+            <span className="text-xs text-ink-tertiary">
               @{recipe.creator_handle}
             </span>
           )}

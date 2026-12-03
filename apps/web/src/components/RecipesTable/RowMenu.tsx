@@ -69,7 +69,7 @@ const RowMenu = ({ onView, onEdit, onDelete }: RowMenuProps) => {
         ref={triggerRef}
         type="button"
         onClick={openMenu}
-        className="w-7 h-7 rounded-lg flex items-center justify-center text-ink-faint font-extrabold hover:text-ink-soft hover:bg-mist transition-colors text-base leading-none"
+        className="w-7 h-7 rounded-lg flex items-center justify-center text-ink-placeholder font-extrabold hover:text-ink-body hover:bg-control transition-colors text-base leading-none"
         aria-label={t('recipes.rowActions')}
       >
         ⋯
@@ -80,23 +80,23 @@ const RowMenu = ({ onView, onEdit, onDelete }: RowMenuProps) => {
             <PopupSurface
               ref={menuRef}
               style={menuStyle}
-              className="w-36 rounded-xl bg-white shadow-xl border border-zinc-100 py-1"
+              className="w-36 rounded-xl bg-surface-raised shadow-xl border border-divider py-1"
               onClick={(e) => e.stopPropagation()}
             >
               <button
-                className="w-full text-left px-4 py-2 text-sm hover:bg-zinc-50 transition-colors"
+                className="w-full text-left px-4 py-2 text-sm hover:bg-surface-card transition-colors"
                 onClick={handleViewClick}
               >
                 {t('common.view')}
               </button>
               <button
-                className="w-full text-left px-4 py-2 text-sm hover:bg-zinc-50 transition-colors"
+                className="w-full text-left px-4 py-2 text-sm hover:bg-surface-card transition-colors"
                 onClick={handleEditClick}
               >
                 {t('common.edit')}
               </button>
               <button
-                className="w-full text-left px-4 py-2 text-sm text-danger hover:bg-danger-50 transition-colors"
+                className="w-full text-left px-4 py-2 text-sm text-danger hover:bg-danger-tint transition-colors"
                 onClick={handleDeleteClick}
               >
                 {t('common.delete')}

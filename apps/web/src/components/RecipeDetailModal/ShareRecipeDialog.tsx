@@ -63,13 +63,13 @@ const ShareRecipeDialog = ({
           aria-modal="true"
           aria-label={t('publicShare.title')}
         >
-          <PopupSurface className="w-full max-w-sm rounded-xl bg-white p-5 shadow-xl">
+          <PopupSurface className="w-full max-w-sm rounded-xl bg-surface-raised p-5 shadow-xl">
             <h3 className="text-lg font-semibold">{t('publicShare.title')}</h3>
-            <p className="mt-2 text-sm text-zinc-600">
+            <p className="mt-2 text-sm text-ink-secondary">
               {t('publicShare.description')}
             </p>
             {shareError && (
-              <p className="mt-3 text-sm text-danger">{shareError}</p>
+              <p className="mt-3 text-sm text-danger-ink">{shareError}</p>
             )}
             {shareUrl && (
               <input
@@ -80,7 +80,7 @@ const ShareRecipeDialog = ({
               />
             )}
             {shareExpiry && (
-              <p className="mt-2 text-xs text-zinc-500">
+              <p className="mt-2 text-xs text-ink-secondary">
                 {t('publicShare.expires', {
                   date: new Date(shareExpiry).toLocaleDateString(),
                 })}
@@ -98,7 +98,7 @@ const ShareRecipeDialog = ({
                 <button
                   type="button"
                   onClick={handleCopyShare}
-                  className="rounded bg-primary px-3 py-2 text-sm text-primary-foreground"
+                  className="rounded bg-action px-3 py-2 text-sm text-action-foreground"
                 >
                   {t('publicShare.copy')}
                 </button>
@@ -107,7 +107,7 @@ const ShareRecipeDialog = ({
                   type="button"
                   disabled={sharing}
                   onClick={handleCreateShare}
-                  className="rounded bg-primary px-3 py-2 text-sm text-primary-foreground disabled:opacity-60"
+                  className="rounded bg-action px-3 py-2 text-sm text-action-foreground disabled:opacity-60"
                 >
                   {sharing ? t('common.loading') : t('publicShare.share')}
                 </button>

@@ -49,7 +49,7 @@ const CategoryFilterDropdown = ({
   const categoryName = groupLabel(t, group)
 
   const buttonClass = isActive
-    ? 'border-carrot'
+    ? 'border-action'
     : 'border-line hover:border-line-strong'
 
   return (
@@ -58,9 +58,11 @@ const CategoryFilterDropdown = ({
         type="button"
         onClick={() => setOpen((isOpen) => !isOpen)}
         aria-expanded={open}
-        className={`flex w-full min-w-0 items-center justify-between gap-1 rounded-[10px] border bg-white px-2 py-1.5 text-xs font-bold transition-colors md:justify-start md:gap-2 md:px-3 md:py-2 md:text-sm ${buttonClass}`}
+        className={`flex w-full min-w-0 items-center justify-between gap-1 rounded-[10px] border bg-surface-raised px-2 py-1.5 text-xs font-bold transition-colors md:justify-start md:gap-2 md:px-3 md:py-2 md:text-sm ${buttonClass}`}
       >
-        <span className="hidden text-ink-subtle md:inline">{categoryName}</span>
+        <span className="hidden text-ink-tertiary md:inline">
+          {categoryName}
+        </span>
         {value ? (
           <span className="truncate text-carbs-ink">{value}</span>
         ) : (
@@ -71,24 +73,24 @@ const CategoryFilterDropdown = ({
         )}
         <ChevronDown
           size={14}
-          className="shrink-0 text-ink-subtle"
+          className="shrink-0 text-ink-tertiary"
           aria-hidden={true}
         />
       </button>
       <AnimatePresence>
         {open && (
-          <PopupSurface className="absolute left-0 top-full mt-1 z-50 w-48 max-h-56 overflow-y-auto overflow-hidden bg-white border border-line rounded-xl shadow-xl font-nunito">
+          <PopupSurface className="absolute left-0 top-full mt-1 z-50 w-48 max-h-56 overflow-y-auto overflow-hidden bg-surface-raised border border-line rounded-xl shadow-xl ">
             {GROUP_SLUGS[group].map((slug) => (
               <button
                 key={slug}
                 type="button"
                 onClick={() => onToggle(group, slug)}
                 aria-pressed={selected.includes(slug)}
-                className="flex items-center justify-between w-full px-3 py-2 text-sm font-semibold text-ink-soft text-left transition-colors hover:bg-row-hover"
+                className="flex items-center justify-between w-full px-3 py-2 text-sm font-semibold text-ink-body text-left transition-colors hover:bg-surface-card"
               >
                 {taxonomyLabel(t, group, slug)}
                 {selected.includes(slug) && (
-                  <span className="text-carrot-strong">✓</span>
+                  <span className="text-action-ink">✓</span>
                 )}
               </button>
             ))}

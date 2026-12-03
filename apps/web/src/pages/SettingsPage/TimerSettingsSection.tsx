@@ -27,7 +27,7 @@ const TimerRow = ({
     <div className="flex items-center gap-3 py-2.5">
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium truncate">{timer.recipeTitle}</p>
-        <p className="text-xs text-zinc-400 truncate">
+        <p className="text-xs text-ink-tertiary truncate">
           {t('common.step')} {timer.stepIndex + 1}:{' '}
           {truncateStepText(timer.stepText)}
         </p>
@@ -44,7 +44,7 @@ const TimerRow = ({
           <button
             type="button"
             onClick={() => onPause(timer.id)}
-            className="w-7 h-7 flex items-center justify-center rounded hover:bg-zinc-100 text-zinc-400 hover:text-zinc-700"
+            className="w-7 h-7 flex items-center justify-center rounded hover:bg-control text-ink-tertiary hover:text-ink-body"
             title={t('common.pause')}
           >
             ⏸
@@ -54,7 +54,7 @@ const TimerRow = ({
           <button
             type="button"
             onClick={() => onResume(timer.id)}
-            className="w-7 h-7 flex items-center justify-center rounded hover:bg-zinc-100 text-zinc-400 hover:text-amber-600"
+            className="w-7 h-7 flex items-center justify-center rounded hover:bg-control text-ink-tertiary hover:text-allergen-ink"
             title={t('common.resume')}
           >
             ▶
@@ -63,7 +63,7 @@ const TimerRow = ({
         <button
           type="button"
           onClick={() => onCancel(timer.id)}
-          className="w-7 h-7 flex items-center justify-center rounded hover:bg-zinc-100 text-zinc-400 hover:text-danger"
+          className="w-7 h-7 flex items-center justify-center rounded hover:bg-control text-ink-tertiary hover:text-danger-ink"
           title={t('common.cancel')}
         >
           ✕
@@ -87,12 +87,12 @@ const TimerSettingsSection = () => {
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-400">
+      <h2 className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary">
         {t('settings.timers')}
       </h2>
-      <div className="rounded-xl border border-zinc-200 bg-white p-4 flex flex-col gap-4">
+      <div className="rounded-xl border border-line bg-surface-raised p-4 flex flex-col gap-4">
         {timerList.length > 0 ? (
-          <div className="flex flex-col divide-y divide-zinc-100">
+          <div className="flex flex-col divide-y divide-divider">
             {timerList.map((timer) => (
               <TimerRow
                 key={timer.id}
@@ -104,14 +104,14 @@ const TimerSettingsSection = () => {
             ))}
           </div>
         ) : (
-          <p className="text-sm text-zinc-400">{t('timers.noTimers')}</p>
+          <p className="text-sm text-ink-tertiary">{t('timers.noTimers')}</p>
         )}
 
         {'wakeLock' in navigator && (
-          <div className="flex items-center justify-between gap-2 pt-3 border-t border-zinc-100">
+          <div className="flex items-center justify-between gap-2 pt-3 border-t border-divider">
             <div>
               <p className="text-sm font-medium">{t('timers.keepScreenOn')}</p>
-              <p className="text-xs text-zinc-400">
+              <p className="text-xs text-ink-tertiary">
                 {t('timers.keepScreenOnDesc')}
               </p>
             </div>

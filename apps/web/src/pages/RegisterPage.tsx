@@ -84,7 +84,7 @@ const RegisterPage = () => {
     <span
       role="img"
       aria-label={t('auth.emailLooksValid')}
-      className="flex h-[22px] w-[22px] items-center justify-center rounded-full bg-mint text-xs font-extrabold text-white"
+      className="flex h-[22px] w-[22px] items-center justify-center rounded-full bg-success-check text-xs font-extrabold text-white"
     >
       ✓
     </span>

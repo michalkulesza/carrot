@@ -18,9 +18,9 @@ const NoMatchingRecipesEmptyState = ({
       : t('recipes.noRecipesWithTag')
 
   return (
-    <div className="flex flex-col items-center justify-center py-24 text-zinc-400 px-4 text-center">
+    <div className="flex flex-col items-center justify-center py-24 text-ink-tertiary px-4 text-center">
       <p className="text-lg">{message}</p>
-      <button onClick={onClearFilters} className="text-sm text-primary mt-1">
+      <button onClick={onClearFilters} className="text-sm text-action-ink mt-1">
         {t('recipes.clearFilter')}
       </button>
     </div>

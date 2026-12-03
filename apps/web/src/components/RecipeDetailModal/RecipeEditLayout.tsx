@@ -65,12 +65,12 @@ const ModeToggle = ({
   const tab = (active: boolean) =>
     `rounded-lg px-3 py-2 text-[13px] font-extrabold lg:px-3.5 lg:py-1.5 ${
       active
-        ? 'bg-white text-[#1F1D2B] shadow-[0_1px_3px_rgba(31,29,43,0.12)]'
-        : 'text-[#6B6A78]'
+        ? 'bg-surface-raised text-ink shadow-[0_1px_3px_rgba(40,30,20,0.12)]'
+        : 'text-ink-secondary'
     }`
 
   return (
-    <div className="flex rounded-[10px] bg-[#F4F3F7] p-[3px]">
+    <div className="flex rounded-[10px] bg-control p-[3px]">
       <button
         type="button"
         onClick={() => onChange(false)}
@@ -189,7 +189,7 @@ const RecipeEditLayout = ({
 
   const componentName = (name: string) =>
     showComponentNames ? (
-      <h3 className="text-sm font-bold text-[#6B6A78]">{name}</h3>
+      <h3 className="text-sm font-bold text-ink-secondary">{name}</h3>
     ) : null
 
   const ingredients = (
@@ -241,11 +241,11 @@ const RecipeEditLayout = ({
   const status = dirty
     ? `● ${t('recipes.unsavedChanges')}`
     : t('recipes.noChangesYet')
-  const statusColor = dirty ? 'text-[#C4652A]' : 'text-[#A9A6B4]'
+  const statusColor = dirty ? 'text-action-ink' : 'text-ink-placeholder'
   const errorBanner = error && (
     <p
       role="alert"
-      className="rounded-xl bg-[#FDE8E8] px-3.5 py-2.5 text-sm font-bold text-[#7A1E1E]"
+      className="rounded-xl bg-danger-tint px-3.5 py-2.5 text-sm font-bold text-danger-ink"
     >
       {error}
     </p>
@@ -253,10 +253,10 @@ const RecipeEditLayout = ({
 
   if (desktop) {
     return (
-      <div className="grid h-full min-h-0 grid-cols-[340px_minmax(0,1fr)] bg-white font-['Nunito',system-ui,sans-serif] text-[#1F1D2B]">
+      <div className="grid h-full min-h-0 grid-cols-[340px_minmax(0,1fr)] bg-surface-raised text-ink">
         <aside
           ref={railRef}
-          className="flex min-h-0 flex-col gap-[18px] overflow-auto border-r border-[#ECEAF0] bg-white px-[22px] pb-6 pt-3 [scrollbar-width:thin]"
+          className="flex min-h-0 flex-col gap-[18px] overflow-auto border-r border-line bg-surface-raised px-[22px] pb-6 pt-3 [scrollbar-width:thin]"
         >
           <RecipeRailBar
             title={draft.title}
@@ -275,8 +275,8 @@ const RecipeEditLayout = ({
           {deleteZone}
         </aside>
         <div className="flex min-h-0 flex-col">
-          <header className="flex shrink-0 items-center gap-3 border-b border-[#ECEAF0] py-4 pl-7 pr-6">
-            <span className="flex items-center gap-1.5 rounded-full bg-[#FDEFE4] px-3 py-1.5 text-[13px] font-extrabold text-[#C4652A]">
+          <header className="flex shrink-0 items-center gap-3 border-b border-line py-4 pl-7 pr-6">
+            <span className="flex items-center gap-1.5 rounded-full bg-action-tint px-3 py-1.5 text-[13px] font-extrabold text-action-ink">
               {t('recipes.editingBadge')}
             </span>
             <span className={`text-sm font-bold ${statusColor}`}>{status}</span>
@@ -285,7 +285,7 @@ const RecipeEditLayout = ({
               type="button"
               onClick={onCancel}
               disabled={busy}
-              className="rounded-xl bg-[#F4F3F7] px-[18px] py-2.5 text-[15px] font-extrabold hover:bg-[#ECEAF0] disabled:opacity-60"
+              className="rounded-xl bg-control px-[18px] py-2.5 text-[15px] font-extrabold hover:bg-line disabled:opacity-60"
             >
               {t('common.cancel')}
             </button>
@@ -293,7 +293,7 @@ const RecipeEditLayout = ({
               type="button"
               onClick={onSave}
               disabled={!canSave}
-              className="rounded-xl bg-[#E8894A] px-[22px] py-2.5 text-[15px] font-extrabold text-white transition-colors disabled:cursor-default disabled:bg-[#F3C5A6]"
+              className="rounded-xl bg-action px-[22px] py-2.5 text-[15px] font-extrabold text-action-foreground transition-colors disabled:cursor-default disabled:bg-action/40"
             >
               {busy ? t('common.saving') : t('common.save')}
             </button>
@@ -309,13 +309,13 @@ const RecipeEditLayout = ({
   }
 
   return (
-    <div className="flex h-full min-h-0 flex-col bg-white font-['Nunito',system-ui,sans-serif] text-[#1F1D2B]">
-      <header className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center border-b border-[#ECEAF0] px-2 pb-2.5 pt-[max(0.25rem,env(safe-area-inset-top))]">
+    <div className="flex h-full min-h-0 flex-col bg-surface-raised text-ink">
+      <header className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center border-b border-line px-2 pb-2.5 pt-[max(0.25rem,env(safe-area-inset-top))]">
         <button
           type="button"
           onClick={onCancel}
           disabled={busy}
-          className="justify-self-start px-3 py-2.5 text-base font-bold text-[#4A4858] disabled:opacity-60"
+          className="justify-self-start px-3 py-2.5 text-base font-bold text-ink-body disabled:opacity-60"
         >
           {t('common.cancel')}
         </button>
@@ -329,7 +329,7 @@ const RecipeEditLayout = ({
           type="button"
           onClick={onSave}
           disabled={!canSave}
-          className="justify-self-end px-3 py-2.5 text-base font-extrabold text-[#E07B39] disabled:text-[#C9C6D1]"
+          className="justify-self-end px-3 py-2.5 text-base font-extrabold text-action-ink disabled:text-ink-placeholder"
         >
           {busy ? t('common.saving') : t('common.save')}
         </button>

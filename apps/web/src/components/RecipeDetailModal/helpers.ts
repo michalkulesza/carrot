@@ -41,9 +41,9 @@ export const INTERNAL_COMPONENT_NAMES = new Set([
 export type Mode = 'view' | 'editing' | 'confirming'
 
 export const getHeaderBg = (mode: Mode): string => {
-  if (mode === 'editing') return 'bg-warning-100 transition-colors duration-200'
+  if (mode === 'editing') return 'bg-allergen transition-colors duration-200'
   if (mode === 'confirming')
-    return 'bg-danger-100 transition-colors duration-200'
+    return 'bg-danger-tint transition-colors duration-200'
 
   return 'transition-colors duration-200'
 }
@@ -160,9 +160,9 @@ export const getScaledIngredientValues = (
   )
 
 export const CONVERSION_BOX_CLASS =
-  'inline-flex items-center gap-0.5 rounded-md bg-carrot-tint px-1.5 py-px font-semibold tabular-nums text-ink ring-1 ring-inset ring-carrot-muted dark:bg-carrot/15 dark:text-zinc-100 dark:ring-carrot/40'
+  'inline-flex items-center gap-0.5 rounded-md bg-action-tint px-1.5 py-px font-semibold tabular-nums text-ink ring-1 ring-inset ring-action/40'
 
-export const CONVERSION_APPROX_CLASS = 'text-carrot-ink dark:text-carrot-strong'
+export const CONVERSION_APPROX_CLASS = 'text-action-ink'
 
 export const getConversionAt = (
   component: SaveComponent,

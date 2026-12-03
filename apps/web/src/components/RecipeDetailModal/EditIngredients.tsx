@@ -24,7 +24,7 @@ interface EditIngredientsProps {
 }
 
 const CELL =
-  'h-11 min-w-0 rounded-[10px] border border-[#ECEAF0] bg-white text-[#1F1D2B] outline-none focus:border-[#E8894A] focus:ring-[3px] focus:ring-[#FDEFE4] lg:h-[38px] lg:rounded-lg'
+  'h-11 min-w-0 rounded-[10px] border border-line bg-surface-raised text-ink outline-none focus:border-action focus:ring-[3px] focus:ring-action-tint lg:h-[38px] lg:rounded-lg'
 
 const IngredientRow = ({
   value,
@@ -69,7 +69,7 @@ const IngredientRow = ({
         onChange={(event) => update('unit', event.target.value)}
         aria-label={t('units.unitLabel')}
         className={`${CELL} cursor-pointer px-1 text-[15px] font-bold lg:px-2 lg:text-sm ${
-          parts.unit ? '' : 'text-[#A9A6B4]'
+          parts.unit ? '' : 'text-ink-placeholder'
         }`}
       >
         <option value="">—</option>
@@ -97,7 +97,7 @@ const IngredientRow = ({
         type="button"
         onClick={onRemove}
         aria-label={t('common.remove')}
-        className="flex h-11 w-8 items-center justify-center rounded-lg text-[#A9A6B4] hover:bg-[#FDE8E8] hover:text-[#C53030] lg:h-8"
+        className="flex h-11 w-8 items-center justify-center rounded-lg text-ink-placeholder hover:bg-danger-tint hover:text-danger-ink lg:h-8"
       >
         <CloseGlyph size={14} />
       </button>
@@ -129,9 +129,9 @@ const PasteArea = ({
               .map((line) => serializeIngredient(parseIngredient(line)))
           )
         }}
-        className="min-h-[360px] w-full resize-none rounded-xl border border-[#ECEAF0] px-3.5 py-3 text-base leading-[1.65] text-[#1F1D2B] outline-none focus:border-[#E8894A] focus:ring-[3px] focus:ring-[#FDEFE4] lg:min-h-[340px] lg:resize-y lg:px-4 lg:py-3.5 lg:text-[15px] lg:leading-[1.7]"
+        className="min-h-[360px] w-full resize-none rounded-xl border border-line px-3.5 py-3 text-base leading-[1.65] text-ink outline-none focus:border-action focus:ring-[3px] focus:ring-action-tint lg:min-h-[340px] lg:resize-y lg:px-4 lg:py-3.5 lg:text-[15px] lg:leading-[1.7]"
       />
-      <span className="text-[13px] font-semibold text-[#8C8A99]">
+      <span className="text-[13px] font-semibold text-ink-tertiary">
         {t('recipes.pasteTextHint')}
       </span>
     </div>

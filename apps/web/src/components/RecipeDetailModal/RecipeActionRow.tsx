@@ -38,14 +38,14 @@ const RecipeActionRow = ({
   const favouriteAriaLabel = isFavourite
     ? t('recipes.removeFromFavourites')
     : t('recipes.addToFavourites')
-  const favouriteColor = isFavourite ? 'text-[#E8894A]' : 'text-[#4A4858]'
-  const favouriteFill = isFavourite ? '#E8894A' : 'none'
+  const favouriteColor = isFavourite ? 'text-action' : 'text-ink-body'
+  const favouriteFill = isFavourite ? 'var(--color-action)' : 'none'
   const unitsLabel = t(
     showOriginal ? 'conversion.showConverted' : 'conversion.showOriginal'
   )
   const rowClassName = desktop
     ? 'flex flex-wrap gap-4 text-sm font-bold'
-    : 'flex gap-1 border-y border-[#ECEAF0] py-1 text-xs font-bold'
+    : 'flex gap-1 border-y border-line py-1 text-xs font-bold'
 
   return (
     <div className={rowClassName}>

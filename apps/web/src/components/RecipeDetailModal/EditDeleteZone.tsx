@@ -31,10 +31,10 @@ const EditDeleteZone = ({
   if (!canDelete && !confirming) return null
 
   return (
-    <div className="border-t border-[#ECEAF0] pt-3 lg:pt-3.5">
+    <div className="border-t border-line pt-3 lg:pt-3.5">
       {confirming ? (
-        <div className="flex flex-col gap-2.5 rounded-[14px] bg-[#FDE8E8] p-3.5 lg:rounded-xl lg:px-3.5 lg:py-3">
-          <span className="text-[15px] font-extrabold text-[#7A1E1E] lg:text-sm">
+        <div className="flex flex-col gap-2.5 rounded-[14px] bg-danger-tint p-3.5 lg:rounded-xl lg:px-3.5 lg:py-3">
+          <span className="text-[15px] font-extrabold text-danger-ink lg:text-sm">
             {t('recipes.deleteThisRecipe')}
           </span>
           <div className="flex flex-col gap-2">
@@ -43,7 +43,7 @@ const EditDeleteZone = ({
                 type="button"
                 onClick={onRemoveFromHousehold}
                 disabled={busy}
-                className={`${CONFIRM_BUTTON} bg-white text-[#C53030]`}
+                className={`${CONFIRM_BUTTON} bg-surface-raised text-danger-ink`}
               >
                 {t('recipes.deleteFromHousehold', { name: householdName })}
               </button>
@@ -53,7 +53,7 @@ const EditDeleteZone = ({
                 type="button"
                 onClick={onDeleteEverywhere}
                 disabled={busy}
-                className={`${CONFIRM_BUTTON} bg-[#C53030] text-white`}
+                className={`${CONFIRM_BUTTON} bg-danger-ink text-ink-inverse`}
               >
                 {getFullDeleteLabel(t, householdName)}
               </button>
@@ -62,7 +62,7 @@ const EditDeleteZone = ({
               type="button"
               onClick={onCancelDelete}
               disabled={busy}
-              className={`${CONFIRM_BUTTON} bg-white text-[#1F1D2B]`}
+              className={`${CONFIRM_BUTTON} bg-surface-raised text-ink`}
             >
               {t('common.cancel')}
             </button>
@@ -73,7 +73,7 @@ const EditDeleteZone = ({
           type="button"
           onClick={onRequestDelete}
           disabled={busy}
-          className="flex h-[52px] w-full items-center justify-center gap-2 rounded-[14px] bg-[#FDE8E8] text-base font-extrabold text-[#C53030] disabled:opacity-60 lg:h-auto lg:justify-start lg:rounded-none lg:bg-transparent lg:py-2 lg:text-sm"
+          className="flex h-[52px] w-full items-center justify-center gap-2 rounded-[14px] bg-danger-tint text-base font-extrabold text-danger-ink disabled:opacity-60 lg:h-auto lg:justify-start lg:rounded-none lg:bg-transparent lg:py-2 lg:text-sm"
         >
           <svg
             width="16"

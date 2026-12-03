@@ -1,4 +1,10 @@
-import { useCallback, useRef, useState, type FormEvent, type ReactNode } from 'react'
+import {
+  useCallback,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, toast } from '@heroui/react'
 import gsap from 'gsap'
@@ -13,9 +19,13 @@ import CreateHouseholdModal from '../pages/SettingsPage/CreateHouseholdModal'
 gsap.registerPlugin(useGSAP)
 
 const INVITE_CODE_PATTERN = /^[A-Z0-9]{8}$/i
-const CODE_BOX_IDLE_COLORS = { backgroundColor: '#ffffff', borderColor: '#e4e4e7', backgroundImage: 'none' }
-const CODE_LABEL_VALID_COLOR = { color: 'rgba(255,255,255,0.85)' }
-const CODE_LABEL_IDLE_COLOR = { color: '#a1a1aa' }
+const CODE_BOX_IDLE_COLORS = {
+  backgroundColor: 'var(--color-surface-raised)',
+  borderColor: 'var(--color-line)',
+  backgroundImage: 'none',
+}
+const CODE_LABEL_VALID_COLOR = { color: 'var(--color-action-foreground)' }
+const CODE_LABEL_IDLE_COLOR = { color: 'var(--color-ink-placeholder)' }
 // Two soft radial highlights floating independently over a flat orange base —
 // their positions are driven by CSS custom properties so GSAP can tween them.
 const FLUID_GRADIENT =
@@ -35,19 +45,25 @@ const buildGlowTimeline = (
   const tl = gsap.timeline({ defaults: { duration: 0.4, ease: 'power2.out' } })
   if (active) {
     tl.set(box, {
-      backgroundColor: '#ea8e4e',
+      backgroundColor: 'var(--color-action)',
       backgroundImage: FLUID_GRADIENT,
       '--gx1': '15%',
       '--gy1': '25%',
       '--gx2': '85%',
       '--gy2': '75%',
     })
-    tl.to(box, { borderColor: '#ea8e4e' }, 0)
+    tl.to(box, { borderColor: 'var(--color-action)' }, 0)
     if (label) tl.to(label, CODE_LABEL_VALID_COLOR, 0)
     tl.fromTo(
       box,
       { scale: 1 },
-      { scale: 1.02, duration: 0.18, ease: 'power2.out', yoyo: true, repeat: 1 },
+      {
+        scale: 1.02,
+        duration: 0.18,
+        ease: 'power2.out',
+        yoyo: true,
+        repeat: 1,
+      },
       0
     )
     gsap.to(box, {
@@ -91,18 +107,23 @@ const GateInvitationRow = ({
   )
 
   return (
-    <li className="flex items-center justify-between gap-3 rounded-xl border border-zinc-200 bg-white/95 px-4 py-3">
+    <li className="flex items-center justify-between gap-3 rounded-xl border border-line bg-surface-raised/95 px-4 py-3">
       <div className="min-w-0">
         <p className="text-sm font-medium truncate">
           {invitation.household_name}
         </p>
-        <p className="text-xs text-zinc-400">
+        <p className="text-xs text-ink-tertiary">
           {t('invitations.from', {
             name: invitation.invited_by_nickname || invitation.invited_by_email,
           })}
         </p>
       </div>
-      <Button size="sm" variant="primary" isDisabled={busy} onPress={handleAccept}>
+      <Button
+        size="sm"
+        variant="primary"
+        isDisabled={busy}
+        onPress={handleAccept}
+      >
         {t('common.accept')}
       </Button>
     </li>
@@ -111,8 +132,13 @@ const GateInvitationRow = ({
 
 const HouseholdGate = ({ children }: { children: ReactNode }) => {
   const { t } = useTranslation()
-  const { households, isLoadingHouseholds, invitations, refetchInvitations, refetchHouseholds } =
-    useHousehold()
+  const {
+    households,
+    isLoadingHouseholds,
+    invitations,
+    refetchInvitations,
+    refetchHouseholds,
+  } = useHousehold()
   const { refreshUser } = useAuth()
   const { joinByCode } = useHouseholds()
   const [busyInvitationId, setBusyInvitationId] = useState<string | null>(null)
@@ -131,7 +157,11 @@ const HouseholdGate = ({ children }: { children: ReactNode }) => {
   useGSAP(
     () => {
       if (!codeBoxRef.current) return
-      buildGlowTimeline(codeBoxRef.current, codeLabelRef.current, showValidColors)
+      buildGlowTimeline(
+        codeBoxRef.current,
+        codeLabelRef.current,
+        showValidColors
+      )
     },
     { dependencies: [showValidColors, isLoadingHouseholds], scope: codeBoxRef }
   )
@@ -139,7 +169,11 @@ const HouseholdGate = ({ children }: { children: ReactNode }) => {
   useGSAP(
     () => {
       if (!inviteBoxRef.current) return
-      buildGlowTimeline(inviteBoxRef.current, inviteLabelRef.current, hasInvitations)
+      buildGlowTimeline(
+        inviteBoxRef.current,
+        inviteLabelRef.current,
+        hasInvitations
+      )
     },
     { dependencies: [hasInvitations, isLoadingHouseholds], scope: inviteBoxRef }
   )
@@ -201,7 +235,7 @@ const HouseholdGate = ({ children }: { children: ReactNode }) => {
       <div className="w-full max-w-sm flex flex-col gap-6 py-10">
         <div className="text-center">
           <h1 className="text-xl font-semibold">{t('households.gateTitle')}</h1>
-          <p className="text-sm text-zinc-500 mt-1">
+          <p className="text-sm text-ink-secondary mt-1">
             {t('households.gateSubtitle')}
           </p>
         </div>
@@ -209,11 +243,11 @@ const HouseholdGate = ({ children }: { children: ReactNode }) => {
         <form
           ref={codeBoxRef}
           onSubmit={handleJoinSubmit}
-          className="flex flex-col gap-2 rounded-xl border border-zinc-200 bg-white p-4"
+          className="flex flex-col gap-2 rounded-xl border border-line bg-surface-raised p-4"
         >
           <label
             ref={codeLabelRef}
-            className="text-xs font-semibold uppercase tracking-wide text-zinc-400"
+            className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary"
             htmlFor="gate-invite-code"
           >
             {t('households.haveACode')}
@@ -230,28 +264,32 @@ const HouseholdGate = ({ children }: { children: ReactNode }) => {
                 setCode(e.target.value)
                 setJoinError(null)
               }}
-              className="flex-1 px-3 py-2 text-sm rounded-lg border border-zinc-200 bg-white text-zinc-900 focus:outline-none focus:ring-2 focus:ring-primary/30 font-mono tracking-widest uppercase"
+              className="flex-1 px-3 py-2 text-sm rounded-lg border border-line bg-surface-raised text-ink focus:outline-none focus:ring-2 focus:ring-action/30 font-mono tracking-widest uppercase"
             />
-            <Button type="submit" variant="secondary" isDisabled={joining || !isValidCode}>
+            <Button
+              type="submit"
+              variant="secondary"
+              isDisabled={joining || !isValidCode}
+            >
               {t('households.join')}
             </Button>
           </div>
           {joinError && <p className="text-sm text-danger">{joinError}</p>}
         </form>
 
-        <div className="flex items-center gap-2 text-xs text-zinc-400">
-          <div className="flex-1 h-px bg-zinc-200" />
+        <div className="flex items-center gap-2 text-xs text-ink-tertiary">
+          <div className="flex-1 h-px bg-line" />
           <span>{t('common.or')}</span>
-          <div className="flex-1 h-px bg-zinc-200" />
+          <div className="flex-1 h-px bg-line" />
         </div>
 
         <div
           ref={inviteBoxRef}
-          className="flex flex-col gap-2 rounded-xl border border-zinc-200 bg-white p-4"
+          className="flex flex-col gap-2 rounded-xl border border-line bg-surface-raised p-4"
         >
           <p
             ref={inviteLabelRef}
-            className="text-xs font-semibold uppercase tracking-wide text-zinc-400"
+            className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary"
           >
             {t('households.haveYouBeenInvited')}
           </p>
@@ -267,18 +305,18 @@ const HouseholdGate = ({ children }: { children: ReactNode }) => {
               ))}
             </ul>
           ) : (
-            <div className="flex items-center justify-center rounded-lg border border-dashed border-zinc-300 p-4">
-              <p className="text-sm text-zinc-400">
+            <div className="flex items-center justify-center rounded-lg border border-dashed border-line-strong p-4">
+              <p className="text-sm text-ink-tertiary">
                 {t('households.noPendingInvites')}
               </p>
             </div>
           )}
         </div>
 
-        <div className="flex items-center gap-2 text-xs text-zinc-400">
-          <div className="flex-1 h-px bg-zinc-200" />
+        <div className="flex items-center gap-2 text-xs text-ink-tertiary">
+          <div className="flex-1 h-px bg-line" />
           <span>{t('common.or')}</span>
-          <div className="flex-1 h-px bg-zinc-200" />
+          <div className="flex-1 h-px bg-line" />
         </div>
 
         <div className="flex justify-center">

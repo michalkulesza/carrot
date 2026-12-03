@@ -14,7 +14,7 @@ const EditLine = ({
   multiline = false,
 }: EditLineProps) => {
   const base =
-    'w-full bg-transparent border-b border-transparent hover:border-zinc-300 focus:border-primary focus:outline-none transition-colors resize-none'
+    'w-full bg-transparent border-b border-transparent hover:border-line-strong focus:border-action focus:outline-none transition-colors resize-none'
   const ref = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {

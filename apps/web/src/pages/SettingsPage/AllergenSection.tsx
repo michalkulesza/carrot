@@ -91,12 +91,12 @@ const AllergenSection = ({
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-xs text-zinc-400">{scopeLabel}</p>
+      <p className="text-xs text-ink-tertiary">{scopeLabel}</p>
 
-      <div className="flex flex-col divide-y divide-zinc-100">
+      <div className="flex flex-col divide-y divide-divider">
         <Disclosure>
           <Disclosure.Heading>
-            <Disclosure.Trigger className="w-full flex items-center justify-between py-2 text-sm font-medium text-zinc-700">
+            <Disclosure.Trigger className="w-full flex items-center justify-between py-2 text-sm font-medium text-ink-body">
               <span className="flex items-center gap-2">
                 {t('settings.allergens')}
                 <CountPill count={allergenCount} />
@@ -118,7 +118,7 @@ const AllergenSection = ({
 
         <Disclosure>
           <Disclosure.Heading>
-            <Disclosure.Trigger className="w-full flex items-center justify-between py-2 text-sm font-medium text-zinc-700">
+            <Disclosure.Trigger className="w-full flex items-center justify-between py-2 text-sm font-medium text-ink-body">
               <span className="flex items-center gap-2">
                 {t('settings.intolerances')}
                 <CountPill count={intoleranceCount} />

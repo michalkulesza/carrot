@@ -47,11 +47,11 @@ const AllergiesSection = ({
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-zinc-400">
+      <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-tertiary">
         {t('settings.allergiesIntolerances')}
         <CountPill count={activeCount} />
       </h2>
-      <div className="rounded-xl border border-zinc-200 bg-white p-4 flex flex-col gap-4">
+      <div className="rounded-xl border border-line bg-surface-raised p-4 flex flex-col gap-4">
         <AllergenSection
           key={remountKey}
           allergens={allergens}
@@ -59,7 +59,7 @@ const AllergiesSection = ({
           onSave={onSaveAllergens}
         />
         {allergenRecheckStatus && allergenRecheckStatus.total > 0 && (
-          <p className="text-xs text-zinc-500" role="status">
+          <p className="text-xs text-ink-secondary" role="status">
             {t('settings.allergenChecksBackground')}{' '}
             {allergenRecheckStatus.done
               ? allergenRecheckStatus.failed > 0
@@ -73,12 +73,12 @@ const AllergiesSection = ({
                 })}
           </p>
         )}
-        <div className="flex items-center justify-between gap-2 pt-2 border-t border-zinc-100">
+        <div className="flex items-center justify-between gap-2 pt-2 border-t border-divider">
           <div>
             <p className="text-sm font-medium">
               {t('settings.autoApplySubstitutes')}
             </p>
-            <p className="text-xs text-zinc-400">
+            <p className="text-xs text-ink-tertiary">
               {t('settings.autoApplySubstitutesDesc')}
             </p>
           </div>

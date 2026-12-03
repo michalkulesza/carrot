@@ -139,7 +139,7 @@ export const CheckIcon = ({ size = 11 }: IconProps) => (
     height={size}
     viewBox="0 0 24 24"
     fill="none"
-    stroke="#fff"
+    stroke="var(--color-action-foreground)"
     strokeWidth="3.5"
     strokeLinecap="round"
     strokeLinejoin="round"

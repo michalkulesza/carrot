@@ -31,8 +31,8 @@ const ImportJobCard = ({
   const showProgress = job.status !== 'failed' && progress !== null
   const isLinking = showProgress && progress.step === 'linking'
   const cardClassName = needsAttention
-    ? 'cursor-pointer border-warning-400 bg-warning-100'
-    : 'border-zinc-200 bg-zinc-50'
+    ? 'cursor-pointer border-fat bg-allergen'
+    : 'border-line bg-surface-card'
 
   const handleOpenAttention = () => onOpenAttention(job)
 
@@ -42,11 +42,11 @@ const ImportJobCard = ({
       onClick={needsAttention ? handleOpenAttention : undefined}
     >
       {job.status !== 'failed' && (
-        <span className="size-4 rounded-full border-2 border-primary border-t-transparent animate-spin" />
+        <span className="size-4 rounded-full border-2 border-action border-t-transparent animate-spin" />
       )}
       <div className="min-w-0 flex-1">
         <p className="font-medium text-sm">{message}</p>
-        <p className="truncate text-xs text-zinc-500">
+        <p className="truncate text-xs text-ink-secondary">
           {isLinking ? (
             t('importJobs.progress.linking')
           ) : job.kind === 'url' && job.source_url ? (
@@ -77,7 +77,7 @@ const ImportJobCard = ({
       {needsAttention ? (
         <button
           type="button"
-          className="p-2 text-warning-700"
+          className="p-2 text-allergen-ink"
           onClick={handleOpenAttention}
           aria-label={t('importJobs.userActionRequired.continue')}
         >

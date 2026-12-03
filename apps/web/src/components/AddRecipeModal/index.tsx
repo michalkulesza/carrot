@@ -193,18 +193,18 @@ const AddRecipeModal = ({
 
   const libraryContent =
     unlinkedRecipes.length > 0 ? (
-      <div className="flex flex-col gap-2 border-t border-[#ECEAF0] pt-4">
-        <p className="text-xs font-bold uppercase tracking-[0.07em] text-[#8C8A99]">
+      <div className="flex flex-col gap-2 border-t border-line pt-4">
+        <p className="text-xs font-bold uppercase tracking-[0.07em] text-ink-tertiary">
           {t('addRecipe.fromPersonalLibrary')}
         </p>
         <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 shrink-0 -translate-y-1/2 text-zinc-400" />
+          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 shrink-0 -translate-y-1/2 text-ink-tertiary" />
           <input
             type="text"
             placeholder={t('recipes.searchPlaceholder')}
             value={librarySearch}
             onChange={(e) => setLibrarySearch(e.target.value)}
-            className="w-full rounded-lg border border-zinc-200 py-1.5 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+            className="w-full rounded-lg border border-line py-1.5 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-action/30"
           />
         </div>
         <ul className="flex max-h-44 flex-col gap-0.5 overflow-y-auto">
@@ -214,7 +214,7 @@ const AddRecipeModal = ({
                 type="button"
                 disabled={linking}
                 onClick={() => handleLink(r)}
-                className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-zinc-100 disabled:opacity-50"
+                className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-control disabled:opacity-50"
               >
                 <div className="flex min-w-0 items-center gap-2">
                   {r.thumbnail_url && (
@@ -226,14 +226,14 @@ const AddRecipeModal = ({
                   )}
                   <span className="truncate font-medium">{r.title}</span>
                 </div>
-                <span className="shrink-0 text-xs font-semibold text-primary">
+                <span className="shrink-0 text-xs font-semibold text-action-ink">
                   {t('common.add')}
                 </span>
               </button>
             </li>
           ))}
           {filteredPersonalRecipes.length === 0 && (
-            <li className="px-3 py-2 text-sm text-zinc-400">
+            <li className="px-3 py-2 text-sm text-ink-tertiary">
               {t('recipes.noResults')}
             </li>
           )}

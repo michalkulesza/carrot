@@ -94,7 +94,7 @@ const ImportPhotoPanel = ({
               <span className="text-[17px] font-extrabold text-[#3B2F8C]">
                 {t('addRecipe.dropPhoto')}
               </span>
-              <span className="text-sm text-[#6B6A78]">
+              <span className="text-sm text-ink-secondary">
                 {t('addRecipe.dropFormats')}
               </span>
             </span>
@@ -108,7 +108,7 @@ const ImportPhotoPanel = ({
                   event.stopPropagation()
                   cameraInputRef.current?.click()
                 }}
-                className="flex items-center gap-1.5 rounded-xl border-[1.5px] border-[#C9C0F0] bg-white px-4 py-2.5 text-sm font-extrabold text-[#5B4BC4]"
+                className="flex items-center gap-1.5 rounded-xl border-[1.5px] border-[#C9C0F0] bg-surface-raised px-4 py-2.5 text-sm font-extrabold text-[#5B4BC4]"
               >
                 {t('addRecipe.takePhoto')}
               </button>
@@ -120,7 +120,7 @@ const ImportPhotoPanel = ({
               onClick={() => cameraInputRef.current?.click()}
               className="flex h-[150px] flex-col items-center justify-center gap-2.5 rounded-[18px] bg-[#7C6AE0] text-lg font-extrabold text-white"
             >
-              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white/20">
+              <span className="flex h-14 w-14 items-center justify-center rounded-full bg-surface-raised/20">
                 <SourceIcon mode="image" />
               </span>
               {t('addRecipe.takePhoto')}
@@ -141,7 +141,7 @@ const ImportPhotoPanel = ({
             ].map(([icon, label]) => (
               <div
                 key={label}
-                className="flex items-center gap-2.5 text-sm font-bold text-[#4A4858] sm:gap-2 sm:text-[13px]"
+                className="flex items-center gap-2.5 text-sm font-bold text-ink-body sm:gap-2 sm:text-[13px]"
               >
                 <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-[#EEEAFE] text-xs text-[#5B4BC4] sm:h-6 sm:w-6">
                   {icon}

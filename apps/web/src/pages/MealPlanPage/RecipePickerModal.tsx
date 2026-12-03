@@ -76,37 +76,37 @@ const RecipePickerModal = ({
                 }}
                 maxLength={200}
                 aria-label={t('mealPlan.quickEntryPlaceholder')}
-                className="min-h-11 flex-1 rounded-lg bg-zinc-100 px-3 text-sm focus:outline-none focus:ring-2 focus:ring-primary/30"
+                className="min-h-11 flex-1 rounded-lg bg-control px-3 text-sm focus:outline-none focus:ring-2 focus:ring-action/30"
               />
               <button
                 type="button"
                 onClick={handleAddText}
                 disabled={!plainText.trim() || busy}
-                className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-primary px-3 text-sm font-semibold text-primary-foreground disabled:opacity-45"
+                className="inline-flex min-h-11 items-center gap-1 rounded-lg bg-action px-3 text-sm font-semibold text-action-foreground disabled:opacity-45"
               >
                 <Plus size={16} aria-hidden="true" />
                 {t('mealPlan.addMeal')}
               </button>
             </div>
             <div className="relative">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-zinc-400 shrink-0 pointer-events-none" />
+              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-ink-tertiary shrink-0 pointer-events-none" />
               <input
                 type="text"
                 placeholder={t('mealPlan.searchRecipes')}
                 value={searchQuery}
                 onChange={(e) => onSearchQueryChange(e.target.value)}
                 autoFocus
-                className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-zinc-200 focus:outline-none focus:ring-2 focus:ring-primary/30"
+                className="w-full pl-9 pr-3 py-2 text-sm rounded-lg border border-line focus:outline-none focus:ring-2 focus:ring-action/30"
               />
             </div>
           </ModalHeader>
           <ModalBody className="pt-2 px-0">
             {!hasRecipes ? (
-              <p className="text-center text-zinc-400 py-12 px-4">
+              <p className="text-center text-ink-tertiary py-12 px-4">
                 {t('mealPlan.noRecipesYet')}
               </p>
             ) : filteredRecipes.length === 0 ? (
-              <p className="text-center text-zinc-400 py-12">
+              <p className="text-center text-ink-tertiary py-12">
                 {t('mealPlan.noRecipesMatch')}
               </p>
             ) : (

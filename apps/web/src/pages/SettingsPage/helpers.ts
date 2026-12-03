@@ -15,13 +15,13 @@ export const LANGUAGE_CODES = SUPPORTED_LOCALES
 export const normalizeAllergenKey = (key: string) => key.replace(/[- ]/g, '_')
 
 const TIMER_STATUS_COLOR_CLASSES: Record<string, string> = {
-  done: 'text-emerald-600',
-  paused: 'text-zinc-400',
-  running: 'text-amber-600',
+  done: 'text-success-ink',
+  paused: 'text-ink-tertiary',
+  running: 'text-allergen-ink',
 }
 
 export const timerStatusColorClass = (status: string) =>
-  TIMER_STATUS_COLOR_CLASSES[status] ?? 'text-amber-600'
+  TIMER_STATUS_COLOR_CLASSES[status] ?? 'text-allergen-ink'
 
 const STEP_TEXT_TRUNCATE_LENGTH = 55
 

@@ -44,7 +44,7 @@ const StepTimerChip = ({
     })
 
   const popupChip =
-    'inline-flex items-center rounded-full bg-[#EEEAFE] px-2.5 py-1 text-[13px] font-bold text-[#5B4BC4]'
+    'inline-flex items-center rounded-full bg-action-tint px-2.5 py-1 text-[13px] font-bold text-action-tint-ink'
 
   if (!timer) {
     if (popup)
@@ -61,7 +61,7 @@ const StepTimerChip = ({
       <button
         type="button"
         onClick={handleStart}
-        className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-zinc-100 hover:bg-amber-50 hover:text-amber-700 text-zinc-500 text-xs font-medium transition-colors"
+        className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-control hover:bg-allergen hover:text-allergen-ink text-ink-secondary text-xs font-medium transition-colors"
         title="Start timer"
       >
         ⏱ {formatDurationLabel(totalSeconds)}
@@ -78,8 +78,8 @@ const StepTimerChip = ({
       <span
         className={
           popup
-            ? 'inline-flex items-center rounded-full bg-emerald-100 px-2.5 py-1 text-[13px] font-bold text-emerald-700'
-            : 'shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-emerald-100 text-emerald-700 text-xs font-medium'
+            ? 'inline-flex items-center rounded-full bg-success-tint px-2.5 py-1 text-[13px] font-bold text-success-ink'
+            : 'shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-success-tint text-success-ink text-xs font-medium'
         }
       >
         ✓ Done
@@ -98,12 +98,12 @@ const StepTimerChip = ({
         popup
           ? 'rounded-full px-2.5 py-1 text-[13px] font-bold ' +
             (isRunning
-              ? 'bg-[#FDEFE4] text-[#9A4E1C]'
-              : 'bg-[#EEEAFE] text-[#5B4BC4]')
+              ? 'bg-action-tint text-action-tint-ink'
+              : 'bg-action-tint text-action-tint-ink')
           : 'px-2 py-0.5 rounded-md text-xs font-medium font-mono ' +
             (isRunning
-              ? 'bg-amber-100 text-amber-700 hover:bg-amber-200'
-              : 'bg-zinc-100 text-zinc-500 hover:bg-amber-50 hover:text-amber-700')
+              ? 'bg-allergen text-allergen-ink hover:bg-allergen'
+              : 'bg-control text-ink-secondary hover:bg-allergen hover:text-allergen-ink')
       }`}
       title={isRunning ? t('common.pause') : t('common.resume')}
     >

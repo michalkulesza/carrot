@@ -37,7 +37,7 @@ const StepText = ({
       ]
     : [step]
 
-  return <span className="flex-1 text-zinc-900">{nodes}</span>
+  return <span className="flex-1 text-ink">{nodes}</span>
 }
 
 export default StepText

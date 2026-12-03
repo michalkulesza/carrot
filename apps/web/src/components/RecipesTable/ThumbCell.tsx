@@ -11,7 +11,7 @@ const ThumbCell = ({ url, title }: ThumbCellProps) => {
 
   if (!proxied) {
     return (
-      <div className="w-14 h-14 rounded-[10px] overflow-hidden bg-mist shrink-0 flex items-center justify-center text-ink-ghost text-xl">
+      <div className="w-14 h-14 rounded-[10px] overflow-hidden bg-control shrink-0 flex items-center justify-center text-ink-placeholder text-xl">
         🍽
       </div>
     )

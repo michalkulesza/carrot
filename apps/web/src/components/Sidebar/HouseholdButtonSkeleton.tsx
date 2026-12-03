@@ -17,10 +17,10 @@ const HouseholdButtonSkeleton = ({
       aria-label={t('common.loading')}
       className="flex items-center justify-start gap-2 px-3 py-2 mb-3 w-full"
     >
-      <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-zinc-200" />
+      <span className="h-2 w-2 shrink-0 animate-pulse rounded-full bg-control-hover" />
       {!collapsed && (
         <span className="flex h-4 min-w-0 flex-1 items-center">
-          <span className="h-3 w-28 animate-pulse rounded bg-zinc-200" />
+          <span className="h-3 w-28 animate-pulse rounded bg-control-hover" />
         </span>
       )}
     </div>

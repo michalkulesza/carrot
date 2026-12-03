@@ -17,7 +17,7 @@ const ConversionLegend = ({
 
   return (
     <p
-      className={`flex items-center gap-2 text-xs font-semibold text-ink-subtle dark:text-zinc-400 ${className}`}
+      className={`flex items-center gap-2 text-xs font-semibold text-ink-tertiary ${className}`}
     >
       <span className={CONVERSION_BOX_CLASS} aria-hidden="true">
         <span className={CONVERSION_APPROX_CLASS}>≈</span>

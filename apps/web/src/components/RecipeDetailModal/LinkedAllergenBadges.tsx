@@ -31,8 +31,8 @@ const LinkedAllergenBadges = ({
         title={`${t('recipes.fromLinkedRecipe')}: ${label}`}
         className={
           pill
-            ? 'flex shrink-0 items-center rounded-full bg-[#FEF3DC] px-2 py-0.5 text-xs font-bold whitespace-nowrap text-[#A85A0B]'
-            : 'flex shrink-0 items-center gap-1 rounded-md border border-amber-200 bg-amber-50 px-2 py-0.5 text-xs font-medium whitespace-nowrap text-amber-700'
+            ? 'flex shrink-0 items-center rounded-full bg-note px-2 py-0.5 text-xs font-bold whitespace-nowrap text-allergen-ink'
+            : 'flex shrink-0 items-center gap-1 rounded-md border border-allergen-ink/40 bg-allergen px-2 py-0.5 text-xs font-medium whitespace-nowrap text-allergen-ink'
         }
       >
         {pill ? label.toLowerCase() : `⚠ ${label}`}

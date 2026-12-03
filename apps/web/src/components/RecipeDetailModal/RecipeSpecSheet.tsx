@@ -13,7 +13,11 @@ interface RecipeSpecSheetProps {
   desktop: boolean
 }
 
-const MACRO_COLORS = ['#7C6AE0', '#F0A43A', '#E8894A'] as const
+const MACRO_COLORS = [
+  'var(--color-protein)',
+  'var(--color-fat)',
+  'var(--color-carbs)',
+] as const
 
 const SpecRow = ({
   label,
@@ -25,12 +29,12 @@ const SpecRow = ({
   children: ReactNode
 }) => (
   <div
-    className={`flex items-center justify-between border-b border-[#ECEAF0] ${
+    className={`flex items-center justify-between border-b border-line ${
       desktop ? 'py-2.5' : 'min-h-12 py-1.5'
     }`}
   >
     <span
-      className={`font-semibold text-[#6B6A78] ${desktop ? 'text-sm' : 'text-[15px]'}`}
+      className={`font-semibold text-ink-secondary ${desktop ? 'text-sm' : 'text-[15px]'}`}
     >
       {label}
     </span>
@@ -73,7 +77,7 @@ const RecipeSpecSheet = ({
   const value = desktop ? 'text-[15px]' : 'text-base'
 
   return (
-    <div className="flex flex-col border-t border-[#ECEAF0]">
+    <div className="flex flex-col border-t border-line">
       {minutes !== null && (
         <SpecRow label={t('recipes.totalTime')} desktop={desktop}>
           <span className={`font-extrabold ${value}`}>{timeLabel}</span>
@@ -88,17 +92,17 @@ const RecipeSpecSheet = ({
       )}
       {macroTotal > 0 && (
         <div
-          className={`flex flex-col gap-2 border-b border-[#ECEAF0] ${
+          className={`flex flex-col gap-2 border-b border-line ${
             desktop ? 'pb-3 pt-2.5' : 'pb-3.5 pt-3'
           }`}
         >
           <div className="flex justify-between">
             <span
-              className={`font-semibold text-[#6B6A78] ${desktop ? 'text-sm' : 'text-[15px]'}`}
+              className={`font-semibold text-ink-secondary ${desktop ? 'text-sm' : 'text-[15px]'}`}
             >
               {t('recipes.macros')}
             </span>
-            <span className="text-[13px] font-semibold text-[#8C8A99]">
+            <span className="text-[13px] font-semibold text-ink-tertiary">
               {t('recipes.perServing')}
             </span>
           </div>
@@ -135,7 +139,7 @@ const RecipeSpecSheet = ({
       )}
       {'wakeLock' in navigator && (
         <div
-          className={`flex items-center justify-between border-b border-[#ECEAF0] ${
+          className={`flex items-center justify-between border-b border-line ${
             desktop ? 'py-2.5' : 'min-h-[60px] gap-3'
           }`}
         >
@@ -143,14 +147,14 @@ const RecipeSpecSheet = ({
             <span
               className={
                 desktop
-                  ? 'text-sm font-semibold text-[#6B6A78]'
-                  : 'text-[15px] font-bold text-[#1F1D2B]'
+                  ? 'text-sm font-semibold text-ink-secondary'
+                  : 'text-[15px] font-bold text-ink'
               }
             >
               {t('settings.screenAwake')}
             </span>
             <span
-              className={`text-[#8C8A99] ${desktop ? 'text-xs' : 'text-[13px]'}`}
+              className={`text-ink-tertiary ${desktop ? 'text-xs' : 'text-[13px]'}`}
             >
               {t('recipes.screenAwakeHint')}
             </span>
@@ -163,10 +167,10 @@ const RecipeSpecSheet = ({
             onClick={onToggleWakeLock}
             className={`relative shrink-0 rounded-full transition-colors duration-200 ${
               desktop ? 'h-[22px] w-10' : 'h-7 w-12'
-            } ${wakeLockActive ? 'bg-[#E8894A]' : 'bg-[#DDD9E4]'}`}
+            } ${wakeLockActive ? 'bg-action' : 'bg-line-strong'}`}
           >
             <span
-              className={`absolute left-0.5 top-0.5 rounded-full bg-white shadow-[0_1px_3px_rgba(0,0,0,0.2)] transition-transform duration-200 ${
+              className={`absolute left-0.5 top-0.5 rounded-full bg-surface-raised shadow-[0_1px_3px_rgba(0,0,0,0.2)] transition-transform duration-200 ${
                 desktop ? 'h-[18px] w-[18px]' : 'h-6 w-6'
               } ${
                 wakeLockActive

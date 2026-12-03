@@ -16,7 +16,7 @@ const NoRecipesEmptyState = ({ onAddRecipe }: NoRecipesEmptyStateProps) => {
   )
 
   return (
-    <div className="flex flex-col items-center justify-center py-24 text-zinc-400 px-4 text-center gap-4">
+    <div className="flex flex-col items-center justify-center py-24 text-ink-tertiary px-4 text-center gap-4">
       <div>
         <p className="text-lg">{t('recipes.noRecipesYet')}</p>
         <p className="text-sm mt-1">{t('recipes.addPrompt')}</p>

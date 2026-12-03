@@ -49,9 +49,12 @@ const MyRecipeRow = ({
         const updated = await setRecipeHouseholds(recipe.id, householdIds)
         onUpdated(updated)
       } catch (e) {
-        toast.danger(e instanceof Error ? e.message : t('recipes.failedToSave'), {
-          timeout: 3000,
-        })
+        toast.danger(
+          e instanceof Error ? e.message : t('recipes.failedToSave'),
+          {
+            timeout: 3000,
+          }
+        )
       } finally {
         setBusy(false)
       }
@@ -67,9 +70,12 @@ const MyRecipeRow = ({
       toast.danger(t('recipes.recipeDeleted'), { timeout: 3000 })
       onDeleted(recipe.id)
     } catch (e) {
-      toast.danger(e instanceof Error ? e.message : t('recipes.failedToDelete'), {
-        timeout: 3000,
-      })
+      toast.danger(
+        e instanceof Error ? e.message : t('recipes.failedToDelete'),
+        {
+          timeout: 3000,
+        }
+      )
       setBusy(false)
     }
   }, [recipe.id, activeHouseholdId, onDeleted, t])
@@ -81,9 +87,12 @@ const MyRecipeRow = ({
       toast.danger(t('recipes.recipeDeleted'), { timeout: 3000 })
       onDeleted(recipe.id)
     } catch (e) {
-      toast.danger(e instanceof Error ? e.message : t('recipes.failedToDelete'), {
-        timeout: 3000,
-      })
+      toast.danger(
+        e instanceof Error ? e.message : t('recipes.failedToDelete'),
+        {
+          timeout: 3000,
+        }
+      )
       setBusy(false)
     }
   }, [recipe.id, onDeleted, t])
@@ -91,7 +100,7 @@ const MyRecipeRow = ({
   const handleView = useCallback(() => onView(recipe.id), [onView, recipe.id])
 
   return (
-    <li className="rounded-xl border border-zinc-200 bg-white p-3 flex flex-col gap-2">
+    <li className="rounded-xl border border-line bg-surface-raised p-3 flex flex-col gap-2">
       <div className="flex items-center gap-3">
         {recipe.thumbnail_url && (
           <NetworkImage
@@ -102,7 +111,11 @@ const MyRecipeRow = ({
         )}
         <div className="flex-1 min-w-0">
           <p className="text-sm font-medium truncate">{recipe.title}</p>
-          <HouseholdAvatarIndicators recipe={recipe} size="sm" className="mt-1" />
+          <HouseholdAvatarIndicators
+            recipe={recipe}
+            size="sm"
+            className="mt-1"
+          />
         </div>
         <Button size="sm" variant="secondary" onPress={handleView}>
           {t('common.view')}

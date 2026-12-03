@@ -67,7 +67,7 @@ const AddRecipeFab = ({ onAddRecipe }: { onAddRecipe: () => void }) => {
   return (
     <button
       onClick={onAddRecipe}
-      className="hidden md:flex fixed bottom-24 right-8 w-14 h-14 rounded-full bg-primary text-white shadow-xl items-center justify-center text-2xl hover:scale-105 active:scale-95 transition-transform z-40 cursor-pointer"
+      className="hidden md:flex fixed bottom-24 right-8 w-14 h-14 rounded-full bg-action text-action-foreground shadow-xl items-center justify-center text-2xl hover:scale-105 active:scale-95 transition-transform z-40 cursor-pointer"
       aria-label={t('nav.addRecipe')}
     >
       <Plus size={20} strokeWidth={2.5} />
@@ -224,13 +224,13 @@ const RouteMessage = ({
         <ModalDialog
           aria-label={t(title)}
           aria-live="polite"
-          className="w-full max-w-sm rounded-xl bg-white p-6 text-center shadow-xl"
+          className="w-full max-w-sm rounded-xl bg-surface-raised p-6 text-center shadow-xl"
         >
           <h2 className="text-lg font-semibold">{t(title)}</h2>
           <div className="mt-5 flex justify-center gap-3">
             {retry && (
               <button
-                className="rounded-lg bg-primary px-4 py-2 text-white"
+                className="rounded-lg bg-action px-4 py-2 text-action-foreground"
                 onClick={retry}
               >
                 {t('common.tryAgain')}
@@ -382,7 +382,7 @@ const RoutedAppShell = ({
   }, [location, openRecipe])
 
   return (
-    <div className="min-h-screen bg-background md:bg-zinc-100">
+    <div className="min-h-screen bg-background md:bg-control">
       <div className="md:max-w-screen-2xl md:mx-auto md:flex md:min-h-screen">
         <Sidebar hideNextMeal={location.pathname.startsWith('/r/')} />
         <div className="flex-1 min-w-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0 md:bg-background md:my-2 md:mr-2 md:rounded-xl md:shadow-sm">

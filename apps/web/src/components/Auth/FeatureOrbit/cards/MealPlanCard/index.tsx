@@ -34,16 +34,16 @@ const MealPlanCard = () => {
       <div className="grid grid-cols-7 gap-1 text-center">
         {WEEK.map(({ id, className }, index) => (
           <div key={id} className="flex flex-col items-center gap-1">
-            <span className="text-[11px] font-extrabold text-ink-subtle">
+            <span className="text-[11px] font-extrabold text-ink-tertiary">
               {initials[index]}
             </span>
             <span className={className} />
           </div>
         ))}
       </div>
-      <span className="text-[13px] font-bold text-ink-soft">
+      <span className="text-[13px] font-bold text-ink-body">
         {t('auth.features.mealPlan.summary')} ·{' '}
-        <span className="text-mint-ink">
+        <span className="text-success-ink">
           {t('auth.features.mealPlan.listReady')}
         </span>
       </span>

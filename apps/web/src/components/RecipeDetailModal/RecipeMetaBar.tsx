@@ -172,16 +172,16 @@ const RecipeMetaBar = ({
             type="button"
             onClick={primaryAction.onClick}
             disabled={primaryAction.disabled}
-            className="my-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:brightness-95 disabled:cursor-default disabled:opacity-60"
+            className="my-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-action px-4 py-3 text-sm font-semibold text-action-foreground shadow-sm transition hover:brightness-95 disabled:cursor-default disabled:opacity-60"
           >
             {primaryAction.label}
           </button>
         ))}
       {!readOnly && mode === 'view' && (
-        <div className="border-y border-zinc-200 divide-y divide-zinc-200">
+        <div className="border-y border-line divide-y divide-line">
           {'wakeLock' in navigator && (
             <div className="flex items-center justify-between py-2.5">
-              <span className="text-sm text-zinc-700">
+              <span className="text-sm text-ink-body">
                 {t('settings.screenAwake')}
               </span>
               <label className="relative inline-flex cursor-pointer items-center">
@@ -192,15 +192,15 @@ const RecipeMetaBar = ({
                   className="peer sr-only"
                   aria-label={t('settings.screenAwake')}
                 />
-                <span className="h-6 w-11 rounded-full bg-zinc-200 transition-colors peer-checked:bg-primary peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-primary after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-white after:shadow-sm after:transition-transform peer-checked:after:translate-x-5" />
+                <span className="h-6 w-11 rounded-full bg-control-hover transition-colors peer-checked:bg-action peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-action after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-surface-raised after:shadow-sm after:transition-transform peer-checked:after:translate-x-5" />
               </label>
             </div>
           )}
           <label className="flex items-center justify-between gap-4 py-2.5">
-            <span className="text-sm text-zinc-700">
+            <span className="text-sm text-ink-body">
               {t('settings.textSize')}
             </span>
-            <div className="flex items-center gap-2 text-zinc-500">
+            <div className="flex items-center gap-2 text-ink-secondary">
               <Type className="h-3.5 w-3.5" aria-hidden="true" />
               <input
                 type="range"
@@ -210,7 +210,7 @@ const RecipeMetaBar = ({
                 value={fontSizeIndex}
                 onChange={(e) => onFontSizeChange(Number(e.target.value))}
                 aria-label={t('settings.textSize')}
-                className="w-28 accent-primary"
+                className="w-28 accent-action"
               />
               <Type className="h-5 w-5" aria-hidden="true" />
             </div>
@@ -222,13 +222,13 @@ const RecipeMetaBar = ({
           type="button"
           onClick={onOpenCookMode}
           disabled={!hasSteps}
-          className="my-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-primary px-4 py-3 text-sm font-semibold text-white shadow-sm transition hover:brightness-95"
+          className="my-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-action px-4 py-3 text-sm font-semibold text-action-foreground shadow-sm transition hover:brightness-95"
         >
           <PlayCircle size={18} /> {t('cookMode.start')}
         </button>
       )}
       {!readOnly && mode === 'view' && !hasSteps && (
-        <p className="text-center text-sm text-zinc-500">
+        <p className="text-center text-sm text-ink-secondary">
           {t('recipes.cookModeUnavailable')}
         </p>
       )}
@@ -237,7 +237,7 @@ const RecipeMetaBar = ({
           <button
             type="button"
             onClick={onCancelMode}
-            className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-warning text-warning-foreground hover:bg-warning-400 transition-colors"
+            className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-allergen text-allergen-ink hover:bg-note transition-colors"
           >
             ✎ {t('recipes.editingTapToCancel')}
           </button>
@@ -245,7 +245,7 @@ const RecipeMetaBar = ({
       )}
       {mode === 'confirming' && (
         <div className="flex items-center gap-2 pt-0.5">
-          <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-danger text-danger-foreground">
+          <span className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-danger-tint text-danger-ink">
             {t('recipes.deleteThisRecipe')}
           </span>
         </div>

@@ -15,7 +15,7 @@ const AllergenCheckingSpinner = () => {
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
       transition={{ duration }}
-      className="flex shrink-0 items-center rounded-full bg-[#FEF3DC] px-2 py-0.5 text-[#A85A0B]"
+      className="flex shrink-0 items-center rounded-full bg-note px-2 py-0.5 text-allergen-ink"
     >
       <svg
         width="12"

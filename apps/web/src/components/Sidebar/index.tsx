@@ -157,7 +157,7 @@ const Sidebar = ({ hideNextMeal = false }: SidebarProps) => {
       <button
         type="button"
         onClick={() => setCollapsed((value) => !value)}
-        className="absolute top-4 right-[-13px] z-20 cursor-pointer rounded-lg p-1 text-zinc-500 bg-zinc-100 hover:bg-zinc-200 hover:text-zinc-900 transition-colors shadow-sm"
+        className="absolute top-4 right-[-13px] z-20 cursor-pointer rounded-lg p-1 text-ink-secondary bg-control hover:bg-control-hover hover:text-ink transition-colors shadow-sm"
         aria-label={toggleSidebarLabel}
       >
         <SidebarIcon size={18} />
@@ -166,7 +166,7 @@ const Sidebar = ({ hideNextMeal = false }: SidebarProps) => {
       {isLoadingHouseholds && (
         <>
           <HouseholdButtonSkeleton collapsed={collapsed} />
-          <div className="h-px bg-zinc-200 mx-1 mb-3" />
+          <div className="h-px bg-line mx-1 mb-3" />
           {!hideNextMeal && (
             <NextMealCardSkeleton compact={collapsed} className="mb-3" />
           )}
@@ -180,7 +180,7 @@ const Sidebar = ({ hideNextMeal = false }: SidebarProps) => {
             onClick={() => setSwitcherOpen(true)}
             title={householdSwitcherTitle}
             data-sidebar-household
-            className="flex items-center justify-start gap-2 px-3 py-2 rounded-xl hover:bg-zinc-200/60 transition-colors mb-3 w-full text-left cursor-pointer"
+            className="flex items-center justify-start gap-2 px-3 py-2 rounded-xl hover:bg-control-hover/60 transition-colors mb-3 w-full text-left cursor-pointer"
           >
             <span className="shrink-0 rounded-full" style={bandDotStyle} />
             <span
@@ -202,7 +202,7 @@ const Sidebar = ({ hideNextMeal = false }: SidebarProps) => {
             </span>
           </button>
 
-          <div className="h-px bg-zinc-200 mx-1 mb-3" />
+          <div className="h-px bg-line mx-1 mb-3" />
         </>
       )}
 

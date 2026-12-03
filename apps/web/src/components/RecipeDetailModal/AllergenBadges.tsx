@@ -14,7 +14,7 @@ const AllergenBadges = ({ allergens }: AllergenBadgesProps) => {
       {allergens.map((allergen) => (
         <span
           key={allergen}
-          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-amber-200 bg-amber-50 text-amber-700 text-xs font-medium"
+          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-allergen-ink/40 bg-allergen text-allergen-ink text-xs font-medium"
         >
           ⚠{' '}
           {t(`allergens.${normalizeAllergenKey(allergen)}`, {

@@ -15,9 +15,9 @@ const PopupStepper = ({
 }: PopupStepperProps) => {
   const { t } = useTranslation()
   const size = desktop
-    ? 'h-[30px] w-[30px] rounded-lg text-lg hover:bg-[#FDEFE4]'
-    : 'h-11 w-11 rounded-[10px] text-[22px] active:bg-[#FDEFE4]'
-  const button = `flex items-center justify-center font-extrabold text-[#E07B39] disabled:opacity-40 ${size}`
+    ? 'h-[30px] w-[30px] rounded-lg text-lg hover:bg-action-tint'
+    : 'h-11 w-11 rounded-[10px] text-[22px] active:bg-action-tint'
+  const button = `flex items-center justify-center font-extrabold text-action-ink disabled:opacity-40 ${size}`
 
   return (
     <div className="flex items-center">

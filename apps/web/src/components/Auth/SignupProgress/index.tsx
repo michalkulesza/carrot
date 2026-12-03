@@ -26,14 +26,14 @@ const SignupProgress = ({ step }: SignupProgressProps) => {
           <span
             key={number}
             className={`h-[5px] flex-1 rounded-full ${
-              number <= step ? 'bg-carrot' : 'bg-mist-soft'
+              number <= step ? 'bg-action' : 'bg-control'
             }`}
           />
         ))}
       </div>
       <span
         aria-hidden="true"
-        className="text-xs font-extrabold uppercase tracking-[.07em] text-ink-subtle"
+        className="text-xs font-extrabold uppercase tracking-[.07em] text-ink-tertiary"
       >
         {label}
       </span>

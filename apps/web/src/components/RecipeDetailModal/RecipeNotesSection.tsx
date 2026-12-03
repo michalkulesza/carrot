@@ -52,11 +52,11 @@ const RecipeNotesSection = ({
   }
 
   return (
-    <div className="pt-2 pb-4 border-b border-zinc-100">
-      <p className="text-xs font-semibold uppercase text-zinc-400 mb-1.5">
+    <div className="pt-2 pb-4 border-b border-divider">
+      <p className="text-xs font-semibold uppercase text-ink-tertiary mb-1.5">
         {t('recipes.notes')}
         {saving && (
-          <span className="ml-2 font-normal normal-case text-zinc-400">
+          <span className="ml-2 font-normal normal-case text-ink-tertiary">
             {t('common.saving')}
           </span>
         )}
@@ -69,17 +69,19 @@ const RecipeNotesSection = ({
           onBlur={handleBlur}
           placeholder={t('common.tapToAddNotes')}
           rows={3}
-          className={`w-full ${TEXT_SIZE_CLASSES[fontSizeIndex]} bg-zinc-50 border border-zinc-200 rounded-lg px-3 py-2 focus:outline-none focus:border-primary resize-none leading-relaxed placeholder:text-zinc-400`}
+          className={`w-full ${TEXT_SIZE_CLASSES[fontSizeIndex]} bg-surface-card border border-line rounded-lg px-3 py-2 focus:outline-none focus:border-action resize-none leading-relaxed placeholder:text-ink-tertiary`}
           style={textareaStyle}
         />
       ) : (
         <button
           type="button"
           onClick={() => setEditing(true)}
-          className={`w-full min-h-16 text-left ${TEXT_SIZE_CLASSES[fontSizeIndex]} rounded-lg border border-zinc-200 bg-zinc-50 px-3 py-2 leading-relaxed text-zinc-700 transition-colors hover:bg-zinc-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30`}
+          className={`w-full min-h-16 text-left ${TEXT_SIZE_CLASSES[fontSizeIndex]} rounded-lg border border-line bg-surface-card px-3 py-2 leading-relaxed text-ink-body transition-colors hover:bg-control focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action/30`}
         >
           {value || (
-            <span className="text-zinc-400">{t('common.tapToAddNotes')}</span>
+            <span className="text-ink-tertiary">
+              {t('common.tapToAddNotes')}
+            </span>
           )}
         </button>
       )}
