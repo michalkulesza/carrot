@@ -168,6 +168,15 @@ export const useRecipes = (enabled = true, staleTime?: number) => {
     },
   })
 
+  const duplicate = useMutation({
+    mutationFn: ({ id, title, idempotencyKey }: { id: string; title: string; idempotencyKey: string }) =>
+      api.duplicateRecipe(id, title, idempotencyKey),
+    onSuccess: (created) => {
+      qc.setQueryData<RecipeOut[]>(['recipes'], (old) => (old ? upsertRecipe(old, created) : old))
+      return invalidateRecipesAndHouseholds()
+    },
+  })
+
   const reorder = useMutation({
     mutationFn: api.reorderRecipes,
     onSuccess: () => qc.invalidateQueries({ queryKey: ['recipes'] }),
@@ -232,6 +241,7 @@ export const useRecipes = (enabled = true, staleTime?: number) => {
     create,
     update,
     remove,
+    duplicate,
     reorder,
     toggleFavourite,
     dismissIssue,

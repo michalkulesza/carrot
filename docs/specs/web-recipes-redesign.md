@@ -86,7 +86,7 @@ logs it.
 - ☑ Shared client + `useCookCounts` hook in `packages/shared`, query key includes `today` and
   household; invalidated on meal-plan changes.
 
-### B2 · Duplicate recipe ☐
+### B2 · Duplicate recipe ☑
 
 **Design:** "Duplicate" in the row menu (M1).
 
@@ -95,11 +95,18 @@ household titled "<name> (copy)" with photo, components, ingredients, steps, tax
 notes. Not linked to the original. Queues embedding and allergen check like a new recipe. Accepts
 an `Idempotency-Key` header so a retried request returns the same copy.
 
+Built as: optional body `{ title }` (the client sends the localized "<name> (copy)"; the server
+falls back to English); keys stored per user in `recipe_duplications`. An R2 photo is copied to
+a new key (deleting either recipe deletes its own image); an external photo URL is reused. A
+failed R2 copy returns 502 and nothing is saved. Source evidence, related recipes, favourite and
+position are not copied.
+
 **Text:** copy suffix `recipes.copySuffix` "(copy)"; toast `recipes.duplicated` "Recipe duplicated".
 
 **Done when:**
-- ☐ Endpoint + pytest (fields copied, image reused or copied in R2, idempotent retry).
-- ☐ Shared client + mutation.
+- ☑ Endpoint + pytest (fields copied, image reused or copied in R2, idempotent retry).
+- ☑ Shared client + mutation (`useRecipes().duplicate.mutate({ id, title, idempotencyKey })`;
+  create the key once per user action with `createRandomId` from `utils/randomId` and reuse it on retry).
 
 ### B3 · Move to / Add to household ☐
 

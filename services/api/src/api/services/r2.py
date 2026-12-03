@@ -46,10 +46,16 @@ def upload_image(data: bytes, recipe_id: str) -> str:
     return f"{settings.r2_public_url.rstrip('/')}/{key}"
 
 
-def delete_image(url: str) -> None:
+def _hosted_key(url: str) -> str | None:
     if not settings.r2_public_url or not url.startswith(settings.r2_public_url):
+        return None
+    return url[len(settings.r2_public_url):].lstrip("/")
+
+
+def delete_image(url: str) -> None:
+    key = _hosted_key(url)
+    if key is None:
         return
-    key = url[len(settings.r2_public_url):].lstrip("/")
     client = _s3_client()
     for object_key in (key, small_key(key)):
         try:
@@ -57,3 +63,27 @@ def delete_image(url: str) -> None:
         except Exception as exc:
             log.warning("Failed to delete R2 object: %s", type(exc).__name__)
             report_service_failure("image_delete", error=exc)
+
+
+def copy_image(url: str, recipe_id: str) -> str | None:
+    """Copy an R2-hosted image under a new recipe; None when the URL isn't hosted on R2."""
+    source_key = _hosted_key(url)
+    if source_key is None:
+        return None
+    key = f"thumbnails/{recipe_id}/{uuid.uuid4()}.jpg"
+
+    client = _s3_client()
+    client.copy_object(
+        Bucket=settings.r2_bucket_name,
+        Key=key,
+        CopySource={"Bucket": settings.r2_bucket_name, "Key": source_key},
+    )
+    try:
+        client.copy_object(
+            Bucket=settings.r2_bucket_name,
+            Key=small_key(key),
+            CopySource={"Bucket": settings.r2_bucket_name, "Key": small_key(source_key)},
+        )
+    except Exception as exc:
+        log.warning("Failed to copy small R2 image: %s", type(exc).__name__)
+    return f"{settings.r2_public_url.rstrip('/')}/{key}"

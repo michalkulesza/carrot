@@ -27,6 +27,7 @@ import type {
   CookCounts,
 } from "../types";
 import { ApiError } from "./errors";
+import { createRandomId } from "../utils/randomId";
 import { createLiveEventHub, type LiveEvent } from "../utils/liveEventHub";
 
 export type VerifyEmailCodeResult =
@@ -74,11 +75,8 @@ interface ApiFetchInit extends RequestInit {
 
 const CLIENT_ID_HEADER = "X-Carrot-Client-Id";
 
-const createClientId = (): string =>
-  `${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}${Math.random().toString(36).slice(2, 12)}`;
-
 export const createApiClient = (config: ApiClientConfig) => {
-  const clientId = createClientId();
+  const clientId = createRandomId();
 
   const {
     baseUrl,
@@ -331,6 +329,23 @@ export const createApiClient = (config: ApiClientConfig) => {
   const deleteRecipe = async (id: string): Promise<void> => {
     const res = await apiFetch(`/api/recipes/${id}`, { method: "DELETE" });
     await throwOnError(res, "Failed to delete recipe");
+  };
+
+  const duplicateRecipe = async (
+    id: string,
+    title: string,
+    idempotencyKey: string,
+  ): Promise<RecipeOut> => {
+    const res = await apiFetch(`/api/recipes/${id}/duplicate`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "Idempotency-Key": idempotencyKey,
+      },
+      body: JSON.stringify({ title }),
+    });
+    await throwOnError(res, "Failed to duplicate recipe");
+    return res.json() as Promise<RecipeOut>;
   };
 
   const fetchStats = async (): Promise<RecipeStats> => {
@@ -1296,6 +1311,7 @@ export const createApiClient = (config: ApiClientConfig) => {
     setRelatedRecipes,
     linkRecipeImport,
     deleteRecipe,
+    duplicateRecipe,
     fetchStats,
     getAllergenRecheckStatus,
     listRecipes,

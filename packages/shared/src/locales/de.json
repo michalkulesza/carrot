@@ -71,6 +71,8 @@
     "cook": "Kochen"
   },
   "recipes": {
+    "copySuffix": "(Kopie)",
+    "duplicated": "Rezept dupliziert",
     "editLockedTitle": "{{name}} bearbeitet dieses Rezept gerade",
     "editLockedMessage": "Bitte versuche es gleich noch einmal.",
     "editLockedOwnDeviceTitle": "Du bearbeitest dies auf einem anderen Gerät",

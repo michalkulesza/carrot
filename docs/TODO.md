@@ -11,6 +11,7 @@ Open work only. When an item is completed, move it to the matching category in [
 - [ ] **Web redesign: app shell and Recipes page** — Stone sidebar, search with Carrot AI, Sort & filter card, list ↔ preview, grid view, row menu and multi-select, Add recipe, dark mode, and a "get the app" screen on phones. Plan: [Web recipes redesign](specs/web-recipes-redesign.md).
 - [ ] **Mobile Home "Most cooked" section** — Show recipes whose cook count (past meal-plan days, see [GLOSSARY.md](../GLOSSARY.md)) is above zero, most cooked first. Uses the cook-count endpoint from the web recipes redesign.
 - [ ] **Web Home** — No web home page exists yet; design it (App – Home canvas) and show cook counts there.
+- [ ] **Copy photos when copying recipes** — "Add to library" from a shared recipe (`public_recipes.py`) and the copies made when a member leaves a household (`households.py` `_detach_member`) reuse the original's photo URL, so deleting one recipe deletes the other's photo. Copy the image with `r2.copy_image` (added for Duplicate in the web recipes redesign), as Duplicate does.
 - [ ] **Drop the manual recipe order column** — After drag reordering is removed in the web recipes redesign and that release is live, drop the stored order column.
 
 - [ ] **Multiple meals per day** — Support breakfast, lunch, dinner, and leftovers instead of a single recipe for each date.

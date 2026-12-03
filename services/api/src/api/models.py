@@ -280,6 +280,17 @@ class RecipePublicShareLibraryAddition(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
 
 
+class RecipeDuplication(Base):
+    __tablename__ = "recipe_duplications"
+    __table_args__ = (UniqueConstraint("user_id", "idempotency_key", name="uq_recipe_duplication_key"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(PG_UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False)
+    idempotency_key: Mapped[str] = mapped_column(String(128), nullable=False)
+    recipe_id: Mapped[uuid.UUID] = mapped_column(PG_UUID(as_uuid=True), ForeignKey("recipes.id", ondelete="CASCADE"), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, nullable=False)
+
+
 class EmbeddingStatus(StrEnum):
     PENDING = "pending"
     RUNNING = "running"
@@ -638,6 +649,10 @@ class LinkedRecipeImportOut(BaseModel):
 
 class RecipeOrderRequest(BaseModel):
     ids: list[uuid.UUID]
+
+
+class RecipeDuplicateRequest(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=300)
 
 
 class RecipeHouseholdsRequest(BaseModel):
