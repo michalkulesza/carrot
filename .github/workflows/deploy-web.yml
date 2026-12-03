@@ -54,6 +54,10 @@ jobs:
             VITE_R2_PUBLIC_URL=${{ vars.VITE_R2_PUBLIC_URL }}
             VITE_GOOGLE_CLIENT_ID=${{ vars.VITE_GOOGLE_CLIENT_ID }}
             VITE_MIXPANEL_TOKEN=77b3fde0fe2cd7364a5512375dfcb1d8
+            VITE_SENTRY_DSN=${{ vars.VITE_SENTRY_DSN }}
+            SENTRY_RELEASE=web@${{ github.sha }}
+          secrets: |
+            sentry_auth_token=${{ secrets.SENTRY_AUTH_TOKEN }}
           push: true
           platforms: linux/amd64,linux/arm64
           tags: |

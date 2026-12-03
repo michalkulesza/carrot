@@ -1,5 +1,6 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
-import { BrowserRouter, Routes, Route } from 'react-router-dom'
+import { BrowserRouter, Route } from 'react-router-dom'
+import SentryRoutes from './routing/SentryRoutes'
 import { useEffect } from 'react'
 import { ToastProvider } from '@heroui/react'
 import { ApiClientProvider } from '@carrot/shared/api/context'
@@ -53,7 +54,7 @@ const App = () => (
         <ToastProvider placement="bottom" className="z-[200]" />
         <CookingModeProvider>
           <AuthProvider>
-            <Routes>
+            <SentryRoutes>
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
               <Route path="/verify" element={<VerifyPage />} />
@@ -71,7 +72,7 @@ const App = () => (
                   </ProtectedRoute>
                 }
               />
-            </Routes>
+            </SentryRoutes>
           </AuthProvider>
         </CookingModeProvider>
       </BrowserRouter>

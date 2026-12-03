@@ -632,10 +632,16 @@ card "Carrot lives on your phone", short pitch, App Store button, "Continue in b
   floating auto-injected Sentry feedback button stays as it is.
 
 **Done when:**
-- ☐ Shared reporter used by mobile and web; mobile behaviour unchanged.
-- ☐ Web API errors appear in Sentry with `apiContext`; network drops appear only as breadcrumbs.
-- ☐ No events from local development.
+- ☑ Shared reporter used by mobile and web; mobile behaviour unchanged.
+- ☑ Web API errors appear in Sentry with `apiContext`; network drops appear only as breadcrumbs.
+- ☑ No events from local development.
 - ☐ Region error boundaries in place; source maps resolve in a production stack trace.
+  Sidebar wrapped (`RegionErrorBoundary`); Recipe preview and Sort & filter card get wrapped when
+  those sections are built. Web reports to its own Sentry project `carrot-web` (mobile stays on
+  `carrot`); CI takes the DSN from the `VITE_SENTRY_DSN` Actions variable and the source-map
+  upload token from the `SENTRY_AUTH_TOKEN` Actions secret. Open: source maps are still served
+  publicly; deleting them after upload is undecided.
+- ☐ Targeted reports (bulk actions, cook counts, AI search, timer, theme) land with their sections.
 
 ### O2 · Analytics events ☐
 

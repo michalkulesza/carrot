@@ -2,7 +2,6 @@ import { useCallback, useEffect, useRef } from 'react'
 import { Plus } from 'react-feather'
 import { AnimatePresence, useIsPresent } from 'framer-motion'
 import {
-  Routes,
   Route,
   useLocation,
   useNavigate,
@@ -15,6 +14,8 @@ import i18n from '../i18n'
 import BottomNav from './BottomNav'
 import PageTransition from './PageTransition'
 import Sidebar from './Sidebar'
+import RegionErrorBoundary from './RegionErrorBoundary'
+import SentryRoutes from '../routing/SentryRoutes'
 import AddRecipeModal from './AddRecipeModal'
 import ResumeTimersModal from './ResumeTimersModal'
 import ExpiredTimersModal from './ExpiredTimersModal'
@@ -384,7 +385,12 @@ const RoutedAppShell = ({
   return (
     <div className="min-h-screen bg-background md:bg-control">
       <div className="md:max-w-screen-2xl md:mx-auto md:flex md:min-h-screen">
-        <Sidebar hideNextMeal={location.pathname.startsWith('/r/')} />
+        <RegionErrorBoundary
+          region="sidebar"
+          fallbackClassName="hidden md:flex w-[290px] shrink-0"
+        >
+          <Sidebar hideNextMeal={location.pathname.startsWith('/r/')} />
+        </RegionErrorBoundary>
         <div className="flex-1 min-w-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0 md:bg-background md:my-2 md:mr-2 md:rounded-xl md:shadow-sm">
           <PageTransition location={contentLocation}>
             {(displayLocation) =>
@@ -404,7 +410,7 @@ const RoutedAppShell = ({
                   />
                 </>
               ) : (
-                <Routes location={displayLocation}>
+                <SentryRoutes location={displayLocation}>
                   <Route
                     path="/"
                     element={<HouseholdGate>{recipesPage}</HouseholdGate>}
@@ -444,7 +450,7 @@ const RoutedAppShell = ({
                     path="*"
                     element={<HouseholdGate>{recipesPage}</HouseholdGate>}
                   />
-                </Routes>
+                </SentryRoutes>
               )
             }
           </PageTransition>

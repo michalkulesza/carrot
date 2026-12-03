@@ -1,4 +1,6 @@
+import * as Sentry from '@sentry/react'
 import { createApiClient } from '@carrot/shared/api/client'
+import { createErrorReporter } from '@carrot/shared/utils/errorReporter'
 export type {
   Unit,
   AllergenFlag,
@@ -27,10 +29,21 @@ export const setUnauthorizedHandler = (handler: (() => void) | null): void => {
   unauthorizedHandler = handler
 }
 
+// Browser wording for a dropped connection: Chrome, Firefox and Safari respectively, plus aborted requests.
+const EXPECTED_NETWORK_ERROR =
+  /failed to fetch|networkerror when attempting to fetch resource|load failed|AbortError/i
+
+const reportApiError = createErrorReporter({
+  captureException: Sentry.captureException,
+  addBreadcrumb: Sentry.addBreadcrumb,
+  expectedNetworkPattern: EXPECTED_NETWORK_ERROR,
+})
+
 export const webClient = createApiClient({
   baseUrl: '',
   getAuthHeaders: () => ({}),
   credentials: 'include',
+  reportError: reportApiError,
   onUnauthorized: () => unauthorizedHandler?.(),
 })
 

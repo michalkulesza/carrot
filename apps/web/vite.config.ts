@@ -9,12 +9,19 @@ export default defineConfig(({ mode }) => {
   // the app's own origin (same-origin cookies, no API-side CORS changes).
   const env = loadEnv(mode, process.cwd(), "");
   const apiProxyTarget = env.API_PROXY_TARGET || "http://localhost:8088";
+  const sentryPlugin = sentryVitePlugin({
+    org: "michal-kulesza",
+    project: "carrot-web",
+    authToken: env.SENTRY_AUTH_TOKEN,
+    release: { name: env.SENTRY_RELEASE || undefined },
+    telemetry: false,
+  });
 
   return {
     build: {
       sourcemap: true,
     },
-    plugins: [tailwindcss(), react(), sentryVitePlugin({ telemetry: false })],
+    plugins: [tailwindcss(), react(), sentryPlugin],
     server: {
       port: 5173,
       host: true,

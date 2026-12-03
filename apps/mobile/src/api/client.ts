@@ -1,6 +1,7 @@
 import * as Sentry from '@sentry/react-native'
 import { fetch as expoFetch } from 'expo/fetch'
 import { createApiClient } from '@carrot/shared/api/client'
+import { createErrorReporter } from '@carrot/shared/utils/errorReporter'
 import type { RecipePublicShare } from '@carrot/shared/types'
 
 let _token: string | null = null
@@ -26,15 +27,11 @@ const getAuthHeaders = (): Record<string, string> =>
 const EXPECTED_NETWORK_ERROR =
   /network connection was lost|request has been canceled|request timed out|could not connect|offline|network request failed|AppContextLost/i
 
-const reportApiError = (error: unknown, context: string) => {
-  const exception = error instanceof Error ? error : new Error(String(error))
-  if (EXPECTED_NETWORK_ERROR.test(exception.message)) {
-    Sentry.addBreadcrumb({ category: 'network', level: 'warning', message: exception.message, data: { apiContext: context } })
-    return
-  }
-
-  Sentry.captureException(exception, { tags: { apiContext: context } })
-}
+const reportApiError = createErrorReporter({
+  captureException: Sentry.captureException,
+  addBreadcrumb: Sentry.addBreadcrumb,
+  expectedNetworkPattern: EXPECTED_NETWORK_ERROR,
+})
 
 export const mobileClient = createApiClient({
   baseUrl,
@@ -62,8 +59,6 @@ export const createMobilePublicShare = async (recipeId: string): Promise<RecipeP
       body: '{}',
       signal: controller.signal,
     })
-  } catch (error) {
-    throw error
   } finally {
     clearTimeout(timeout)
   }
