@@ -8,7 +8,10 @@ Open work only. When an item is completed, move it to the matching category in [
 
 ## Core product features
 
-- [ ] **Visual recipe library / grid view** — Let users switch between the compact list and a photo-forward card or grid view with useful metadata such as tags, cooking time, and favourite status.
+- [ ] **Web redesign: app shell and Recipes page** — Stone sidebar, search with Carrot AI, Sort & filter card, list ↔ preview, grid view, row menu and multi-select, Add recipe, dark mode, and a "get the app" screen on phones. Plan: [Web recipes redesign](specs/web-recipes-redesign.md).
+- [ ] **Mobile Home "Most cooked" section** — Show recipes whose cook count (past meal-plan days, see [GLOSSARY.md](../GLOSSARY.md)) is above zero, most cooked first. Uses the cook-count endpoint from the web recipes redesign.
+- [ ] **Web Home** — No web home page exists yet; design it (App – Home canvas) and show cook counts there.
+- [ ] **Drop the manual recipe order column** — After drag reordering is removed in the web recipes redesign and that release is live, drop the stored order column.
 
 - [ ] **Multiple meals per day** — Support breakfast, lunch, dinner, and leftovers instead of a single recipe for each date.
 - [ ] **Round up fractional shopping-list quantities** — Display purchasable whole-item amounts while retaining the precise underlying quantity to prevent over-buying.

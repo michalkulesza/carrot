@@ -1,5 +1,7 @@
 # Recipes table, tag bar & next-meal sidebar redesign (web)
 
+> Superseded by [web-recipes-redesign.md](../web-recipes-redesign.md). The pending visual check is folded into its verification step.
+
 Status legend: ☐ todo · ◐ in progress · ☑ done
 
 ## Context

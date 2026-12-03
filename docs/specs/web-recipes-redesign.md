@@ -1,0 +1,579 @@
+# Web redesign: app shell and Recipes page
+
+Status: planned · Branch: `web-redesign` · Status legend: ☐ todo · ◐ in progress · ☑ done
+
+## Context
+
+Implements the redesigned desktop web app from the claude.ai design project
+(artifact `QoRQGAvyX7tzj94kmzCZ1a`). **App Screens → Recipes** is the source of truth. The
+**App – Recipes** canvas adds detail on the options picked there (M1 Stone sidebar, Q1 search,
+H1 household dropdown, C1 account menu, J1 sidebar activity, R4 list + preview, F2 Sort & filter
+card, G1 grid, M1 row menu, M2 multi-select, A1 Add recipe, E1–E3 empty states, L1 first load,
+D1/D2 dark mode). Phone-sized screens get **W1 · Photo + glass** from the **App – Home** canvas.
+
+Terms used here are defined in [GLOSSARY.md](../../GLOSSARY.md): **Recipe library**,
+**Recipe preview**, **Recipe details**, **Cook count**, **Household**.
+
+Supersedes [recipes-table-redesign.md](completed/recipes-table-redesign.md). Also covers the
+TODO item "Visual recipe library / grid view".
+
+## Decisions
+
+| Topic | Decision |
+| --- | --- |
+| Scope | App shell + **Recipe library** page, including the **Recipe preview**. **Recipe details** is out of scope (its web artboard has no picked design yet). |
+| Source of truth | App Screens. App – Recipes only for detail on picked options. Anything not decided below follows App Screens exactly; anything that can't is flagged as an open question in its section. |
+| Shell | Sidebar, household dropdown, account menu, activity cards and Tonight card are in scope and change every signed-in page. |
+| Phone-sized screens (< `md`) | No redesign. Show W1 "get the app" screen; "Continue in browser" shows today's phone layout unchanged. |
+| Dark mode | In scope, for every signed-in page plus sign-in/sign-up. Marketing and shared recipe links (`/r/:token`) stay light. Theme saved per browser, default Auto. |
+| Font | Whole web app switches from Nunito to the system font stack. |
+| Tonight card | "TONIGHT" kicker, photo, title, Start cooking. No cook name, no clock time, no cooking time. |
+| Sidebar counts | Recipes = recipes in the **Recipe library**; Shopping = unticked items. Meal plan has no count. |
+| Home, Help & feedback | Shown in the sidebar with normal styling, no destination yet. |
+| Sort | Recently added (default), Name A–Z, Cooking time, Calories, Most cooked. Column-header sorting and drag reordering are removed. |
+| Most cooked | Sorts by **Cook count** (derived from past meal-plan days, see B1). All recipes stay visible; ties fall back to Recently added. The count is not displayed yet. |
+| Filters | Sort & filter card has all seven groups (Meal, Time, Diet, Protein, Carb, Cuisine, Method). Dish type stays as the chip row. |
+| Carrot AI results | No explanation line; same meta line as regular matches, under a "Carrot AI" heading. |
+| Filters match nothing | "No recipes match all N filters", "Remove '<last added filter>'", "Ask Carrot AI" (runs a Carrot AI search with the active filters as words). No explanation text. |
+| Row / bulk actions | Duplicate, Move to household…, Add to household… are new. Bulk bar: Select all, Plan, Add to list, Move to household…, Add to household…, Delete. |
+| Add recipe | Link, Write it yourself, Paste text, plus Photo (kept). No "Found" preview step; no "Save to" picker — always the current household. |
+| Imports, timers | Sidebar Imports card replaces the import cards on the Recipes page. A timer click returns to where the timer was started. |
+| Preview actions | Plan = existing meal-plan picker; Add to list = all ingredients at default servings with toast + Undo; Cook = cook mode; Open full recipe = current **Recipe details**. |
+| List / grid | Remembered per browser, default list. |
+| Shipping | One branch `web-redesign`, commit per section, merged to master when the shell and Recipes page are complete. |
+
+## Section template
+
+Every section uses the same headings: **Design** (from App Screens), **Today** (current code and
+files that change), **Backend**, **Text** (new strings, added to all 7 locales: en, pl, de, fr,
+es, it, pt), **States** (loading / empty / error), **Repeat clicks** (what prevents duplicate
+work), **Done when** (checklist).
+
+---
+
+## Backend tasks
+
+Backend sections land first; the UI sections that need them say so.
+
+### B1 · Cook count ☐
+
+**Design:** the "Most cooked" sort option (F2). Nothing displays the number yet.
+
+**Today:** nothing records cooking. `meal_plan_entries` (date, recipe, household) is never pruned,
+so the full history exists.
+
+**Backend:**
+- **Cook count** = number of distinct dates before the client's local today on which the recipe
+  appears in the current household's meal plan.
+- New endpoint `GET /api/recipes/cook-counts?today=YYYY-MM-DD` → `{ [recipeId]: count }` for the
+  active household, only recipes with count > 0. One grouped query
+  (`COUNT(DISTINCT date) … WHERE household_id = :h AND date < :today GROUP BY recipe_id`).
+- Validate `today` (ISO date, within ±1 day of server UTC date to tolerate time zones).
+- No new table, no backfill: adding a past entry counts immediately, removing one takes it away.
+
+**Text:** none.
+
+**States:** web treats a failed request as "all zero" (sort falls back to Recently added) and
+logs it.
+
+**Repeat clicks:** read-only.
+
+**Done when:**
+- ☐ Endpoint + pytest: distinct days, today excluded, other household's plan ignored, deleted
+  entries not counted.
+- ☐ Shared client + `useCookCounts` hook in `packages/shared`, query key includes `today` and
+  household; invalidated on meal-plan changes.
+
+### B2 · Duplicate recipe ☐
+
+**Design:** "Duplicate" in the row menu (M1).
+
+**Backend:** `POST /api/recipes/{id}/duplicate` creates an independent copy in the active
+household titled "<name> (copy)" with photo, components, ingredients, steps, taxonomy, tags and
+notes. Not linked to the original. Queues embedding and allergen check like a new recipe. Accepts
+an `Idempotency-Key` header so a retried request returns the same copy.
+
+**Text:** copy suffix `recipes.copySuffix` "(copy)"; toast `recipes.duplicated` "Recipe duplicated".
+
+**Done when:**
+- ☐ Endpoint + pytest (fields copied, image reused or copied in R2, idempotent retry).
+- ☐ Shared client + mutation.
+
+### B3 · Move to / Add to household ☐
+
+**Design:** "Move to household…" and "Add to household…" in the row menu and bulk bar.
+
+**Today:** `PUT /api/recipes/{id}/households` sets the full list of households;
+`DELETE /api/recipes/{id}/households/{household_id}` removes one (meal-plan entries are left
+as they are).
+
+**Backend:**
+- Bulk-capable endpoints: `POST /api/recipes/households/add` `{ recipe_ids, household_id }` and
+  `POST /api/recipes/households/move` `{ recipe_ids, from_household_id, to_household_id }`.
+  Membership checked for both households. Both are idempotent (adding to a household that already
+  has the recipe is a no-op; moving to one that has it just removes it from the source).
+- Move keeps meal-plan entries in the old household (current behaviour).
+- `GET /api/recipes/planned-days?ids=…&from=YYYY-MM-DD` → per-recipe count of planned days today
+  or later in the current household, for the move confirmation.
+- Broadcasts `recipe_changed` to both household scopes.
+
+**Text:** see M1/M2.
+
+**Done when:**
+- ☐ Endpoints + pytest (membership, idempotency, both scopes notified).
+- ☐ Shared client + mutations.
+
+### B4 · Remove manual recipe order ☐
+
+**Today:** drag reordering in `components/RecipesTable` calls `PATCH /api/recipes/order`; only
+the web uses it.
+
+**Backend:** remove the endpoint, `reorderRecipes` from `packages/shared/src/api/client.ts` and
+the hook in `packages/shared/src/hooks/useRecipes.ts`. The stored order column is dropped in a
+**later release**, once nothing reads it (tracked in TODO.md).
+
+**Done when:**
+- ☐ Endpoint, client, hook and web drag code removed; tests updated.
+- ☐ TODO.md entry for dropping the column.
+
+### B5 · Bulk delete ☐
+
+**Design:** "Delete" in the bulk bar.
+
+**Backend:** `POST /api/recipes/delete` `{ recipe_ids }` with the same rules as the single
+delete; already-deleted ids are ignored so retries succeed.
+
+**Done when:**
+- ☐ Endpoint + pytest.
+- ☐ Shared client + mutation.
+
+---
+
+## UI sections
+
+### 1 · Design tokens and typography ☐
+
+**Design:** warm neutral palette from `project/design.md` (ink `#1C1C1E`, cards `#F7F5F2`,
+controls `#EFEBE6`, action orange `#CF6528`, orange text `#A9521D`, tint `#FCEBDD`, dividers
+`#E6DFD6` / `#E8E2DB`, error, success, allergen, note colours), Stone sidebar colours and the
+espresso active colour from App Screens, radii 20 / 14 / 10 px, 4-px spacing scale, system font
+stack, tabular numerals for numbers.
+
+**Today:** `apps/web/src/index.css` `@theme` holds the current palette, macro colours and
+`--font-nunito`.
+
+**Plan:** define every colour as a semantic token (`--color-surface`, `--color-surface-card`,
+`--color-control`, `--color-ink`, `--color-ink-secondary`, `--color-action`, …) with a light and
+a dark value (dark values from D1/D2), switched by a `data-theme` attribute on `<html>`. Replace
+Nunito everywhere with the system stack and remove the Nunito font loading. Components use only
+semantic tokens, no hex values.
+
+**Text:** none.
+
+**Done when:**
+- ☐ Tokens for light and dark defined; old tokens that are no longer used removed.
+- ☐ Nunito removed (CSS, font files/links, `font-nunito` classes).
+- ☐ Every page still renders legibly in light mode before later sections restyle it.
+
+### 2 · Sidebar ☐
+
+**Design (M1 · Stone):** logo; household card (avatar, name, member avatars) opening H1; nav
+Home, Recipes (count), Meal plan, Shopping (count), Settings with the espresso active item;
+activity cards (section 5); Tonight card (section 6); Help & feedback; user row with name and
+settings cog opening C1. When a **Recipe preview** opens, the sidebar folds to an icon rail and
+the Tonight card shrinks to its photo.
+
+**Today:** `components/Sidebar/index.tsx` (+ `SidebarLink`, `HouseholdButtonSkeleton`),
+`components/AppShell.tsx`, `components/HouseholdSwitcher.tsx`, `components/NextMealCard.tsx`.
+
+**Backend:** none (Recipes count from the library query, Shopping count from the shopping list
+query).
+
+**Text:** `nav.home`, `nav.helpFeedback` (reuse existing nav keys where they exist).
+
+**States:** household card and counts show skeletons while loading; counts are hidden on error.
+
+**Repeat clicks:** nav links are idempotent; the fold animation ignores clicks while running.
+
+**Done when:**
+- ☐ Layout, colours and active state match App Screens.
+- ☐ Home and Help & feedback shown with normal styling and no destination.
+- ☐ Recipes and Shopping counts; no Meal plan count.
+- ☐ Folds to icons when a preview opens, unfolds when it closes.
+- ☐ Keyboard: every item reachable and labelled.
+
+### 3 · Household dropdown (H1) ☐
+
+**Design:** popover from the household card listing households (avatar, name, "3 members · 125
+recipes"), the current one ticked; then Invite people, Household settings, Create household.
+
+**Today:** `components/HouseholdSwitcher.tsx`, `pages/SettingsPage/HouseholdsSection.tsx`,
+`CreateHouseholdModal.tsx`.
+
+**Backend:** check `GET /households` returns member and recipe counts; add them if not.
+
+**Text:** `households.membersAndRecipes` "{{members}} members · {{recipes}} recipes",
+`households.justYou` "Just you · {{recipes}} recipes".
+
+**States:** loading rows; error row with retry.
+
+**Repeat clicks:** switching ignores clicks while a switch is in flight.
+
+**Done when:**
+- ☐ Switch, invite, settings and create all work from the dropdown.
+- ☐ Closes on Escape and outside click; focus returns to the card.
+
+### 4 · Account menu (C1) ☐
+
+**Design:** popover from the cog: user name and role ("Admin · Limburger"), Profile, Settings,
+Theme (Light / Dark / Auto segmented), Units (Metric / US segmented), Sign out.
+
+**Today:** settings in `pages/SettingsPage/AccountSection.tsx`; `unit_system` preference exists
+(`usePreferences`); no theme.
+
+**Backend:** none (units use the existing preference).
+
+**Text:** `account.theme`, `account.themeLight`, `account.themeDark`, `account.themeAuto`,
+`account.units`, `account.unitsMetric`, `account.unitsUS`, `account.profile` (reuse existing keys
+where present).
+
+**States:** units change is optimistic, rolled back with a toast on error.
+
+**Repeat clicks:** segmented controls ignore re-selecting the active value; sign-out reuses the
+existing confirmation.
+
+**Done when:**
+- ☐ Theme saved per browser (default Auto, follows `prefers-color-scheme`) and applied before
+  first paint (no flash).
+- ☐ Units switch updates the preference.
+- ☐ Profile and Settings navigate; Sign out works.
+
+### 5 · Sidebar activity cards (J1) ☐
+
+**Design:** two small white cards above Tonight: **Timers** ("2 running", each with name, ticking
+time and a draining ring) and **Imports** ("1 of 3", rows reading / waiting / saved).
+
+**Today:** timers in `context/TimerContext.tsx` (`TimerEntry` has recipe, component and step);
+imports shown by `pages/RecipesPage/ImportJobCards.tsx` / `ImportJobCard.tsx` via `useImportJobs`.
+
+**Backend:** none.
+
+**Plan:**
+- `TimerEntry` gains `origin: 'view' | 'cook'`. Clicking a timer opens **Recipe details**
+  scrolled to that step (`view`) or cook mode on that step (`cook`).
+- When a timer's recipe is deleted (recipe stream event or 404), the timer is removed.
+- The Imports card replaces the import cards on the Recipes page; retry, review duplicate and
+  dismiss keep working from the card.
+
+**Text:** `activity.timers`, `activity.running` "{{count}} running", `activity.imports`,
+`activity.importsProgress` "{{done}} of {{total}}", import status labels (reuse existing).
+
+**States:** cards hidden when there are no timers / imports.
+
+**Repeat clicks:** retry uses the existing import retry guard.
+
+**Done when:**
+- ☐ Timers tick and rings drain; click returns to the right place for both origins.
+- ☐ Timer removed when its recipe is deleted.
+- ☐ Imports card shows all states; Recipes page import cards removed.
+
+### 6 · Tonight card ☐
+
+**Design:** espresso card: "TONIGHT" kicker, photo, recipe title, orange "Start cooking". Shrinks
+to its photo when the sidebar folds.
+
+**Today:** `components/NextMealCard.tsx`, `NextMealCardSkeleton.tsx`, `NextMealCardLabel.tsx`.
+
+**Backend:** none (existing next-meal query).
+
+**Text:** `tonight.kicker` "Tonight", reuse `startCooking`.
+
+**States:** skeleton while loading; card hidden when nothing is planned tonight (keep today's
+behaviour for "tomorrow"/later if the current card shows it — confirm against App Screens).
+
+**Repeat clicks:** Start cooking navigates once.
+
+**Done when:**
+- ☐ No cook name, no clock time, no cooking time.
+- ☐ Start cooking opens cook mode for that recipe.
+
+### 7 · Page header ☐
+
+**Design:** "Recipes" title with count, search bar (section 8), orange "Add recipe", "Sort &
+filter" button with an active-count badge, list / grid toggle.
+
+**Today:** `components/PageHeader.tsx`, `pages/RecipesPage/index.tsx`, `AddRecipeFab` in
+`AppShell.tsx`.
+
+**Text:** `recipes.sortFilter` "Sort & filter", `recipes.viewList`, `recipes.viewGrid`
+(reuse `recipes.addRecipe`).
+
+**Repeat clicks:** Add recipe opens one modal; toggle is idempotent.
+
+**Done when:**
+- ☐ Badge shows the number of active filters + non-default sort.
+- ☐ List / grid choice remembered per browser, default list.
+
+### 8 · Search (Q1) ☐
+
+**Design:** search field "Search or describe a dish… 'quick, no dairy'"; typing opens a panel:
+**Matches** (title highlights, meta "35 min · Dinner · Anna") then **Carrot AI** ("ideas that
+fit", "Looking through your 125 recipes…" while loading, darker skeleton). No keyboard hints.
+
+**Today:** `pages/RecipesPage/RecipeSearchInput.tsx`, `SearchOverlay.tsx`, `SearchResultItem.tsx`,
+`useSemanticRecipeSearch` (350 ms debounce, ≥ 3 chars).
+
+**Backend:** none.
+
+**Text:** `search.placeholder`, `search.matches`, `search.carrotAi`, `search.ideasThatFit`,
+`search.lookingThrough` "Looking through your {{count}} recipes…".
+
+**States:** loading skeleton for Carrot AI only; E3 for no match + AI failure (section 18).
+
+**Repeat clicks:** debounced; stale responses ignored.
+
+**Done when:**
+- ☐ Matches first, then Carrot AI, de-duplicated; AI results use the same meta line, no
+  explanation.
+- ☐ ⌘K and other key hints removed.
+
+### 9 · Dish type chips ☐
+
+**Design:** chip row: All, Favourites (★), then dish types (Pasta, Curries, Salads, Eggs, Pizza,
+Fish, Breakfast, Bakes…). Active chip uses stone/espresso.
+
+**Today:** `pages/RecipesPage/FilterBar/**` (`FavouritesChip`, `CategoryFilterDropdown`);
+taxonomy in `packages/shared/src/taxonomy`.
+
+**Text:** reuse `taxonomy.*` labels and `recipes.filterFavourites`.
+
+**Done when:**
+- ☐ Chips map to taxonomy dish types and favourites; state in the URL like today.
+
+### 10 · Active filter chips and count ☐
+
+**Design:** removable chips for active filters ("Meal: Dinner ✕") above the list, and
+"38 of 125" count.
+
+**Today:** `FilterBar/index.tsx`, `recipes.shownOfTotal`.
+
+**Text:** `recipes.filterChip` "{{group}}: {{value}}", reuse `recipes.shownOfTotal`,
+`recipes.clearAll`.
+
+**Done when:**
+- ☐ Chips update live when filters change; ✕ removes one; Clear all when any is active.
+
+### 11 · Recipes table (list view) ☐
+
+**Design:** columns RECIPE (thumbnail, title, tags under the title), TIME, SERVES, KCAL,
+MACROS (P / F / C), BY (avatar); hover shows "Plan"; ··· opens M1. Compacts when a preview is
+open.
+
+**Today:** `components/RecipesTable/**` (sortable rows, `GripIcon`, `SortIndicator`,
+`ColHeader`, `MacroCell`, `RowMenu`, `useSortableRecipes`).
+
+**Plan:** remove drag reordering and column-header sorting (B4); order comes from the Sort &
+filter card.
+
+**Text:** reuse existing column keys; `recipes.plan` "Plan".
+
+**States:** L1 skeleton (section 18).
+
+**Done when:**
+- ☐ Matches App Screens in full and compact mode.
+- ☐ Click a row opens the preview; hover Plan opens the meal-plan picker.
+- ☐ Grip, sort indicators and `useSortableRecipes` removed.
+
+### 12 · Row menu (M1) ☐
+
+**Design:** Add to meal plan, Add to shopping list, Select, Edit, Duplicate, Move to household…,
+Add to household…, Share link, Delete.
+
+**Today:** `components/RecipesTable/RowMenu.tsx`, `pages/RecipesPage/CardMenu.tsx`,
+`DeleteRecipeModal.tsx`, `AssignToMealPlanModal.tsx`.
+
+**Backend:** B2, B3.
+
+**Plan:**
+- **Move to household…** — pick one other household; confirmation "It won't be in <household>
+  anymore." plus "It's planned on N days here." only when N (today or later, B3) > 0.
+- **Add to household…** — pick one other household; households that already have it are ticked
+  and disabled.
+- **Select** starts multi-select (M2) with this row selected.
+
+**Text:** `recipes.duplicate`, `recipes.moveToHousehold`, `recipes.addToHousehold`,
+`recipes.moveConfirmTitle`, `recipes.moveConfirmBody`, `recipes.movePlannedDays`
+"It's planned on {{count}} days here.", `recipes.select`.
+
+**Repeat clicks:** every action disables while its request runs; endpoints are idempotent.
+
+**Done when:**
+- ☐ All items work; toasts on success; errors surfaced.
+
+### 13 · Multi-select and bulk bar (M2) ☐
+
+**Design:** checkboxes on rows; floating bar "N selected", Select all, Plan, Add to list,
+Move to household…, Add to household…, Delete; ✕ clears.
+
+**Today:** none.
+
+**Backend:** B3, B5.
+
+**Plan:**
+- **Plan:** pick one day; all selected recipes are added to it.
+- **Add to list:** all ingredients of all selected recipes, default servings.
+- **Move / Add to household…:** as M1, for all selected.
+- **Delete:** one confirmation stating how many recipes.
+
+**Text:** `recipes.selectedCount` "{{count}} selected", `recipes.selectAll`,
+`recipes.bulkDeleteConfirm` "Delete {{count}} recipes?".
+
+**Repeat clicks:** bar buttons disable while a bulk request runs.
+
+**Done when:**
+- ☐ Select via M1 or checkbox; Escape clears; all bulk actions work and report partial failures.
+
+### 14 · Grid view (G1) ☐
+
+**Design:** photo cards with time, title, author, tags and kcal; favourite on the image.
+
+**Today:** `pages/RecipesPage/RecipeCard.tsx` (phone layout).
+
+**Done when:**
+- ☐ Grid matches App Screens; same click, menu and selection behaviour as the list.
+
+### 15 · Recipe preview (R4) ☐
+
+**Design:** clicking a recipe slides in the **Recipe preview** on the right; the list compacts
+and the sidebar folds. Shows title, "Added by Anna · from instagram.com", Plan / Add to list /
+Cook, stats (time, serves, kcal, protein), Ingredients, "Open full recipe →". Clicking another
+row switches the preview.
+
+**Today:** clicking opens `components/RecipeDetailModal`; `useOpenRecipeFromQuery.ts`.
+
+**Plan:**
+- Plan = existing meal-plan picker; Add to list = all ingredients at default servings, toast
+  with Undo; Cook = cook mode; Open full recipe = current **Recipe details**.
+- Selected recipe kept in the URL so it survives reload and back/forward.
+
+**Text:** `preview.addedBy` "Added by {{name}}", `preview.from` "from {{site}}",
+`preview.openFull` "Open full recipe", `preview.addedToList`, `common.undo`.
+
+**States:** skeleton while the recipe loads; error with retry; closes if the recipe is deleted.
+
+**Repeat clicks:** Add to list disables until done; Undo once.
+
+**Done when:**
+- ☐ Animations match App Screens; Escape closes.
+- ☐ All four actions work.
+
+### 16 · Sort & filter card (F2) ☐
+
+**Design:** floating stone-glass card on the right edge with a soft dim behind; SORT BY list
+(Recently added, Name A–Z, Cooking time, Calories, Most cooked; clicking the active one flips
+direction); then filter groups with counts; "Clear all"; "Show N recipes". Filters apply
+instantly (count, chips and badge update live). Covers the preview while open.
+
+**Today:** `FilterBar/**`, `packages/shared/src/taxonomy/filter.ts`.
+
+**Backend:** B1 for Most cooked.
+
+**Plan:** all seven groups: Meal, Time, Diet, Protein, Carb, Cuisine, Method. Sort and direction
+stored in the URL with the filters.
+
+**Text:** `recipes.sortBy` (exists), `sort.recent`, `sort.name`, `sort.time`, `sort.kcal`,
+`sort.mostCooked`, `recipes.activeCount` "{{count}} active", `recipes.showCount`
+"Show {{count}} recipes".
+
+**Done when:**
+- ☐ Sorting works for all five options; Most cooked ties fall back to Recently added.
+- ☐ Live filter counts per option.
+- ☐ Escape and the dim close the card.
+
+### 17 · Add recipe modal (A1) ☐
+
+**Design:** "Add a recipe — Paste a link and Carrot does the rest." Link field first; OR; Write
+it yourself; Paste recipe text.
+
+**Today:** `components/AddRecipeModal/**` (url, image, text modes).
+
+**Plan:** link first, then Write it yourself, Paste text and Photo. Pasting a link starts the
+import immediately; progress shows in the sidebar Imports card. No "Found" preview, no "Save to"
+picker (current household).
+
+**Text:** `addRecipe.title`, `addRecipe.subtitle`, `addRecipe.writeYourself`,
+`addRecipe.blankRecipe`, `addRecipe.pasteText`, `addRecipe.fromNotes` (reuse existing where
+present).
+
+**Repeat clicks:** Import disables after the first click; duplicate detection keeps working.
+
+**Done when:**
+- ☐ All four ways work; modal closes after starting an import.
+
+### 18 · Page states (L1, E1, E2, E3) ☐
+
+**Design:**
+- **L1 first load:** skeleton rows.
+- **E1 no recipes:** "Your recipe box is empty", Paste a link / Write a recipe, source icons.
+- **E2 filters match nothing:** "No recipes match all N filters", "Remove '<last added filter>'",
+  "Ask Carrot AI" (runs a Carrot AI search with the active filters as words). No explanation.
+- **E3 search, no match + AI failed:** "No recipe called '<query>' yet."; "Carrot AI couldn't
+  answer"; offline variant "Looks like you're offline. Matches still work."; Try again. No
+  "Import from a link".
+
+**Today:** `RecipesLoadingSkeleton.tsx`, `NoRecipesEmptyState.tsx`,
+`NoMatchingRecipesEmptyState.tsx`.
+
+**Text:** keys for every string above, with `{{count}}`, `{{filter}}`, `{{query}}`.
+
+**Done when:**
+- ☐ Each state matches App Screens in light and dark.
+
+### 19 · Dark mode (D1, D2) ☐
+
+**Design:** D1 (Recipes, dark) and D2 (Search, dark).
+
+**Plan:** dark values for every semantic token (section 1); applies to every signed-in page,
+the existing **Recipe details** modal and cook mode, sign-in and sign-up. Marketing and `/r/:token`
+forced light. Images, shadows and glass effects tuned for dark.
+
+**Done when:**
+- ☐ Recipes and search match D1/D2.
+- ☐ Other pages checked for contrast (WCAG AA) and no hard-coded light colours.
+
+### 20 · Phone-sized screens: get the app (W1) ☐
+
+**Design (App – Home → W1 · Photo + glass):** full-screen food photo with a slow zoom, dark glass
+card "Carrot lives on your phone", short pitch, App Store button, "Continue in browser".
+
+**Today:** phone widths render `BottomNav` and the card list.
+
+**Plan:**
+- Shown below `md` on app pages, signed in or out. Not on `/r/:token` or marketing.
+- App Store button only (Google Play added when Android ships).
+- "Continue in browser" closes W1 and shows today's phone layout unchanged; the choice is
+  remembered per browser.
+- Respects `prefers-reduced-motion` (no zoom).
+
+**Text:** `getApp.title`, `getApp.body`, `getApp.appStore`, `getApp.continueInBrowser`.
+
+**Done when:**
+- ☐ Appears only where intended; dismissal persists.
+
+---
+
+## Order of work
+
+1. Section 1 (tokens, font) → 19 (dark-mode token values) so later sections are built in both themes.
+2. Backend B1–B5.
+3. Shell: 2, 3, 4, 5, 6.
+4. Recipes page: 7, 8, 9, 10, 11, 14, 15, 16, 12, 13, 17, 18.
+5. Section 20 (W1).
+6. Verify: `tsc`, eslint, web build, i18n key tests, pytest; visual check against App Screens in
+   light and dark; then merge `web-redesign` to master.
+
+## Follow-ups (TODO.md)
+
+- Mobile Home "Most cooked" section: recipes with **Cook count** > 0 only.
+- Web Home (later), where the cook count will also be shown.
+- Drop the stored manual recipe order column after B4 has shipped.
