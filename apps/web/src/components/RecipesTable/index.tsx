@@ -1,13 +1,10 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { DndContext, closestCenter } from '@dnd-kit/core'
-import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import type { RecipeOut } from '@carrot/shared/types'
 import ColHeader from './ColHeader'
-import GripIcon from './GripIcon'
-import SortableRow from './SortableRow'
+import RecipeRow from './RecipeRow'
 import { getMacroMax, getTableColumns, getTableMinWidth } from './helpers'
-import { useSortableRecipes } from './useSortableRecipes'
+import { useRecipesSort } from './useRecipesSort'
 
 interface RecipesTableProps {
   recipes: RecipeOut[]
@@ -27,8 +24,7 @@ const RecipesTable = ({
   onToggleFavourite,
 }: RecipesTableProps) => {
   const { t } = useTranslation()
-  const { sort, displayed, sensors, handleDragEnd, toggleSort } =
-    useSortableRecipes(recipes)
+  const { sort, displayed, toggleSort } = useRecipesSort(recipes)
 
   const macroMax = useMemo(() => getMacroMax(displayed), [displayed])
   const cols = getTableColumns(showAddedBy)
@@ -41,12 +37,6 @@ const RecipesTable = ({
           className="sticky top-0 z-10 grid items-center gap-4 border-b border-control bg-surface-raised px-5 py-3"
           style={{ gridTemplateColumns: cols }}
         >
-          <div
-            className="flex items-center justify-center text-ink-placeholder"
-            title={t('recipes.dragToReorder')}
-          >
-            <GripIcon />
-          </div>
           <div />
           <div />
           <ColHeader
@@ -115,30 +105,19 @@ const RecipesTable = ({
           <div className="sticky right-0 z-[1] bg-surface-raised" />
         </div>
 
-        <DndContext
-          sensors={sensors}
-          collisionDetection={closestCenter}
-          onDragEnd={handleDragEnd}
-        >
-          <SortableContext
-            items={displayed.map((r) => r.id)}
-            strategy={verticalListSortingStrategy}
-          >
-            {displayed.map((recipe) => (
-              <SortableRow
-                key={recipe.id}
-                recipe={recipe}
-                showAddedBy={showAddedBy}
-                cols={cols}
-                macroMax={macroMax}
-                onView={() => onView(recipe)}
-                onEdit={() => onEdit(recipe)}
-                onDelete={() => onDelete(recipe)}
-                onToggleFavourite={() => onToggleFavourite(recipe)}
-              />
-            ))}
-          </SortableContext>
-        </DndContext>
+        {displayed.map((recipe) => (
+          <RecipeRow
+            key={recipe.id}
+            recipe={recipe}
+            showAddedBy={showAddedBy}
+            cols={cols}
+            macroMax={macroMax}
+            onView={() => onView(recipe)}
+            onEdit={() => onEdit(recipe)}
+            onDelete={() => onDelete(recipe)}
+            onToggleFavourite={() => onToggleFavourite(recipe)}
+          />
+        ))}
       </div>
     </div>
   )

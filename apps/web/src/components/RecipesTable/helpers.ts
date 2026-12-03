@@ -70,7 +70,6 @@ export const applySortRows = (rows: RecipeOut[], sort: Sort): RecipeOut[] => {
 
 // Fixed tracks sized for the longest locale header label (e.g. "Hinzugef�gt von", "Gospodarstwo").
 const getTableTracks = (showAddedBy: boolean): number[] => [
-  20,
   24,
   56,
   160,
@@ -85,7 +84,7 @@ const getTableTracks = (showAddedBy: boolean): number[] => [
   120,
   24,
 ]
-const TITLE_TRACK_INDEX = 3
+const TITLE_TRACK_INDEX = 2
 const TABLE_COLUMN_GAP_PX = 16
 const TABLE_PADDING_X_PX = 40
 

@@ -467,15 +467,6 @@ export const createApiClient = (config: ApiClientConfig) => {
     return res.json() as Promise<{ is_favourite: boolean }>;
   };
 
-  const reorderRecipes = async (ids: string[]): Promise<void> => {
-    const res = await apiFetch("/api/recipes/order", {
-      method: "PATCH",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ids }),
-    });
-    if (!res.ok) throw new Error("Failed to reorder recipes");
-  };
-
   const importRecipes = async (file: File): Promise<{ imported: number }> => {
     const form = new FormData();
     form.append("file", file);
@@ -1364,7 +1355,6 @@ export const createApiClient = (config: ApiClientConfig) => {
     addRecipesToHousehold,
     moveRecipesToHousehold,
     toggleFavourite,
-    reorderRecipes,
     importRecipes,
     uploadThumbnail,
     listMealPlan,

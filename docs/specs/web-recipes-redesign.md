@@ -142,7 +142,7 @@ with 0 days are omitted.
   `useRecipePlannedDays(recipeIds, householdId)` from `hooks/useRecipePlannedDays` returns
   `plannedDays` keyed by recipe id).
 
-### B4 · Remove manual recipe order ☐
+### B4 · Remove manual recipe order ☑
 
 **Today:** drag reordering in `components/RecipesTable` calls `PATCH /api/recipes/order`; only
 the web uses it.
@@ -151,9 +151,12 @@ the web uses it.
 the hook in `packages/shared/src/hooks/useRecipes.ts`. The stored order column is dropped in a
 **later release**, once nothing reads it (tracked in TODO.md).
 
+Nothing reads `position` anymore: `GET /api/recipes` and `/mine` sort newest first
+(`created_at desc, id desc`), and household detach copies no longer carry it.
+
 **Done when:**
-- ☐ Endpoint, client, hook and web drag code removed; tests updated.
-- ☐ TODO.md entry for dropping the column.
+- ☑ Endpoint, client, hook and web drag code removed; tests updated.
+- ☑ TODO.md entry for dropping the column.
 
 ### B5 · Bulk delete ☐
 

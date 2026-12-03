@@ -647,10 +647,6 @@ class LinkedRecipeImportOut(BaseModel):
     job_id: uuid.UUID | None = None
 
 
-class RecipeOrderRequest(BaseModel):
-    ids: list[uuid.UUID]
-
-
 class RecipeDuplicateRequest(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=300)
 

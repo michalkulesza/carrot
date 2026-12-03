@@ -230,7 +230,6 @@ async def _detach_member(session: AsyncSession, household_id: uuid.UUID, user_id
             allergen_status=recipe.allergen_status,
             allergens_complete=recipe.allergens_complete,
             notes=recipe.notes,
-            position=recipe.position,
             created_at=recipe.created_at,
             updated_at=datetime.utcnow(),
             taxonomy_version=recipe.taxonomy_version,

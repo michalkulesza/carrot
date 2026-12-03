@@ -183,11 +183,6 @@ export const useRecipes = (enabled = true, staleTime?: number) => {
     },
   })
 
-  const reorder = useMutation({
-    mutationFn: api.reorderRecipes,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['recipes'] }),
-  })
-
   const toggleFavourite = useMutation({
     mutationFn: api.toggleFavourite,
     onMutate: async (id: string) => {
@@ -260,7 +255,6 @@ export const useRecipes = (enabled = true, staleTime?: number) => {
     update,
     remove,
     duplicate,
-    reorder,
     toggleFavourite,
     dismissIssue,
     importCsv,

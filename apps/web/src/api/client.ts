@@ -65,7 +65,6 @@ export const {
   setRecipeHouseholds,
   removeRecipeFromHousehold,
   toggleFavourite,
-  reorderRecipes,
   importRecipes,
   uploadThumbnail,
   listMealPlan,

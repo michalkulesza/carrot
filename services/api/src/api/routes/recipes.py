@@ -38,7 +38,6 @@ from api.models import (
     RecipePublicShare,
     RecipePublicShareOut,
     RecipeEmbedding,
-    RecipeOrderRequest,
     RecipeOut,
     RelatedRecipeRequest,
     RecipeSaveRequest,
@@ -609,7 +608,7 @@ async def list_recipes(
     result = await session.execute(
         select(Recipe)
         .where(_recipe_filter(household_id), _not_awaiting_children())
-        .order_by(Recipe.position.asc().nullslast(), Recipe.created_at.desc())
+        .order_by(Recipe.created_at.desc(), Recipe.id.desc())
     )
     recipes = result.scalars().all()
     favourite_ids = await _get_favourite_ids(session, user.id)
@@ -629,7 +628,7 @@ async def list_my_recipes(
     result = await session.execute(
         select(Recipe)
         .where(Recipe.author_id == user.id, _not_awaiting_children())
-        .order_by(Recipe.created_at.desc())
+        .order_by(Recipe.created_at.desc(), Recipe.id.desc())
     )
     recipes = result.scalars().all()
     favourite_ids = await _get_favourite_ids(session, user.id)
@@ -782,26 +781,6 @@ async def save_recipe(
     await broadcaster.publish(scope, {"type": "recipe_changed", "id": str(recipe.id)})
 
     return _build_recipe_out(recipe, household_ids=[household_id], viewer_allergens=await _viewer_allergens(session, user, household_id))
-
-
-@router.patch("/order", status_code=204)
-async def reorder_recipes(
-    body: RecipeOrderRequest,
-    user: User = Depends(current_active_user),
-    session: AsyncSession = Depends(get_async_session),
-    household_id: uuid.UUID = Depends(get_active_household_id),
-) -> None:
-    for position, recipe_id in enumerate(body.ids):
-        result = await session.execute(
-            select(Recipe).where(_recipe_write_filter(household_id, recipe_id))
-        )
-        recipe = result.scalar_one_or_none()
-        if recipe is not None:
-            recipe.position = position
-    await session.commit()
-
-    scope = get_scope_key("recipes", user.id, household_id)
-    await broadcaster.publish(scope, {"type": "recipe_changed"})
 
 
 @router.get("/{recipe_id}", response_model=RecipeOut)
