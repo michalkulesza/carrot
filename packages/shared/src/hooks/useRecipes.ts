@@ -132,6 +132,12 @@ const subscribeToRecipeChanges = (api: RecipeStreamApi, qc: QueryClient) => {
   }
 }
 
+interface MoveToHouseholdInput {
+  recipeIds: string[]
+  fromHouseholdId: string
+  toHouseholdId: string
+}
+
 export const useRecipes = (enabled = true, staleTime?: number) => {
   const api = useApiClient()
   const qc = useQueryClient()
@@ -232,6 +238,18 @@ export const useRecipes = (enabled = true, staleTime?: number) => {
     },
   })
 
+  const addToHousehold = useMutation({
+    mutationFn: ({ recipeIds, householdId }: { recipeIds: string[]; householdId: string }) =>
+      api.addRecipesToHousehold(recipeIds, householdId),
+    onSuccess: invalidateRecipesAndHouseholds,
+  })
+
+  const moveToHousehold = useMutation({
+    mutationFn: ({ recipeIds, fromHouseholdId, toHouseholdId }: MoveToHouseholdInput) =>
+      api.moveRecipesToHousehold(recipeIds, fromHouseholdId, toHouseholdId),
+    onSuccess: invalidateRecipesAndHouseholds,
+  })
+
   return {
     recipes: query.data ?? [],
     isLoading: query.isLoading,
@@ -248,6 +266,8 @@ export const useRecipes = (enabled = true, staleTime?: number) => {
     importCsv,
     setHouseholds,
     removeFromHousehold,
+    addToHousehold,
+    moveToHousehold,
   }
 }
 

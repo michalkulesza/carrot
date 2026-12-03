@@ -31,6 +31,9 @@ from api.models import (
     RecipeDuplicateRequest,
     RecipeDuplication,
     RecipeSourceEvidence,
+    MAX_BULK_RECIPE_IDS,
+    RecipeHouseholdsAddRequest,
+    RecipeHouseholdsMoveRequest,
     RecipeHouseholdsRequest,
     RecipePublicShare,
     RecipePublicShareOut,
@@ -432,6 +435,48 @@ async def recipe_cook_counts(
 ) -> dict[str, int]:
     parsed_today = _parse_cook_counts_today(today, datetime.now(timezone.utc).date())
     result = await session.execute(_cook_counts_statement(household_id, parsed_today))
+
+    return {str(recipe_id): count for recipe_id, count in result.all() if count > 0}
+
+
+def _parse_recipe_ids(value: str) -> list[uuid.UUID]:
+    try:
+        recipe_ids = list(dict.fromkeys(uuid.UUID(part.strip()) for part in value.split(",") if part.strip()))
+    except ValueError:
+        raise HTTPException(status_code=400, detail="Invalid recipe id")
+
+    if len(recipe_ids) > MAX_BULK_RECIPE_IDS:
+        raise HTTPException(status_code=400, detail="Too many recipe ids")
+
+    return recipe_ids
+
+
+def _planned_days_statement(household_id: uuid.UUID, recipe_ids: list[uuid.UUID], from_date: DateType):
+    return (
+        select(MealPlanEntry.recipe_id, func.count(MealPlanEntry.date.distinct()))
+        .where(
+            MealPlanEntry.household_id == household_id,
+            MealPlanEntry.recipe_id.in_(recipe_ids),
+            MealPlanEntry.date >= from_date,
+        )
+        .group_by(MealPlanEntry.recipe_id)
+    )
+
+
+@router.get("/planned-days")
+async def recipe_planned_days(
+    ids: str = Query(...),
+    from_: str = Query(..., alias="from"),
+    user: User = Depends(current_active_user),
+    session: AsyncSession = Depends(get_async_session),
+    household_id: uuid.UUID = Depends(get_active_household_id),
+) -> dict[str, int]:
+    recipe_ids = _parse_recipe_ids(ids)
+    from_date = _parse_cook_counts_today(from_, datetime.now(timezone.utc).date())
+    if not recipe_ids:
+        return {}
+
+    result = await session.execute(_planned_days_statement(household_id, recipe_ids, from_date))
 
     return {str(recipe_id): count for recipe_id, count in result.all() if count > 0}
 
@@ -1180,6 +1225,104 @@ async def remove_recipe_from_household(
 
     scope = get_scope_key("recipes", user.id, household_id)
     await broadcaster.publish(scope, {"type": "recipe_changed", "id": str(recipe_id)})
+
+
+def _require_member_of(member_household_ids: set[uuid.UUID], *household_ids: uuid.UUID) -> None:
+    if any(household_id not in member_household_ids for household_id in household_ids):
+        raise HTTPException(status_code=403, detail="Not a member of this household")
+
+
+async def _require_accessible_recipes(
+    session: AsyncSession, recipe_ids: list[uuid.UUID], user_id: uuid.UUID, member_household_ids: set[uuid.UUID]
+) -> None:
+    in_member_household = exists(
+        select(recipe_households_table.c.recipe_id).where(
+            recipe_households_table.c.recipe_id == Recipe.id,
+            recipe_households_table.c.household_id.in_(member_household_ids),
+        )
+    )
+    result = await session.execute(
+        select(Recipe.id).where(Recipe.id.in_(recipe_ids), or_(Recipe.author_id == user_id, in_member_household))
+    )
+    if {row[0] for row in result} != set(recipe_ids):
+        raise HTTPException(status_code=404, detail="Recipe not found")
+
+
+async def _link_recipes_to_household(session: AsyncSession, recipe_ids: list[uuid.UUID], household_id: uuid.UUID) -> None:
+    added_at = datetime.utcnow()
+    rows = [{"recipe_id": recipe_id, "household_id": household_id, "added_at": added_at} for recipe_id in recipe_ids]
+    await session.execute(
+        pg_insert(recipe_households_table).values(rows).on_conflict_do_nothing(index_elements=["recipe_id", "household_id"])
+    )
+
+
+async def _publish_recipes_changed(
+    user_id: uuid.UUID, household_ids: set[uuid.UUID], recipe_ids: list[uuid.UUID]
+) -> None:
+    for household_id in household_ids:
+        scope = get_scope_key("recipes", user_id, household_id)
+        for recipe_id in recipe_ids:
+            await broadcaster.publish(scope, {"type": "recipe_changed", "id": str(recipe_id)})
+
+
+async def _affected_household_ids(
+    session: AsyncSession, recipe_ids: list[uuid.UUID], *household_ids: uuid.UUID
+) -> set[uuid.UUID]:
+    household_ids_map = await _get_household_ids_map(session, recipe_ids)
+    linked = {household_id for ids in household_ids_map.values() for household_id in ids}
+    return linked | set(household_ids)
+
+
+@router.post("/households/add", status_code=204)
+async def add_recipes_to_household(
+    body: RecipeHouseholdsAddRequest,
+    user: User = Depends(current_active_user),
+    session: AsyncSession = Depends(get_async_session),
+) -> None:
+    recipe_ids = list(dict.fromkeys(body.recipe_ids))
+    member_household_ids = await _user_household_ids(session, user.id)
+    _require_member_of(member_household_ids, body.household_id)
+    await _require_accessible_recipes(session, recipe_ids, user.id, member_household_ids)
+
+    affected_household_ids = await _affected_household_ids(session, recipe_ids, body.household_id)
+    await _link_recipes_to_household(session, recipe_ids, body.household_id)
+    await session.flush()
+    await ensure_allergen_checks(session, recipe_ids)
+    await session.commit()
+
+    await _publish_recipes_changed(user.id, affected_household_ids, recipe_ids)
+
+
+@router.post("/households/move", status_code=204)
+async def move_recipes_to_household(
+    body: RecipeHouseholdsMoveRequest,
+    user: User = Depends(current_active_user),
+    session: AsyncSession = Depends(get_async_session),
+) -> None:
+    if body.from_household_id == body.to_household_id:
+        raise HTTPException(status_code=400, detail="Source and target household are the same")
+
+    recipe_ids = list(dict.fromkeys(body.recipe_ids))
+    member_household_ids = await _user_household_ids(session, user.id)
+    _require_member_of(member_household_ids, body.from_household_id, body.to_household_id)
+    await _require_accessible_recipes(session, recipe_ids, user.id, member_household_ids)
+
+    affected_household_ids = await _affected_household_ids(
+        session, recipe_ids, body.from_household_id, body.to_household_id
+    )
+    await _link_recipes_to_household(session, recipe_ids, body.to_household_id)
+    # Meal-plan entries in the source household are intentionally kept.
+    await session.execute(
+        delete(recipe_households_table).where(
+            recipe_households_table.c.recipe_id.in_(recipe_ids),
+            recipe_households_table.c.household_id == body.from_household_id,
+        )
+    )
+    await session.flush()
+    await ensure_allergen_checks(session, recipe_ids)
+    await session.commit()
+
+    await _publish_recipes_changed(user.id, affected_household_ids, recipe_ids)
 
 
 @router.get("/{recipe_id}/related", response_model=list[RecipeOut])

@@ -659,6 +659,20 @@ class RecipeHouseholdsRequest(BaseModel):
     household_ids: list[uuid.UUID]
 
 
+MAX_BULK_RECIPE_IDS = 500
+
+
+class RecipeHouseholdsAddRequest(BaseModel):
+    recipe_ids: list[uuid.UUID] = Field(min_length=1, max_length=MAX_BULK_RECIPE_IDS)
+    household_id: uuid.UUID
+
+
+class RecipeHouseholdsMoveRequest(BaseModel):
+    recipe_ids: list[uuid.UUID] = Field(min_length=1, max_length=MAX_BULK_RECIPE_IDS)
+    from_household_id: uuid.UUID
+    to_household_id: uuid.UUID
+
+
 # ── Meal Plan ─────────────────────────────────────────────────────────────────
 
 class MealPlanEntry(Base):

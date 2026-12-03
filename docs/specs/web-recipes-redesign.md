@@ -108,7 +108,7 @@ position are not copied.
 - ☑ Shared client + mutation (`useRecipes().duplicate.mutate({ id, title, idempotencyKey })`;
   create the key once per user action with `createRandomId` from `utils/randomId` and reuse it on retry).
 
-### B3 · Move to / Add to household ☐
+### B3 · Move to / Add to household ☑
 
 **Design:** "Move to household…" and "Add to household…" in the row menu and bulk bar.
 
@@ -126,11 +126,21 @@ as they are).
   or later in the current household, for the move confirmation.
 - Broadcasts `recipe_changed` to both household scopes.
 
+Built as: both endpoints return 204, take 1–500 ids (deduplicated) and are all-or-nothing: 403 if
+not a member of a named household, 404 if any recipe isn't linked to one of the user's households
+(or authored by them), 400 for a move to the same household. Events go per recipe to the target,
+the source and every other household the recipes are in. `planned-days` takes comma-separated
+`ids` (max 500) and `from` (client's today, ±1 day of the server date like `cook-counts`); recipes
+with 0 days are omitted.
+
 **Text:** see M1/M2.
 
 **Done when:**
-- ☐ Endpoints + pytest (membership, idempotency, both scopes notified).
-- ☐ Shared client + mutations.
+- ☑ Endpoints + pytest (membership, idempotency, both scopes notified).
+- ☑ Shared client + mutations (`useRecipes().addToHousehold.mutate({ recipeIds, householdId })`,
+  `useRecipes().moveToHousehold.mutate({ recipeIds, fromHouseholdId, toHouseholdId })`;
+  `useRecipePlannedDays(recipeIds, householdId)` from `hooks/useRecipePlannedDays` returns
+  `plannedDays` keyed by recipe id).
 
 ### B4 · Remove manual recipe order ☐
 
@@ -436,7 +446,10 @@ Move to household…, Add to household…, Delete; ✕ clears.
 **Plan:**
 - **Plan:** pick one day; all selected recipes are added to it.
 - **Add to list:** all ingredients of all selected recipes, default servings.
-- **Move / Add to household…:** as M1, for all selected.
+- **Move / Add to household…:** as M1, for all selected. The move confirmation says
+  "{{count}} of these recipes are planned here on upcoming days." (count = selected recipes with
+  planned days > 0 from `useRecipePlannedDays`), omitted when 0. Key
+  `recipes.moveBulkPlannedRecipes`.
 - **Delete:** one confirmation stating how many recipes.
 
 **Text:** `recipes.selectedCount` "{{count}} selected", `recipes.selectAll`,

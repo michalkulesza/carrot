@@ -25,6 +25,7 @@ import type {
   ShoppingListItemInput,
   ShoppingCategoryOrders,
   CookCounts,
+  RecipePlannedDays,
 } from "../types";
 import { ApiError } from "./errors";
 import { createRandomId } from "../utils/randomId";
@@ -427,6 +428,35 @@ export const createApiClient = (config: ApiClientConfig) => {
     await throwOnError(res, "Failed to remove recipe from household");
   };
 
+  const addRecipesToHousehold = async (
+    recipeIds: string[],
+    householdId: string,
+  ): Promise<void> => {
+    const res = await apiFetch("/api/recipes/households/add", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ recipe_ids: recipeIds, household_id: householdId }),
+    });
+    await throwOnError(res, "Failed to add recipes to household");
+  };
+
+  const moveRecipesToHousehold = async (
+    recipeIds: string[],
+    fromHouseholdId: string,
+    toHouseholdId: string,
+  ): Promise<void> => {
+    const res = await apiFetch("/api/recipes/households/move", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        recipe_ids: recipeIds,
+        from_household_id: fromHouseholdId,
+        to_household_id: toHouseholdId,
+      }),
+    });
+    await throwOnError(res, "Failed to move recipes to household");
+  };
+
   const toggleFavourite = async (
     recipeId: string,
   ): Promise<{ is_favourite: boolean }> => {
@@ -507,6 +537,16 @@ export const createApiClient = (config: ApiClientConfig) => {
     );
     if (!res.ok) throw new Error("Failed to load cook counts");
     return res.json() as Promise<CookCounts>;
+  };
+
+  const getRecipePlannedDays = async (
+    recipeIds: string[],
+    from: string,
+  ): Promise<RecipePlannedDays> => {
+    const params = new URLSearchParams({ ids: recipeIds.join(","), from });
+    const res = await apiFetch(`/api/recipes/planned-days?${params}`);
+    if (!res.ok) throw new Error("Failed to load planned days");
+    return res.json() as Promise<RecipePlannedDays>;
   };
 
   const addMealPlanEntries = async (
@@ -1321,6 +1361,8 @@ export const createApiClient = (config: ApiClientConfig) => {
     listMyRecipes,
     setRecipeHouseholds,
     removeRecipeFromHousehold,
+    addRecipesToHousehold,
+    moveRecipesToHousehold,
     toggleFavourite,
     reorderRecipes,
     importRecipes,
@@ -1329,6 +1371,7 @@ export const createApiClient = (config: ApiClientConfig) => {
     getNextMealPlanEntry,
     getNextMealPlanDay,
     getCookCounts,
+    getRecipePlannedDays,
     addMealPlanEntries,
     deleteMealPlanEntryById,
     moveMealPlanEntryById,
