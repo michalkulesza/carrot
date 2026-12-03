@@ -88,6 +88,7 @@ html {
   --color-line: rgba(255, 255, 255, 0.1);
   --color-line-strong: rgba(255, 255, 255, 0.16);
 
+  --color-action: #cf6528;
   --color-action-hover: #e3773c;
   --color-action-ink: #f3a673;
   --color-action-tint: rgba(207, 101, 40, 0.16);
@@ -168,8 +169,8 @@ html {
   --color-line: #e8e2db;
   --color-line-strong: #d6cec5;
 
-  --color-action: #cf6528;
-  --color-action-hover: #b8571f;
+  --color-action: #bb5b24;
+  --color-action-hover: #a75120;
   --color-action-foreground: #ffffff;
   --color-action-ink: #a9521d;
   --color-action-tint: #fcebdd;

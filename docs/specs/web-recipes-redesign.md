@@ -170,12 +170,17 @@ a dark value (dark values from D1/D2), switched by a `data-theme` attribute on `
 Nunito everywhere with the system stack and remove the Nunito font loading. Components use only
 semantic tokens, no hex values.
 
+**Action fill:** light-mode `--color-action` darkened from `#CF6528` (white text 3.79:1) to
+`#BB5B24` (same hue, white text 4.53:1, passes WCAG AA); hover `#A75120` (5.47:1). Orange text,
+tints and the dark-mode action values (`#CF6528` / hover `#E3773C`) are unchanged.
+
 **Text:** none.
 
 **Done when:**
 - ☑ Tokens for light and dark defined; old tokens that are no longer used removed.
 - ☑ Nunito removed (CSS, font files/links, `font-nunito` classes).
-- ☐ Every page still renders legibly in light mode before later sections restyle it.
+- ☐ Every page still renders legibly in light mode before later sections restyle it (visual
+  check still open).
 
 ### 2 · Sidebar ☐
 
@@ -616,9 +621,8 @@ card "Carrot lives on your phone", short pitch, App Store button, "Continue in b
   | Timer whose recipe was deleted (5) | Breadcrumb `timer_removed_recipe_deleted` |
   | Theme applied before first paint (4) | No Sentry (runs before init); wrapped in try/catch, falls back to light |
 
-- **Open question:** should sidebar **Help & feedback** (section 2) open Sentry's feedback form,
-  as mobile's bug-report screen does, and the floating auto-injected feedback button be removed?
-  Until decided, the item has no destination and the floating button stays.
+- Sidebar **Help & feedback** (section 2) stays a placeholder with no destination for now; the
+  floating auto-injected Sentry feedback button stays as it is.
 
 **Done when:**
 - ☐ Shared reporter used by mobile and web; mobile behaviour unchanged.
