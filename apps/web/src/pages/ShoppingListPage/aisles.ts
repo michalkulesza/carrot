@@ -9,13 +9,19 @@ export interface AisleStyle {
   dot: string
 }
 
+const aisleStyle = (token: string): AisleStyle => ({
+  bg: `var(--color-aisle-${token}-bg)`,
+  fg: `var(--color-aisle-${token}-fg)`,
+  dot: `var(--color-aisle-${token}-dot)`,
+})
+
 export const AISLE_STYLES: Record<ShoppingCategory, AisleStyle> = {
-  produce: { bg: '#E5F4EA', fg: '#2F7A4A', dot: '#3F9B62' },
-  meat_seafood: { bg: '#FDE8E8', fg: '#A83434', dot: '#D45454' },
-  dairy_eggs: { bg: '#E6EEFD', fg: '#2B5BC4', dot: '#4A7BE0' },
-  pantry: { bg: '#FEF3DC', fg: '#9A5508', dot: '#F0A43A' },
-  frozen: { bg: '#E3F5F8', fg: '#1B6B7B', dot: '#3BAFC4' },
-  other: { bg: '#F1EFF5', fg: '#4A4858', dot: '#8C8A99' },
+  produce: aisleStyle('produce'),
+  meat_seafood: aisleStyle('meat'),
+  dairy_eggs: aisleStyle('dairy'),
+  pantry: aisleStyle('pantry'),
+  frozen: aisleStyle('frozen'),
+  other: aisleStyle('other'),
 }
 
 // Lowercase, strip accents and punctuation so "Äpfel", "Brühe" and

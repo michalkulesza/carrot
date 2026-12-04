@@ -36,6 +36,7 @@ export interface AnalyticsEvents {
   allergen_substitute_restored: Record<string, never>
   allergen_substitute_failed: { reason: 'error' | 'none' }
   allergen_checking_seen: { scope: 'recipe' | 'line' }
+  theme_changed: { theme: 'light' | 'dark' | 'auto' }
 }
 
 export type AnalyticsEventName = keyof AnalyticsEvents

@@ -395,7 +395,7 @@ const RecipeViewLayout = ({
               type="button"
               onClick={onClose}
               aria-label={t('common.close')}
-              className="flex h-11 w-11 items-center justify-center rounded-full bg-white/[0.94]"
+              className="flex h-11 w-11 items-center justify-center rounded-full bg-surface-raised/[0.94]"
             >
               <ChevronDownIcon size={20} />
             </button>
@@ -407,7 +407,7 @@ const RecipeViewLayout = ({
                   ? t('recipes.removeFromFavourites')
                   : t('recipes.addToFavourites')
               }
-              className={`flex h-11 w-11 items-center justify-center rounded-full bg-white/[0.94] ${
+              className={`flex h-11 w-11 items-center justify-center rounded-full bg-surface-raised/[0.94] ${
                 recipe.is_favourite ? 'text-action' : 'text-ink-body'
               }`}
             >
@@ -430,7 +430,7 @@ const RecipeViewLayout = ({
         <button
           type="button"
           onClick={() => setIngredientsOpen(true)}
-          className="flex h-[52px] flex-1 items-center justify-center gap-2 rounded-[14px] border border-line bg-surface-raised text-base font-extrabold shadow-[0_4px_14px_rgba(40,30,20,0.08)]"
+          className="flex h-[52px] flex-1 items-center justify-center gap-2 rounded-[14px] border border-line bg-surface-raised text-base font-extrabold shadow-button"
         >
           <ListIcon size={17} />
           {t('recipes.sectionIngredients')}

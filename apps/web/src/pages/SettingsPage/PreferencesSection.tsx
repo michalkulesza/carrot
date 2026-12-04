@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { ListBox, ListBoxItem, Select, Switch } from '@heroui/react'
 import type { UnitSystem, UserPreferences } from '@carrot/shared/types'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
+import ThemePicker from '../../components/ThemePicker'
 import { LANGUAGE_CODES, WEEK_DAY_OPTIONS } from './helpers'
 
 interface PreferencesSectionProps {
@@ -137,6 +138,10 @@ const PreferencesSection = ({
               </ListBox>
             </Select.Popover>
           </Select>
+        </div>
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-sm font-medium">{t('settings.look')}</span>
+          <ThemePicker />
         </div>
         {'wakeLock' in navigator && (
           <div className="flex items-center justify-between gap-2 pt-3 border-t border-divider">

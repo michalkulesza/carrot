@@ -189,7 +189,7 @@ const ShoppingItemRow = ({
 
       {!isEditing && (
         <div
-          className={`absolute right-2.5 top-1/2 flex -translate-y-1/2 items-center gap-0.5 rounded-lg border border-line bg-surface-raised px-1 py-0.5 shadow-[0_2px_8px_rgba(40,30,20,0.1)] transition-opacity duration-150 focus-within:pointer-events-auto focus-within:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100 ${
+          className={`absolute right-2.5 top-1/2 flex -translate-y-1/2 items-center gap-0.5 rounded-lg border border-line bg-surface-raised px-1 py-0.5 shadow-row-actions transition-opacity duration-150 focus-within:pointer-events-auto focus-within:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100 ${
             toolsVisible
               ? 'pointer-events-auto opacity-100'
               : 'pointer-events-none opacity-0'

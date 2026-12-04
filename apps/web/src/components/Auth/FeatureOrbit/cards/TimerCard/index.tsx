@@ -23,7 +23,7 @@ const TimerCard = () => {
     <FeatureCard
       label={t('auth.features.timers.label')}
       icon={<TimerIcon />}
-      accentClassName="bg-red-100 text-red-800"
+      accentClassName="bg-red-100 text-red-800 dark:bg-red-400/20 dark:text-red-300"
     >
       <div className="flex items-center gap-3.5">
         <svg

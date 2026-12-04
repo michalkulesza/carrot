@@ -11,7 +11,7 @@ const WEEK = [
     className: `${DAY_CLASS} bg-linear-to-br from-green-300 to-green-600`,
   },
   { id: 'tue', className: EMPTY_DAY },
-  { id: 'wed', className: `${DAY_CLASS} bg-violet-100` },
+  { id: 'wed', className: `${DAY_CLASS} bg-violet-100 dark:bg-violet-400/25` },
   { id: 'thu', className: EMPTY_DAY },
   {
     id: 'fri',
@@ -29,7 +29,7 @@ const MealPlanCard = () => {
     <FeatureCard
       label={t('auth.features.mealPlan.label')}
       icon={<CalendarIcon />}
-      accentClassName="bg-green-100 text-green-700"
+      accentClassName="bg-green-100 text-green-700 dark:bg-green-400/20 dark:text-green-300"
     >
       <div className="grid grid-cols-7 gap-1 text-center">
         {WEEK.map(({ id, className }, index) => (

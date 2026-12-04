@@ -15,35 +15,40 @@ export const SOURCE_STYLES: Record<ImportMode, SourceStyle> = {
   url: {
     tile: 'var(--color-action-tint)',
     solid: 'var(--color-action)',
-    title: '#7A3A12',
-    hint: '#9A5A30',
+    title: 'var(--color-source-url-title)',
+    hint: 'var(--color-source-url-hint)',
     ring: 'var(--color-action)',
     soft: 'var(--color-action-tint)',
   },
   image: {
-    tile: '#EEEAFE',
-    solid: '#7C6AE0',
-    title: '#3B2F8C',
-    hint: '#5B4BC4',
-    ring: '#7C6AE0',
-    soft: '#EEEAFE',
+    tile: 'var(--color-source-image-tile)',
+    solid: 'var(--color-source-image-solid)',
+    title: 'var(--color-source-image-title)',
+    hint: 'var(--color-source-image-hint)',
+    ring: 'var(--color-source-image-solid)',
+    soft: 'var(--color-source-image-tile)',
   },
   text: {
     tile: 'var(--color-success-tint)',
     solid: 'var(--color-success-check)',
-    title: '#1E5634',
+    title: 'var(--color-source-text-title)',
     hint: 'var(--color-success-ink)',
     ring: 'var(--color-success-check)',
     soft: 'var(--color-success-tint)',
   },
 }
 
+const platformColors = (token: string) => ({
+  bg: `var(--color-platform-${token}-bg)`,
+  fg: `var(--color-platform-${token}-fg)`,
+})
+
 export const PLATFORM_COLORS: Record<LinkPlatform, { bg: string; fg: string }> =
   {
-    Instagram: { bg: '#FCE7F1', fg: '#B4236A' },
-    TikTok: { bg: '#E9E8EE', fg: '#1F1D2B' },
-    YouTube: { bg: '#FDE8E8', fg: '#C53030' },
-    Website: { bg: '#E6EEFD', fg: '#2B5BC4' },
+    Instagram: platformColors('instagram'),
+    TikTok: platformColors('tiktok'),
+    YouTube: platformColors('youtube'),
+    Website: platformColors('website'),
   }
 
 export const detectPlatform = (value: string): LinkPlatform | null => {

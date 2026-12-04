@@ -4,7 +4,11 @@ import { UsersIcon } from '../../Icons'
 
 const MEMBERS = [
   { id: 'm', initial: 'M', className: 'bg-violet-500 text-white' },
-  { id: 's', initial: 'S', className: 'bg-action text-white -ml-2.5' },
+  {
+    id: 's',
+    initial: 'S',
+    className: 'bg-action text-action-foreground -ml-2.5',
+  },
   { id: 'a', initial: 'A', className: 'bg-green-600 text-white -ml-2.5' },
   {
     id: 'more',
@@ -20,7 +24,7 @@ const HouseholdCard = () => {
     <FeatureCard
       label={t('auth.features.household.label')}
       icon={<UsersIcon />}
-      accentClassName="bg-violet-100 text-violet-700"
+      accentClassName="bg-violet-100 text-violet-700 dark:bg-violet-400/20 dark:text-violet-300"
     >
       <div className="flex">
         {MEMBERS.map(({ id, initial, className }) => (

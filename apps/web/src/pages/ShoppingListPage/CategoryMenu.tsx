@@ -45,7 +45,7 @@ const CategoryMenu = ({
   return (
     <PopupSurface
       role="menu"
-      className={`absolute right-0 z-40 flex min-w-[170px] flex-col gap-0.5 rounded-xl border border-line bg-surface-raised p-1.5 shadow-[0_8px_24px_rgba(40,30,20,0.14)] ${
+      className={`absolute right-0 z-40 flex min-w-[170px] flex-col gap-0.5 rounded-xl border border-line bg-surface-raised p-1.5 shadow-menu ${
         placement === 'above'
           ? 'bottom-[calc(100%+6px)]'
           : 'top-[calc(100%+6px)]'

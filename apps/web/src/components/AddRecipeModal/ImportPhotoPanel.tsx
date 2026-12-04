@@ -48,15 +48,15 @@ const ImportPhotoPanel = ({
         }}
       />
       {photo && photoPreview ? (
-        <div className="flex items-center gap-4 rounded-[18px] border-[1.5px] border-[#E4DFF7] bg-[#FBFAFE] p-4">
-          <div className="relative aspect-[3/4] w-[88px] shrink-0 overflow-hidden rounded-[10px] border-[1.5px] border-[#E4DFF7]">
+        <div className="flex items-center gap-4 rounded-[18px] border-[1.5px] border-source-image-border bg-source-image-surface p-4">
+          <div className="relative aspect-[3/4] w-[88px] shrink-0 overflow-hidden rounded-[10px] border-[1.5px] border-source-image-border">
             <img
               src={photoPreview}
               alt=""
               className="h-full w-full object-cover"
             />
           </div>
-          <span className="min-w-0 flex-1 truncate text-sm font-bold text-[#3B2F8C]">
+          <span className="min-w-0 flex-1 truncate text-sm font-bold text-source-image-title">
             {photo.name}
           </span>
           <button
@@ -85,13 +85,13 @@ const ImportPhotoPanel = ({
               event.preventDefault()
               handleFiles(event.dataTransfer.files)
             }}
-            className="hidden cursor-pointer flex-col items-center gap-3.5 rounded-[18px] border-2 border-dashed border-[#C9C0F0] bg-[#FBFAFE] px-5 py-7 text-center hover:border-[#7C6AE0] hover:bg-[#F6F4FE] sm:flex"
+            className="hidden cursor-pointer flex-col items-center gap-3.5 rounded-[18px] border-2 border-dashed border-source-image-border-strong bg-source-image-surface px-5 py-7 text-center hover:border-source-image-solid hover:bg-source-image-surface-hover sm:flex"
           >
-            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-[#EEEAFE] text-[#7C6AE0]">
+            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-source-image-tile text-source-image-solid">
               <UploadIcon />
             </span>
             <span className="flex flex-col gap-1">
-              <span className="text-[17px] font-extrabold text-[#3B2F8C]">
+              <span className="text-[17px] font-extrabold text-source-image-title">
                 {t('addRecipe.dropPhoto')}
               </span>
               <span className="text-sm text-ink-secondary">
@@ -99,7 +99,7 @@ const ImportPhotoPanel = ({
               </span>
             </span>
             <span className="flex gap-2">
-              <span className="flex items-center gap-1.5 rounded-xl bg-[#7C6AE0] px-4 py-2.5 text-sm font-extrabold text-white">
+              <span className="flex items-center gap-1.5 rounded-xl bg-source-image-solid px-4 py-2.5 text-sm font-extrabold text-white">
                 {t('addRecipe.chooseFile')}
               </span>
               <button
@@ -108,7 +108,7 @@ const ImportPhotoPanel = ({
                   event.stopPropagation()
                   cameraInputRef.current?.click()
                 }}
-                className="flex items-center gap-1.5 rounded-xl border-[1.5px] border-[#C9C0F0] bg-surface-raised px-4 py-2.5 text-sm font-extrabold text-[#5B4BC4]"
+                className="flex items-center gap-1.5 rounded-xl border-[1.5px] border-source-image-border-strong bg-surface-raised px-4 py-2.5 text-sm font-extrabold text-source-image-hint"
               >
                 {t('addRecipe.takePhoto')}
               </button>
@@ -118,7 +118,7 @@ const ImportPhotoPanel = ({
             <button
               type="button"
               onClick={() => cameraInputRef.current?.click()}
-              className="flex h-[150px] flex-col items-center justify-center gap-2.5 rounded-[18px] bg-[#7C6AE0] text-lg font-extrabold text-white"
+              className="flex h-[150px] flex-col items-center justify-center gap-2.5 rounded-[18px] bg-source-image-solid text-lg font-extrabold text-white"
             >
               <span className="flex h-14 w-14 items-center justify-center rounded-full bg-surface-raised/20">
                 <SourceIcon mode="image" />
@@ -128,7 +128,7 @@ const ImportPhotoPanel = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="flex h-[52px] items-center justify-center rounded-[14px] border-[1.5px] border-[#C9C0F0] bg-[#FBFAFE] text-base font-extrabold text-[#5B4BC4]"
+              className="flex h-[52px] items-center justify-center rounded-[14px] border-[1.5px] border-source-image-border-strong bg-source-image-surface text-base font-extrabold text-source-image-hint"
             >
               {t('addRecipe.chooseFile')}
             </button>
@@ -143,7 +143,7 @@ const ImportPhotoPanel = ({
                 key={label}
                 className="flex items-center gap-2.5 text-sm font-bold text-ink-body sm:gap-2 sm:text-[13px]"
               >
-                <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-[#EEEAFE] text-xs text-[#5B4BC4] sm:h-6 sm:w-6">
+                <span className="flex h-[26px] w-[26px] items-center justify-center rounded-full bg-source-image-tile text-xs text-source-image-hint sm:h-6 sm:w-6">
                   {icon}
                 </span>
                 {label}

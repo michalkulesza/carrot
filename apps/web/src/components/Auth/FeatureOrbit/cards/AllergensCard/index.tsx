@@ -2,8 +2,10 @@ import { useTranslation } from 'react-i18next'
 import FeatureCard from '../../FeatureCard'
 import { WarningIcon } from '../../Icons'
 
-const WARNING_CHIP = 'bg-amber-100 text-amber-800'
-const SAFE_CHIP = 'bg-green-100 text-green-700'
+const WARNING_CHIP =
+  'bg-amber-100 text-amber-800 dark:bg-amber-400/20 dark:text-amber-300'
+const SAFE_CHIP =
+  'bg-green-100 text-green-700 dark:bg-green-400/20 dark:text-green-300'
 const CHIP_CLASS =
   'rounded-full px-[9px] py-1 text-xs font-extrabold whitespace-nowrap'
 
@@ -14,7 +16,7 @@ const AllergensCard = () => {
     <FeatureCard
       label={t('auth.features.allergens.label')}
       icon={<WarningIcon />}
-      accentClassName="bg-amber-100 text-amber-800"
+      accentClassName={WARNING_CHIP}
     >
       <span className="text-[15px] leading-tight font-extrabold">
         {t('auth.features.allergens.recipe')}
@@ -31,11 +33,11 @@ const AllergensCard = () => {
         </span>
       </div>
       <div className="flex items-center gap-2 pt-0.5 text-[13px]">
-        <span className="size-[7px] rounded-full bg-amber-400" />
+        <span className="size-[7px] rounded-full bg-amber-400 dark:bg-amber-300" />
         <span>
           <b>¾ cup</b> {t('auth.features.allergens.ingredient')}
         </span>
-        <span className="ml-auto font-bold text-amber-800">
+        <span className="ml-auto font-bold text-amber-800 dark:text-amber-300">
           {t('auth.features.allergens.flags')}
         </span>
       </div>

@@ -178,7 +178,7 @@ removed from storage like the single delete.
 
 ## UI sections
 
-### 1 · Design tokens and typography ◐
+### 1 · Design tokens and typography ☑
 
 **Design:** warm neutral palette from `project/design.md` (ink `#1C1C1E`, cards `#F7F5F2`,
 controls `#EFEBE6`, action orange `#CF6528`, orange text `#A9521D`, tint `#FCEBDD`, dividers
@@ -204,8 +204,8 @@ tints and the dark-mode action values (`#CF6528` / hover `#E3773C`) are unchange
 **Done when:**
 - ☑ Tokens for light and dark defined; old tokens that are no longer used removed.
 - ☑ Nunito removed (CSS, font files/links, `font-nunito` classes).
-- ☐ Every page still renders legibly in light mode before later sections restyle it (visual
-  check still open).
+- ☑ Every page still renders legibly in light mode before later sections restyle it (checked:
+  Recipes, Meal plan, Shopping, Settings, sign-in, sign-up).
 
 ### 2 · Sidebar ☐
 
@@ -261,12 +261,15 @@ recipes"), the current one ticked; then Invite people, Household settings, Creat
 Theme (Light / Dark / Auto segmented), Units (Metric / US segmented), Sign out.
 
 **Today:** settings in `pages/SettingsPage/AccountSection.tsx`; `unit_system` preference exists
-(`usePreferences`); no theme.
+(`usePreferences`). The theme picker (`components/ThemePicker.tsx`, built on the shared
+`components/SegmentedControl.tsx`) was built early with section 19 and sits temporarily in
+Settings → Preferences ("Look" row in `PreferencesSection.tsx`). **Move it into this menu** and
+remove the Settings row.
 
 **Backend:** none (units use the existing preference).
 
-**Text:** `account.theme`, `account.themeLight`, `account.themeDark`, `account.themeAuto`,
-`account.units`, `account.unitsMetric`, `account.unitsUS`, `account.profile` (reuse existing keys
+**Text:** theme reuses the existing shared keys `settings.look`, `settings.appearanceLight`,
+`settings.appearanceDark`, `settings.appearanceAuto` (same as mobile); new: `account.units`, `account.unitsMetric`, `account.unitsUS`, `account.profile` (reuse existing keys
 where present).
 
 **States:** units change is optimistic, rolled back with a toast on error.
@@ -275,8 +278,9 @@ where present).
 existing confirmation.
 
 **Done when:**
-- ☐ Theme saved per browser (default Auto, follows `prefers-color-scheme`) and applied before
-  first paint (no flash).
+- ☑ Theme saved per browser (default Auto, follows `prefers-color-scheme`) and applied before
+  first paint (no flash). Done with section 19; `theme_changed` is already tracked.
+- ☐ Theme picker moved from Settings into this menu.
 - ☐ Units switch updates the preference.
 - ☐ Profile and Settings navigate; Sign out works.
 
@@ -564,18 +568,37 @@ present).
 **Done when:**
 - ☐ Each state matches App Screens in light and dark.
 
-### 19 · Dark mode (D1, D2) ☐
+### 19 · Dark mode (D1, D2) ◐
 
 **Design:** D1 (Recipes, dark) and D2 (Search, dark).
 
 **Plan:** dark values for every semantic token (section 1, done — defined under
-`[data-theme='dark']` in `index.css`; nothing sets the attribute yet); applies to every signed-in page,
+`[data-theme='dark']` in `index.css`); applies to every signed-in page,
 the existing **Recipe details** modal and cook mode, sign-in and sign-up. Marketing and `/r/:token`
 forced light. Images, shadows and glass effects tuned for dark.
 
+**Done so far:** `src/theme.ts` + `context/ThemeContext.tsx` (`useTheme()` →
+`{ theme, resolvedTheme, setTheme }`) keep `data-theme` and `theme-color` in sync with the saved
+preference (`localStorage` key `carrot-theme`, default Auto, follows OS changes live) and force
+light on `/marketing` and `/r/*`. A pre-paint inline script applies the same rules before first
+paint (try/catch, falls back to light); `vite/themeBootPlugin.ts` generates it and the
+`theme-color` meta tag from the constants in `src/theme.ts`, so there is one source. Tailwind `dark:` follows `data-theme`. Hard-coded
+colours moved to tokens with dark values: aisle colours, import-source and platform colours, step
+highlight, shadows (`shadow-*` tokens, darker in dark mode), `text-action-foreground` on
+`bg-action` fills. Left as-is on purpose: scrims and white text over photos, print HTML
+(`MealPlanPage/helpers.ts`), `HouseholdGate` gradient, sign-in feature-card gradients. Light /
+Dark / Auto picker (`components/ThemePicker.tsx` on the shared radiogroup
+`components/SegmentedControl.tsx`, arrow-key navigation; also used by the **Recipe details** edit
+ingredients toggle) sits in Settings → Preferences until section 4 moves it into the account menu.
+
 **Done when:**
-- ☐ Recipes and search match D1/D2.
-- ☐ Other pages checked for contrast (WCAG AA) and no hard-coded light colours.
+- ☑ Theme switching: saved per browser, default Auto, applied before first paint, forced light
+  on `/marketing` and `/r/*`, picker with keyboard support.
+- ☐ Recipes and search match D1/D2 (finish when sections 7–8 restyle them; today's pages render
+  correctly in dark).
+- ◐ Other pages checked for contrast (WCAG AA) and no hard-coded light colours. Recipes, Meal plan,
+  Shopping, Settings, sign-in and sign-up checked in dark; **Recipe details** modal, cook mode and
+  Add recipe modal not yet checked visually.
 
 ### 20 · Phone-sized screens: get the app (W1) ☐
 
@@ -695,7 +718,7 @@ Everything stays behind the existing consent banner.
 | `recipe_bulk_action` | `action: 'plan' \| 'add_to_list' \| 'move_household' \| 'add_household' \| 'delete'`, `count` | 13 |
 | `add_recipe_started` | `kind: 'url' \| 'text' \| 'photo' \| 'blank'` | 17 |
 | `household_switched` | `source: 'sidebar'` | 3 |
-| `theme_changed` | `theme: 'light' \| 'dark' \| 'auto'` | 4 |
+| `theme_changed` | `theme: 'light' \| 'dark' \| 'auto'` | 4 (wired early in `ThemePicker`) |
 | `units_changed` | `units: 'metric' \| 'us'` | 4 |
 | `sidebar_timer_opened` | `origin: 'view' \| 'cook'` | 5 |
 | `tonight_cook_started` | — | 6 |

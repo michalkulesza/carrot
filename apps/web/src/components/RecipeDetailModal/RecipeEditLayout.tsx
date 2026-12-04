@@ -1,5 +1,7 @@
 import {
+  useCallback,
   useEffect,
+  useMemo,
   useRef,
   useState,
   type FocusEventHandler,
@@ -7,6 +9,7 @@ import {
   type RefObject,
 } from 'react'
 import { useTranslation } from 'react-i18next'
+import SegmentedControl from '../SegmentedControl'
 import { trackAllergenCheckingSeen } from '@carrot/shared/analytics'
 import { isAllergenUnchecked } from '@carrot/shared/utils/allergenKeys'
 import type { RecipeTaxonomy } from '@carrot/shared/taxonomy'
@@ -54,6 +57,8 @@ interface RecipeEditLayoutProps {
   renderRelated: (desktop: boolean) => ReactNode
 }
 
+type IngredientsMode = 'rows' | 'text'
+
 const ModeToggle = ({
   textMode,
   onChange,
@@ -62,32 +67,29 @@ const ModeToggle = ({
   onChange: (textMode: boolean) => void
 }) => {
   const { t } = useTranslation()
-  const tab = (active: boolean) =>
-    `rounded-lg px-3 py-2 text-[13px] font-extrabold lg:px-3.5 lg:py-1.5 ${
-      active
-        ? 'bg-surface-raised text-ink shadow-[0_1px_3px_rgba(40,30,20,0.12)]'
-        : 'text-ink-secondary'
-    }`
+
+  const options = useMemo(
+    () => [
+      { value: 'rows' as const, label: t('recipes.rowsView') },
+      { value: 'text' as const, label: t('recipes.pasteText') },
+    ],
+    [t]
+  )
+
+  const handleChange = useCallback(
+    (mode: IngredientsMode) => onChange(mode === 'text'),
+    [onChange]
+  )
+
+  const mode: IngredientsMode = textMode ? 'text' : 'rows'
 
   return (
-    <div className="flex rounded-[10px] bg-control p-[3px]">
-      <button
-        type="button"
-        onClick={() => onChange(false)}
-        aria-pressed={!textMode}
-        className={tab(!textMode)}
-      >
-        {t('recipes.rowsView')}
-      </button>
-      <button
-        type="button"
-        onClick={() => onChange(true)}
-        aria-pressed={textMode}
-        className={tab(textMode)}
-      >
-        {t('recipes.pasteText')}
-      </button>
-    </div>
+    <SegmentedControl
+      options={options}
+      value={mode}
+      onChange={handleChange}
+      ariaLabel={t('recipes.sectionIngredients')}
+    />
   )
 }
 

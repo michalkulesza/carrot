@@ -1,5 +1,7 @@
 @import '@heroui/react/styles';
 
+@custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
+
 @layer base {
   button:not(:disabled),
   a[href],
@@ -119,6 +121,58 @@ html {
   --color-carbs-ink: #f3a673;
   --color-carbs-track: rgba(232, 137, 74, 0.18);
 
+  --color-step-highlight: rgba(242, 169, 59, 0.2);
+
+  --color-aisle-produce-bg: rgba(63, 155, 98, 0.18);
+  --color-aisle-produce-fg: #7dd69a;
+  --color-aisle-produce-dot: #4fb878;
+  --color-aisle-meat-bg: rgba(212, 84, 84, 0.2);
+  --color-aisle-meat-fg: #f2a0a0;
+  --color-aisle-meat-dot: #e06b6b;
+  --color-aisle-dairy-bg: rgba(74, 123, 224, 0.2);
+  --color-aisle-dairy-fg: #9bb8f5;
+  --color-aisle-dairy-dot: #6a93ea;
+  --color-aisle-pantry-bg: rgba(240, 164, 58, 0.18);
+  --color-aisle-pantry-fg: #f2c46b;
+  --color-aisle-pantry-dot: #f0a43a;
+  --color-aisle-frozen-bg: rgba(59, 175, 196, 0.18);
+  --color-aisle-frozen-fg: #7fd3e3;
+  --color-aisle-frozen-dot: #3bafc4;
+  --color-aisle-other-bg: rgba(140, 138, 153, 0.18);
+  --color-aisle-other-fg: #c4c2d0;
+  --color-aisle-other-dot: #a09eae;
+
+  --color-source-url-title: #f3a673;
+  --color-source-url-hint: #e0a47c;
+  --color-source-text-title: #7dd69a;
+  --color-source-image-tile: rgba(124, 106, 224, 0.2);
+  --color-source-image-title: #cfc6fa;
+  --color-source-image-hint: #b3a8f5;
+  --color-source-image-surface: rgba(124, 106, 224, 0.08);
+  --color-source-image-surface-hover: rgba(124, 106, 224, 0.14);
+  --color-source-image-border: rgba(124, 106, 224, 0.3);
+  --color-source-image-border-strong: rgba(124, 106, 224, 0.45);
+
+  --color-platform-instagram-bg: rgba(228, 75, 150, 0.2);
+  --color-platform-instagram-fg: #f59cc8;
+  --color-platform-tiktok-bg: rgba(255, 255, 255, 0.1);
+  --color-platform-tiktok-fg: #e4e2ee;
+  --color-platform-youtube-bg: rgba(229, 83, 75, 0.2);
+  --color-platform-youtube-fg: #f5a0a0;
+  --color-platform-website-bg: rgba(74, 123, 224, 0.2);
+  --color-platform-website-fg: #9bb8f5;
+
+  --shadow-auth-card: 0 30px 70px rgba(0, 0, 0, 0.55);
+  --shadow-orbit-card: 0 18px 40px rgba(0, 0, 0, 0.45);
+  --shadow-orbit-card-active: 0 30px 60px rgba(0, 0, 0, 0.6);
+  --shadow-segment: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --shadow-button: 0 4px 14px rgba(0, 0, 0, 0.4);
+  --shadow-sheet: 0 -10px 40px rgba(0, 0, 0, 0.55);
+  --shadow-rail: 0 6px 16px rgba(0, 0, 0, 0.35);
+  --shadow-menu: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --shadow-row-actions: 0 2px 8px rgba(0, 0, 0, 0.45);
+  --shadow-drag: 0 10px 28px rgba(0, 0, 0, 0.6);
+
   --background: var(--color-surface-page);
   --foreground: var(--color-ink);
   --surface: var(--color-surface-raised);
@@ -205,6 +259,59 @@ html {
   --color-carbs: #e8894a;
   --color-carbs-ink: #a9521d;
   --color-carbs-track: #fbe9dc;
+
+  --color-step-highlight: oklch(0.97 0.05 85);
+
+  --color-aisle-produce-bg: #e5f4ea;
+  --color-aisle-produce-fg: #2f7a4a;
+  --color-aisle-produce-dot: #3f9b62;
+  --color-aisle-meat-bg: #fde8e8;
+  --color-aisle-meat-fg: #a83434;
+  --color-aisle-meat-dot: #d45454;
+  --color-aisle-dairy-bg: #e6eefd;
+  --color-aisle-dairy-fg: #2b5bc4;
+  --color-aisle-dairy-dot: #4a7be0;
+  --color-aisle-pantry-bg: #fef3dc;
+  --color-aisle-pantry-fg: #9a5508;
+  --color-aisle-pantry-dot: #f0a43a;
+  --color-aisle-frozen-bg: #e3f5f8;
+  --color-aisle-frozen-fg: #1b6b7b;
+  --color-aisle-frozen-dot: #3bafc4;
+  --color-aisle-other-bg: #f1eff5;
+  --color-aisle-other-fg: #4a4858;
+  --color-aisle-other-dot: #8c8a99;
+
+  --color-source-url-title: #7a3a12;
+  --color-source-url-hint: #9a5a30;
+  --color-source-text-title: #1e5634;
+  --color-source-image-tile: #eeeafe;
+  --color-source-image-solid: #7c6ae0;
+  --color-source-image-title: #3b2f8c;
+  --color-source-image-hint: #5b4bc4;
+  --color-source-image-surface: #fbfafe;
+  --color-source-image-surface-hover: #f6f4fe;
+  --color-source-image-border: #e4dff7;
+  --color-source-image-border-strong: #c9c0f0;
+
+  --color-platform-instagram-bg: #fce7f1;
+  --color-platform-instagram-fg: #b4236a;
+  --color-platform-tiktok-bg: #e9e8ee;
+  --color-platform-tiktok-fg: #1f1d2b;
+  --color-platform-youtube-bg: #fde8e8;
+  --color-platform-youtube-fg: #c53030;
+  --color-platform-website-bg: #e6eefd;
+  --color-platform-website-fg: #2b5bc4;
+
+  --shadow-auth-card: 0 30px 70px rgba(40, 30, 20, 0.16);
+  --shadow-orbit-card: 0 18px 40px rgba(40, 30, 20, 0.12);
+  --shadow-orbit-card-active: 0 30px 60px rgba(40, 30, 20, 0.22);
+  --shadow-segment: 0 1px 3px rgba(40, 30, 20, 0.12);
+  --shadow-button: 0 4px 14px rgba(40, 30, 20, 0.08);
+  --shadow-sheet: 0 -10px 40px rgba(0, 0, 0, 0.18);
+  --shadow-rail: 0 6px 16px rgba(40, 30, 20, 0.06);
+  --shadow-menu: 0 8px 24px rgba(40, 30, 20, 0.14);
+  --shadow-row-actions: 0 2px 8px rgba(40, 30, 20, 0.1);
+  --shadow-drag: 0 10px 28px rgba(40, 30, 20, 0.2);
 }
 
 @layer utilities {
@@ -216,7 +323,7 @@ html {
     display: none;
   }
   .recipe-step-highlight {
-    background-color: oklch(0.97 0.05 85) !important;
+    background-color: var(--color-step-highlight) !important;
     border-radius: 0.375rem;
   }
 }

@@ -38,7 +38,7 @@ const ShoppingItemPreview = ({ item }: { item: ShoppingListItem }) => {
   const { amount, name } = useItemDisplay(item)
 
   return (
-    <div className="flex cursor-grabbing items-center gap-3 rounded-xl border border-line bg-surface-raised px-3 py-3 shadow-[0_10px_28px_rgba(40,30,20,0.2)] md:py-2.5">
+    <div className="flex cursor-grabbing items-center gap-3 rounded-xl border border-line bg-surface-raised px-3 py-3 shadow-drag md:py-2.5">
       <span
         className="h-6 w-6 shrink-0 rounded-full border-2 bg-surface-raised md:h-5 md:w-5"
         style={{ borderColor: style.dot }}

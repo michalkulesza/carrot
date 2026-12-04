@@ -1,10 +1,10 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
 import { BrowserRouter, Route } from 'react-router-dom'
 import SentryRoutes from './routing/SentryRoutes'
-import { useEffect } from 'react'
 import { ToastProvider } from '@heroui/react'
 import { ApiClientProvider } from '@carrot/shared/api/context'
 import { AuthProvider } from './context/AuthContext'
+import { ThemeProvider } from './context/ThemeContext'
 import { CookingModeProvider } from './context/CookingModeContext'
 import ProtectedRoute from './components/ProtectedRoute'
 import AppShell from './components/AppShell'
@@ -22,12 +22,6 @@ const queryClient = new QueryClient()
 
 const PublicRecipeRoute = () => {
   const { user, loading } = useAuth()
-  useEffect(() => {
-    console.log('[PublicShare] route auth state', {
-      loading,
-      authenticated: Boolean(user),
-    })
-  }, [loading, user])
 
   if (loading) return <PublicRecipeLayout />
 
@@ -51,30 +45,32 @@ const App = () => (
   <QueryClientProvider client={queryClient}>
     <ApiClientProvider client={webClient}>
       <BrowserRouter>
-        <ToastProvider placement="bottom" className="z-[200]" />
-        <CookingModeProvider>
-          <AuthProvider>
-            <SentryRoutes>
-              <Route path="/login" element={<LoginPage />} />
-              <Route path="/register" element={<RegisterPage />} />
-              <Route path="/verify" element={<VerifyPage />} />
-              <Route
-                path="/complete-profile"
-                element={<CompleteProfilePage />}
-              />
-              <Route path="/r/:token" element={<PublicRecipeRoute />} />
-              <Route path="/marketing" element={<PublicRecipeLayout />} />
-              <Route
-                path="/*"
-                element={
-                  <ProtectedRoute>
-                    <AppShell />
-                  </ProtectedRoute>
-                }
-              />
-            </SentryRoutes>
-          </AuthProvider>
-        </CookingModeProvider>
+        <ThemeProvider>
+          <ToastProvider placement="bottom" className="z-[200]" />
+          <CookingModeProvider>
+            <AuthProvider>
+              <SentryRoutes>
+                <Route path="/login" element={<LoginPage />} />
+                <Route path="/register" element={<RegisterPage />} />
+                <Route path="/verify" element={<VerifyPage />} />
+                <Route
+                  path="/complete-profile"
+                  element={<CompleteProfilePage />}
+                />
+                <Route path="/r/:token" element={<PublicRecipeRoute />} />
+                <Route path="/marketing" element={<PublicRecipeLayout />} />
+                <Route
+                  path="/*"
+                  element={
+                    <ProtectedRoute>
+                      <AppShell />
+                    </ProtectedRoute>
+                  }
+                />
+              </SentryRoutes>
+            </AuthProvider>
+          </CookingModeProvider>
+        </ThemeProvider>
       </BrowserRouter>
     </ApiClientProvider>
   </QueryClientProvider>

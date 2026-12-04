@@ -47,7 +47,7 @@ const RecipeIngredientsSheet = ({
       <PopupSurface
         role="dialog"
         aria-label={t('recipes.sectionIngredients')}
-        className="absolute inset-x-0 bottom-0 flex max-h-[78%] flex-col rounded-t-3xl bg-surface-raised shadow-[0_-10px_40px_rgba(0,0,0,0.18)]"
+        className="absolute inset-x-0 bottom-0 flex max-h-[78%] flex-col rounded-t-3xl bg-surface-raised shadow-sheet"
       >
         <div className="flex justify-center pb-1 pt-2.5">
           <div className="h-[5px] w-10 rounded-full bg-line-strong" />
