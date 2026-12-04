@@ -21,5 +21,14 @@ or rapidly. Prevent duplicate/conflicting work using the mechanism that best fit
 as a short debounce/grace period, a request queue or idempotency guard, or a blocking loading
 state; also ensure the backend safely tolerates duplicate requests.
 
+## API route files (services/api)
+- One endpoint per file. Each resource is a package, e.g. `routes/recipes/`, whose `__init__.py`
+  builds the `APIRouter` and includes the endpoint modules (`routes/recipes/delete_many.py`, …).
+- Helpers used by more than one endpoint of a resource go in that package's `common.py`; helpers
+  shared across resources go in a shared module rather than being copied or imported across route
+  packages.
+- Never grow a single route module into a multi-endpoint file; split it as soon as a second
+  endpoint would land in it.
+
 ## Translations
 This project's locale files: en, pl, de, fr, es, it, pt (see `packages/shared/src/supportedLocales.ts`). Add new keys to all 7 when introducing strings.
