@@ -1,58 +1,23 @@
-import type { ImportMode } from './importSources'
-
-export const SourceIcon = ({ mode }: { mode: ImportMode }) => {
-  if (mode === 'url')
-    return (
-      <svg
-        width="22"
-        height="22"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinecap="round"
-        aria-hidden="true"
-      >
-        <path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
-      </svg>
-    )
-  if (mode === 'image')
-    return (
-      <svg
-        width="22"
-        height="22"
-        viewBox="0 0 24 24"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="2.2"
-        strokeLinejoin="round"
-        aria-hidden="true"
-      >
-        <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
-        <circle cx="12" cy="13" r="3.5" />
-      </svg>
-    )
-
-  return (
-    <svg
-      width="22"
-      height="22"
-      viewBox="0 0 24 24"
-      fill="none"
-      stroke="currentColor"
-      strokeWidth="2.2"
-      strokeLinecap="round"
-      aria-hidden="true"
-    >
-      <path d="M5 6h14M5 12h14M5 18h9" />
-    </svg>
-  )
-}
-
-export const PasteIcon = ({ size = 14 }: { size?: number }) => (
+export const CameraIcon = () => (
   <svg
-    width={size}
-    height={size}
+    width="22"
+    height="22"
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2.2"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d="M4 8h3l2-3h6l2 3h3v11H4z" />
+    <circle cx="12" cy="13" r="3.5" />
+  </svg>
+)
+
+export const PasteIcon = () => (
+  <svg
+    width="14"
+    height="14"
     viewBox="0 0 24 24"
     fill="none"
     stroke="currentColor"
@@ -100,3 +65,38 @@ export const UploadIcon = () => (
     <path d="M12 16V4M7 9l5-5 5 5M4 16v3a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-3" />
   </svg>
 )
+
+interface StrokeIconProps {
+  size?: number
+  path: string
+}
+
+const StrokeIcon = ({ size = 18, path }: StrokeIconProps) => (
+  <svg
+    width={size}
+    height={size}
+    viewBox="0 0 24 24"
+    fill="none"
+    stroke="currentColor"
+    strokeWidth="2"
+    strokeLinecap="round"
+    strokeLinejoin="round"
+    aria-hidden="true"
+  >
+    <path d={path} />
+  </svg>
+)
+
+export const LinkIcon = () => (
+  <StrokeIcon path="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1" />
+)
+
+export const PlusIcon = ({ size }: { size?: number }) => (
+  <StrokeIcon size={size} path="M12 5v14M5 12h14" />
+)
+
+export const ListIcon = () => (
+  <StrokeIcon path="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" />
+)
+
+export const ChevronLeftIcon = () => <StrokeIcon path="m15 18-6-6 6-6" />

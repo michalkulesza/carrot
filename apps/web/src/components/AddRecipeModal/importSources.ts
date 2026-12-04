@@ -4,37 +4,21 @@ export type LinkPlatform = 'Website' | 'Instagram' | 'TikTok' | 'YouTube'
 
 export interface SourceStyle {
   tile: string
-  solid: string
   title: string
-  hint: string
-  ring: string
-  soft: string
 }
 
 export const SOURCE_STYLES: Record<ImportMode, SourceStyle> = {
   url: {
     tile: 'var(--color-action-tint)',
-    solid: 'var(--color-action)',
     title: 'var(--color-source-url-title)',
-    hint: 'var(--color-source-url-hint)',
-    ring: 'var(--color-action)',
-    soft: 'var(--color-action-tint)',
   },
   image: {
     tile: 'var(--color-source-image-tile)',
-    solid: 'var(--color-source-image-solid)',
     title: 'var(--color-source-image-title)',
-    hint: 'var(--color-source-image-hint)',
-    ring: 'var(--color-source-image-solid)',
-    soft: 'var(--color-source-image-tile)',
   },
   text: {
     tile: 'var(--color-success-tint)',
-    solid: 'var(--color-success-check)',
     title: 'var(--color-source-text-title)',
-    hint: 'var(--color-success-ink)',
-    ring: 'var(--color-success-check)',
-    soft: 'var(--color-success-tint)',
   },
 }
 

@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CloseIcon, SourceIcon, UploadIcon } from './ImportIcons'
+import { CloseIcon, CameraIcon, UploadIcon } from './ImportIcons'
 
 interface ImportPhotoPanelProps {
   photo: File | null
@@ -121,7 +121,7 @@ const ImportPhotoPanel = ({
               className="flex h-[150px] flex-col items-center justify-center gap-2.5 rounded-[18px] bg-source-image-solid text-lg font-extrabold text-white"
             >
               <span className="flex h-14 w-14 items-center justify-center rounded-full bg-surface-raised/20">
-                <SourceIcon mode="image" />
+                <CameraIcon />
               </span>
               {t('addRecipe.takePhoto')}
             </button>

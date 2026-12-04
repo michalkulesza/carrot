@@ -1,17 +1,26 @@
 import { useEffect, useRef, useState } from 'react'
-import { Search } from 'react-feather'
+import { useQuery } from '@tanstack/react-query'
+import { analytics } from '@carrot/shared/analytics'
 import { useTranslation } from 'react-i18next'
 import { ModalContainer, ModalDialog, toast } from '@heroui/react'
 import type { ImportJob, RecipeOut } from '@carrot/shared/types'
 import {
   enqueueImportJob,
   listMyRecipes,
+  saveRecipe,
   setRecipeHouseholds,
 } from '../../api/client'
 import { useHousehold } from '../../context/HouseholdContext'
-import { proxyUrl } from '../../utils/imageUtils'
-import NetworkImage from '../NetworkImage'
-import ImportRecipeBody from './ImportRecipeBody'
+import { useRouteNavigation } from '../../routing/RouteNavigationContext'
+import AddRecipeImportView from './AddRecipeImportView'
+import AddRecipeLibrary from './AddRecipeLibrary'
+import AddRecipeLinkView from './AddRecipeLinkView'
+import {
+  buildBlankRecipePayload,
+  getCanSubmit,
+  readClipboard,
+  toAnalyticsKind,
+} from './helpers'
 import type { ImportMode } from './importSources'
 import Modal from '../AnimatedModal'
 
@@ -34,6 +43,7 @@ const AddRecipeModal = ({
 }: AddRecipeModalProps) => {
   const { t } = useTranslation()
   const { activeHouseholdId } = useHousehold()
+  const { openRecipe } = useRouteNavigation()
   const [importMode, setImportMode] = useState<ImportMode>('url')
   const [url, setUrl] = useState('')
   const [pastedText, setPastedText] = useState('')
@@ -42,21 +52,19 @@ const AddRecipeModal = ({
   const [loading, setLoading] = useState(false)
   const submittingRef = useRef(false)
   const [error, setError] = useState<string | null>(null)
-  const [myRecipes, setMyRecipes] = useState<RecipeOut[]>([])
-  const [librarySearch, setLibrarySearch] = useState('')
+  const [creating, setCreating] = useState(false)
+  const creatingRef = useRef(false)
   const [linking, setLinking] = useState(false)
+  const linkingRef = useRef(false)
+  const { data: myRecipes = [] } = useQuery({
+    queryKey: ['recipes', 'mine'],
+    queryFn: listMyRecipes,
+    enabled: isOpen,
+  })
 
   useEffect(() => {
     if (isOpen) setImportMode(initialImportMode)
   }, [initialImportMode, isOpen])
-
-  useEffect(() => {
-    if (isOpen) {
-      listMyRecipes()
-        .then(setMyRecipes)
-        .catch(() => {})
-    }
-  }, [isOpen])
 
   useEffect(() => {
     if (!photo) {
@@ -78,11 +86,13 @@ const AddRecipeModal = ({
     setLoading(false)
     submittingRef.current = false
     setError(null)
-    setLibrarySearch('')
+    creatingRef.current = false
+    setCreating(false)
   }
 
-  async function handleLink(recipe: RecipeOut) {
-    if (!activeHouseholdId || linking) return
+  const handleLink = async (recipe: RecipeOut) => {
+    if (!activeHouseholdId || linkingRef.current) return
+    linkingRef.current = true
     setLinking(true)
     setError(null)
     try {
@@ -97,6 +107,7 @@ const AddRecipeModal = ({
     } catch (err) {
       setError(err instanceof Error ? err.message : t('addRecipe.failedToAdd'))
     } finally {
+      linkingRef.current = false
       setLinking(false)
     }
   }
@@ -106,27 +117,15 @@ const AddRecipeModal = ({
     onClose()
   }
 
-  const readClipboard = async () => {
-    try {
-      return (await navigator.clipboard.readText()).trim()
-    } catch {
-      return null /* permission denied */
-    }
-  }
-
-  const handlePasteUrl = async () => {
-    const text = await readClipboard()
-    if (text !== null) setUrl(text)
-  }
-
   const handlePasteText = async () => {
     const text = await readClipboard()
     if (text !== null) setPastedText(text)
   }
 
   const enqueue = async (kind: ImportMode, input: Record<string, string>) => {
-    if (submittingRef.current) return
+    if (submittingRef.current || creatingRef.current) return
     submittingRef.current = true
+    analytics.track('add_recipe_started', { kind: toAnalyticsKind(kind) })
     setLoading(true)
     setError(null)
     try {
@@ -161,12 +160,7 @@ const AddRecipeModal = ({
     reader.readAsDataURL(file)
   }
 
-  const canSubmit =
-    importMode === 'url'
-      ? url.trim().length > 0
-      : importMode === 'text'
-        ? pastedText.trim().length > 0
-        : photo !== null
+  const canSubmit = getCanSubmit(importMode, url, pastedText, photo)
 
   const handleSubmit = () => {
     if (importMode === 'url') void enqueue('url', { url: url.trim() })
@@ -183,63 +177,45 @@ const AddRecipeModal = ({
   const unlinkedRecipes = myRecipes.filter(
     (r) => !activeHouseholdId || !r.household_ids.includes(activeHouseholdId)
   )
-  const filteredPersonalRecipes = unlinkedRecipes.filter((r) =>
-    r.title.toLowerCase().includes(librarySearch.toLowerCase())
-  )
 
   const handleModalOpenChange = (open: boolean) => {
     if (!open) handleClose()
   }
 
-  const libraryContent =
-    unlinkedRecipes.length > 0 ? (
-      <div className="flex flex-col gap-2 border-t border-line pt-4">
-        <p className="text-xs font-bold uppercase tracking-[0.07em] text-ink-tertiary">
-          {t('addRecipe.fromPersonalLibrary')}
-        </p>
-        <div className="relative">
-          <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 shrink-0 -translate-y-1/2 text-ink-tertiary" />
-          <input
-            type="text"
-            placeholder={t('recipes.searchPlaceholder')}
-            value={librarySearch}
-            onChange={(e) => setLibrarySearch(e.target.value)}
-            className="w-full rounded-lg border border-line py-1.5 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-action/30"
-          />
-        </div>
-        <ul className="flex max-h-44 flex-col gap-0.5 overflow-y-auto">
-          {filteredPersonalRecipes.map((r) => (
-            <li key={r.id}>
-              <button
-                type="button"
-                disabled={linking}
-                onClick={() => handleLink(r)}
-                className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-control disabled:opacity-50"
-              >
-                <div className="flex min-w-0 items-center gap-2">
-                  {r.thumbnail_url && (
-                    <NetworkImage
-                      src={proxyUrl(r.thumbnail_url)!}
-                      alt=""
-                      className="h-8 w-8 shrink-0 rounded"
-                    />
-                  )}
-                  <span className="truncate font-medium">{r.title}</span>
-                </div>
-                <span className="shrink-0 text-xs font-semibold text-action-ink">
-                  {t('common.add')}
-                </span>
-              </button>
-            </li>
-          ))}
-          {filteredPersonalRecipes.length === 0 && (
-            <li className="px-3 py-2 text-sm text-ink-tertiary">
-              {t('recipes.noResults')}
-            </li>
-          )}
-        </ul>
-      </div>
-    ) : null
+  const handleBack = () => handleModeChange('url')
+
+  const handleLinkPasted = (value: string) => {
+    setUrl(value)
+    void enqueue('url', { url: value })
+  }
+
+  const handleWriteYourself = async () => {
+    if (creatingRef.current || submittingRef.current) return
+    creatingRef.current = true
+    analytics.track('add_recipe_started', { kind: 'blank' })
+    setCreating(true)
+    setError(null)
+    try {
+      const recipe = await saveRecipe(
+        buildBlankRecipePayload(t('addRecipe.untitledRecipe'))
+      )
+      onSaved?.()
+      reset()
+      openRecipe(recipe.id, { editing: true })
+    } catch (err) {
+      setError(err instanceof Error ? err.message : t('addRecipe.failedToSave'))
+      creatingRef.current = false
+      setCreating(false)
+    }
+  }
+
+  const library = (
+    <AddRecipeLibrary
+      recipes={unlinkedRecipes}
+      linking={linking}
+      onLink={handleLink}
+    />
+  )
 
   return (
     <Modal isOpen={isOpen} onOpenChange={handleModalOpenChange}>
@@ -249,28 +225,41 @@ const AddRecipeModal = ({
         className="!rounded-none overflow-hidden sm:!rounded-3xl"
       >
         <ModalDialog
-          aria-label={t('addRecipe.importRecipe')}
-          className="relative flex !h-dvh !max-h-none !w-screen !max-w-none flex-col !rounded-none !p-0 sm:!h-auto sm:!max-h-[calc(100dvh-2rem)] sm:!w-[640px] sm:!max-w-[640px] sm:!rounded-3xl"
+          aria-label={t('addRecipe.title')}
+          className="relative flex !h-dvh !max-h-none !w-screen !max-w-none flex-col !rounded-none !bg-linear-to-b !from-dialog-from !to-dialog-to !p-0 sm:!h-auto sm:!max-h-[calc(100dvh-2rem)] sm:!w-[min(800px,calc(100vw-5rem))] sm:!max-w-[800px] sm:!rounded-[28px] sm:!p-6 sm:!shadow-dialog"
         >
-          <ImportRecipeBody
-            mode={importMode}
-            onModeChange={handleModeChange}
-            url={url}
-            onUrlChange={setUrl}
-            onPasteUrl={handlePasteUrl}
-            text={pastedText}
-            onTextChange={setPastedText}
-            onPasteText={handlePasteText}
-            photo={photo}
-            photoPreview={photoPreview}
-            onPhotoChange={setPhoto}
-            loading={loading}
-            canSubmit={canSubmit}
-            error={error}
-            onSubmit={handleSubmit}
-            onClose={handleClose}
-            libraryContent={libraryContent}
-          />
+          {importMode === 'url' ? (
+            <AddRecipeLinkView
+              url={url}
+              onUrlChange={setUrl}
+              onLinkPasted={handleLinkPasted}
+              loading={loading}
+              creating={creating}
+              error={error}
+              canSubmit={canSubmit}
+              onSubmit={handleSubmit}
+              onClose={handleClose}
+              onModeChange={handleModeChange}
+              onWriteYourself={handleWriteYourself}
+              library={library}
+            />
+          ) : (
+            <AddRecipeImportView
+              mode={importMode}
+              text={pastedText}
+              onTextChange={setPastedText}
+              onPasteText={handlePasteText}
+              photo={photo}
+              photoPreview={photoPreview}
+              onPhotoChange={setPhoto}
+              loading={loading}
+              canSubmit={canSubmit}
+              error={error}
+              onSubmit={handleSubmit}
+              onBack={handleBack}
+              onClose={handleClose}
+            />
+          )}
         </ModalDialog>
       </ModalContainer>
     </Modal>
