@@ -8,8 +8,10 @@ from uuid import uuid4
 import httpx
 import pytest
 
-from api.models import ImportFailureCode, ImportJob, ImportJobKind, ImportJobStatus
-from api.routes import imports as imports_routes
+from api.models import CapturedHtmlSubmit, ImportFailureCode, ImportJob, ImportJobKind, ImportJobStatus
+from api.routes.imports import submit_captured_html as submit_captured_html_module
+from api.routes.imports.submit_captured_html import submit_captured_html
+from api.services import import_jobs
 from api.services import gemini, import_worker
 from api.services.extraction_v2 import production
 from api.services.extraction_v2.challenge import looks_like_bot_challenge
@@ -167,20 +169,20 @@ def _job(**overrides) -> ImportJob:
 
 
 def test_source_blocked_is_not_device_capture_eligible() -> None:
-    assert imports_routes.is_device_capture_eligible(_job()) is False
-    assert imports_routes.is_device_capture_eligible(_job(failure_code=ImportFailureCode.SOURCE_FETCH_FAILED)) is True
-    assert imports_routes.is_device_capture_eligible(
+    assert import_jobs.is_device_capture_eligible(_job()) is False
+    assert import_jobs.is_device_capture_eligible(_job(failure_code=ImportFailureCode.SOURCE_FETCH_FAILED)) is True
+    assert import_jobs.is_device_capture_eligible(
         _job(failure_code=ImportFailureCode.SOURCE_FETCH_FAILED, input={"url": URL, "device_capture_used": True})) is False
 
 
 @pytest.mark.asyncio
 async def test_blocked_capture_does_not_become_eligible_again(monkeypatch) -> None:
     job = _job(failure_code=ImportFailureCode.SOURCE_FETCH_FAILED)
-    monkeypatch.setattr(imports_routes, "_action_job", AsyncMock(return_value=job))
-    monkeypatch.setattr(imports_routes, "_event_for_job", AsyncMock())
-    monkeypatch.setattr(imports_routes, "_creator_name", AsyncMock(return_value="Ann"))
-    body = imports_routes.CapturedHtmlSubmit(html="<html>x</html>", final_url=URL)
-    await imports_routes.submit_captured_html(job.id, body, SimpleNamespace(id=job.user_id), SimpleNamespace(commit=AsyncMock()))
+    monkeypatch.setattr(submit_captured_html_module, "_action_job", AsyncMock(return_value=job))
+    monkeypatch.setattr(submit_captured_html_module, "_event_for_job", AsyncMock())
+    monkeypatch.setattr(submit_captured_html_module, "_creator_name", AsyncMock(return_value="Ann"))
+    body = CapturedHtmlSubmit(html="<html>x</html>", final_url=URL)
+    await submit_captured_html(job.id, body, SimpleNamespace(id=job.user_id), SimpleNamespace(commit=AsyncMock()))
     assert job.input["device_capture_used"] is True
 
     # the captured page was itself a challenge: the worker fails it as source_blocked and drops the HTML
@@ -200,7 +202,7 @@ async def test_blocked_capture_does_not_become_eligible_again(monkeypatch) -> No
 
     assert job.status == ImportJobStatus.FAILED and job.failure_code == ImportFailureCode.SOURCE_BLOCKED
     assert "captured_html" not in job.input
-    assert imports_routes.is_device_capture_eligible(job) is False
+    assert import_jobs.is_device_capture_eligible(job) is False
 
 
 def test_source_blocked_is_terminal_and_not_a_non_recipe_page() -> None:

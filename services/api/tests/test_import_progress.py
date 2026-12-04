@@ -7,7 +7,7 @@ from uuid import uuid4
 import pytest
 
 from api.models import ImportJob, ImportJobKind, ImportJobStatus, ImportProgressStep
-from api.routes import imports as imports_route
+from api.services import import_jobs
 from api.services import import_worker
 
 
@@ -38,7 +38,7 @@ def _session_maker(session):
     (ImportJobKind.TEXT, "saving", 3, 3),
 ])
 def test_job_out_reports_step_position_for_running_job(kind, step, index, count) -> None:
-    out = imports_route._job_out(_job(kind=kind, progress_step=step), None)
+    out = import_jobs._job_out(_job(kind=kind, progress_step=step), None)
 
     assert (out.progress_step, out.progress_step_index, out.progress_step_count) == (step, index, count)
 
@@ -47,21 +47,21 @@ def test_job_out_reports_step_position_for_running_job(kind, step, index, count)
 def test_job_out_appends_linking_for_awaiting_children(kind, count) -> None:
     job = _job(kind=kind, status=ImportJobStatus.AWAITING_CHILDREN, progress_step=ImportProgressStep.LINKING)
 
-    out = imports_route._job_out(job, None)
+    out = import_jobs._job_out(job, None)
 
     assert (out.status, out.progress_step, out.progress_step_index, out.progress_step_count) == ("running", "linking", count, count)
 
 
 @pytest.mark.parametrize("status", [ImportJobStatus.PENDING, ImportJobStatus.SUCCEEDED, ImportJobStatus.FAILED, ImportJobStatus.CANCELLED])
 def test_job_out_hides_progress_when_not_running(status) -> None:
-    out = imports_route._job_out(_job(status=status, progress_step="extracting"), None)
+    out = import_jobs._job_out(_job(status=status, progress_step="extracting"), None)
 
     assert (out.progress_step, out.progress_step_index, out.progress_step_count) == (None, None, None)
 
 
 def test_job_out_ignores_step_outside_the_kinds_sequence() -> None:
-    out = imports_route._job_out(_job(kind=ImportJobKind.TEXT, progress_step="fetching"), None)
-    unlinked = imports_route._job_out(_job(progress_step="linking"), None)
+    out = import_jobs._job_out(_job(kind=ImportJobKind.TEXT, progress_step="fetching"), None)
+    unlinked = import_jobs._job_out(_job(progress_step="linking"), None)
 
     assert out.progress_step is None
     assert unlinked.progress_step is None

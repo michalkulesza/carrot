@@ -8,7 +8,7 @@ from fastapi import HTTPException
 
 from api.models import ImportJob, ImportJobStatus, ImportMetadata, ImportResult, LinkedRecipeImportRequest, RecipeExtraction
 from api.taxonomy import RecipeTaxonomy
-from api.routes import imports as imports_route
+from api.services import import_jobs
 from api.routes.recipes import linked_recipes as linked_recipes_route
 from api.routes.recipes import list_all
 from api.routes.recipes.update import _server_link_kinds
@@ -524,16 +524,16 @@ def test_job_out_serialises_awaiting_children_as_running() -> None:
         retry_count=0, next_attempt_at=None, progress_step=None, created_at=datetime(2026, 1, 1),
     )
 
-    assert imports_route._job_out(job, None).status == "running"
+    assert import_jobs._job_out(job, None).status == "running"
 
 
 def test_children_are_hidden_while_parent_waits_or_as_it_finishes() -> None:
     event_time = datetime(2026, 1, 1, 12, 0)
 
-    assert imports_route.is_hidden_child(None, ImportJobStatus.AWAITING_CHILDREN, event_time)
-    assert imports_route.is_hidden_child(event_time, ImportJobStatus.SUCCEEDED, event_time + timedelta(seconds=1))
-    assert not imports_route.is_hidden_child(event_time, ImportJobStatus.SUCCEEDED, event_time - timedelta(days=1))
-    assert not imports_route.is_hidden_child(None, ImportJobStatus.SUCCEEDED, event_time)
+    assert import_jobs.is_hidden_child(None, ImportJobStatus.AWAITING_CHILDREN, event_time)
+    assert import_jobs.is_hidden_child(event_time, ImportJobStatus.SUCCEEDED, event_time + timedelta(seconds=1))
+    assert not import_jobs.is_hidden_child(event_time, ImportJobStatus.SUCCEEDED, event_time - timedelta(days=1))
+    assert not import_jobs.is_hidden_child(None, ImportJobStatus.SUCCEEDED, event_time)
 
 
 @pytest.mark.asyncio
@@ -876,7 +876,7 @@ async def test_save_recipe_without_household_stays_personal(monkeypatch) -> None
 
 
 def test_scope_filter_includes_users_own_personal_jobs() -> None:
-    sql = str(imports_route._scope_filter(ImportJob, uuid4(), uuid4()))
+    sql = str(import_jobs._scope_filter(ImportJob, uuid4(), uuid4()))
 
     assert "import_jobs.household_id =" in sql
     assert "import_jobs.household_id IS NULL" in sql
@@ -891,7 +891,7 @@ def test_job_out_tolerates_missing_household() -> None:
     job.household_id = None
     job.input = {"url": "https://a.test/x"}
 
-    assert imports_route._job_out(job, None).household_id is None
+    assert import_jobs._job_out(job, None).household_id is None
 
 
 def _checked(components):

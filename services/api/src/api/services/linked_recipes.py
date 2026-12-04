@@ -19,7 +19,7 @@ from api.models import (
     recipe_households_table,
     recipe_related_recipes_table,
 )
-from api.routes.imports import _event_for_job
+from api.services.import_jobs import _event_for_job
 from api.services import allergen_rechecks
 from api.services.related_recipes import add_related_recipes
 

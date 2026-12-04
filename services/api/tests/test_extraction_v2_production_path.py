@@ -23,7 +23,7 @@ from api.services import transcription
 from api.services.html_renderer import RenderedPage, RendererFailure
 from api import models
 from api.database import Base
-from api.routes import imports
+from api.routes.imports.enqueue_job import enqueue_import_job
 from api.routes.recipes import get as get_route
 from api.routes.recipes import source as source_route
 from api.services import import_worker
@@ -356,7 +356,7 @@ async def test_import_job_persists_partial_url_source_facts_and_is_idempotent(mo
             session.add(models.HouseholdMember(user_id=user.id, household_id=household.id))
             await session.commit()
         async with maker() as session:
-            created = await imports.enqueue_import_job(
+            created = await enqueue_import_job(
                 models.ImportJobCreate(kind=models.ImportJobKind.URL, input={"url": url}, idempotency_key=uuid4()),
                 Response(), user, session, household.id,
             )
@@ -430,7 +430,7 @@ async def test_image_job_persists_v2_recipe_and_private_source_capture(monkeypat
             session.add(models.HouseholdMember(user_id=user.id, household_id=household.id))
             await session.commit()
         async with maker() as session:
-            created = await imports.enqueue_import_job(
+            created = await enqueue_import_job(
                 models.ImportJobCreate(kind=models.ImportJobKind.IMAGE, input={
                     "image_base64": encoded, "mime_type": "image/webp",
                 }, idempotency_key=uuid4()),
@@ -490,7 +490,7 @@ async def test_unsupported_url_job_exposes_typed_failure_without_recipe(monkeypa
             session.add(models.HouseholdMember(user_id=user.id, household_id=household.id))
             await session.commit()
         async with maker() as session:
-            created = await imports.enqueue_import_job(
+            created = await enqueue_import_job(
                 models.ImportJobCreate(kind=models.ImportJobKind.URL, input={"url": "https://www.facebook.com/watch/123"}, idempotency_key=uuid4()),
                 Response(), user, session, household.id,
             )

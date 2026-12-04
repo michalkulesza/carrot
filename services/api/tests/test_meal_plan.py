@@ -7,23 +7,24 @@ import pytest
 from fastapi import HTTPException
 from sqlalchemy.dialects import postgresql
 
-from api.routes import meal_plan as meal_plan_routes
 from api.routes.meal_plan import (
-    _dish_key,
-    _move_entries,
-    _next_day_statement,
-    _next_entry_statement,
-    _parse_date,
-    add_meal_plan_entries,
-    delete_meal_plan_entry,
-    delete_meal_plan_entry_by_id,
-    get_next_meal_plan_day,
-    get_next_meal_plan_entry,
-    move_meal_plan_entry,
-    move_meal_plan_entry_by_id,
+    add_entries,
+    common,
+    delete_entry,
+    move_entry,
+    move_entry_by_id,
     router,
-    set_meal_plan_entry,
+    set_entry,
 )
+from api.routes.meal_plan.add_entries import add_meal_plan_entries
+from api.routes.meal_plan.common import _dish_key, _move_entries, _parse_date
+from api.routes.meal_plan.delete_entry import delete_meal_plan_entry
+from api.routes.meal_plan.delete_entry_by_id import delete_meal_plan_entry_by_id
+from api.routes.meal_plan.move_entry import move_meal_plan_entry
+from api.routes.meal_plan.move_entry_by_id import move_meal_plan_entry_by_id
+from api.routes.meal_plan.next_day import _next_day_statement, get_next_meal_plan_day
+from api.routes.meal_plan.next_entry import _next_entry_statement, get_next_meal_plan_entry
+from api.routes.meal_plan.set_entry import set_meal_plan_entry
 from api.models import MealPlanAddRequest, MealPlanMoveRequest, MealPlanSetRequest
 
 
@@ -189,10 +190,14 @@ def fake_env(monkeypatch):
         return {i: SimpleNamespace(id=i) for i in ids}
 
     publish = AsyncMock()
-    monkeypatch.setattr(meal_plan_routes, "_entries_on", entries_on)
-    monkeypatch.setattr(meal_plan_routes, "_require_accessible_recipes", require_recipes)
-    monkeypatch.setattr(meal_plan_routes.broadcaster, "publish", publish)
-    monkeypatch.setattr(meal_plan_routes, "MealPlanEntryOut", SimpleNamespace(model_validate=lambda entry: entry))
+    for module in (common, add_entries, delete_entry, move_entry, set_entry):
+        monkeypatch.setattr(module, "_entries_on", entries_on)
+    for module in (add_entries, set_entry):
+        monkeypatch.setattr(module, "_require_accessible_recipes", require_recipes)
+    monkeypatch.setattr(common.broadcaster, "publish", publish)
+    entry_out = SimpleNamespace(model_validate=lambda entry: entry)
+    for module in (add_entries, move_entry, move_entry_by_id, set_entry):
+        monkeypatch.setattr(module, "MealPlanEntryOut", entry_out)
     return SimpleNamespace(recipe_ids=recipe_ids, publish=publish, user=SimpleNamespace(id=uuid.uuid4()))
 
 

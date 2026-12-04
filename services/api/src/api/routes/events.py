@@ -10,8 +10,8 @@ from api.broadcaster import broadcaster
 from api.database import get_async_session
 from api.import_event_notifier import import_event_notifier
 from api.routes.context import get_active_household_id, get_scope_key
-from api.routes.imports import import_jobs_snapshot, poll_import_events, resume_cursor
-from api.routes.shopping_list import shopping_list_scope, shopping_list_snapshot
+from api.services.import_jobs import import_jobs_snapshot, poll_import_events, resume_cursor
+from api.services.shopping_list import shopping_list_scope, shopping_list_snapshot
 from api.users import User, current_active_user
 
 router = APIRouter(tags=["events"])

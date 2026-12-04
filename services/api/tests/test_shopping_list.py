@@ -5,13 +5,17 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
 import pytest
+from fastapi import HTTPException
 from pydantic import ValidationError
 
-from api.routes import shopping_list as shopping_list_routes
+from api.broadcaster import broadcaster
+from api.routes.shopping_list import update_item as update_item_module
+from api.routes.shopping_list.update_item import update_item
 from api.shopping_list_order import _sort_key, tick_item, untick_item
 from api.models import (
     SaveComponent,
     ShoppingCategory,
+    ShoppingListItemOut,
     ShoppingListItemUpdate,
     ShoppingListItemsCreate,
     ShoppingListReorderRequest,
@@ -202,11 +206,11 @@ def _item_session(item, category_items, before_lock=None):
 
 
 def _patch_side_effects(monkeypatch) -> None:
-    monkeypatch.setattr(shopping_list_routes.broadcaster, "publish", AsyncMock())
-    monkeypatch.setattr(shopping_list_routes, "shopping_list_snapshot", AsyncMock(return_value=[]))
-    monkeypatch.setattr(shopping_list_routes.broadcaster, "is_locked_by_other", lambda *_: False)
+    monkeypatch.setattr(broadcaster, "publish", AsyncMock())
+    monkeypatch.setattr(update_item_module, "shopping_list_snapshot", AsyncMock(return_value=[]))
+    monkeypatch.setattr(broadcaster, "is_locked_by_other", lambda *_: False)
     monkeypatch.setattr(
-        shopping_list_routes.ShoppingListItemOut, "model_validate", staticmethod(lambda item: item)
+        ShoppingListItemOut, "model_validate", staticmethod(lambda item: item)
     )
 
 
@@ -217,11 +221,11 @@ async def test_repeated_identical_toggle_request_is_a_no_op(monkeypatch) -> None
     user = SimpleNamespace(id=uuid.uuid4())
     body = ShoppingListItemUpdate(completed=True)
 
-    await shopping_list_routes.update_item(
+    await update_item(
         rows["b"].id, body, user, _item_session(rows["b"], list(rows.values())), uuid.uuid4()
     )
     anchor, position = rows["b"].restore_before_id, rows["b"].position
-    await shopping_list_routes.update_item(
+    await update_item(
         rows["b"].id, body, user, _item_session(rows["b"], list(rows.values())), uuid.uuid4()
     )
 
@@ -244,8 +248,8 @@ async def test_concurrent_identical_toggles_compare_after_the_lock(monkeypatch) 
     second_session = _item_session(rows["b"], list(rows.values()), before_lock=first_committed.wait)
 
     await asyncio.gather(
-        shopping_list_routes.update_item(rows["b"].id, body, user, second_session, uuid.uuid4()),
-        shopping_list_routes.update_item(rows["b"].id, body, user, first_session, uuid.uuid4()),
+        update_item(rows["b"].id, body, user, second_session, uuid.uuid4()),
+        update_item(rows["b"].id, body, user, first_session, uuid.uuid4()),
     )
 
     assert rows["b"].completed is True
@@ -259,8 +263,8 @@ async def test_toggle_conflicts_when_item_left_its_category_before_the_lock(monk
     _patch_side_effects(monkeypatch)
     session = _item_session(rows["b"], [rows["a"]])
 
-    with pytest.raises(shopping_list_routes.HTTPException) as error:
-        await shopping_list_routes.update_item(
+    with pytest.raises(HTTPException) as error:
+        await update_item(
             rows["b"].id, ShoppingListItemUpdate(completed=True), SimpleNamespace(id=uuid.uuid4()), session, uuid.uuid4()
         )
 

@@ -8,7 +8,8 @@ import pytest
 from fastapi import HTTPException
 
 from api.models import ImportFailureCode, ImportJob, ImportJobKind, ImportJobStatus
-from api.routes import imports as imports_routes
+from api.routes.imports import import_anyway as import_anyway_module
+from api.routes.imports.import_anyway import import_anyway
 from api.services import import_worker
 from api.services.allergen_rechecks import ImportAudience
 from api.services.source_urls import normalize_source_url
@@ -154,12 +155,12 @@ async def test_process_job_skips_lookup_when_allowed(monkeypatch) -> None:
 def endpoint(monkeypatch):
     session = SimpleNamespace(commit=AsyncMock())
     state = SimpleNamespace(job=_job(status=ImportJobStatus.FAILED, failure_code=ImportFailureCode.DUPLICATE_RECIPE, duplicate_recipe_id=uuid4()))
-    monkeypatch.setattr(imports_routes, "_action_job", AsyncMock(side_effect=lambda *_: state.job))
-    monkeypatch.setattr(imports_routes, "_event_for_job", AsyncMock())
-    monkeypatch.setattr(imports_routes, "_creator_name", AsyncMock(return_value="Ann"))
+    monkeypatch.setattr(import_anyway_module, "_action_job", AsyncMock(side_effect=lambda *_: state.job))
+    monkeypatch.setattr(import_anyway_module, "_event_for_job", AsyncMock())
+    monkeypatch.setattr(import_anyway_module, "_creator_name", AsyncMock(return_value="Ann"))
 
     async def call():
-        return await imports_routes.import_anyway(state.job.id, SimpleNamespace(), session)
+        return await import_anyway(state.job.id, SimpleNamespace(), session)
 
     state.call = call
     return state

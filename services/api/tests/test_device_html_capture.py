@@ -19,7 +19,10 @@ from api.models import (
     RecipeExtraction,
 )
 from api.taxonomy import RecipeTaxonomy
-from api.routes import imports as imports_routes
+from api.routes.imports import submit_captured_html as submit_captured_html_module
+from api.routes.imports.submit_captured_html import submit_captured_html
+from api.routes.imports.common import _authorize_action
+from api.services import import_jobs
 from api.services import import_worker, recipe_reextraction
 from api.services.extraction_v2 import production
 from api.services.extraction_v2.contracts import CompleteOutcome, ExtractedRecipe
@@ -53,11 +56,11 @@ def _job(**overrides) -> ImportJob:
     ({"input": {}}, False),
 ])
 def test_device_capture_eligibility(overrides, expected) -> None:
-    assert imports_routes.is_device_capture_eligible(_job(**overrides)) is expected
+    assert import_jobs.is_device_capture_eligible(_job(**overrides)) is expected
 
 
 def test_device_capture_eligibility_tolerates_personal_job_without_household() -> None:
-    assert imports_routes.is_device_capture_eligible(_job(household_id=None)) is True
+    assert import_jobs.is_device_capture_eligible(_job(household_id=None)) is True
 
 
 @pytest.mark.asyncio
@@ -65,9 +68,9 @@ async def test_personal_job_actions_are_limited_to_its_owner() -> None:
     job = _job(household_id=None)
     session = SimpleNamespace(get=AsyncMock())
 
-    await imports_routes._authorize_action(job, SimpleNamespace(id=job.user_id), session)
+    await _authorize_action(job, SimpleNamespace(id=job.user_id), session)
     with pytest.raises(HTTPException) as error:
-        await imports_routes._authorize_action(job, SimpleNamespace(id=uuid4()), session)
+        await _authorize_action(job, SimpleNamespace(id=uuid4()), session)
 
     assert error.value.status_code == 403
     session.get.assert_not_awaited()
@@ -77,13 +80,13 @@ async def test_personal_job_actions_are_limited_to_its_owner() -> None:
 def endpoint(monkeypatch):
     session = SimpleNamespace(commit=AsyncMock())
     state = SimpleNamespace(job=_job())
-    monkeypatch.setattr(imports_routes, "_action_job", AsyncMock(side_effect=lambda *_: state.job))
-    monkeypatch.setattr(imports_routes, "_event_for_job", AsyncMock())
-    monkeypatch.setattr(imports_routes, "_creator_name", AsyncMock(return_value="Ann"))
-    monkeypatch.setattr(imports_routes, "_MAX_CAPTURED_HTML_BYTES", 64)
+    monkeypatch.setattr(submit_captured_html_module, "_action_job", AsyncMock(side_effect=lambda *_: state.job))
+    monkeypatch.setattr(submit_captured_html_module, "_event_for_job", AsyncMock())
+    monkeypatch.setattr(submit_captured_html_module, "_creator_name", AsyncMock(return_value="Ann"))
+    monkeypatch.setattr(submit_captured_html_module, "_MAX_CAPTURED_HTML_BYTES", 64)
 
     async def submit(html="<html>recipe</html>", final_url=URL):
-        return await imports_routes.submit_captured_html(
+        return await submit_captured_html(
             state.job.id, CapturedHtmlSubmit(html=html, final_url=final_url), SimpleNamespace(), session,
         )
 

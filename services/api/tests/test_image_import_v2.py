@@ -9,7 +9,7 @@ import pytest
 from fastapi import HTTPException
 
 from api.models import ImportJob, ImportJobKind, RecipeExtraction
-from api.routes.imports import _validate_input
+from api.routes.imports.enqueue_job import _validate_input
 from api.models import ImportJobCreate
 from api.services import gemini, import_worker
 from api.services.extraction_v2 import production
