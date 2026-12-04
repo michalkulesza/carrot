@@ -86,7 +86,6 @@
     "recipeRemovedMessage": "This recipe was deleted or removed from your household.",
     "searchPlaceholder": "Search recipes…",
     "noResults": "No results",
-    "sectionRecipes": "Recipes",
     "sectionIngredients": "Ingredients",
     "allIngredients": "All ingredients",
     "sectionSuggested": "Suggested matches",
@@ -314,8 +313,8 @@
     "gettingStarted": "Getting started",
     "newHousehold": "New household",
     "addRecipe": "Add",
-    "expandSidebar": "Expand sidebar",
-    "collapseSidebar": "Collapse sidebar"
+    "helpFeedback": "Help & feedback",
+    "mainNavigation": "Main navigation"
   },
   "nextMeal": {
     "title": "Next planned meal",
@@ -802,6 +801,14 @@
   "addRecipe": {
     "urlPlaceholder": "Instagram, TikTok, YouTube, or any recipe page URL",
     "importRecipe": "Import Recipe",
+    "title": "Add a recipe",
+    "subtitle": "Paste a link and Carrot does the rest.",
+    "writeYourself": "Write it yourself",
+    "blankRecipe": "Start from a blank recipe",
+    "pasteText": "Paste recipe text",
+    "fromNotes": "From notes or a message",
+    "fromPhoto": "From a photo",
+    "untitledRecipe": "Untitled recipe",
     "fromPersonalLibrary": "From Personal Library",
     "fromMyRecipes": "Add from my recipes",
     "addPersonalRecipe": "Add {{title}} to household",
@@ -836,18 +843,7 @@
     "fromUrl": "From URL",
     "fromImage": "From Image",
     "fromText": "From Text",
-    "whereFrom": "Where's this recipe from?",
-    "whereFromHint": "Pick one and we'll pull out ingredients, steps and nutrition.",
-    "whereFromHintShort": "We'll pull out ingredients, steps and nutrition.",
-    "tileLinkTitle": "Got a link?",
-    "tileLinkHint": "Web, Instagram, TikTok, YouTube",
-    "tilePhotoTitle": "Snapped a page?",
     "tilePhotoHint": "Cookbooks, cards, screenshots",
-    "tileTextTitle": "Copied some text?",
-    "tileTextHint": "Notes, emails, messages",
-    "linkShort": "Link",
-    "photoShort": "Photo",
-    "textShort": "Text",
     "pasteLinkPlaceholder": "Paste a recipe link",
     "platformWebsite": "Website",
     "dropPhoto": "Drop a photo here",
@@ -1318,6 +1314,16 @@
     "showOriginal": "Show original units",
     "showConverted": "Show converted units",
     "sheetLabel": "Converted amount"
+  },
+  "search": {
+    "placeholder": "Search or describe a dish… “quick, no dairy”",
+    "label": "Search recipes",
+    "clear": "Clear search",
+    "matches": "Matches",
+    "carrotAi": "Carrot AI",
+    "ideasThatFit": "ideas that fit",
+    "lookingThrough_one": "Looking through your {{count}} recipe…",
+    "lookingThrough_other": "Looking through your {{count}} recipes…"
   },
   "onboarding": {
     "landing": {

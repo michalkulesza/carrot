@@ -14,6 +14,7 @@ import i18n from '../i18n'
 import BottomNav from './BottomNav'
 import PageTransition from './PageTransition'
 import Sidebar from './Sidebar'
+import { SidebarFoldProvider } from '../context/SidebarFoldContext'
 import RegionErrorBoundary from './RegionErrorBoundary'
 import SentryRoutes from '../routing/SentryRoutes'
 import AddRecipeModal from './AddRecipeModal'
@@ -383,15 +384,19 @@ const RoutedAppShell = ({
   }, [location, openRecipe])
 
   return (
-    <div className="min-h-screen bg-background md:bg-control">
+    <div className="min-h-screen bg-background">
       <div className="md:max-w-screen-2xl md:mx-auto md:flex md:min-h-screen">
         <RegionErrorBoundary
           region="sidebar"
-          fallbackClassName="hidden md:flex w-[290px] shrink-0"
+          fallbackClassName="hidden md:flex w-64 shrink-0"
         >
-          <Sidebar hideNextMeal={location.pathname.startsWith('/r/')} />
+          <Sidebar
+            hideNextMeal={location.pathname.startsWith('/r/')}
+            recipeCount={recipes.length}
+            recipesLoading={recipesLoading}
+          />
         </RegionErrorBoundary>
-        <div className="flex-1 min-w-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0 md:bg-background md:my-2 md:mr-2 md:rounded-xl md:shadow-sm">
+        <div className="flex-1 min-w-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
           <PageTransition location={contentLocation}>
             {(displayLocation) =>
               displayLocation.pathname.startsWith('/r/') ? (
@@ -597,25 +602,27 @@ const AppShell = () => {
     <TimerProvider>
       <HouseholdProvider>
         <RouteNavigationProvider>
-          <RoutedAppShell
-            recipes={recipes}
-            recipesLoading={recipesLoading}
-            preferences={preferences}
-            stats={stats}
-            onRecipeUpdated={handleRecipeUpdated}
-            onRecipeDeleted={handleRecipeDeleted}
-            onStatsRefresh={handleStatsRefresh}
-            onPreferencesChange={handlePreferencesChange}
-            importJobs={importJobs}
-            onRetryImportJob={retryImportJob.mutateAsync}
-            onImportAnywayImportJob={importAnywayImportJob.mutateAsync}
-            onDismissImportJob={dismissImportJob.mutateAsync}
-            onContinueImportManually={openTextImport}
-            onRecipeSaved={handleRecipeSaved}
-            seedImportJob={seedImportJob}
-            onPublicRecipeAdded={handlePublicRecipeAdded}
-          />
-          <AnalyticsConsentBanner />
+          <SidebarFoldProvider>
+            <RoutedAppShell
+              recipes={recipes}
+              recipesLoading={recipesLoading}
+              preferences={preferences}
+              stats={stats}
+              onRecipeUpdated={handleRecipeUpdated}
+              onRecipeDeleted={handleRecipeDeleted}
+              onStatsRefresh={handleStatsRefresh}
+              onPreferencesChange={handlePreferencesChange}
+              importJobs={importJobs}
+              onRetryImportJob={retryImportJob.mutateAsync}
+              onImportAnywayImportJob={importAnywayImportJob.mutateAsync}
+              onDismissImportJob={dismissImportJob.mutateAsync}
+              onContinueImportManually={openTextImport}
+              onRecipeSaved={handleRecipeSaved}
+              seedImportJob={seedImportJob}
+              onPublicRecipeAdded={handlePublicRecipeAdded}
+            />
+            <AnalyticsConsentBanner />
+          </SidebarFoldProvider>
         </RouteNavigationProvider>
       </HouseholdProvider>
     </TimerProvider>

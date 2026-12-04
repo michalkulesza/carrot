@@ -1,232 +1,141 @@
-import { useRef, useState } from 'react'
+import { useState } from 'react'
 import type { ComponentType } from 'react'
-import { Link } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { useGSAP } from '@gsap/react'
-import { gsap } from 'gsap'
 import {
   Book,
   Calendar,
+  HelpCircle,
+  Home,
   Plus,
-  ShoppingCart,
   Settings,
-  Sidebar as SidebarIcon,
-  ChevronDown,
+  ShoppingCart,
 } from 'react-feather'
+import { useShoppingListCount } from '@carrot/shared/hooks/useShoppingListCount'
 import HouseholdSwitcher from '../HouseholdSwitcher'
 import NextMealCard from '../NextMealCard'
 import NextMealCardSkeleton from '../NextMealCardSkeleton'
 import { useHousehold } from '../../context/HouseholdContext'
+import { useSidebarFold } from '../../context/SidebarFoldContext'
 import HouseholdButtonSkeleton from './HouseholdButtonSkeleton'
+import HouseholdCard from './HouseholdCard'
 import SidebarLink from './SidebarLink'
-
-gsap.registerPlugin(useGSAP)
+import SidebarLogo from './SidebarLogo'
+import SidebarUserRow from './SidebarUserRow'
 
 interface NavItem {
-  to: string
-  end: boolean
+  key: string
+  to?: string
+  end?: boolean
   labelKey: string
   Icon: ComponentType<{ size?: number; className?: string }>
 }
 
 interface SidebarProps {
   hideNextMeal?: boolean
+  recipeCount: number
+  recipesLoading: boolean
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { to: '/', end: true, labelKey: 'nav.recipes', Icon: Book },
-  { to: '/plan', end: false, labelKey: 'nav.mealPlan', Icon: Calendar },
-  { to: '/shopping', end: false, labelKey: 'nav.shopping', Icon: ShoppingCart },
-  { to: '/', end: true, labelKey: 'nav.newHousehold', Icon: Plus },
-  { to: '/settings', end: false, labelKey: 'nav.settings', Icon: Settings },
+  { key: 'home', labelKey: 'nav.home', Icon: Home },
+  { key: 'recipes', to: '/', end: true, labelKey: 'nav.recipes', Icon: Book },
+  { key: 'plan', to: '/plan', labelKey: 'nav.mealPlan', Icon: Calendar },
+  {
+    key: 'shopping',
+    to: '/shopping',
+    labelKey: 'nav.shopping',
+    Icon: ShoppingCart,
+  },
+  {
+    key: 'settings',
+    to: '/settings',
+    labelKey: 'nav.settings',
+    Icon: Settings,
+  },
 ]
 
-const GATED_VISIBLE_LABEL_KEYS = new Set(['nav.newHousehold', 'nav.settings'])
+const GATED_NAV_ITEMS: NavItem[] = [
+  {
+    key: 'newHousehold',
+    to: '/',
+    end: true,
+    labelKey: 'nav.newHousehold',
+    Icon: Plus,
+  },
+  {
+    key: 'settings',
+    to: '/settings',
+    labelKey: 'nav.settings',
+    Icon: Settings,
+  },
+]
 
-const Sidebar = ({ hideNextMeal = false }: SidebarProps) => {
-  const { households, activeHousehold, isLoadingHouseholds, invitations } =
-    useHousehold()
+const Sidebar = ({
+  hideNextMeal = false,
+  recipeCount,
+  recipesLoading,
+}: SidebarProps) => {
+  const { households, isLoadingHouseholds, invitations } = useHousehold()
+  const { folded } = useSidebarFold()
   const { t } = useTranslation()
-  const sidebarRef = useRef<HTMLElement>(null)
   const [switcherOpen, setSwitcherOpen] = useState(false)
-  const [collapsed, setCollapsed] = useState(false)
-  // Assume the common non-gated layout while loading so the menu doesn't
-  // collapse to the gated items and then grow once households arrive.
   const isGated = !isLoadingHouseholds && households.length === 0
-  const navItems = isGated
-    ? NAV_ITEMS.filter((item) => GATED_VISIBLE_LABEL_KEYS.has(item.labelKey))
-    : NAV_ITEMS.filter((item) => item.labelKey !== 'nav.newHousehold')
-  const bandColor = activeHousehold?.color ?? null
+  const shoppingCount = useShoppingListCount(!isGated)
+  const navItems = isGated ? GATED_NAV_ITEMS : NAV_ITEMS
+  const widthClass = folded ? 'w-[72px]' : 'w-64'
 
-  const handleSwitcherClose = () => {
-    setSwitcherOpen(false)
+  const openSwitcher = () => setSwitcherOpen(true)
+  const closeSwitcher = () => setSwitcherOpen(false)
+
+  const getCount = (key: string) => {
+    if (isGated) return { count: null, loading: false }
+    if (key === 'recipes') {
+      return {
+        count: recipesLoading ? null : recipeCount,
+        loading: recipesLoading,
+      }
+    }
+    if (key === 'shopping') {
+      return { count: shoppingCount, loading: shoppingCount === null }
+    }
+
+    return { count: null, loading: false }
   }
-
-  useGSAP(
-    () => {
-      const sidebar = sidebarRef.current
-      if (sidebar === null) return
-
-      const reduceMotion = window.matchMedia(
-        '(prefers-reduced-motion: reduce)'
-      ).matches
-      const labels = Array.from(
-        sidebar.querySelectorAll<HTMLElement>('[data-sidebar-label]')
-      )
-      const navLinks = Array.from(
-        sidebar.querySelectorAll<HTMLElement>('[data-sidebar-nav-link]')
-      )
-      const householdButton = sidebar.querySelector<HTMLElement>(
-        '[data-sidebar-household]'
-      )
-      const householdTargets = householdButton ? [householdButton] : []
-
-      if (reduceMotion) {
-        gsap.set(sidebar, {
-          width: collapsed ? 58 : 290,
-          paddingLeft: 8,
-          paddingRight: 8,
-        })
-        gsap.set(labels, {
-          autoAlpha: collapsed ? 0 : 1,
-          maxWidth: collapsed ? 0 : 192,
-        })
-        gsap.set(navLinks, { columnGap: collapsed ? 0 : 12 })
-        gsap.set(householdTargets, { columnGap: collapsed ? 0 : 8 })
-
-        return
-      }
-
-      const timeline = gsap.timeline({
-        defaults: { ease: 'power2.inOut', overwrite: 'auto' },
-      })
-
-      if (collapsed) {
-        timeline
-          .to(labels, { autoAlpha: 0, maxWidth: 0, duration: 0.12 }, 0)
-          .to(navLinks, { columnGap: 0, duration: 0.25 }, 0)
-          .to(householdTargets, { columnGap: 0, duration: 0.25 }, 0)
-          .to(sidebar, { width: 58, duration: 0.25 }, 0)
-      } else {
-        timeline
-          .to(sidebar, { width: 290, duration: 0.25 }, 0)
-          .to(navLinks, { columnGap: 12, duration: 0.25 }, 0)
-          .to(householdTargets, { columnGap: 8, duration: 0.25 }, 0)
-          .to(labels, { autoAlpha: 1, maxWidth: 192, duration: 0.16 }, 0.25)
-      }
-    },
-    { dependencies: [collapsed], scope: sidebarRef }
-  )
-
-  const toggleSidebarLabel = collapsed
-    ? t('nav.expandSidebar')
-    : t('nav.collapseSidebar')
-  const householdSwitcherTitle = collapsed ? activeHousehold?.name : undefined
-  const bandDotStyle = bandColor
-    ? { width: 8, height: 8, backgroundColor: bandColor }
-    : {
-        width: 8,
-        height: 8,
-        border: '1.5px solid currentColor',
-        display: 'inline-block',
-        borderRadius: '50%',
-      }
 
   return (
     <aside
-      ref={sidebarRef}
-      className="hidden md:flex z-[69] flex-col shrink-0 sticky top-0 h-screen w-[290px] py-4 px-2 overflow-visible"
+      className={`sticky top-0 z-[69] hidden h-screen shrink-0 flex-col gap-4 overflow-hidden border-r border-sidebar-border bg-gradient-to-b from-sidebar-from to-sidebar-to px-3.5 py-5 transition-[width] duration-500 ease-[cubic-bezier(.22,.8,.2,1)] motion-reduce:transition-none md:flex ${widthClass}`}
     >
-      <div className="flex items-center mb-5">
-        <Link to="/" className="flex flex-none items-center gap-2 min-w-0">
-          <img
-            src="/favicon.svg"
-            alt=""
-            className="w-7 h-7 rounded-lg flex-none"
-          />
-          <span
-            aria-hidden={collapsed}
-            data-sidebar-label
-            className="max-w-24 overflow-hidden whitespace-nowrap text-lg font-bold tracking-tight"
-          >
-            Carrot
-          </span>
-        </Link>
-      </div>
+      <SidebarLogo folded={folded} />
 
-      <button
-        type="button"
-        onClick={() => setCollapsed((value) => !value)}
-        className="absolute top-4 right-[-13px] z-20 cursor-pointer rounded-lg p-1 text-ink-secondary bg-control hover:bg-control-hover hover:text-ink transition-colors shadow-sm"
-        aria-label={toggleSidebarLabel}
-      >
-        <SidebarIcon size={18} />
-      </button>
-
-      {isLoadingHouseholds && (
-        <>
-          <HouseholdButtonSkeleton collapsed={collapsed} />
-          <div className="h-px bg-line mx-1 mb-3" />
-          {!hideNextMeal && (
-            <NextMealCardSkeleton compact={collapsed} className="mb-3" />
-          )}
-        </>
-      )}
-
+      {isLoadingHouseholds && <HouseholdButtonSkeleton />}
       {!isLoadingHouseholds && !isGated && (
-        <>
-          <button
-            type="button"
-            onClick={() => setSwitcherOpen(true)}
-            title={householdSwitcherTitle}
-            data-sidebar-household
-            className="flex items-center justify-start gap-2 px-3 py-2 rounded-xl hover:bg-control-hover/60 transition-colors mb-3 w-full text-left cursor-pointer"
-          >
-            <span className="shrink-0 rounded-full" style={bandDotStyle} />
-            <span
-              aria-hidden={collapsed}
-              data-sidebar-label
-              className="flex min-w-0 max-w-48 items-center overflow-hidden whitespace-nowrap"
-            >
-              <span
-                className="text-xs font-semibold uppercase tracking-wide truncate"
-                style={{ color: bandColor ?? undefined }}
-              >
-                {activeHousehold?.name}
-              </span>
-              <ChevronDown
-                size={12}
-                strokeWidth={2.5}
-                className="shrink-0 opacity-50 ml-auto"
-              />
-            </span>
-          </button>
-
-          <div className="h-px bg-line mx-1 mb-3" />
-        </>
+        <HouseholdCard folded={folded} onOpen={openSwitcher} />
       )}
 
-      {!isLoadingHouseholds && !isGated && !hideNextMeal && (
-        <NextMealCard compact={collapsed} className="mb-3" />
-      )}
-
-      <nav className="flex flex-col gap-0.5 flex-1">
-        {navItems.map(({ to, end, labelKey, Icon }) => {
-          const badgeCount = to === '/settings' ? invitations.length : 0
+      <nav
+        aria-label={t('nav.mainNavigation')}
+        className="flex flex-col gap-0.5"
+      >
+        {navItems.map(({ key, to, end, labelKey, Icon }) => {
           const label = t(labelKey)
+          const badgeCount = key === 'settings' ? invitations.length : 0
           const ariaLabel =
             badgeCount > 0
               ? `${label}, ${t('invitations.sectionTitle')}: ${badgeCount}`
               : undefined
+          const { count, loading } = getCount(key)
 
           return (
             <SidebarLink
-              key={labelKey}
+              key={key}
               to={to}
               end={end}
               label={label}
               Icon={Icon}
-              collapsed={collapsed}
+              folded={folded}
+              count={count}
+              countLoading={loading}
               badgeCount={badgeCount}
               ariaLabel={ariaLabel}
             />
@@ -234,11 +143,24 @@ const Sidebar = ({ hideNextMeal = false }: SidebarProps) => {
         })}
       </nav>
 
-      {!isLoadingHouseholds && !isGated && (
-        <HouseholdSwitcher
-          isOpen={switcherOpen}
-          onClose={handleSwitcherClose}
+      <div className="mt-auto flex flex-col gap-4">
+        {isLoadingHouseholds && !hideNextMeal && (
+          <NextMealCardSkeleton compact={folded} />
+        )}
+        {!isLoadingHouseholds && !isGated && !hideNextMeal && (
+          <NextMealCard compact={folded} />
+        )}
+        <SidebarLink
+          label={t('nav.helpFeedback')}
+          Icon={HelpCircle}
+          folded={folded}
+          compact
         />
+        <SidebarUserRow folded={folded} />
+      </div>
+
+      {!isLoadingHouseholds && !isGated && (
+        <HouseholdSwitcher isOpen={switcherOpen} onClose={closeSwitcher} />
       )}
     </aside>
   )

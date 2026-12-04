@@ -86,7 +86,6 @@
     "recipeRemovedMessage": "Cette recette a été supprimée ou retirée de ton foyer.",
     "searchPlaceholder": "Chercher des recettes…",
     "noResults": "Aucun résultat",
-    "sectionRecipes": "Recettes",
     "sectionIngredients": "Ingrédients",
     "allIngredients": "Tous les ingrédients",
     "sectionSuggested": "Suggestions",
@@ -316,8 +315,8 @@
     "gettingStarted": "Bien démarrer",
     "newHousehold": "Nouveau foyer",
     "addRecipe": "Ajouter",
-    "expandSidebar": "Développer la barre latérale",
-    "collapseSidebar": "Réduire la barre latérale"
+    "helpFeedback": "Aide et commentaires",
+    "mainNavigation": "Navigation principale"
   },
   "nextMeal": {
     "title": "Prochain repas prévu",
@@ -804,6 +803,14 @@
   "addRecipe": {
     "urlPlaceholder": "URL Instagram, TikTok, YouTube ou toute page de recette",
     "importRecipe": "Importer une recette",
+    "title": "Ajouter une recette",
+    "subtitle": "Collez un lien, Carrot s'occupe du reste.",
+    "writeYourself": "Écrire soi-même",
+    "blankRecipe": "Partir d'une recette vide",
+    "pasteText": "Coller le texte d'une recette",
+    "fromNotes": "À partir de notes ou d'un message",
+    "fromPhoto": "À partir d'une photo",
+    "untitledRecipe": "Recette sans titre",
     "fromPersonalLibrary": "De ma bibliothèque personnelle",
     "fromMyRecipes": "Ajouter depuis mes recettes",
     "addPersonalRecipe": "Ajouter {{title}} au foyer",
@@ -838,18 +845,7 @@
     "fromUrl": "Depuis URL",
     "fromImage": "Depuis image",
     "fromText": "Depuis texte",
-    "whereFrom": "D'où vient cette recette ?",
-    "whereFromHint": "Choisissez-en une et nous en extrairons ingrédients, étapes et valeurs nutritionnelles.",
-    "whereFromHintShort": "Nous extrairons ingrédients, étapes et valeurs nutritionnelles.",
-    "tileLinkTitle": "Un lien ?",
-    "tileLinkHint": "Web, Instagram, TikTok, YouTube",
-    "tilePhotoTitle": "Une page en photo ?",
     "tilePhotoHint": "Livres de cuisine, fiches, captures d'écran",
-    "tileTextTitle": "Du texte copié ?",
-    "tileTextHint": "Notes, e-mails, messages",
-    "linkShort": "Lien",
-    "photoShort": "Photo",
-    "textShort": "Texte",
     "pasteLinkPlaceholder": "Collez un lien de recette",
     "platformWebsite": "Site web",
     "dropPhoto": "Déposez une photo ici",
@@ -1324,6 +1320,17 @@
     "showOriginal": "Afficher les unités d'origine",
     "showConverted": "Afficher les unités converties",
     "sheetLabel": "Quantité convertie"
+  },
+  "search": {
+    "placeholder": "Cherchez ou décrivez un plat… « rapide, sans lactose »",
+    "label": "Chercher des recettes",
+    "clear": "Effacer la recherche",
+    "matches": "Résultats",
+    "carrotAi": "Carrot AI",
+    "ideasThatFit": "des idées qui collent",
+    "lookingThrough_one": "Je parcours votre recette…",
+    "lookingThrough_many": "Je parcours vos {{count}} recettes…",
+    "lookingThrough_other": "Je parcours vos {{count}} recettes…"
   },
   "onboarding": {
     "landing": {

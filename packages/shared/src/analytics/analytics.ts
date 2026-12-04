@@ -1,4 +1,4 @@
-import type { AnalyticsEventName, AnalyticsEvents, AnalyticsProfile } from './events'
+import type { AnalyticsEventName, AnalyticsEvents, AnalyticsProfile } from './catalog'
 
 export type AnalyticsProps = Record<string, string | number | boolean>
 

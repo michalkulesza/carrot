@@ -8,7 +8,7 @@ import { taxonomyLabel } from '@carrot/shared/taxonomy'
 import AppText from './AppText'
 import Thumbnail from './Thumbnail'
 import { lightHaptic } from './haptics'
-import { getInitials } from '../Avatar'
+import { getInitials } from '@carrot/shared/utils/initials'
 import { palette, PaletteKey, radius, space, usePressScale } from '../../theme'
 
 interface CompactRecipeRowProps {

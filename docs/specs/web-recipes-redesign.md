@@ -207,7 +207,7 @@ tints and the dark-mode action values (`#CF6528` / hover `#E3773C`) are unchange
 - ☑ Every page still renders legibly in light mode before later sections restyle it (checked:
   Recipes, Meal plan, Shopping, Settings, sign-in, sign-up).
 
-### 2 · Sidebar ☐
+### 2 · Sidebar ◐
 
 **Design (M1 · Stone):** logo; household card (avatar, name, member avatars) opening H1; nav
 Home, Recipes (count), Meal plan, Shopping (count), Settings with the espresso active item;
@@ -228,11 +228,11 @@ query).
 **Repeat clicks:** nav links are idempotent; the fold animation ignores clicks while running.
 
 **Done when:**
-- ☐ Layout, colours and active state match App Screens.
-- ☐ Home and Help & feedback shown with normal styling and no destination.
-- ☐ Recipes and Shopping counts; no Meal plan count.
-- ☐ Folds to icons when a preview opens, unfolds when it closes.
-- ☐ Keyboard: every item reachable and labelled.
+- ◐ Layout, colours and active state match App Screens (built; not yet checked visually in light/dark).
+- ☑ Home and Help & feedback shown with normal styling and no destination.
+- ☑ Recipes and Shopping counts; no Meal plan count.
+- ◐ Folds to icons when a preview opens, unfolds when it closes (`SidebarFoldContext` / `useSidebarFold().setFolded` ready; section 15 calls it).
+- ☑ Keyboard: every item reachable and labelled.
 
 ### 3 · Household dropdown (H1) ☐
 
@@ -350,28 +350,53 @@ filter" button with an active-count badge, list / grid toggle.
 - ☐ Badge shows the number of active filters + non-default sort.
 - ☐ List / grid choice remembered per browser, default list.
 
-### 8 · Search (Q1) ☐
+### 8 · Search (Q1) ☑
 
 **Design:** search field "Search or describe a dish… 'quick, no dairy'"; typing opens a panel:
 **Matches** (title highlights, meta "35 min · Dinner · Anna") then **Carrot AI** ("ideas that
 fit", "Looking through your 125 recipes…" while loading, darker skeleton). No keyboard hints.
 
-**Today:** `pages/RecipesPage/RecipeSearchInput.tsx`, `SearchOverlay.tsx`, `SearchResultItem.tsx`,
-`useSemanticRecipeSearch` (350 ms debounce, ≥ 3 chars).
+**Today:** `pages/RecipesPage/RecipeSearch/` replaces `RecipeSearchInput.tsx`, `SearchOverlay.tsx`
+and `SearchResultItem.tsx`: `index.tsx` (field + combobox keyboard handling), `SearchPanel.tsx`,
+`SearchResultItem.tsx`, `CarrotAiLoading.tsx`, `SparkleIcon.tsx`, `helpers.ts` (result building,
+title highlighting, meta line), `useRecipeSearch.ts` (wraps `useSemanticRecipeSearch`, 350 ms
+debounce, ≥ 3 chars, plus `browse_searched` tracking). Colours and shadows are `search-*` tokens
+in `index.css` with light and dark values.
+
+**Built:**
+- Field: sparkle icon when empty, search icon while typing, round clear button. Sits in the
+  current page header (slot widened to 480 px) until section 7 moves it under the title row.
+- Matches: title matches, then ingredient matches (the matched ingredient is appended to the meta
+  line), with a count. Query words are highlighted in titles.
+- Carrot AI: shown from 3 characters; results already in Matches are removed. While loading:
+  three dots, "Looking through your N recipes…" and three skeleton rows; results from a previous
+  query are hidden while a new one loads. Same meta line as Matches, no explanation.
+- Meta line: cooking time · first meal type · added by (added by only in a household).
+- Keyboard: input is an ARIA combobox; ↑/↓ move through both sections, Enter opens, Escape
+  closes the panel (a second Escape clears). No visible key hints.
+- Panel closes when the field loses focus; clicking a result keeps focus until it opens.
+- AI search failure leaves a Sentry breadcrumb `carrot_ai_search_failed` (O1); the server reports
+  the error itself. `useSemanticRecipeSearch` now also returns `isSemanticError`.
 
 **Backend:** none.
 
-**Text:** `search.placeholder`, `search.matches`, `search.carrotAi`, `search.ideasThatFit`,
-`search.lookingThrough` "Looking through your {{count}} recipes…".
+**Text:** `search.placeholder`, `search.label`, `search.clear`, `search.matches`,
+`search.carrotAi`, `search.ideasThatFit`, `search.lookingThrough` (plural forms). Removed the
+now unused `recipes.sectionRecipes`.
 
-**States:** loading skeleton for Carrot AI only; E3 for no match + AI failure (section 18).
+**States:** loading skeleton for Carrot AI only; "No results" when nothing matches and AI is done
+or failed. E3 (no match + AI failed, offline variant, Try again) comes with section 18.
 
-**Repeat clicks:** debounced; stale responses ignored.
+**Repeat clicks:** debounced; stale responses ignored (React Query key per debounced query, the
+superseded request is aborted, results from an older query are not shown while loading).
 
 **Done when:**
-- ☐ Matches first, then Carrot AI, de-duplicated; AI results use the same meta line, no
+- ☑ Matches first, then Carrot AI, de-duplicated; AI results use the same meta line, no
   explanation.
-- ☐ ⌘K and other key hints removed.
+- ☑ ⌘K and other key hints removed (there were none on web).
+- ☑ Light and dark checked in the browser.
+- ☑ `search_result_opened` (`kind`, `position`, 1-based within its section) in the shared
+  catalogue and fired once when a result is opened (O2).
 
 ### 9 · Dish type chips ☐
 
@@ -529,7 +554,7 @@ stored in the URL with the filters.
 - ☐ Live filter counts per option.
 - ☐ Escape and the dim close the card.
 
-### 17 · Add recipe modal (A1) ☐
+### 17 · Add recipe modal (A1) ◐
 
 **Design:** "Add a recipe — Paste a link and Carrot does the rest." Link field first; OR; Write
 it yourself; Paste recipe text.
@@ -542,12 +567,22 @@ picker (current household).
 
 **Text:** `addRecipe.title`, `addRecipe.subtitle`, `addRecipe.writeYourself`,
 `addRecipe.blankRecipe`, `addRecipe.pasteText`, `addRecipe.fromNotes` (reuse existing where
-present).
+present). Also added: `addRecipe.fromPhoto` (Photo tile), `addRecipe.untitledRecipe` (blank
+recipe title).
 
 **Repeat clicks:** Import disables after the first click; duplicate detection keeps working.
 
+**Done so far:** link view (header, link field with platform chip, Import recipe, OR, three tiles:
+Write it yourself, Paste recipe text, From a photo) and a text/photo sub-view with Back, kept in
+sync with `?mode=`. Pasting a recognised link starts the import at once. Write it yourself saves a
+blank "Untitled recipe" in the current household and opens it in edit mode. The "From Personal
+Library" list is kept below the tiles. New tokens `dialog-*`, `fill-strong*`, `shadow-dialog`,
+`shadow-fill-strong` (light and dark).
+
 **Done when:**
-- ☐ All four ways work; modal closes after starting an import.
+- ◐ All four ways work; modal closes after starting an import. (Checked in light and dark; imports
+  and Write it yourself not yet run end to end.)
+- ☑ `add_recipe_started` wired (`kind`: url, text, photo, blank; once per action, after the repeat-click guard).
 
 ### 18 · Page states (L1, E1, E2, E3) ☐
 
@@ -632,7 +667,7 @@ card "Carrot lives on your phone", short pitch, App Store button, "Continue in b
   `apiContext`. `Sentry.setUser` on sign-in/out, `captureFeedback` from the bug-report screen,
   targeted `captureException` for edit-lock and shared-token failures.
 - **Mixpanel**: consent-gated adapter (`src/lib/analytics`), events typed in
-  `packages/shared/src/analytics/events.ts`, browse events fired from `useBrowseAnalytics`
+  `packages/shared/src/analytics/catalog.ts`, browse events fired from `useBrowseAnalytics`
   (filters, dish types, favourites, clear all, most-restrictive removal, view toggle, sort, search,
   empty state).
 
@@ -646,7 +681,7 @@ card "Carrot lives on your phone", short pitch, App Store button, "Continue in b
 - Mixpanel adapter matches mobile (`apps/web/src/lib/analytics.ts`, consent-gated). Web fires only
   part of the browse catalogue (favourites, clear all, sort, search, allergen swap).
 
-### O1 · Sentry ☐
+### O1 · Sentry ◐
 
 **Plan:**
 - Move the "expected network error" filter and the report function into `packages/shared`
@@ -689,7 +724,7 @@ card "Carrot lives on your phone", short pitch, App Store button, "Continue in b
 
 ### O2 · Analytics events ☐
 
-Event names go in `packages/shared/src/analytics/events.ts` so mobile can adopt the same ones.
+Event names go in `packages/shared/src/analytics/catalog.ts` so mobile can adopt the same ones.
 No recipe titles, search text or ingredient names are sent — only kinds, counts and lengths.
 Everything stays behind the existing consent banner.
 

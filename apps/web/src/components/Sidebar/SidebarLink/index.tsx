@@ -1,60 +1,108 @@
 import type { ComponentType } from 'react'
 import { NavLink } from 'react-router-dom'
 import InvitationCountBadge from '../../InvitationCountBadge'
+import SidebarCount from '../SidebarCount'
+import { FOCUS_RING, getFadeClass } from '../styles'
 
 interface SidebarLinkProps {
-  to: string
-  end: boolean
+  to?: string
+  end?: boolean
   label: string
   Icon: ComponentType<{ size?: number; className?: string }>
-  collapsed: boolean
+  folded: boolean
+  count?: number | null
+  countLoading?: boolean
   badgeCount?: number
   ariaLabel?: string
+  compact?: boolean
 }
+
+const ITEM_BASE = `flex w-full items-center gap-3 overflow-hidden whitespace-nowrap rounded-xl px-3 transition-colors motion-reduce:transition-none ${FOCUS_RING}`
+const INACTIVE = 'font-medium text-sidebar-ink hover:bg-sidebar-hover'
+const ACTIVE =
+  'bg-sidebar-active font-semibold text-sidebar-active-ink shadow-sidebar-active'
 
 const SidebarLink = ({
   to,
-  end,
+  end = false,
   label,
   Icon,
-  collapsed,
+  folded,
+  count = null,
+  countLoading = false,
   badgeCount = 0,
   ariaLabel,
-}: SidebarLinkProps) => (
-  <NavLink
-    to={to}
-    end={end}
-    title={collapsed ? label : undefined}
-    aria-label={ariaLabel}
-    className={({ isActive }) =>
-      `flex items-center justify-start gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-colors ${
-        isActive
-          ? 'bg-action/10 text-action-ink'
-          : 'text-ink-secondary hover:bg-control-hover/60 hover:text-ink'
-      }`
-    }
-    data-sidebar-nav-link
-  >
-    <span className="relative shrink-0">
-      <Icon size={18} className="shrink-0" />
-      {collapsed && (
-        <InvitationCountBadge
-          count={badgeCount}
-          className="absolute -top-2 -right-2"
+  compact = false,
+}: SidebarLinkProps) => {
+  const itemSize = compact ? 'h-9 text-sm' : 'h-10 text-[15px]'
+  const iconSize = compact ? 18 : 19
+  const title = folded ? label : undefined
+  const hasCount = count !== null || countLoading
+
+  const renderContent = (isActive: boolean) => (
+    <>
+      <span className="relative shrink-0">
+        <Icon
+          size={iconSize}
+          className={
+            isActive ? 'text-sidebar-active-icon' : 'text-sidebar-icon'
+          }
         />
+        {folded && (
+          <InvitationCountBadge
+            count={badgeCount}
+            className="absolute -right-2 -top-2"
+          />
+        )}
+      </span>
+      <span aria-hidden={folded} className={getFadeClass(folded)}>
+        {label}
+      </span>
+      {hasCount ? (
+        <span className={`ml-auto flex ${getFadeClass(folded)}`}>
+          <SidebarCount
+            count={count}
+            loading={countLoading}
+            className={
+              isActive ? 'text-sidebar-active-ink' : 'text-sidebar-icon'
+            }
+          />
+        </span>
+      ) : (
+        !folded && (
+          <InvitationCountBadge count={badgeCount} className="ml-auto" />
+        )
       )}
-    </span>
-    <span
-      aria-hidden={collapsed}
-      data-sidebar-label
-      className="max-w-48 overflow-hidden whitespace-nowrap"
+    </>
+  )
+
+  if (to === undefined) {
+    return (
+      <button
+        type="button"
+        aria-disabled="true"
+        title={title}
+        aria-label={folded ? label : undefined}
+        className={`${ITEM_BASE} ${itemSize} ${INACTIVE}`}
+      >
+        {renderContent(false)}
+      </button>
+    )
+  }
+
+  return (
+    <NavLink
+      to={to}
+      end={end}
+      title={title}
+      aria-label={ariaLabel ?? (folded ? label : undefined)}
+      className={({ isActive }) =>
+        `${ITEM_BASE} ${itemSize} ${isActive ? ACTIVE : INACTIVE}`
+      }
     >
-      {label}
-    </span>
-    {!collapsed && (
-      <InvitationCountBadge count={badgeCount} className="ml-auto" />
-    )}
-  </NavLink>
-)
+      {({ isActive }) => renderContent(isActive)}
+    </NavLink>
+  )
+}
 
 export default SidebarLink

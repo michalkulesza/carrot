@@ -86,7 +86,6 @@
     "recipeRemovedMessage": "Dieses Rezept wurde gelöscht oder aus deinem Haushalt entfernt.",
     "searchPlaceholder": "Rezepte suchen…",
     "noResults": "Keine Ergebnisse",
-    "sectionRecipes": "Rezepte",
     "sectionIngredients": "Zutaten",
     "allIngredients": "Alle Zutaten",
     "sectionSuggested": "Vorgeschlagene Treffer",
@@ -314,8 +313,8 @@
     "gettingStarted": "Erste Schritte",
     "newHousehold": "Neuer Haushalt",
     "addRecipe": "Hinzufügen",
-    "expandSidebar": "Seitenleiste erweitern",
-    "collapseSidebar": "Seitenleiste einklappen"
+    "helpFeedback": "Hilfe & Feedback",
+    "mainNavigation": "Hauptnavigation"
   },
   "nextMeal": {
     "title": "Nächste geplante Mahlzeit",
@@ -802,6 +801,14 @@
   "addRecipe": {
     "urlPlaceholder": "Instagram, TikTok, YouTube oder eine beliebige Rezept-URL",
     "importRecipe": "Rezept importieren",
+    "title": "Rezept hinzufügen",
+    "subtitle": "Füge einen Link ein, Carrot erledigt den Rest.",
+    "writeYourself": "Selbst schreiben",
+    "blankRecipe": "Mit einem leeren Rezept beginnen",
+    "pasteText": "Rezepttext einfügen",
+    "fromNotes": "Aus Notizen oder einer Nachricht",
+    "fromPhoto": "Aus einem Foto",
+    "untitledRecipe": "Unbenanntes Rezept",
     "fromPersonalLibrary": "Aus persönlicher Bibliothek",
     "fromMyRecipes": "Aus meinen Rezepten hinzufügen",
     "addPersonalRecipe": "{{title}} zum Haushalt hinzufügen",
@@ -836,18 +843,7 @@
     "fromUrl": "Von URL",
     "fromImage": "Von Bild",
     "fromText": "Von Text",
-    "whereFrom": "Woher stammt dieses Rezept?",
-    "whereFromHint": "Wähle eine Quelle – wir ziehen Zutaten, Schritte und Nährwerte heraus.",
-    "whereFromHintShort": "Wir ziehen Zutaten, Schritte und Nährwerte heraus.",
-    "tileLinkTitle": "Du hast einen Link?",
-    "tileLinkHint": "Web, Instagram, TikTok, YouTube",
-    "tilePhotoTitle": "Seite fotografiert?",
     "tilePhotoHint": "Kochbücher, Karten, Screenshots",
-    "tileTextTitle": "Text kopiert?",
-    "tileTextHint": "Notizen, E-Mails, Nachrichten",
-    "linkShort": "Link",
-    "photoShort": "Foto",
-    "textShort": "Text",
     "pasteLinkPlaceholder": "Rezeptlink einfügen",
     "platformWebsite": "Website",
     "dropPhoto": "Foto hier ablegen",
@@ -1318,6 +1314,16 @@
     "showOriginal": "Originaleinheiten anzeigen",
     "showConverted": "Umgerechnete Einheiten anzeigen",
     "sheetLabel": "Umgerechnete Menge"
+  },
+  "search": {
+    "placeholder": "Suche oder beschreibe ein Gericht… „schnell, ohne Milch“",
+    "label": "Rezepte suchen",
+    "clear": "Suche löschen",
+    "matches": "Treffer",
+    "carrotAi": "Carrot AI",
+    "ideasThatFit": "passende Ideen",
+    "lookingThrough_one": "Durchsuche dein {{count}} Rezept…",
+    "lookingThrough_other": "Durchsuche deine {{count}} Rezepte…"
   },
   "onboarding": {
     "landing": {

@@ -1,4 +1,4 @@
 export * from './analytics'
-export * from './events'
+export * from './catalog'
 export * from './browse'
 export * from './allergen'

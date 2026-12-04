@@ -67,6 +67,29 @@ html {
   --danger: var(--color-danger-ink);
   --success: var(--color-success-check);
   --backdrop: rgba(20, 15, 10, 0.4);
+
+  --elevation-auth-card: 0 30px 70px rgba(40, 30, 20, 0.16);
+  --elevation-orbit-card: 0 18px 40px rgba(40, 30, 20, 0.12);
+  --elevation-orbit-card-active: 0 30px 60px rgba(40, 30, 20, 0.22);
+  --elevation-segment: 0 1px 3px rgba(40, 30, 20, 0.12);
+  --elevation-button: 0 4px 14px rgba(40, 30, 20, 0.08);
+  --elevation-sheet: 0 -10px 40px rgba(0, 0, 0, 0.18);
+  --elevation-rail: 0 6px 16px rgba(40, 30, 20, 0.06);
+  --elevation-menu: 0 8px 24px rgba(40, 30, 20, 0.14);
+  --elevation-row-actions: 0 2px 8px rgba(40, 30, 20, 0.1);
+  --elevation-drag: 0 10px 28px rgba(40, 30, 20, 0.2);
+  --elevation-sidebar-active: 0 10px 22px -12px rgba(28, 21, 17, 0.7);
+  --elevation-sidebar-card: 0 1px 2px rgba(40, 30, 20, 0.08);
+  --elevation-search-field:
+    inset 0 0 0 1px rgba(28, 28, 30, 0.08),
+    0 6px 16px -12px rgba(40, 20, 5, 0.3);
+  --elevation-search-panel:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.8),
+    0 30px 60px -24px rgba(28, 21, 17, 0.45), 0 0 0 1px rgba(28, 28, 30, 0.07);
+  --elevation-dialog:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.8),
+    0 30px 60px -24px rgba(28, 21, 17, 0.45), 0 0 0 1px rgba(28, 28, 30, 0.07);
+  --elevation-fill-strong: 0 10px 22px -12px rgba(28, 21, 17, 0.7);
 }
 
 [data-theme='dark'] {
@@ -112,6 +135,26 @@ html {
   --color-sidebar-border: rgba(255, 255, 255, 0.06);
   --color-sidebar-active: #f2ede7;
   --color-sidebar-active-ink: #1c1511;
+  --color-sidebar-active-icon: #a9521d;
+  --color-sidebar-hover: rgba(255, 255, 255, 0.06);
+  --color-sidebar-card: rgba(255, 255, 255, 0.06);
+  --color-sidebar-ring: #1d1814;
+  --color-search-panel-from: #26201b;
+  --color-search-panel-to: #1e1915;
+  --color-search-row-active: rgba(255, 255, 255, 0.06);
+  --color-search-highlight: rgba(207, 101, 40, 0.3);
+  --color-search-skeleton: #2a231f;
+  --color-search-skeleton-shine: #3a312b;
+  --color-dialog-from: #26201b;
+  --color-dialog-to: #1e1915;
+  --color-dialog-tile: rgba(255, 255, 255, 0.05);
+  --color-dialog-tile-hover: rgba(255, 255, 255, 0.09);
+  --color-fill-strong: #f2ede7;
+  --color-fill-strong-ink: #1c1511;
+  --color-fill-strong-icon: #a9521d;
+  --color-member-a: #6a93ea;
+  --color-member-b: #4fb878;
+  --color-member-c: #e3773c;
 
   --color-protein: #9b83f0;
   --color-protein-ink: #b9a8f7;
@@ -143,7 +186,6 @@ html {
   --color-aisle-other-dot: #a09eae;
 
   --color-source-url-title: #f3a673;
-  --color-source-url-hint: #e0a47c;
   --color-source-text-title: #7dd69a;
   --color-source-image-tile: rgba(124, 106, 224, 0.2);
   --color-source-image-title: #cfc6fa;
@@ -162,16 +204,28 @@ html {
   --color-platform-website-bg: rgba(74, 123, 224, 0.2);
   --color-platform-website-fg: #9bb8f5;
 
-  --shadow-auth-card: 0 30px 70px rgba(0, 0, 0, 0.55);
-  --shadow-orbit-card: 0 18px 40px rgba(0, 0, 0, 0.45);
-  --shadow-orbit-card-active: 0 30px 60px rgba(0, 0, 0, 0.6);
-  --shadow-segment: 0 1px 3px rgba(0, 0, 0, 0.5);
-  --shadow-button: 0 4px 14px rgba(0, 0, 0, 0.4);
-  --shadow-sheet: 0 -10px 40px rgba(0, 0, 0, 0.55);
-  --shadow-rail: 0 6px 16px rgba(0, 0, 0, 0.35);
-  --shadow-menu: 0 8px 24px rgba(0, 0, 0, 0.5);
-  --shadow-row-actions: 0 2px 8px rgba(0, 0, 0, 0.45);
-  --shadow-drag: 0 10px 28px rgba(0, 0, 0, 0.6);
+  --elevation-auth-card: 0 30px 70px rgba(0, 0, 0, 0.55);
+  --elevation-orbit-card: 0 18px 40px rgba(0, 0, 0, 0.45);
+  --elevation-orbit-card-active: 0 30px 60px rgba(0, 0, 0, 0.6);
+  --elevation-segment: 0 1px 3px rgba(0, 0, 0, 0.5);
+  --elevation-button: 0 4px 14px rgba(0, 0, 0, 0.4);
+  --elevation-sheet: 0 -10px 40px rgba(0, 0, 0, 0.55);
+  --elevation-rail: 0 6px 16px rgba(0, 0, 0, 0.35);
+  --elevation-menu: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --elevation-row-actions: 0 2px 8px rgba(0, 0, 0, 0.45);
+  --elevation-drag: 0 10px 28px rgba(0, 0, 0, 0.6);
+  --elevation-sidebar-active: 0 10px 22px -12px rgba(0, 0, 0, 0.7);
+  --elevation-sidebar-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --elevation-search-field:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 6px 16px -12px rgba(0, 0, 0, 0.6);
+  --elevation-search-panel:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 30px 60px -24px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(0, 0, 0, 0.3);
+  --elevation-dialog:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
+    0 30px 60px -24px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(0, 0, 0, 0.3);
+  --elevation-fill-strong: 0 10px 22px -12px rgba(0, 0, 0, 0.7);
 
   --background: var(--color-surface-page);
   --foreground: var(--color-ink);
@@ -194,6 +248,26 @@ html {
   --danger: #e5534b;
   --success: var(--color-success-check);
   --backdrop: rgba(0, 0, 0, 0.55);
+}
+
+/* Shadows reference runtime variables so the dark-theme values above apply; a plain @theme bakes the light value into each utility. */
+@theme inline {
+  --shadow-auth-card: var(--elevation-auth-card);
+  --shadow-orbit-card: var(--elevation-orbit-card);
+  --shadow-orbit-card-active: var(--elevation-orbit-card-active);
+  --shadow-segment: var(--elevation-segment);
+  --shadow-button: var(--elevation-button);
+  --shadow-sheet: var(--elevation-sheet);
+  --shadow-rail: var(--elevation-rail);
+  --shadow-menu: var(--elevation-menu);
+  --shadow-row-actions: var(--elevation-row-actions);
+  --shadow-drag: var(--elevation-drag);
+  --shadow-sidebar-active: var(--elevation-sidebar-active);
+  --shadow-sidebar-card: var(--elevation-sidebar-card);
+  --shadow-search-field: var(--elevation-search-field);
+  --shadow-search-panel: var(--elevation-search-panel);
+  --shadow-dialog: var(--elevation-dialog);
+  --shadow-fill-strong: var(--elevation-fill-strong);
 }
 
 @theme {
@@ -239,7 +313,6 @@ html {
   --color-success-ink: #1f7a3a;
   --color-success-tint: #e3f5e7;
   --color-success-check: #34a853;
-  --color-household: #e0439a;
 
   --color-sidebar-from: #ece9e5;
   --color-sidebar-to: #e3dfda;
@@ -249,6 +322,25 @@ html {
   --color-sidebar-active: #1c1511;
   --color-sidebar-active-ink: #f7f2ec;
   --color-sidebar-active-icon: #f3a673;
+  --color-sidebar-hover: rgba(28, 21, 17, 0.06);
+  --color-sidebar-card: rgba(255, 255, 255, 0.6);
+  --color-sidebar-ring: #ffffff;
+  --color-search-panel-from: #f4f2ef;
+  --color-search-panel-to: #ece9e5;
+  --color-search-row-active: rgba(28, 21, 17, 0.06);
+  --color-search-highlight: rgba(207, 101, 40, 0.22);
+  --color-search-skeleton: #e0d9d1;
+  --color-search-skeleton-shine: #eee8e1;
+  --color-dialog-from: #f4f2ef;
+  --color-dialog-to: #ece9e5;
+  --color-dialog-tile: rgba(255, 255, 255, 0.7);
+  --color-dialog-tile-hover: #ffffff;
+  --color-fill-strong: #1c1511;
+  --color-fill-strong-ink: #f7f2ec;
+  --color-fill-strong-icon: #f3a673;
+  --color-member-a: #4a7be0;
+  --color-member-b: #3f9b62;
+  --color-member-c: #e8894a;
 
   --color-protein: #7c5ce0;
   --color-protein-ink: #5b3fc4;
@@ -282,7 +374,6 @@ html {
   --color-aisle-other-dot: #8c8a99;
 
   --color-source-url-title: #7a3a12;
-  --color-source-url-hint: #9a5a30;
   --color-source-text-title: #1e5634;
   --color-source-image-tile: #eeeafe;
   --color-source-image-solid: #7c6ae0;
@@ -302,16 +393,30 @@ html {
   --color-platform-website-bg: #e6eefd;
   --color-platform-website-fg: #2b5bc4;
 
-  --shadow-auth-card: 0 30px 70px rgba(40, 30, 20, 0.16);
-  --shadow-orbit-card: 0 18px 40px rgba(40, 30, 20, 0.12);
-  --shadow-orbit-card-active: 0 30px 60px rgba(40, 30, 20, 0.22);
-  --shadow-segment: 0 1px 3px rgba(40, 30, 20, 0.12);
-  --shadow-button: 0 4px 14px rgba(40, 30, 20, 0.08);
-  --shadow-sheet: 0 -10px 40px rgba(0, 0, 0, 0.18);
-  --shadow-rail: 0 6px 16px rgba(40, 30, 20, 0.06);
-  --shadow-menu: 0 8px 24px rgba(40, 30, 20, 0.14);
-  --shadow-row-actions: 0 2px 8px rgba(40, 30, 20, 0.1);
-  --shadow-drag: 0 10px 28px rgba(40, 30, 20, 0.2);
+
+  --animate-search-shimmer: search-shimmer 1.2s linear infinite;
+  --animate-search-dot: search-dot 1s ease-in-out infinite;
+
+  @keyframes search-shimmer {
+    from {
+      background-position: -200px 0;
+    }
+    to {
+      background-position: 200px 0;
+    }
+  }
+
+  @keyframes search-dot {
+    0%,
+    100% {
+      opacity: 0.3;
+      transform: translateY(0);
+    }
+    50% {
+      opacity: 1;
+      transform: translateY(-2px);
+    }
+  }
 }
 
 @layer utilities {

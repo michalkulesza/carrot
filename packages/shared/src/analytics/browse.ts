@@ -1,6 +1,6 @@
 import { activeFilters, type BrowseFilterState, type TaxonomyGroup } from '../taxonomy'
 import { analytics } from './analytics'
-import type { AnalyticsFilterGroup, AnalyticsView } from './events'
+import type { AnalyticsFilterGroup, AnalyticsView } from './catalog'
 
 export const toAnalyticsFilterGroup = (group: TaxonomyGroup | 'favourite'): AnalyticsFilterGroup =>
   group === 'dishType' ? 'dish_type' : group

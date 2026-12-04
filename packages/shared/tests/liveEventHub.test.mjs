@@ -102,3 +102,14 @@ test('shutdown clears replay cache and import cursor', () => {
   assert.equal(seen.length, 0)
   assert.equal(state.getLastEventId(), undefined)
 })
+
+test('a shopping list listener reuses the open stream instead of opening another', () => {
+  const { state, transport } = createTransport()
+  const hub = createLiveEventHub(transport)
+  hub.subscribe('recipes', () => {})
+  const counts = []
+  hub.subscribe('shoppingList', (event) => counts.push(event.items.length))
+  state.handlers.onEvent({ channel: 'shoppingList', type: 'list_snapshot', items: [{}, {}] })
+  assert.equal(state.opens, 1)
+  assert.deepEqual(counts, [2])
+})

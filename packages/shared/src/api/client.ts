@@ -1204,13 +1204,13 @@ export const createApiClient = (config: ApiClientConfig) => {
 
   const subscribeShoppingList = (
     onList: (items: ShoppingListItem[]) => void,
-    onPresence: (users: PresenceUser[]) => void,
+    onPresence?: (users: PresenceUser[]) => void,
   ): (() => void) =>
     liveEvents.subscribe("shoppingList", (event) => {
       if (event.type === "list_snapshot" && event.items)
         onList(event.items as ShoppingListItem[]);
       else if (event.type === "presence" && event.users)
-        onPresence(event.users as PresenceUser[]);
+        onPresence?.(event.users as PresenceUser[]);
     });
 
   const subscribeMealPlan = (onChange: () => void): (() => void) =>

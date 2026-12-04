@@ -86,7 +86,6 @@
     "recipeRemovedMessage": "Questa ricetta è stata eliminata o rimossa dalla tua famiglia.",
     "searchPlaceholder": "Cerca ricette…",
     "noResults": "Nessun risultato",
-    "sectionRecipes": "Ricette",
     "sectionIngredients": "Ingredienti",
     "allIngredients": "Tutti gli ingredienti",
     "sectionSuggested": "Risultati suggeriti",
@@ -316,8 +315,8 @@
     "gettingStarted": "Per iniziare",
     "newHousehold": "Nuova famiglia",
     "addRecipe": "Aggiungi",
-    "expandSidebar": "Espandi la barra laterale",
-    "collapseSidebar": "Comprimi la barra laterale"
+    "helpFeedback": "Aiuto e feedback",
+    "mainNavigation": "Navigazione principale"
   },
   "nextMeal": {
     "title": "Prossimo pasto in programma",
@@ -804,6 +803,14 @@
   "addRecipe": {
     "urlPlaceholder": "Instagram, TikTok, YouTube o URL di qualsiasi pagina di ricette",
     "importRecipe": "Importa ricetta",
+    "title": "Aggiungi una ricetta",
+    "subtitle": "Incolla un link e Carrot fa il resto.",
+    "writeYourself": "Scrivila tu",
+    "blankRecipe": "Inizia da una ricetta vuota",
+    "pasteText": "Incolla il testo della ricetta",
+    "fromNotes": "Da appunti o da un messaggio",
+    "fromPhoto": "Da una foto",
+    "untitledRecipe": "Ricetta senza titolo",
     "fromPersonalLibrary": "Dalla libreria personale",
     "fromMyRecipes": "Aggiungi dalle mie ricette",
     "addPersonalRecipe": "Aggiungi {{title}} alla famiglia",
@@ -838,18 +845,7 @@
     "fromUrl": "Da URL",
     "fromImage": "Da immagine",
     "fromText": "Da testo",
-    "whereFrom": "Da dove viene questa ricetta?",
-    "whereFromHint": "Scegline una e ne estrarremo ingredienti, passaggi e valori nutrizionali.",
-    "whereFromHintShort": "Estrarremo ingredienti, passaggi e valori nutrizionali.",
-    "tileLinkTitle": "Hai un link?",
-    "tileLinkHint": "Web, Instagram, TikTok, YouTube",
-    "tilePhotoTitle": "Hai fotografato una pagina?",
     "tilePhotoHint": "Libri di cucina, schede, screenshot",
-    "tileTextTitle": "Hai copiato del testo?",
-    "tileTextHint": "Note, email, messaggi",
-    "linkShort": "Link",
-    "photoShort": "Foto",
-    "textShort": "Testo",
     "pasteLinkPlaceholder": "Incolla il link di una ricetta",
     "platformWebsite": "Sito web",
     "dropPhoto": "Trascina qui una foto",
@@ -1324,6 +1320,17 @@
     "showOriginal": "Mostra unità originali",
     "showConverted": "Mostra unità convertite",
     "sheetLabel": "Quantità convertita"
+  },
+  "search": {
+    "placeholder": "Cerca o descrivi un piatto… «veloce, senza latticini»",
+    "label": "Cerca ricette",
+    "clear": "Cancella ricerca",
+    "matches": "Risultati",
+    "carrotAi": "Carrot AI",
+    "ideasThatFit": "idee adatte",
+    "lookingThrough_one": "Sto guardando la tua ricetta…",
+    "lookingThrough_many": "Sto guardando le tue {{count}} ricette…",
+    "lookingThrough_other": "Sto guardando le tue {{count}} ricette…"
   },
   "onboarding": {
     "landing": {

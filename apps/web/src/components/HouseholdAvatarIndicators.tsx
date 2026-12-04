@@ -2,6 +2,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { RecipeOut } from '@carrot/shared/types'
 import { useHousehold } from '../context/HouseholdContext'
+import { getInitials } from '@carrot/shared/utils/initials'
 
 interface HouseholdAvatar {
   id: string
@@ -15,15 +16,6 @@ interface HouseholdAvatarIndicatorsProps {
   recipe: RecipeOut
   size?: 'sm' | 'md'
   className?: string
-}
-
-const getInitials = (name: string): string => {
-  const words = name.trim().split(/\s+/).filter(Boolean)
-  const firstInitial = words[0]?.[0] ?? ''
-  const secondInitial =
-    words.length > 1 ? (words[1]?.[0] ?? '') : (words[0]?.[1] ?? '')
-
-  return `${firstInitial}${secondInitial}`.toUpperCase()
 }
 
 const HouseholdAvatarIndicators = ({
