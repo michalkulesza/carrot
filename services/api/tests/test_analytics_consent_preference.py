@@ -5,7 +5,7 @@ from uuid import uuid4
 import pytest
 
 from api.models import UserPreferencesUpdate
-from api.routes import preferences
+from api.routes.preferences import update
 
 
 def _session(prefs=None) -> MagicMock:
@@ -18,11 +18,11 @@ def _session(prefs=None) -> MagicMock:
 
 @pytest.fixture(autouse=True)
 def _passthrough_validate(monkeypatch) -> None:
-    monkeypatch.setattr(preferences.UserPreferencesOut, "model_validate", staticmethod(lambda prefs: prefs))
+    monkeypatch.setattr(update.UserPreferencesOut, "model_validate", staticmethod(lambda prefs: prefs))
 
 
 async def _put(body: UserPreferencesUpdate, session: MagicMock):
-    return await preferences.update_preferences(body=body, user=SimpleNamespace(id=uuid4()), session=session)
+    return await update.update_preferences(body=body, user=SimpleNamespace(id=uuid4()), session=session)
 
 
 @pytest.mark.asyncio

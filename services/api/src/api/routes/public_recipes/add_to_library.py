@@ -1,5 +1,4 @@
 import copy
-from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException
 from sqlalchemy import select
@@ -7,56 +6,19 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.database import get_async_session
 from api.models import (
-    PublicRecipeOut,
-    PublicRecipeLibraryAddRequest,
     HouseholdMember,
+    PublicRecipeLibraryAddRequest,
     Recipe,
     RecipeOut,
-    RecipePublicShare,
     RecipePublicShareLibraryAddition,
 )
-from api.services.recipe_queries import _build_recipe_out, _get_household_ids_map, _link_recipe_to_household
-from api.services.embeddings import queue_recipe_embedding
+from api.routes.public_recipes.common import _active_share
 from api.services.allergen_rechecks import active_allergens_for, ensure_allergen_checks
+from api.services.embeddings import queue_recipe_embedding
+from api.services.recipe_queries import _build_recipe_out, _get_household_ids_map, _link_recipe_to_household
 from api.users import User, current_active_user
 
-router = APIRouter(prefix="/public/recipes", tags=["public recipes"])
-
-
-def _unavailable() -> HTTPException:
-    return HTTPException(status_code=404, detail="Recipe unavailable")
-
-
-async def _active_share(session: AsyncSession, token: str, lock: bool = False) -> tuple[RecipePublicShare, Recipe]:
-    statement = select(RecipePublicShare, Recipe).join(Recipe, Recipe.id == RecipePublicShare.recipe_id).where(
-        RecipePublicShare.token == token,
-        RecipePublicShare.expires_at > datetime.utcnow(),
-    )
-    if lock:
-        statement = statement.with_for_update()
-    result = await session.execute(statement)
-    row = result.one_or_none()
-    if row is None:
-        raise _unavailable()
-    return row
-
-
-@router.get("/{token}", response_model=PublicRecipeOut)
-async def get_public_recipe(token: str, session: AsyncSession = Depends(get_async_session)) -> PublicRecipeOut:
-    _, recipe = await _active_share(session, token)
-    return PublicRecipeOut(
-        title=recipe.title, servings=recipe.servings, total_time_minutes=recipe.total_time_minutes,
-        total_time_provenance=recipe.total_time_provenance or {"status": "unknown"},
-        kcal_per_serving=recipe.kcal_per_serving,
-        protein_per_serving=recipe.protein_per_serving,
-        fat_per_serving=recipe.fat_per_serving,
-        carbs_per_serving=recipe.carbs_per_serving,
-        nutrition_provenance=recipe.nutrition_provenance or {},
-        nutrition_status=recipe.nutrition_status or "unknown",
-        allergen_status=recipe.allergen_status or "unknown", overview=recipe.overview, source_notes=recipe.source_notes,
-        thumbnail_url=recipe.thumbnail_url,
-        source_url=recipe.source_url, components=recipe.components, taxonomy=recipe.taxonomy,
-    )
+router = APIRouter()
 
 
 @router.post("/{token}/add-to-library", response_model=RecipeOut)

@@ -6,7 +6,7 @@ import pytest
 from fastapi import HTTPException
 
 from api.models import DishTypeTileUpdate
-from api.routes import preferences
+from api.routes.preferences import set_dish_type_tile
 
 
 def _session(recipe_found: bool, prefs=None) -> MagicMock:
@@ -19,7 +19,7 @@ def _session(recipe_found: bool, prefs=None) -> MagicMock:
 
 
 async def _put(dish_type: str, recipe_id: str | None, session: MagicMock):
-    return await preferences.update_dish_type_tile(
+    return await set_dish_type_tile.update_dish_type_tile(
         dish_type=dish_type,
         body=DishTypeTileUpdate(recipe_id=recipe_id),
         user=SimpleNamespace(id=uuid4()),
@@ -30,7 +30,7 @@ async def _put(dish_type: str, recipe_id: str | None, session: MagicMock):
 
 @pytest.fixture(autouse=True)
 def _passthrough_validate(monkeypatch) -> None:
-    monkeypatch.setattr(preferences.UserPreferencesOut, "model_validate", staticmethod(lambda prefs: prefs))
+    monkeypatch.setattr(set_dish_type_tile.UserPreferencesOut, "model_validate", staticmethod(lambda prefs: prefs))
 
 
 @pytest.mark.asyncio

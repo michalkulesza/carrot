@@ -6,13 +6,11 @@ import pytest
 from fastapi import HTTPException
 
 from api.models import PendingSignup
-from api.routes import signup
-from api.routes.signup import (
-    RequestSignupCodeRequest,
-    VerifySignupCodeRequest,
-    request_signup_code,
-    verify_signup_code,
-)
+from api.routes.signup import request_signup_code as request_signup_code_module
+from api.routes.signup import verify_signup_code as verify_signup_code_module
+from api.routes.signup.common import RequestSignupCodeRequest, VerifySignupCodeRequest
+from api.routes.signup.request_signup_code import request_signup_code
+from api.routes.signup.verify_signup_code import verify_signup_code
 
 EMAIL = "new@example.com"
 
@@ -61,8 +59,9 @@ def env(monkeypatch):
     async def send_verification_code(email, code, language=None):
         state.sent.append((email, code))
 
-    monkeypatch.setattr(signup, "async_session_maker", lambda: FakeSession(state.store, state.user))
-    monkeypatch.setattr(signup, "send_verification_code", send_verification_code)
+    monkeypatch.setattr(request_signup_code_module, "async_session_maker", lambda: FakeSession(state.store, state.user))
+    monkeypatch.setattr(verify_signup_code_module, "async_session_maker", lambda: FakeSession(state.store, state.user))
+    monkeypatch.setattr(request_signup_code_module, "send_verification_code", send_verification_code)
     return state
 
 

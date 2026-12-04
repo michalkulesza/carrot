@@ -2,8 +2,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from api.routes import signup
-from api.routes.signup import RequestSignupCodeRequest, request_signup_code
+from api.routes.signup import request_signup_code as request_signup_code_module
+from api.routes.signup.common import RequestSignupCodeRequest
+from api.routes.signup.request_signup_code import request_signup_code
 from api.services import email
 from api.services.email import resolve_email_language
 from api.services.email_strings import EMAIL_STRINGS
@@ -102,8 +103,8 @@ async def test_signup_route_forwards_locale(monkeypatch, resend, locale):
     async def fake_send(to, code, language=None):
         forwarded.append(language)
 
-    monkeypatch.setattr(signup, "async_session_maker", lambda: Session())
-    monkeypatch.setattr(signup, "send_verification_code", fake_send)
+    monkeypatch.setattr(request_signup_code_module, "async_session_maker", lambda: Session())
+    monkeypatch.setattr(request_signup_code_module, "send_verification_code", fake_send)
 
     await request_signup_code(RequestSignupCodeRequest(email="x@y.z", resend=resend, locale=locale))
 

@@ -7,7 +7,7 @@ import pytest
 from pydantic import ValidationError
 
 from api.models import PublicRecipeOut, Recipe, RecipeOut, RecipeSaveRequest
-from api.routes import public_recipes
+from api.routes.public_recipes import add_to_library
 from api.routes.households import common as households_common
 from api.routes.recipes import save, update
 from api.taxonomy import RecipeTaxonomy
@@ -172,17 +172,17 @@ async def test_save_from_share_copies_taxonomy_and_resets_user_edited(monkeypatc
 
     session.refresh = _refresh_new_recipe
     share = SimpleNamespace(id=uuid.uuid4())
-    monkeypatch.setattr(public_recipes, "_active_share", AsyncMock(return_value=(share, source)))
-    monkeypatch.setattr(public_recipes, "_link_recipe_to_household", AsyncMock())
-    monkeypatch.setattr(public_recipes, "ensure_allergen_checks", AsyncMock())
-    monkeypatch.setattr(public_recipes, "active_allergens_for", AsyncMock(return_value=frozenset()))
-    monkeypatch.setattr(public_recipes, "queue_recipe_embedding", AsyncMock())
-    monkeypatch.setattr(public_recipes, "_get_household_ids_map", AsyncMock(return_value={}))
+    monkeypatch.setattr(add_to_library, "_active_share", AsyncMock(return_value=(share, source)))
+    monkeypatch.setattr(add_to_library, "_link_recipe_to_household", AsyncMock())
+    monkeypatch.setattr(add_to_library, "ensure_allergen_checks", AsyncMock())
+    monkeypatch.setattr(add_to_library, "active_allergens_for", AsyncMock(return_value=frozenset()))
+    monkeypatch.setattr(add_to_library, "queue_recipe_embedding", AsyncMock())
+    monkeypatch.setattr(add_to_library, "_get_household_ids_map", AsyncMock(return_value={}))
     session.scalar = AsyncMock(side_effect=[None, SimpleNamespace(role="member")])
     body = SimpleNamespace(household_id=uuid.uuid4())
     user = SimpleNamespace(id=uuid.uuid4())
 
-    await public_recipes.add_public_recipe_to_library("token", body, user, session)
+    await add_to_library.add_public_recipe_to_library("token", body, user, session)
 
     copy = next(obj for obj in session.added if isinstance(obj, Recipe))
     assert copy.taxonomy == source.taxonomy

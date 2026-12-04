@@ -18,7 +18,7 @@ from api.models import (
     SaveComponent,
     UserPreferencesUpdate,
 )
-from api.routes import preferences as preferences_route
+from api.routes.preferences import update as update_route
 from api.routes.households import accept_invitation as accept_invitation_route
 from api.routes.households import join as join_route
 from api.routes.households import update as household_update_route
@@ -323,14 +323,14 @@ def _preferences_session(existing=None):
 
 
 async def _put_preferences(body, session):
-    return await preferences_route.update_preferences(body=body, user=SimpleNamespace(id=uuid4()), session=session)
+    return await update_route.update_preferences(body=body, user=SimpleNamespace(id=uuid4()), session=session)
 
 
 @pytest.fixture
 def preference_checks(monkeypatch):
     ensure = AsyncMock(return_value=3)
-    monkeypatch.setattr(preferences_route, "ensure_allergen_checks", ensure)
-    monkeypatch.setattr(preferences_route, "user_recipe_ids", AsyncMock(return_value=[uuid4()]))
+    monkeypatch.setattr(update_route, "ensure_allergen_checks", ensure)
+    monkeypatch.setattr(update_route, "user_recipe_ids", AsyncMock(return_value=[uuid4()]))
     return ensure
 
 
@@ -358,7 +358,7 @@ async def test_more_removed_or_cleared_personal_allergens_check_nothing(preferen
 @pytest.mark.asyncio
 async def test_first_personal_allergen_on_a_new_preferences_row_checks_recipes(preference_checks, monkeypatch) -> None:
     session = _preferences_session()
-    monkeypatch.setattr(preferences_route, "_new_preferences", lambda _user_id: _prefs(None))
+    monkeypatch.setattr(update_route, "_new_preferences", lambda _user_id: _prefs(None))
     session.refresh = AsyncMock()
 
     out = await _put_preferences(UserPreferencesUpdate(personal_allergens=["milk"]), session)

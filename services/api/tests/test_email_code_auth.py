@@ -8,15 +8,15 @@ import pytest
 from fastapi import HTTPException
 
 from api.models import InvitationStatus, PendingSignup
-from api.routes import signup
-from api.routes.signup import (
-    CompleteSignupRequest,
-    RequestSignupCodeRequest,
-    VerifySignupCodeRequest,
-    complete_signup,
-    request_email_code,
-    verify_email_code,
-)
+from api.routes.signup import common as signup_common
+from api.routes.signup import complete_signup as complete_signup_module
+from api.routes.signup import request_email_code as request_email_code_module
+from api.routes.signup import verify_email_code as verify_email_code_module
+from api.routes.signup.common import RequestSignupCodeRequest, VerifySignupCodeRequest
+from api.routes.signup.complete_signup import CompleteSignupRequest, complete_signup
+from api.routes.signup.request_email_code import request_email_code
+from api.routes.signup.signup_invitations import SignupInvitationsRequest, signup_invitations
+from api.routes.signup.verify_email_code import verify_email_code
 
 EMAIL = "person@example.com"
 CODE = "123456"
@@ -66,8 +66,9 @@ def env(monkeypatch):
     async def send_verification_code(email, code, language=None):
         state.sent.append((email, code))
 
-    monkeypatch.setattr(signup, "async_session_maker", lambda: FakeSession(state.store, state.user))
-    monkeypatch.setattr(signup, "send_verification_code", send_verification_code)
+    monkeypatch.setattr(request_email_code_module, "async_session_maker", lambda: FakeSession(state.store, state.user))
+    monkeypatch.setattr(verify_email_code_module, "async_session_maker", lambda: FakeSession(state.store, state.user))
+    monkeypatch.setattr(request_email_code_module, "send_verification_code", send_verification_code)
     return state
 
 
@@ -129,7 +130,7 @@ async def test_new_email_gets_signup_token_and_keeps_pending_row(env):
     body = json.loads(response.body)
 
     assert body["status"] == "signup_required"
-    assert signup._decode_signup_token(body["token"]) == EMAIL
+    assert signup_common._decode_signup_token(body["token"]) == EMAIL
     assert EMAIL in env.store
 
 
@@ -145,7 +146,7 @@ async def test_existing_user_signs_in_with_code(env, google_account):
     assert body["status"] == "signed_in"
     assert body["token_type"] == "bearer"
     assert body["access_token"]
-    assert signup.COOKIE_NAME in response.headers["set-cookie"]
+    assert signup_common.COOKIE_NAME in response.headers["set-cookie"]
     assert EMAIL not in env.store
 
 
@@ -205,15 +206,15 @@ async def test_complete_signup_without_password_generates_one():
     async def claim(session, user):
         return None
 
-    signup.claim_email_invitations, original = claim, signup.claim_email_invitations
+    complete_signup_module.claim_email_invitations, original = claim, complete_signup_module.claim_email_invitations
     try:
         response = await complete_signup(
-            CompleteSignupRequest(token=signup._encode_signup_token(EMAIL)),
+            CompleteSignupRequest(token=signup_common._encode_signup_token(EMAIL)),
             session=FakeDbSession(),
             user_manager=FakeUserManager(),
         )
     finally:
-        signup.claim_email_invitations = original
+        complete_signup_module.claim_email_invitations = original
 
     assert json.loads(response.body)["access_token"]
     assert len(created[0].password) >= 32
@@ -251,8 +252,8 @@ async def test_signup_invitations_returns_invitation_out_shape():
     row = _invitation_row()
     session = InvitationSession([row])
 
-    result = await signup.signup_invitations(
-        signup.SignupInvitationsRequest(token=signup._encode_signup_token(EMAIL)), session
+    result = await signup_invitations(
+        SignupInvitationsRequest(token=signup_common._encode_signup_token(EMAIL)), session
     )
 
     assert len(result) == 1
@@ -266,8 +267,8 @@ async def test_signup_invitations_returns_invitation_out_shape():
 async def test_signup_invitations_query_filters_to_unclaimed_pending_for_email():
     session = InvitationSession([])
 
-    await signup.signup_invitations(
-        signup.SignupInvitationsRequest(token=signup._encode_signup_token(EMAIL)), session
+    await signup_invitations(
+        SignupInvitationsRequest(token=signup_common._encode_signup_token(EMAIL)), session
     )
 
     compiled = session.statements[0].compile()
@@ -285,7 +286,7 @@ async def test_signup_invitations_rejects_bad_token():
     session = InvitationSession([_invitation_row()])
 
     with pytest.raises(HTTPException) as exc:
-        await signup.signup_invitations(signup.SignupInvitationsRequest(token="nope"), session)
+        await signup_invitations(SignupInvitationsRequest(token="nope"), session)
 
     assert exc.value.detail == "SIGNUP_TOKEN_INVALID"
     assert session.statements == []
