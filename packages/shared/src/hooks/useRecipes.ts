@@ -308,6 +308,9 @@ export const useRecipe = (
   })
 }
 
+const NO_SEMANTIC_RECIPES: RecipeOut[] = []
+const MIN_SEMANTIC_QUERY_LENGTH = 3
+
 export const useSemanticRecipeSearch = (query: string, scopeKey: string | null) => {
   const api = useApiClient()
   const normalizedQuery = query.trim().replace(/\s+/g, ' ').toLocaleLowerCase()
@@ -318,7 +321,8 @@ export const useSemanticRecipeSearch = (query: string, scopeKey: string | null) 
     return () => clearTimeout(timer)
   }, [normalizedQuery])
 
-  const enabled = Boolean(scopeKey && debouncedQuery.length >= 3)
+  const enabled = Boolean(scopeKey && debouncedQuery.length >= MIN_SEMANTIC_QUERY_LENGTH)
+  const isSemanticEnabled = normalizedQuery.length >= MIN_SEMANTIC_QUERY_LENGTH
   const search = useQuery({
     queryKey: ['recipes', 'semantic-search', scopeKey, debouncedQuery],
     queryFn: ({ signal }) => api.searchRecipes(debouncedQuery, signal),
@@ -328,8 +332,10 @@ export const useSemanticRecipeSearch = (query: string, scopeKey: string | null) 
   })
 
   return {
-    semanticRecipes: enabled ? search.data ?? [] : [],
-    isSemanticLoading: normalizedQuery.length >= 3 && (normalizedQuery !== debouncedQuery || search.isFetching),
+    semanticRecipes: enabled ? search.data ?? NO_SEMANTIC_RECIPES : NO_SEMANTIC_RECIPES,
+    isSemanticEnabled,
+    isSemanticLoading: isSemanticEnabled && (normalizedQuery !== debouncedQuery || search.isFetching),
+    isSemanticError: enabled && search.isError && !search.isFetching,
   }
 }
 

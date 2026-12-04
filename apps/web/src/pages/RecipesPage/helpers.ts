@@ -7,11 +7,6 @@ import type {
 import { matchesFilters, type BrowseFilterState } from '@carrot/shared/taxonomy'
 import { unionAllergens } from '@carrot/shared/utils/unionAllergens'
 
-export interface IngredientMatch {
-  recipe: RecipeOut
-  matchedIngredient: string
-}
-
 export const getActiveAllergens = (
   activeHousehold: HouseholdOut | null,
   preferences: UserPreferences | null
@@ -40,33 +35,6 @@ export const filterAndSortRecipes = (
       (a, b) =>
         new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
     )
-
-export const searchTitleMatches = (
-  recipes: RecipeOut[],
-  query: string
-): RecipeOut[] =>
-  query ? recipes.filter((r) => r.title.toLowerCase().includes(query)) : []
-
-export const searchIngredientMatches = (
-  recipes: RecipeOut[],
-  query: string
-): IngredientMatch[] => {
-  if (!query) return []
-  const matches: IngredientMatch[] = []
-  for (const recipe of recipes) {
-    for (const component of recipe.components) {
-      const match = component.ingredients.find((ing) =>
-        ing.toLowerCase().includes(query)
-      )
-      if (match) {
-        matches.push({ recipe, matchedIngredient: match })
-        break
-      }
-    }
-  }
-
-  return matches
-}
 
 const USER_ACTION_FAILURE_CODES = new Set([
   'user_action_required',

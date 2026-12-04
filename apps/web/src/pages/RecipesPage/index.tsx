@@ -8,12 +8,8 @@ import NextMealCard from '../../components/NextMealCard'
 import RecipesTable from '../../components/RecipesTable'
 import { deleteRecipe } from '../../api/client'
 import { useHousehold } from '../../context/HouseholdContext'
-import { useSemanticRecipeSearch } from '@carrot/shared/hooks/useRecipes'
 import { analytics, trackGroupValueChange } from '@carrot/shared/analytics'
-import {
-  useEmptyStateTracking,
-  useSearchTracking,
-} from '@carrot/shared/hooks/useBrowseTracking'
+import { useEmptyStateTracking } from '@carrot/shared/hooks/useBrowseTracking'
 import {
   activeFilterCount,
   availableGroups,
@@ -22,8 +18,9 @@ import {
   toggleFilterValue,
   type TaxonomyGroup,
 } from '@carrot/shared/taxonomy'
-import RecipeSearchInput from './RecipeSearchInput'
-import SearchOverlay from './SearchOverlay'
+import RecipeSearch from './RecipeSearch'
+import { useRecipeSearch } from './RecipeSearch/useRecipeSearch'
+import type { SearchResult } from './RecipeSearch/helpers'
 import FilterBar from './FilterBar'
 import RecipeCard from './RecipeCard'
 import RecipesLoadingSkeleton from './RecipesLoadingSkeleton'
@@ -34,12 +31,7 @@ import ImportJobCards from './ImportJobCards'
 import { useFavouriteOverrides } from './useFavouriteOverrides'
 import { useRouteNavigation } from '../../routing/RouteNavigationContext'
 import { parseRecipeFilters, recipeFiltersPath } from '../../routing/routeState'
-import {
-  applyFavouriteOverrides,
-  filterAndSortRecipes,
-  searchIngredientMatches,
-  searchTitleMatches,
-} from './helpers'
+import { applyFavouriteOverrides, filterAndSortRecipes } from './helpers'
 
 interface RecipesPageProps {
   recipes: RecipeOut[]
@@ -91,31 +83,13 @@ const RecipesPage = ({
   const filterGroups = useMemo(() => availableGroups(recipes).groups, [recipes])
 
   const query = searchQuery.trim().toLowerCase()
-  const { semanticRecipes, isSemanticLoading } = useSemanticRecipeSearch(
+  const search = useRecipeSearch(
+    recipes,
     searchQuery,
     activeHouseholdId ?? 'personal'
   )
   const showImportJobs = !query && !hasActiveFilters
-  const titleMatches = searchTitleMatches(recipes, query)
-  const rawIngredientMatches = searchIngredientMatches(recipes, query)
-  const titleMatchIds = new Set(titleMatches.map((recipe) => recipe.id))
-  const ingredientMatches = rawIngredientMatches.filter(
-    ({ recipe }) => !titleMatchIds.has(recipe.id)
-  )
-  const literalIds = new Set([
-    ...titleMatchIds,
-    ...ingredientMatches.map(({ recipe }) => recipe.id),
-  ])
-  const semanticMatches = semanticRecipes.filter(
-    (recipe) => !literalIds.has(recipe.id)
-  )
 
-  useSearchTracking({
-    query: searchQuery,
-    isLoading: isSemanticLoading,
-    literalCount: titleMatches.length + ingredientMatches.length,
-    semanticCount: semanticMatches.length,
-  })
   useEmptyStateTracking(
     hasActiveFilters && !query && !loading && displayed.length === 0,
     filters
@@ -137,11 +111,16 @@ const RecipesPage = ({
   )
 
   const handleSelectSearchResult = useCallback(
-    (recipe: RecipeOut) => {
+    ({ recipe, kind, position }: SearchResult) => {
       updateFilters({ ...filters, q: '' })
       openView(recipe)
+      analytics.track('search_result_opened', { kind, position })
     },
     [filters, openView, updateFilters]
+  )
+  const handleSearchQueryChange = useCallback(
+    (q: string) => updateFilters({ ...filters, q }),
+    [filters, updateFilters]
   )
 
   const countResults = useCallback(
@@ -212,21 +191,14 @@ const RecipesPage = ({
     }
   }, [deleteTarget, onRecipeDeleted, t])
 
-  const searchOverlay = query ? (
-    <SearchOverlay
-      titleMatches={titleMatches}
-      ingredientMatches={ingredientMatches}
-      semanticMatches={semanticMatches}
-      isSemanticLoading={isSemanticLoading}
-      onSelectRecipe={handleSelectSearchResult}
-    />
-  ) : null
   const searchInput = (
-    <RecipeSearchInput
+    <RecipeSearch
+      search={search}
+      recipeCount={recipes.length}
       searchQuery={searchQuery}
-      isSemanticLoading={isSemanticLoading}
-      searchOverlay={searchOverlay}
-      onSearchQueryChange={(q) => updateFilters({ ...filters, q })}
+      showAddedBy={!!activeHouseholdId}
+      onSearchQueryChange={handleSearchQueryChange}
+      onSelectResult={handleSelectSearchResult}
     />
   )
 

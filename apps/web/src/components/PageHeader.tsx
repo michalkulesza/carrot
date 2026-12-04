@@ -59,7 +59,7 @@ const PageHeader = ({ title, action, searchSlot }: PageHeaderProps) => {
           {title}
         </h1>
         {searchSlot && (
-          <div className="hidden md:flex flex-1 mx-4 max-w-sm">
+          <div className="hidden md:flex flex-1 mx-4 max-w-[480px]">
             {searchSlot}
           </div>
         )}
