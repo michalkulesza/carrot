@@ -1,6 +1,6 @@
 # Shopping list: unticking returns an item to its own place
 
-Status: implemented, pending device verification. Scope: `services/api`, `packages/shared`, `apps/mobile` (web picks it up through the shared hook). Related: `docs/specs/mobile-shopping-list-tick-move.md` (the slide animation; it animates whatever order the data produces, so no animation work is expected here).
+Status: implemented, pending device verification. Scope: `services/api`, `packages/shared`, `apps/mobile` (web picks it up through the shared hook). Related: `docs/specs/completed/mobile-shopping-list-tick-move.md` (the slide animation; it animates whatever order the data produces, so no animation work is expected here).
 
 Read first: root `CLAUDE.md`, `~/.claude/CLAUDE.md`.
 
@@ -57,7 +57,7 @@ Fix while there: `max_pos_result.scalar() or -1` turns a real max of `0` into `-
 
 - `apps/mobile/src/screens/ShoppingListScreen/useTickSequence.ts` `startUntick` / remote diff: the untick currently assumes the row goes to the end. It now gets its position from the optimistic data; make sure the `stay` pin used during the move does not override the new position after `moveThenSettle` clears it, and that the slide goes to the restored place.
 - Grep the mobile and web apps for any other code that assumes "untick = end of list" (e.g. scroll-to, announcements, `helpers.ts`) and update it.
-- Update `docs/specs/mobile-shopping-list-aisle-cards.md` §2.2 bullet "Un-ticking puts the item at the end of the unticked group" to point to this spec.
+- Update `docs/specs/completed/mobile-shopping-list-aisle-cards.md` §2.2 bullet "Un-ticking puts the item at the end of the unticked group" to point to this spec.
 
 ## Verification
 

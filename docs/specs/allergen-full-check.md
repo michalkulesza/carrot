@@ -25,7 +25,7 @@ Implement this as a single rule rather than a list of special cases:
 
 > A recipe needs a check when its **audience** avoids at least one allergen **and** at least one of its ingredient lines is **stale**.
 
-- **Audience:** the recipe's author, every member of every household the recipe is in, **plus the audience of every recipe that links to it** (`linked_recipes.parent_recipe_ids`, transitively, with a visited set to stop cycles). The last part keeps a linked child checked when only its parent's audience avoids something; otherwise the parent stays `uncertain` forever (the regression fixed by `allergen-status-without-allergens.md`).
+- **Audience:** the recipe's author, every member of every household the recipe is in, **plus the audience of every recipe that links to it** (`linked_recipes.parent_recipe_ids`, transitively, with a visited set to stop cycles). The last part keeps a linked child checked when only its parent's audience avoids something; otherwise the parent stays `uncertain` forever (the regression fixed by `completed/allergen-status-without-allergens.md`).
 - **A person avoids something** when their `personal_allergens` is non-empty **or any household they belong to** has non-empty `allergens`. This matches how clients filter: the viewer's active set is personal ∪ active household (`RecipeDetailScreen/index.tsx` `unionAllergens`), and a personal recipe that is not shared into the household is still viewed with the household's allergens active.
 - **Stale line:** a flag with `allergens == null`, or whose `checked_text` differs from the line's current check key (see *Storage*).
 

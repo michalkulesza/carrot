@@ -146,7 +146,7 @@ Use tabular numerals for quantities, timers and counts.
 - Use "household" for the shared space. Counts read as "2 linked", "11/11" or "3 of 4".
 
 ## Auth & onboarding
-Spec: `docs/specs/auth-onboarding.md`. Passwordless: email, 6-digit code, then (new accounts) name and household. Apple and Google sign-in sit beside the email path.
+Spec: `docs/specs/completed/auth-onboarding.md`. Passwordless: email, 6-digit code, then (new accounts) name and household. Apple and Google sign-in sit beside the email path.
 - **Look.** A plain themed page (`background`), no photo, no card. Content is top-aligned and left-aligned inside a keyboard-avoiding scroll view (`AuthStep`), so the keyboard never covers titles. Optional footer pinned at the bottom (legal line, Get started).
 - **Logo.** `BrandMark` is an inline row at the top of Landing and Welcome: 52 `action` tile, white bookmark glyph, "carrot" wordmark (30/800) in `ink`.
 - **Type and colour.** Titles `recipeTitle`, subtitles `body` in `textSecondary`, field labels `caption` in `textSecondary`, links `actionText` semibold. Everything uses existing `paletteTones` (no auth-specific tokens).

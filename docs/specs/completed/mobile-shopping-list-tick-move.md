@@ -1,6 +1,6 @@
 # Shopping list: ticked rows slide into the done group (Reminders-style)
 
-Status: implemented, pending device verification. Scope: `apps/mobile`, `packages/shared` (toggle mutation) and the `react-native-drax` pnpm patch. Builds on `docs/specs/mobile-shopping-list-aisle-cards.md` (§2.4, §3.4, §3.7) and replaces its "collapse then re-expand" tick/untick sequence.
+Status: implemented, pending device verification. Scope: `apps/mobile`, `packages/shared` (toggle mutation) and the `react-native-drax` pnpm patch. Builds on `docs/specs/completed/mobile-shopping-list-aisle-cards.md` (§2.4, §3.4, §3.7) and replaces its "collapse then re-expand" tick/untick sequence.
 
 Read first: root `CLAUDE.md`, `~/.claude/CLAUDE.md`, `apps/mobile/AGENTS.md`.
 

@@ -6,7 +6,7 @@ Status: implementation in progress. This plan covers the source-agnostic extract
 
 Turn cleaned HTML or normalized plain text into ordered, source-faithful recipe evidence. Preserve ingredients, instructions, group headings, wording, and component links without inventing missing information. Support English, Polish, German, French, and Spanish. The user must be able to inspect where each extracted item came from and compare v2 with the current pipeline before approving a replacement.
 
-Requirements: [product backlog](../TODO.md), [orchestrator plan](completed/extraction-orchestrator.md), [input envelope](extraction-orchestrator-input.md), and [HTML cleaner](completed/html-cleaner.md).
+Requirements: [product backlog](../TODO.md), [orchestrator plan](completed/extraction-orchestrator.md), [input envelope](completed/extraction-orchestrator-input.md), and [HTML cleaner](completed/html-cleaner.md).
 
 This is the next **Extractor v2** backlog item, not a rewrite of the orchestrator. Include the small contract and orchestration changes needed to connect a real extractor correctly. Track broader persistence, enrichment, UI, and rollout work as explicit follow-up release dependencies.
 

@@ -107,7 +107,7 @@ When the setting is OFF, a locally ticked row behaves exactly like ON (sinks to 
 Consequences compared with today:
 - `COMPLETED_GRACE_MS` (10 s) is kept for the OFF mode, but `recentCompletedIds` is replaced by the `grace` set owned by `useTickSequence`: an accidental tick with the setting OFF can still be undone within 10 s.
 - The setting keeps its place in Settings and its two translation keys.
-- Un-ticking returns the item directly before the unticked item that followed it when it was ticked; see `docs/specs/shopping-list-untick-restores-position.md`.
+- Un-ticking returns the item directly before the unticked item that followed it when it was ticked; see `docs/specs/completed/shopping-list-untick-restores-position.md`.
 - **Drag-to-reorder stays** (section 2.7 and 3.7): long-press an unticked row to lift it, move it within its aisle or into another aisle (recategorises through the existing `reorder` mutation with `categoryOrders`).
 
 "Left" count per aisle = number of unticked items in that aisle; label is `t('shoppingList.aisleLeft', { count })` when > 0, `t('shoppingList.aisleAllDone')` when the aisle has items and all are ticked, nothing when the aisle is empty. It updates immediately at tick time (not after the row moves).
