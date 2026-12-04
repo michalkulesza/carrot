@@ -663,6 +663,10 @@ class RecipeHouseholdsAddRequest(BaseModel):
     household_id: uuid.UUID
 
 
+class RecipesDeleteRequest(BaseModel):
+    recipe_ids: list[uuid.UUID] = Field(min_length=1, max_length=MAX_BULK_RECIPE_IDS)
+
+
 class RecipeHouseholdsMoveRequest(BaseModel):
     recipe_ids: list[uuid.UUID] = Field(min_length=1, max_length=MAX_BULK_RECIPE_IDS)
     from_household_id: uuid.UUID

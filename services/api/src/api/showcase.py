@@ -26,7 +26,7 @@ from api.models import (
     recipe_households_table,
     user_recipe_favourites_table,
 )
-from api.routes.households import generate_invite_code
+from api.services.invitations import generate_invite_code
 from api.services.related_recipes import add_related_recipes
 from api.services.text_sanitizing import sanitize_recipe
 from api.taxonomy import lenient_taxonomy, normalize_taxonomy

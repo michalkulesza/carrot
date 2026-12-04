@@ -1,5 +1,5 @@
 from api.models import SaveComponent
-from api.routes.recipes import _reconcile_component_derivatives
+from api.routes.recipes.update import _reconcile_component_derivatives
 
 
 def _component(ingredients: list[str], steps: list[str]) -> SaveComponent:

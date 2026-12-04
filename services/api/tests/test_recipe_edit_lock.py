@@ -7,8 +7,9 @@ from fastapi import HTTPException
 from api.services import recipe_edit_locks as locks_module
 from api.services.recipe_edit_locks import recipe_edit_locks
 from api.models import RecipeSaveRequest
-from api.routes import recipes
-from api.routes.recipes import EditLockBody, update_edit_lock, update_recipe
+from api.routes.recipes import update as update_route
+from api.routes.recipes.edit_lock import EditLockBody, update_edit_lock
+from api.routes.recipes.update import update_recipe
 
 
 class FakeResult:
@@ -76,13 +77,13 @@ def patched_update(monkeypatch):
     async def publish(*_args, **_kwargs):
         pass
 
-    monkeypatch.setattr(recipes, "ensure_allergen_checks", noop)
-    monkeypatch.setattr(recipes, "_viewer_allergens", noop)
-    monkeypatch.setattr(recipes, "queue_recipe_embedding", noop)
-    monkeypatch.setattr(recipes, "sanitize_recipe", lambda _recipe: None)
-    monkeypatch.setattr(recipes.broadcaster, "publish", publish)
-    monkeypatch.setattr(recipes, "_get_household_ids_map", lambda *_args: _empty_map())
-    monkeypatch.setattr(recipes, "_build_recipe_out", lambda recipe, **_kwargs: recipe)
+    monkeypatch.setattr(update_route, "ensure_allergen_checks", noop)
+    monkeypatch.setattr(update_route, "_viewer_allergens", noop)
+    monkeypatch.setattr(update_route, "queue_recipe_embedding", noop)
+    monkeypatch.setattr(update_route, "sanitize_recipe", lambda _recipe: None)
+    monkeypatch.setattr(update_route.broadcaster, "publish", publish)
+    monkeypatch.setattr(update_route, "_get_household_ids_map", lambda *_args: _empty_map())
+    monkeypatch.setattr(update_route, "_build_recipe_out", lambda recipe, **_kwargs: recipe)
 
 
 async def _empty_map():

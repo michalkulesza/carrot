@@ -5,7 +5,7 @@ from uuid import uuid4
 import pytest
 
 from api.routes.meal_plan import stream_meal_plan
-from api.routes.recipes import stream_recipes
+from api.routes.recipes.stream import stream_recipes
 
 
 @pytest.mark.asyncio

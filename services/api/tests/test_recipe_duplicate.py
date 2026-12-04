@@ -4,11 +4,12 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
+from fastapi import HTTPException
 from sqlalchemy.exc import IntegrityError
 
 from api.config import settings
 from api.models import Recipe, RecipeDuplicateRequest, RecipeDuplication
-from api.routes import recipes
+from api.routes.recipes import duplicate as duplicate_route
 from api.services import r2
 
 R2_URL = "https://img.example.com"
@@ -71,19 +72,19 @@ def route_deps(monkeypatch):
     deps = SimpleNamespace(
         link=AsyncMock(), allergens=AsyncMock(), embedding=AsyncMock(), publish=AsyncMock(),
     )
-    monkeypatch.setattr(recipes, "_link_recipe_to_household", deps.link)
-    monkeypatch.setattr(recipes, "ensure_allergen_checks", deps.allergens)
-    monkeypatch.setattr(recipes, "queue_recipe_embedding", deps.embedding)
-    monkeypatch.setattr(recipes, "_viewer_allergens", AsyncMock(return_value=frozenset()))
-    monkeypatch.setattr(recipes, "_get_household_ids_map", AsyncMock(return_value={}))
-    monkeypatch.setattr(recipes, "_get_favourite_ids", AsyncMock(return_value=set()))
-    monkeypatch.setattr(recipes.broadcaster, "publish", deps.publish)
+    monkeypatch.setattr(duplicate_route, "_link_recipe_to_household", deps.link)
+    monkeypatch.setattr(duplicate_route, "ensure_allergen_checks", deps.allergens)
+    monkeypatch.setattr(duplicate_route, "queue_recipe_embedding", deps.embedding)
+    monkeypatch.setattr(duplicate_route, "_viewer_allergens", AsyncMock(return_value=frozenset()))
+    monkeypatch.setattr(duplicate_route, "_get_household_ids_map", AsyncMock(return_value={}))
+    monkeypatch.setattr(duplicate_route, "_get_favourite_ids", AsyncMock(return_value=set()))
+    monkeypatch.setattr(duplicate_route.broadcaster, "publish", deps.publish)
     monkeypatch.setattr(settings, "r2_endpoint_url", "")
     return deps
 
 
 async def _duplicate(session, source_id, *, body=None, key=None, household_id=None):
-    return await recipes.duplicate_recipe(
+    return await duplicate_route.duplicate_recipe(
         recipe_id=source_id,
         body=body,
         idempotency_key=key,
@@ -161,7 +162,7 @@ async def test_duplicate_queues_embedding_allergens_and_broadcasts(route_deps) -
 async def test_duplicate_of_unknown_recipe_is_404(route_deps) -> None:
     session = DuplicateSession([None])
 
-    with pytest.raises(recipes.HTTPException) as error:
+    with pytest.raises(HTTPException) as error:
         await _duplicate(session, uuid.uuid4())
 
     assert error.value.status_code == 404
@@ -256,11 +257,11 @@ async def test_failed_photo_copy_aborts_without_committing(route_deps, monkeypat
     client = MagicMock()
     client.copy_object.side_effect = RuntimeError("boom")
     monkeypatch.setattr(r2, "_s3_client", lambda: client)
-    monkeypatch.setattr(recipes, "report_service_failure", MagicMock())
+    monkeypatch.setattr(duplicate_route, "report_service_failure", MagicMock())
     source = _source(thumbnail_url=f"{R2_URL}/thumbnails/old/photo.jpg")
     session = DuplicateSession([source])
 
-    with pytest.raises(recipes.HTTPException) as error:
+    with pytest.raises(HTTPException) as error:
         await _duplicate(session, source.id)
 
     assert error.value.status_code == 502

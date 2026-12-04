@@ -76,7 +76,7 @@ def test_no_ingredients_never_sets_allergy_tags() -> None:
 
 
 def test_guard_only_runs_on_auto_paths_not_user_save() -> None:
-    from api.routes.recipes import _apply_taxonomy
+    from api.routes.recipes.common import _apply_taxonomy
     from api.models import Recipe
 
     recipe = Recipe(diet=[], meal=[], protein=[], carb=[], cuisine=[], method=[], components=[

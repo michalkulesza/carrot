@@ -7,7 +7,9 @@ import pytest
 from pydantic import ValidationError
 
 from api.models import PublicRecipeOut, Recipe, RecipeOut, RecipeSaveRequest
-from api.routes import households, public_recipes, recipes
+from api.routes import public_recipes
+from api.routes.households import common as households_common
+from api.routes.recipes import save, update
 from api.taxonomy import RecipeTaxonomy
 
 
@@ -65,12 +67,13 @@ class FakeSession:
 @pytest.fixture
 def patched_routes(monkeypatch):
     noop = AsyncMock()
-    monkeypatch.setattr(recipes, "ensure_allergen_checks", noop)
-    monkeypatch.setattr(recipes, "_viewer_allergens", noop)
-    monkeypatch.setattr(recipes, "queue_recipe_embedding", noop)
-    monkeypatch.setattr(recipes, "_link_recipe_to_household", noop)
-    monkeypatch.setattr(recipes, "_get_household_ids_map", AsyncMock(return_value={}))
-    monkeypatch.setattr(recipes.broadcaster, "publish", noop)
+    for module in (save, update):
+        monkeypatch.setattr(module, "ensure_allergen_checks", noop)
+        monkeypatch.setattr(module, "_viewer_allergens", noop)
+        monkeypatch.setattr(module, "queue_recipe_embedding", noop)
+    monkeypatch.setattr(save, "_link_recipe_to_household", noop)
+    monkeypatch.setattr(update, "_get_household_ids_map", AsyncMock(return_value={}))
+    monkeypatch.setattr(save.broadcaster, "publish", noop)
 
 
 def _body(**overrides) -> RecipeSaveRequest:
@@ -79,7 +82,7 @@ def _body(**overrides) -> RecipeSaveRequest:
 
 async def _put(recipe: Recipe, body: RecipeSaveRequest) -> RecipeOut:
     user = SimpleNamespace(id=uuid.uuid4(), nickname="a", email="a@example.com")
-    return await recipes.update_recipe(recipe.id, body, "phone", user, FakeSession(recipe), uuid.uuid4())
+    return await update.update_recipe(recipe.id, body, "phone", user, FakeSession(recipe), uuid.uuid4())
 
 
 @pytest.mark.asyncio
@@ -123,7 +126,7 @@ async def test_post_creates_recipe_with_taxonomy(patched_routes) -> None:
 
     session.refresh = _refresh_new_recipe
 
-    await recipes.save_recipe(_body(taxonomy=RecipeTaxonomy(dish_type="soup")), user, session, uuid.uuid4())
+    await save.save_recipe(_body(taxonomy=RecipeTaxonomy(dish_type="soup")), user, session, uuid.uuid4())
 
     assert session.added[0].dish_type == "soup"
     assert session.added[0].taxonomy_user_edited is True
@@ -222,11 +225,11 @@ async def test_household_leave_copy_keeps_taxonomy(monkeypatch) -> None:
         taxonomy_user_edited=True,
     )
     session = DetachSession([original])
-    monkeypatch.setattr(households, "_link_recipe_to_household", AsyncMock())
-    monkeypatch.setattr(households, "queue_recipe_embedding", AsyncMock())
-    monkeypatch.setattr(households, "_wipe_if_empty", AsyncMock())
+    monkeypatch.setattr(households_common, "_link_recipe_to_household", AsyncMock())
+    monkeypatch.setattr(households_common, "queue_recipe_embedding", AsyncMock())
+    monkeypatch.setattr(households_common, "_wipe_if_empty", AsyncMock())
 
-    await households._detach_member(session, uuid.uuid4(), original.author_id)
+    await households_common._detach_member(session, uuid.uuid4(), original.author_id)
 
     copy = next(obj for obj in session.added if isinstance(obj, Recipe))
     assert copy.taxonomy == original.taxonomy

@@ -15,7 +15,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from api.config import settings
 from api.database import async_session_maker, get_async_session
 from api.models import HouseholdInvitation, PendingSignup
-from api.routes.households import InvitationOut, pending_invitations_out
+from api.services.invitations import InvitationOut, pending_invitations_out
 from api.services.email import send_verification_code
 from api.services.invitations import claim_email_invitations
 from api.users import (

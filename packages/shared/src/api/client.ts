@@ -332,6 +332,15 @@ export const createApiClient = (config: ApiClientConfig) => {
     await throwOnError(res, "Failed to delete recipe");
   };
 
+  const deleteRecipes = async (recipeIds: string[]): Promise<void> => {
+    const res = await apiFetch("/api/recipes/delete", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ recipe_ids: recipeIds }),
+    });
+    await throwOnError(res, "Failed to delete recipes");
+  };
+
   const duplicateRecipe = async (
     id: string,
     title: string,
@@ -1342,6 +1351,7 @@ export const createApiClient = (config: ApiClientConfig) => {
     setRelatedRecipes,
     linkRecipeImport,
     deleteRecipe,
+    deleteRecipes,
     duplicateRecipe,
     fetchStats,
     getAllergenRecheckStatus,

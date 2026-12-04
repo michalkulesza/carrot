@@ -21,7 +21,7 @@ from api.models import (
     Recipe,
 )
 from api.routes.context import get_active_household_id, get_scope_key
-from api.routes.recipes import _recipe_filter
+from api.services.recipe_queries import _recipe_filter
 from api.users import User, current_active_user
 
 router = APIRouter(prefix="/meal-plan", tags=["meal-plan"])

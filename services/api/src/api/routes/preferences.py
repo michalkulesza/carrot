@@ -14,7 +14,7 @@ from api.models import (
     UserPreferencesUpdate,
 )
 from api.routes.context import get_active_household_id
-from api.routes.recipes import _recipe_filter
+from api.services.recipe_queries import _recipe_filter
 from api.services.allergen_rechecks import ensure_allergen_checks, user_recipe_ids
 from api.taxonomy import DISH_TYPES
 from api.users import User, current_active_user

@@ -1,0 +1,71 @@
+from fastapi import APIRouter
+
+from api.routes.recipes import (
+    add_to_household,
+    allergen_recheck_status,
+    cook_counts,
+    delete,
+    delete_many,
+    dismiss_issue,
+    duplicate,
+    edit_lock,
+    export,
+    favourite,
+    get,
+    import_many,
+    linked_recipes,
+    list_all,
+    list_mine,
+    list_related,
+    move_to_household,
+    planned_days,
+    public_share,
+    remove_from_household,
+    save,
+    search,
+    set_households,
+    set_related,
+    source,
+    stats,
+    stream,
+    substitutes,
+    update,
+)
+
+router = APIRouter(tags=["recipes"])
+
+# Registration order matters: static paths such as /stream and /households/add must come before /{recipe_id}.
+_ENDPOINT_MODULES = (
+    allergen_recheck_status,
+    cook_counts,
+    planned_days,
+    stats,
+    export,
+    import_many,
+    list_all,
+    list_mine,
+    search,
+    edit_lock,
+    stream,
+    save,
+    get,
+    duplicate,
+    public_share,
+    update,
+    substitutes,
+    source,
+    dismiss_issue,
+    set_households,
+    remove_from_household,
+    add_to_household,
+    move_to_household,
+    delete_many,
+    list_related,
+    set_related,
+    linked_recipes,
+    favourite,
+    delete,
+)
+
+for module in _ENDPOINT_MODULES:
+    router.include_router(module.router, prefix="/recipes")

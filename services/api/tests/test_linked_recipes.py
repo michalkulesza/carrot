@@ -9,7 +9,9 @@ from fastapi import HTTPException
 from api.models import ImportJob, ImportJobStatus, ImportMetadata, ImportResult, LinkedRecipeImportRequest, RecipeExtraction
 from api.taxonomy import RecipeTaxonomy
 from api.routes import imports as imports_route
-from api.routes import recipes as recipes_route
+from api.routes.recipes import linked_recipes as linked_recipes_route
+from api.routes.recipes import list_all
+from api.routes.recipes.update import _server_link_kinds
 from api.services import allergen_rechecks, gemini, import_worker, linked_recipes
 from api.services.allergen_keys import check_key
 from api.services.allergen_rechecks import ImportAudience
@@ -426,7 +428,7 @@ async def test_route_rejects_url_not_linked_by_recipe() -> None:
     session = FakeSession(scalar=parent)
 
     with pytest.raises(HTTPException) as error:
-        await recipes_route.import_linked_recipe_route(
+        await linked_recipes_route.import_linked_recipe_route(
             parent.id, LinkedRecipeImportRequest(url="https://evil.test/z"),
             user=SimpleNamespace(id=uuid4()), session=session, household_id=uuid4(),
         )
@@ -440,9 +442,9 @@ async def test_route_imports_linked_url_and_commits(monkeypatch) -> None:
     job_id = uuid4()
     session = FakeSession(scalar=parent)
     session.commit = AsyncMock()
-    monkeypatch.setattr(recipes_route, "import_linked_recipe", AsyncMock(return_value=(None, job_id)))
+    monkeypatch.setattr(linked_recipes_route, "import_linked_recipe", AsyncMock(return_value=(None, job_id)))
 
-    out = await recipes_route.import_linked_recipe_route(
+    out = await linked_recipes_route.import_linked_recipe_route(
         parent.id, LinkedRecipeImportRequest(url="https://a.test/x"),
         user=SimpleNamespace(id=uuid4()), session=session, household_id=uuid4(),
     )
@@ -561,7 +563,7 @@ async def test_stale_requeue_only_selects_running_jobs(monkeypatch) -> None:
 
 @pytest.mark.asyncio
 async def test_list_recipes_excludes_recipes_of_waiting_imports(monkeypatch) -> None:
-    monkeypatch.setattr(recipes_route, "_viewer_allergens", AsyncMock(return_value=frozenset()))
+    monkeypatch.setattr(list_all, "_viewer_allergens", AsyncMock(return_value=frozenset()))
     statements = []
 
     class Result:
@@ -576,7 +578,7 @@ async def test_list_recipes_excludes_recipes_of_waiting_imports(monkeypatch) -> 
             statements.append(str(statement.compile(compile_kwargs={"literal_binds": True})))
             return Result()
 
-    await recipes_route.list_recipes(user=SimpleNamespace(id=uuid4()), session=Session(), household_id=uuid4())
+    await list_all.list_recipes(user=SimpleNamespace(id=uuid4()), session=Session(), household_id=uuid4())
 
     assert "awaiting_children" in statements[0]
 
@@ -716,7 +718,7 @@ async def test_route_rejects_external_link() -> None:
     session = FakeSession(scalar=parent)
 
     with pytest.raises(HTTPException) as error:
-        await recipes_route.import_linked_recipe_route(
+        await linked_recipes_route.import_linked_recipe_route(
             parent.id, LinkedRecipeImportRequest(url="https://shop.test/x"),
             user=SimpleNamespace(id=uuid4()), session=session, household_id=uuid4(),
         )
@@ -727,7 +729,7 @@ async def test_route_rejects_external_link() -> None:
 def test_save_route_derives_kinds_server_side_and_keeps_confirmed_external() -> None:
     stored = _component(["https://a.test/x", "https://a.test/y"], kinds=["external", "recipe"])
 
-    kinds = recipes_route._server_link_kinds(stored, ["https://a.test/x", "https://a.test/y", "https://shop.test/z"], "https://a.test/r")
+    kinds = _server_link_kinds(stored, ["https://a.test/x", "https://a.test/y", "https://shop.test/z"], "https://a.test/r")
 
     assert kinds == ["external", "recipe", "external"]
 
@@ -805,9 +807,9 @@ async def test_route_lets_author_import_link_on_personal_recipe(monkeypatch) -> 
     session = FakeSession(scalar=[parent, False])
     session.commit = AsyncMock()
     importer = AsyncMock(return_value=(None, uuid4()))
-    monkeypatch.setattr(recipes_route, "import_linked_recipe", importer)
+    monkeypatch.setattr(linked_recipes_route, "import_linked_recipe", importer)
 
-    await recipes_route.import_linked_recipe_route(
+    await linked_recipes_route.import_linked_recipe_route(
         parent.id, LinkedRecipeImportRequest(url="https://a.test/x"),
         user=SimpleNamespace(id=uuid4()), session=session, household_id=uuid4(),
     )
@@ -820,7 +822,7 @@ async def test_route_returns_404_when_recipe_is_neither_household_nor_authored()
     session = FakeSession(scalar=None)
 
     with pytest.raises(HTTPException) as error:
-        await recipes_route.import_linked_recipe_route(
+        await linked_recipes_route.import_linked_recipe_route(
             uuid4(), LinkedRecipeImportRequest(url="https://a.test/x"),
             user=SimpleNamespace(id=uuid4()), session=session, household_id=uuid4(),
         )

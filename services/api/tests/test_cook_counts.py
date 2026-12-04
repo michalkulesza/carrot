@@ -7,12 +7,9 @@ import pytest
 from fastapi import HTTPException
 from sqlalchemy.dialects import postgresql
 
-from api.routes.recipes import (
-    _cook_counts_statement,
-    _parse_cook_counts_today,
-    recipe_cook_counts,
-    router,
-)
+from api.routes.recipes import router
+from api.routes.recipes.common import _parse_cook_counts_today
+from api.routes.recipes.cook_counts import _cook_counts_statement, recipe_cook_counts
 
 SERVER_TODAY = date(2026, 7, 14)
 

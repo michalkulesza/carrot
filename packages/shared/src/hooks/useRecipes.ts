@@ -174,6 +174,15 @@ export const useRecipes = (enabled = true, staleTime?: number) => {
     },
   })
 
+  const removeMany = useMutation({
+    mutationFn: (recipeIds: string[]) => api.deleteRecipes(recipeIds),
+    onSuccess: (_, ids) => {
+      const removed = new Set(ids)
+      qc.setQueryData<RecipeOut[]>(['recipes'], (old) => old?.filter((r) => !removed.has(r.id)) ?? [])
+      return invalidateRecipesAndHouseholds()
+    },
+  })
+
   const duplicate = useMutation({
     mutationFn: ({ id, title, idempotencyKey }: { id: string; title: string; idempotencyKey: string }) =>
       api.duplicateRecipe(id, title, idempotencyKey),
@@ -254,6 +263,7 @@ export const useRecipes = (enabled = true, staleTime?: number) => {
     create,
     update,
     remove,
+    removeMany,
     duplicate,
     toggleFavourite,
     dismissIssue,

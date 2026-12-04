@@ -12,8 +12,8 @@ from fastapi.responses import JSONResponse, StreamingResponse
 
 from api import main
 from api.models import MealPlanEntryOut, PublicRecipeOut, RecipeOut, RecipeSaveRequest, SaveComponent
-from api.routes import recipes
-from api.routes.recipes import update_recipe
+from api.routes.recipes import update as update_route
+from api.routes.recipes.update import update_recipe
 from api.services.recipe_payloads import COMPONENT_EVIDENCE_FIELDS
 from api.taxonomy import RecipeTaxonomy
 
@@ -128,13 +128,13 @@ def patched_update(monkeypatch):
     async def empty_map(*_args):
         return {}
 
-    monkeypatch.setattr(recipes, "ensure_allergen_checks", noop)
-    monkeypatch.setattr(recipes, "_viewer_allergens", noop)
-    monkeypatch.setattr(recipes, "queue_recipe_embedding", noop)
-    monkeypatch.setattr(recipes, "sanitize_recipe", lambda _recipe: None)
-    monkeypatch.setattr(recipes.broadcaster, "publish", noop)
-    monkeypatch.setattr(recipes, "_get_household_ids_map", empty_map)
-    monkeypatch.setattr(recipes, "_build_recipe_out", lambda recipe, **_kwargs: recipe)
+    monkeypatch.setattr(update_route, "ensure_allergen_checks", noop)
+    monkeypatch.setattr(update_route, "_viewer_allergens", noop)
+    monkeypatch.setattr(update_route, "queue_recipe_embedding", noop)
+    monkeypatch.setattr(update_route, "sanitize_recipe", lambda _recipe: None)
+    monkeypatch.setattr(update_route.broadcaster, "publish", noop)
+    monkeypatch.setattr(update_route, "_get_household_ids_map", empty_map)
+    monkeypatch.setattr(update_route, "_build_recipe_out", lambda recipe, **_kwargs: recipe)
 
 
 def _save_request_from(payload: dict, components: list[dict]) -> RecipeSaveRequest:

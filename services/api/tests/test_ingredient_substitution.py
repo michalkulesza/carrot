@@ -130,7 +130,7 @@ def _save_component(ingredients, flags):
 
 
 def test_restoring_a_substitution_keeps_the_allergen_flag():
-    from api.routes.recipes import _merge_ingredient_flags
+    from api.routes.recipes.update import _merge_ingredient_flags
 
     stored = {
         "ingredients": ["60 g tahini", "1 banana"],
@@ -155,7 +155,7 @@ def test_restoring_a_substitution_keeps_the_allergen_flag():
 
 
 def test_unrelated_ingredient_edit_still_clears_the_flag():
-    from api.routes.recipes import _merge_ingredient_flags
+    from api.routes.recipes.update import _merge_ingredient_flags
 
     stored = {
         "ingredients": ["60 g tahini"],

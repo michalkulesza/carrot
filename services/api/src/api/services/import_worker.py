@@ -34,7 +34,7 @@ from api.models import (
     recipe_households_table,
 )
 from api.routes.imports import _event_for_job
-from api.routes.recipes import _link_recipe_to_household
+from api.services.recipe_queries import _link_recipe_to_household
 from api.services import analytics as analytics_svc
 from api.services import push as push_svc
 from api.services import r2 as r2_svc

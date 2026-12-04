@@ -13,14 +13,21 @@ from api.models import (
     ImportResult,
     InvitationStatus,
     RecipeExtraction,
+    RecipeHouseholdsRequest,
     RecipeSaveRequest,
     SaveComponent,
     UserPreferencesUpdate,
 )
-from api.routes import households as households_route
 from api.routes import preferences as preferences_route
-from api.routes import recipes as recipes_route
-from api.routes.recipes import SubstituteRequest, _merge_ingredient_flags, _StoredFlags
+from api.routes.households import accept_invitation as accept_invitation_route
+from api.routes.households import join as join_route
+from api.routes.households import update as household_update_route
+from api.routes.recipes import set_households as set_households_route
+from api.routes.recipes import substitutes as substitutes_route
+from api.routes.recipes import update as recipe_update_route
+from api.routes.recipes.substitutes import SubstituteRequest
+from api.routes.recipes.update import _merge_ingredient_flags, _StoredFlags
+from api.services.recipe_queries import _build_recipe_out
 from api.services import allergen_rechecks, allergen_substitutes, gemini, import_worker, linked_recipes
 from api.services.allergen_keys import (
     EMPTY_FLAG,
@@ -364,13 +371,13 @@ async def _update_household(stored_allergens, incoming, monkeypatch):
     household = SimpleNamespace(name="Home", color="#fff", allergens=stored_allergens)
     session = SimpleNamespace(get=AsyncMock(return_value=household), flush=AsyncMock(), commit=AsyncMock(), refresh=AsyncMock())
     ensure = AsyncMock()
-    monkeypatch.setattr(households_route, "_require_member", AsyncMock())
-    monkeypatch.setattr(households_route, "_household_out", AsyncMock())
-    monkeypatch.setattr(households_route, "household_audience_recipe_ids", AsyncMock(return_value=[uuid4()]))
-    monkeypatch.setattr(households_route, "ensure_allergen_checks", ensure)
+    monkeypatch.setattr(household_update_route, "_require_member", AsyncMock())
+    monkeypatch.setattr(household_update_route, "_household_out", AsyncMock())
+    monkeypatch.setattr(household_update_route, "household_audience_recipe_ids", AsyncMock(return_value=[uuid4()]))
+    monkeypatch.setattr(household_update_route, "ensure_allergen_checks", ensure)
 
-    await households_route.update_household(
-        uuid4(), households_route.HouseholdUpdate(allergens=incoming), SimpleNamespace(id=uuid4()), session,
+    await household_update_route.update_household(
+        uuid4(), household_update_route.HouseholdUpdate(allergens=incoming), SimpleNamespace(id=uuid4()), session,
     )
 
     return ensure
@@ -400,11 +407,11 @@ async def test_joining_with_a_code_evaluates_the_households_recipes(monkeypatch)
     session.flush = AsyncMock()
     session.commit = AsyncMock()
     after_joining = AsyncMock()
-    monkeypatch.setattr(households_route, "_check_join_rate_limit", Mock())
-    monkeypatch.setattr(households_route, "ensure_after_joining", after_joining)
+    monkeypatch.setattr(join_route, "_check_join_rate_limit", Mock())
+    monkeypatch.setattr(join_route, "ensure_after_joining", after_joining)
     user = SimpleNamespace(id=uuid4(), active_household_id=None)
 
-    await households_route.join_household(households_route.JoinRequest(code="ABC123"), user, session)
+    await join_route.join_household(join_route.JoinRequest(code="ABC123"), user, session)
 
     after_joining.assert_awaited_once_with(session, household.id, user.id)
     assert isinstance(session.add.call_args_list[0].args[0], HouseholdMember)
@@ -419,9 +426,9 @@ async def test_accepting_an_invitation_evaluates_the_households_recipes(monkeypa
     session.flush = AsyncMock()
     session.commit = AsyncMock()
     after_joining = AsyncMock()
-    monkeypatch.setattr(households_route, "ensure_after_joining", after_joining)
+    monkeypatch.setattr(accept_invitation_route, "ensure_after_joining", after_joining)
 
-    await households_route.accept_invitation(uuid4(), MagicMock(), user, session)
+    await accept_invitation_route.accept_invitation(uuid4(), MagicMock(), user, session)
 
     after_joining.assert_awaited_once_with(session, invitation.household_id, user.id)
 
@@ -437,17 +444,17 @@ async def test_sharing_a_recipe_into_a_household_evaluates_that_recipe(monkeypat
     session.flush = AsyncMock()
     session.commit = AsyncMock()
     ensure = AsyncMock()
-    monkeypatch.setattr(recipes_route, "_user_household_ids", AsyncMock(return_value={household_id}))
-    monkeypatch.setattr(recipes_route, "_link_recipe_to_household", AsyncMock())
-    monkeypatch.setattr(recipes_route, "delete_orphan_recipes", AsyncMock())
-    monkeypatch.setattr(recipes_route, "ensure_allergen_checks", ensure)
-    monkeypatch.setattr(recipes_route.broadcaster, "publish", AsyncMock())
-    monkeypatch.setattr(recipes_route, "_get_household_ids_map", AsyncMock(return_value={}))
-    monkeypatch.setattr(recipes_route, "_viewer_allergens", AsyncMock(return_value=frozenset()))
-    monkeypatch.setattr(recipes_route, "_build_recipe_out", Mock())
+    monkeypatch.setattr(set_households_route, "_user_household_ids", AsyncMock(return_value={household_id}))
+    monkeypatch.setattr(set_households_route, "_link_recipe_to_household", AsyncMock())
+    monkeypatch.setattr(set_households_route, "delete_orphan_recipes", AsyncMock())
+    monkeypatch.setattr(set_households_route, "ensure_allergen_checks", ensure)
+    monkeypatch.setattr(set_households_route.broadcaster, "publish", AsyncMock())
+    monkeypatch.setattr(set_households_route, "_get_household_ids_map", AsyncMock(return_value={}))
+    monkeypatch.setattr(set_households_route, "_viewer_allergens", AsyncMock(return_value=frozenset()))
+    monkeypatch.setattr(set_households_route, "_build_recipe_out", Mock())
 
-    await recipes_route.set_recipe_households(
-        recipe.id, recipes_route.RecipeHouseholdsRequest(household_ids=[household_id]), user, session,
+    await set_households_route.set_recipe_households(
+        recipe.id, RecipeHouseholdsRequest(household_ids=[household_id]), user, session,
     )
 
     ensure.assert_awaited_once_with(session, [recipe.id])
@@ -835,13 +842,13 @@ def update_environment(monkeypatch):
         pass
 
     ensure = AsyncMock()
-    monkeypatch.setattr(recipes_route, "ensure_allergen_checks", ensure)
-    monkeypatch.setattr(recipes_route, "_viewer_allergens", AsyncMock(return_value=frozenset()))
-    monkeypatch.setattr(recipes_route, "queue_recipe_embedding", noop)
-    monkeypatch.setattr(recipes_route, "sanitize_recipe", lambda _recipe: None)
-    monkeypatch.setattr(recipes_route.broadcaster, "publish", noop)
-    monkeypatch.setattr(recipes_route, "_get_household_ids_map", AsyncMock(return_value={}))
-    monkeypatch.setattr(recipes_route, "_build_recipe_out", lambda recipe, **_kwargs: recipe)
+    monkeypatch.setattr(recipe_update_route, "ensure_allergen_checks", ensure)
+    monkeypatch.setattr(recipe_update_route, "_viewer_allergens", AsyncMock(return_value=frozenset()))
+    monkeypatch.setattr(recipe_update_route, "queue_recipe_embedding", noop)
+    monkeypatch.setattr(recipe_update_route, "sanitize_recipe", lambda _recipe: None)
+    monkeypatch.setattr(recipe_update_route.broadcaster, "publish", noop)
+    monkeypatch.setattr(recipe_update_route, "_get_household_ids_map", AsyncMock(return_value={}))
+    monkeypatch.setattr(recipe_update_route, "_build_recipe_out", lambda recipe, **_kwargs: recipe)
     return ensure
 
 
@@ -873,7 +880,7 @@ async def _save_with_ingredients(recipe, ingredients):
         "name": "", "yield_note": "", "ingredients": ingredients, "steps": ["Mix"],
     })])
     user = SimpleNamespace(id=uuid4(), nickname="a", email="a@example.com", active_household_id=None)
-    return await recipes_route.update_recipe(recipe.id, body, None, user, _UpdateSession(recipe), uuid4())
+    return await recipe_update_route.update_recipe(recipe.id, body, None, user, _UpdateSession(recipe), uuid4())
 
 
 @pytest.mark.asyncio
@@ -948,9 +955,9 @@ def test_recipe_out_serialises_the_legacy_allergen_per_viewer() -> None:
         created_at=datetime(2026, 1, 1), updated_at=datetime(2026, 1, 1), author=None, author_id=None,
     )
 
-    for_milk = recipes_route._build_recipe_out(recipe, viewer_allergens=frozenset({"milk"}))
-    for_gluten = recipes_route._build_recipe_out(recipe, viewer_allergens=frozenset({"gluten", "milk"}))
-    unfiltered = recipes_route._build_recipe_out(recipe)
+    for_milk = _build_recipe_out(recipe, viewer_allergens=frozenset({"milk"}))
+    for_gluten = _build_recipe_out(recipe, viewer_allergens=frozenset({"gluten", "milk"}))
+    unfiltered = _build_recipe_out(recipe)
 
     assert for_milk.components[0]["ingredient_flags"][0]["allergen"] == "milk"
     assert for_gluten.components[0]["ingredient_flags"][0]["allergen"] == "gluten"
@@ -1110,9 +1117,9 @@ def _substitute_recipe():
 async def _request_substitute(monkeypatch, body, recipe, suggestion=None):
     session = SimpleNamespace(scalar=AsyncMock(return_value=recipe), commit=AsyncMock())
     get = AsyncMock(side_effect=suggestion) if isinstance(suggestion, Exception) else AsyncMock(return_value=suggestion)
-    monkeypatch.setattr(recipes_route.allergen_substitutes, "get_substitute", get)
-    monkeypatch.setattr(recipes_route, "report_service_failure", Mock())
-    response = await recipes_route.suggest_substitute(uuid4(), body, SimpleNamespace(id=uuid4()), session, uuid4())
+    monkeypatch.setattr(substitutes_route.allergen_substitutes, "get_substitute", get)
+    monkeypatch.setattr(substitutes_route, "report_service_failure", Mock())
+    response = await substitutes_route.suggest_substitute(uuid4(), body, SimpleNamespace(id=uuid4()), session, uuid4())
     return response, get
 
 

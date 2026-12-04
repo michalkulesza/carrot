@@ -23,7 +23,9 @@ from api.services import transcription
 from api.services.html_renderer import RenderedPage, RendererFailure
 from api import models
 from api.database import Base
-from api.routes import imports, recipes
+from api.routes import imports
+from api.routes.recipes import get as get_route
+from api.routes.recipes import source as source_route
 from api.services import import_worker
 from api.users import User
 from api.services.extraction_v2.contracts import FailureReason
@@ -367,8 +369,8 @@ async def test_import_job_persists_partial_url_source_facts_and_is_idempotent(mo
             assert job.status == models.ImportJobStatus.SUCCEEDED
             assert job.outcome == "incomplete"
             assert job.result_recipe_id is not None
-            saved = await recipes.get_recipe(str(job.result_recipe_id), user, session, household.id)
-            evidence = await recipes.get_recipe_source_evidence(job.result_recipe_id, session, household.id)
+            saved = await get_route.get_recipe(str(job.result_recipe_id), user, session, household.id)
+            evidence = await source_route.get_recipe_source_evidence(job.result_recipe_id, session, household.id)
             count = await session.scalar(select(func.count()).select_from(models.Recipe).where(models.Recipe.author_id == user.id))
             assert saved.issue_codes == ["MISSING_INSTRUCTIONS"]
             assert saved.source_url == url
@@ -442,7 +444,7 @@ async def test_image_job_persists_v2_recipe_and_private_source_capture(monkeypat
             assert job.status == models.ImportJobStatus.SUCCEEDED
             assert job.outcome == "complete"
             assert job.input == {}
-            recipe = await recipes.get_recipe(str(job.result_recipe_id), user, session, household.id)
+            recipe = await get_route.get_recipe(str(job.result_recipe_id), user, session, household.id)
             source = await session.get(models.RecipeSourceEvidence, job.result_recipe_id)
             count = await session.scalar(select(func.count()).select_from(models.Recipe).where(models.Recipe.author_id == user.id))
             assert recipe.title == "Tomato Soup"

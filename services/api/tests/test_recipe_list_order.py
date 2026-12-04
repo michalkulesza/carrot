@@ -7,7 +7,8 @@ import pytest
 from sqlalchemy.dialects import postgresql
 
 from api.models import Recipe
-from api.routes import households, recipes
+from api.routes.households import common as households_common
+from api.routes.recipes import list_all, list_mine
 
 
 def _empty_list_session() -> MagicMock:
@@ -28,9 +29,10 @@ def _order_by_sql(session: MagicMock) -> str:
 
 @pytest.fixture
 def stub_list_lookups(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(recipes, "_get_favourite_ids", AsyncMock(return_value=set()))
-    monkeypatch.setattr(recipes, "_get_household_ids_map", AsyncMock(return_value={}))
-    monkeypatch.setattr(recipes, "_viewer_allergens", AsyncMock(return_value=frozenset()))
+    for module in (list_all, list_mine):
+        monkeypatch.setattr(module, "_get_favourite_ids", AsyncMock(return_value=set()))
+        monkeypatch.setattr(module, "_get_household_ids_map", AsyncMock(return_value={}))
+        monkeypatch.setattr(module, "_viewer_allergens", AsyncMock(return_value=frozenset()))
 
 
 @pytest.mark.asyncio
@@ -38,7 +40,7 @@ def stub_list_lookups(monkeypatch: pytest.MonkeyPatch) -> None:
 async def test_household_list_is_newest_first_and_ignores_manual_order() -> None:
     session = _empty_list_session()
 
-    await recipes.list_recipes(user=SimpleNamespace(id=uuid.uuid4()), session=session, household_id=uuid.uuid4())
+    await list_all.list_recipes(user=SimpleNamespace(id=uuid.uuid4()), session=session, household_id=uuid.uuid4())
 
     assert _order_by_sql(session) == "recipes.created_at DESC, recipes.id DESC"
 
@@ -48,16 +50,16 @@ async def test_household_list_is_newest_first_and_ignores_manual_order() -> None
 async def test_my_list_is_newest_first() -> None:
     session = _empty_list_session()
 
-    await recipes.list_my_recipes(user=SimpleNamespace(id=uuid.uuid4()), session=session)
+    await list_mine.list_my_recipes(user=SimpleNamespace(id=uuid.uuid4()), session=session)
 
     assert _order_by_sql(session) == "recipes.created_at DESC, recipes.id DESC"
 
 
 @pytest.mark.asyncio
 async def test_detached_recipe_copy_does_not_carry_manual_order(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(households, "_link_recipe_to_household", AsyncMock())
-    monkeypatch.setattr(households, "queue_recipe_embedding", AsyncMock())
-    monkeypatch.setattr(households, "_wipe_if_empty", AsyncMock())
+    monkeypatch.setattr(households_common, "_link_recipe_to_household", AsyncMock())
+    monkeypatch.setattr(households_common, "queue_recipe_embedding", AsyncMock())
+    monkeypatch.setattr(households_common, "_wipe_if_empty", AsyncMock())
 
     source = Recipe(
         id=uuid.uuid4(), author_id=uuid.uuid4(), title="Soup", servings=2, components=[],
@@ -75,7 +77,7 @@ async def test_detached_recipe_copy_does_not_carry_manual_order(monkeypatch: pyt
     session.flush = AsyncMock()
     session.add = added.append
 
-    await households._detach_member(session, uuid.uuid4(), source.author_id)
+    await households_common._detach_member(session, uuid.uuid4(), source.author_id)
 
     [copy] = [obj for obj in added if isinstance(obj, Recipe)]
     assert copy.title == "Soup"

@@ -158,16 +158,21 @@ Nothing reads `position` anymore: `GET /api/recipes` and `/mine` sort newest fir
 - ☑ Endpoint, client, hook and web drag code removed; tests updated.
 - ☑ TODO.md entry for dropping the column.
 
-### B5 · Bulk delete ☐
+### B5 · Bulk delete ☑
 
 **Design:** "Delete" in the bulk bar.
 
 **Backend:** `POST /api/recipes/delete` `{ recipe_ids }` with the same rules as the single
 delete; already-deleted ids are ignored so retries succeed.
 
+Built as: returns 204, takes 1–500 ids (deduplicated). Ids that don't exist are ignored. If any
+existing recipe isn't authored by the user the whole request fails with 403 and nothing is
+deleted. `recipe_changed` is published per recipe to each household it was in, and thumbnails are
+removed from storage like the single delete.
+
 **Done when:**
-- ☐ Endpoint + pytest.
-- ☐ Shared client + mutation.
+- ☑ Endpoint + pytest.
+- ☑ Shared client + mutation (`useRecipes().removeMany.mutate(recipeIds)`).
 
 ---
 

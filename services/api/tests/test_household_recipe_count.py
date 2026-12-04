@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 from sqlalchemy.dialects import postgresql
 
-from api.routes.households import _households_out, household_recipe_counts
+from api.routes.households.common import _households_out, household_recipe_counts
 
 
 def _household(name: str) -> SimpleNamespace:

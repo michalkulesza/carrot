@@ -4,7 +4,7 @@ from unittest.mock import AsyncMock
 import pytest
 
 from api.models import ImportMetadata, ImportResult, RecipeExtraction, SaveComponent
-from api.routes.recipes import _reconcile_component_derivatives
+from api.routes.recipes.update import _reconcile_component_derivatives
 from api.services import cup_variants, import_worker
 from api.services.ingredient_conversions import CupConversion
 from api.services.recipe_components import serialize_components

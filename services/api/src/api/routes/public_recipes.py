@@ -15,7 +15,7 @@ from api.models import (
     RecipePublicShare,
     RecipePublicShareLibraryAddition,
 )
-from api.routes.recipes import _build_recipe_out, _get_household_ids_map, _link_recipe_to_household
+from api.services.recipe_queries import _build_recipe_out, _get_household_ids_map, _link_recipe_to_household
 from api.services.embeddings import queue_recipe_embedding
 from api.services.allergen_rechecks import active_allergens_for, ensure_allergen_checks
 from api.users import User, current_active_user

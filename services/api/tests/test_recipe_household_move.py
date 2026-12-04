@@ -10,6 +10,7 @@ from sqlalchemy.dialects import postgresql
 
 from api.models import MAX_BULK_RECIPE_IDS, RecipeHouseholdsAddRequest, RecipeHouseholdsMoveRequest
 from api.routes import recipes
+from api.routes.recipes import add_to_household, common, move_to_household, planned_days
 from api.routes.context import get_scope_key
 
 
@@ -47,11 +48,12 @@ def deps(monkeypatch):
         allergens=AsyncMock(),
         publish=AsyncMock(),
     )
-    monkeypatch.setattr(recipes, "_user_household_ids", AsyncMock(return_value=member_ids))
-    monkeypatch.setattr(recipes, "_get_household_ids_map", deps.linked)
-    monkeypatch.setattr(recipes, "_require_accessible_recipes", deps.accessible)
-    monkeypatch.setattr(recipes, "ensure_allergen_checks", deps.allergens)
-    monkeypatch.setattr(recipes.broadcaster, "publish", deps.publish)
+    for module in (add_to_household, move_to_household):
+        monkeypatch.setattr(module, "_user_household_ids", AsyncMock(return_value=member_ids))
+        monkeypatch.setattr(module, "_require_accessible_recipes", deps.accessible)
+        monkeypatch.setattr(module, "ensure_allergen_checks", deps.allergens)
+    monkeypatch.setattr(common, "_get_household_ids_map", deps.linked)
+    monkeypatch.setattr(common.broadcaster, "publish", deps.publish)
     return deps
 
 
@@ -69,7 +71,7 @@ async def test_add_links_recipes_idempotently_and_notifies_target(deps) -> None:
     recipe_ids = [uuid.uuid4(), uuid.uuid4()]
     session = RecordingSession()
 
-    await recipes.add_recipes_to_household(
+    await add_to_household.add_recipes_to_household(
         body=RecipeHouseholdsAddRequest(recipe_ids=recipe_ids, household_id=target), user=_user(), session=session,
     )
 
@@ -88,7 +90,7 @@ async def test_add_notifies_households_the_recipes_already_belong_to(deps) -> No
     recipe_id = uuid.uuid4()
     deps.linked.return_value = {recipe_id: [existing]}
 
-    await recipes.add_recipes_to_household(
+    await add_to_household.add_recipes_to_household(
         body=RecipeHouseholdsAddRequest(recipe_ids=[recipe_id], household_id=target),
         user=_user(),
         session=RecordingSession(),
@@ -105,7 +107,7 @@ async def test_add_rejects_non_member_household(deps) -> None:
     session = RecordingSession()
 
     with pytest.raises(HTTPException) as exc_info:
-        await recipes.add_recipes_to_household(
+        await add_to_household.add_recipes_to_household(
             body=RecipeHouseholdsAddRequest(recipe_ids=[uuid.uuid4()], household_id=uuid.uuid4()),
             user=_user(),
             session=session,
@@ -123,7 +125,7 @@ async def test_add_rejects_inaccessible_recipes(deps) -> None:
     session = RecordingSession()
 
     with pytest.raises(HTTPException) as exc_info:
-        await recipes.add_recipes_to_household(
+        await add_to_household.add_recipes_to_household(
             body=RecipeHouseholdsAddRequest(recipe_ids=[uuid.uuid4()], household_id=target),
             user=_user(),
             session=session,
@@ -139,7 +141,7 @@ async def test_add_deduplicates_recipe_ids(deps) -> None:
     recipe_id = uuid.uuid4()
     session = RecordingSession()
 
-    await recipes.add_recipes_to_household(
+    await add_to_household.add_recipes_to_household(
         body=RecipeHouseholdsAddRequest(recipe_ids=[recipe_id, recipe_id], household_id=target),
         user=_user(),
         session=session,
@@ -154,7 +156,7 @@ async def test_move_links_to_target_removes_from_source_and_notifies_both(deps) 
     recipe_ids = [uuid.uuid4()]
     session = RecordingSession()
 
-    await recipes.move_recipes_to_household(
+    await move_to_household.move_recipes_to_household(
         body=RecipeHouseholdsMoveRequest(recipe_ids=recipe_ids, from_household_id=source, to_household_id=target),
         user=_user(),
         session=session,
@@ -179,8 +181,8 @@ async def test_move_retry_is_a_no_op_not_an_error(deps) -> None:
     deps.linked.return_value = {recipe_ids[0]: [target]}
     body = RecipeHouseholdsMoveRequest(recipe_ids=recipe_ids, from_household_id=source, to_household_id=target)
 
-    await recipes.move_recipes_to_household(body=body, user=_user(), session=RecordingSession())
-    await recipes.move_recipes_to_household(body=body, user=_user(), session=RecordingSession())
+    await move_to_household.move_recipes_to_household(body=body, user=_user(), session=RecordingSession())
+    await move_to_household.move_recipes_to_household(body=body, user=_user(), session=RecordingSession())
 
     assert deps.allergens.await_count == 2
 
@@ -194,7 +196,7 @@ async def test_move_requires_membership_of_both_households(deps, non_member: str
     session = RecordingSession()
 
     with pytest.raises(HTTPException) as exc_info:
-        await recipes.move_recipes_to_household(
+        await move_to_household.move_recipes_to_household(
             body=RecipeHouseholdsMoveRequest(recipe_ids=[uuid.uuid4()], from_household_id=source, to_household_id=target),
             user=_user(),
             session=session,
@@ -209,7 +211,7 @@ async def test_move_rejects_same_source_and_target(deps) -> None:
     household, *_ = deps.members
 
     with pytest.raises(HTTPException) as exc_info:
-        await recipes.move_recipes_to_household(
+        await move_to_household.move_recipes_to_household(
             body=RecipeHouseholdsMoveRequest(
                 recipe_ids=[uuid.uuid4()], from_household_id=household, to_household_id=household,
             ),
@@ -235,7 +237,7 @@ async def test_accessible_recipes_passes_when_all_found() -> None:
     recipe_ids = [uuid.uuid4(), uuid.uuid4()]
     session = RecordingSession(accessible_ids=recipe_ids)
 
-    await recipes._require_accessible_recipes(session, recipe_ids, uuid.uuid4(), {uuid.uuid4()})
+    await common._require_accessible_recipes(session, recipe_ids, uuid.uuid4(), {uuid.uuid4()})
 
     [sql] = session.sql()
     assert "recipes.author_id =" in sql
@@ -248,13 +250,13 @@ async def test_accessible_recipes_404_when_any_missing() -> None:
     session = RecordingSession(accessible_ids=[found])
 
     with pytest.raises(HTTPException) as exc_info:
-        await recipes._require_accessible_recipes(session, [found, missing], uuid.uuid4(), {uuid.uuid4()})
+        await common._require_accessible_recipes(session, [found, missing], uuid.uuid4(), {uuid.uuid4()})
 
     assert exc_info.value.status_code == 404
 
 
 def test_planned_days_counts_distinct_days_from_today_in_household() -> None:
-    sql = _sql(recipes._planned_days_statement(uuid.uuid4(), [uuid.uuid4()], date(2026, 7, 14)))
+    sql = _sql(planned_days._planned_days_statement(uuid.uuid4(), [uuid.uuid4()], date(2026, 7, 14)))
 
     assert "count(DISTINCT meal_plan_entries.date)" in sql
     assert "meal_plan_entries.date >=" in sql
@@ -269,7 +271,7 @@ async def test_planned_days_route_returns_counts_keyed_by_recipe_id() -> None:
     result = SimpleNamespace(all=lambda: [(first, 2), (second, 0)])
     session = SimpleNamespace(execute=AsyncMock(return_value=result))
 
-    counts = await recipes.recipe_planned_days(
+    counts = await planned_days.recipe_planned_days(
         ids=f"{first},{second}",
         from_=date.today().isoformat(),
         user=SimpleNamespace(),
@@ -285,7 +287,7 @@ async def test_planned_days_route_rejects_from_far_from_server_date() -> None:
     session = SimpleNamespace(execute=AsyncMock())
 
     with pytest.raises(HTTPException) as exc_info:
-        await recipes.recipe_planned_days(
+        await planned_days.recipe_planned_days(
             ids=str(uuid.uuid4()),
             from_=(date.today() + timedelta(days=5)).isoformat(),
             user=SimpleNamespace(),
@@ -300,7 +302,7 @@ async def test_planned_days_route_rejects_from_far_from_server_date() -> None:
 @pytest.mark.parametrize("value", ["not-a-uuid", f"{uuid.uuid4()},nope"])
 def test_parse_recipe_ids_rejects_invalid(value: str) -> None:
     with pytest.raises(HTTPException) as exc_info:
-        recipes._parse_recipe_ids(value)
+        planned_days._parse_recipe_ids(value)
 
     assert exc_info.value.status_code == 400
 
@@ -309,13 +311,13 @@ def test_parse_recipe_ids_rejects_too_many() -> None:
     value = ",".join(str(uuid.uuid4()) for _ in range(MAX_BULK_RECIPE_IDS + 1))
 
     with pytest.raises(HTTPException):
-        recipes._parse_recipe_ids(value)
+        planned_days._parse_recipe_ids(value)
 
 
 def test_parse_recipe_ids_deduplicates_and_skips_blanks() -> None:
     recipe_id = uuid.uuid4()
 
-    assert recipes._parse_recipe_ids(f"{recipe_id}, ,{recipe_id}") == [recipe_id]
+    assert planned_days._parse_recipe_ids(f"{recipe_id}, ,{recipe_id}") == [recipe_id]
 
 
 def test_new_routes_are_not_shadowed_by_recipe_id_routes() -> None:
