@@ -29,6 +29,9 @@ state; also ensure the backend safely tolerates duplicate requests.
   packages.
 - Never grow a single route module into a multi-endpoint file; split it as soon as a second
   endpoint would land in it.
+- Some route modules still hold several endpoints (as of 2026-12-04: `signup.py`, `preferences.py`,
+  `export.py`, `auth.py`, `public_recipes.py`, `live_activity.py`). When a task touches one of
+  them, propose splitting it into a package before or alongside the change.
 
 ## Translations
 This project's locale files: en, pl, de, fr, es, it, pt (see `packages/shared/src/supportedLocales.ts`). Add new keys to all 7 when introducing strings.
