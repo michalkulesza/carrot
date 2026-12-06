@@ -794,7 +794,20 @@
     "createAHousehold": "Crear un hogar",
     "codePlaceholder": "ABCD1234",
     "join": "Unirse",
-    "joinFailed": "No se pudo unir al hogar"
+    "joinFailed": "No se pudo unir al hogar",
+    "membersAndRecipes": "{{members}} · {{recipes}}",
+    "memberCount_one": "{{count}} miembro",
+    "memberCount_many": "{{count}} miembros",
+    "memberCount_other": "{{count}} miembros",
+    "recipeCount_one": "{{count}} receta",
+    "recipeCount_many": "{{count}} recetas",
+    "recipeCount_other": "{{count}} recetas",
+    "justYou": "Solo tú · {{recipes}}",
+    "invitePeople": "Invitar personas",
+    "householdSettings": "Ajustes del hogar",
+    "createHousehold": "Crear hogar",
+    "loadFailed": "No se pudieron cargar los hogares",
+    "switchFailed": "No se pudo cambiar de hogar"
   },
   "tags": {
     "removeTag": "Eliminar {{name}}",

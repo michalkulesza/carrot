@@ -794,7 +794,20 @@
     "createAHousehold": "Criar uma casa",
     "codePlaceholder": "ABCD1234",
     "join": "Entrar",
-    "joinFailed": "Falha ao entrar na casa"
+    "joinFailed": "Falha ao entrar na casa",
+    "membersAndRecipes": "{{members}} · {{recipes}}",
+    "memberCount_one": "{{count}} membro",
+    "memberCount_many": "{{count}} membros",
+    "memberCount_other": "{{count}} membros",
+    "recipeCount_one": "{{count}} receita",
+    "recipeCount_many": "{{count}} receitas",
+    "recipeCount_other": "{{count}} receitas",
+    "justYou": "Só você · {{recipes}}",
+    "invitePeople": "Convidar pessoas",
+    "householdSettings": "Configurações da família",
+    "createHousehold": "Criar família",
+    "loadFailed": "Não foi possível carregar as famílias",
+    "switchFailed": "Não foi possível trocar de família"
   },
   "tags": {
     "removeTag": "Remover {{name}}",

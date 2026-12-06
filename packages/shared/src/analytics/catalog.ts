@@ -38,6 +38,7 @@ export interface AnalyticsEvents {
   allergen_substitute_failed: { reason: 'error' | 'none' }
   allergen_checking_seen: { scope: 'recipe' | 'line' }
   theme_changed: { theme: 'light' | 'dark' | 'auto' }
+  household_switched: { source: 'sidebar' }
   add_recipe_started: { kind: 'url' | 'text' | 'photo' | 'blank' }
 }
 

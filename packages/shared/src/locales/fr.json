@@ -794,7 +794,20 @@
     "createAHousehold": "Créer un foyer",
     "codePlaceholder": "ABCD1234",
     "join": "Rejoindre",
-    "joinFailed": "Échec de l'adhésion au foyer"
+    "joinFailed": "Échec de l'adhésion au foyer",
+    "membersAndRecipes": "{{members}} · {{recipes}}",
+    "memberCount_one": "{{count}} membre",
+    "memberCount_many": "{{count}} membres",
+    "memberCount_other": "{{count}} membres",
+    "recipeCount_one": "{{count}} recette",
+    "recipeCount_many": "{{count}} recettes",
+    "recipeCount_other": "{{count}} recettes",
+    "justYou": "Juste vous · {{recipes}}",
+    "invitePeople": "Inviter des personnes",
+    "householdSettings": "Paramètres du foyer",
+    "createHousehold": "Créer un foyer",
+    "loadFailed": "Impossible de charger les foyers",
+    "switchFailed": "Impossible de changer de foyer"
   },
   "tags": {
     "removeTag": "Supprimer {{name}}",

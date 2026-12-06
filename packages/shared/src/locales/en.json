@@ -792,7 +792,18 @@
     "createAHousehold": "Create a household",
     "codePlaceholder": "ABCD1234",
     "join": "Join",
-    "joinFailed": "Failed to join household"
+    "joinFailed": "Failed to join household",
+    "membersAndRecipes": "{{members}} · {{recipes}}",
+    "memberCount_one": "{{count}} member",
+    "memberCount_other": "{{count}} members",
+    "recipeCount_one": "{{count}} recipe",
+    "recipeCount_other": "{{count}} recipes",
+    "justYou": "Just you · {{recipes}}",
+    "invitePeople": "Invite people",
+    "householdSettings": "Household settings",
+    "createHousehold": "Create household",
+    "loadFailed": "Couldn't load households",
+    "switchFailed": "Couldn't switch household"
   },
   "tags": {
     "removeTag": "Remove {{name}}",

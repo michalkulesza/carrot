@@ -792,7 +792,18 @@
     "createAHousehold": "Haushalt erstellen",
     "codePlaceholder": "ABCD1234",
     "join": "Beitreten",
-    "joinFailed": "Beitritt zum Haushalt fehlgeschlagen"
+    "joinFailed": "Beitritt zum Haushalt fehlgeschlagen",
+    "membersAndRecipes": "{{members}} · {{recipes}}",
+    "memberCount_one": "{{count}} Mitglied",
+    "memberCount_other": "{{count}} Mitglieder",
+    "recipeCount_one": "{{count}} Rezept",
+    "recipeCount_other": "{{count}} Rezepte",
+    "justYou": "Nur du · {{recipes}}",
+    "invitePeople": "Personen einladen",
+    "householdSettings": "Haushaltseinstellungen",
+    "createHousehold": "Haushalt erstellen",
+    "loadFailed": "Haushalte konnten nicht geladen werden",
+    "switchFailed": "Haushalt konnte nicht gewechselt werden"
   },
   "tags": {
     "removeTag": "{{name}} entfernen",

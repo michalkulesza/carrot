@@ -36,6 +36,7 @@ class HouseholdOut(BaseModel):
     allergens: list[str] | None = None
     invite_code: str
     recipe_count: int = 0
+    member_count: int = 0
     checks_queued: int = 0
 
 
@@ -59,12 +60,26 @@ async def household_recipe_counts(session: AsyncSession, household_ids: list[uui
     return {household_id: count for household_id, count in rows.all()}
 
 
+async def household_member_counts(session: AsyncSession, household_ids: list[uuid.UUID]) -> dict[uuid.UUID, int]:
+    if not household_ids:
+        return {}
+    rows = await session.execute(
+        select(HouseholdMember.household_id, func.count())
+        .where(HouseholdMember.household_id.in_(household_ids))
+        .group_by(HouseholdMember.household_id)
+    )
+    return {household_id: count for household_id, count in rows.all()}
+
+
 async def _households_out(session: AsyncSession, households: list[Household]) -> list[HouseholdOut]:
-    counts = await household_recipe_counts(session, [h.id for h in households])
+    household_ids = [h.id for h in households]
+    recipe_counts = await household_recipe_counts(session, household_ids)
+    member_counts = await household_member_counts(session, household_ids)
     out = []
     for household in households:
         item = HouseholdOut.model_validate(household)
-        item.recipe_count = counts.get(household.id, 0)
+        item.recipe_count = recipe_counts.get(household.id, 0)
+        item.member_count = member_counts.get(household.id, 0)
         out.append(item)
     return out
 

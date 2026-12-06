@@ -462,6 +462,7 @@ export interface HouseholdOut {
   allergens: string[] | null;
   invite_code: string;
   recipe_count: number;
+  member_count: number;
   checks_queued?: number;
 }
 

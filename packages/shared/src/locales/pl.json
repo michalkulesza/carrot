@@ -824,7 +824,22 @@
     "createAHousehold": "Utwórz gospodarstwo",
     "codePlaceholder": "ABCD1234",
     "join": "Dołącz",
-    "joinFailed": "Nie udało się dołączyć do gospodarstwa"
+    "joinFailed": "Nie udało się dołączyć do gospodarstwa",
+    "membersAndRecipes": "{{members}} · {{recipes}}",
+    "memberCount_one": "{{count}} członek",
+    "memberCount_few": "{{count}} członkowie",
+    "memberCount_many": "{{count}} członków",
+    "memberCount_other": "{{count}} członka",
+    "recipeCount_one": "{{count}} przepis",
+    "recipeCount_few": "{{count}} przepisy",
+    "recipeCount_many": "{{count}} przepisów",
+    "recipeCount_other": "{{count}} przepisu",
+    "justYou": "Tylko Ty · {{recipes}}",
+    "invitePeople": "Zaproś osoby",
+    "householdSettings": "Ustawienia gospodarstwa",
+    "createHousehold": "Utwórz gospodarstwo",
+    "loadFailed": "Nie udało się wczytać gospodarstw",
+    "switchFailed": "Nie udało się przełączyć gospodarstwa"
   },
   "tags": {
     "removeTag": "Usuń {{name}}",

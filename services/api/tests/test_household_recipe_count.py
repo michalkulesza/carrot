@@ -6,7 +6,7 @@ from unittest.mock import AsyncMock, Mock
 import pytest
 from sqlalchemy.dialects import postgresql
 
-from api.routes.households.common import _households_out, household_recipe_counts
+from api.routes.households.common import _households_out, household_member_counts, household_recipe_counts
 
 
 def _household(name: str) -> SimpleNamespace:
@@ -20,11 +20,14 @@ def _household(name: str) -> SimpleNamespace:
     )
 
 
-def _session_returning(rows: list[tuple[uuid.UUID, int]]) -> AsyncMock:
-    result = Mock()
-    result.all.return_value = rows
+def _session_returning(*row_sets: list[tuple[uuid.UUID, int]]) -> AsyncMock:
+    results = []
+    for rows in row_sets:
+        result = Mock()
+        result.all.return_value = rows
+        results.append(result)
     session = AsyncMock()
-    session.execute.return_value = result
+    session.execute.side_effect = results
     return session
 
 
@@ -45,9 +48,31 @@ async def test_counts_are_grouped_in_a_single_query() -> None:
 
 
 @pytest.mark.asyncio
+async def test_member_counts_are_grouped_in_a_single_query() -> None:
+    first, second = _household("First"), _household("Second")
+    session = _session_returning([(first.id, 2)])
+
+    counts = await household_member_counts(session, [first.id, second.id])
+
+    assert counts == {first.id: 2}
+    assert session.execute.await_count == 1
+    sql = str(session.execute.await_args.args[0].compile(dialect=postgresql.dialect()))
+    assert "GROUP BY household_members.household_id" in sql
+    assert "household_members.household_id IN" in sql
+
+
+@pytest.mark.asyncio
+async def test_member_counts_skip_the_query_when_no_ids() -> None:
+    session = _session_returning()
+
+    assert await household_member_counts(session, []) == {}
+    session.execute.assert_not_awaited()
+
+
+@pytest.mark.asyncio
 async def test_households_without_shared_recipes_report_zero() -> None:
     first, second = _household("First"), _household("Second")
-    session = _session_returning([(first.id, 3)])
+    session = _session_returning([(first.id, 3)], [])
 
     out = await _households_out(session, [first, second])
 
@@ -55,8 +80,32 @@ async def test_households_without_shared_recipes_report_zero() -> None:
 
 
 @pytest.mark.asyncio
+async def test_households_without_members_row_report_zero() -> None:
+    first, second = _household("First"), _household("Second")
+    session = _session_returning([], [(first.id, 4)])
+
+    out = await _households_out(session, [first, second])
+
+    assert [(h.name, h.member_count) for h in out] == [("First", 4), ("Second", 0)]
+
+
+@pytest.mark.asyncio
+async def test_households_out_fills_recipe_and_member_counts() -> None:
+    first, second = _household("First"), _household("Second")
+    session = _session_returning([(first.id, 3)], [(first.id, 2), (second.id, 1)])
+
+    out = await _households_out(session, [first, second])
+
+    assert [(h.name, h.recipe_count, h.member_count) for h in out] == [
+        ("First", 3, 2),
+        ("Second", 0, 1),
+    ]
+    assert session.execute.await_count == 2
+
+
+@pytest.mark.asyncio
 async def test_no_households_skips_the_query() -> None:
-    session = _session_returning([])
+    session = _session_returning()
 
     assert await _households_out(session, []) == []
     session.execute.assert_not_awaited()

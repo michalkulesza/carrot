@@ -15,6 +15,7 @@ import { useAuth } from './AuthContext'
 interface HouseholdContextValue {
   households: HouseholdOut[]
   isLoadingHouseholds: boolean
+  isHouseholdsError: boolean
   activeHouseholdId: string | null
   activeHousehold: HouseholdOut | null
   invitations: InvitationOut[]
@@ -32,9 +33,16 @@ export const HouseholdProvider = ({ children }: { children: ReactNode }) => {
   const { user, refreshUser } = useAuth()
   const qc = useQueryClient()
 
-  const { households, isLoading: isLoadingHouseholds } = useHouseholds()
+  const {
+    households,
+    isLoading: isLoadingHouseholds,
+    error: householdsError,
+  } = useHouseholds()
+  const isHouseholdsError = householdsError !== null
   const { invitations } = useInvitations(
-    households.length === 0 ? GATE_INVITATIONS_POLL_MS : BELL_INVITATIONS_POLL_MS
+    households.length === 0
+      ? GATE_INVITATIONS_POLL_MS
+      : BELL_INVITATIONS_POLL_MS
   )
 
   const activeHouseholdId = user?.active_household_id ?? null
@@ -61,6 +69,7 @@ export const HouseholdProvider = ({ children }: { children: ReactNode }) => {
     () => ({
       households,
       isLoadingHouseholds,
+      isHouseholdsError,
       activeHouseholdId,
       activeHousehold,
       invitations,
@@ -71,6 +80,7 @@ export const HouseholdProvider = ({ children }: { children: ReactNode }) => {
     [
       households,
       isLoadingHouseholds,
+      isHouseholdsError,
       activeHouseholdId,
       activeHousehold,
       invitations,

@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { RecipeOut } from '@carrot/shared/types'
 import { useHousehold } from '../context/HouseholdContext'
-import { getInitials } from '@carrot/shared/utils/initials'
+import Avatar from './Avatar'
 
 interface HouseholdAvatar {
   id: string
@@ -41,8 +41,6 @@ const HouseholdAvatarIndicators = ({
         })),
     [recipe.household_ids, households]
   )
-  const avatarClassName =
-    size === 'sm' ? 'h-6 w-6 text-[10px]' : 'h-7 w-7 text-[11px]'
 
   if (avatars.length === 0) return null
 
@@ -53,18 +51,15 @@ const HouseholdAvatarIndicators = ({
       aria-label={t('recipes.colHousehold')}
     >
       {avatars.map((avatar) => (
-        <span
+        <Avatar
           key={avatar.id}
-          className={`inline-flex ${avatarClassName} items-center justify-center rounded-full border-2 border-surface-raised font-bold ${
-            avatar.color ? 'text-white' : 'bg-control-hover text-ink-secondary'
-          }`}
-          style={avatar.color ? { backgroundColor: avatar.color } : undefined}
+          name={avatar.name}
+          label={avatar.label}
+          color={avatar.color}
+          size={size}
+          className="border-2 border-surface-raised"
           title={avatar.tooltip}
-          role="img"
-          aria-label={avatar.tooltip}
-        >
-          {avatar.label ?? getInitials(avatar.name)}
-        </span>
+        />
       ))}
     </div>
   )

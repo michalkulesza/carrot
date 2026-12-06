@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import type { ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -11,13 +11,13 @@ import {
   ShoppingCart,
 } from 'react-feather'
 import { useShoppingListCount } from '@carrot/shared/hooks/useShoppingListCount'
-import HouseholdSwitcher from '../HouseholdSwitcher'
 import NextMealCard from '../NextMealCard'
 import NextMealCardSkeleton from '../NextMealCardSkeleton'
 import { useHousehold } from '../../context/HouseholdContext'
 import { useSidebarFold } from '../../context/SidebarFoldContext'
 import HouseholdButtonSkeleton from './HouseholdButtonSkeleton'
 import HouseholdCard from './HouseholdCard'
+import HouseholdDropdown from './HouseholdDropdown'
 import SidebarLink from './SidebarLink'
 import SidebarLogo from './SidebarLogo'
 import SidebarUserRow from './SidebarUserRow'
@@ -78,14 +78,15 @@ const Sidebar = ({
   const { households, isLoadingHouseholds, invitations } = useHousehold()
   const { folded } = useSidebarFold()
   const { t } = useTranslation()
-  const [switcherOpen, setSwitcherOpen] = useState(false)
+  const [dropdownOpen, setDropdownOpen] = useState(false)
+  const cardRef = useRef<HTMLButtonElement>(null)
   const isGated = !isLoadingHouseholds && households.length === 0
   const shoppingCount = useShoppingListCount(!isGated)
   const navItems = isGated ? GATED_NAV_ITEMS : NAV_ITEMS
   const widthClass = folded ? 'w-[72px]' : 'w-64'
 
-  const openSwitcher = () => setSwitcherOpen(true)
-  const closeSwitcher = () => setSwitcherOpen(false)
+  const toggleDropdown = useCallback(() => setDropdownOpen((open) => !open), [])
+  const closeDropdown = useCallback(() => setDropdownOpen(false), [])
 
   const getCount = (key: string) => {
     if (isGated) return { count: null, loading: false }
@@ -110,7 +111,12 @@ const Sidebar = ({
 
       {isLoadingHouseholds && <HouseholdButtonSkeleton />}
       {!isLoadingHouseholds && !isGated && (
-        <HouseholdCard folded={folded} onOpen={openSwitcher} />
+        <HouseholdCard
+          folded={folded}
+          expanded={dropdownOpen}
+          buttonRef={cardRef}
+          onOpen={toggleDropdown}
+        />
       )}
 
       <nav
@@ -160,7 +166,12 @@ const Sidebar = ({
       </div>
 
       {!isLoadingHouseholds && !isGated && (
-        <HouseholdSwitcher isOpen={switcherOpen} onClose={closeSwitcher} />
+        <HouseholdDropdown
+          open={dropdownOpen}
+          folded={folded}
+          anchorRef={cardRef}
+          onClose={closeDropdown}
+        />
       )}
     </aside>
   )
