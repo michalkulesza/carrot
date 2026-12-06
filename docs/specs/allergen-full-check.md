@@ -147,7 +147,7 @@ New behaviour in `_merge_ingredient_flags`:
 
 ## Analytics (Mixpanel)
 
-Add to the typed catalog in `packages/shared/src/analytics/events.ts` and fire through the existing consent-gated facade. Allergy choices are health data (GDPR art. 9): **never send allergen keys, names, or counts of avoided allergens**, and never ingredient text.
+Add to the typed catalog in `packages/shared/src/analytics/catalog.ts` and fire through the existing consent-gated facade. Allergy choices are health data (GDPR art. 9): **never send allergen keys, names, or counts of avoided allergens**, and never ingredient text.
 
 | Event | Where | Props |
 |---|---|---|

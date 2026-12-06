@@ -1,3 +1,4 @@
+// Not named events.ts: ad blockers block "/analytics/events" URLs in the Vite dev server.
 export type AnalyticsView = 'list' | 'grid'
 
 export type AnalyticsFilterGroup =
