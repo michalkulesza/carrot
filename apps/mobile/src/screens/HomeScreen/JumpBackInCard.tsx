@@ -1,5 +1,5 @@
 import { memo, useCallback, useMemo } from 'react'
-import { Pressable, View } from 'react-native'
+import { Pressable, View, type AccessibilityActionEvent } from 'react-native'
 import Animated, { type SharedValue } from 'react-native-reanimated'
 import { GestureDetector } from 'react-native-gesture-handler'
 import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable'
@@ -8,16 +8,21 @@ import { useTranslation } from 'react-i18next'
 import type { RecipeOut } from '@carrot/shared/types'
 import { AppText, Button, ProgressBar, SectionHeader, Thumbnail } from '../../components/ui'
 import {
+  SwipeAction,
   SwipeRowCoordinatorContext,
   useCreateSwipeRowCoordinator,
   useSwipeAction,
 } from '../../components/swipeRow'
 import { heavyHaptic, lightHaptic } from '../../components/ui/haptics'
 import { useRecentActivity, useRecentActivityWriters } from '../../hooks/useRecentActivity'
-import { useMotion } from '../../theme'
-import HideAction, { HIDE_ACTION_WIDTH } from './HideAction'
+import { palette, space, useMotion } from '../../theme'
 import { buildJumpBackRows, type JumpBackRowData } from './helpers'
 import { styles } from './styles'
+
+const HIDE_TILE_WIDTH = 96
+const HIDE_ACTION_WIDTH = HIDE_TILE_WIDTH + space.sm
+const DISMISS_ACTION = 'dismiss'
+const OPEN_RECIPE_ACTION = 'openRecipe'
 
 interface JumpBackRowProps {
   row: JumpBackRowData
@@ -33,6 +38,7 @@ const JumpBackRow = ({ row, onOpen, onOpenRecipe, onDismiss }: JumpBackRowProps)
   const buttonLabel = isCook ? t('home.resume') : t('home.open')
 
   const openRecipeLabel = `${t('home.open')}: ${row.recipe.title}`
+  const rowLabel = `${buttonLabel}: ${row.recipe.title}`
 
   const handleAction = useCallback(() => onDismiss(row), [onDismiss, row])
   const {
@@ -57,7 +63,6 @@ const JumpBackRow = ({ row, onOpen, onOpenRecipe, onDismiss }: JumpBackRowProps)
     actionWidth: HIDE_ACTION_WIDTH,
     onReveal: lightHaptic,
   })
-  const accessibilityActions = useMemo(() => [{ name: 'dismiss', label: t('home.hideJumpBack') }], [t])
 
   const handlePress = useCallback(() => {
     if (swipeActiveRef.current) return
@@ -69,10 +74,32 @@ const JumpBackRow = ({ row, onOpen, onOpenRecipe, onDismiss }: JumpBackRowProps)
     onOpenRecipe(row)
   }, [onOpenRecipe, row, swipeActiveRef])
 
+  const accessibilityActions = useMemo(
+    () => [
+      ...(isCook ? [{ name: OPEN_RECIPE_ACTION, label: openRecipeLabel }] : []),
+      { name: DISMISS_ACTION, label: t('home.hideJumpBack') },
+    ],
+    [isCook, openRecipeLabel, t],
+  )
+  const handleAccessibilityAction = useCallback(
+    (e: AccessibilityActionEvent) => {
+      const { actionName } = e.nativeEvent
+      if (actionName === DISMISS_ACTION) requestAction()
+      else if (actionName === OPEN_RECIPE_ACTION) onOpenRecipe(row)
+      else if (actionName === 'activate') onOpen(row)
+    },
+    [requestAction, onOpenRecipe, onOpen, row],
+  )
+
   const renderRightActions = useCallback(
     (_progress: SharedValue<number>, translation: SharedValue<number>) => (
-      <HideAction
+      <SwipeAction
         label={t('home.hideJumpBack')}
+        caption={t('home.hideJumpBack')}
+        icon="xmark"
+        tint={palette.error}
+        fill={palette.errorBg}
+        width={HIDE_ACTION_WIDTH}
         translation={translation}
         armed={armed}
         onBindTranslation={handleBindTranslation}
@@ -96,14 +123,15 @@ const JumpBackRow = ({ row, onOpen, onOpenRecipe, onDismiss }: JumpBackRowProps)
           onSwipeableWillClose={handleWillClose}
           onSwipeableClose={handleClose}
         >
-          <View style={styles.jumpRow}>
-            <Pressable
-              onPress={handleThumbnailPress}
-              accessibilityRole="button"
-              accessibilityLabel={openRecipeLabel}
-              accessibilityActions={accessibilityActions}
-              onAccessibilityAction={requestAction}
-            >
+          <View
+            style={styles.jumpRow}
+            accessible
+            accessibilityRole="button"
+            accessibilityLabel={rowLabel}
+            accessibilityActions={accessibilityActions}
+            onAccessibilityAction={handleAccessibilityAction}
+          >
+            <Pressable onPress={handleThumbnailPress} accessible={false}>
               <Thumbnail url={row.recipe.thumbnail_url} size="sm" radiusKey="control" />
             </Pressable>
             <View style={styles.jumpRowText}>
@@ -119,7 +147,6 @@ const JumpBackRow = ({ row, onOpen, onOpenRecipe, onDismiss }: JumpBackRowProps)
               label={buttonLabel}
               icon={isCook ? 'play.fill' : undefined}
               size="sm"
-              accessibilityLabel={`${buttonLabel}: ${row.recipe.title}`}
               onPress={handlePress}
             />
           </View>

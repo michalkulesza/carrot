@@ -10,6 +10,13 @@ const ARRIVED_THRESHOLD = -0.01
 const FULLY_CLOSED_THRESHOLD = -0.99
 const OPEN_GIVE_UP_MS = 1500
 const OPEN_CHECK_MS = 700
+const OPEN_RECHECK_MS = 700
+
+// At or below this the sheet is at its hidden resting position: not visible, and full close has been detected.
+const isClosedPosition = (index: number) => {
+  'worklet'
+  return index <= FULLY_CLOSED_THRESHOLD
+}
 
 export interface HideOptions {
   fast?: boolean
@@ -81,16 +88,34 @@ export const usePresentableSheet = (onClosed?: () => void, onOpened?: () => void
     onOpenedRef.current?.()
   }, [])
 
+  // The open failed for good: reset the target so the next present() starts fresh.
+  const giveUpOpen = useCallback(() => {
+    setTarget(false)
+    onClosedRef.current?.()
+  }, [setTarget])
+
   const startArrivalCheck = useCallback(() => {
     if (checkTimerRef.current) clearTimeout(checkTimerRef.current)
     checkTimerRef.current = setTimeout(() => {
       checkTimerRef.current = null
       if (!targetOpenRef.current || arrivedRef.current) return
+      if (animatedIndex.value >= ARRIVED_THRESHOLD) {
+        handleArrived()
+        return
+      }
 
-      if (animatedIndex.value >= ARRIVED_THRESHOLD) handleArrived()
-      else ref.current?.snapToIndex(OPEN_INDEX)
+      ref.current?.snapToIndex(OPEN_INDEX)
+      // Final check: if the re-snap was ignored and the sheet sits closed, stop waiting. A sheet still on its way is
+      // settled by the arrival reaction, or by handleFullyClosed if it ends up closed after all.
+      checkTimerRef.current = setTimeout(() => {
+        checkTimerRef.current = null
+        if (!targetOpenRef.current || arrivedRef.current) return
+
+        if (animatedIndex.value >= ARRIVED_THRESHOLD) handleArrived()
+        else if (isClosedPosition(animatedIndex.value)) giveUpOpen()
+      }, OPEN_RECHECK_MS)
     }, OPEN_CHECK_MS)
-  }, [animatedIndex, handleArrived])
+  }, [animatedIndex, handleArrived, giveUpOpen])
 
   const runOpenLoop = useCallback(
     (startedAt: number) => {
@@ -106,8 +131,7 @@ export const usePresentableSheet = (onClosed?: () => void, onOpened?: () => void
         }
 
         if (Date.now() - startedAt > OPEN_GIVE_UP_MS) {
-          setTarget(false)
-          onClosedRef.current?.()
+          giveUpOpen()
           return
         }
 
@@ -115,7 +139,7 @@ export const usePresentableSheet = (onClosed?: () => void, onOpened?: () => void
         runOpenLoop(startedAt)
       })
     },
-    [animatedIndex, setTarget, startArrivalCheck, handleArrived],
+    [animatedIndex, giveUpOpen, startArrivalCheck, handleArrived],
   )
 
   const present = useCallback(() => {
@@ -135,7 +159,7 @@ export const usePresentableSheet = (onClosed?: () => void, onOpened?: () => void
       cancelPending()
       const wasOpen = targetOpenRef.current
       setTarget(false)
-      if (wasOpen || animatedIndex.value > MOVING_THRESHOLD) {
+      if (wasOpen || !isClosedPosition(animatedIndex.value)) {
         ref.current?.close(options?.fast ? sheetSwitchTiming : undefined)
       }
       if (wasOpen) onClosedRef.current?.()
@@ -150,7 +174,7 @@ export const usePresentableSheet = (onClosed?: () => void, onOpened?: () => void
   }, [setMountedState])
 
   const release = useCallback(() => {
-    if (targetOpenRef.current || animatedIndex.value > MOVING_THRESHOLD) {
+    if (targetOpenRef.current || !isClosedPosition(animatedIndex.value)) {
       pendingReleaseRef.current = true
       hide({ fast: true })
       return
@@ -171,11 +195,19 @@ export const usePresentableSheet = (onClosed?: () => void, onOpened?: () => void
   )
 
   const handleFullyClosed = useCallback(() => {
-    if (!pendingReleaseRef.current || targetOpenRef.current) return
+    if (targetOpenRef.current) {
+      // present() landed while the sheet was sliding out and gorhom ignored the snap: retry now that it is closed.
+      if (!arrivedRef.current) {
+        cancelPending()
+        runOpenLoop(Date.now())
+      }
+      return
+    }
+    if (!pendingReleaseRef.current) return
 
     pendingReleaseRef.current = false
     setMountedState(false)
-  }, [setMountedState])
+  }, [cancelPending, runOpenLoop, setMountedState])
 
   useAnimatedReaction(
     () => animatedIndex.value,
@@ -183,7 +215,7 @@ export const usePresentableSheet = (onClosed?: () => void, onOpened?: () => void
       if (previous === null) return
 
       if (current >= ARRIVED_THRESHOLD && previous < ARRIVED_THRESHOLD) runOnJS(handleArrived)()
-      else if (current <= FULLY_CLOSED_THRESHOLD && previous > FULLY_CLOSED_THRESHOLD) runOnJS(handleFullyClosed)()
+      else if (isClosedPosition(current) && !isClosedPosition(previous)) runOnJS(handleFullyClosed)()
     },
   )
 

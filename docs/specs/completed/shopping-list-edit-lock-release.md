@@ -1,5 +1,7 @@
 # Shopping list edit lock: checkbox lock, release on background, expiry backstop
 
+Status: done
+
 ## Context
 When someone edits a shopping list item, other household members see it locked (presence lock via
 `POST /api/shopping-list/presence`, 15 s TTL, 8 s client keepalive). Two problems:

@@ -17,7 +17,11 @@ INSTRUCTION_HEADINGS = {
     "instruções", "passo a passo", "método de preparo", "método de preparação", "modo de preparacao", "modo de preparaçao",
 }
 INSTRUCTION_HEADING_PREFIXES = ("come preparare", "come si prepara", "como fazer", "como preparar", "modo de preparo", "modo de fazer")
-NON_RECIPE_HEADINGS = {"nutrition", "nutrition facts", "notes", "comments", "reviews", "advertisement", "advertising"}
+NON_RECIPE_HEADINGS = {
+    "nutrition", "nutrition facts", "notes", "comments", "reviews", "advertisement", "advertising",
+    "wartości odżywcze", "nährwerte", "valeurs nutritives", "valeurs nutritionnelles", "valores nutricionales",
+    "valori nutrizionali", "valores nutricionais", "informação nutricional",
+}
 ABBREVIATED_GROUP_LABELS = re.compile(
     r"^(?:(?:the\s+)?(?:abbreviated|short(?:ened)?|quick|condensed|summary|brief)(?:\s+(?:version|recipe|method|instructions|directions))?"
     r"|(?:recipe\s+)?summary|tl;?dr|recipe\s+in\s+brief|in\s+brief)$"

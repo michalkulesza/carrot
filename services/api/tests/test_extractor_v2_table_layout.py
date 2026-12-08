@@ -82,3 +82,31 @@ async def test_table_without_an_ingredients_header_still_has_no_recipe() -> None
     recipe = await RecipeEvidenceExtractor().extract_html(ExtractionInput(content=html, evidence_ids=["html"]))
 
     assert not any(component.ingredients or component.steps for component in recipe.components)
+
+
+_RECIPE_TABLE = """<table><tr><th>Składniki:</th></tr><tr><td><ul><li>2 jajka</li><li>10 dag mąki</li></ul></td></tr>
+<tr><th>Przepis:</th></tr><tr><td><p>Wymieszaj składniki.</p><p>Piec 30 minut.</p></td></tr>%s</table>"""
+
+
+async def _extract(html: str):
+    return await RecipeEvidenceExtractor().extract_html(ExtractionInput(content=html, evidence_ids=["html"]))
+
+
+@pytest.mark.asyncio
+async def test_nested_layout_table_does_not_swallow_recipe_table() -> None:
+    html = f"<body><table><tr><td>{_RECIPE_TABLE % ''}</td></tr></table></body>"
+    recipe = await _extract(html)
+
+    ingredients = [item.text for c in recipe.components for item in c.ingredients]
+    steps = [step.text for c in recipe.components for step in c.steps]
+    assert ingredients == ["2 jajka", "10 dag mąki"]
+    assert steps == ["Wymieszaj składniki.", "Piec 30 minut."]
+
+
+@pytest.mark.asyncio
+async def test_nutrition_header_after_method_does_not_become_steps() -> None:
+    extra = "<tr><th>Wartości odżywcze:</th></tr><tr><td>500 kcal</td></tr>"
+    recipe = await _extract(f"<body>{_RECIPE_TABLE % extra}</body>")
+
+    steps = [step.text for c in recipe.components for step in c.steps]
+    assert steps == ["Wymieszaj składniki.", "Piec 30 minut."]

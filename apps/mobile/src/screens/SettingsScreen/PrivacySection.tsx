@@ -27,6 +27,7 @@ const PrivacySection = () => {
           setConsent(true)
         },
         onDecline: closeAlert,
+        cancelable: true,
         onDismiss: closeAlert,
       })
     },

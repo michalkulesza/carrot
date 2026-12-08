@@ -29,6 +29,8 @@ class Broadcaster:
         self._presence: dict[str, dict[str, dict]] = {}
         # One pending expiry check per (scope, user_id).
         self._expiry_handles: dict[tuple[str, str], asyncio.TimerHandle] = {}
+        # Strong refs so fire-and-forget expiry tasks are not garbage collected mid-flight.
+        self._tasks: set[asyncio.Task] = set()
 
     # ── pub/sub ──────────────────────────────────────────────────────────────
 
@@ -65,7 +67,11 @@ class Broadcaster:
         self._schedule_expiry(scope, str(user_id))
 
     def clear_presence(self, scope: str, user_id: uuid.UUID) -> None:
-        self._presence.get(scope, {}).pop(str(user_id), None)
+        bucket = self._presence.get(scope)
+        if bucket is not None:
+            bucket.pop(str(user_id), None)
+            if not bucket:
+                del self._presence[scope]
         self._cancel_expiry((scope, str(user_id)))
 
     def _cancel_expiry(self, key: tuple[str, str]) -> None:
@@ -83,13 +89,20 @@ class Broadcaster:
         self._cancel_expiry(key)
         self._expiry_handles[key] = loop.call_later(
             PRESENCE_TTL_SECONDS + EXPIRY_GRACE_SECONDS,
-            lambda: loop.create_task(self._publish_if_expired(scope, user_key)),
+            lambda: self._spawn_expiry_check(loop, scope, user_key),
         )
+
+    def _spawn_expiry_check(self, loop: asyncio.AbstractEventLoop, scope: str, user_key: str) -> None:
+        task = loop.create_task(self._publish_if_expired(scope, user_key))
+        self._tasks.add(task)
+        task.add_done_callback(self._tasks.discard)
 
     async def _publish_if_expired(self, scope: str, user_key: str) -> None:
         self._expiry_handles.pop((scope, user_key), None)
         entry = self._presence.get(scope, {}).get(user_key)
-        if entry is None or entry["expires_at"] >= datetime.now(tz=timezone.utc):
+        # A firing handle is only cancelled/replaced by clear/set_presence, so a missing
+        # entry means get_presence pruned it quietly and the expiry still needs broadcasting.
+        if entry is not None and entry["expires_at"] >= datetime.now(tz=timezone.utc):
             return
         await self.publish(scope, {"type": "presence", "users": self.get_presence(scope)})
 
@@ -99,6 +112,8 @@ class Broadcaster:
         stale = [uid for uid, p in list(bucket.items()) if p["expires_at"] < now]
         for uid in stale:
             del bucket[uid]
+        if scope in self._presence and not bucket:
+            del self._presence[scope]
         return [
             {k: v for k, v in p.items() if k != "expires_at"}
             for p in bucket.values()

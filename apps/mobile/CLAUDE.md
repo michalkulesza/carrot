@@ -15,4 +15,4 @@ bundle ID at runtime. Spec: `docs/specs/completed/share-extension-card.md`.
 `APP_VARIANT=development` (set by the `development` EAS profile and the `ios` script) makes
 `app.config.js` produce the separate "Carrot Dev" app (`com.kulesza.carrot.dev`, scheme `carrot-dev`).
 Read the bundle ID at runtime via `src/utils/appIdentity.ts`, not `Constants.expoConfig`.
-Spec: `docs/specs/ios-dev-app-variant.md`.
+Spec: `docs/specs/completed/ios-dev-app-variant.md`.

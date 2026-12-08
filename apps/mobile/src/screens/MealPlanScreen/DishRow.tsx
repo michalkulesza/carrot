@@ -48,12 +48,15 @@ const DishRow = ({ entry, isDragSource, createGesture, onPress, onMenu }: DishRo
     () => [{ name: 'activate' }, { name: 'longpress', label: t('mealPlan.dishOptions') }],
     [t],
   )
+  const accessibilityState = useMemo(() => ({ disabled: pending }), [pending])
   const handleAccessibilityAction = useCallback(
     (e: AccessibilityActionEvent) => {
+      if (pending) return
+
       if (e.nativeEvent.actionName === 'activate') handlePress()
       else if (e.nativeEvent.actionName === 'longpress') openMenu()
     },
-    [handlePress, openMenu],
+    [handlePress, openMenu, pending],
   )
 
   const title = getEntryTitle(entry)
@@ -70,6 +73,7 @@ const DishRow = ({ entry, isDragSource, createGesture, onPress, onMenu }: DishRo
         accessibilityRole="button"
         accessibilityLabel={title}
         accessibilityHint={t('mealPlan.dragHint')}
+        accessibilityState={accessibilityState}
         accessibilityActions={accessibilityActions}
         onAccessibilityAction={handleAccessibilityAction}
       >

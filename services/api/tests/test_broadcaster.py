@@ -63,3 +63,31 @@ def test_set_presence_without_event_loop_does_not_raise() -> None:
     b = Broadcaster()
     b.set_presence(SCOPE, uuid.uuid4(), "Ann", None)
     assert len(b.get_presence(SCOPE)) == 1
+
+
+@pytest.mark.asyncio
+async def test_expiry_is_published_even_if_get_presence_pruned_the_entry() -> None:
+    b = Broadcaster()
+    queue = await b.subscribe(SCOPE)
+    b.set_presence(SCOPE, uuid.uuid4(), "Ann", uuid.uuid4())
+
+    await asyncio.sleep(0.12)  # past the TTL, before the expiry check fires
+    assert queue.empty()
+    assert b.get_presence(SCOPE) == []  # quiet pruning
+
+    event = await asyncio.wait_for(queue.get(), timeout=1)
+    assert event == {"type": "presence", "users": []}
+
+
+@pytest.mark.asyncio
+async def test_empty_presence_buckets_are_removed() -> None:
+    b = Broadcaster()
+    user_id = uuid.uuid4()
+    b.set_presence(SCOPE, user_id, "Ann", None)
+    b.clear_presence(SCOPE, user_id)
+    assert SCOPE not in b._presence
+
+    b.set_presence(SCOPE, user_id, "Ann", None)
+    await asyncio.sleep(0.12)
+    assert b.get_presence(SCOPE) == []
+    assert SCOPE not in b._presence

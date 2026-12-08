@@ -1,4 +1,4 @@
-import { useCallback, useId, useMemo, useState, type ReactNode, type Ref } from 'react'
+import { useCallback, useId, useMemo, type ReactNode, type Ref } from 'react'
 import BottomSheet, {
   BottomSheetBackdrop,
   BottomSheetModal,
@@ -11,12 +11,11 @@ import BottomSheet, {
 } from '@gorhom/bottom-sheet'
 import { Portal } from '@gorhom/portal'
 import { useTranslation } from 'react-i18next'
-import { Pressable, StyleSheet, View, type StyleProp, type ViewStyle } from 'react-native'
+import { Pressable, StyleSheet, View, type StyleProp, type ViewProps, type ViewStyle } from 'react-native'
 import Animated, {
   Extrapolation,
   interpolate,
-  runOnJS,
-  useAnimatedReaction,
+  useAnimatedProps,
   useAnimatedStyle,
   type SharedValue,
 } from 'react-native-reanimated'
@@ -108,26 +107,26 @@ export const AppSheet = ({ ref, style, children, ...props }: AppSheetProps) => {
 type PersistentSheetBackdropProps = BottomSheetBackdropProps & { targetIndex: SharedValue<number>; onPress: () => void }
 
 // Touchable only while the sheet is meant to be open, so a tap during its slide-out reaches whatever is behind.
+// pointerEvents follows targetIndex on the UI thread (no JS round trip), and a tap that still slips through after the
+// target closed is ignored rather than turned into a second close.
 const PersistentSheetBackdrop = ({ style, animatedIndex, targetIndex, onPress }: PersistentSheetBackdropProps) => {
   const { t } = useTranslation()
-  const [pointerEvents, setPointerEvents] = useState<'auto' | 'none'>('none')
   const opacityStyle = useAnimatedStyle(() => ({
     opacity: interpolate(animatedIndex.value, [-1, 0], [0, 1], Extrapolation.CLAMP),
   }))
+  const touchableProps = useAnimatedProps<ViewProps>(() => ({
+    pointerEvents: targetIndex.value >= 0 ? 'auto' : 'none',
+  }))
   const containerStyle = useMemo(() => [style, sheetStyles.backdrop, opacityStyle], [style, opacityStyle])
-
-  useAnimatedReaction(
-    () => targetIndex.value >= 0,
-    (open, previous) => {
-      if (open !== previous) runOnJS(setPointerEvents)(open ? 'auto' : 'none')
-    },
-  )
+  const handlePress = useCallback(() => {
+    if (targetIndex.value >= 0) onPress()
+  }, [targetIndex, onPress])
 
   return (
-    <Animated.View pointerEvents={pointerEvents} style={containerStyle}>
+    <Animated.View animatedProps={touchableProps} style={containerStyle}>
       <Pressable
         style={StyleSheet.absoluteFill}
-        onPress={onPress}
+        onPress={handlePress}
         accessibilityRole="button"
         accessibilityLabel={t('common.close')}
       />

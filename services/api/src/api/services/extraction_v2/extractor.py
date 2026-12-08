@@ -71,7 +71,8 @@ class RecipeEvidenceExtractor:
             return recipe
         if recipe := _bbc_good_food_recipe(source):
             return recipe
-        blocks, title, title_reference = _html_blocks(source)
+        soup = BeautifulSoup(source.content, "html.parser")
+        blocks, title, title_reference = _html_blocks(source, soup)
         yield_text, yield_references, total_time_minutes, total_time_text, total_time_references, nutrition = _html_metadata(source)
 
         def extract(candidate_blocks: list[Block]) -> ExtractedRecipe:
@@ -85,7 +86,7 @@ class RecipeEvidenceExtractor:
             # Older sites lay the recipe out as a table whose <th> cells are the
             # section labels. Only consulted when the heading pass found nothing,
             # so pages that already extract are unaffected.
-            table_blocks = _table_layout_blocks(source)
+            table_blocks = _table_layout_blocks(source, blocks, soup)
             if table_blocks is not None:
                 table_recipe = extract(table_blocks)
                 if _has_recipe_facts(table_recipe):
@@ -529,8 +530,11 @@ def _text_block(source: ExtractionInput, text: str, kind: str, start: int, end: 
     return Block(normalize_evidence_text(text), kind, start=start, end=end, references=(reference,))
 
 
-def _html_blocks(source: ExtractionInput) -> tuple[list[Block], str | None, list[EvidenceReference]]:
-    soup = BeautifulSoup(source.content, "html.parser")
+def _html_blocks(
+    source: ExtractionInput, soup: BeautifulSoup | None = None,
+) -> tuple[list[Block], str | None, list[EvidenceReference]]:
+    if soup is None:
+        soup = BeautifulSoup(source.content, "html.parser")
     root = soup.body or soup
     blocks: list[Block] = []
     title: str | None = None
@@ -586,7 +590,7 @@ def _has_recipe_facts(recipe: ExtractedRecipe) -> bool:
 _TABLE_HEADING_LEVEL = 6
 
 
-def _table_layout_blocks(source: ExtractionInput) -> list[Block] | None:
+def _table_layout_blocks(source: ExtractionInput, blocks: list[Block], soup: BeautifulSoup) -> list[Block] | None:
     """Re-read a page whose recipe sits in a table with <th> section labels.
 
     For example ciasta.net: ``<th>Składniki:</th>`` then a ``<td>`` holding the
@@ -599,16 +603,17 @@ def _table_layout_blocks(source: ExtractionInput) -> list[Block] | None:
     ingredient group. Returns None when no table has an ingredients header.
     """
 
-    blocks, _, _ = _html_blocks(source)
-    soup = BeautifulSoup(source.content, "html.parser")
     root = soup.body or soup
     ingredient_tables = {
         _node_path(table) for table in root.find_all("table")
-        if any(heading_kind(header.get_text(" ", strip=True)) == "ingredients" for header in table.find_all("th"))
+        if any(
+            heading_kind(header.get_text(" ", strip=True)) == "ingredients"
+            for header in table.find_all("th") if header.find_parent("table") is table
+        )
     }
     if not ingredient_tables:
         return None
-    tags_by_path = {_node_path(tag): tag for tag in root.find_all(["th", "td", "li"])}
+    tags_by_path = {_node_path(tag): tag for tag in root.find_all(["th", "td", "li", "p"])}
     rewritten: list[Block] = []
     seen_ingredients: set[str] = set()
     inside_recipe_table = False
@@ -625,14 +630,16 @@ def _table_layout_blocks(source: ExtractionInput) -> list[Block] | None:
             rewritten.append(block)
             continue
         inside_recipe_table = True
-        if tag.name in {"td", "th"} and tag.find(["li", "p"]):
+        if tag.name in {"td", "th"} and tag.find(["li", "p", "table"]):
             continue
         if tag.name == "th":
             kind = heading_kind(block.text)
             hint = None
             if kind == "ingredients":
                 seen_ingredients.add(table_path)
-            elif kind is None and table_path in seen_ingredients and block.text.endswith(":"):
+            elif kind == "stop":
+                hint = "stop"  # nutrition/notes label: ends the method
+            elif kind == "instructions" or (kind is None and table_path in seen_ingredients and block.text.endswith(":")):
                 hint = "instructions"
             rewritten.append(replace(block, kind="heading", heading_level=_TABLE_HEADING_LEVEL, section_hint=hint))
             continue

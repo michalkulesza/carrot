@@ -66,14 +66,12 @@ const MealPlanScreen = () => {
   const { handleDaysLayout: handleDragDaysLayout, pruneDayLayouts } = drag
 
   const [menu, setMenu] = useState<{ entry: MealPlanEntry; anchor: ContextMenuAnchor } | null>(null)
-  const draggingRef = useRef(false)
   const closeMenu = useCallback(() => setMenu(null), [])
   const openMenu = useCallback((entry: MealPlanEntry, anchor: ContextMenuAnchor) => {
-    if (!draggingRef.current) setMenu({ entry, anchor })
-  }, [])
+    if (!drag.dragActiveRef.current) setMenu({ entry, anchor })
+  }, [drag.dragActiveRef])
 
   useEffect(() => {
-    draggingRef.current = !!drag.dragging
     if (!isFocused || drag.dragging) setMenu(null)
   }, [isFocused, drag.dragging])
 

@@ -18,12 +18,15 @@ module.exports = ({ config }) => {
 
   return {
     ...config,
-    name: 'Carrot Dev',
     scheme: 'carrot-dev',
+    // Android dev builds share the prod package, so re-add the prod scheme (Expo merges android.scheme with the top-level one).
+    android: { ...config.android, scheme: config.scheme },
     ios: {
       ...config.ios,
       bundleIdentifier: DEV_BUNDLE_ID,
+      infoPlist: { ...config.ios?.infoPlist, CFBundleDisplayName: 'Carrot Dev' },
       entitlements: {
+        ...config.ios?.entitlements,
         'com.apple.security.application-groups': [`group.${DEV_BUNDLE_ID}`],
         'keychain-access-groups': [
           `$(AppIdentifierPrefix)${DEV_BUNDLE_ID}`,

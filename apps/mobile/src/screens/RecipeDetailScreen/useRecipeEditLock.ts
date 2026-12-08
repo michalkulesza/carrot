@@ -48,18 +48,24 @@ export const useRecipeEditLock = ({
   const pausedRef = useRef(false)
   const editingRef = useRef(editing)
   editingRef.current = editing
+  const mountedRef = useRef(true)
 
   const showLockedAlert = useCallback(
     (conflict: { editor: string; sameUser: boolean }) => showRecipeLockedAlert(t, conflict),
     [t],
   )
 
+  // Edit was cancelled (or the screen unmounted) while a lock request was in flight; don't hold the lock until its TTL.
+  const releaseIfEditEnded = useCallback(() => {
+    if (editingRef.current && mountedRef.current) return
+    void api.setRecipeEditLock(recipeId, 'stop').catch(() => undefined)
+  }, [api, recipeId])
+
   const sendLockAction = useCallback(async (action: 'start' | 'keepalive'): Promise<boolean> => {
     try {
       await api.setRecipeEditLock(recipeId, action)
 
-      // Edit was cancelled while the request was in flight; don't hold the lock until its TTL.
-      if (!editingRef.current) void api.setRecipeEditLock(recipeId, 'stop').catch(() => undefined)
+      releaseIfEditEnded()
 
       return true
     } catch (error) {
@@ -74,7 +80,7 @@ export const useRecipeEditLock = ({
       reportUnexpectedError(error, 'recipeEditLock')
       return true
     }
-  }, [api, recipeId, showLockedAlert])
+  }, [api, recipeId, showLockedAlert, releaseIfEditEnded])
 
   const acquire = useCallback(async (editVersion: number): Promise<boolean> => {
     expectedVersionRef.current = editVersion
@@ -111,6 +117,7 @@ export const useRecipeEditLock = ({
   > => {
     try {
       await api.setRecipeEditLock(recipeId, 'start')
+      releaseIfEditEnded()
       return { status: 'acquired' }
     } catch (error) {
       const conflict = getConflictInfo(error)
@@ -118,7 +125,7 @@ export const useRecipeEditLock = ({
       reportUnexpectedError(error, 'recipeEditLock')
       return { status: 'failed' }
     }
-  }, [api, recipeId])
+  }, [api, recipeId, releaseIfEditEnded])
 
   useEffect(() => {
     if (!editing) return
@@ -131,8 +138,12 @@ export const useRecipeEditLock = ({
     return () => clearInterval(interval)
   }, [editing, sendLockAction])
 
-  useEffect(() => () => {
-    if (editingRef.current) release()
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+      if (editingRef.current) release()
+    }
   }, [release])
 
   return useMemo(

@@ -3,7 +3,10 @@ import { Pressable, StyleSheet, Text } from 'react-native'
 import { SymbolView } from 'expo-symbols'
 import { palette } from '../../theme'
 import {
+  MENU_DISABLED_OPACITY,
   MENU_ICON_SIZE,
+  MENU_LABEL_FONT_SIZE,
+  MENU_LABEL_FONT_WEIGHT,
   MENU_LABEL_LINE_HEIGHT,
   MENU_ROW_GAP,
   MENU_ROW_PADDING_H,
@@ -59,8 +62,8 @@ const styles = StyleSheet.create({
   },
   separator: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: palette.menuSeparator },
   pressed: { backgroundColor: palette.menuPressed },
-  disabled: { opacity: 0.4 },
-  label: { flexShrink: 1, fontSize: 16, lineHeight: MENU_LABEL_LINE_HEIGHT, fontWeight: '500' },
+  disabled: { opacity: MENU_DISABLED_OPACITY },
+  label: { flexShrink: 1, fontSize: MENU_LABEL_FONT_SIZE, lineHeight: MENU_LABEL_LINE_HEIGHT, fontWeight: MENU_LABEL_FONT_WEIGHT },
 })
 
 export default memo(MenuRow)

@@ -60,6 +60,8 @@ export const useDragToMove = ({
   const containerRef = useRef<View>(null)
   const layoutsRef = useRef(new Map<string, DayLayout>())
   const daysTopRef = useRef(0)
+  // Set synchronously when the lift begins (state lags a render), so menu openers can bail out mid-drag.
+  const dragActiveRef = useRef(false)
 
   const scrollGesture = useMemo(() => Gesture.Native(), [])
 
@@ -145,6 +147,7 @@ export const useDragToMove = ({
   const handleLift = useCallback(
     (entryId: string, fromIso: string) => {
       measureContainer()
+      dragActiveRef.current = true
       setDragging({ entryId, fromIso })
     },
     [measureContainer],
@@ -161,6 +164,7 @@ export const useDragToMove = ({
   )
 
   const handleEnd = useCallback(() => {
+    dragActiveRef.current = false
     setDragging(null)
     setHoverIso(null)
   }, [])
@@ -259,6 +263,7 @@ export const useDragToMove = ({
 
   return {
     dragging,
+    dragActiveRef,
     hoverIso,
     containerRef,
     scrollGesture,

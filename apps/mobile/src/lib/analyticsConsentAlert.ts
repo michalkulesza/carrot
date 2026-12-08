@@ -4,13 +4,15 @@ import type { TFunction } from 'i18next'
 interface AnalyticsConsentAlertHandlers {
   onAllow: () => void
   onDecline?: () => void
-  /** Called when the alert is closed without pressing a button (Android back/outside tap). */
+  /** Whether Android back/outside tap may close the alert. Defaults to false (first-run consent must be answered). */
+  cancelable?: boolean
+  /** Called when the alert is closed without pressing a button (Android back/outside tap; only possible when `cancelable`). */
   onDismiss?: () => void
 }
 
 export const showAnalyticsConsentAlert = (
   t: TFunction,
-  { onAllow, onDecline, onDismiss }: AnalyticsConsentAlertHandlers,
+  { onAllow, onDecline, onDismiss, cancelable = false }: AnalyticsConsentAlertHandlers,
 ) => {
   Alert.alert(
     t('analyticsConsent.title'),
@@ -19,6 +21,6 @@ export const showAnalyticsConsentAlert = (
       { text: t('analyticsConsent.notNow'), style: 'cancel', onPress: onDecline },
       { text: t('analyticsConsent.allow'), onPress: onAllow },
     ],
-    { cancelable: true, onDismiss },
+    { cancelable, onDismiss },
   )
 }

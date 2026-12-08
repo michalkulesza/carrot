@@ -1,5 +1,7 @@
 # Shopping list input polish
 
+Status: done
+
 ## Context
 User feedback on the mobile shopping list (`apps/mobile/src/screens/ShoppingListScreen`):
 1. The orange plus button inside the "Add to <aisle>…" field is not aligned.

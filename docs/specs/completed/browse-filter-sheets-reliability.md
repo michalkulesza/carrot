@@ -1,6 +1,6 @@
 # Browse filter sheets: reliable, snappy open/close
 
-Status: in progress
+Status: done
 
 ## Problem
 

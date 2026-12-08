@@ -3,17 +3,17 @@ import { Pressable, StyleSheet, View } from 'react-native'
 import Animated, { FadeOut, Keyframe } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { selectionHaptic } from '../ui/haptics'
-import { MENU_BLOCK_GAP, MENU_WIDTH } from './constants'
+import { MENU_BLOCK_GAP, MENU_ENTER_MS, MENU_ENTER_SCALE, MENU_EXIT_MS, MENU_WIDTH } from './constants'
 import MenuBlock from './MenuBlock'
 import { estimateMenuHeight, placeMenu } from './positioning'
 import type { ContextMenuAnchor, ContextMenuItem } from './types'
 
 const entering = new Keyframe({
-  0: { opacity: 0, transform: [{ scale: 0.92 }] },
+  0: { opacity: 0, transform: [{ scale: MENU_ENTER_SCALE }] },
   100: { opacity: 1, transform: [{ scale: 1 }] },
-}).duration(160)
+}).duration(MENU_ENTER_MS)
 
-const exiting = FadeOut.duration(120)
+const exiting = FadeOut.duration(MENU_EXIT_MS)
 
 interface ContextMenuProps {
   anchor: ContextMenuAnchor | null

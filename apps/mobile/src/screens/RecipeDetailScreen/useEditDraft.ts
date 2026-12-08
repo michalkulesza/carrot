@@ -50,6 +50,14 @@ export const useEditDraft = ({
   // Bumped on every background so an in-flight return-from-background re-check can tell it is stale.
   const backgroundEpochRef = useRef(0)
   const recheckInFlightRef = useRef(false)
+  // False after unmount so in-flight re-checks and saves stop before alerting or touching edit state.
+  const mountedRef = useRef(true)
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+    }
+  }, [])
   const handleThumbnailUploaded = useCallback(
     (url: string) => setDraft((prev) => prev && { ...prev, thumbnail_url: url }),
     [],
@@ -106,6 +114,7 @@ export const useEditDraft = ({
 
   const exitEditing = useCallback(() => {
     keptDraftRef.current = null
+    backgroundAtRef.current = null
     editingRef.current = false
     setEditing(false)
     lock.release()
@@ -130,7 +139,7 @@ export const useEditDraft = ({
     if (recheckInFlightRef.current) return
     recheckInFlightRef.current = true
     const epoch = backgroundEpochRef.current
-    const isStale = () => backgroundEpochRef.current !== epoch || !editingRef.current
+    const isStale = () => backgroundEpochRef.current !== epoch || !editingRef.current || !mountedRef.current
     try {
       const result = await lock.reacquire()
       if (isStale()) return
@@ -166,7 +175,9 @@ export const useEditDraft = ({
 
   const handleReturn = useCallback(() => {
     const backgroundAt = backgroundAtRef.current
-    if (backgroundAt === null || !editingRef.current || recheckInFlightRef.current) return
+    if (backgroundAt === null || !editingRef.current || !mountedRef.current || recheckInFlightRef.current) return
+    // A save in flight settles first; its finally re-runs this if the save failed.
+    if (savingRef.current) return
     backgroundAtRef.current = null
     if (Date.now() - backgroundAt >= BACKGROUND_GRACE_MS) {
       leaveEditingForBackground()
@@ -187,8 +198,6 @@ export const useEditDraft = ({
       backgroundedRef.current = true
       backgroundEpochRef.current += 1
       if (!editingRef.current) return
-      // A save in flight settles first; its failure path leaves editing for the background itself.
-      if (savingRef.current) return
       // Keep editing for a grace period; stop keepalives (no timer is relied on) so the lock lapses on its TTL.
       Keyboard.dismiss()
       lock.pauseKeepalives()
@@ -271,9 +280,10 @@ export const useEditDraft = ({
     } finally {
       savingRef.current = false
       setSaving(false)
-      if (AppState.currentState === 'background') leaveEditingForBackground()
+      // Backgrounded mid-save and the save failed: apply the grace check now if already back, else on return.
+      if (AppState.currentState === 'active') handleReturn()
     }
-  }, [draft, recipe, saving, api, recipeId, qc, lock, onSaveSuccess, exitEditing, handleSaveError, leaveEditingForBackground])
+  }, [draft, recipe, saving, api, recipeId, qc, lock, onSaveSuccess, exitEditing, handleSaveError, handleReturn])
 
   return {
     editing,

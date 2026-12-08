@@ -19,7 +19,8 @@ export const placeMenu = ({
 }) => {
   const below = anchor.y + anchor.height + MENU_ANCHOR_GAP
   const fitsBelow = below + menuHeight <= viewport.height - insetBottom
-  const top = fitsBelow ? below : Math.max(insetTop, anchor.y - MENU_ANCHOR_GAP - menuHeight)
+  const maxTop = Math.max(insetTop, viewport.height - insetBottom - menuHeight)
+  const top = fitsBelow ? below : Math.min(Math.max(insetTop, anchor.y - MENU_ANCHOR_GAP - menuHeight), maxTop)
   const left = Math.min(Math.max(anchor.x, MENU_MARGIN), viewport.width - MENU_MARGIN - MENU_WIDTH)
 
   return { top, left, transformOrigin: fitsBelow ? 'top left' : 'bottom left' } as const
