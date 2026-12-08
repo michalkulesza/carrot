@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import type { MealPlanEntry } from '@carrot/shared/types'
 import { palette } from '../../theme'
 import { lightHaptic } from '../../components/ui/haptics'
-import type { DishMenuAnchor } from './DishContextMenu'
+import type { ContextMenuAnchor } from '../../components/ContextMenu'
 import DishRow from './DishRow'
 import type { WeekDay } from '../../features/mealPlan/weeks'
 import { styles } from './styles'
@@ -18,7 +18,7 @@ interface DayCardProps {
   createGesture: DragToMove['createGesture']
   onAdd: (iso: string) => void
   onDishPress: (entry: MealPlanEntry) => void
-  onDishMenu: (entry: MealPlanEntry, anchor: DishMenuAnchor) => void
+  onDishMenu: (entry: MealPlanEntry, anchor: ContextMenuAnchor) => void
   onDayLayout: (iso: string, top: number, height: number) => void
 }
 

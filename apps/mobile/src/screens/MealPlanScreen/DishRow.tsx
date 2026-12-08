@@ -7,7 +7,7 @@ import type { MealPlanEntry } from '@carrot/shared/types'
 import { formatRecipeMeta } from '@carrot/shared/utils/recipeMeta'
 import DishThumb from '../../components/DishThumb'
 import { getEntryTitle } from '../../features/mealPlan/weeks'
-import type { DishMenuAnchor } from './DishContextMenu'
+import type { ContextMenuAnchor } from '../../components/ContextMenu'
 import { styles } from './styles'
 import { HOLD_SLOP, LONG_PRESS_MS, type DragToMove } from './useDragToMove'
 
@@ -16,7 +16,7 @@ interface DishRowProps {
   isDragSource: boolean
   createGesture: DragToMove['createGesture']
   onPress: (entry: MealPlanEntry) => void
-  onMenu: (entry: MealPlanEntry, anchor: DishMenuAnchor) => void
+  onMenu: (entry: MealPlanEntry, anchor: ContextMenuAnchor) => void
 }
 
 const DishRow = ({ entry, isDragSource, createGesture, onPress, onMenu }: DishRowProps) => {

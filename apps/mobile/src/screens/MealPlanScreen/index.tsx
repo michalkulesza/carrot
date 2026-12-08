@@ -7,10 +7,10 @@ import { useTranslation } from 'react-i18next'
 import type { MealPlanEntry } from '@carrot/shared/types'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
 import { toISODate, toYYYYMM, parseISODateLocal } from '@carrot/shared/utils/dateUtils'
+import { ContextMenu, type ContextMenuAnchor, type ContextMenuItem } from '../../components/ContextMenu'
 import { palette } from '../../theme'
 import { useScreenLoading } from '../../hooks/useScreenLoading'
 import DayCard from './DayCard'
-import DishContextMenu, { type DishMenuAnchor, type DishMenuState } from './DishContextMenu'
 import DishDrawer from './DishDrawer'
 import DragPreview from './DragPreview'
 import LoadWeekButton from './LoadWeekButton'
@@ -20,6 +20,7 @@ import { useDragToMove } from './useDragToMove'
 import { useExportMealPlanPdf } from './useExportMealPlanPdf'
 import { useMealPlanHeader } from './useMealPlanHeader'
 import { useTabScreenInsets } from '../../hooks/useTabScreenInsets'
+import { getEntryTitle } from '../../features/mealPlan/weeks'
 import { useMealPlanWeeks } from '../../features/mealPlan/useMealPlanWeeks'
 import { useScrollToToday } from './useScrollToToday'
 import { useScrollToTodayOnTabPress } from './useScrollToTodayOnTabPress'
@@ -62,21 +63,14 @@ const MealPlanScreen = () => {
     coveredBottom: insets.bottom,
     onDrop: handleMove,
   })
-  const { handleDaysLayout: handleDragDaysLayout, pruneDayLayouts, containerRef } = drag
+  const { handleDaysLayout: handleDragDaysLayout, pruneDayLayouts } = drag
 
-  const [menu, setMenu] = useState<DishMenuState | null>(null)
+  const [menu, setMenu] = useState<{ entry: MealPlanEntry; anchor: ContextMenuAnchor } | null>(null)
   const draggingRef = useRef(false)
   const closeMenu = useCallback(() => setMenu(null), [])
-  const openMenu = useCallback(
-    (entry: MealPlanEntry, anchor: DishMenuAnchor) => {
-      containerRef.current?.measureInWindow((containerX, containerY) => {
-        if (draggingRef.current) return
-
-        setMenu({ entry, anchor: { ...anchor, x: anchor.x - containerX, y: anchor.y - containerY } })
-      })
-    },
-    [containerRef],
-  )
+  const openMenu = useCallback((entry: MealPlanEntry, anchor: ContextMenuAnchor) => {
+    if (!draggingRef.current) setMenu({ entry, anchor })
+  }, [])
 
   useEffect(() => {
     draggingRef.current = !!drag.dragging
@@ -86,6 +80,20 @@ const MealPlanScreen = () => {
   useEffect(() => {
     if (menu && !allDays.some((day) => day.entries.some((entry) => entry.id === menu.entry.id))) setMenu(null)
   }, [menu, allDays])
+
+  const menuItems = useMemo<ContextMenuItem[]>(() => {
+    if (!menu) return []
+
+    const { entry } = menu
+
+    return [
+      ...(entry.recipe
+        ? [{ key: 'view', label: t('mealPlan.viewRecipe'), icon: 'book' as const, onPress: () => viewRecipe(entry) }]
+        : []),
+      { key: 'move', label: t('mealPlan.moveTo'), icon: 'calendar', onPress: () => moveTo(entry) },
+      { key: 'remove', label: t('common.remove'), icon: 'trash', destructive: true, onPress: () => remove(entry) },
+    ]
+  }, [menu, t, viewRecipe, moveTo, remove])
 
   const draggingEntry = useMemo(() => {
     if (!drag.dragging) return null
@@ -192,18 +200,14 @@ const MealPlanScreen = () => {
         </Animated.ScrollView>
       </GestureDetector>
       <DragPreview entry={draggingEntry} animatedStyle={drag.previewStyle} />
-      {menu ? (
-        <DishContextMenu
-          key={menu.entry.id}
-          menu={menu}
-          coveredTop={insets.top}
-          coveredBottom={insets.bottom}
-          onClose={closeMenu}
-          onViewRecipe={viewRecipe}
-          onMoveTo={moveTo}
-          onRemove={remove}
-        />
-      ) : null}
+      <ContextMenu
+        anchor={menu?.anchor ?? null}
+        items={menuItems}
+        onClose={closeMenu}
+        accessibilityLabel={menu ? getEntryTitle(menu.entry) : undefined}
+        insetTop={insets.top}
+        insetBottom={insets.bottom}
+      />
 
       {showSpinner && (
         <View style={loadingOverlayStyle} pointerEvents="none">

@@ -50,3 +50,16 @@ Device testing showed two problems:
 - If the finger is released without moving, the menu stays open. Tapping an item runs it once (guarded against repeated taps) and closes the menu. Tapping outside closes it.
 - Items: View recipe (recipe entries only), Move to… (the existing day picker), and Remove (destructive).
 - The menu is bordered with `palette.outlineSubtle` and has no shadow. Dark mode comes from palette tokens.
+
+## Revision 3: reusable "Carrot menu" (design M1 · Glass list)
+
+The source is the design canvas, `Mobile - Meal Plan` → "Carrot menu — M1 · Glass list, dark + light":
+- **Layout:** frosted glass blocks, 262 wide with 8 between blocks. Destructive actions sit in their own block.
+- **Blocks:** radius 20, overflow hidden, blur 24 with a tint (dark `rgba(44,38,34,0.78)`, light `rgba(255,255,255,0.86)`), and a 0.5px inner ring (dark `rgba(255,255,255,0.12)`, light `rgba(28,28,30,0.1)`).
+- **Shadow:** dark `0 24 48 -12 rgba(0,0,0,0.7)`; light is a warm shadow, `0 24 48 -14 rgba(40,30,20,0.35)`.
+- **Rows:** padding 15/18 with gap 14. Label on the left, 16pt weight 500. Icon on the right, 19pt. 0.5px separators (dark `rgba(255,255,255,0.07)`, light `rgba(28,28,30,0.08)`).
+- **Pressed row:** dark `rgba(255,255,255,0.11)`, light `rgba(28,28,30,0.07)`.
+- **Destructive colour:** dark `#FF8A7A`, light `#C8372D`.
+- **No backdrop dim.**
+
+The component lives at `apps/mobile/src/components/ContextMenu/`. Its job is to place the menu against a measured anchor, dismiss it, and handle haptics, VoiceOver and repeated taps. The meal plan dish menu uses it. The design also shows "Swap dish" and "Add to shopping list" rows; those are not implemented here.

@@ -103,6 +103,12 @@ export const paletteTones = {
   shadowSoft: ['rgba(40,30,20,0.12)', 'rgba(0,0,0,0.4)'],
   avatarRing: ['#FFFFFF', '#2A211B'],
   sheetRing: ['rgba(40,30,20,0.06)', 'rgba(255,255,255,0.08)'],
+  menuGlassTint: ['rgba(255,255,255,0.86)', 'rgba(44,38,34,0.78)'],
+  menuGlassRing: ['rgba(28,28,30,0.10)', 'rgba(255,255,255,0.12)'],
+  menuSeparator: ['rgba(28,28,30,0.08)', 'rgba(255,255,255,0.07)'],
+  menuPressed: ['rgba(28,28,30,0.07)', 'rgba(255,255,255,0.11)'],
+  menuDestructive: ['#C8372D', '#FF8A7A'],
+  menuShadow: ['rgba(40,30,20,0.35)', 'rgba(0,0,0,0.7)'],
 } satisfies Record<string, readonly [string, string]>
 
 type ToneKey = keyof typeof paletteTones

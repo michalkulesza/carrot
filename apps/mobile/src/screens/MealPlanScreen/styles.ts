@@ -1,7 +1,6 @@
 import { StyleSheet } from 'react-native'
 import { palette, radius, typography } from '../../theme'
 import { DISH_THUMB_SIZE } from '../../components/DishThumb'
-import { MENU_ITEM_HEIGHT, MENU_WIDTH } from './menuLayout'
 import { PREVIEW_HEIGHT } from './useDragToMove'
 
 export const styles = StyleSheet.create({
@@ -87,28 +86,4 @@ export const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: palette.outlineSubtle,
   },
-
-  menuOverlay: { ...StyleSheet.absoluteFill },
-  menuBackdrop: { ...StyleSheet.absoluteFill },
-  menuCard: {
-    position: 'absolute',
-    width: MENU_WIDTH,
-    borderRadius: radius.card,
-    backgroundColor: palette.popoverSurface,
-    borderWidth: 1,
-    borderColor: palette.outlineSubtle,
-    overflow: 'hidden',
-  },
-  menuItem: {
-    height: MENU_ITEM_HEIGHT,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    gap: 12,
-    paddingHorizontal: 16,
-  },
-  menuItemPressed: { backgroundColor: palette.control },
-  menuItemSeparator: { borderTopWidth: StyleSheet.hairlineWidth, borderTopColor: palette.dividerCard },
-  menuLabel: { ...typography.body, color: palette.ink },
-  menuLabelDestructive: { color: palette.error },
 })
