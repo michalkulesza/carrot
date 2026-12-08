@@ -10,6 +10,7 @@ import { toISODate, toYYYYMM, parseISODateLocal } from '@carrot/shared/utils/dat
 import { palette } from '../../theme'
 import { useScreenLoading } from '../../hooks/useScreenLoading'
 import DayCard from './DayCard'
+import DishContextMenu, { type DishMenuAnchor, type DishMenuState } from './DishContextMenu'
 import DishDrawer from './DishDrawer'
 import DragPreview from './DragPreview'
 import LoadWeekButton from './LoadWeekButton'
@@ -52,15 +53,7 @@ const MealPlanScreen = () => {
   const [dishDrawerDate, setDishDrawerDate] = useState<string | null>(null)
   const dishDrawerEntries = (dishDrawerDate ? entriesByDate.get(dishDrawerDate) : undefined) ?? NO_ENTRIES
   const closeDishDrawer = useCallback(() => setDishDrawerDate(null), [])
-  const { handleDishPress, openDishMenu, handleMove } = useDishActions({ weekStartDay, locale })
-
-  const handleHoldRelease = useCallback(
-    (entryId: string) => {
-      const entry = allDays.flatMap((day) => day.entries).find((candidate) => candidate.id === entryId)
-      if (entry) openDishMenu(entry)
-    },
-    [allDays, openDishMenu],
-  )
+  const { viewRecipe, moveTo, remove, handleMove } = useDishActions({ weekStartDay, locale })
 
   const scrollRef = useAnimatedRef<Animated.ScrollView>()
   const drag = useDragToMove({
@@ -68,9 +61,31 @@ const MealPlanScreen = () => {
     coveredTop: insets.top,
     coveredBottom: insets.bottom,
     onDrop: handleMove,
-    onHoldRelease: handleHoldRelease,
   })
-  const { handleDaysLayout: handleDragDaysLayout, pruneDayLayouts } = drag
+  const { handleDaysLayout: handleDragDaysLayout, pruneDayLayouts, containerRef } = drag
+
+  const [menu, setMenu] = useState<DishMenuState | null>(null)
+  const draggingRef = useRef(false)
+  const closeMenu = useCallback(() => setMenu(null), [])
+  const openMenu = useCallback(
+    (entry: MealPlanEntry, anchor: DishMenuAnchor) => {
+      containerRef.current?.measureInWindow((containerX, containerY) => {
+        if (draggingRef.current) return
+
+        setMenu({ entry, anchor: { ...anchor, x: anchor.x - containerX, y: anchor.y - containerY } })
+      })
+    },
+    [containerRef],
+  )
+
+  useEffect(() => {
+    draggingRef.current = !!drag.dragging
+    if (!isFocused || drag.dragging) setMenu(null)
+  }, [isFocused, drag.dragging])
+
+  useEffect(() => {
+    if (menu && !allDays.some((day) => day.entries.some((entry) => entry.id === menu.entry.id))) setMenu(null)
+  }, [menu, allDays])
 
   const draggingEntry = useMemo(() => {
     if (!drag.dragging) return null
@@ -92,6 +107,11 @@ const MealPlanScreen = () => {
       onContentSizeChange: drag.handleContentSizeChange,
     })
   useScrollToTodayOnTabPress(scrollToToday)
+
+  const handleScrollBeginDrag = useCallback(() => {
+    releasePin()
+    closeMenu()
+  }, [releasePin, closeMenu])
 
   useEffect(() => {
     pruneDayLayouts(allDays.map((day) => day.iso))
@@ -142,7 +162,7 @@ const MealPlanScreen = () => {
           scrollEventThrottle={16}
           onScroll={drag.scrollHandler}
           onLayout={handleScrollLayout}
-          onScrollBeginDrag={releasePin}
+          onScrollBeginDrag={handleScrollBeginDrag}
           onContentSizeChange={handleContentSizeChange}
         >
           <View style={styles.days} onLayout={handleDaysLayout}>
@@ -158,10 +178,11 @@ const MealPlanScreen = () => {
                     day={day}
                     isDropTarget={day.iso === highlightedIso}
                     draggingEntryId={drag.dragging?.entryId ?? null}
+                    menuEntryId={menu?.entry.id ?? null}
                     createGesture={drag.createGesture}
                     onAdd={setDishDrawerDate}
-                    onDishPress={handleDishPress}
-                    onDishMenu={openDishMenu}
+                    onDishPress={viewRecipe}
+                    onDishMenu={openMenu}
                     onDayLayout={handleDayLayout}
                   />
                 ))}
@@ -172,6 +193,18 @@ const MealPlanScreen = () => {
         </Animated.ScrollView>
       </GestureDetector>
       <DragPreview entry={draggingEntry} animatedStyle={drag.previewStyle} />
+      {menu ? (
+        <DishContextMenu
+          key={menu.entry.id}
+          menu={menu}
+          coveredTop={insets.top}
+          coveredBottom={insets.bottom}
+          onClose={closeMenu}
+          onViewRecipe={viewRecipe}
+          onMoveTo={moveTo}
+          onRemove={remove}
+        />
+      ) : null}
 
       {showSpinner && (
         <View style={loadingOverlayStyle} pointerEvents="none">

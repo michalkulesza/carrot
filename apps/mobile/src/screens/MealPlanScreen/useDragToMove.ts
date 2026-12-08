@@ -13,8 +13,8 @@ import {
 } from 'react-native-reanimated'
 import type Animated from 'react-native-reanimated'
 
-const LONG_PRESS_MS = 300
-const HOLD_SLOP = 10
+export const LONG_PRESS_MS = 300
+export const HOLD_SLOP = 10
 const AUTO_SCROLL_EDGE = 80
 const AUTO_SCROLL_MAX_SPEED = 12
 export const PREVIEW_HEIGHT = 64
@@ -48,13 +48,11 @@ export const useDragToMove = ({
   coveredTop,
   coveredBottom,
   onDrop,
-  onHoldRelease,
 }: {
   scrollRef: AnimatedRef<Animated.ScrollView>
   coveredTop: number
   coveredBottom: number
   onDrop: (entryId: string, toIso: string) => void
-  onHoldRelease: (entryId: string) => void
 }) => {
   const [dragging, setDragging] = useState<DraggingState | null>(null)
   const [hoverIso, setHoverIso] = useState<string | null>(null)
@@ -72,7 +70,6 @@ export const useDragToMove = ({
   const pointerY = useSharedValue(0)
   const startX = useSharedValue(0)
   const startY = useSharedValue(0)
-  const isHeld = useSharedValue(false)
   const isDragging = useSharedValue(false)
   const hovered = useSharedValue('')
   const layouts = useSharedValue<DayLayout[]>([])
@@ -203,7 +200,7 @@ export const useDragToMove = ({
   })
 
   const createGesture = useCallback(
-    (entryId: string, fromIso: string) =>
+    (entryId: string, fromIso: string, onHold: () => void) =>
       Gesture.Pan()
         .activateAfterLongPress(LONG_PRESS_MS)
         .blocksExternalGesture(scrollGesture)
@@ -212,8 +209,8 @@ export const useDragToMove = ({
           startX.value = e.absoluteX
           startY.value = e.absoluteY
           hovered.value = ''
-          isHeld.value = true
           runOnJS(triggerLift)()
+          runOnJS(onHold)()
         })
         .onUpdate((e) => {
           pointerY.value = e.absoluteY
@@ -226,18 +223,12 @@ export const useDragToMove = ({
           updateHover()
         })
         .onEnd((_e, success) => {
-          if (!success) return
-
-          if (!isDragging.value) {
-            runOnJS(onHoldRelease)(entryId)
-            return
-          }
+          if (!success || !isDragging.value) return
 
           const toIso = hovered.value
           if (toIso && toIso !== fromIso) runOnJS(handleDrop)(entryId, toIso)
         })
         .onFinalize(() => {
-          isHeld.value = false
           if (!isDragging.value) return
 
           isDragging.value = false
@@ -249,14 +240,12 @@ export const useDragToMove = ({
       pointerY,
       startX,
       startY,
-      isHeld,
       hovered,
       isDragging,
       handleLift,
       updateHover,
       handleDrop,
       handleEnd,
-      onHoldRelease,
     ],
   )
 

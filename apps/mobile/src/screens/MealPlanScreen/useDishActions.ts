@@ -63,46 +63,10 @@ export const useDishActions = ({ weekStartDay, locale }: { weekStartDay: number;
     [handleMove, locale, t],
   )
 
-  const openDishMenu = useCallback(
+  const viewRecipe = useCallback(
     (entry: MealPlanEntry) => {
       const { recipe } = entry
-      const actions: { label: string; run: () => void; destructive?: boolean }[] = [
-        ...(recipe
-          ? [
-              {
-                label: t('mealPlan.viewRecipe'),
-                run: () =>
-                  router.push({ pathname: '/recipe/[id]', params: { id: recipe.id, title: recipe.title } }),
-              },
-            ]
-          : []),
-        { label: t('mealPlan.moveTo'), run: () => showDayPicker(entry, getWeekStartIso(parseISODateLocal(entry.date), weekStartDay), true) },
-        { label: t('common.remove'), run: () => handleRemove(entry.id), destructive: true },
-      ]
-      const options = [...actions.map((action) => action.label), t('common.cancel')]
-      const destructiveIndex = actions.findIndex((action) => action.destructive)
-
-      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
-      ActionSheetIOS.showActionSheetWithOptions(
-        {
-          title: getEntryTitle(entry),
-          options,
-          cancelButtonIndex: options.length - 1,
-          destructiveButtonIndex: destructiveIndex,
-        },
-        (index) => actions[index]?.run(),
-      )
-    },
-    [t, router, showDayPicker, weekStartDay, handleRemove],
-  )
-
-  const handleDishPress = useCallback(
-    (entry: MealPlanEntry) => {
-      const { recipe } = entry
-      if (!recipe) {
-        openDishMenu(entry)
-        return
-      }
+      if (!recipe) return
 
       const now = Date.now()
       if (now - lastNavigationRef.current < NAVIGATION_GUARD_MS) return
@@ -110,8 +74,16 @@ export const useDishActions = ({ weekStartDay, locale }: { weekStartDay: number;
       lastNavigationRef.current = now
       router.push({ pathname: '/recipe/[id]', params: { id: recipe.id, title: recipe.title } })
     },
-    [openDishMenu, router],
+    [router],
   )
 
-  return { handleDishPress, openDishMenu, handleMove }
+  const moveTo = useCallback(
+    (entry: MealPlanEntry) =>
+      showDayPicker(entry, getWeekStartIso(parseISODateLocal(entry.date), weekStartDay), true),
+    [showDayPicker, weekStartDay],
+  )
+
+  const remove = useCallback((entry: MealPlanEntry) => handleRemove(entry.id), [handleRemove])
+
+  return { viewRecipe, moveTo, remove, handleMove }
 }
