@@ -53,3 +53,33 @@ screens use them; shopping list behaviour stays identical.
 
 The jump-back card's horizontal padding moves into the row, so the revealed action sits flush with the
 card's rounded edge (the card already clips). Divider insets are kept as before.
+
+## Follow-up: J2 · Better swipe, no bounce, one-or-two swipes
+
+User feedback: "theres weird bouncy animations on them remove that, and then we have new design J2 · Better
+swipe. make it so one long swipe can remove it too, or two swipes, add vibrations to it".
+
+Design source: the "J2 · Better swipe" artboard in the design canvas (`Mobile - Home Screen`, section
+"Jump back in — dismissing it"): "Keep the swipe, but make it pretty: the card slides and a separate rounded
+'Hide' tile appears with an icon and label. No grey block."
+
+- **Each row is its own rounded card** (`radius.card`, `palette.card`), stacked with a small gap, instead of
+  rows sharing one card with dividers. The whole card slides when swiped.
+- **Hide tile:** a separate rounded tile (96 pt wide, `radius.card`) sitting 8 pt to the right of the sliding
+  card, filling the row height, with an `xmark` icon above a "Hide" label (12.5 pt, semibold). Colours follow
+  the design's warm red-on-dark-red: `palette.errorBg` fill, `palette.error` icon and text, which gives the
+  same look in dark mode and a light pink/red tile in light mode. While the full swipe is armed, the tile
+  stretches left to fill the space the card has left (same idea as the shopping list fill).
+- **New string** `home.hideJumpBack` ("Hide") in all 7 locales; used for the tile label, its accessibility
+  label and the VoiceOver custom action (replacing `common.dismiss` here).
+- **Removal gestures:**
+  - one long swipe from closed past the arm distance removes on release;
+  - a short swipe reveals the tile; then either tapping the tile or a second swipe past the arm distance
+    removes it.
+  The shared hook gets a backwards-compatible `armFromClosed` option (default `false`, so the shopping list is
+  unchanged) and an `actionWidth` option (default 72).
+- **Haptics:** selection tick each time the drag crosses the arm threshold (both ways, existing behaviour);
+  a medium impact when the row is actually removed (tile tap, full swipe or VoiceOver action).
+- **No bounce:** the springs came from the row enter/layout animations (`rowEnter` / `rowLayout`, spring-based
+  in `theme/motion.ts`). The Jump back in rows now use the timing-based `listEntering` / `listLayout` and the
+  timing-based `rowExiting`. The swipeable's own spring already clamps overshoot.

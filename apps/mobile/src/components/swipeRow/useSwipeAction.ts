@@ -15,9 +15,9 @@ const ARM_ROW_FRACTION = 0.5
 const ARM_EXTRA_DISTANCE = 80
 const SWIPE_ACTIVE_OFFSET = 10
 
-const armDistance = (rowWidth: number) => {
+const armDistance = (rowWidth: number, actionWidth: number) => {
   'worklet'
-  return Math.max(rowWidth * ARM_ROW_FRACTION, SWIPE_ACTION_WIDTH + ARM_EXTRA_DISTANCE)
+  return Math.max(rowWidth * ARM_ROW_FRACTION, actionWidth + ARM_EXTRA_DISTANCE)
 }
 
 interface UseSwipeActionParams {
@@ -25,9 +25,19 @@ interface UseSwipeActionParams {
   enabled: boolean
   collapsing: boolean
   onAction: (id: string) => void
+  // Lets a long swipe from the closed state arm the action, not just a second swipe on an open row.
+  armFromClosed?: boolean
+  actionWidth?: number
 }
 
-export const useSwipeAction = ({ id, enabled, collapsing, onAction }: UseSwipeActionParams) => {
+export const useSwipeAction = ({
+  id,
+  enabled,
+  collapsing,
+  onAction,
+  armFromClosed = false,
+  actionWidth = SWIPE_ACTION_WIDTH,
+}: UseSwipeActionParams) => {
   const reduceMotion = useReducedMotion()
   const coordinator = useSwipeRowCoordinator()
   const swipeableRef = useRef<SwipeableMethods>(null)
@@ -95,9 +105,10 @@ export const useSwipeAction = ({ id, enabled, collapsing, onAction }: UseSwipeAc
       committed.value = false
     })
     .onUpdate((event) => {
-      if (!startedOpen.value) return
+      if (!startedOpen.value && !armFromClosed) return
 
-      const nextArmed = -SWIPE_ACTION_WIDTH + event.translationX < -armDistance(rowWidth.value)
+      const startOffset = startedOpen.value ? -actionWidth : 0
+      const nextArmed = startOffset + event.translationX < -armDistance(rowWidth.value, actionWidth)
       if (nextArmed === armed.value) return
 
       armed.value = nextArmed
@@ -111,7 +122,7 @@ export const useSwipeAction = ({ id, enabled, collapsing, onAction }: UseSwipeAc
     })
     .onFinalize(() => {
       if (!committed.value) armed.value = false
-    }), [enabled, startedOpen, open, committed, armed, rowWidth, handleFullSwipe])
+    }), [enabled, armFromClosed, actionWidth, startedOpen, open, committed, armed, rowWidth, handleFullSwipe])
 
   const handleRowLayout = useCallback((event: LayoutChangeEvent) => {
     rowWidthRef.current = event.nativeEvent.layout.width

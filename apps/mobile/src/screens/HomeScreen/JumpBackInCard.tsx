@@ -1,21 +1,21 @@
 import { memo, useCallback, useMemo } from 'react'
 import { Pressable, View } from 'react-native'
-import type { SharedValue } from 'react-native-reanimated'
+import Animated, { type SharedValue } from 'react-native-reanimated'
 import { GestureDetector } from 'react-native-gesture-handler'
 import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable'
 import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import type { RecipeOut } from '@carrot/shared/types'
-import { AppText, Button, Card, CardRowList, ProgressBar, SectionHeader, Thumbnail } from '../../components/ui'
+import { AppText, Button, ProgressBar, SectionHeader, Thumbnail } from '../../components/ui'
 import {
-  SwipeAction,
   SwipeRowCoordinatorContext,
   useCreateSwipeRowCoordinator,
   useSwipeAction,
 } from '../../components/swipeRow'
-import { lightHaptic } from '../../components/ui/haptics'
+import { lightHaptic, mediumHaptic } from '../../components/ui/haptics'
 import { useRecentActivity, useRecentActivityWriters } from '../../hooks/useRecentActivity'
-import { colors } from '../../theme'
+import { useMotion } from '../../theme'
+import HideAction, { HIDE_ACTION_WIDTH } from './HideAction'
 import { buildJumpBackRows, type JumpBackRowData } from './helpers'
 import { styles } from './styles'
 
@@ -25,8 +25,6 @@ interface JumpBackRowProps {
   onOpenRecipe: (row: JumpBackRowData) => void
   onDismiss: (row: JumpBackRowData) => void
 }
-
-const keyExtractor = (row: JumpBackRowData) => row.key
 
 const JumpBackRow = ({ row, onOpen, onOpenRecipe, onDismiss }: JumpBackRowProps) => {
   const { t } = useTranslation()
@@ -50,8 +48,15 @@ const JumpBackRow = ({ row, onOpen, onOpenRecipe, onDismiss }: JumpBackRowProps)
     handleWillOpen,
     handleWillClose,
     handleClose,
-  } = useSwipeAction({ id: row.key, enabled: true, collapsing: false, onAction: handleAction })
-  const accessibilityActions = useMemo(() => [{ name: 'dismiss', label: t('common.dismiss') }], [t])
+  } = useSwipeAction({
+    id: row.key,
+    enabled: true,
+    collapsing: false,
+    onAction: handleAction,
+    armFromClosed: true,
+    actionWidth: HIDE_ACTION_WIDTH,
+  })
+  const accessibilityActions = useMemo(() => [{ name: 'dismiss', label: t('home.hideJumpBack') }], [t])
 
   const handlePress = useCallback(() => {
     if (swipeActiveRef.current) return
@@ -65,10 +70,8 @@ const JumpBackRow = ({ row, onOpen, onOpenRecipe, onDismiss }: JumpBackRowProps)
 
   const renderRightActions = useCallback(
     (_progress: SharedValue<number>, translation: SharedValue<number>) => (
-      <SwipeAction
-        label={t('common.dismiss')}
-        icon="xmark"
-        color={colors.gray}
+      <HideAction
+        label={t('home.hideJumpBack')}
         translation={translation}
         armed={armed}
         onBindTranslation={handleBindTranslation}
@@ -130,6 +133,7 @@ const JumpBackInCard = ({ recipes }: { recipes: RecipeOut[] }) => {
   const router = useRouter()
   const { activity } = useRecentActivity()
   const { dismiss } = useRecentActivityWriters()
+  const { listEntering, listLayout, rowExiting } = useMotion()
   const swipeCoordinator = useCreateSwipeRowCoordinator()
 
   const recipesById = useMemo(() => new Map(recipes.map((recipe) => [recipe.id, recipe])), [recipes])
@@ -149,14 +153,10 @@ const JumpBackInCard = ({ recipes }: { recipes: RecipeOut[] }) => {
     [router],
   )
 
-  const handleDismiss = useCallback((row: JumpBackRowData) => { void dismiss(row.kind, row.recipe.id) }, [dismiss])
-
-  const renderRow = useCallback(
-    (row: JumpBackRowData) => (
-      <JumpBackRow row={row} onOpen={handleOpen} onOpenRecipe={handleOpenRecipe} onDismiss={handleDismiss} />
-    ),
-    [handleOpen, handleOpenRecipe, handleDismiss],
-  )
+  const handleDismiss = useCallback((row: JumpBackRowData) => {
+    mediumHaptic()
+    void dismiss(row.kind, row.recipe.id)
+  }, [dismiss])
 
   if (rows.length === 0) return null
 
@@ -165,14 +165,13 @@ const JumpBackInCard = ({ recipes }: { recipes: RecipeOut[] }) => {
       <View>
         <SectionHeader title={t('home.jumpBackIn')} />
         <View style={styles.jumpSection}>
-          <Card style={styles.jumpCard}>
-            <CardRowList
-              items={rows}
-              keyExtractor={keyExtractor}
-              renderItem={renderRow}
-              dividerStyle={styles.jumpDivider}
-            />
-          </Card>
+          <View style={styles.jumpList}>
+            {rows.map((row) => (
+              <Animated.View key={row.key} entering={listEntering} layout={listLayout} exiting={rowExiting}>
+                <JumpBackRow row={row} onOpen={handleOpen} onOpenRecipe={handleOpenRecipe} onDismiss={handleDismiss} />
+              </Animated.View>
+            ))}
+          </View>
         </View>
       </View>
     </SwipeRowCoordinatorContext.Provider>
