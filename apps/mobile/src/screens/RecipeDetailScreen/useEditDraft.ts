@@ -10,6 +10,8 @@ import { useDraftMutators } from './useDraftMutators'
 import { useThumbnailPicker } from './useThumbnailPicker'
 import { showRecipeChangedAlert, useRecipeEditLock } from './useRecipeEditLock'
 
+const BACKGROUND_GRACE_MS = 30_000
+
 export const useEditDraft = ({
   recipe,
   recipeId,
@@ -43,6 +45,11 @@ export const useEditDraft = ({
   const backgroundedRef = useRef(false)
   // Unsaved draft kept in memory when the app was backgrounded mid-edit; restored on the next Edit if the recipe is unchanged.
   const keptDraftRef = useRef<{ draft: EditDraft; editVersion: number } | null>(null)
+  // When the app went to background while editing (grace period start); null when not in a grace period.
+  const backgroundAtRef = useRef<number | null>(null)
+  // Bumped on every background so an in-flight return-from-background re-check can tell it is stale.
+  const backgroundEpochRef = useRef(0)
+  const recheckInFlightRef = useRef(false)
   const handleThumbnailUploaded = useCallback(
     (url: string) => setDraft((prev) => prev && { ...prev, thumbnail_url: url }),
     [],
@@ -112,21 +119,83 @@ export const useEditDraft = ({
       keptDraftRef.current = { draft: current, editVersion }
     }
     Keyboard.dismiss()
+    backgroundAtRef.current = null
     editingRef.current = false
     setEditing(false)
     lock.release()
   }, [lock])
 
+  // Back in the app within the grace period: re-take the lock and make sure the recipe didn't change meanwhile.
+  const resumeAfterBackground = useCallback(async () => {
+    if (recheckInFlightRef.current) return
+    recheckInFlightRef.current = true
+    const epoch = backgroundEpochRef.current
+    const isStale = () => backgroundEpochRef.current !== epoch || !editingRef.current
+    try {
+      const result = await lock.reacquire()
+      if (isStale()) return
+      if (result.status === 'locked') {
+        lock.showLockedAlert(result.conflict)
+        leaveEditingForBackground()
+        return
+      }
+      if (result.status === 'acquired') {
+        let latest: RecipeOut | null = null
+        try {
+          latest = await api.fetchRecipe(recipeId)
+        } catch {
+          // Network trouble: keep editing; the PUT's expected_edit_version and lock check still protect the recipe.
+        }
+        if (isStale()) return
+        if (latest && latest.edit_version !== lock.expectedVersionRef.current) {
+          qc.setQueryData<RecipeOut[]>(['recipes'], (prev) =>
+            prev ? prev.map((r) => (r.id === latest.id ? latest : r)) : prev,
+          )
+          exitEditing()
+          Alert.alert(t('recipes.unsavedChangesDiscardedTitle'), t('recipes.unsavedChangesDiscardedMessage'))
+          return
+        }
+      }
+      lock.resumeKeepalives()
+    } finally {
+      recheckInFlightRef.current = false
+      // A background/active flip that arrived mid-check was skipped; handle the pending return now.
+      if (backgroundAtRef.current !== null && AppState.currentState === 'active') void handleReturnRef.current()
+    }
+  }, [lock, api, recipeId, qc, exitEditing, t, leaveEditingForBackground])
+
+  const handleReturn = useCallback(() => {
+    const backgroundAt = backgroundAtRef.current
+    if (backgroundAt === null || !editingRef.current || recheckInFlightRef.current) return
+    backgroundAtRef.current = null
+    if (Date.now() - backgroundAt >= BACKGROUND_GRACE_MS) {
+      leaveEditingForBackground()
+      return
+    }
+    void resumeAfterBackground()
+  }, [leaveEditingForBackground, resumeAfterBackground])
+  const handleReturnRef = useRef(handleReturn)
+  handleReturnRef.current = handleReturn
+
   useEffect(() => {
     const subscription = AppState.addEventListener('change', (state) => {
+      if (state === 'active') {
+        handleReturnRef.current()
+        return
+      }
       if (state !== 'background') return
       backgroundedRef.current = true
+      backgroundEpochRef.current += 1
+      if (!editingRef.current) return
       // A save in flight settles first; its failure path leaves editing for the background itself.
       if (savingRef.current) return
-      leaveEditingForBackground()
+      // Keep editing for a grace period; stop keepalives (no timer is relied on) so the lock lapses on its TTL.
+      Keyboard.dismiss()
+      lock.pauseKeepalives()
+      backgroundAtRef.current = Date.now()
     })
     return () => subscription.remove()
-  }, [leaveEditingForBackground])
+  }, [lock])
 
   const autoEditAppliedRef = useRef(false)
   useEffect(() => {

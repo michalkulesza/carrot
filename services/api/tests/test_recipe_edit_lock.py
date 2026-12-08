@@ -183,6 +183,50 @@ async def test_expired_lock_is_free(monkeypatch):
 
 
 @pytest.mark.asyncio
+async def test_same_client_reacquires_after_expiry(monkeypatch):
+    recipe, alice = make_recipe(), make_user("alice")
+    now = [1000.0]
+    monkeypatch.setattr(locks_module.time, "monotonic", lambda: now[0])
+
+    await lock(recipe, alice, "start")
+    now[0] += locks_module.LOCK_TTL_SECONDS + 1
+    assert not is_locked_for(recipe, alice, "web")
+
+    await lock(recipe, alice, "start")
+
+    assert is_locked_for(recipe, alice, "web")
+
+
+@pytest.mark.asyncio
+async def test_original_client_blocked_after_other_client_takes_expired_lock(monkeypatch):
+    recipe, alice, bob = make_recipe(), make_user("alice"), make_user("bob")
+    now = [1000.0]
+    monkeypatch.setattr(locks_module.time, "monotonic", lambda: now[0])
+
+    await lock(recipe, alice, "start")
+    now[0] += locks_module.LOCK_TTL_SECONDS + 1
+    await lock(recipe, bob, "start", client_id="web")
+
+    with pytest.raises(HTTPException) as error:
+        await lock(recipe, alice, "start")
+    assert error.value.detail == {"code": "recipe_locked", "editor": "bob", "same_user": False}
+
+
+@pytest.mark.asyncio
+async def test_start_within_ttl_refreshes_lock(monkeypatch):
+    recipe, alice = make_recipe(), make_user("alice")
+    now = [1000.0]
+    monkeypatch.setattr(locks_module.time, "monotonic", lambda: now[0])
+
+    await lock(recipe, alice, "start")
+    now[0] += locks_module.LOCK_TTL_SECONDS - 5
+    await lock(recipe, alice, "start")
+    now[0] += locks_module.LOCK_TTL_SECONDS - 5
+
+    assert is_locked_for(recipe, alice, "web")
+
+
+@pytest.mark.asyncio
 async def test_missing_client_id_is_treated_as_distinct_client():
     recipe, alice = make_recipe(), make_user("alice")
 

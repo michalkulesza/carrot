@@ -44,6 +44,8 @@ export const useRecipeEditLock = ({
 }) => {
   const expectedVersionRef = useRef<number | null>(null)
   const lockAlertShownRef = useRef(false)
+  // While paused (app backgrounded) keepalives are skipped so the server lock can lapse on its TTL.
+  const pausedRef = useRef(false)
   const editingRef = useRef(editing)
   editingRef.current = editing
 
@@ -95,10 +97,36 @@ export const useRecipeEditLock = ({
     void api.setRecipeEditLock(recipeId, 'stop').catch(() => undefined)
   }, [api, recipeId])
 
+  const pauseKeepalives = useCallback(() => {
+    pausedRef.current = true
+  }, [])
+
+  const resumeKeepalives = useCallback(() => {
+    pausedRef.current = false
+  }, [])
+
+  // Silently re-takes the lock after a background pause; the caller decides what a conflict means.
+  const reacquire = useCallback(async (): Promise<
+    { status: 'acquired' } | { status: 'locked'; conflict: { editor: string; sameUser: boolean } } | { status: 'failed' }
+  > => {
+    try {
+      await api.setRecipeEditLock(recipeId, 'start')
+      return { status: 'acquired' }
+    } catch (error) {
+      const conflict = getConflictInfo(error)
+      if (conflict?.code === 'recipe_locked') return { status: 'locked', conflict }
+      reportUnexpectedError(error, 'recipeEditLock')
+      return { status: 'failed' }
+    }
+  }, [api, recipeId])
+
   useEffect(() => {
     if (!editing) return
 
-    const interval = setInterval(() => void sendLockAction('keepalive'), KEEPALIVE_INTERVAL_MS)
+    pausedRef.current = false
+    const interval = setInterval(() => {
+      if (!pausedRef.current) void sendLockAction('keepalive')
+    }, KEEPALIVE_INTERVAL_MS)
 
     return () => clearInterval(interval)
   }, [editing, sendLockAction])
@@ -108,7 +136,16 @@ export const useRecipeEditLock = ({
   }, [release])
 
   return useMemo(
-    () => ({ expectedVersionRef, acquire, release, showLockedAlert, reportUnexpectedError }),
-    [acquire, release, showLockedAlert],
+    () => ({
+      expectedVersionRef,
+      acquire,
+      release,
+      pauseKeepalives,
+      resumeKeepalives,
+      reacquire,
+      showLockedAlert,
+      reportUnexpectedError,
+    }),
+    [acquire, release, pauseKeepalives, resumeKeepalives, reacquire, showLockedAlert],
   )
 }

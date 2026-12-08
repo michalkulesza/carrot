@@ -46,10 +46,13 @@ client keepalive). Meal plan, households and settings have no edit locks.
 - Backend: every recipe write that changes data the edit draft covers, or deletes the recipe, returns
   `409 recipe_locked` while another client holds the lock (today only `PUT /api/recipes/{id}` does).
   Per-user state (favourite) and household sharing are not blocked.
-- Mobile: on AppState `background` while editing, keep the draft in memory (saving a half-edited recipe
-  is not safe), release the lock and leave edit mode. Remove today's re-acquire on `active`. The next
-  time the user taps Edit and gets the lock, restore the kept draft if the recipe's `edit_version` is
-  unchanged; if it changed, drop the draft and say so.
+- Mobile: on AppState `background` while editing, keep edit mode and the draft but stop keepalives (the lock
+  then lapses on its 15 s TTL; no timer is relied on while backgrounded). On return to `active`: within a 30 s
+  grace period, silently re-acquire the lock and compare the server's `edit_version` with the one the edit
+  started from; unchanged resumes editing, changed drops the draft and says so, a `recipe_locked` conflict
+  falls back. After 30 s (or on that fallback) keep the dirty draft in memory, release the lock and leave edit
+  mode; the next time the user taps Edit and gets the lock, restore the kept draft if `edit_version` is
+  unchanged, otherwise drop it and say so. Today's re-acquire on `active` is replaced by this flow.
 - Expiry backstop: the recipe lock is never shown live to others (they find out when they try to edit),
   so the lazy TTL check on each request is enough; no broadcast is needed.
 
