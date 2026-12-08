@@ -21,7 +21,6 @@ export const DIM_MS = 250
 export const FOCUS_UNDERLINE_MS = 150
 export const LONG_PRESS_MS = 250
 export const DRAG_SNAP_MS = 200
-export const SWIPE_OFF_MS = 180
 export const DROP_SPACE_MS = 200
 export const DRAG_MOVE_REARM_MS = 400
 export const ADD_MOVE_HOLD_MS = 1000

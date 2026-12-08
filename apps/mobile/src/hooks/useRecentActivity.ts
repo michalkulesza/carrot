@@ -2,10 +2,13 @@ import { useCallback } from 'react'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import {
   clearCookSession as clearStoredCookSession,
+  dismissRecentActivity,
   readRecentActivity,
   writeCookSession,
+  withoutDismissed,
   writeLastViewed,
   type CookSession,
+  type DismissKind,
   type RecentActivity,
 } from '../storage/recentActivity'
 
@@ -68,5 +71,18 @@ export const useRecentActivityWriters = () => {
     [getCurrent, publish],
   )
 
-  return { setCookSession, clearCookSession, setLastViewed }
+  const dismiss = useCallback(
+    async (kind: DismissKind, recipeId: string) => {
+      const current = getCurrent()
+      if (current) {
+        const next = withoutDismissed(current, kind, recipeId)
+        if (next !== current) publish(next)
+      }
+
+      publish(await dismissRecentActivity(kind, recipeId))
+    },
+    [getCurrent, publish],
+  )
+
+  return { setCookSession, clearCookSession, setLastViewed, dismiss }
 }

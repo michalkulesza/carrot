@@ -20,8 +20,6 @@ const UNDERLINE_HEIGHT = 1.5
 const LIFT_SHADOW_OPACITY = 0.12
 const LIFT_SHADOW_RADIUS = 8
 
-export const DELETE_ACTION_WIDTH = 72
-
 const CHECKBOX_SLOP_Y = (ROW_MIN_HEIGHT - CIRCLE_SIZE) / 2
 
 export const checkboxHitSlop = { top: CHECKBOX_SLOP_Y, bottom: CHECKBOX_SLOP_Y, left: space.lg, right: space.md / 2 }
@@ -115,8 +113,6 @@ export const styles = StyleSheet.create({
     height: UNDERLINE_HEIGHT,
     backgroundColor: palette.action,
   },
-  deleteAction: { flexDirection: 'row', overflow: 'hidden', backgroundColor: palette.error },
-  deleteActionHit: { width: DELETE_ACTION_WIDTH, alignItems: 'center', justifyContent: 'center' },
 
   addRow: { paddingHorizontal: space.lg, paddingBottom: space.sm },
   addButton: {

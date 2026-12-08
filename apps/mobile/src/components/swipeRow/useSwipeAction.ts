@@ -2,42 +2,41 @@ import { useCallback, useEffect, useMemo, useRef } from 'react'
 import type { LayoutChangeEvent } from 'react-native'
 import { Gesture } from 'react-native-gesture-handler'
 import type { SwipeableMethods } from 'react-native-gesture-handler/ReanimatedSwipeable'
-import { runOnJS, useReducedMotion, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated'
-import { selectionHaptic } from '../../components/ui/haptics'
-import type { RowPhase } from './helpers'
-import { COLLAPSE_EASING, SWIPE_OFF_MS } from './motion'
-import { DELETE_ACTION_WIDTH } from './styles'
+import { Easing, runOnJS, useReducedMotion, useSharedValue, withTiming, type SharedValue } from 'react-native-reanimated'
+import { selectionHaptic } from '../ui/haptics'
 import { useSwipeRowCoordinator } from './SwipeRowCoordinator'
 
-// An open row arms the delete once the drag passes the larger of half the row or the action plus this extra travel.
+export const SWIPE_ACTION_WIDTH = 72
+const SWIPE_OFF_MS = 180
+const SWIPE_OFF_EASING = Easing.in(Easing.quad)
+
+// An open row arms the action once the drag passes the larger of half the row or the action plus this extra travel.
 const ARM_ROW_FRACTION = 0.5
 const ARM_EXTRA_DISTANCE = 80
 const SWIPE_ACTIVE_OFFSET = 10
 
 const armDistance = (rowWidth: number) => {
   'worklet'
-  return Math.max(rowWidth * ARM_ROW_FRACTION, DELETE_ACTION_WIDTH + ARM_EXTRA_DISTANCE)
+  return Math.max(rowWidth * ARM_ROW_FRACTION, SWIPE_ACTION_WIDTH + ARM_EXTRA_DISTANCE)
 }
 
-const isCollapsingPhase = (phase: RowPhase) => phase === 'collapsing' || phase === 'removing'
-
-interface UseSwipeToDeleteParams {
+interface UseSwipeActionParams {
   id: string
   enabled: boolean
-  phase: RowPhase
-  onDelete: (id: string) => void
+  collapsing: boolean
+  onAction: (id: string) => void
 }
 
-export const useSwipeToDelete = ({ id, enabled, phase, onDelete }: UseSwipeToDeleteParams) => {
+export const useSwipeAction = ({ id, enabled, collapsing, onAction }: UseSwipeActionParams) => {
   const reduceMotion = useReducedMotion()
   const coordinator = useSwipeRowCoordinator()
   const swipeableRef = useRef<SwipeableMethods>(null)
   const translationRef = useRef<SharedValue<number> | null>(null)
   const swipeActiveRef = useRef(false)
   const openRef = useRef(false)
-  const deleteRequestedRef = useRef(false)
+  const actionRequestedRef = useRef(false)
   const rowWidthRef = useRef(0)
-  const previousPhaseRef = useRef(phase)
+  const previousCollapsingRef = useRef(collapsing)
   const rowWidth = useSharedValue(0)
   const open = useSharedValue(false)
   const startedOpen = useSharedValue(false)
@@ -50,42 +49,42 @@ export const useSwipeToDelete = ({ id, enabled, phase, onDelete }: UseSwipeToDel
     },
   }), [coordinator, id])
 
-  // A failed delete brings the row back (collapsing -> expanding); undo the swipe state so it is visible and retryable.
+  // A failed action brings the row back (collapsing -> expanding); undo the swipe state so it is visible and retryable.
   useEffect(() => {
-    const previous = previousPhaseRef.current
-    previousPhaseRef.current = phase
-    if (!isCollapsingPhase(previous) || isCollapsingPhase(phase)) return
+    const previous = previousCollapsingRef.current
+    previousCollapsingRef.current = collapsing
+    if (!previous || collapsing) return
 
     swipeableRef.current?.reset()
     swipeActiveRef.current = false
     openRef.current = false
-    deleteRequestedRef.current = false
+    actionRequestedRef.current = false
     open.value = false
     armed.value = false
     committed.value = false
-  }, [phase, open, armed, committed])
+  }, [collapsing, open, armed, committed])
 
-  const requestDelete = useCallback(() => {
-    if (deleteRequestedRef.current) return
+  const requestAction = useCallback(() => {
+    if (actionRequestedRef.current) return
 
-    deleteRequestedRef.current = true
-    onDelete(id)
-  }, [id, onDelete])
+    actionRequestedRef.current = true
+    onAction(id)
+  }, [id, onAction])
 
   const handleFullSwipe = useCallback(() => {
-    if (deleteRequestedRef.current) return
+    if (actionRequestedRef.current) return
 
     const translation = translationRef.current
     if (reduceMotion || !translation) {
-      requestDelete()
+      requestAction()
       return
     }
 
-    deleteRequestedRef.current = true
-    translation.value = withTiming(-rowWidthRef.current, { duration: SWIPE_OFF_MS, easing: COLLAPSE_EASING }, () => {
-      runOnJS(onDelete)(id)
+    actionRequestedRef.current = true
+    translation.value = withTiming(-rowWidthRef.current, { duration: SWIPE_OFF_MS, easing: SWIPE_OFF_EASING }, () => {
+      runOnJS(onAction)(id)
     })
-  }, [reduceMotion, requestDelete, onDelete, id])
+  }, [reduceMotion, requestAction, onAction, id])
 
   // Runs beside the swipeable's own pan: the swipeable decides open/close, this one decides whether the release is armed.
   const fullSwipeGesture = useMemo(() => Gesture.Pan()
@@ -98,7 +97,7 @@ export const useSwipeToDelete = ({ id, enabled, phase, onDelete }: UseSwipeToDel
     .onUpdate((event) => {
       if (!startedOpen.value) return
 
-      const nextArmed = -DELETE_ACTION_WIDTH + event.translationX < -armDistance(rowWidth.value)
+      const nextArmed = -SWIPE_ACTION_WIDTH + event.translationX < -armDistance(rowWidth.value)
       if (nextArmed === armed.value) return
 
       armed.value = nextArmed
@@ -147,7 +146,7 @@ export const useSwipeToDelete = ({ id, enabled, phase, onDelete }: UseSwipeToDel
     swipeActiveRef,
     armed,
     fullSwipeGesture,
-    requestDelete,
+    requestAction,
     handleRowLayout,
     handleBindTranslation,
     handleOpenStartDrag,

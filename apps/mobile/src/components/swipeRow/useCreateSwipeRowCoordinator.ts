@@ -1,7 +1,7 @@
 import { useMemo, useRef } from 'react'
 import type { SwipeRowCoordinator, SwipeRowMethods } from './SwipeRowCoordinator'
 
-// Screen-level registry: lets at most one row keep its delete action revealed across every aisle card.
+// Screen-level registry: lets at most one row keep its action revealed across a screen's rows.
 export const useCreateSwipeRowCoordinator = (): SwipeRowCoordinator => {
   const rowsRef = useRef(new Map<string, SwipeRowMethods>())
 

@@ -7,8 +7,8 @@ import { GestureDetector } from 'react-native-gesture-handler'
 import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable'
 import { DraxHandle } from 'react-native-drax'
 import { AppText, Checkbox } from '../../components/ui'
+import { SwipeAction, useSwipeAction } from '../../components/swipeRow'
 import { palette } from '../../theme'
-import DeleteAction from './DeleteAction'
 import { displayItemText, isMovePhase, type RowPhase } from './helpers'
 import ItemTextEditor from './ItemTextEditor'
 import { freshEntering } from './motion'
@@ -16,7 +16,6 @@ import StrikeLines from './StrikeLines'
 import { checkboxHitSlop, styles } from './styles'
 import { useRowCollapse } from './useRowCollapse'
 import { useStrike } from './useStrike'
-import { useSwipeToDelete } from './useSwipeToDelete'
 
 interface ShoppingItemRowProps {
   id: string
@@ -53,6 +52,7 @@ const ShoppingItemRow = ({
   const { layout: strikeLayout, progress: strikeProgress, handleTextLayout } = useStrike({ completed, phase })
 
   const displayText = useMemo(() => displayItemText(text, t), [text, t])
+  const collapsing = phase === 'collapsing' || phase === 'removing'
   const locked = lockName !== undefined && !editing
   const interactive = !locked
   const {
@@ -60,7 +60,7 @@ const ShoppingItemRow = ({
     swipeActiveRef,
     armed,
     fullSwipeGesture,
-    requestDelete,
+    requestAction,
     handleRowLayout,
     handleBindTranslation,
     handleOpenStartDrag,
@@ -68,7 +68,7 @@ const ShoppingItemRow = ({
     handleWillOpen,
     handleWillClose,
     handleClose,
-  } = useSwipeToDelete({ id, enabled: interactive, phase, onDelete })
+  } = useSwipeAction({ id, enabled: interactive, collapsing, onAction: onDelete })
   const lockLabel = lockName === undefined ? undefined : t('shoppingList.presenceEditing', { name: lockName })
   const checkboxLabel = t('shoppingList.gotItLabel', { item: displayText })
   const textLabel = lockLabel ?? displayText
@@ -90,15 +90,17 @@ const ShoppingItemRow = ({
 
   const renderRightActions = useCallback(
     (_progress: SharedValue<number>, translation: SharedValue<number>) => (locked ? null : (
-      <DeleteAction
+      <SwipeAction
         label={t('common.delete')}
+        icon="trash"
+        color={palette.error}
         translation={translation}
         armed={armed}
         onBindTranslation={handleBindTranslation}
-        onPress={requestDelete}
+        onPress={requestAction}
       />
     )),
-    [locked, t, armed, handleBindTranslation, requestDelete],
+    [locked, t, armed, handleBindTranslation, requestAction],
   )
 
   return (
@@ -144,7 +146,7 @@ const ShoppingItemRow = ({
                         accessibilityLabel={textLabel}
                         accessibilityHint={editHint}
                         accessibilityActions={accessibilityActions}
-                        onAccessibilityAction={requestDelete}
+                        onAccessibilityAction={requestAction}
                       >
                         <AppText variant="bodyLarge" onTextLayout={handleTextLayout}>{displayText}</AppText>
                         {strikeLayout ? <StrikeLines layout={strikeLayout} progress={strikeProgress} /> : null}
