@@ -4,7 +4,7 @@ from __future__ import annotations
 
 import json
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from decimal import Decimal, InvalidOperation, ROUND_HALF_UP
 
 from bs4 import BeautifulSoup, NavigableString, Tag
@@ -48,6 +48,10 @@ class Block:
     links: tuple[tuple[str, str, int, int], ...] = ()
     references: tuple[EvidenceReference, ...] = ()
     link_references: tuple[EvidenceReference, ...] = ()
+    # Set only by the table-layout pass: a section the page layout implies
+    # even though the heading wording is not in the section lexicon.
+    section_hint: str | None = None
+    component_label: bool = False
 
 
 @dataclass
@@ -69,10 +73,23 @@ class RecipeEvidenceExtractor:
             return recipe
         blocks, title, title_reference = _html_blocks(source)
         yield_text, yield_references, total_time_minutes, total_time_text, total_time_references, nutrition = _html_metadata(source)
-        recipe = _extract(blocks, title, title_reference, allow_unheaded=False, yield_text=yield_text,
-                          yield_servings=parse_yield_servings(yield_text, allow_unlabelled=True),
-                          yield_references=yield_references, total_time_minutes=total_time_minutes,
-                          total_time_text=total_time_text, total_time_references=total_time_references, nutrition=nutrition)
+
+        def extract(candidate_blocks: list[Block]) -> ExtractedRecipe:
+            return _extract(candidate_blocks, title, title_reference, allow_unheaded=False, yield_text=yield_text,
+                            yield_servings=parse_yield_servings(yield_text, allow_unlabelled=True),
+                            yield_references=yield_references, total_time_minutes=total_time_minutes,
+                            total_time_text=total_time_text, total_time_references=total_time_references, nutrition=nutrition)
+
+        recipe = extract(blocks)
+        if not _has_recipe_facts(recipe):
+            # Older sites lay the recipe out as a table whose <th> cells are the
+            # section labels. Only consulted when the heading pass found nothing,
+            # so pages that already extract are unaffected.
+            table_blocks = _table_layout_blocks(source)
+            if table_blocks is not None:
+                table_recipe = extract(table_blocks)
+                if _has_recipe_facts(table_recipe):
+                    recipe = table_recipe
         return recipe.model_copy(update={"notes": extract_source_notes(source.content)})
 
     async def extract_text(self, source: ExtractionInput) -> ExtractedRecipe:
@@ -118,7 +135,7 @@ def _extract(
             section = None
             section_heading_level = None
             continue
-        kind = heading_kind(block.text) if block.kind == "heading" else None
+        kind = (block.section_hint or heading_kind(block.text)) if block.kind == "heading" else None
         if kind == "stop":
             section = None
             section_heading_level = None
@@ -413,6 +430,7 @@ def _is_component_label(block: Block) -> bool:
     if block.kind != "item" or len(block.text) > 80:
         return False
     return (
+        block.component_label or
         (block.text.endswith(":") and not re.search(r"\d", block.text))
         or bool(re.fullmatch(r"for the\s+.+", block.text, re.IGNORECASE))
         or block.text.casefold().startswith("for topping")
@@ -559,6 +577,76 @@ def _html_blocks(source: ExtractionInput) -> tuple[list[Block], str | None, list
     if structured_title is not None:
         title, title_references = structured_title, structured_title_references
     return blocks, title, title_references
+
+
+def _has_recipe_facts(recipe: ExtractedRecipe) -> bool:
+    return any(component.ingredients or component.steps for component in recipe.components)
+
+
+_TABLE_HEADING_LEVEL = 6
+
+
+def _table_layout_blocks(source: ExtractionInput) -> list[Block] | None:
+    """Re-read a page whose recipe sits in a table with <th> section labels.
+
+    For example ciasta.net: ``<th>Składniki:</th>`` then a ``<td>`` holding the
+    ingredient list, then ``<th>Przepis na ciasto:</th>`` / ``<td>`` method text.
+    Header cells become headings; once a table has an ingredients header, its
+    later colon-terminated headers are method sections, and leaving the table
+    ends the recipe. Cells that wrap list
+    items or paragraphs are skipped because those children are the facts, and a
+    list item that is entirely bold text (``<li><b>CIASTO</b></li>``) names an
+    ingredient group. Returns None when no table has an ingredients header.
+    """
+
+    blocks, _, _ = _html_blocks(source)
+    soup = BeautifulSoup(source.content, "html.parser")
+    root = soup.body or soup
+    ingredient_tables = {
+        _node_path(table) for table in root.find_all("table")
+        if any(heading_kind(header.get_text(" ", strip=True)) == "ingredients" for header in table.find_all("th"))
+    }
+    if not ingredient_tables:
+        return None
+    tags_by_path = {_node_path(tag): tag for tag in root.find_all(["th", "td", "li"])}
+    rewritten: list[Block] = []
+    seen_ingredients: set[str] = set()
+    inside_recipe_table = False
+    for block in blocks:
+        tag = tags_by_path.get(block.path or "")
+        table = tag.find_parent("table") if tag is not None else None
+        table_path = _node_path(table) if table is not None else None
+        if tag is None or table_path not in ingredient_tables:
+            if inside_recipe_table:
+                # The table holds the whole recipe; tags and related-recipe
+                # links after it must not continue its last section.
+                rewritten.append(Block("", "heading", _TABLE_HEADING_LEVEL, section_hint="stop"))
+                inside_recipe_table = False
+            rewritten.append(block)
+            continue
+        inside_recipe_table = True
+        if tag.name in {"td", "th"} and tag.find(["li", "p"]):
+            continue
+        if tag.name == "th":
+            kind = heading_kind(block.text)
+            hint = None
+            if kind == "ingredients":
+                seen_ingredients.add(table_path)
+            elif kind is None and table_path in seen_ingredients and block.text.endswith(":"):
+                hint = "instructions"
+            rewritten.append(replace(block, kind="heading", heading_level=_TABLE_HEADING_LEVEL, section_hint=hint))
+            continue
+        if tag.name == "li":
+            emphasis = tag.find(["b", "strong"])
+            if (
+                emphasis is not None
+                and normalize_evidence_text(emphasis.get_text(" ", strip=True)) == block.text
+                and not re.search(r"\d", block.text)
+            ):
+                rewritten.append(replace(block, component_label=True))
+                continue
+        rewritten.append(block)
+    return rewritten
 
 
 def _ploetzblog_recipe(source: ExtractionInput) -> ExtractedRecipe | None:
