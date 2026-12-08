@@ -28,6 +28,8 @@ interface UseSwipeActionParams {
   // Lets a long swipe from the closed state arm the action, not just a second swipe on an open row.
   armFromClosed?: boolean
   actionWidth?: number
+  // Fires once when the action is revealed from closed (not for a full swipe, which stays armed).
+  onReveal?: () => void
 }
 
 export const useSwipeAction = ({
@@ -37,6 +39,7 @@ export const useSwipeAction = ({
   onAction,
   armFromClosed = false,
   actionWidth = SWIPE_ACTION_WIDTH,
+  onReveal,
 }: UseSwipeActionParams) => {
   const reduceMotion = useReducedMotion()
   const coordinator = useSwipeRowCoordinator()
@@ -141,9 +144,11 @@ export const useSwipeAction = ({
   const handleCloseStartDrag = useCallback(() => { swipeActiveRef.current = true }, [])
 
   const handleWillOpen = useCallback(() => {
+    const wasOpen = openRef.current
     openRef.current = true
     open.value = true
-  }, [open])
+    if (!wasOpen && !armed.value) onReveal?.()
+  }, [open, armed, onReveal])
 
   const handleWillClose = useCallback(() => {
     openRef.current = false

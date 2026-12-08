@@ -12,7 +12,7 @@ import {
   useCreateSwipeRowCoordinator,
   useSwipeAction,
 } from '../../components/swipeRow'
-import { lightHaptic, mediumHaptic } from '../../components/ui/haptics'
+import { heavyHaptic, lightHaptic } from '../../components/ui/haptics'
 import { useRecentActivity, useRecentActivityWriters } from '../../hooks/useRecentActivity'
 import { useMotion } from '../../theme'
 import HideAction, { HIDE_ACTION_WIDTH } from './HideAction'
@@ -55,6 +55,7 @@ const JumpBackRow = ({ row, onOpen, onOpenRecipe, onDismiss }: JumpBackRowProps)
     onAction: handleAction,
     armFromClosed: true,
     actionWidth: HIDE_ACTION_WIDTH,
+    onReveal: lightHaptic,
   })
   const accessibilityActions = useMemo(() => [{ name: 'dismiss', label: t('home.hideJumpBack') }], [t])
 
@@ -154,7 +155,7 @@ const JumpBackInCard = ({ recipes }: { recipes: RecipeOut[] }) => {
   )
 
   const handleDismiss = useCallback((row: JumpBackRowData) => {
-    mediumHaptic()
+    heavyHaptic()
     void dismiss(row.kind, row.recipe.id)
   }, [dismiss])
 

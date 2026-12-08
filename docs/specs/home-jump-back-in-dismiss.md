@@ -79,7 +79,9 @@ Design source: the "J2 · Better swipe" artboard in the design canvas (`Mobile -
   The shared hook gets a backwards-compatible `armFromClosed` option (default `false`, so the shopping list is
   unchanged) and an `actionWidth` option (default 72).
 - **Haptics:** selection tick each time the drag crosses the arm threshold (both ways, existing behaviour);
-  a medium impact when the row is actually removed (tile tap, full swipe or VoiceOver action).
+  a light impact once when a short swipe settles open and reveals the Hide tile (not on a full swipe, and not
+  again when an already-open row settles open); a heavy impact when the row is actually removed (tile tap,
+  full swipe or VoiceOver action).
 - **No bounce:** the springs came from the row enter/layout animations (`rowEnter` / `rowLayout`, spring-based
   in `theme/motion.ts`). The Jump back in rows now use the timing-based `listEntering` / `listLayout` and the
   timing-based `rowExiting`. The swipeable's own spring already clamps overshoot.
