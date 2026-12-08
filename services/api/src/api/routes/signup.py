@@ -133,13 +133,6 @@ async def _issue_token_response(user: User, extra: dict | None = None) -> JSONRe
     return await issue_auth_response(user, extra)
 
 
-def _account_exists_error(user: User) -> HTTPException:
-    return HTTPException(
-        status_code=400,
-        detail="ACCOUNT_EXISTS_GOOGLE" if user.google_account else "ACCOUNT_EXISTS",
-    )
-
-
 # The request-*-code endpoints answer identically whether or not an account exists for the
 # email (no enumeration); account-specific outcomes are only revealed once the caller has
 # proven control of the inbox by entering the emailed code.
@@ -157,8 +150,8 @@ async def request_signup_code(body: RequestSignupCodeRequest) -> dict:
     return {"detail": "ok", "code_pending": False}
 
 
-@router.post("/verify-signup-code", status_code=200, dependencies=[Depends(limit_code_verify)])
-async def verify_signup_code(body: VerifySignupCodeRequest) -> dict:
+@router.post("/verify-signup-code", status_code=200, response_model=None, dependencies=[Depends(limit_code_verify)])
+async def verify_signup_code(body: VerifySignupCodeRequest) -> dict | JSONResponse:
     email = body.email.lower().strip()
 
     async with async_session_maker() as session:
@@ -166,10 +159,15 @@ async def verify_signup_code(body: VerifySignupCodeRequest) -> dict:
 
         existing_user_result = await session.execute(select(User).where(User.email == email))
         existing_user = existing_user_result.scalar_one_or_none()
-        if existing_user is not None:
-            raise _account_exists_error(existing_user)
 
-    return {"token": _encode_signup_token(email)}
+    # The code proved control of the inbox, so an existing account (password or Google)
+    # is signed straight in, exactly like verify-email-code.
+    if existing_user is not None:
+        if not existing_user.is_active:
+            raise HTTPException(status_code=400, detail="LOGIN_BAD_CREDENTIALS")
+        return await _issue_token_response(existing_user, {"status": "signed_in"})
+
+    return {"status": "signup_required", "token": _encode_signup_token(email)}
 
 
 @router.post("/request-email-code", status_code=200, dependencies=[Depends(limit_code_request)])

@@ -1,6 +1,7 @@
 import { type FormEvent, useCallback, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { getRateLimitMessage } from '@carrot/shared/api/errors'
 import { useAuth } from '../context/AuthContext'
 import AuthLayout from '../components/Auth/AuthLayout'
 import AuthHeading from '../components/Auth/AuthHeading'
@@ -40,6 +41,11 @@ const LoginPage = () => {
         await login(email, password)
         navigate(nextPath, { replace: true })
       } catch (err) {
+        const rateLimit = getRateLimitMessage(err)
+        if (rateLimit) {
+          setError(t(rateLimit.key, rateLimit.params))
+          return
+        }
         const fallbackMessage =
           err instanceof Error ? err.message : t('auth.loginFailed')
         const displayMessage =

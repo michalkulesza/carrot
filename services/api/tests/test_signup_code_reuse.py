@@ -1,10 +1,13 @@
 import hashlib
+import json
+import uuid
 from datetime import datetime, timedelta
 from types import SimpleNamespace
 
 import pytest
 from fastapi import HTTPException
 
+from api.auth_cookie import COOKIE_NAME
 from api.models import PendingSignup
 from api.routes import signup
 from api.routes.signup import (
@@ -137,12 +140,9 @@ async def test_resend_after_cooldown_replaces_code(env):
 
 
 @pytest.mark.asyncio
-@pytest.mark.parametrize(
-    ("google_account", "detail"),
-    [(False, "ACCOUNT_EXISTS"), (True, "ACCOUNT_EXISTS_GOOGLE")],
-)
-async def test_existing_account_is_only_revealed_after_code(env, google_account, detail):
-    env.user = SimpleNamespace(google_account=google_account)
+@pytest.mark.parametrize("google_account", [False, True])
+async def test_existing_account_is_signed_in_after_code(env, google_account):
+    env.user = SimpleNamespace(id=uuid.uuid4(), email=EMAIL, google_account=google_account, is_active=True)
 
     assert await _request() == {"detail": "ok", "code_pending": False}
     assert len(env.sent) == 1
@@ -151,9 +151,35 @@ async def test_existing_account_is_only_revealed_after_code(env, google_account,
         await verify_signup_code(VerifySignupCodeRequest(email=EMAIL, code="000000"))
     assert exc.value.detail == "SIGNUP_CODE_INVALID"
 
+    response = await verify_signup_code(VerifySignupCodeRequest(email=EMAIL, code=env.sent[0][1]))
+    body = json.loads(response.body)
+
+    assert body["status"] == "signed_in"
+    assert body["token_type"] == "bearer"
+    assert body["access_token"]
+    assert COOKIE_NAME in response.headers["set-cookie"]
+    assert "token" not in body
+
+
+@pytest.mark.asyncio
+async def test_deactivated_account_is_refused_after_code(env):
+    env.user = SimpleNamespace(id=uuid.uuid4(), email=EMAIL, google_account=False, is_active=False)
+
+    assert await _request() == {"detail": "ok", "code_pending": False}
+
     with pytest.raises(HTTPException) as exc:
         await verify_signup_code(VerifySignupCodeRequest(email=EMAIL, code=env.sent[0][1]))
-    assert exc.value.detail == detail
+    assert exc.value.detail == "LOGIN_BAD_CREDENTIALS"
+
+
+@pytest.mark.asyncio
+async def test_new_email_gets_signup_token(env):
+    await _request()
+
+    result = await verify_signup_code(VerifySignupCodeRequest(email=EMAIL, code=env.sent[0][1]))
+
+    assert result["status"] == "signup_required"
+    assert signup._decode_signup_token(result["token"]) == EMAIL
 
 
 @pytest.mark.asyncio

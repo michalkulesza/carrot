@@ -98,9 +98,8 @@ def test_showcase_login_is_rate_limited_per_ip_with_retry_after():
     assert blocked.status_code == 429
     assert 0 < int(blocked.headers["Retry-After"]) <= per_ip.window_seconds
 
-    # Another visitor's IP is unaffected, and so are non-showcase logins from the blocked IP.
+    # Another visitor's IP is unaffected.
     assert _login(client, SHOWCASE_EMAIL, ip="198.51.100.9").status_code == 400
-    assert _login(client, "someone@example.com").status_code == 400
 
 
 def test_showcase_login_account_cap_spans_ips(monkeypatch):
@@ -115,10 +114,14 @@ def test_showcase_login_account_cap_spans_ips(monkeypatch):
     assert _login(client, SHOWCASE_EMAIL, ip="192.0.2.99").status_code == 429
 
 
-def test_regular_login_is_never_limited():
+def test_showcase_account_cap_does_not_touch_other_accounts(monkeypatch):
+    monkeypatch.setitem(BUCKETS, LOGIN_BUCKET, showcase_limits.BucketLimits(
+        per_ip=(showcase_limits.Limit(100, 60),), per_account=(showcase_limits.Limit(1, 60),),
+    ))
     client = _login_client()
-    for _ in range(BUCKETS[LOGIN_BUCKET].per_ip[0].count + 5):
-        assert _login(client, "someone@example.com").status_code == 400
+    assert _login(client, SHOWCASE_EMAIL, ip="192.0.2.1").status_code == 400
+    assert _login(client, SHOWCASE_EMAIL, ip="192.0.2.2").status_code == 429
+    assert _login(client, "someone@example.com", ip="192.0.2.3").status_code == 400
 
 
 # ── Showcase cost caps ───────────────────────────────────────────────────────

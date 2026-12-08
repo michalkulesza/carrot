@@ -37,6 +37,7 @@ from api.routes.signup import router as signup_router
 from api.routes.tags import router as tags_router
 from api import showcase
 from api.auth_cookie import AuthCookieRenewalMiddleware
+from api.login_limits import login_guard
 from api.showcase_limits import showcase_login_guard
 from api.users import (
     UserCreate,
@@ -344,13 +345,13 @@ app.include_router(
     fastapi_users_instance.get_auth_router(auth_backend, requires_verification=True),
     prefix="/api/auth/cookie",
     tags=["auth"],
-    dependencies=[Depends(showcase_login_guard)],
+    dependencies=[Depends(login_guard), Depends(showcase_login_guard)],
 )
 app.include_router(
     fastapi_users_instance.get_auth_router(jwt_backend, requires_verification=True),
     prefix="/api/auth/jwt",
     tags=["auth"],
-    dependencies=[Depends(showcase_login_guard)],
+    dependencies=[Depends(login_guard), Depends(showcase_login_guard)],
 )
 me_router = APIRouter()
 

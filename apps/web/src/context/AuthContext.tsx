@@ -59,7 +59,7 @@ interface AuthContextValue {
     email: string,
     options?: { resend?: boolean }
   ) => Promise<{ codePending: boolean }>
-  verifySignupCode: (email: string, code: string) => Promise<void>
+  verifySignupCode: (email: string, code: string) => Promise<'signed_in' | 'signup_required'>
   completeSignup: (password: string, nickname?: string) => Promise<void>
   clearPendingSignup: () => void
   logout: () => Promise<void>
@@ -162,12 +162,29 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const verifySignupCode = useCallback(async (email: string, code: string) => {
     try {
-      const { token } = await apiVerifySignupCode(email, code)
+      const result = await apiVerifySignupCode(email, code)
+
+      if (result.status === 'signed_in') {
+        // The email already had an account: the response set the auth cookie.
+        localStorage.removeItem(PENDING_SIGNUP_KEY)
+        const u = await getMe()
+        setUser(u)
+        syncSentryUser(u)
+        syncAnalyticsUser(u)
+        setSignupEmail(null)
+        setSignupToken(null)
+        setSignupCodePending(false)
+
+        return 'signed_in'
+      }
+
       setSignupEmail(email)
-      setSignupToken(token)
+      setSignupToken(result.token)
       setSignupCodePending(false)
-      const pending: PendingSignup = { email, token }
+      const pending: PendingSignup = { email, token: result.token }
       localStorage.setItem(PENDING_SIGNUP_KEY, JSON.stringify(pending))
+
+      return 'signup_required'
     } catch (err) {
       const message = err instanceof Error ? err.message : ''
       if (CLEARING_VERIFY_ERRORS.includes(message)) {

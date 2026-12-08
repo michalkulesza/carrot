@@ -17,6 +17,7 @@ from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from api.auth_cookie import COOKIE_MAX_AGE, COOKIE_NAME, clear_auth_cookie, set_auth_cookie
 from api.config import settings
 from api.database import Base, get_async_session
+from api.login_limits import record_login_failure
 from api.services.apple import revoke_apple_refresh_token
 
 
@@ -66,6 +67,12 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
     async def validate_password(self, password: str, user) -> None:
         if len(password) < 8:
             raise InvalidPasswordException(reason="PASSWORD_TOO_SHORT")
+
+    async def authenticate(self, credentials):
+        user = await super().authenticate(credentials)
+        if user is None:
+            record_login_failure(credentials.username)
+        return user
 
     async def update(self, user_update, user, safe: bool = False, request=None):
         if user.email == SHOWCASE_EMAIL and (user_update.email or user_update.password):

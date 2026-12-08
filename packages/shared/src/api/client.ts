@@ -752,7 +752,7 @@ export const createApiClient = (config: ApiClientConfig) => {
   const verifySignupCode = async (
     email: string,
     code: string,
-  ): Promise<{ token: string }> => {
+  ): Promise<VerifyEmailCodeResult> => {
     const res = await rawFetch(
       `${baseUrl}/api/auth/verify-signup-code`,
       {
@@ -764,7 +764,16 @@ export const createApiClient = (config: ApiClientConfig) => {
       "verifySignupCode",
     );
     if (!res.ok) await throwCodeFlowError(res);
-    return res.json() as Promise<{ token: string }>;
+    // An email that already has an account is signed straight in once the code checks out.
+    const data = (await res.json()) as {
+      status?: "signed_in" | "signup_required";
+      access_token?: string;
+      token?: string;
+    };
+    if (data.status === "signed_in") {
+      return { status: "signed_in", accessToken: data.access_token ?? "" };
+    }
+    return { status: "signup_required", token: data.token ?? "" };
   };
 
   const requestEmailCode = async (
@@ -919,6 +928,7 @@ export const createApiClient = (config: ApiClientConfig) => {
       },
       "login",
     );
+    if (res.status === 429) throw rateLimitErrorFromResponse(res);
     if (!res.ok) {
       const data = (await res.json().catch(() => ({}))) as { detail?: unknown };
       throw new Error(parseAuthError(data.detail));

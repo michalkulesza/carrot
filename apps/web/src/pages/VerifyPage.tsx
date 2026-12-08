@@ -18,9 +18,6 @@ const ERROR_KEYS: Record<string, string> = {
   SIGNUP_CODE_INVALID: 'auth.codeInvalid',
   SIGNUP_CODE_EXPIRED: 'auth.codeExpired',
   SIGNUP_CODE_TOO_MANY_ATTEMPTS: 'auth.codeTooManyAttempts',
-  // Only revealed after the emailed code proves the visitor controls the inbox.
-  ACCOUNT_EXISTS: 'auth.accountExistsError',
-  ACCOUNT_EXISTS_GOOGLE: 'auth.accountExistsGoogleError',
 }
 
 const VerifyPage = () => {
@@ -80,10 +77,13 @@ const VerifyPage = () => {
     setLoading(true)
 
     try {
-      await verifySignupCode(signupEmail, code)
+      // Set before the call: a sign-in clears signupEmail, which must not bounce to /register.
+      leavingRef.current = true
+      const result = await verifySignupCode(signupEmail, code)
       setIsVerified(true)
-      navigate('/complete-profile', { replace: true })
+      navigate(result === 'signed_in' ? '/' : '/complete-profile', { replace: true })
     } catch (err) {
+      leavingRef.current = false
       const msg = err instanceof Error ? err.message : ''
       const rateLimit = getRateLimitMessage(err)
       setError(rateLimit ? t(rateLimit.key, rateLimit.params) : t(ERROR_KEYS[msg] ?? 'auth.invalidCode'))
