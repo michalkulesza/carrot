@@ -43,6 +43,7 @@ from api.models import (
 from api.routes.context import get_active_household_id, get_scope_key
 from api.services.embeddings import _vector_literal, generate_embedding, queue_recipe_embedding
 from api.services.orphan_cleanup import delete_orphan_recipes
+from api.services.thumbnail_cleanup import delete_unreferenced_thumbnail
 from api.services.recipe_edit_locks import recipe_edit_locks
 from api.services.related_recipes import add_related_recipes
 from api.services.monitoring import report_service_failure
@@ -67,6 +68,7 @@ from api.services.linked_recipes import (
 )
 from api.services.text_sanitizing import sanitize_recipe
 from api.taxonomy import RecipeTaxonomy, normalize_taxonomy
+from api.showcase_limits import AI_BUCKET, IMPORT_BUCKET, UPLOAD_BUCKET, showcase_quota
 from api.users import User, current_active_user, presence_nickname
 
 router = APIRouter(prefix="/recipes", tags=["recipes"])
@@ -461,25 +463,81 @@ async def export_recipes(
     )
 
 
-@router.post("/import")
+MAX_IMPORT_BYTES = 5 * 1024 * 1024
+MAX_IMPORT_ROWS = 1000
+_IMPORT_READ_CHUNK = 64 * 1024
+
+
+async def _read_import_body(file: UploadFile) -> bytes:
+    chunks: list[bytes] = []
+    total = 0
+    while chunk := await file.read(_IMPORT_READ_CHUNK):
+        total += len(chunk)
+        if total > MAX_IMPORT_BYTES:
+            raise HTTPException(
+                status_code=413,
+                detail=f"CSV file too large (max {MAX_IMPORT_BYTES // (1024 * 1024)} MB)",
+            )
+        chunks.append(chunk)
+    return b"".join(chunks)
+
+
+def _parse_import_int(row: dict, column: str, row_number: int) -> int | None:
+    value = (row.get(column) or "").strip()
+    if not value:
+        return None
+    try:
+        return int(value)
+    except ValueError:
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid CSV: row {row_number}, column '{column}' must be a whole number",
+        )
+
+
+def _parse_import_rows(raw: str) -> list[dict]:
+    reader = csv.DictReader(io.StringIO(raw))
+    try:
+        fieldnames = reader.fieldnames
+        if not fieldnames or "title" not in fieldnames:
+            raise HTTPException(status_code=400, detail="Invalid CSV: missing required columns")
+        rows: list[dict] = []
+        for row in reader:
+            if len(rows) >= MAX_IMPORT_ROWS:
+                raise HTTPException(
+                    status_code=413,
+                    detail=f"CSV has too many rows (max {MAX_IMPORT_ROWS})",
+                )
+            rows.append(row)
+    except csv.Error:
+        raise HTTPException(status_code=400, detail="Invalid CSV: file is malformed")
+    return rows
+
+
+@router.post("/import", dependencies=[Depends(showcase_quota(UPLOAD_BUCKET))])
 async def import_recipes(
     file: UploadFile = File(...),
     user: User = Depends(current_active_user),
     session: AsyncSession = Depends(get_async_session),
     household_id: uuid.UUID = Depends(get_active_household_id),
 ) -> dict:
-    content = await file.read()
+    content = await _read_import_body(file)
     try:
         raw = content.decode("utf-8-sig")
     except UnicodeDecodeError:
         raise HTTPException(status_code=400, detail="File must be UTF-8 encoded")
 
-    reader = csv.DictReader(io.StringIO(raw))
-    if not reader.fieldnames or "title" not in reader.fieldnames:
-        raise HTTPException(status_code=400, detail="Invalid CSV: missing required columns")
+    rows = _parse_import_rows(raw)
+
+    # Validate every row before inserting anything so a bad row fails the whole import.
+    parsed: list[tuple[dict, int | None, int | None]] = []
+    for index, row in enumerate(rows, start=2):  # row 1 is the header
+        servings = _parse_import_int(row, "servings", index)
+        kcal = _parse_import_int(row, "kcal_per_serving", index)
+        parsed.append((row, servings, kcal))
 
     count = 0
-    for row in reader:
+    for row, servings, kcal in parsed:
         try:
             components = json.loads(row.get("components") or "[]")
         except json.JSONDecodeError:
@@ -488,8 +546,8 @@ async def import_recipes(
         recipe = Recipe(
             author_id=user.id,
             title=row.get("title") or "Untitled",
-            servings=clamp_servings(int(row["servings"])) if row.get("servings") else None,
-            kcal_per_serving=int(row["kcal_per_serving"]) if row.get("kcal_per_serving") else None,
+            servings=clamp_servings(servings) if servings is not None else None,
+            kcal_per_serving=kcal,
             thumbnail_url=row.get("thumbnail_url") or None,
             creator_handle=row.get("creator_handle") or None,
             components=components,
@@ -548,7 +606,7 @@ async def list_my_recipes(
     ]
 
 
-@router.get("/search", response_model=list[RecipeOut])
+@router.get("/search", response_model=list[RecipeOut], dependencies=[Depends(showcase_quota(AI_BUCKET))])
 async def search_recipes(
     q: str = Query(min_length=3, max_length=300),
     limit: int | None = Query(default=None, ge=1, le=20),
@@ -869,9 +927,8 @@ async def update_recipe(
     await session.commit()
     await session.refresh(recipe)
 
-    if old_thumbnail_url and old_thumbnail_url != body.thumbnail_url and settings.r2_configured:
-        from api.services import r2
-        asyncio.create_task(asyncio.to_thread(r2.delete_image, old_thumbnail_url))
+    if old_thumbnail_url != body.thumbnail_url:
+        await delete_unreferenced_thumbnail(session, old_thumbnail_url)
 
     scope = get_scope_key("recipes", user.id, household_id)
     await broadcaster.publish(scope, {"type": "recipe_changed", "id": str(recipe.id)})
@@ -891,7 +948,7 @@ class SubstituteResponse(BaseModel):
     substitute: str
 
 
-@router.post("/{recipe_id}/substitutes", response_model=SubstituteResponse)
+@router.post("/{recipe_id}/substitutes", response_model=SubstituteResponse, dependencies=[Depends(showcase_quota(AI_BUCKET))])
 async def suggest_substitute(
     recipe_id: uuid.UUID,
     body: SubstituteRequest,
@@ -1102,7 +1159,7 @@ async def set_related_recipes(
     return [_build_recipe_out(recipe, favourite_ids, household_ids_map.get(recipe.id), viewer_allergens) for recipe in targets]
 
 
-@router.post("/{recipe_id}/linked-recipes", response_model=LinkedRecipeImportOut)
+@router.post("/{recipe_id}/linked-recipes", response_model=LinkedRecipeImportOut, dependencies=[Depends(showcase_quota(IMPORT_BUCKET))])
 async def import_linked_recipe_route(
     recipe_id: uuid.UUID,
     body: LinkedRecipeImportRequest,
@@ -1206,6 +1263,4 @@ async def delete_recipe(
         scope = get_scope_key("recipes", user.id, household_id)
         await broadcaster.publish(scope, {"type": "recipe_changed", "id": str(recipe_id)})
 
-    if thumbnail_url and settings.r2_configured:
-        from api.services import r2
-        asyncio.create_task(asyncio.to_thread(r2.delete_image, thumbnail_url))
+    await delete_unreferenced_thumbnail(session, thumbnail_url)

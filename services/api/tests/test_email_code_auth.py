@@ -7,6 +7,7 @@ from types import SimpleNamespace
 import pytest
 from fastapi import HTTPException
 
+from api.auth_cookie import COOKIE_NAME
 from api.models import InvitationStatus, PendingSignup
 from api.routes import signup
 from api.routes.signup import (
@@ -42,9 +43,13 @@ class FakeSession:
         return False
 
     async def execute(self, stmt):
+        if stmt.is_update:
+            row = self.store[EMAIL]
+            row.attempts += 1
+            return FakeResult(row.attempts)
         if stmt.is_delete:
-            self.store.pop(EMAIL, None)
-            return FakeResult(None)
+            removed = self.store.pop(EMAIL, None)
+            return FakeResult(None if removed is None else 1)
         entity = stmt.column_descriptions[0]["entity"]
         if entity is PendingSignup:
             return FakeResult(self.store.get(EMAIL))
@@ -93,10 +98,10 @@ async def _verify(code=CODE):
 
 
 @pytest.mark.asyncio
-async def test_request_for_new_email_reports_no_account(env):
+async def test_request_for_new_email_sends_code(env):
     result = await request_email_code(RequestSignupCodeRequest(email=EMAIL))
 
-    assert result == {"detail": "ok", "code_pending": False, "account_exists": False}
+    assert result == {"detail": "ok", "code_pending": False}
     assert len(env.sent) == 1
 
 
@@ -106,23 +111,32 @@ async def test_request_for_existing_user_sends_code(env):
 
     result = await request_email_code(RequestSignupCodeRequest(email=EMAIL))
 
-    assert result == {"detail": "ok", "code_pending": False, "account_exists": True}
+    assert result == {"detail": "ok", "code_pending": False}
     assert len(env.sent) == 1
 
 
 @pytest.mark.asyncio
-async def test_request_rejects_inactive_user(env):
-    env.user = _user(is_active=False)
+@pytest.mark.parametrize("user", [None, "active", "google", "inactive"])
+async def test_request_response_does_not_reveal_account(env, user):
+    """Same answer for unknown, active, Google and deactivated accounts (no enumeration);
+    a deactivated account is only refused after the code is entered."""
+    env.user = {
+        None: None,
+        "active": _user(),
+        "google": _user(google_account=True),
+        "inactive": _user(is_active=False),
+    }[user]
 
-    with pytest.raises(HTTPException) as exc:
-        await request_email_code(RequestSignupCodeRequest(email=EMAIL))
+    first = await request_email_code(RequestSignupCodeRequest(email=EMAIL))
+    again = await request_email_code(RequestSignupCodeRequest(email=EMAIL))
 
-    assert exc.value.detail == "LOGIN_BAD_CREDENTIALS"
-    assert env.sent == []
+    assert first == {"detail": "ok", "code_pending": False}
+    assert again == {"detail": "ok", "code_pending": True}
+    assert len(env.sent) == 1
 
 
 @pytest.mark.asyncio
-async def test_new_email_gets_signup_token_and_keeps_pending_row(env):
+async def test_new_email_gets_signup_token_and_consumes_pending_row(env):
     _seed(env)
 
     response = await _verify()
@@ -130,7 +144,7 @@ async def test_new_email_gets_signup_token_and_keeps_pending_row(env):
 
     assert body["status"] == "signup_required"
     assert signup._decode_signup_token(body["token"]) == EMAIL
-    assert EMAIL in env.store
+    assert EMAIL not in env.store
 
 
 @pytest.mark.asyncio
@@ -145,7 +159,7 @@ async def test_existing_user_signs_in_with_code(env, google_account):
     assert body["status"] == "signed_in"
     assert body["token_type"] == "bearer"
     assert body["access_token"]
-    assert signup.COOKIE_NAME in response.headers["set-cookie"]
+    assert COOKIE_NAME in response.headers["set-cookie"]
     assert EMAIL not in env.store
 
 

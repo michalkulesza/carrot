@@ -4,12 +4,14 @@ import hashlib
 import secrets
 from datetime import datetime, timedelta
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 from sqlalchemy import delete, select
 
+from api.code_flow_limits import limit_code_request, limit_code_verify
 from api.database import async_session_maker
 from api.models import UserPreferences, VerificationCode
+from api.services.code_attempts import MAX_CODE_ATTEMPTS, consume_code, record_failed_attempt
 from api.services.email import send_verification_code
 from api.services.invitations import claim_email_invitations
 from api.users import User
@@ -26,7 +28,7 @@ class RequestVerifyCodeRequest(BaseModel):
     email: str
 
 
-@router.post("/verify-code", status_code=200)
+@router.post("/verify-code", status_code=200, dependencies=[Depends(limit_code_verify)])
 async def verify_code(body: VerifyCodeRequest) -> dict:
     async with async_session_maker() as session:
         user_result = await session.execute(
@@ -45,19 +47,21 @@ async def verify_code(body: VerifyCodeRequest) -> dict:
         )
         vc = code_result.scalar_one_or_none()
 
-        if vc is None or vc.attempts >= 5:
+        if vc is None or vc.attempts >= MAX_CODE_ATTEMPTS:
             raise HTTPException(status_code=400, detail="Invalid or expired code")
 
         provided_hash = hashlib.sha256(body.code.strip().encode()).hexdigest()
         if provided_hash != vc.code_hash:
-            vc.attempts += 1
-            if vc.attempts >= 5:
+            attempts = await record_failed_attempt(session, VerificationCode, vc.id)
+            if attempts is not None and attempts >= MAX_CODE_ATTEMPTS:
                 await session.execute(
                     delete(VerificationCode).where(VerificationCode.id == vc.id)
                 )
-            else:
-                session.add(vc)
             await session.commit()
+            raise HTTPException(status_code=400, detail="Invalid or expired code")
+
+        if not await consume_code(session, VerificationCode, vc.id):
+            await session.rollback()
             raise HTTPException(status_code=400, detail="Invalid or expired code")
 
         user.is_verified = True
@@ -71,7 +75,7 @@ async def verify_code(body: VerifyCodeRequest) -> dict:
     return {"detail": "Email verified"}
 
 
-@router.post("/request-verify-code", status_code=200)
+@router.post("/request-verify-code", status_code=200, dependencies=[Depends(limit_code_request)])
 async def request_verify_code(body: RequestVerifyCodeRequest) -> dict:
     async with async_session_maker() as session:
         user_result = await session.execute(

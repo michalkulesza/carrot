@@ -12,7 +12,7 @@ from fastapi import HTTPException
 from api.config import settings
 from api.routes import proxy as proxy_route
 from api.services import gemini, image_fetch, import_worker
-from api.services.extraction_v2 import production
+from api.services.extraction_v2 import production, sources
 from api.services.extraction_v2.contracts import FailedOutcome, FailureReason
 from api.services.html_renderer import RenderedPage, RendererFailure
 
@@ -293,6 +293,11 @@ def _archive_env(monkeypatch, responses):
     proxies = []
     real = httpx.AsyncClient
 
+    async def resolves_public(url):
+        return sources.is_safe_http_url(url)
+
+    monkeypatch.setattr(image_fetch, "is_safe_public_destination", resolves_public)
+
     def factory(**kw):
         proxies.append(kw["proxy"])
         return real(transport=httpx.MockTransport(lambda _r: responses[len(proxies) - 1]), **{**kw, "proxy": None})
@@ -364,6 +369,12 @@ def proxy_env(monkeypatch):
     monkeypatch.setattr(settings, "residential_proxy_url", RES_PROXY)
     calls = []
     real = httpx.AsyncClient
+
+    async def resolves_public(url):
+        return sources.is_safe_http_url(url)
+
+    monkeypatch.setattr(proxy_route, "is_safe_public_destination", resolves_public)
+    monkeypatch.setattr(image_fetch, "is_safe_public_destination", resolves_public)
 
     def install(head_responses, stream_body=b"jpegdata"):
         def factory(**kw):

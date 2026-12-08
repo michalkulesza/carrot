@@ -37,9 +37,13 @@ class FakeSession:
         return False
 
     async def execute(self, stmt):
+        if stmt.is_update:
+            row = self.store[EMAIL]
+            row.attempts += 1
+            return FakeResult(row.attempts)
         if stmt.is_delete:
-            self.store.pop(EMAIL, None)
-            return FakeResult(None)
+            removed = self.store.pop(EMAIL, None)
+            return FakeResult(None if removed is None else 1)
         entity = stmt.column_descriptions[0]["entity"]
         if entity is PendingSignup:
             return FakeResult(self.store.get(EMAIL))
@@ -137,14 +141,19 @@ async def test_resend_after_cooldown_replaces_code(env):
     ("google_account", "detail"),
     [(False, "ACCOUNT_EXISTS"), (True, "ACCOUNT_EXISTS_GOOGLE")],
 )
-async def test_existing_account_is_rejected(env, google_account, detail):
+async def test_existing_account_is_only_revealed_after_code(env, google_account, detail):
     env.user = SimpleNamespace(google_account=google_account)
 
-    with pytest.raises(HTTPException) as exc:
-        await _request()
+    assert await _request() == {"detail": "ok", "code_pending": False}
+    assert len(env.sent) == 1
 
+    with pytest.raises(HTTPException) as exc:
+        await verify_signup_code(VerifySignupCodeRequest(email=EMAIL, code="000000"))
+    assert exc.value.detail == "SIGNUP_CODE_INVALID"
+
+    with pytest.raises(HTTPException) as exc:
+        await verify_signup_code(VerifySignupCodeRequest(email=EMAIL, code=env.sent[0][1]))
     assert exc.value.detail == detail
-    assert env.sent == []
 
 
 @pytest.mark.asyncio

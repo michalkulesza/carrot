@@ -404,6 +404,8 @@ export interface PublicRecipeOut {
   overview: string | null;
   source_notes?: string | null;
   thumbnail_url: string | null;
+  /** Signed /api/proxy/image path that works without a session; null when the thumbnail needs no proxy. */
+  thumbnail_proxy_url?: string | null;
   source_url: string | null;
   components: SaveComponent[];
   taxonomy: RecipeTaxonomy;

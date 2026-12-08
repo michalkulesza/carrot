@@ -4,6 +4,10 @@ from pydantic_settings import BaseSettings, SettingsConfigDict
 
 SERVICE_ROOT = Path(__file__).resolve().parents[2]
 
+DEFAULT_SECRET = "CHANGE-ME-IN-PRODUCTION-USE-LONG-RANDOM-STRING"
+MIN_SECRET_LENGTH = 32
+_INSECURE_SECRET_ALLOWED_ENVIRONMENTS = {"development", "test"}
+
 
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(
@@ -41,7 +45,7 @@ class Settings(BaseSettings):
     allowed_origins: str = "http://localhost:5173"
     public_web_url: str = "http://localhost:5173"
     database_url: str = "postgresql+asyncpg://platekeeper:platekeeper@localhost:5432/platekeeper"
-    secret: str = "CHANGE-ME-IN-PRODUCTION-USE-LONG-RANDOM-STRING"
+    secret: str = DEFAULT_SECRET
 
     # APNs credentials (optional — pushes are skipped when not configured)
     apns_key_p8: str = ""       # Contents of the .p8 file (PEM)
@@ -49,6 +53,29 @@ class Settings(BaseSettings):
     apns_team_id: str = ""      # 10-char team ID
     apns_bundle_id: str = "com.kulesza.carrot"
     apns_sandbox: bool = True   # False for production
+
+    def validate_secret(self) -> None:
+        """Fail fast when a deployed (non-dev/test) environment has a weak or default SECRET."""
+        if self.sentry_environment.lower() in _INSECURE_SECRET_ALLOWED_ENVIRONMENTS:
+            return
+        if not self.secret or self.secret == DEFAULT_SECRET or len(self.secret) < MIN_SECRET_LENGTH:
+            raise RuntimeError(
+                f"SECRET env var is missing, the default placeholder, or shorter than {MIN_SECRET_LENGTH} "
+                f"characters (SENTRY_ENVIRONMENT={self.sentry_environment!r}). Set it to a long random "
+                "value, e.g. `openssl rand -hex 32`."
+            )
+
+    @property
+    def is_development(self) -> bool:
+        """Local dev/test run (SENTRY_ENVIRONMENT is the only environment signal; prod sets "production")."""
+        return self.sentry_environment.lower() in _INSECURE_SECRET_ALLOWED_ENVIRONMENTS
+
+    # Auth cookie Secure flag. Unset = Secure everywhere except local dev/test (plain HTTP on a LAN IP).
+    cookie_secure: bool | None = None
+
+    @property
+    def auth_cookie_secure(self) -> bool:
+        return self.cookie_secure if self.cookie_secure is not None else not self.is_development
 
     @property
     def origins(self) -> list[str]:
@@ -79,6 +106,8 @@ class Settings(BaseSettings):
 
     # Google Sign-In — client IDs used to verify Google ID tokens
     google_ios_client_id: str = ""
+    # Dev defaults are intentionally non-empty: the Carrot Dev app signs in against the
+    # prod API, so prod must accept its Google/Apple tokens too.
     google_ios_dev_client_id: str = "596430855267-4dps2d9illdb0hfa3dd1i5dd1u6aheiq.apps.googleusercontent.com"
     google_android_client_id: str = ""
     google_web_client_id: str = ""

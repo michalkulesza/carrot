@@ -13,6 +13,8 @@ import ViewComponent from './ViewComponent'
 
 const toRecipe = (recipe: PublicRecipeOut, token: string): RecipeOut => ({
   ...recipe,
+  // Viewers may be signed out, so use the server-signed proxy path instead of the session-only one.
+  thumbnail_url: recipe.thumbnail_proxy_url ?? recipe.thumbnail_url,
   id: token,
   source_title: null,
   creator_handle: null,

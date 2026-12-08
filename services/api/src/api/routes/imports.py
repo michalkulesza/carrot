@@ -5,7 +5,7 @@ import uuid
 from datetime import datetime
 from urllib.parse import urlsplit
 
-from fastapi import APIRouter, Depends, Header, HTTPException, Response
+from fastapi import APIRouter, Depends, Header, HTTPException, Request, Response
 from fastapi.responses import StreamingResponse
 from sqlalchemy import and_, delete, func, or_, select, text
 from sqlalchemy.exc import IntegrityError
@@ -29,6 +29,7 @@ from api.models import (
 )
 from api.routes.context import get_active_household_id
 from api.services.extraction_v2.production import is_html_source
+from api.showcase_limits import IMPORT_BUCKET, enforce_for_user, showcase_quota
 from api.users import User, current_active_user
 
 router = APIRouter(prefix="/imports", tags=["imports"])
@@ -190,6 +191,7 @@ async def enqueue_import_job(
     user: User = Depends(current_active_user),
     session: AsyncSession = Depends(get_async_session),
     household_id: uuid.UUID = Depends(get_active_household_id),
+    request: Request = None,  # type: ignore[assignment]  # injected by FastAPI; optional for direct calls
 ) -> ImportJobOut:
     _validate_input(body)
     existing = await session.scalar(
@@ -210,6 +212,9 @@ async def enqueue_import_job(
     )
     if (active_count or 0) >= 20:
         raise HTTPException(status_code=429, detail="import_queue_full")
+    # After the idempotency replay above, so a repeated tap never consumes showcase quota twice.
+    if request is not None:
+        enforce_for_user(IMPORT_BUCKET, request, user)
 
     job = ImportJob(
         user_id=user.id,
@@ -326,7 +331,7 @@ async def _action_job(job_id: uuid.UUID, user: User, session: AsyncSession) -> I
     return job
 
 
-@router.post("/jobs/{job_id}/retry", response_model=ImportJobOut)
+@router.post("/jobs/{job_id}/retry", response_model=ImportJobOut, dependencies=[Depends(showcase_quota(IMPORT_BUCKET))])
 async def retry_import_job(job_id: uuid.UUID, user: User = Depends(current_active_user), session: AsyncSession = Depends(get_async_session)) -> ImportJobOut:
     job = await _action_job(job_id, user, session)
     if job.status != ImportJobStatus.FAILED or not job.input:
@@ -344,7 +349,7 @@ async def retry_import_job(job_id: uuid.UUID, user: User = Depends(current_activ
     return _job_out(job, await _creator_name(session, job.user_id))
 
 
-@router.post("/jobs/{job_id}/import-anyway", response_model=ImportJobOut)
+@router.post("/jobs/{job_id}/import-anyway", response_model=ImportJobOut, dependencies=[Depends(showcase_quota(IMPORT_BUCKET))])
 async def import_anyway(job_id: uuid.UUID, user: User = Depends(current_active_user), session: AsyncSession = Depends(get_async_session)) -> ImportJobOut:
     job = await _action_job(job_id, user, session)
     if job.status != ImportJobStatus.FAILED or job.failure_code != ImportFailureCode.DUPLICATE_RECIPE or not job.input:
@@ -364,7 +369,7 @@ async def import_anyway(job_id: uuid.UUID, user: User = Depends(current_active_u
     return _job_out(job, await _creator_name(session, job.user_id))
 
 
-@router.post("/jobs/{job_id}/captured-html", response_model=ImportJobOut)
+@router.post("/jobs/{job_id}/captured-html", response_model=ImportJobOut, dependencies=[Depends(showcase_quota(IMPORT_BUCKET))])
 async def submit_captured_html(
     job_id: uuid.UUID,
     body: CapturedHtmlSubmit,

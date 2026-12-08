@@ -7,11 +7,14 @@ export interface PickedImageAsset {
   mimeType?: string | null
 }
 
-// A recipe doesn't have an id yet while it's being imported or built from
-// scratch; the upload endpoint only uses recipe_id to namespace the S3 key,
-// so a client-generated placeholder works until the recipe is actually saved.
+// A recipe doesn't have an id yet while it's being built from scratch; the upload
+// endpoint requires a UUID (used to namespace the S3 key), so a client-generated
+// v4 UUID works until the recipe is actually saved.
 export const makeTempRecipeId = (): string =>
-  `temp-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 10)}`
+  'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => {
+    const r = Math.floor(Math.random() * 16)
+    return (c === 'x' ? r : (r & 0x3) | 0x8).toString(16)
+  })
 
 export const uploadThumbnailImage = (
   recipeId: string,

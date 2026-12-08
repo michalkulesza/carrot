@@ -25,7 +25,7 @@ import type {
   ShoppingListItemInput,
   ShoppingCategoryOrders,
 } from "../types";
-import { ApiError } from "./errors";
+import { ApiError, rateLimitErrorFromResponse } from "./errors";
 import { createLiveEventHub, type LiveEvent } from "../utils/liveEventHub";
 
 export type VerifyEmailCodeResult =
@@ -744,10 +744,7 @@ export const createApiClient = (config: ApiClientConfig) => {
       },
       "requestSignupCode",
     );
-    if (!res.ok) {
-      const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
-      throw new Error(parseAuthError(err.detail));
-    }
+    if (!res.ok) await throwCodeFlowError(res);
     const data = (await res.json()) as { code_pending?: boolean };
     return { codePending: data.code_pending === true };
   };
@@ -766,17 +763,14 @@ export const createApiClient = (config: ApiClientConfig) => {
       },
       "verifySignupCode",
     );
-    if (!res.ok) {
-      const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
-      throw new Error(parseAuthError(err.detail));
-    }
+    if (!res.ok) await throwCodeFlowError(res);
     return res.json() as Promise<{ token: string }>;
   };
 
   const requestEmailCode = async (
     email: string,
     options?: { resend?: boolean; locale?: string },
-  ): Promise<{ codePending: boolean; accountExists: boolean }> => {
+  ): Promise<{ codePending: boolean }> => {
     const res = await rawFetch(
       `${baseUrl}/api/auth/request-email-code`,
       {
@@ -791,18 +785,9 @@ export const createApiClient = (config: ApiClientConfig) => {
       },
       "requestEmailCode",
     );
-    if (!res.ok) {
-      const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
-      throw new Error(parseAuthError(err.detail));
-    }
-    const data = (await res.json()) as {
-      code_pending?: boolean;
-      account_exists?: boolean;
-    };
-    return {
-      codePending: data.code_pending === true,
-      accountExists: data.account_exists === true,
-    };
+    if (!res.ok) await throwCodeFlowError(res);
+    const data = (await res.json()) as { code_pending?: boolean };
+    return { codePending: data.code_pending === true };
   };
 
   const verifyEmailCode = async (
@@ -819,10 +804,7 @@ export const createApiClient = (config: ApiClientConfig) => {
       },
       "verifyEmailCode",
     );
-    if (!res.ok) {
-      const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
-      throw new Error(parseAuthError(err.detail));
-    }
+    if (!res.ok) await throwCodeFlowError(res);
     const data = (await res.json()) as {
       status: "signed_in" | "signup_required";
       access_token?: string;
@@ -912,6 +894,14 @@ export const createApiClient = (config: ApiClientConfig) => {
   const parseAuthError = (detail: unknown): string => {
     if (typeof detail === "string") return ERROR_MESSAGES[detail] ?? detail;
     return "Something went wrong.";
+  };
+
+  // Emailed-code endpoints are rate limited per IP/email: a 429 becomes a RateLimitError
+  // carrying Retry-After so screens can say "try again in N".
+  const throwCodeFlowError = async (res: Response): Promise<never> => {
+    if (res.status === 429) throw rateLimitErrorFromResponse(res);
+    const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
+    throw new Error(parseAuthError(err.detail));
   };
 
   const login = async (

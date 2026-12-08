@@ -5,7 +5,7 @@ import { Button, TextField } from '../../components/ui'
 import { useAuth } from '../../context/AuthContext'
 import AuthStep from './AuthStep'
 import StepHeader from './StepHeader'
-import { isValidEmail, normalizeEmail } from './helpers'
+import { authErrorMessage, isValidEmail, normalizeEmail } from './helpers'
 
 const EmailScreen = () => {
   const { t } = useTranslation()
@@ -32,7 +32,7 @@ const EmailScreen = () => {
       await requestEmailCode(normalizeEmail(email))
       router.push('/(auth)/verify')
     } catch (e) {
-      setError(e instanceof Error && e.message ? e.message : t('onboarding.email.sendError'))
+      setError(authErrorMessage(e, t, 'onboarding.email.sendError'))
     } finally {
       pending.current = false
     }

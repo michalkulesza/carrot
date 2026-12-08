@@ -2,6 +2,7 @@ from types import SimpleNamespace
 
 import pytest
 from fastapi import HTTPException
+from fastapi_users.authentication import JWTStrategy
 
 from api.config import settings
 from api.routes import google_auth
@@ -24,7 +25,7 @@ def _patch(monkeypatch, idinfo):
     async def write_token(self, user):
         return "access-token"
 
-    monkeypatch.setattr(google_auth.get_jwt_strategy().__class__, "write_token", write_token)
+    monkeypatch.setattr(JWTStrategy, "write_token", write_token)
 
 
 def _idinfo(aud):

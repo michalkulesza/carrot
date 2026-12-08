@@ -14,6 +14,7 @@ from api.config import settings
 from api.database import Base, async_session_maker, engine, get_async_session, initialize_vector_schema
 from api.import_event_notifier import import_event_notifier
 from api.models import Recipe
+from api.single_worker import warn_if_multi_worker
 from api.services.monitoring import init_sentry
 from api.services.taxonomy_migration import add_taxonomy_columns, run_taxonomy_migration
 from api.services.orphan_cleanup import delete_orphan_recipes
@@ -35,6 +36,8 @@ from api.routes.shopping_list import router as shopping_list_router
 from api.routes.signup import router as signup_router
 from api.routes.tags import router as tags_router
 from api import showcase
+from api.auth_cookie import AuthCookieRenewalMiddleware
+from api.showcase_limits import showcase_login_guard
 from api.users import (
     UserCreate,
     UserManager,
@@ -52,6 +55,9 @@ from api.users import User
 logging.basicConfig(level=logging.DEBUG)
 
 async def _seed_demo_user() -> None:
+    # Weak-password local test accounts: never create them on a deployed environment.
+    if not settings.is_development:
+        return
     async with async_session_maker() as session:
         user_db = SQLAlchemyUserDatabase(session, User)
         manager = UserManager(user_db)
@@ -67,6 +73,8 @@ async def _seed_demo_user() -> None:
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    settings.validate_secret()
+    warn_if_multi_worker()
     async with engine.begin() as conn:
         await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
         await conn.execute(text("CREATE EXTENSION IF NOT EXISTS pg_trgm"))
@@ -311,6 +319,7 @@ app.add_middleware(
 )
 # Starlette's GZipMiddleware never compresses text/event-stream, so SSE stays unbuffered.
 app.add_middleware(GZipMiddleware, minimum_size=1000, compresslevel=6)
+app.add_middleware(AuthCookieRenewalMiddleware)
 
 app.include_router(auth_verify_router, prefix="/api/auth", tags=["auth"])
 app.include_router(signup_router, prefix="/api/auth", tags=["auth"])
@@ -335,11 +344,13 @@ app.include_router(
     fastapi_users_instance.get_auth_router(auth_backend, requires_verification=True),
     prefix="/api/auth/cookie",
     tags=["auth"],
+    dependencies=[Depends(showcase_login_guard)],
 )
 app.include_router(
     fastapi_users_instance.get_auth_router(jwt_backend, requires_verification=True),
     prefix="/api/auth/jwt",
     tags=["auth"],
+    dependencies=[Depends(showcase_login_guard)],
 )
 me_router = APIRouter()
 

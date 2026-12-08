@@ -1,6 +1,7 @@
 import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { getRateLimitMessage } from '@carrot/shared/api/errors'
 import { useAuth } from '../context/AuthContext'
 import AuthLayout from '../components/Auth/AuthLayout'
 import SignupProgress from '../components/Auth/SignupProgress'
@@ -17,6 +18,9 @@ const ERROR_KEYS: Record<string, string> = {
   SIGNUP_CODE_INVALID: 'auth.codeInvalid',
   SIGNUP_CODE_EXPIRED: 'auth.codeExpired',
   SIGNUP_CODE_TOO_MANY_ATTEMPTS: 'auth.codeTooManyAttempts',
+  // Only revealed after the emailed code proves the visitor controls the inbox.
+  ACCOUNT_EXISTS: 'auth.accountExistsError',
+  ACCOUNT_EXISTS_GOOGLE: 'auth.accountExistsGoogleError',
 }
 
 const VerifyPage = () => {
@@ -81,7 +85,8 @@ const VerifyPage = () => {
       navigate('/complete-profile', { replace: true })
     } catch (err) {
       const msg = err instanceof Error ? err.message : ''
-      setError(t(ERROR_KEYS[msg] ?? 'auth.invalidCode'))
+      const rateLimit = getRateLimitMessage(err)
+      setError(rateLimit ? t(rateLimit.key, rateLimit.params) : t(ERROR_KEYS[msg] ?? 'auth.invalidCode'))
       setCode('')
     } finally {
       setLoading(false)
@@ -110,8 +115,11 @@ const VerifyPage = () => {
       setNow(Date.now())
       setResendAvailableAt(Date.now() + RESEND_COOLDOWN_MS)
     } catch (err) {
+      const rateLimit = getRateLimitMessage(err)
       setError(
-        err instanceof Error && err.message
+        rateLimit
+          ? t(rateLimit.key, rateLimit.params)
+          : err instanceof Error && err.message
           ? err.message
           : t('auth.registrationError')
       )

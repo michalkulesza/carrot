@@ -2,7 +2,8 @@ import uuid
 from datetime import datetime
 
 import sentry_sdk
-from fastapi import Depends, HTTPException, status
+from fastapi import Depends, HTTPException, Response, status
+from fastapi.responses import JSONResponse
 from fastapi_users import BaseUserManager, FastAPIUsers, InvalidPasswordException, UUIDIDMixin
 from fastapi_users.authentication import AuthenticationBackend, BearerTransport, CookieTransport, JWTStrategy
 from fastapi_users.db import SQLAlchemyBaseUserTableUUID, SQLAlchemyUserDatabase
@@ -13,6 +14,7 @@ from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy import DateTime, ForeignKey
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 
+from api.auth_cookie import COOKIE_MAX_AGE, COOKIE_NAME, clear_auth_cookie, set_auth_cookie
 from api.config import settings
 from api.database import Base, get_async_session
 from api.services.apple import revoke_apple_refresh_token
@@ -87,26 +89,47 @@ async def get_user_manager(user_db: SQLAlchemyUserDatabase = Depends(get_user_db
     yield UserManager(user_db)
 
 
-COOKIE_NAME = "pk_auth"
-COOKIE_MAX_AGE = 60 * 60 * 24 * 30
+# Mobile bearer tokens (SecureStore, shared with the share extension) have no refresh flow yet, so
+# they keep a long lifetime. Web sessions use the short, sliding cookie from api.auth_cookie.
+BEARER_TOKEN_LIFETIME = 60 * 60 * 24 * 30
 
-cookie_transport = CookieTransport(
-    cookie_name=COOKIE_NAME,
-    cookie_max_age=COOKIE_MAX_AGE,
-    cookie_secure=False,
-    cookie_httponly=True,
-    cookie_samesite="lax",
-)
+
+class AuthCookieTransport(CookieTransport):
+    """Routes fastapi-users' cookie login/logout through the shared auth_cookie helpers."""
+
+    def __init__(self) -> None:
+        super().__init__(cookie_name=COOKIE_NAME, cookie_max_age=COOKIE_MAX_AGE)
+
+    def _set_login_cookie(self, response: Response, token: str) -> Response:
+        return set_auth_cookie(response, token)
+
+    def _set_logout_cookie(self, response: Response) -> Response:
+        return clear_auth_cookie(response)
+
+
+cookie_transport = AuthCookieTransport()
 
 
 def get_jwt_strategy() -> JWTStrategy:
-    return JWTStrategy(secret=settings.secret, lifetime_seconds=60 * 60 * 24 * 30)
+    return JWTStrategy(secret=settings.secret, lifetime_seconds=BEARER_TOKEN_LIFETIME)
+
+
+def get_cookie_jwt_strategy() -> JWTStrategy:
+    return JWTStrategy(secret=settings.secret, lifetime_seconds=COOKIE_MAX_AGE)
+
+
+async def issue_auth_response(user: "User", payload: dict | None = None) -> JSONResponse:
+    """Sign-in response for the custom auth routes: a bearer token in the body for mobile and the
+    short-lived session cookie for web."""
+    access_token = await get_jwt_strategy().write_token(user)
+    response = JSONResponse({**(payload or {}), "access_token": access_token, "token_type": "bearer"})
+    return set_auth_cookie(response, await get_cookie_jwt_strategy().write_token(user))
 
 
 auth_backend = AuthenticationBackend(
     name="cookie",
     transport=cookie_transport,
-    get_strategy=get_jwt_strategy,
+    get_strategy=get_cookie_jwt_strategy,
 )
 
 bearer_transport = BearerTransport(tokenUrl="/api/auth/jwt/login")

@@ -605,6 +605,8 @@ class PublicRecipeOut(BaseModel):
     overview: str | None = None
     source_notes: str | None = None
     thumbnail_url: str | None
+    # Signed /api/proxy/image path for viewers without a session; None when the thumbnail needs no proxy.
+    thumbnail_proxy_url: str | None = None
     source_url: str | None
     components: list[Any]
     taxonomy: RecipeTaxonomy = Field(default_factory=RecipeTaxonomy)

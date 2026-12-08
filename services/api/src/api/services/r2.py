@@ -1,4 +1,5 @@
 import logging
+import re
 import uuid
 
 from api.config import settings
@@ -46,10 +47,25 @@ def upload_image(data: bytes, recipe_id: str) -> str:
     return f"{settings.r2_public_url.rstrip('/')}/{key}"
 
 
+# Exactly the shape upload_image writes; anything else (e.g. a "_sm" variant) is never deleted.
+_THUMBNAIL_KEY = re.compile(r"thumbnails/[A-Za-z0-9-]{1,64}/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\.jpg")
+
+
+def thumbnail_key(url: str) -> str | None:
+    """The R2 key behind an upload_image URL, or None when the URL is not exactly one."""
+    if not settings.r2_public_url:
+        return None
+    prefix = f"{settings.r2_public_url.rstrip('/')}/"
+    if not url.startswith(prefix):
+        return None
+    key = url[len(prefix):]
+    return key if _THUMBNAIL_KEY.fullmatch(key) else None
+
+
 def delete_image(url: str) -> None:
-    if not settings.r2_public_url or not url.startswith(settings.r2_public_url):
+    key = thumbnail_key(url)
+    if key is None:
         return
-    key = url[len(settings.r2_public_url):].lstrip("/")
     client = _s3_client()
     for object_key in (key, small_key(key)):
         try:

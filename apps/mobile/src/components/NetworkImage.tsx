@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { StyleProp, StyleSheet, View, ViewStyle } from 'react-native'
 import { Image, ImageContentFit, ImageProps } from 'expo-image'
 import ImageShimmer from './ImageShimmer'
-import { PLACEHOLDER_URL } from '../api/thumbnailUrl'
+import { PLACEHOLDER_URL, imageRequestHeaders } from '../api/thumbnailUrl'
 
 type ImageState = { uri: string; loaded: boolean; usingPlaceholder: boolean }
 
@@ -39,14 +39,18 @@ const NetworkImage = ({
     onError?.()
   }, [current.usingPlaceholder, fallbackToPlaceholder, onError, uri])
 
-  const placeholder = useMemo(() => (placeholderUri ? { uri: placeholderUri } : undefined), [placeholderUri])
+  const source = useMemo(() => ({ uri: displayUri, headers: imageRequestHeaders(displayUri) }), [displayUri])
+  const placeholder = useMemo(
+    () => (placeholderUri ? { uri: placeholderUri, headers: imageRequestHeaders(placeholderUri) } : undefined),
+    [placeholderUri],
+  )
   const showShimmer = !current.loaded && !placeholder
 
   return (
     <View style={[style, styles.wrapper]}>
       {showShimmer && <ImageShimmer />}
       <Image
-        source={{ uri: displayUri }}
+        source={source}
         style={StyleSheet.absoluteFill}
         contentFit={contentFit}
         cachePolicy={cachePolicy}

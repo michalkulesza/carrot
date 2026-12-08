@@ -12,27 +12,26 @@ from pydantic import BaseModel
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from api.code_flow_limits import limit_code_request, limit_code_verify
 from api.config import settings
 from api.database import async_session_maker, get_async_session
 from api.models import HouseholdInvitation, PendingSignup
 from api.routes.households import InvitationOut, pending_invitations_out
+from api.services.code_attempts import MAX_CODE_ATTEMPTS, consume_code, record_failed_attempt
 from api.services.email import send_verification_code
 from api.services.invitations import claim_email_invitations
 from api.users import (
-    COOKIE_MAX_AGE,
-    COOKIE_NAME,
     User,
     UserCreate,
     UserManager,
-    get_jwt_strategy,
     get_user_manager,
+    issue_auth_response,
 )
 
 router = APIRouter()
 
 SIGNUP_TOKEN_PURPOSE = "signup"
 SIGNUP_TOKEN_LIFETIME = timedelta(hours=24)
-MAX_CODE_ATTEMPTS = 5
 RESEND_COOLDOWN = timedelta(seconds=60)
 
 
@@ -117,40 +116,38 @@ async def _check_code(session: AsyncSession, email: str, code: str) -> None:
 
     provided_hash = hashlib.sha256(code.strip().encode()).hexdigest()
     if provided_hash != pending.code_hash:
-        pending.attempts += 1
-        session.add(pending)
+        attempts = await record_failed_attempt(session, PendingSignup, pending.id)
         await session.commit()
-        if pending.attempts >= MAX_CODE_ATTEMPTS:
+        if attempts is None or attempts >= MAX_CODE_ATTEMPTS:
             raise HTTPException(status_code=400, detail="SIGNUP_CODE_TOO_MANY_ATTEMPTS")
         raise HTTPException(status_code=400, detail="SIGNUP_CODE_INVALID")
 
+    # Single use: only one concurrent correct submission gets to redeem the code.
+    if not await consume_code(session, PendingSignup, pending.id):
+        await session.rollback()
+        raise HTTPException(status_code=400, detail="SIGNUP_CODE_INVALID")
+    await session.commit()
+
 
 async def _issue_token_response(user: User, extra: dict | None = None) -> JSONResponse:
-    access_token = await get_jwt_strategy().write_token(user)
-    response = JSONResponse({**(extra or {}), "access_token": access_token, "token_type": "bearer"})
-    response.set_cookie(
-        key=COOKIE_NAME,
-        value=access_token,
-        max_age=COOKIE_MAX_AGE,
-        secure=False,
-        httponly=True,
-        samesite="lax",
+    return await issue_auth_response(user, extra)
+
+
+def _account_exists_error(user: User) -> HTTPException:
+    return HTTPException(
+        status_code=400,
+        detail="ACCOUNT_EXISTS_GOOGLE" if user.google_account else "ACCOUNT_EXISTS",
     )
-    return response
 
 
-@router.post("/request-signup-code", status_code=200)
+# The request-*-code endpoints answer identically whether or not an account exists for the
+# email (no enumeration); account-specific outcomes are only revealed once the caller has
+# proven control of the inbox by entering the emailed code.
+@router.post("/request-signup-code", status_code=200, dependencies=[Depends(limit_code_request)])
 async def request_signup_code(body: RequestSignupCodeRequest) -> dict:
     email = body.email.lower().strip()
 
     async with async_session_maker() as session:
-        existing_user_result = await session.execute(select(User).where(User.email == email))
-        existing_user = existing_user_result.scalar_one_or_none()
-        if existing_user is not None:
-            if existing_user.google_account:
-                raise HTTPException(status_code=400, detail="ACCOUNT_EXISTS_GOOGLE")
-            raise HTTPException(status_code=400, detail="ACCOUNT_EXISTS")
-
         code = await _issue_code(session, email, body.resend)
 
     if code is None:
@@ -160,37 +157,36 @@ async def request_signup_code(body: RequestSignupCodeRequest) -> dict:
     return {"detail": "ok", "code_pending": False}
 
 
-@router.post("/verify-signup-code", status_code=200)
+@router.post("/verify-signup-code", status_code=200, dependencies=[Depends(limit_code_verify)])
 async def verify_signup_code(body: VerifySignupCodeRequest) -> dict:
     email = body.email.lower().strip()
 
     async with async_session_maker() as session:
         await _check_code(session, email, body.code)
 
+        existing_user_result = await session.execute(select(User).where(User.email == email))
+        existing_user = existing_user_result.scalar_one_or_none()
+        if existing_user is not None:
+            raise _account_exists_error(existing_user)
+
     return {"token": _encode_signup_token(email)}
 
 
-@router.post("/request-email-code", status_code=200)
+@router.post("/request-email-code", status_code=200, dependencies=[Depends(limit_code_request)])
 async def request_email_code(body: RequestSignupCodeRequest) -> dict:
     email = body.email.lower().strip()
 
     async with async_session_maker() as session:
-        existing_user_result = await session.execute(select(User).where(User.email == email))
-        existing_user = existing_user_result.scalar_one_or_none()
-        if existing_user is not None and not existing_user.is_active:
-            raise HTTPException(status_code=400, detail="LOGIN_BAD_CREDENTIALS")
-
         code = await _issue_code(session, email, body.resend)
 
-    account_exists = existing_user is not None
     if code is None:
-        return {"detail": "ok", "code_pending": True, "account_exists": account_exists}
+        return {"detail": "ok", "code_pending": True}
 
     await send_verification_code(email, code, body.locale)
-    return {"detail": "ok", "code_pending": False, "account_exists": account_exists}
+    return {"detail": "ok", "code_pending": False}
 
 
-@router.post("/verify-email-code", status_code=200)
+@router.post("/verify-email-code", status_code=200, dependencies=[Depends(limit_code_verify)])
 async def verify_email_code(body: VerifySignupCodeRequest) -> JSONResponse:
     email = body.email.lower().strip()
 

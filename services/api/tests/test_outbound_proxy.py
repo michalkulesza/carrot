@@ -4,7 +4,7 @@ import pytest
 
 from api.config import settings
 from api.routes import proxy
-from api.services import import_worker
+from api.services import image_fetch, import_worker
 from api.services.extraction_v2 import production, sources
 from api.services.html_renderer import RendererFailure
 
@@ -17,6 +17,7 @@ class ClientCreated(Exception):
 
 class FakeStream:
     status_code = 200
+    is_redirect = False
     headers = {"content-type": "image/png"}
 
     async def __aenter__(self):
@@ -85,6 +86,12 @@ async def _archive_thumbnail(monkeypatch) -> None:
 
 async def _proxy_image(monkeypatch) -> list[dict]:
     created: list[dict] = []
+
+    async def resolves_public(_url):
+        return True
+
+    monkeypatch.setattr(proxy, "is_safe_public_destination", resolves_public)
+    monkeypatch.setattr(image_fetch, "is_safe_public_destination", resolves_public)
     monkeypatch.setattr(proxy.httpx, "AsyncClient", lambda **kwargs: FakeImageClient(created, kwargs))
     response = await proxy.proxy_image("https://images.example/a.png")
     async for _chunk in response.body_iterator:
