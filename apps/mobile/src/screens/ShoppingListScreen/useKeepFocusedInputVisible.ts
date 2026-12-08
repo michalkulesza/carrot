@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, type RefObject } from 'react'
 import { Keyboard, type KeyboardEvent, type ScrollView } from 'react-native'
 import type { FocusedInputRef, FocusedInputTracker } from './FocusedInputContext'
 
-export const KEYBOARD_MARGIN = 12
+export const KEYBOARD_MARGIN = 20
 // Row insert / layout animations move the field after content size changes; re-check once they settle.
 export const LAYOUT_SETTLE_MS = 300
 
@@ -13,7 +13,7 @@ interface UseKeepFocusedInputVisibleParams {
   reduceMotion: boolean
 }
 
-// Keeps the focused input (item editor or add field) at least KEYBOARD_MARGIN above the keyboard.
+// Keeps the focused field's visible box (add field border, editor underline wrap) at least KEYBOARD_MARGIN above the keyboard.
 export const useKeepFocusedInputVisible = ({ scrollRef, scrollYRef, reduceMotion }: UseKeepFocusedInputVisibleParams) => {
   const focusedRef = useRef<FocusedInputRef | null>(null)
   const keyboardTopRef = useRef<number | null>(null)
@@ -23,10 +23,10 @@ export const useKeepFocusedInputVisible = ({ scrollRef, scrollYRef, reduceMotion
 
   const ensureVisible = useCallback(() => {
     const keyboardTop = keyboardTopRef.current
-    const input = focusedRef.current?.current
-    if (keyboardTop === null || !input) return
+    const field = focusedRef.current?.current
+    if (keyboardTop === null || !field) return
 
-    input.measureInWindow((_x, y, _width, height) => {
+    field.measureInWindow((_x, y, _width, height) => {
       const overlap = y + height + KEYBOARD_MARGIN - keyboardTop
       if (overlap <= 0) return
 

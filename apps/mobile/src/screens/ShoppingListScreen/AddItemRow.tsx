@@ -9,6 +9,7 @@ import { lightHaptic } from '../../components/ui/haptics'
 import { palette, usePressScale } from '../../theme'
 import { useResolvedTone } from '../../hooks/useResolvedTone'
 import { useFocusedInputTracker } from './FocusedInputContext'
+import { itemInputProps } from './itemInputProps'
 import { fieldEntering } from './motion'
 import { styles } from './styles'
 
@@ -29,6 +30,7 @@ const AddItemRow = ({ category, open, onOpen, onClose, onAdd }: AddItemRowProps)
   const textRef = useRef('')
   const submittingRef = useRef(false)
   const inputRef = useRef<TextInput>(null)
+  const fieldRef = useRef<View>(null)
   const tracker = useFocusedInputTracker()
 
   const actionColor = useResolvedTone('action')
@@ -70,12 +72,12 @@ const AddItemRow = ({ category, open, onOpen, onClose, onAdd }: AddItemRowProps)
     inputRef.current?.focus()
   }, [submit])
 
-  const handleFocus = useCallback(() => tracker.onFocus(inputRef), [tracker])
-  const handleLayout = useCallback(() => tracker.onLayout(inputRef), [tracker])
+  const handleFocus = useCallback(() => tracker.onFocus(fieldRef), [tracker])
+  const handleLayout = useCallback(() => tracker.onLayout(fieldRef), [tracker])
 
   // The keyboard's done key blurs (submitBehavior), so this also closes the field and hides the keyboard.
   const handleBlur = useCallback(() => {
-    tracker.onBlur(inputRef)
+    tracker.onBlur(fieldRef)
     submit()
     onClose(category)
   }, [category, onClose, submit, tracker])
@@ -84,26 +86,18 @@ const AddItemRow = ({ category, open, onOpen, onClose, onAdd }: AddItemRowProps)
     <View style={styles.addRow}>
       {open ? (
         <Animated.View style={styles.addFieldWrap} entering={fieldEnteringAnimation}>
-          <View style={styles.addField}>
+          <View ref={fieldRef} style={styles.addField} onLayout={handleLayout}>
             <TextInput
+              {...itemInputProps}
               ref={inputRef}
               style={styles.addInput}
               value={text}
               onChangeText={handleChangeText}
               onFocus={handleFocus}
-              onLayout={handleLayout}
               onBlur={handleBlur}
               onSubmitEditing={submit}
               placeholder={placeholder}
               placeholderTextColor={palette.placeholder}
-              selectionColor={palette.action}
-              returnKeyType="done"
-              keyboardType="default"
-              textContentType="none"
-              submitBehavior="blurAndSubmit"
-              autoFocus
-              autoCapitalize="sentences"
-              autoCorrect
               accessibilityLabel={placeholder}
             />
             <Pressable

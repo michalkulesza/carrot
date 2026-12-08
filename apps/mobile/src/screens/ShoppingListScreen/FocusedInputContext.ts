@@ -1,7 +1,7 @@
 import { createContext, useContext, type RefObject } from 'react'
-import type { TextInput } from 'react-native'
+import type { View } from 'react-native'
 
-export type FocusedInputRef = RefObject<TextInput | null>
+export type FocusedInputRef = RefObject<View | null>
 
 export interface FocusedInputTracker {
   onFocus: (input: FocusedInputRef) => void

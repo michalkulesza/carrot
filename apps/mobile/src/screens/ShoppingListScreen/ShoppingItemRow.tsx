@@ -93,7 +93,8 @@ const ShoppingItemRow = ({
       <SwipeAction
         label={t('common.delete')}
         icon="trash"
-        color={palette.error}
+        tint={palette.error}
+        fill={palette.errorBg}
         translation={translation}
         armed={armed}
         onBindTranslation={handleBindTranslation}

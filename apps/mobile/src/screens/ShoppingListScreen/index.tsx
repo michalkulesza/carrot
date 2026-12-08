@@ -20,6 +20,7 @@ import { lightHaptic, selectionHaptic } from '../../components/ui/haptics'
 import { useTabScreenInsets } from '../../hooks/useTabScreenInsets'
 import { useScreenLoading } from '../../hooks/useScreenLoading'
 import { useScreenReaderEnabled } from '../../hooks/useScreenReaderEnabled'
+import { useAuth } from '../../context/AuthContext'
 import { createShoppingListItemInput } from '../../utils/uuid'
 import AisleCard, { type AisleCardHandlers } from './AisleCard'
 import PresenceBar from './PresenceBar'
@@ -99,6 +100,8 @@ const ShoppingListScreen = () => {
     remove,
     clearCompleted,
   } = useShoppingList()
+  const { user } = useAuth()
+  const currentUserId = user?.id
   const { mutateAsync: addItemsAsync } = addItems
   const { mutateAsync: toggleAsync } = toggle
   const { mutateAsync: removeAsync } = remove
@@ -119,8 +122,10 @@ const ShoppingListScreen = () => {
   addingCategoryRef.current = addingCategory
   const progress = useMemo(() => progressOf(items), [items])
   const lockByItem = useMemo(
-    () => new Map(presence.flatMap((user) => (user.item_id ? [[user.item_id, user] as const] : []))),
-    [presence]
+    () => new Map(
+      presence.flatMap((entry) => (entry.item_id && entry.user_id !== currentUserId ? [[entry.item_id, entry] as const] : []))
+    ),
+    [presence, currentUserId]
   )
 
   const { geometry, emit: emitGeometry } = useDragGeometry()
@@ -412,7 +417,7 @@ const ShoppingListScreen = () => {
             contentInsetAdjustmentBehavior="never"
             contentContainerStyle={contentContainerStyle}
           >
-            <PresenceBar users={presence} />
+            <PresenceBar users={presence} currentUserId={currentUserId} />
             <ProgressCard
               done={progress.done}
               total={progress.total}
