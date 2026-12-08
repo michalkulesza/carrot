@@ -178,7 +178,6 @@ const MealPlanScreen = () => {
                     day={day}
                     isDropTarget={day.iso === highlightedIso}
                     draggingEntryId={drag.dragging?.entryId ?? null}
-                    menuEntryId={menu?.entry.id ?? null}
                     createGesture={drag.createGesture}
                     onAdd={setDishDrawerDate}
                     onDishPress={viewRecipe}

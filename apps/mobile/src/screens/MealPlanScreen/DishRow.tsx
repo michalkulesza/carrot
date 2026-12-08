@@ -14,13 +14,12 @@ import { HOLD_SLOP, LONG_PRESS_MS, type DragToMove } from './useDragToMove'
 interface DishRowProps {
   entry: MealPlanEntry
   isDragSource: boolean
-  isMenuSource: boolean
   createGesture: DragToMove['createGesture']
   onPress: (entry: MealPlanEntry) => void
   onMenu: (entry: MealPlanEntry, anchor: DishMenuAnchor) => void
 }
 
-const DishRow = ({ entry, isDragSource, isMenuSource, createGesture, onPress, onMenu }: DishRowProps) => {
+const DishRow = ({ entry, isDragSource, createGesture, onPress, onMenu }: DishRowProps) => {
   const { t } = useTranslation()
 
   const pending = isOptimisticEntry(entry)
@@ -59,11 +58,7 @@ const DishRow = ({ entry, isDragSource, isMenuSource, createGesture, onPress, on
 
   const title = getEntryTitle(entry)
   const meta = entry.recipe ? formatRecipeMeta(entry.recipe, t) : t('mealPlan.quickMeal')
-  const rowStyle = [
-    styles.dishRow,
-    isMenuSource && styles.dishRowLifted,
-    (isDragSource || pending) && styles.dishRowGhost,
-  ]
+  const rowStyle = [styles.dishRow, (isDragSource || pending) && styles.dishRowGhost]
 
   return (
     <GestureDetector gesture={gesture}>

@@ -45,11 +45,6 @@ export const styles = StyleSheet.create({
 
   dishRow: { minHeight: DISH_THUMB_SIZE, flexDirection: 'row', alignItems: 'center', gap: 12 },
   dishRowGhost: { opacity: 0.35 },
-  dishRowLifted: {
-    backgroundColor: palette.popoverSurface,
-    borderRadius: radius.card,
-    transform: [{ scale: 1.02 }],
-  },
   dishText: { flex: 1, minWidth: 0, gap: 2 },
   dishTitle: { ...typography.rowTitle, color: palette.ink },
   dishMeta: { ...typography.tileMeta, color: palette.textSecondary },

@@ -45,7 +45,7 @@ Device testing showed two problems:
 **Tap.** The row's tap is an RNGH `Gesture.Tap` (`maxDuration` under the hold time, `maxDistance` = slop), composed with the pan via `Gesture.Exclusive(pan, tap)`. VoiceOver uses the `activate` and `longpress` accessibility actions.
 
 **Context menu.** The native `UIContextMenuInteraction` (`@react-native-menu/menu`) takes over the touch once it shows, so it cannot turn into our gesture-handler drag. We therefore render our own iOS-style menu:
-- When the hold activates, the menu fades and scales in, anchored to the row: below it, or above it if there is no room. The source row gets a subtle "lifted" highlight. The lift haptic fires.
+- When the hold activates, the menu fades and scales in, anchored to the row: below it, or above it if there is no room. The lift haptic fires.
 - If the finger keeps holding and moves past the slop, the menu fades out and the drag preview takes over (the existing drag).
 - If the finger is released without moving, the menu stays open. Tapping an item runs it once (guarded against repeated taps) and closes the menu. Tapping outside closes it.
 - Items: View recipe (recipe entries only), Move to… (the existing day picker), and Remove (destructive).
