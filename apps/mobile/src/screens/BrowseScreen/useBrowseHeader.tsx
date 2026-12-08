@@ -43,7 +43,7 @@ export const useBrowseHeader = ({
         onChangeText: onSearchChangeText,
         onCancelButtonPress: onSearchCancel,
         hideWhenScrolling: false,
-        hideNavigationBar: false,
+        placement: 'stacked' as const,
         autoCapitalize: 'none' as const,
       },
     }
