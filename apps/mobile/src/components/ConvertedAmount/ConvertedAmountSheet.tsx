@@ -4,7 +4,7 @@ import { BottomSheetView } from '@gorhom/bottom-sheet'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { AppText } from '../ui'
-import { AppSheet } from '../ui/sheet'
+import { PersistentSheet } from '../ui/sheet'
 import type { PresentableSheet } from '../ui/usePresentableSheet'
 import type { ConvertedAmountInfo } from './helpers'
 import { styles } from './styles'
@@ -28,11 +28,7 @@ const ConvertedAmountSheet = ({ sheet, info }: ConvertedAmountSheetProps) => {
   const originalLine = info ? [info.originalAmount, info.name].filter(Boolean).join(' ') : ''
 
   return (
-    <AppSheet
-      ref={sheet.ref}
-      accessibilityLabel={t('conversion.sheetLabel')}
-      {...sheet.sheetProps}
-    >
+    <PersistentSheet sheet={sheet} accessibilityLabel={t('conversion.sheetLabel')}>
       <BottomSheetView style={contentStyle}>
         {info ? (
           <>
@@ -63,7 +59,7 @@ const ConvertedAmountSheet = ({ sheet, info }: ConvertedAmountSheetProps) => {
           </>
         ) : null}
       </BottomSheetView>
-    </AppSheet>
+    </PersistentSheet>
   )
 }
 

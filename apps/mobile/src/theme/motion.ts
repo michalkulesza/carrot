@@ -50,6 +50,9 @@ export const calmTiming = { duration: 200, easing: CALM_EASING }
 // A fixed-duration ease-out: gorhom's default spring (and an over-damped one) crawls for ~1s before settling.
 export const sheetTiming = { duration: 280, easing: CALM_EASING }
 
+// Fast exit when another sheet replaces this one, so the old card is gone before the new one is mostly up.
+export const sheetSwitchTiming = { duration: 140, easing: Easing.in(Easing.quad) }
+
 export const PRESS_SCALE = 0.97
 
 const PRESS_SPRING = { damping: 18, stiffness: 320 }

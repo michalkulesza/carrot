@@ -1,165 +1,201 @@
-import { useCallback, useEffect, useMemo, useRef, type RefObject } from 'react'
-import type { BottomSheetModal } from '@gorhom/bottom-sheet'
-import { useSharedValue, type SharedValue } from 'react-native-reanimated'
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
+import type BottomSheet from '@gorhom/bottom-sheet'
+import { runOnJS, useAnimatedReaction, useSharedValue, type SharedValue } from 'react-native-reanimated'
+import { sheetSwitchTiming } from '../../theme'
 
-const MAX_OPEN_ATTEMPTS = 60
 const OPEN_INDEX = 0
 const CLOSED_INDEX = -1
-const VISIBLE_THRESHOLD = -0.5
+const MOVING_THRESHOLD = CLOSED_INDEX + 0.001
+const ARRIVED_THRESHOLD = -0.01
+const FULLY_CLOSED_THRESHOLD = -0.99
+const OPEN_GIVE_UP_MS = 1500
 const OPEN_CHECK_MS = 700
 
+export interface HideOptions {
+  fast?: boolean
+}
+
 export interface PresentableSheet {
-  ref: RefObject<BottomSheetModal | null>
+  ref: RefObject<BottomSheet | null>
+  mounted: boolean
+  targetIndex: SharedValue<number>
   present: () => void
   close: () => void
-  hide: () => void
+  hide: (options?: HideOptions) => void
   prewarm: () => void
   release: () => void
   sheetProps: {
     index: number
     animatedIndex: SharedValue<number>
     animateOnMount: boolean
-    enableDismissOnClose: boolean
     onAnimate: (fromIndex: number, toIndex: number) => void
-    onChange: (index: number) => void
-    onDismiss: () => void
   }
 }
 
-// The sheet mounts hidden (index -1) and stays mounted, so opening is only a slide: no content mount or measuring.
-// gorhom ignores snapToIndex until it has measured its layout, so the open is retried each frame until it starts.
-// gorhom can cancel an open without any callback (content resizing mid-slide), so the real animatedIndex decides
-// whether a tap opens, and a check after each open re-snaps a sheet that never arrived.
+// Persistent sheets stay mounted (hidden) so opening is only a slide: no content mount or measuring. They are plain
+// BottomSheets, not BottomSheetModals: gorhom's modal queue lets any 'switch' modal minimize a closed persistent sheet
+// into a state that ignores snapToIndex forever. gorhom also ignores snapToIndex until its layout is measured, so an
+// open is retried each frame until the sheet starts moving. `targetOpenRef` is what the user last asked for.
 export const usePresentableSheet = (onClosed?: () => void, onOpened?: () => void): PresentableSheet => {
-  const ref = useRef<BottomSheetModal>(null)
+  const ref = useRef<BottomSheet>(null)
+  const [mounted, setMounted] = useState(false)
   const mountedRef = useRef(false)
-  const openingRef = useRef(false)
-  const indexRef = useRef(CLOSED_INDEX)
+  const targetOpenRef = useRef(false)
+  const arrivedRef = useRef(false)
+  const pendingReleaseRef = useRef(false)
   const frameRef = useRef<number | null>(null)
   const checkTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const animatedIndex = useSharedValue(CLOSED_INDEX)
-  const resnappedRef = useRef(false)
+  const targetIndex = useSharedValue(CLOSED_INDEX)
+  const onClosedRef = useRef(onClosed)
+  const onOpenedRef = useRef(onOpened)
+  onClosedRef.current = onClosed
+  onOpenedRef.current = onOpened
 
-  const cancelOpen = useCallback(() => {
+  const setMountedState = useCallback((value: boolean) => {
+    mountedRef.current = value
+    setMounted(value)
+  }, [])
+
+  const setTarget = useCallback(
+    (open: boolean) => {
+      targetOpenRef.current = open
+      targetIndex.value = open ? OPEN_INDEX : CLOSED_INDEX
+    },
+    [targetIndex],
+  )
+
+  const cancelPending = useCallback(() => {
     if (frameRef.current !== null) cancelAnimationFrame(frameRef.current)
     if (checkTimerRef.current) clearTimeout(checkTimerRef.current)
     frameRef.current = null
     checkTimerRef.current = null
-    openingRef.current = false
   }, [])
 
-  const requestOpen = useCallback((attempt: number) => {
+  const handleArrived = useCallback(() => {
+    if (!targetOpenRef.current || arrivedRef.current) return
+
+    arrivedRef.current = true
+    if (checkTimerRef.current) clearTimeout(checkTimerRef.current)
+    checkTimerRef.current = null
+    onOpenedRef.current?.()
+  }, [])
+
+  const startArrivalCheck = useCallback(() => {
+    if (checkTimerRef.current) clearTimeout(checkTimerRef.current)
+    checkTimerRef.current = setTimeout(() => {
+      checkTimerRef.current = null
+      if (!targetOpenRef.current || arrivedRef.current) return
+
+      if (animatedIndex.value >= ARRIVED_THRESHOLD) handleArrived()
+      else ref.current?.snapToIndex(OPEN_INDEX)
+    }, OPEN_CHECK_MS)
+  }, [animatedIndex, handleArrived])
+
+  const runOpenLoop = useCallback(
+    (startedAt: number) => {
+      frameRef.current = requestAnimationFrame(() => {
+        frameRef.current = null
+        if (!targetOpenRef.current) return
+
+        if (animatedIndex.value > MOVING_THRESHOLD) {
+          // Reopened right as it began closing: the index never crosses the arrival threshold, so settle it here.
+          if (animatedIndex.value >= ARRIVED_THRESHOLD) handleArrived()
+          else startArrivalCheck()
+          return
+        }
+
+        if (Date.now() - startedAt > OPEN_GIVE_UP_MS) {
+          setTarget(false)
+          onClosedRef.current?.()
+          return
+        }
+
+        ref.current?.snapToIndex(OPEN_INDEX)
+        runOpenLoop(startedAt)
+      })
+    },
+    [animatedIndex, setTarget, startArrivalCheck, handleArrived],
+  )
+
+  const present = useCallback(() => {
+    if (targetOpenRef.current) return
+
+    pendingReleaseRef.current = false
+    cancelPending()
+    setTarget(true)
+    arrivedRef.current = false
+    if (!mountedRef.current) setMountedState(true)
     ref.current?.snapToIndex(OPEN_INDEX)
-    if (attempt >= MAX_OPEN_ATTEMPTS) {
-      openingRef.current = false
+    runOpenLoop(Date.now())
+  }, [cancelPending, setTarget, setMountedState, runOpenLoop])
+
+  const hide = useCallback(
+    (options?: HideOptions) => {
+      cancelPending()
+      const wasOpen = targetOpenRef.current
+      setTarget(false)
+      if (wasOpen || animatedIndex.value > MOVING_THRESHOLD) {
+        ref.current?.close(options?.fast ? sheetSwitchTiming : undefined)
+      }
+      if (wasOpen) onClosedRef.current?.()
+    },
+    [animatedIndex, cancelPending, setTarget],
+  )
+
+  const close = useCallback(() => hide(), [hide])
+
+  const prewarm = useCallback(() => {
+    if (!mountedRef.current) setMountedState(true)
+  }, [setMountedState])
+
+  const release = useCallback(() => {
+    if (targetOpenRef.current || animatedIndex.value > MOVING_THRESHOLD) {
+      pendingReleaseRef.current = true
+      hide({ fast: true })
       return
     }
 
-    frameRef.current = requestAnimationFrame(() => {
-      if (openingRef.current) requestOpen(attempt + 1)
-    })
-  }, [])
+    if (mountedRef.current) setMountedState(false)
+  }, [animatedIndex, hide, setMountedState])
 
-  const mount = useCallback(() => {
-    if (mountedRef.current) return
+  const handleAnimate = useCallback(
+    (_fromIndex: number, toIndex: number) => {
+      if (toIndex !== CLOSED_INDEX || !targetOpenRef.current) return
 
-    mountedRef.current = true
-    ref.current?.present()
-  }, [])
-
-  const present = useCallback(() => {
-    const isVisible = animatedIndex.value > VISIBLE_THRESHOLD
-    if (openingRef.current || (isVisible && indexRef.current !== CLOSED_INDEX)) return
-
-    cancelOpen()
-    indexRef.current = CLOSED_INDEX
-    resnappedRef.current = false
-    openingRef.current = true
-    mount()
-    requestOpen(1)
-  }, [animatedIndex, cancelOpen, mount, requestOpen])
-
-  const close = useCallback(() => ref.current?.close(), [])
-
-  // Stops a pending or running open (retries and the arrival check included), so it can't pop up over another sheet.
-  const hide = useCallback(() => {
-    const isActive = openingRef.current || indexRef.current !== CLOSED_INDEX || animatedIndex.value > CLOSED_INDEX
-    cancelOpen()
-    if (!isActive) return
-
-    ref.current?.close()
-  }, [animatedIndex, cancelOpen])
-
-  const release = useCallback(() => {
-    if (!mountedRef.current || openingRef.current || indexRef.current !== CLOSED_INDEX) return
-
-    mountedRef.current = false
-    ref.current?.dismiss()
-  }, [])
-
-  const checkArrived = useCallback(() => {
-    checkTimerRef.current = null
-    if (resnappedRef.current || indexRef.current === CLOSED_INDEX || animatedIndex.value > VISIBLE_THRESHOLD) return
-
-    resnappedRef.current = true
-    ref.current?.snapToIndex(OPEN_INDEX)
-  }, [animatedIndex])
-
-  const settleIndex = useCallback(
-    (index: number) => {
-      if (index !== CLOSED_INDEX) {
-        indexRef.current = index
-        cancelOpen()
-        checkTimerRef.current = setTimeout(checkArrived, OPEN_CHECK_MS)
-        return
-      }
-
-      // A hidden mount can report -1 while an open is still being retried; only a sheet that was open closes.
-      if (indexRef.current === CLOSED_INDEX) return
-
-      indexRef.current = CLOSED_INDEX
-      cancelOpen()
-      onClosed?.()
+      setTarget(false)
+      cancelPending()
+      onClosedRef.current?.()
     },
-    [cancelOpen, checkArrived, onClosed],
+    [cancelPending, setTarget],
   )
 
-  const handleAnimate = useCallback((_fromIndex: number, toIndex: number) => settleIndex(toIndex), [settleIndex])
+  const handleFullyClosed = useCallback(() => {
+    if (!pendingReleaseRef.current || targetOpenRef.current) return
 
-  const handleChange = useCallback(
-    (index: number) => {
-      settleIndex(index)
-      if (index !== CLOSED_INDEX) onOpened?.()
+    pendingReleaseRef.current = false
+    setMountedState(false)
+  }, [setMountedState])
+
+  useAnimatedReaction(
+    () => animatedIndex.value,
+    (current, previous) => {
+      if (previous === null) return
+
+      if (current >= ARRIVED_THRESHOLD && previous < ARRIVED_THRESHOLD) runOnJS(handleArrived)()
+      else if (current <= FULLY_CLOSED_THRESHOLD && previous > FULLY_CLOSED_THRESHOLD) runOnJS(handleFullyClosed)()
     },
-    [settleIndex, onOpened],
   )
 
-  const handleDismiss = useCallback(() => {
-    mountedRef.current = false
-    cancelOpen()
-    if (indexRef.current === CLOSED_INDEX) return
-
-    indexRef.current = CLOSED_INDEX
-    onClosed?.()
-  }, [cancelOpen, onClosed])
-
-  useEffect(() => cancelOpen, [cancelOpen])
+  useEffect(() => cancelPending, [cancelPending])
 
   const sheetProps = useMemo(
-    () => ({
-      index: CLOSED_INDEX,
-      animatedIndex,
-      animateOnMount: false,
-      enableDismissOnClose: false,
-      onAnimate: handleAnimate,
-      onChange: handleChange,
-      onDismiss: handleDismiss,
-    }),
-    [animatedIndex, handleAnimate, handleChange, handleDismiss],
+    () => ({ index: CLOSED_INDEX, animatedIndex, animateOnMount: false, onAnimate: handleAnimate }),
+    [animatedIndex, handleAnimate],
   )
 
   return useMemo(
-    () => ({ ref, present, close, hide, prewarm: mount, release, sheetProps }),
-    [present, close, hide, mount, release, sheetProps],
+    () => ({ ref, mounted, targetIndex, present, close, hide, prewarm, release, sheetProps }),
+    [mounted, targetIndex, present, close, hide, prewarm, release, sheetProps],
   )
 }
