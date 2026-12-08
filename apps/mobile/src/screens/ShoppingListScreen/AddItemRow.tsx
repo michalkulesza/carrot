@@ -21,6 +21,8 @@ interface AddItemRowProps {
   onAdd: (category: ShoppingCategory, text: string) => void
 }
 
+const EMPTY_RETURN_GRACE_MS = 400
+
 // Local text state keeps keystrokes from re-rendering the card, which would remount the input and drop focus.
 const AddItemRow = ({ category, open, onOpen, onClose, onAdd }: AddItemRowProps) => {
   const { t } = useTranslation()
@@ -29,6 +31,7 @@ const AddItemRow = ({ category, open, onOpen, onClose, onAdd }: AddItemRowProps)
   const [text, setText] = useState('')
   const textRef = useRef('')
   const submittingRef = useRef(false)
+  const lastAddAtRef = useRef(0)
   const inputRef = useRef<TextInput>(null)
   const fieldRef = useRef<View>(null)
   const tracker = useFocusedInputTracker()
@@ -75,7 +78,17 @@ const AddItemRow = ({ category, open, onOpen, onClose, onAdd }: AddItemRowProps)
   const handleFocus = useCallback(() => tracker.onFocus(fieldRef), [tracker])
   const handleLayout = useCallback(() => tracker.onLayout(fieldRef), [tracker])
 
-  // The keyboard's done key blurs (submitBehavior), so this also closes the field and hides the keyboard.
+  // Return adds and keeps the field focused for the next item; Return on an empty field closes it,
+  // except right after an add so a quick double Return doesn't close it.
+  const handleSubmitEditing = useCallback(() => {
+    if (submit()) {
+      lastAddAtRef.current = Date.now()
+      return
+    }
+    if (Date.now() - lastAddAtRef.current > EMPTY_RETURN_GRACE_MS) inputRef.current?.blur()
+  }, [submit])
+
+  // Blurring (tapping away, or Return on an empty field) closes the field and hides the keyboard.
   const handleBlur = useCallback(() => {
     tracker.onBlur(fieldRef)
     submit()
@@ -95,7 +108,8 @@ const AddItemRow = ({ category, open, onOpen, onClose, onAdd }: AddItemRowProps)
               onChangeText={handleChangeText}
               onFocus={handleFocus}
               onBlur={handleBlur}
-              onSubmitEditing={submit}
+              submitBehavior="submit"
+              onSubmitEditing={handleSubmitEditing}
               placeholder={placeholder}
               placeholderTextColor={palette.placeholder}
               accessibilityLabel={placeholder}

@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Pressable, View } from 'react-native'
 import Animated, { useReducedMotion, type SharedValue } from 'react-native-reanimated'
 import { useTranslation } from 'react-i18next'
@@ -8,6 +8,7 @@ import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeabl
 import { DraxHandle } from 'react-native-drax'
 import { AppText, Checkbox } from '../../components/ui'
 import { SwipeAction, useSwipeAction } from '../../components/swipeRow'
+import { lightHaptic } from '../../components/ui/haptics'
 import { palette } from '../../theme'
 import { displayItemText, isMovePhase, type RowPhase } from './helpers'
 import ItemTextEditor from './ItemTextEditor'
@@ -53,6 +54,9 @@ const ShoppingItemRow = ({
 
   const displayText = useMemo(() => displayItemText(text, t), [text, t])
   const collapsing = phase === 'collapsing' || phase === 'removing'
+  // Emptying the text deletes the row; stay blank while it collapses instead of flashing the saved text.
+  const [blanked, setBlanked] = useState(false)
+  const previousCollapsingRef = useRef(collapsing)
   const locked = lockName !== undefined && !editing
   const interactive = !locked
   const {
@@ -68,7 +72,7 @@ const ShoppingItemRow = ({
     handleWillOpen,
     handleWillClose,
     handleClose,
-  } = useSwipeAction({ id, enabled: interactive, collapsing, onAction: onDelete })
+  } = useSwipeAction({ id, enabled: interactive, collapsing, onAction: onDelete, onReveal: lightHaptic })
   const lockLabel = lockName === undefined ? undefined : t('shoppingList.presenceEditing', { name: lockName })
   const checkboxLabel = t('shoppingList.gotItLabel', { item: displayText })
   const textLabel = lockLabel ?? displayText
@@ -81,6 +85,18 @@ const ShoppingItemRow = ({
   const lockDotStyle = useMemo(() => [styles.lockDot, { backgroundColor: lockColor }], [lockColor])
 
   const handleToggle = useCallback(() => onToggle(id), [id, onToggle])
+
+  const handleEditEnd = useCallback((itemId: string, initialText: string, nextText: string) => {
+    if (!nextText.trim()) setBlanked(true)
+    onEditEnd(itemId, initialText, nextText)
+  }, [onEditEnd])
+
+  // A failed delete restores the row (collapsing -> not collapsing); show its text again.
+  useEffect(() => {
+    const previous = previousCollapsingRef.current
+    previousCollapsingRef.current = collapsing
+    if (previous && !collapsing) setBlanked(false)
+  }, [collapsing])
 
   const handleTextPress = useCallback(() => {
     if (swipeActiveRef.current) return
@@ -138,7 +154,7 @@ const ShoppingItemRow = ({
                         id={id}
                         initialText={text}
                         accessibilityLabel={t('shoppingList.itemField')}
-                        onEnd={onEditEnd}
+                        onEnd={handleEditEnd}
                       />
                     ) : (
                       <Pressable
@@ -150,7 +166,7 @@ const ShoppingItemRow = ({
                         accessibilityActions={accessibilityActions}
                         onAccessibilityAction={requestAction}
                       >
-                        <AppText variant="bodyLarge" onTextLayout={handleTextLayout}>{displayText}</AppText>
+                        <AppText variant="bodyLarge" onTextLayout={handleTextLayout}>{blanked ? '' : displayText}</AppText>
                         {strikeLayout ? <StrikeLines layout={strikeLayout} progress={strikeProgress} /> : null}
                         {locked ? (
                           <View style={styles.lockBadge}>

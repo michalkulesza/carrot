@@ -16,7 +16,7 @@ import { useShoppingList } from '@carrot/shared/hooks/useShoppingList'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
 import type { ShoppingCategory } from '@carrot/shared/types'
 import { SwipeRowCoordinatorContext, useCreateSwipeRowCoordinator } from '../../components/swipeRow'
-import { lightHaptic, selectionHaptic } from '../../components/ui/haptics'
+import { heavyHaptic, lightHaptic, selectionHaptic } from '../../components/ui/haptics'
 import { useTabScreenInsets } from '../../hooks/useTabScreenInsets'
 import { useScreenLoading } from '../../hooks/useScreenLoading'
 import { useScreenReaderEnabled } from '../../hooks/useScreenReaderEnabled'
@@ -292,7 +292,7 @@ const ShoppingListScreen = () => {
     if (deletingRef.current.has(id)) return
 
     deletingRef.current.add(id)
-    lightHaptic()
+    heavyHaptic()
 
     const handleError = () => {
       restoreRow(id)

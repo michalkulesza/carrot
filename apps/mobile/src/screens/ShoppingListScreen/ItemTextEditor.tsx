@@ -69,6 +69,7 @@ const ItemTextEditor = ({ id, initialText, accessibilityLabel, onEnd }: ItemText
         ref={inputRef}
         style={styles.editInput}
         value={value}
+        submitBehavior="blurAndSubmit"
         onChangeText={setValue}
         onFocus={handleFocus}
         onSubmitEditing={handleEnd}
