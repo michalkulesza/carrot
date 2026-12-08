@@ -41,10 +41,14 @@ import { useAisleCollapse } from './useAisleCollapse'
 import { useClearDone } from './useClearDone'
 import { useDragAutoScroll } from './useDragAutoScroll'
 import { useDragGeometry } from './useDragGeometry'
+import { FocusedInputContext } from './FocusedInputContext'
+import { useKeepFocusedInputVisible } from './useKeepFocusedInputVisible'
 import { useItemEditing } from './useItemEditing'
 import { useKeepScreenOn } from './useKeepScreenOn'
 import { useShoppingDrag } from './useShoppingDrag'
 import { useShoppingListHeader } from './useShoppingListHeader'
+import { SwipeRowCoordinatorContext } from './SwipeRowCoordinator'
+import { useCreateSwipeRowCoordinator } from './useCreateSwipeRowCoordinator'
 import { useSaveFailedAlert } from './useSaveFailedAlert'
 import { useTickSequence } from './useTickSequence'
 
@@ -76,6 +80,9 @@ const ShoppingListScreen = () => {
   const dragLockedSV = useSharedValue(false)
   const addingCategoryRef = useRef<ShoppingCategory | null>(null)
   const toggleActionRef = useRef(new Map<string, number>())
+
+  const swipeCoordinator = useCreateSwipeRowCoordinator()
+  const { closeAll: closeSwipeRows } = swipeCoordinator
 
   useShoppingListHeader()
   useKeepScreenOn()
@@ -124,10 +131,14 @@ const ShoppingListScreen = () => {
     measurePausedRef: geometry.pausedRef,
     onSettled: handleAislesSettled,
   })
-  const { editingId, editingIdRef, handleEditStart, handleEditEnd: endEdit } = useItemEditing({
+  const { editingId, editingIdRef, handleEditStart: startEdit, handleEditEnd: endEdit } = useItemEditing({
     commitEdit: editText.mutate,
     setEditing,
   })
+  const handleEditStart = useCallback((id: string) => {
+    closeSwipeRows()
+    startEdit(id)
+  }, [closeSwipeRows, startEdit])
   const tick = useTickSequence({ items, showCompleted, instant, dragActiveRef, editingIdRef })
   const {
     startTick,
@@ -242,6 +253,8 @@ const ShoppingListScreen = () => {
     const item = itemsByIdRef.current.get(id)
     if (!item) return
 
+    closeSwipeRows()
+
     const translate = translateRef.current
     const completed = intendedRef.current.get(id) ?? item.completed
     const displayText = displayItemText(item.text, translate)
@@ -269,7 +282,7 @@ const ShoppingListScreen = () => {
       resetRow(id)
     }
     toggleAsync({ id, completed }).catch(handleError)
-  }, [markLocalFlip, startUntick, startTick, announce, resetRow, toggleAsync, alertSaveFailed])
+  }, [closeSwipeRows, markLocalFlip, startUntick, startTick, announce, resetRow, toggleAsync, alertSaveFailed])
 
   const handleDelete = useCallback((id: string) => {
     if (deletingRef.current.has(id)) return
@@ -299,7 +312,9 @@ const ShoppingListScreen = () => {
   const handleEditEnd = useCallback((id: string, initialText: string, nextText: string) => {
     endEdit(id, initialText, nextText)
     resumeEdited(id)
-  }, [endEdit, resumeEdited])
+    // Emptying an item deletes it through the swipe/trash path. ItemTextEditor ends once; handleDelete also dedupes per id.
+    if (!nextText.trim() && itemsByIdRef.current.has(id)) handleDelete(id)
+  }, [endEdit, resumeEdited, handleDelete])
 
   const handleOpenAdd = useCallback((category: ShoppingCategory) => setAddingCategory(category), [])
 
@@ -354,7 +369,16 @@ const ShoppingListScreen = () => {
 
   const handleTouchStart = useCallback(() => emitGeometry('measure'), [emitGeometry])
 
-  const { handleViewportLayout, handleContentSizeChange } = autoScroll
+  const { handleViewportLayout, handleContentSizeChange: handleAutoScrollContentSize } = autoScroll
+  const { tracker: focusedInputTracker, handleContentSizeChange: keepInputVisible } = useKeepFocusedInputVisible({
+    scrollRef,
+    scrollYRef: geometry.scrollYRef,
+    reduceMotion,
+  })
+  const handleContentSizeChange = useCallback((width: number, height: number) => {
+    handleAutoScrollContentSize(width, height)
+    keepInputVisible()
+  }, [handleAutoScrollContentSize, keepInputVisible])
   const handleScrollLayout = useCallback(
     (event: LayoutChangeEvent) => handleViewportLayout(event.nativeEvent.layout.height),
     [handleViewportLayout]
@@ -370,12 +394,15 @@ const ShoppingListScreen = () => {
   }
 
   return (
+    <SwipeRowCoordinatorContext.Provider value={swipeCoordinator}>
+    <FocusedInputContext.Provider value={focusedInputTracker}>
     <View style={styles.screen}>
       <DraxProvider onDragStart={handleDragStart} onDragEnd={handleDragEnd} dragLockedSV={dragLockedSV}>
         <SortableBoardContainer board={board} style={styles.flex} draxViewProps={boardViewProps}>
           <ScrollView
             ref={scrollRef}
             scrollEnabled={!scrollLocked}
+            onScrollBeginDrag={closeSwipeRows}
             onScroll={handleScroll}
             scrollEventThrottle={16}
             onTouchStart={handleTouchStart}
@@ -416,6 +443,8 @@ const ShoppingListScreen = () => {
         </SortableBoardContainer>
       </DraxProvider>
     </View>
+    </FocusedInputContext.Provider>
+    </SwipeRowCoordinatorContext.Provider>
   )
 }
 

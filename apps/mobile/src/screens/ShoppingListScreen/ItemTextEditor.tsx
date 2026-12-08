@@ -2,6 +2,7 @@ import { memo, useCallback, useEffect, useRef, useState } from 'react'
 import { TextInput, View } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { palette } from '../../theme'
+import { useFocusedInputTracker } from './FocusedInputContext'
 import { FOCUS_UNDERLINE_MS } from './motion'
 import { styles } from './styles'
 
@@ -12,16 +13,25 @@ interface ItemTextEditorProps {
   onEnd: (id: string, initialText: string, nextText: string) => void
 }
 
+const stripNewlines = (text: string) => text.replace(/[\r\n]+/g, '')
+
 const ItemTextEditor = ({ id, initialText, accessibilityLabel, onEnd }: ItemTextEditorProps) => {
   const [value, setValue] = useState(initialText)
   const endedRef = useRef(false)
   const focus = useSharedValue(0)
+  const inputRef = useRef<TextInput>(null)
+  const tracker = useFocusedInputTracker()
 
   const underlineStyle = useAnimatedStyle(() => ({ opacity: focus.value }))
 
+  const handleChangeText = useCallback((next: string) => setValue(stripNewlines(next)), [])
+
   const handleFocus = useCallback(() => {
     focus.value = withTiming(1, { duration: FOCUS_UNDERLINE_MS })
-  }, [focus])
+    tracker.onFocus(inputRef)
+  }, [focus, tracker])
+
+  const handleLayout = useCallback(() => tracker.onLayout(inputRef), [tracker])
 
   const commit = useCallback(() => {
     if (endedRef.current) return
@@ -32,8 +42,9 @@ const ItemTextEditor = ({ id, initialText, accessibilityLabel, onEnd }: ItemText
 
   const handleEnd = useCallback(() => {
     focus.value = withTiming(0, { duration: FOCUS_UNDERLINE_MS })
+    tracker.onBlur(inputRef)
     commit()
-  }, [focus, commit])
+  }, [focus, commit, tracker])
 
   const commitRef = useRef(commit)
   commitRef.current = commit
@@ -44,10 +55,12 @@ const ItemTextEditor = ({ id, initialText, accessibilityLabel, onEnd }: ItemText
   return (
     <View style={styles.editWrap}>
       <TextInput
+        ref={inputRef}
         style={styles.editInput}
         value={value}
-        onChangeText={setValue}
+        onChangeText={handleChangeText}
         onFocus={handleFocus}
+        onLayout={handleLayout}
         onSubmitEditing={handleEnd}
         onBlur={handleEnd}
         selectionColor={palette.action}

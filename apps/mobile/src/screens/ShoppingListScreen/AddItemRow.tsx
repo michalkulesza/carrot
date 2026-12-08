@@ -8,6 +8,7 @@ import { AppText } from '../../components/ui'
 import { lightHaptic } from '../../components/ui/haptics'
 import { palette, usePressScale } from '../../theme'
 import { useResolvedTone } from '../../hooks/useResolvedTone'
+import { useFocusedInputTracker } from './FocusedInputContext'
 import { fieldEntering } from './motion'
 import { styles } from './styles'
 
@@ -28,6 +29,7 @@ const AddItemRow = ({ category, open, onOpen, onClose, onAdd }: AddItemRowProps)
   const textRef = useRef('')
   const submittingRef = useRef(false)
   const inputRef = useRef<TextInput>(null)
+  const tracker = useFocusedInputTracker()
 
   const actionColor = useResolvedTone('action')
   const addButtonStyle = useMemo(() => [styles.addButton, animatedStyle], [animatedStyle])
@@ -68,10 +70,15 @@ const AddItemRow = ({ category, open, onOpen, onClose, onAdd }: AddItemRowProps)
     inputRef.current?.focus()
   }, [submit])
 
+  const handleFocus = useCallback(() => tracker.onFocus(inputRef), [tracker])
+  const handleLayout = useCallback(() => tracker.onLayout(inputRef), [tracker])
+
+  // The keyboard's done key blurs (submitBehavior), so this also closes the field and hides the keyboard.
   const handleBlur = useCallback(() => {
+    tracker.onBlur(inputRef)
     submit()
     onClose(category)
-  }, [category, onClose, submit])
+  }, [category, onClose, submit, tracker])
 
   return (
     <View style={styles.addRow}>
@@ -83,6 +90,8 @@ const AddItemRow = ({ category, open, onOpen, onClose, onAdd }: AddItemRowProps)
               style={styles.addInput}
               value={text}
               onChangeText={handleChangeText}
+              onFocus={handleFocus}
+              onLayout={handleLayout}
               onBlur={handleBlur}
               onSubmitEditing={submit}
               placeholder={placeholder}
@@ -91,7 +100,7 @@ const AddItemRow = ({ category, open, onOpen, onClose, onAdd }: AddItemRowProps)
               returnKeyType="done"
               keyboardType="default"
               textContentType="none"
-              blurOnSubmit={false}
+              submitBehavior="blurAndSubmit"
               autoFocus
               autoCapitalize="sentences"
               autoCorrect
