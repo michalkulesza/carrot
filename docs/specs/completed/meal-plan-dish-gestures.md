@@ -55,7 +55,7 @@ Device testing showed two problems:
 
 The source is the design canvas, `Mobile - Meal Plan` → "Carrot menu — M1 · Glass list, dark + light":
 - **Layout:** frosted glass blocks, 262 wide with 8 between blocks. Destructive actions sit in their own block.
-- **Blocks:** radius 20, overflow hidden, blur 24 with a tint (dark `rgba(44,38,34,0.78)`, light `rgba(255,255,255,0.86)`), and a 0.5px inner ring (dark `rgba(255,255,255,0.12)`, light `rgba(28,28,30,0.1)`).
+- **Blocks:** radius 14 pt (`radius.control`, matching the "Add a dish" button), overflow hidden, blur 24 with a tint (dark `rgba(44,38,34,0.78)`, light `rgba(255,255,255,0.86)`), and a 0.5px inner ring (dark `rgba(255,255,255,0.12)`, light `rgba(28,28,30,0.1)`).
 - **Shadow:** dark `0 24 48 -12 rgba(0,0,0,0.7)`; light is a warm shadow, `0 24 48 -14 rgba(40,30,20,0.35)`.
 - **Rows:** padding 15/18 with gap 14. Label on the left, 16pt weight 500. Icon on the right, 19pt. 0.5px separators (dark `rgba(255,255,255,0.07)`, light `rgba(28,28,30,0.08)`).
 - **Pressed row:** dark `rgba(255,255,255,0.11)`, light `rgba(28,28,30,0.07)`.

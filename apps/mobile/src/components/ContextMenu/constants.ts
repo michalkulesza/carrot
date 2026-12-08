@@ -1,8 +1,10 @@
+import { radius } from '../../theme'
+
 export const MENU_WIDTH = 262
 export const MENU_MARGIN = 20
 export const MENU_BLOCK_GAP = 8
 export const MENU_ANCHOR_GAP = 8
-export const MENU_RADIUS = 20
+export const MENU_RADIUS = radius.control
 export const MENU_ROW_PADDING_V = 15
 export const MENU_ROW_PADDING_H = 18
 export const MENU_ROW_GAP = 14
