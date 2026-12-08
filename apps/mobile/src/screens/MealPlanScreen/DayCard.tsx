@@ -17,10 +17,20 @@ interface DayCardProps {
   createGesture: DragToMove['createGesture']
   onAdd: (iso: string) => void
   onDishPress: (entry: MealPlanEntry) => void
+  onDishMenu: (entry: MealPlanEntry) => void
   onDayLayout: (iso: string, top: number, height: number) => void
 }
 
-const DayCard = ({ day, isDropTarget, draggingEntryId, createGesture, onAdd, onDishPress, onDayLayout }: DayCardProps) => {
+const DayCard = ({
+  day,
+  isDropTarget,
+  draggingEntryId,
+  createGesture,
+  onAdd,
+  onDishPress,
+  onDishMenu,
+  onDayLayout,
+}: DayCardProps) => {
   const { t } = useTranslation()
 
   const { iso, entries, isToday, isPast } = day
@@ -59,6 +69,7 @@ const DayCard = ({ day, isDropTarget, draggingEntryId, createGesture, onAdd, onD
             isDragSource={entry.id === draggingEntryId}
             createGesture={createGesture}
             onPress={onDishPress}
+            onMenu={onDishMenu}
           />
         ))}
         {hasEntries ? (

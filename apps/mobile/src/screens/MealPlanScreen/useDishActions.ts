@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, useRef } from 'react'
 import { ActionSheetIOS, Alert } from 'react-native'
 import { useRouter } from 'expo-router'
 import * as Haptics from 'expo-haptics'
@@ -9,10 +9,13 @@ import type { MealPlanEntry } from '@carrot/shared/types'
 import { parseISODateLocal } from '@carrot/shared/utils/dateUtils'
 import { formatWeekdayDayMonth, getEntryTitle, getWeekStartIso, shiftWeek } from '../../features/mealPlan/weeks'
 
+const NAVIGATION_GUARD_MS = 600
+
 export const useDishActions = ({ weekStartDay, locale }: { weekStartDay: number; locale: string }) => {
   const { t } = useTranslation()
   const router = useRouter()
   const { removeEntry, moveEntry } = useMealPlanMutations()
+  const lastNavigationRef = useRef(0)
 
   const { mutate: removeMutate } = removeEntry
   const { mutate: moveMutate } = moveEntry
@@ -60,7 +63,7 @@ export const useDishActions = ({ weekStartDay, locale }: { weekStartDay: number;
     [handleMove, locale, t],
   )
 
-  const handleDishPress = useCallback(
+  const openDishMenu = useCallback(
     (entry: MealPlanEntry) => {
       const { recipe } = entry
       const actions: { label: string; run: () => void; destructive?: boolean }[] = [
@@ -93,5 +96,22 @@ export const useDishActions = ({ weekStartDay, locale }: { weekStartDay: number;
     [t, router, showDayPicker, weekStartDay, handleRemove],
   )
 
-  return { handleDishPress, handleMove }
+  const handleDishPress = useCallback(
+    (entry: MealPlanEntry) => {
+      const { recipe } = entry
+      if (!recipe) {
+        openDishMenu(entry)
+        return
+      }
+
+      const now = Date.now()
+      if (now - lastNavigationRef.current < NAVIGATION_GUARD_MS) return
+
+      lastNavigationRef.current = now
+      router.push({ pathname: '/recipe/[id]', params: { id: recipe.id, title: recipe.title } })
+    },
+    [openDishMenu, router],
+  )
+
+  return { handleDishPress, openDishMenu, handleMove }
 }

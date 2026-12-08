@@ -83,9 +83,7 @@ export const styles = StyleSheet.create({
     paddingHorizontal: 12,
     borderRadius: radius.card,
     backgroundColor: palette.popoverSurface,
-    shadowColor: palette.ink,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.18,
-    shadowRadius: 8,
+    borderWidth: 1,
+    borderColor: palette.outlineSubtle,
   },
 })

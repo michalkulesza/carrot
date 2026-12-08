@@ -52,7 +52,15 @@ const MealPlanScreen = () => {
   const [dishDrawerDate, setDishDrawerDate] = useState<string | null>(null)
   const dishDrawerEntries = (dishDrawerDate ? entriesByDate.get(dishDrawerDate) : undefined) ?? NO_ENTRIES
   const closeDishDrawer = useCallback(() => setDishDrawerDate(null), [])
-  const { handleDishPress, handleMove } = useDishActions({ weekStartDay, locale })
+  const { handleDishPress, openDishMenu, handleMove } = useDishActions({ weekStartDay, locale })
+
+  const handleHoldRelease = useCallback(
+    (entryId: string) => {
+      const entry = allDays.flatMap((day) => day.entries).find((candidate) => candidate.id === entryId)
+      if (entry) openDishMenu(entry)
+    },
+    [allDays, openDishMenu],
+  )
 
   const scrollRef = useAnimatedRef<Animated.ScrollView>()
   const drag = useDragToMove({
@@ -60,6 +68,7 @@ const MealPlanScreen = () => {
     coveredTop: insets.top,
     coveredBottom: insets.bottom,
     onDrop: handleMove,
+    onHoldRelease: handleHoldRelease,
   })
   const { handleDaysLayout: handleDragDaysLayout, pruneDayLayouts } = drag
 
@@ -152,6 +161,7 @@ const MealPlanScreen = () => {
                     createGesture={drag.createGesture}
                     onAdd={setDishDrawerDate}
                     onDishPress={handleDishPress}
+                    onDishMenu={openDishMenu}
                     onDayLayout={handleDayLayout}
                   />
                 ))}

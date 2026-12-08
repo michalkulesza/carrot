@@ -14,6 +14,7 @@ import {
 import type Animated from 'react-native-reanimated'
 
 const LONG_PRESS_MS = 300
+const HOLD_SLOP = 10
 const AUTO_SCROLL_EDGE = 80
 const AUTO_SCROLL_MAX_SPEED = 12
 export const PREVIEW_HEIGHT = 64
@@ -47,11 +48,13 @@ export const useDragToMove = ({
   coveredTop,
   coveredBottom,
   onDrop,
+  onHoldRelease,
 }: {
   scrollRef: AnimatedRef<Animated.ScrollView>
   coveredTop: number
   coveredBottom: number
   onDrop: (entryId: string, toIso: string) => void
+  onHoldRelease: (entryId: string) => void
 }) => {
   const [dragging, setDragging] = useState<DraggingState | null>(null)
   const [hoverIso, setHoverIso] = useState<string | null>(null)
@@ -67,6 +70,9 @@ export const useDragToMove = ({
   const containerHeight = useSharedValue(0)
   const contentHeight = useSharedValue(0)
   const pointerY = useSharedValue(0)
+  const startX = useSharedValue(0)
+  const startY = useSharedValue(0)
+  const isHeld = useSharedValue(false)
   const isDragging = useSharedValue(false)
   const hovered = useSharedValue('')
   const layouts = useSharedValue<DayLayout[]>([])
@@ -203,28 +209,55 @@ export const useDragToMove = ({
         .blocksExternalGesture(scrollGesture)
         .onStart((e) => {
           pointerY.value = e.absoluteY
+          startX.value = e.absoluteX
+          startY.value = e.absoluteY
           hovered.value = ''
-          isDragging.value = true
+          isHeld.value = true
           runOnJS(triggerLift)()
-          runOnJS(handleLift)(entryId, fromIso)
-          updateHover()
         })
         .onUpdate((e) => {
           pointerY.value = e.absoluteY
+          if (!isDragging.value) {
+            if (Math.hypot(e.absoluteX - startX.value, e.absoluteY - startY.value) < HOLD_SLOP) return
+
+            isDragging.value = true
+            runOnJS(handleLift)(entryId, fromIso)
+          }
           updateHover()
         })
         .onEnd((_e, success) => {
+          if (!success) return
+
+          if (!isDragging.value) {
+            runOnJS(onHoldRelease)(entryId)
+            return
+          }
+
           const toIso = hovered.value
-          if (success && toIso && toIso !== fromIso) runOnJS(handleDrop)(entryId, toIso)
+          if (toIso && toIso !== fromIso) runOnJS(handleDrop)(entryId, toIso)
         })
         .onFinalize(() => {
+          isHeld.value = false
           if (!isDragging.value) return
 
           isDragging.value = false
           hovered.value = ''
           runOnJS(handleEnd)()
         }),
-    [scrollGesture, pointerY, hovered, isDragging, handleLift, updateHover, handleDrop, handleEnd],
+    [
+      scrollGesture,
+      pointerY,
+      startX,
+      startY,
+      isHeld,
+      hovered,
+      isDragging,
+      handleLift,
+      updateHover,
+      handleDrop,
+      handleEnd,
+      onHoldRelease,
+    ],
   )
 
   const previewStyle = useAnimatedStyle(() => ({
