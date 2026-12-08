@@ -79,10 +79,12 @@ class Settings(BaseSettings):
 
     # Google Sign-In — client IDs used to verify Google ID tokens
     google_ios_client_id: str = ""
+    google_ios_dev_client_id: str = "596430855267-4dps2d9illdb0hfa3dd1i5dd1u6aheiq.apps.googleusercontent.com"
     google_android_client_id: str = ""
     google_web_client_id: str = ""
 
     apple_bundle_id: str = "com.kulesza.carrot"
+    apple_dev_bundle_id: str = "com.kulesza.carrot.dev"
     apple_team_id: str = ""
     apple_key_id: str = ""
     apple_private_key: str = ""

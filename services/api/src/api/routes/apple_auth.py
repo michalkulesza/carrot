@@ -53,7 +53,7 @@ async def _verify_identity_token(identity_token: str, raw_nonce: str) -> dict[st
             identity_token,
             signing_key.key,
             algorithms=["RS256"],
-            audience=settings.apple_bundle_id,
+            audience=[b for b in (settings.apple_bundle_id, settings.apple_dev_bundle_id) if b],
             issuer=APPLE_ISSUER,
             options={"require": ["exp", "iss", "aud", "sub"]},
         )
@@ -138,7 +138,7 @@ async def apple_login(
         raise HTTPException(status_code=400, detail="LOGIN_BAD_CREDENTIALS")
 
     if body.authorization_code:
-        refresh_token = await exchange_authorization_code(body.authorization_code)
+        refresh_token = await exchange_authorization_code(body.authorization_code, claims["aud"])
         if refresh_token:
             user.apple_refresh_token = refresh_token
             await session.commit()

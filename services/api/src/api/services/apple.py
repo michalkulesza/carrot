@@ -15,7 +15,7 @@ _CLIENT_SECRET_LIFETIME_SECONDS = 300
 _HTTP_TIMEOUT_SECONDS = 10
 
 
-def build_client_secret() -> str:
+def build_client_secret(client_id: str | None = None) -> str:
     now = int(time.time())
     private_key = settings.apple_private_key.replace("\\n", "\n")
     return jwt.encode(
@@ -24,7 +24,7 @@ def build_client_secret() -> str:
             "iat": now,
             "exp": now + _CLIENT_SECRET_LIFETIME_SECONDS,
             "aud": APPLE_ISSUER,
-            "sub": settings.apple_bundle_id,
+            "sub": client_id or settings.apple_bundle_id,
         },
         private_key,
         algorithm="ES256",
@@ -32,14 +32,14 @@ def build_client_secret() -> str:
     )
 
 
-async def exchange_authorization_code(authorization_code: str) -> str | None:
+async def exchange_authorization_code(authorization_code: str, client_id: str | None = None) -> str | None:
     if not settings.apple_revocation_configured:
         return None
 
     try:
         data = {
-            "client_id": settings.apple_bundle_id,
-            "client_secret": build_client_secret(),
+            "client_id": client_id or settings.apple_bundle_id,
+            "client_secret": build_client_secret(client_id),
             "code": authorization_code,
             "grant_type": "authorization_code",
         }

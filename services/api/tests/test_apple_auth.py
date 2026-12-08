@@ -6,7 +6,8 @@ from types import SimpleNamespace
 
 import jwt
 import pytest
-from cryptography.hazmat.primitives.asymmetric import rsa
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import ec, rsa
 from fastapi import HTTPException
 
 from api.config import settings
@@ -242,7 +243,7 @@ async def test_bad_signature_rejected(env):
 
 @pytest.mark.asyncio
 async def test_authorization_code_stores_refresh_token(env, monkeypatch):
-    async def exchange(code):
+    async def exchange(code, client_id=None):
         return f"refresh-for-{code}"
 
     monkeypatch.setattr(apple_auth, "exchange_authorization_code", exchange)
@@ -266,3 +267,79 @@ async def test_revocation_helpers_skipped_when_not_configured(monkeypatch):
 
     assert await apple_service.exchange_authorization_code("code") is None
     assert await apple_service.revoke_apple_refresh_token("refresh") is None
+
+
+DEV_BUNDLE_ID = "com.kulesza.carrot.dev"
+
+
+@pytest.mark.asyncio
+async def test_dev_bundle_audience_accepted(env):
+    token = _token(env.key, aud=DEV_BUNDLE_ID, email=EMAIL, email_verified=True)
+
+    response = await _login(env, token)
+
+    assert _payload(response)["is_new_user"] is True
+
+
+@pytest.mark.asyncio
+async def test_unknown_audience_still_rejected(env):
+    with pytest.raises(HTTPException) as exc:
+        await _login(env, _token(env.key, aud="com.kulesza.carrot.other", email=EMAIL, email_verified=True))
+
+    assert exc.value.detail == "APPLE_TOKEN_INVALID"
+
+
+@pytest.mark.asyncio
+async def test_authorization_code_exchange_uses_token_audience(env, monkeypatch):
+    seen = []
+
+    async def exchange(code, client_id=None):
+        seen.append(client_id)
+        return "refresh"
+
+    monkeypatch.setattr(apple_auth, "exchange_authorization_code", exchange)
+
+    await _login(env, _token(env.key, aud=DEV_BUNDLE_ID, email=EMAIL, email_verified=True), authorization_code="abc")
+
+    assert seen == [DEV_BUNDLE_ID]
+
+
+@pytest.mark.asyncio
+async def test_exchange_posts_client_id_and_secret_sub(monkeypatch):
+    for name, value in (("apple_team_id", "TEAM"), ("apple_key_id", "KEY")):
+        monkeypatch.setattr(settings, name, value)
+    ec_key = ec.generate_private_key(ec.SECP256R1())
+    pem = ec_key.private_bytes(
+        serialization.Encoding.PEM, serialization.PrivateFormat.PKCS8, serialization.NoEncryption()
+    ).decode()
+    monkeypatch.setattr(settings, "apple_private_key", pem)
+    posted = {}
+
+    class FakeResponse:
+        def raise_for_status(self):
+            return None
+
+        def json(self):
+            return {"refresh_token": "rt"}
+
+    class FakeClient:
+        def __init__(self, **kwargs):
+            pass
+
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return None
+
+        async def post(self, url, data):
+            posted.update(data)
+            return FakeResponse()
+
+    monkeypatch.setattr(apple_service.httpx, "AsyncClient", FakeClient)
+
+    assert await apple_service.exchange_authorization_code("code", DEV_BUNDLE_ID) == "rt"
+
+    assert posted["client_id"] == DEV_BUNDLE_ID
+    secret_claims = jwt.decode(posted["client_secret"], options={"verify_signature": False})
+    assert secret_claims["sub"] == DEV_BUNDLE_ID

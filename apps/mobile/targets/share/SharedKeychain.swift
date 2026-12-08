@@ -6,19 +6,15 @@ enum SharedKeychain {
   static func readToken() -> String? {
     let encodedKey = Data(ShareConfig.sharedTokenKey.utf8)
 
-    var query: [String: Any] = [
+    let query: [String: Any] = [
       kSecClass as String: kSecClassGenericPassword,
       kSecAttrService as String: ShareConfig.keychainService,
       kSecAttrGeneric as String: encodedKey,
       kSecAttrAccount as String: encodedKey,
       kSecReturnData as String: true,
+      kSecAttrAccessGroup as String: ShareConfig.keychainAccessGroup,
       kSecMatchLimit as String: kSecMatchLimitOne,
     ]
-
-    let accessGroup = ShareConfig.keychainAccessGroup
-    if !accessGroup.isEmpty {
-      query[kSecAttrAccessGroup as String] = accessGroup
-    }
 
     var item: CFTypeRef?
     guard SecItemCopyMatching(query as CFDictionary, &item) == errSecSuccess,

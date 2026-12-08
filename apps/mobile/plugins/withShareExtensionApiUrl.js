@@ -19,6 +19,7 @@ const withShareExtensionApiUrl = (config) =>
 
     for (const configuration of target.props.buildConfigurationList.props.buildConfigurations) {
       configuration.props.buildSettings.CARROT_API_URL = apiUrl
+      configuration.props.buildSettings.CARROT_APP_SCHEME = config.scheme
     }
 
     return config

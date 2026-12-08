@@ -1,7 +1,17 @@
 import Foundation
 
 enum ShareConfig {
-  static let appGroupId = "group.com.kulesza.carrot"
+  private static let teamId = "Q8L6CUF7BC"
+  private static let productionBundleId = "com.kulesza.carrot"
+
+  // The extension's bundle ID is the host app's plus a suffix, so dropping it gives the host (prod or dev).
+  private static var hostBundleId: String {
+    guard let id = Bundle.main.bundleIdentifier else { return productionBundleId }
+    return Bundle.main.bundleURL.pathExtension == "appex" ? id.split(separator: ".").dropLast().joined(separator: ".") : id
+  }
+
+  static let appGroupId = "group.\(hostBundleId)"
+  static let keychainAccessGroup = "\(teamId).\(hostBundleId).shared"
   static let pendingImportsKey = "pendingShareImports"
   static let sharedTokenKey = "pk_shared_auth_token"
   static let keychainService = "app:no-auth"
@@ -18,10 +28,6 @@ enum ShareConfig {
 
   static var appURL: URL? {
     URL(string: "\(infoString("CarrotAppScheme"))://")
-  }
-
-  static var keychainAccessGroup: String {
-    infoString("CarrotKeychainAccessGroup")
   }
 
   private static func infoString(_ key: String) -> String {

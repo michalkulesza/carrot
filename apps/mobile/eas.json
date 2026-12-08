@@ -8,6 +8,7 @@
       "developmentClient": true,
       "distribution": "internal",
       "env": {
+        "APP_VARIANT": "development",
         "SENTRY_ORG": "michal-kulesza",
         "SENTRY_PROJECT": "carrot",
         "EXPO_PUBLIC_MIXPANEL_TOKEN": "982c4258fb0a094d1bfe43ad46744898"

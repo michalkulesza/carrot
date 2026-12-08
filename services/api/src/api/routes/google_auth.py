@@ -44,11 +44,16 @@ async def google_login(
         raise HTTPException(status_code=400, detail="GOOGLE_TOKEN_INVALID")
 
     valid_client_ids = {
-        settings.google_ios_client_id,
-        settings.google_android_client_id,
-        settings.google_web_client_id,
+        client_id
+        for client_id in (
+            settings.google_ios_client_id,
+            settings.google_ios_dev_client_id,
+            settings.google_android_client_id,
+            settings.google_web_client_id,
+        )
+        if client_id
     }
-    if idinfo.get("aud") not in valid_client_ids:
+    if not idinfo.get("aud") or idinfo["aud"] not in valid_client_ids:
         raise HTTPException(status_code=400, detail="GOOGLE_TOKEN_INVALID")
     if idinfo.get("iss") not in _VALID_ISSUERS:
         raise HTTPException(status_code=400, detail="GOOGLE_TOKEN_INVALID")

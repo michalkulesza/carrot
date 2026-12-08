@@ -39,4 +39,13 @@ The iOS Share Extension is a native SwiftUI target in `targets/share/`, generate
 `@bacons/apple-targets` on every prebuild (not `expo-sharing`, which is kept only for
 `Sharing.shareAsync`). Keep its bundle ID `com.kulesza.carrot.ShareExtension`, App Group
 `group.com.kulesza.carrot` and keychain group `com.kulesza.carrot.shared` aligned with the
-identifiers registered in Apple Developer. Spec: `docs/specs/completed/share-extension-card.md`.
+identifiers registered in Apple Developer. The dev app variant uses `com.kulesza.carrot.dev.ShareExtension`,
+`group.com.kulesza.carrot.dev` and `com.kulesza.carrot.dev.shared`; Swift and JS derive these from the host
+bundle ID at runtime. Spec: `docs/specs/completed/share-extension-card.md`.
+
+## Dev app variant
+
+`APP_VARIANT=development` (set by the `development` EAS profile and the `ios` script) makes
+`app.config.js` produce the separate "Carrot Dev" app (`com.kulesza.carrot.dev`, scheme `carrot-dev`).
+Read the bundle ID at runtime via `src/utils/appIdentity.ts`, not `Constants.expoConfig`.
+Spec: `docs/specs/ios-dev-app-variant.md`.

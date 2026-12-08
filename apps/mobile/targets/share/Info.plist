@@ -4,10 +4,8 @@
   <dict>
     <key>CarrotApiUrl</key>
     <string>$(CARROT_API_URL)</string>
-    <key>CarrotKeychainAccessGroup</key>
-    <string>$(AppIdentifierPrefix)com.kulesza.carrot.shared</string>
     <key>CarrotAppScheme</key>
-    <string>carrot</string>
+    <string>$(CARROT_APP_SCHEME)</string>
     <key>NSExtension</key>
     <dict>
       <key>NSExtensionAttributes</key>

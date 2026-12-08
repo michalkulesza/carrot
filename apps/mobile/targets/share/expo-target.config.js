@@ -2,8 +2,8 @@
 module.exports = (config) => ({
   type: 'share',
   name: 'share',
-  displayName: 'Carrot',
-  bundleIdentifier: 'com.kulesza.carrot.ShareExtension',
+  displayName: config.name,
+  bundleIdentifier: `${config.ios.bundleIdentifier}.ShareExtension`,
   deploymentTarget: '16.4',
   frameworks: ['SwiftUI'],
   entitlements: {
