@@ -1336,9 +1336,7 @@
         "cuisiner.",
         "partager."
       ],
-      "getStarted": "Commencer",
-      "haveAccount": "Vous avez déjà un compte ?",
-      "signIn": "Se connecter"
+      "getStarted": "Commencer"
     },
     "welcome": {
       "title": "Toutes vos recettes préférées au même endroit",

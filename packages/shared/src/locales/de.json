@@ -1330,9 +1330,7 @@
         "Kochen.",
         "Teilen."
       ],
-      "getStarted": "Los geht's",
-      "haveAccount": "Schon ein Konto?",
-      "signIn": "Anmelden"
+      "getStarted": "Los geht's"
     },
     "welcome": {
       "title": "Alle Lieblingsrezepte an einem Ort",

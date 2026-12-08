@@ -1,9 +1,8 @@
 import { useCallback, useMemo } from 'react'
-import { Pressable, StyleSheet, Text, View } from 'react-native'
+import { StyleSheet, Text, View } from 'react-native'
 import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { BrandMark, Button, RotatingWord } from '../../components/ui'
-import { lightHaptic } from '../../components/ui/haptics'
 import { palette, space, typography } from '../../theme'
 import { writeLandingSeen } from '../../storage/authLanding'
 import AuthStep from './AuthStep'
@@ -21,33 +20,15 @@ const LandingScreen = () => {
     router.replace('/(auth)/welcome')
   }, [router])
 
-  const handleSignInPress = useCallback(() => {
-    lightHaptic()
-    void handleContinue()
-  }, [handleContinue])
-
   const footer = (
-    <>
-      <Button
-        label={t('onboarding.landing.getStarted')}
-        trailingIcon="arrow.right"
-        size="xl"
-        radiusKey="option"
-        fullWidth
-        onPress={handleContinue}
-      />
-      <Pressable
-        onPress={handleSignInPress}
-        hitSlop={space.md}
-        accessibilityRole="button"
-        accessibilityLabel={`${t('onboarding.landing.haveAccount')} ${t('onboarding.landing.signIn')}`}
-        style={styles.signInRow}
-      >
-        <Text style={[typography.button, styles.secondary]}>
-          {t('onboarding.landing.haveAccount')} <Text style={styles.signIn}>{t('onboarding.landing.signIn')}</Text>
-        </Text>
-      </Pressable>
-    </>
+    <Button
+      label={t('onboarding.landing.getStarted')}
+      trailingIcon="arrow.right"
+      size="xl"
+      radiusKey="option"
+      fullWidth
+      onPress={handleContinue}
+    />
   )
 
   return (
@@ -64,9 +45,6 @@ const LandingScreen = () => {
 const styles = StyleSheet.create({
   headline: { marginTop: space.xxl },
   lead: { color: palette.ink },
-  signInRow: { alignSelf: 'center', paddingVertical: space.xs },
-  secondary: { color: palette.textSecondary, fontWeight: '400' },
-  signIn: { color: palette.actionText, fontWeight: '600' },
 })
 
 export default LandingScreen
