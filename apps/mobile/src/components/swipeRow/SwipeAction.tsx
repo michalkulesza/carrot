@@ -6,6 +6,7 @@ import { SWIPE_ACTION_WIDTH } from './useSwipeAction'
 
 const TILE_WIDTH = 60
 const TILE_INSET_Y = 7
+const TILE_INSET_END = 7
 const TILE_RADIUS = 16
 const ICON_SIZE = 20
 const FADE_DISTANCE = 52
@@ -34,7 +35,7 @@ const SwipeAction = ({ label, icon, tint, fill, translation, armed, onBindTransl
     const drag = -translation.value
 
     return {
-      width: armed.value ? Math.max(TILE_WIDTH, drag - (SWIPE_ACTION_WIDTH - TILE_WIDTH)) : TILE_WIDTH,
+      width: armed.value ? Math.max(TILE_WIDTH, drag - TILE_INSET_END - TILE_INSET_Y) : TILE_WIDTH,
       opacity: Math.min(1, drag / FADE_DISTANCE),
       transform: [{ scale: MIN_SCALE + Math.min(1, drag / SWIPE_ACTION_WIDTH) * (1 - MIN_SCALE) }],
     }
@@ -54,7 +55,7 @@ const SwipeAction = ({ label, icon, tint, fill, translation, armed, onBindTransl
 }
 
 const styles = StyleSheet.create({
-  area: { flexDirection: 'row', justifyContent: 'flex-end', paddingVertical: TILE_INSET_Y },
+  area: { flexDirection: 'row', justifyContent: 'flex-end', paddingVertical: TILE_INSET_Y, paddingRight: TILE_INSET_END },
   tile: { borderRadius: TILE_RADIUS, overflow: 'hidden' },
   hit: { flex: 1, alignItems: 'center', justifyContent: 'center' },
 })
