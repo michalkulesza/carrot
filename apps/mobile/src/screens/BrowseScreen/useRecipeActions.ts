@@ -5,10 +5,12 @@ import * as Haptics from 'expo-haptics'
 import { useRouter } from 'expo-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { useApiClient } from '@carrot/shared/api/context'
+import { getConflictInfo } from '@carrot/shared/api/errors'
 import type { RecipeOut } from '@carrot/shared/types'
 import { getFullDeleteLabel } from '@carrot/shared/utils/recipeDeleteLabels'
 import { useAuth } from '../../context/AuthContext'
 import { useHousehold } from '../../context/HouseholdContext'
+import { showRecipeLockedAlert } from '../RecipeDetailScreen/useRecipeEditLock'
 import { TOGGLE_HOUSEHOLD_PREFIX } from '../RecipeDetailScreen/useRecipeDetailHeader'
 
 export const useRecipeActions = (
@@ -36,7 +38,12 @@ export const useRecipeActions = (
       try {
         await api.deleteRecipe(recipe.id)
         await removeFromCache(recipe.id)
-      } catch {
+      } catch (error) {
+        const conflict = getConflictInfo(error)
+        if (conflict?.code === 'recipe_locked') {
+          showRecipeLockedAlert(t, conflict)
+          return
+        }
         Alert.alert(t('recipes.failedToDelete'))
       }
     },

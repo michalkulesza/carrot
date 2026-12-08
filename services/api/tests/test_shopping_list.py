@@ -254,6 +254,32 @@ async def test_concurrent_identical_toggles_compare_after_the_lock(monkeypatch) 
 
 
 @pytest.mark.asyncio
+async def test_toggle_is_rejected_for_locked_item_unless_caller_holds_the_lock(monkeypatch) -> None:
+    rows = _list("a", "b")
+    _patch_side_effects(monkeypatch)
+    owner = SimpleNamespace(id=uuid.uuid4())
+    other = SimpleNamespace(id=uuid.uuid4())
+    monkeypatch.setattr(
+        shopping_list_routes.broadcaster,
+        "is_locked_by_other",
+        lambda _scope, _item_id, user_id: user_id != owner.id,
+    )
+    body = ShoppingListItemUpdate(completed=True)
+
+    with pytest.raises(shopping_list_routes.HTTPException) as error:
+        await shopping_list_routes.update_item(
+            rows["b"].id, body, other, _item_session(rows["b"], list(rows.values())), uuid.uuid4()
+        )
+    assert error.value.status_code == 409
+    assert rows["b"].completed is False
+
+    await shopping_list_routes.update_item(
+        rows["b"].id, body, owner, _item_session(rows["b"], list(rows.values())), uuid.uuid4()
+    )
+    assert rows["b"].completed is True
+
+
+@pytest.mark.asyncio
 async def test_toggle_conflicts_when_item_left_its_category_before_the_lock(monkeypatch) -> None:
     rows = _list("a", "b")
     _patch_side_effects(monkeypatch)

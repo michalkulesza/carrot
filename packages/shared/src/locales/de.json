@@ -80,6 +80,8 @@
     "recipeChangedTitle": "Rezept wurde geändert",
     "recipeChangedMessage": "Jemand anderes hat dieses Rezept während deiner Bearbeitung geändert. Lade neu, um die aktuelle Version zu sehen, oder behalte deinen Entwurf.",
     "reload": "Neu laden",
+    "unsavedChangesDiscardedTitle": "Nicht gespeicherte Änderungen verworfen",
+    "unsavedChangesDiscardedMessage": "Das Rezept wurde von jemand anderem geändert, deshalb konnten deine nicht gespeicherten Änderungen nicht wiederhergestellt werden.",
     "recipeRemovedTitle": "Rezept nicht mehr verfügbar",
     "recipeRemovedMessage": "Dieses Rezept wurde gelöscht oder aus deinem Haushalt entfernt.",
     "searchPlaceholder": "Rezepte suchen…",

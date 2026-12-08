@@ -1182,6 +1182,7 @@ async def toggle_favourite(
 @router.delete("/{recipe_id}", status_code=204)
 async def delete_recipe(
     recipe_id: uuid.UUID,
+    client_id: str | None = Header(default=None, alias="X-Carrot-Client-Id"),
     user: User = Depends(current_active_user),
     session: AsyncSession = Depends(get_async_session),
 ) -> None:
@@ -1190,6 +1191,7 @@ async def delete_recipe(
         raise HTTPException(status_code=404, detail="Recipe not found")
     if recipe.author_id != user.id:
         raise HTTPException(status_code=403, detail="Only the author can delete this recipe everywhere")
+    _raise_if_locked_by_other(recipe_id, user, client_id)
 
     household_ids_result = await session.execute(
         select(recipe_households_table.c.household_id).where(recipe_households_table.c.recipe_id == recipe_id)

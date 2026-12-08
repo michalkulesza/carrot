@@ -1,7 +1,8 @@
 import { memo, useCallback, useContext, useEffect, useRef, useState } from 'react'
-import { Alert, Keyboard, View, type GestureResponderEvent, type TextInput } from 'react-native'
+import { Alert, AppState, Keyboard, View, type GestureResponderEvent, type TextInput } from 'react-native'
 import Animated, { FadeIn, FadeInUp, FadeOut, LayoutAnimationConfig, LinearTransition } from 'react-native-reanimated'
 import { useTranslation } from 'react-i18next'
+import { getConflictInfo } from '@carrot/shared/api/errors'
 import { SectionHeader } from '../../components/ui'
 import { settleEasing } from '../../theme'
 import HeaderAddButton from './HeaderAddButton'
@@ -10,6 +11,7 @@ import NoteContent from './NoteContent'
 import QuietRow from './QuietRow'
 import { ScrollIntoViewContext } from './ScrollIntoViewContext'
 import { styles } from './styles'
+import { showRecipeLockedAlert } from './useRecipeEditLock'
 
 const SECTION_TOP_GAP = 36
 const CARD_LAYOUT = LinearTransition.duration(340).easing(settleEasing)
@@ -107,8 +109,19 @@ const NotesEditor = ({ notes, onSave, onValueChange }: NotesEditorProps) => {
 
     try {
       await onSave(trimmed)
-    } catch {
+    } catch (error) {
       savedNotesRef.current = previous
+
+      const conflict = getConflictInfo(error)
+      if (conflict?.code === 'recipe_locked' && trimmed) {
+        // Someone else is editing the recipe: keep the typed note in the editor so it isn't lost.
+        editBaseRef.current = previous
+        editingRef.current = true
+        setOpen(true)
+        setEditing(true)
+        showRecipeLockedAlert(t, conflict)
+        return
+      }
 
       if (!trimmed) {
         valueRef.current = previous
@@ -116,9 +129,26 @@ const NotesEditor = ({ notes, onSave, onValueChange }: NotesEditorProps) => {
         setOpen(Boolean(previous))
       }
 
+      if (conflict?.code === 'recipe_locked') {
+        showRecipeLockedAlert(t, conflict)
+        return
+      }
+
       Alert.alert(t('common.somethingWentWrong'), t('addRecipe.saveError'))
     }
   }, [onSave, t, release])
+
+  useEffect(() => {
+    if (!editing) return
+
+    // Blur doesn't reliably fire when the app is backgrounded, so commit the note the way blur does.
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state !== 'background') return
+      Keyboard.dismiss()
+      void finishEditing()
+    })
+    return () => subscription.remove()
+  }, [editing, finishEditing])
 
   const handleFinishEditing = useCallback(() => {
     if (inputRef.current?.isFocused()) {

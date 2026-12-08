@@ -1,5 +1,5 @@
 import { memo, useCallback, useMemo } from 'react'
-import { Pressable, View, type Insets } from 'react-native'
+import { Pressable, StyleSheet, View, type Insets } from 'react-native'
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withSequence, withTiming } from 'react-native-reanimated'
 import { SymbolView } from 'expo-symbols'
 import { palette } from '../../theme'
@@ -16,6 +16,7 @@ interface CheckboxProps {
   celebrate?: boolean
   haptic?: CheckboxHaptic
   hitSlop?: Insets
+  disabled?: boolean
 }
 
 interface CheckboxCircleProps {
@@ -80,17 +81,23 @@ const Checkbox = ({
   celebrate = false,
   haptic = 'selection',
   hitSlop = HIT_SLOP,
+  disabled = false,
 }: CheckboxProps) => {
   const handlePress = useCallback(() => {
+    if (disabled) return
+
     HAPTICS[haptic]?.()
     onToggle()
-  }, [haptic, onToggle])
+  }, [disabled, haptic, onToggle])
 
-  const accessibilityState = useMemo(() => ({ checked }), [checked])
+  const accessibilityState = useMemo(() => ({ checked, disabled }), [checked, disabled])
+  const style = disabled ? styles.disabled : undefined
 
   return (
     <Pressable
       onPress={handlePress}
+      disabled={disabled}
+      style={style}
       hitSlop={hitSlop}
       accessibilityRole="checkbox"
       accessibilityLabel={accessibilityLabel}
@@ -100,5 +107,9 @@ const Checkbox = ({
     </Pressable>
   )
 }
+
+const styles = StyleSheet.create({
+  disabled: { opacity: 0.4 },
+})
 
 export default memo(Checkbox)

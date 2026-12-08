@@ -6,6 +6,7 @@ import * as Haptics from "expo-haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useLocalSearchParams, useRouter } from "expo-router";
 import { useApiClient } from "@carrot/shared/api/context";
+import { getConflictInfo } from "@carrot/shared/api/errors";
 import { useRecipes } from "@carrot/shared/hooks/useRecipes";
 import { usePreferences, useRecipeServingPreference } from "@carrot/shared/hooks/usePreferences";
 import type { RecipeIssueCode, RecipeOut } from "@carrot/shared/types";
@@ -19,6 +20,7 @@ import type { AddToMealPlanSheetHandle } from "../../components/AddToMealPlanShe
 import { styles } from "./styles";
 import { useDisplayPrefs } from "./useDisplayPrefs";
 import { useEditDraft } from "./useEditDraft";
+import { showRecipeLockedAlert } from "./useRecipeEditLock";
 import {
   useRecipeDetailHeader,
   TOGGLE_HOUSEHOLD_PREFIX,
@@ -190,8 +192,13 @@ const RecipeDetailScreen = () => {
     deletedByMeRef.current = true
     void remove.mutateAsync(recipe.id)
       .then(() => navigation.goBack())
-      .catch(() => {
+      .catch((error: unknown) => {
         deletedByMeRef.current = false
+        const conflict = getConflictInfo(error)
+        if (conflict?.code === 'recipe_locked') {
+          showRecipeLockedAlert(t, conflict)
+          return
+        }
         Alert.alert(t('common.somethingWentWrong'), t('recipes.failedToDelete'))
       })
       .finally(() => {

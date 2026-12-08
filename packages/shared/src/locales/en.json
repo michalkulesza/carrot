@@ -80,6 +80,8 @@
     "recipeChangedTitle": "Recipe was changed",
     "recipeChangedMessage": "Someone else changed this recipe while you were editing. Reload to see the latest version, or keep your draft.",
     "reload": "Reload",
+    "unsavedChangesDiscardedTitle": "Unsaved changes discarded",
+    "unsavedChangesDiscardedMessage": "The recipe was changed by someone else, so your unsaved edits could not be restored.",
     "recipeRemovedTitle": "Recipe no longer available",
     "recipeRemovedMessage": "This recipe was deleted or removed from your household.",
     "searchPlaceholder": "Search recipes…",

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Alert } from 'react-native'
+import { Alert, AppState, Keyboard } from 'react-native'
 import type { TFunction } from 'i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import type { ApiClient } from '@carrot/shared/api/client'
@@ -35,6 +35,14 @@ export const useEditDraft = ({
   const [saving, setSaving] = useState(false)
   const savedSnapshotRef = useRef('')
   const enterPendingRef = useRef(false)
+  const editingRef = useRef(false)
+  const savingRef = useRef(false)
+  const draftRef = useRef<EditDraft | null>(null)
+  draftRef.current = draft
+  // Set whenever the app reaches `background`; handleEdit resets it before acquiring the lock.
+  const backgroundedRef = useRef(false)
+  // Unsaved draft kept in memory when the app was backgrounded mid-edit; restored on the next Edit if the recipe is unchanged.
+  const keptDraftRef = useRef<{ draft: EditDraft; editVersion: number } | null>(null)
   const handleThumbnailUploaded = useCallback(
     (url: string) => setDraft((prev) => prev && { ...prev, thumbnail_url: url }),
     [],
@@ -61,6 +69,7 @@ export const useEditDraft = ({
   const handleEdit = useCallback(async () => {
     if (!recipe || editing || enterPendingRef.current) return
     enterPendingRef.current = true
+    backgroundedRef.current = false
     setEditPending(true)
 
     const acquired = await lock.acquire(recipe.edit_version)
@@ -69,17 +78,55 @@ export const useEditDraft = ({
     setEditPending(false)
     if (!acquired) return
 
+    // The app was backgrounded while the lock request was in flight: don't hold the lock or enter edit mode.
+    if (backgroundedRef.current) {
+      lock.release()
+      return
+    }
+
     const initial = buildDraft(recipe)
-    setDraft(initial)
+    const kept = keptDraftRef.current
+    keptDraftRef.current = null
     savedSnapshotRef.current = JSON.stringify(initial)
+    if (kept && kept.editVersion !== recipe.edit_version) {
+      Alert.alert(t('recipes.unsavedChangesDiscardedTitle'), t('recipes.unsavedChangesDiscardedMessage'))
+    }
+    setDraft(kept && kept.editVersion === recipe.edit_version ? kept.draft : initial)
     setThumbErrored(false)
+    editingRef.current = true
     setEditing(true)
-  }, [recipe, editing, lock])
+  }, [recipe, editing, lock, t, setThumbErrored])
 
   const exitEditing = useCallback(() => {
+    keptDraftRef.current = null
+    editingRef.current = false
     setEditing(false)
     lock.release()
   }, [lock])
+
+  const leaveEditingForBackground = useCallback(() => {
+    if (!editingRef.current) return
+    const current = draftRef.current
+    const editVersion = lock.expectedVersionRef.current
+    if (current && editVersion !== null && JSON.stringify(current) !== savedSnapshotRef.current) {
+      keptDraftRef.current = { draft: current, editVersion }
+    }
+    Keyboard.dismiss()
+    editingRef.current = false
+    setEditing(false)
+    lock.release()
+  }, [lock])
+
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state !== 'background') return
+      backgroundedRef.current = true
+      // A save in flight settles first; its failure path leaves editing for the background itself.
+      if (savingRef.current) return
+      leaveEditingForBackground()
+    })
+    return () => subscription.remove()
+  }, [leaveEditingForBackground])
 
   const autoEditAppliedRef = useRef(false)
   useEffect(() => {
@@ -134,7 +181,8 @@ export const useEditDraft = ({
   }, [lock, t, handleReloadAfterConflict, onRecipeRemoved])
 
   const handleSaveEdit = useCallback(async () => {
-    if (!draft || !recipe || saving) return
+    if (!draft || !recipe || saving || savingRef.current) return
+    savingRef.current = true
     setSaving(true)
     try {
       const payload = {
@@ -152,9 +200,11 @@ export const useEditDraft = ({
     } catch (error) {
       handleSaveError(error)
     } finally {
+      savingRef.current = false
       setSaving(false)
+      if (AppState.currentState === 'background') leaveEditingForBackground()
     }
-  }, [draft, recipe, saving, api, recipeId, qc, lock, onSaveSuccess, exitEditing, handleSaveError])
+  }, [draft, recipe, saving, api, recipeId, qc, lock, onSaveSuccess, exitEditing, handleSaveError, leaveEditingForBackground])
 
   return {
     editing,

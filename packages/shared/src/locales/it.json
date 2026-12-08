@@ -80,6 +80,8 @@
     "recipeChangedTitle": "La ricetta è cambiata",
     "recipeChangedMessage": "Qualcun altro ha modificato questa ricetta mentre la stavi modificando. Ricarica per vedere l'ultima versione oppure mantieni la tua bozza.",
     "reload": "Ricarica",
+    "unsavedChangesDiscardedTitle": "Modifiche non salvate scartate",
+    "unsavedChangesDiscardedMessage": "La ricetta è stata modificata da qualcun altro, quindi non è stato possibile ripristinare le tue modifiche non salvate.",
     "recipeRemovedTitle": "Ricetta non più disponibile",
     "recipeRemovedMessage": "Questa ricetta è stata eliminata o rimossa dalla tua famiglia.",
     "searchPlaceholder": "Cerca ricette…",

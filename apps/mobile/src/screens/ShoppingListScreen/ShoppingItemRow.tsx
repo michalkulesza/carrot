@@ -129,6 +129,7 @@ const ShoppingItemRow = ({
                     celebrate
                     haptic="none"
                     hitSlop={checkboxHitSlop}
+                    disabled={locked}
                   />
                   <DraxHandle style={styles.textArea}>
                     {editing ? (

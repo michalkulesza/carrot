@@ -275,8 +275,10 @@ async def update_item(
 
     scope = shopping_list_scope(user.id, household_id)
 
-    # 409 backstop: reject text edits while another user holds the edit lock
-    if body.text is not None and broadcaster.is_locked_by_other(scope, item_id, user.id):
+    # 409 backstop: reject text edits and completion toggles while another user holds the edit lock
+    if (body.text is not None or body.completed is not None) and broadcaster.is_locked_by_other(
+        scope, item_id, user.id
+    ):
         raise HTTPException(status_code=409, detail="Item is being edited by another user")
 
     if body.completed is not None:

@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
-import { TextInput, View } from 'react-native'
+import { AppState, TextInput, View } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { palette } from '../../theme'
 import { useFocusedInputTracker } from './FocusedInputContext'
@@ -51,6 +51,19 @@ const ItemTextEditor = ({ id, initialText, accessibilityLabel, onEnd }: ItemText
 
   // Unmounting while focused (row removed, editor swapped) may skip onBlur; commit so text and the edit lock are never lost.
   useEffect(() => () => commitRef.current(), [])
+
+  // Backgrounding (not 'inactive': Control Center / notification shade) saves the text and releases the edit lock.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state !== 'background') return
+
+      inputRef.current?.blur()
+      tracker.onBlur(inputRef)
+      commitRef.current()
+    })
+
+    return () => subscription.remove()
+  }, [tracker])
 
   return (
     <View style={styles.editWrap}>

@@ -3,8 +3,10 @@ import { Alert } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { useApiClient } from '@carrot/shared/api/context'
+import { getConflictInfo } from '@carrot/shared/api/errors'
 import type { HouseholdOut, RecipeOut } from '@carrot/shared/types'
 import { getFullDeleteLabel } from '@carrot/shared/utils/recipeDeleteLabels'
+import { showRecipeLockedAlert } from '../RecipeDetailScreen/useRecipeEditLock'
 
 export const useMyRecipeActions = (activeHousehold: HouseholdOut | null) => {
   const { t } = useTranslation()
@@ -32,6 +34,11 @@ export const useMyRecipeActions = (activeHousehold: HouseholdOut | null) => {
         await qc.invalidateQueries({ queryKey: ['recipes', 'mine'] })
         removeFromCache(recipe.id)
       } catch (e) {
+        const conflict = getConflictInfo(e)
+        if (conflict?.code === 'recipe_locked') {
+          showRecipeLockedAlert(t, conflict)
+          return
+        }
         Alert.alert(t('common.somethingWentWrong'), e instanceof Error ? e.message : t('recipes.failedToDelete'))
       } finally {
         inFlightRef.current.delete(recipe.id)

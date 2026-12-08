@@ -80,6 +80,8 @@
     "recipeChangedTitle": "A receita foi alterada",
     "recipeChangedMessage": "Outra pessoa alterou esta receita enquanto você editava. Recarregue para ver a versão mais recente ou mantenha seu rascunho.",
     "reload": "Recarregar",
+    "unsavedChangesDiscardedTitle": "Alterações não salvas descartadas",
+    "unsavedChangesDiscardedMessage": "A receita foi alterada por outra pessoa, então não foi possível restaurar suas alterações não salvas.",
     "recipeRemovedTitle": "Receita indisponível",
     "recipeRemovedMessage": "Esta receita foi excluída ou removida da sua casa.",
     "searchPlaceholder": "Buscar receitas…",

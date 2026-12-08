@@ -80,6 +80,8 @@
     "recipeChangedTitle": "La recette a été modifiée",
     "recipeChangedMessage": "Quelqu'un d'autre a modifié cette recette pendant que tu la modifiais. Recharge pour voir la dernière version, ou garde ton brouillon.",
     "reload": "Recharger",
+    "unsavedChangesDiscardedTitle": "Modifications non enregistrées abandonnées",
+    "unsavedChangesDiscardedMessage": "La recette a été modifiée par quelqu'un d'autre, vos modifications non enregistrées n'ont donc pas pu être restaurées.",
     "recipeRemovedTitle": "Recette indisponible",
     "recipeRemovedMessage": "Cette recette a été supprimée ou retirée de ton foyer.",
     "searchPlaceholder": "Chercher des recettes…",

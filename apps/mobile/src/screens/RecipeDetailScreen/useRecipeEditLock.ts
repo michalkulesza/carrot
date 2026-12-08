@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
-import { Alert, AppState } from 'react-native'
+import { Alert } from 'react-native'
 import * as Sentry from '@sentry/react-native'
 import type { TFunction } from 'i18next'
 import type { ApiClient } from '@carrot/shared/api/client'
@@ -99,14 +99,8 @@ export const useRecipeEditLock = ({
     if (!editing) return
 
     const interval = setInterval(() => void sendLockAction('keepalive'), KEEPALIVE_INTERVAL_MS)
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') void sendLockAction('start')
-    })
 
-    return () => {
-      clearInterval(interval)
-      subscription.remove()
-    }
+    return () => clearInterval(interval)
   }, [editing, sendLockAction])
 
   useEffect(() => () => {

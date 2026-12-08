@@ -121,8 +121,12 @@ const ShoppingItemRow = ({
         role="checkbox"
         aria-checked={done}
         aria-label={displayText}
-        onClick={onToggle}
-        className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-200 md:h-5 md:w-5"
+        aria-disabled={locked}
+        disabled={locked}
+        onClick={locked ? undefined : onToggle}
+        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-200 md:h-5 md:w-5 ${
+          locked ? 'cursor-not-allowed opacity-40' : ''
+        }`}
         style={{
           borderColor: style.dot,
           background: done ? style.dot : '#fff',

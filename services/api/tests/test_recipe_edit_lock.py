@@ -8,7 +8,7 @@ from api.services import recipe_edit_locks as locks_module
 from api.services.recipe_edit_locks import recipe_edit_locks
 from api.models import RecipeSaveRequest
 from api.routes import recipes
-from api.routes.recipes import EditLockBody, update_edit_lock, update_recipe
+from api.routes.recipes import EditLockBody, delete_recipe, update_edit_lock, update_recipe
 
 
 class FakeResult:
@@ -273,3 +273,67 @@ async def test_put_without_version_succeeds(patched_update):
     await put(recipe, make_user("alice"), save_request())
 
     assert recipe.edit_version == 2
+
+
+class DeleteSession:
+    def __init__(self, recipe):
+        self.recipe = recipe
+        self.deleted = False
+
+    async def get(self, _model, _id):
+        return self.recipe
+
+    async def execute(self, _statement):
+        return []
+
+    async def delete(self, _recipe):
+        self.deleted = True
+
+    async def commit(self):
+        pass
+
+
+async def delete(recipe, user, client_id="phone"):
+    session = DeleteSession(recipe)
+    await delete_recipe(recipe.id, client_id, user, session)
+    return session
+
+
+@pytest.mark.asyncio
+async def test_delete_blocked_while_another_user_holds_lock(patched_update):
+    alice, bob = make_user("alice"), make_user("bob")
+    recipe = make_recipe()
+    recipe.author_id = bob.id
+    recipe.thumbnail_url = None
+    await lock(recipe, alice, "start")
+
+    with pytest.raises(HTTPException) as error:
+        await delete(recipe, bob, client_id="web")
+
+    assert error.value.status_code == 409
+    assert error.value.detail == {"code": "recipe_locked", "editor": "alice", "same_user": False}
+
+
+@pytest.mark.asyncio
+async def test_delete_blocked_for_same_user_other_client(patched_update):
+    alice = make_user("alice")
+    recipe = make_recipe()
+    recipe.author_id = alice.id
+    await lock(recipe, alice, "start")
+
+    with pytest.raises(HTTPException) as error:
+        await delete(recipe, alice, client_id="web")
+
+    assert error.value.detail["same_user"] is True
+
+
+@pytest.mark.asyncio
+async def test_delete_by_lock_holder_succeeds(patched_update):
+    alice = make_user("alice")
+    recipe = make_recipe()
+    recipe.author_id = alice.id
+    await lock(recipe, alice, "start")
+
+    session = await delete(recipe, alice)
+
+    assert session.deleted
