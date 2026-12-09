@@ -9,7 +9,7 @@ import {
   type StatedEquivalent,
   type UnitSystem,
 } from '@carrot/shared/types'
-import { isValidQuantity, type StructuredIngredient } from '@carrot/shared/utils/ingredientUtils'
+import { applyFractionChip, isValidQuantity, QUANTITY_FRACTION_CHIPS, type StructuredIngredient } from '@carrot/shared/utils/ingredientUtils'
 import { formatStatedEquivalentLine, updateStatedEquivalent } from '@carrot/shared/utils/statedEquivalents'
 import { lightHaptic } from '../../components/ui/haptics'
 import { palette } from '../../theme'
@@ -47,13 +47,14 @@ interface IngredientEditSheetProps {
 
 interface ChipProps {
   label: string
+  accessibilityLabel?: string
   selected: boolean
   onPress: () => void
   boxStyle: StyleProp<ViewStyle>
   textStyle: StyleProp<TextStyle>
 }
 
-const Chip = ({ label, selected, onPress, boxStyle, textStyle }: ChipProps) => {
+const Chip = ({ label, accessibilityLabel, selected, onPress, boxStyle, textStyle }: ChipProps) => {
   const handlePress = useCallback(() => {
     lightHaptic()
     onPress()
@@ -68,7 +69,7 @@ const Chip = ({ label, selected, onPress, boxStyle, textStyle }: ChipProps) => {
       hitSlop={4}
       style={[boxStyle, surfaceStyle]}
       accessibilityRole="button"
-      accessibilityLabel={label}
+      accessibilityLabel={accessibilityLabel ?? label}
       accessibilityState={{ selected }}
     >
       <Text style={[textStyle, labelStyle]}>{label}</Text>
@@ -88,6 +89,28 @@ const UnitChip = ({ unit, label, selected, onSelect }: UnitChipProps) => {
 
   return (
     <Chip label={label} selected={selected} onPress={handlePress} boxStyle={styles.unitChip} textStyle={styles.unitChipText} />
+  )
+}
+
+interface FractionChipProps {
+  glyph: string
+  value: string
+  accessibilityLabel: string
+  onSelect: (fraction: string) => void
+}
+
+const FractionChip = ({ glyph, value, accessibilityLabel, onSelect }: FractionChipProps) => {
+  const handlePress = useCallback(() => onSelect(value), [onSelect, value])
+
+  return (
+    <Chip
+      label={glyph}
+      accessibilityLabel={accessibilityLabel}
+      selected={false}
+      onPress={handlePress}
+      boxStyle={styles.unitChip}
+      textStyle={styles.unitChipText}
+    />
   )
 }
 
@@ -126,7 +149,6 @@ const DisplaysAsValue = ({ preview, quantity, name, convertingLabel, failedLabel
     return (
       <View style={styles.displaysAsLine}>
         <View style={[styles.displaysAsChip, styles.displaysAsInvalidChip]}>
-          <View style={styles.displaysAsSpinner} />
           <Text style={styles.displaysAsChipText}>?</Text>
         </View>
       </View>
@@ -279,6 +301,14 @@ const IngredientEditSheet = ({
   const handleQtyBlur = useCallback(() => {
     if (qtyInvalid) setQtyHintShown(true)
   }, [qtyInvalid])
+  // Pure function of the current quantity, so a repeated or rapid tap converges on the same text.
+  const handleFractionSelect = useCallback(
+    (fraction: string) => {
+      const qty = applyFractionChip(shown.qty, fraction)
+      if (qty !== shown.qty) applyChange({ ...shown, qty })
+    },
+    [applyChange, shown],
+  )
   const handleNameChange = useCallback((name: string) => applyChange({ ...shown, name }), [applyChange, shown])
   const handleUnitSelect = useCallback(
     (unit: string) => {
@@ -324,7 +354,7 @@ const IngredientEditSheet = ({
           onChangeText={handleQtyChange}
           onBlur={handleQtyBlur}
           placeholder={t('recipes.qtyPlaceholder')}
-          keyboardType="decimal-pad"
+          keyboardType="numbers-and-punctuation"
           returnKeyType="done"
           autoCorrect={false}
           textContentType="none"
@@ -344,6 +374,17 @@ const IngredientEditSheet = ({
           textContentType="none"
           accessibilityLabel={t('addRecipe.ingredientName')}
         />
+      </View>
+      <View style={styles.fractionChipRow}>
+        {QUANTITY_FRACTION_CHIPS.map(({ glyph, value }) => (
+          <FractionChip
+            key={value}
+            glyph={glyph}
+            value={value}
+            accessibilityLabel={t('recipes.edit.addFraction', { fraction: value })}
+            onSelect={handleFractionSelect}
+          />
+        ))}
       </View>
       {qtyHintShown && qtyInvalid ? <Text style={styles.editSheetQtyHint}>{t('recipes.edit.invalidQuantity')}</Text> : null}
       <ScrollView

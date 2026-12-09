@@ -6,17 +6,29 @@ import { HEADER_HEIGHT } from './useScrollToStep'
 
 const MEASURE_TIMEOUT_MS = 200
 const TOP_ZONE = HERO_HEIGHT / 2
-// Restore waits one frame, then for the content size to change after `apply`, but never longer than this.
+// Restore runs on the first content-size change after `apply`, else one frame later, but never later than this.
 const LAYOUT_SAFETY_TIMEOUT_MS = 90
+// Late layout (e.g. the new rows finishing) can still move the row: re-check a couple of times after the first restore.
+const CORRECTION_DELAYS_MS = [60, 140]
+const CORRECTION_TOLERANCE_PX = 1.5
 
 const devNow = () => (__DEV__ ? performance.now() : 0)
 
 // Page sections in top-to-bottom order; used to find a fallback when an anchor row no longer exists.
 const SECTION_ORDER = ['hero', 'title', 'taxonomy', 'stats', 'serves', 'ingredients', 'steps', 'source-notes', 'notes', 'related']
 
+// Not yet in the ScrollView typings (RN 0.85 has it at runtime).
+interface ScrollViewInner {
+  getInnerViewRef: () => View | null
+}
+
 export type AnchorRef = (view: View | null) => void
 
-export type ScrollAnchor = { kind: 'top' } | { kind: 'item'; key: string; screenY: number }
+// `viewportY` is the row's distance below the top of the scroll view; it does not depend on the scroll offset.
+export type ScrollAnchor =
+  | { kind: 'top'; offset: number; reason: string }
+  | { kind: 'item'; key: string; screenY: number; viewportY: number; offset: number }
+type ItemAnchor = Extract<ScrollAnchor, { kind: 'item' }>
 
 interface Measured {
   y: number
@@ -96,8 +108,58 @@ export const useScrollAnchor = ({ scrollRef, offsetRef, topInset }: UseScrollAnc
     [],
   )
 
+  // Window Y of the top edge of the scroll view (fixed while switching modes).
+  const measureScrollTop = useCallback(
+    () =>
+      new Promise<number>((resolve) => {
+        const scroll = scrollRef.current?.getNativeScrollRef()
+        if (!scroll) {
+          resolve(0)
+
+          return
+        }
+        const timer = setTimeout(() => {
+          timersRef.current.delete(timer)
+          resolve(0)
+        }, MEASURE_TIMEOUT_MS)
+        timersRef.current.add(timer)
+        scroll.measureInWindow((_x, y) => {
+          clearTimeout(timer)
+          timersRef.current.delete(timer)
+          resolve(y)
+        })
+      }),
+    [scrollRef],
+  )
+
+  // Y of a row within the scroll content. Unlike a window Y it does not depend on the (possibly stale) scroll offset.
+  const measureContentY = useCallback(
+    (view: View) =>
+      new Promise<number | null>((resolve) => {
+        const inner = (scrollRef.current as unknown as ScrollViewInner | null)?.getInnerViewRef()
+        if (!inner) {
+          resolve(null)
+
+          return
+        }
+        const timer = setTimeout(() => {
+          timersRef.current.delete(timer)
+          resolve(null)
+        }, MEASURE_TIMEOUT_MS)
+        timersRef.current.add(timer)
+        const done = (y: number | null) => {
+          clearTimeout(timer)
+          timersRef.current.delete(timer)
+          resolve(y)
+        }
+        view.measureLayout(inner, (_x, y) => done(y), () => done(null))
+      }),
+    [scrollRef],
+  )
+
   const capture = useCallback(async (): Promise<ScrollAnchor> => {
-    if (offsetRef.current < TOP_ZONE) return { kind: 'top' }
+    const offset = offsetRef.current
+    if (offset < TOP_ZONE) return { kind: 'top', offset, reason: 'offset-in-top-zone' }
 
     const viewportTop = topInset + HEADER_HEIGHT
     const entries = [...viewsRef.current.entries()]
@@ -118,8 +180,12 @@ export const useScrollAnchor = ({ scrollRef, offsetRef, topInset }: UseScrollAnc
     )
     const pick = topmost(visible.filter((item) => isRowKey(item.key))) ?? topmost(visible)
 
-    return pick ? { kind: 'item', key: pick.key, screenY: pick.y } : { kind: 'top' }
-  }, [offsetRef, topInset, measure])
+    if (!pick) return { kind: 'top', offset, reason: `no-visible-anchor(registered=${entries.length})` }
+
+    const scrollTop = await measureScrollTop()
+
+    return { kind: 'item', key: pick.key, screenY: pick.y, viewportY: pick.y - scrollTop, offset }
+  }, [offsetRef, topInset, measure, measureScrollTop])
 
   const bumpGeneration = useCallback(() => {
     generationRef.current += 1
@@ -136,54 +202,112 @@ export const useScrollAnchor = ({ scrollRef, offsetRef, topInset }: UseScrollAnc
     layoutWaitRef.current = { promise, resolve }
   }, [])
 
+  // Resolves on the first content-size change after `expectLayout`, else one frame later (or after the safety timeout).
   const waitForLayout = useCallback(async () => {
     const pending = layoutWaitRef.current
-    await waitFrame()
-    if (!pending) return
+    if (!pending) {
+      await waitFrame()
+
+      return 'no-wait'
+    }
 
     const timer = setTimeout(() => {
       timersRef.current.delete(timer)
       pending.resolve()
     }, LAYOUT_SAFETY_TIMEOUT_MS)
     timersRef.current.add(timer)
-    await pending.promise
+    const winner = await Promise.race([
+      pending.promise.then(() => 'content-size' as const),
+      waitFrame().then(() => 'frame' as const),
+    ])
     clearTimeout(timer)
     timersRef.current.delete(timer)
     if (layoutWaitRef.current === pending) layoutWaitRef.current = null
+
+    return winner
   }, [waitFrame])
 
-  const restore = useCallback(
-    async (anchor: ScrollAnchor, generation: number) => {
-      const startedAt = devNow()
-      await waitForLayout()
-      if (__DEV__) console.log('[mode-switch] layout settled', Math.round(devNow() - startedAt), 'ms')
-      if (generation !== generationRef.current) return
-
-      if (anchor.kind === 'top') {
-        scrollRef.current?.scrollTo({ y: 0, animated: false })
-
-        return
-      }
-
-      let newScreenY: number | null = null
+  // Finds the anchor (or the nearest preceding section) in the new layout and returns where the scroll must go.
+  const resolveTarget = useCallback(
+    async (anchor: ItemAnchor, generation: number) => {
       for (const key of fallbackKeys(anchor.key)) {
         const view = viewsRef.current.get(key)
         if (!view) continue
 
-        const result = await measure(view)
-        if (generation !== generationRef.current) return
-        if (result) {
-          newScreenY = result.y
-          break
-        }
-      }
-      if (newScreenY === null) return
+        const contentY = await measureContentY(view)
+        if (generation !== generationRef.current) return null
+        if (contentY === null) continue
 
-      const maxOffset = Math.max(0, contentHeightRef.current - viewportHeightRef.current)
-      const target = Math.min(maxOffset, Math.max(0, offsetRef.current + (newScreenY - anchor.screenY)))
-      scrollRef.current?.scrollTo({ y: target, animated: false })
+        const maxOffset = Math.max(0, contentHeightRef.current - viewportHeightRef.current)
+        const target = Math.min(maxOffset, Math.max(0, contentY - anchor.viewportY))
+
+        return { key, contentY, target, maxOffset }
+      }
+
+      return null
     },
-    [waitForLayout, measure, scrollRef, offsetRef],
+    [measureContentY],
+  )
+
+  const restore = useCallback(
+    async (anchor: ScrollAnchor, generation: number) => {
+      const startedAt = devNow()
+      const trigger = await waitForLayout()
+      if (generation !== generationRef.current) return
+
+      if (anchor.kind === 'top') {
+        scrollRef.current?.scrollTo({ y: 0, animated: false })
+        if (__DEV__) console.log('[mode-switch] restore', { anchor, trigger, result: 'top' })
+
+        return
+      }
+
+      const resolved = await resolveTarget(anchor, generation)
+      if (generation !== generationRef.current) return
+      if (!resolved) {
+        if (__DEV__) console.log('[mode-switch] restore', { anchor, trigger, result: 'anchor-not-found, offset left as is' })
+
+        return
+      }
+
+      scrollRef.current?.scrollTo({ y: resolved.target, animated: false })
+      if (__DEV__) {
+        console.log('[mode-switch] restore', {
+          anchor,
+          trigger,
+          foundKey: resolved.key,
+          contentY: Math.round(resolved.contentY),
+          targetOffset: Math.round(resolved.target),
+          maxOffset: Math.round(resolved.maxOffset),
+          offsetBefore: Math.round(offsetRef.current),
+          ms: Math.round(devNow() - startedAt),
+        })
+      }
+
+      // Late layout or a native reset can still move the row; re-check without holding up the caller.
+      CORRECTION_DELAYS_MS.forEach((delay, attempt) => {
+        const timer = setTimeout(() => {
+          timersRef.current.delete(timer)
+          if (generation !== generationRef.current) return
+
+          void resolveTarget(anchor, generation).then((next) => {
+            if (!next || generation !== generationRef.current) return
+
+            const drift = next.target - offsetRef.current
+            if (__DEV__) {
+              console.log('[mode-switch] correction check', {
+                attempt,
+                offset: Math.round(offsetRef.current),
+                target: Math.round(next.target),
+              })
+            }
+            if (Math.abs(drift) > CORRECTION_TOLERANCE_PX) scrollRef.current?.scrollTo({ y: next.target, animated: false })
+          })
+        }, delay)
+        timersRef.current.add(timer)
+      })
+    },
+    [waitForLayout, resolveTarget, scrollRef, offsetRef],
   )
 
   const handleContentSizeChange = useCallback((_width: number, height: number) => {

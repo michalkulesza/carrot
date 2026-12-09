@@ -262,3 +262,28 @@ export const aggregateIngredients = (entries: MealPlanEntry[]): AggregatedIngred
       qtySummary: qty.join(', '),
     }))
 }
+
+export const QUANTITY_FRACTION_CHIPS = [
+  { glyph: '¼', value: '1/4' },
+  { glyph: '⅓', value: '1/3' },
+  { glyph: '½', value: '1/2' },
+  { glyph: '⅔', value: '2/3' },
+  { glyph: '¾', value: '3/4' },
+] as const
+
+const CHIP_FRACTION = /(?:\d+[/⁄]\d+|[¼½¾⅓⅔⅛⅜⅝⅞])/.source
+const CHIP_WHOLE_ONLY = /^(\d+)(?:[.,]\d+)?$/
+const CHIP_MIXED = new RegExp(`^(\\d+)\\s*${CHIP_FRACTION}$`)
+const CHIP_FRACTION_ONLY = new RegExp(`^${CHIP_FRACTION}$`)
+
+// Sets the fractional part of a quantity ("" + 1/2 -> "1/2", "1" -> "1 1/2", "1 1/4" -> "1 1/2", "1.5" -> "1 1/2").
+// A pure function of its inputs, so repeated taps give the same result. Ranges and invalid text are returned unchanged.
+export const applyFractionChip = (qty: string, fraction: string): string => {
+  const trimmed = (qty ?? '').trim()
+  if (!trimmed || CHIP_FRACTION_ONLY.test(trimmed)) return fraction
+
+  const whole = (CHIP_WHOLE_ONLY.exec(trimmed) ?? CHIP_MIXED.exec(trimmed))?.[1]
+  if (whole === undefined) return qty
+
+  return Number(whole) === 0 ? fraction : `${Number(whole)} ${fraction}`
+}

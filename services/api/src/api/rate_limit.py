@@ -23,9 +23,15 @@ class Limit:
     window_seconds: int
 
 
+_SWEEP_INTERVAL_SECONDS = 60
+_DEFAULT_RETENTION_SECONDS = 60 * 60
+
+
 class SlidingWindowLimiter:
     def __init__(self) -> None:
         self._hits: dict[str, deque[float]] = defaultdict(deque)
+        self._expires: dict[str, float] = {}  # when a key's last hit leaves its longest window
+        self._next_sweep = 0.0
 
     def retry_after(self, key: str, limits: tuple[Limit, ...], now: float) -> int | None:
         """Seconds until `key` may act again, or None while it is under every limit."""
@@ -42,11 +48,25 @@ class SlidingWindowLimiter:
                 wait = max(wait, in_window[-limit.count] + limit.window_seconds - now)
         return max(1, math.ceil(wait)) if wait > 0 else None
 
-    def record(self, key: str, now: float) -> None:
+    def record(self, key: str, now: float, retention_seconds: float = _DEFAULT_RETENTION_SECONDS) -> None:
+        """`retention_seconds` is the longest window the key is checked against; after it the key is swept."""
         self._hits[key].append(now)
+        self._expires[key] = max(self._expires.get(key, 0.0), now + retention_seconds)
+        self._sweep(now)
+
+    def _sweep(self, now: float) -> None:
+        """Drops keys with no live hits so memory follows active keys (users/IPs), not all keys ever seen."""
+        if now < self._next_sweep:
+            return
+        self._next_sweep = now + _SWEEP_INTERVAL_SECONDS
+        for key in [key for key, expires in self._expires.items() if expires <= now]:
+            del self._expires[key]
+            self._hits.pop(key, None)
 
     def reset(self) -> None:
         self._hits.clear()
+        self._expires.clear()
+        self._next_sweep = 0.0
 
 
 limiter = SlidingWindowLimiter()
@@ -88,8 +108,8 @@ def enforce_rate_limit(
             detail=detail,
             headers={**(headers or {}), "Retry-After": str(max(blocking))},
         )
-    for key, _ in keyed_limits:
-        limiter.record(key, now)
+    for key, limits in keyed_limits:
+        limiter.record(key, now, max((limit.window_seconds for limit in limits), default=_DEFAULT_RETENTION_SECONDS))
 
 
 def rate_limit(name: str, *limits: Limit, detail: str = "rate_limited"):

@@ -40,3 +40,15 @@ def no_cup_resolution_or_background_lookup(monkeypatch):
 
     monkeypatch.setattr(variant_rebuild, "resolve_cup_conversions", AsyncMock(return_value={}))
     monkeypatch.setattr(variant_rebuild, "schedule_cup_lookup", lambda *_args, **_kwargs: None)
+
+
+@pytest.fixture(autouse=True)
+def reset_cup_resolver_state():
+    """The lookup cache, in-flight resolutions and AI slots are process-wide; start each test clean."""
+    from api.services import cup_resolver, variant_rebuild
+
+    cup_resolver.reset_cup_state()
+    variant_rebuild._pending_lookups.clear()
+    yield
+    cup_resolver.reset_cup_state()
+    variant_rebuild._pending_lookups.clear()

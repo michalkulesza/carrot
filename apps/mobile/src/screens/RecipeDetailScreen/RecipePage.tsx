@@ -1,6 +1,5 @@
 import { useEffect, useMemo, useState, type RefObject } from 'react'
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native'
-import Animated from 'react-native-reanimated'
 import { useTranslation } from 'react-i18next'
 import type { EdgeInsets } from 'react-native-safe-area-context'
 import { trackAllergenCheckingSeen } from '@carrot/shared/analytics'
@@ -105,7 +104,7 @@ const RecipePage = ({
 }: RecipePageProps) => {
   const { t } = useTranslation()
   const { editing, draft, saving } = editDraft
-  const { keyboardScroll, anchor, transition } = scroll
+  const { keyboardScroll, anchor } = scroll
   const [stagedMount] = useState(!contentReady)
   const editDraftValue = editing ? draft : null
   const hasScalableServings = recipe.servings !== null && recipe.servings > 0
@@ -211,7 +210,7 @@ const RecipePage = ({
             onContentSizeChange={anchor.handleContentSizeChange}
             onLayout={anchor.handleLayout}
           >
-            <Animated.View style={transition.contentStyle}>
+            <>
               <View ref={anchor.register('hero')} collapsable={false}>
                 {editDraftValue ? (
                   <EditHero
@@ -349,7 +348,7 @@ const RecipePage = ({
                   canDeleteRecipe={canDeleteRecipe}
                 />
               ) : null}
-            </Animated.View>
+            </>
           </ScrollView>
         </HiddenTopEdgeEffect>
         {editing ? (

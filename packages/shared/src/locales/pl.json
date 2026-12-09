@@ -232,6 +232,7 @@
     "byCreator": "autor: @{{handle}}",
     "addedByName": "dodał(a): {{name}}",
     "favouriteShort": "Ulubione",
+    "editing": "Edycja",
     "editingBadge": "Edycja",
     "editRecipe": "Edytuj przepis",
     "noChangesYet": "Brak zmian",
@@ -321,6 +322,7 @@
       "converting": "Przeliczanie…",
       "cantConvert": "Nie można przeliczyć",
       "invalidQuantity": "Użyj liczby, np. 1, 0,5, 1/2 lub 1 1/2",
+      "addFraction": "Dodaj ułamek {{fraction}}",
       "fromRecipe": "Z przepisu",
       "removeRecipeConversion": "Usuń przeliczenie z przepisu"
     },

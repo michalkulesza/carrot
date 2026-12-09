@@ -226,6 +226,7 @@
     "byCreator": "von @{{handle}}",
     "addedByName": "hinzugefügt von {{name}}",
     "favouriteShort": "Favorit",
+    "editing": "Bearbeiten",
     "editingBadge": "Bearbeiten",
     "editRecipe": "Rezept bearbeiten",
     "noChangesYet": "Noch keine Änderungen",
@@ -305,6 +306,7 @@
       "converting": "Wird umgerechnet…",
       "cantConvert": "Kann nicht umgerechnet werden",
       "invalidQuantity": "Gib eine Zahl ein, z. B. 1, 0,5, 1/2 oder 1 1/2",
+      "addFraction": "Bruch {{fraction}} hinzufügen",
       "fromRecipe": "Aus dem Rezept",
       "removeRecipeConversion": "Umrechnung aus dem Rezept entfernen"
     },

@@ -37,7 +37,19 @@ INGREDIENT_FIELDS = (
 ORIGINAL_CONVERSIONS_FIELD = "original_ingredient_conversions"
 LOCK_POLL_SECONDS = 5.0
 LOCK_MAX_WAIT_SECONDS = 15 * 60
-_background_tasks: set[asyncio.Task] = set()
+MAX_PENDING_LOOKUPS = 500
+
+
+@dataclass
+class _LookupJob:
+    recipe_id: uuid.UUID
+    scope: str
+    miss_lines: dict[str, None]  # ordered set of lines still to resolve
+    task: asyncio.Task | None = None
+
+
+# One job per recipe with misses; it also keeps the task referenced. Insertion order = age.
+_pending_lookups: dict[uuid.UUID, _LookupJob] = {}
 
 
 @dataclass(frozen=True)
@@ -240,15 +252,41 @@ def cup_misses(lines: Sequence[str], conversions: Mapping[str, CupConversion]) -
 
 
 def schedule_cup_lookup(recipe_id: uuid.UUID, scope: str, miss_lines: Sequence[str]) -> None:
-    """Resolve cup misses with AI in the background and fill the matching lines in; never blocks or fails the save."""
+    """Resolve cup misses with AI in the background and fill the matching lines in; never blocks or fails the save.
+
+    At most one job per recipe: a save while one is pending merges its lines into it. The number of pending jobs is
+    capped, dropping the oldest (jobs are in-process, so a restart loses them too; the next save re-queues misses)."""
     if not miss_lines:
         return
-    task = asyncio.create_task(run_cup_lookup(recipe_id, scope, list(miss_lines)))
-    _background_tasks.add(task)
-    task.add_done_callback(_background_tasks.discard)
+    job = _pending_lookups.get(recipe_id)
+    if job is not None:
+        job.scope = scope
+        job.miss_lines.update(dict.fromkeys(miss_lines))
+        return
+    while len(_pending_lookups) >= MAX_PENDING_LOOKUPS:
+        dropped = _pending_lookups.pop(next(iter(_pending_lookups)))
+        log.warning("Too many pending cup lookups (%d); dropping the oldest, recipe %s", MAX_PENDING_LOOKUPS, dropped.recipe_id)
+        if dropped.task is not None:
+            dropped.task.cancel()
+    job = _LookupJob(recipe_id, scope, dict.fromkeys(miss_lines))
+    _pending_lookups[recipe_id] = job
+    job.task = asyncio.create_task(_drain_lookup_job(job))
+
+
+async def _drain_lookup_job(job: _LookupJob) -> None:
+    """Run the job, then again for lines merged in meanwhile; unregisters with no await after the last check."""
+    try:
+        while job.miss_lines:
+            lines = list(job.miss_lines)
+            job.miss_lines.clear()
+            await run_cup_lookup(job.recipe_id, job.scope, lines)
+    finally:
+        if _pending_lookups.get(job.recipe_id) is job:
+            del _pending_lookups[job.recipe_id]
 
 
 async def _wait_for_unlock(recipe_id: uuid.UUID) -> bool:
+    """Polls the in-memory edit lock (no DB work, no AI slot held); expiry is passive, so there is no event to await."""
     waited = 0.0
     while recipe_edit_locks.is_locked(recipe_id):
         if waited >= LOCK_MAX_WAIT_SECONDS:

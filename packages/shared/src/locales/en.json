@@ -226,6 +226,7 @@
     "byCreator": "by @{{handle}}",
     "addedByName": "added by {{name}}",
     "favouriteShort": "Favourite",
+    "editing": "Editing",
     "editingBadge": "Editing",
     "editRecipe": "Edit recipe",
     "noChangesYet": "No changes yet",
@@ -305,6 +306,7 @@
       "converting": "Converting…",
       "cantConvert": "Can't convert this",
       "invalidQuantity": "Use a number like 1, 0.5, 1/2 or 1 1/2",
+      "addFraction": "Add fraction {{fraction}}",
       "fromRecipe": "From recipe",
       "removeRecipeConversion": "Remove recipe conversion"
     },
