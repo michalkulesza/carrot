@@ -9,6 +9,7 @@ import AllergenBadge from './AllergenBadge'
 import { formatEditIngredientQuantity, type ReadingMetrics } from './helpers'
 import type { AnchorRef } from './useScrollAnchor'
 import { styles } from './styles'
+import { READ_LEADING_WIDTH } from './ingredientRowLayout'
 
 interface EditIngredientRowProps {
   ci: number
@@ -24,6 +25,8 @@ interface EditIngredientRowProps {
 }
 
 const CHEVRON_SIZE = 11
+// Same leading width as the read row (its grocery animation sets this width too).
+const LEADING_STYLE = [styles.readIngredientLeading, { width: READ_LEADING_WIDTH }]
 
 // Lays out exactly like the read IngredientRow (same row, quantity, body and name styles and reading metrics).
 const EditIngredientRow = ({ ci, ii, ingredient, isLast, checking, metrics, qtyInvalid = false, onPress, anchorRef }: EditIngredientRowProps) => {
@@ -63,7 +66,7 @@ const EditIngredientRow = ({ ci, ii, ingredient, isLast, checking, metrics, qtyI
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={t('recipes.editIngredient')}
     >
-      <View style={styles.readIngredientLeading}>
+      <View style={LEADING_STYLE}>
         <Text style={quantityStyle} numberOfLines={3}>
           {quantity}
         </Text>

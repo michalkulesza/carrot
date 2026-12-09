@@ -79,13 +79,11 @@ const RecipeRow = ({
           accessibilityLabel={title}
         >
           <Animated.View style={containerStyle}>
-            <Link.AppleZoom>
-              <Thumbnail
-                url={recipe.thumbnail_url}
-                size={showTags ? 'row' : COMPACT_THUMBNAIL_SIZE}
-                radiusKey="control"
-              />
-            </Link.AppleZoom>
+            <Thumbnail
+              url={recipe.thumbnail_url}
+              size={showTags ? 'row' : COMPACT_THUMBNAIL_SIZE}
+              radiusKey="control"
+            />
             <View style={showTags ? styles.body : styles.compactBody}>
               <AppText variant={showTags ? 'cardTitle' : 'rowTitle'} numberOfLines={2}>
                 {title}

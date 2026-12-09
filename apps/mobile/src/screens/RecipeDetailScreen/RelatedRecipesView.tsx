@@ -1,6 +1,5 @@
 import { memo, useCallback, useMemo, useRef, useState } from 'react'
 import { Pressable, ScrollView, Text, View } from 'react-native'
-import Animated from 'react-native-reanimated'
 import { SymbolView } from 'expo-symbols'
 import { useRouter } from 'expo-router'
 import * as Haptics from 'expo-haptics'
@@ -9,7 +8,7 @@ import { useRecipes } from '@carrot/shared/hooks/useRecipes'
 import type { RecipeOut } from '@carrot/shared/types'
 import { RecipeTile, SectionHeader } from '../../components/ui'
 import { lightHaptic } from '../../components/ui/haptics'
-import { palette, useMotion } from '../../theme'
+import { palette } from '../../theme'
 import { formatRecipeMeta } from '@carrot/shared/utils/recipeMeta'
 import HeaderAddButton from './HeaderAddButton'
 import QuietRow from './QuietRow'
@@ -28,7 +27,6 @@ interface RelatedTileProps {
 
 const RelatedTile = memo(({ recipe, editing, onPress, onRemove }: RelatedTileProps) => {
   const { t } = useTranslation()
-  const { entering, exiting, layout } = useMotion()
 
   const meta = useMemo(() => formatRecipeMeta(recipe, t), [recipe, t])
 
@@ -39,7 +37,7 @@ const RelatedTile = memo(({ recipe, editing, onPress, onRemove }: RelatedTilePro
   }, [onRemove, recipe.id])
 
   return (
-    <Animated.View entering={entering} exiting={exiting} layout={layout}>
+    <View>
       <RecipeTile title={recipe.title} meta={meta} imageUrl={recipe.thumbnail_url} size={TILE_SIZE} onPress={handlePress} />
       {editing ? (
         <Pressable
@@ -52,7 +50,7 @@ const RelatedTile = memo(({ recipe, editing, onPress, onRemove }: RelatedTilePro
           <SymbolView name="xmark" size={12} weight="bold" tintColor={palette.bodyOnCard} />
         </Pressable>
       ) : null}
-    </Animated.View>
+    </View>
   )
 })
 
@@ -145,7 +143,6 @@ const RelatedRecipesView = ({ recipeId, related, isSaving, editing, onSave }: Re
     }, 500)
   }, [router])
 
-  const { entering, exiting, layout } = useMotion()
   const tilePressHandler = recipeId === null ? undefined : handleRelatedRecipePress
   const showQuietRow = related.length === 0 && !editing
   const actionLabel = editing ? t('recipes.linkRecipe') : t('common.edit')
@@ -163,18 +160,18 @@ const RelatedRecipesView = ({ recipeId, related, isSaving, editing, onSave }: Re
         onAction={openPicker}
         action={headerAction}
       />
-      <Animated.View layout={layout}>
+      <View>
         {showQuietRow ? (
-          <Animated.View key="quiet" entering={entering} exiting={exiting} style={styles.quietCard}>
+          <View style={styles.quietCard}>
             <QuietRow
               symbol="link"
               title={t('relatedRecipes.emptyTitle')}
               hint={t('relatedRecipes.emptyHint')}
               onPress={openPicker}
             />
-          </Animated.View>
+          </View>
         ) : (
-          <Animated.View key="tiles" entering={entering} exiting={exiting}>
+          <View>
             <ScrollView horizontal scrollsToTop={false} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.relatedRecipesRow}>
               {related.map((recipe) => (
                 <RelatedTile
@@ -187,9 +184,9 @@ const RelatedRecipesView = ({ recipeId, related, isSaving, editing, onSave }: Re
               ))}
               {editing ? <LinkRecipeTile onPress={openPicker} /> : null}
             </ScrollView>
-          </Animated.View>
+          </View>
         )}
-      </Animated.View>
+      </View>
       <RelatedRecipesPicker
         visible={pickerOpen}
         candidates={candidates}
