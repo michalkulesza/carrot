@@ -104,6 +104,7 @@ export const useEditSections = ({
   const ingredientTarget = ingredientSheet.target
   const ingredientComponent = ingredientTarget ? draft?.components[ingredientTarget.ci] : undefined
   const sheetIngredient = ingredientTarget ? ingredientComponent?.ingredients[ingredientTarget.ii] ?? null : null
+  const sheetOriginalQty = ingredientTarget ? ingredientComponent?.original_qtys[ingredientTarget.ii] ?? '' : ''
   const sheetCategory = ingredientTarget
     ? ingredientComponent?.shopping_list_categories[ingredientTarget.ii] ?? 'other'
     : 'other'
@@ -163,6 +164,32 @@ export const useEditSections = ({
     [ingredientTarget, setIngredient],
   )
 
+  const { handleDismiss: dismissIngredientSheet, getTarget: getIngredientTarget } = ingredientSheet
+  // Closing the sheet with an invalid amount puts back the ingredient as it was when the sheet opened, in the same
+  // update that clears the target. Remove clears the target first, so a removed ingredient is not reverted.
+  const handleIngredientSheetDismiss = useCallback(
+    (revert?: StructuredIngredient) => {
+      const dismissed = getIngredientTarget()
+      if (dismissed && revert) {
+        setIngredient(dismissed.ci, dismissed.ii, revert)
+        // Keep the ref current so the new-row blank check sees the reverted ingredient.
+        const current = draftRef.current
+        if (current) {
+          draftRef.current = {
+            ...current,
+            components: current.components.map((component, ci) =>
+              ci === dismissed.ci
+                ? { ...component, ingredients: component.ingredients.map((ing, ii) => (ii === dismissed.ii ? revert : ing)) }
+                : component,
+            ),
+          }
+        }
+      }
+      dismissIngredientSheet()
+    },
+    [getIngredientTarget, dismissIngredientSheet, setIngredient],
+  )
+
   const handleSheetCategoryChange = useCallback(
     (category: ShoppingCategory) => {
       if (ingredientTarget) setIngredientCategory(ingredientTarget.ci, ingredientTarget.ii, category)
@@ -193,6 +220,7 @@ export const useEditSections = ({
       visible: ingredientTarget !== null,
       ingredient: sheetIngredient,
       category: sheetCategory,
+      originalQty: sheetOriginalQty,
       canRemove: canRemoveIngredient,
       unitMode,
       targetKey: ingredientTarget ? `${ingredientTarget.ci}:${ingredientTarget.ii}` : null,
@@ -201,7 +229,7 @@ export const useEditSections = ({
       onChange: handleSheetIngredientChange,
       onCategoryChange: handleSheetCategoryChange,
       onRemove: ingredientSheet.handleRemove,
-      onDismiss: ingredientSheet.handleDismiss,
+      onDismiss: handleIngredientSheetDismiss,
     },
     stepSheetProps: {
       visible: stepTarget !== null,

@@ -305,7 +305,8 @@
       "originalUnits": "Unidades originais",
       "displaysAs": "Aparece como",
       "converting": "A converter…",
-      "cantConvert": "Não é possível converter"
+      "cantConvert": "Não é possível converter",
+      "invalidQuantity": "Use um número como 1, 0,5, 1/2 ou 1 1/2"
     },
     "notesEmptyTitle": "Ainda sem notas",
     "notesEmptyHint": "Só o teu agregado as vê",

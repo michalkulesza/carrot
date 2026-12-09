@@ -58,5 +58,7 @@ export const useItemSheetTarget = ({ getCount, isEmpty, add, remove }: UseItemSh
     remove(removed.ci, removed.ii)
   }, [clear, remove])
 
-  return { target, open, addAndOpen, handleDismiss, handleRemove, reset: clear }
+  const getTarget = useCallback(() => targetRef.current, [])
+
+  return { target, getTarget, open, addAndOpen, handleDismiss, handleRemove, reset: clear }
 }

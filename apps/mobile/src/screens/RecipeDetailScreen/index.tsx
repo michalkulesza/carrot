@@ -365,6 +365,7 @@ const RecipeDetailScreen = () => {
     handleCancelEdit: editDraft.handleCancelEdit,
     handleSaveEdit: editDraft.handleSaveEdit,
     editDirty: editDraft.isDirty,
+    editHasInvalidQty: editDraft.hasInvalidQty,
     editSaving: editDraft.saving,
     transitioning: pageScroll.transition.transitioning,
     handleOpenMealPlanSheet,

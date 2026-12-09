@@ -49,6 +49,7 @@ export const useDraftMutators = (setDraft: Dispatch<SetStateAction<EditDraft | n
           ? {
               ...c,
               ingredients: [...c.ingredients, { qty: '', unit: '', name: '' }],
+              original_qtys: [...c.original_qtys, ''],
               shopping_list_ingredients: c.shopping_list_ingredients
                 ? [...c.shopping_list_ingredients, '']
                 : null,
@@ -70,6 +71,7 @@ export const useDraftMutators = (setDraft: Dispatch<SetStateAction<EditDraft | n
             ? {
                 ...c,
                 ingredients: c.ingredients.filter((_, j) => j !== ii),
+                original_qtys: c.original_qtys.filter((_, j) => j !== ii),
                 shopping_list_ingredients: c.shopping_list_ingredients?.filter((_, j) => j !== ii) ?? null,
                 shopping_list_categories: c.shopping_list_categories.filter((_, j) => j !== ii),
               }

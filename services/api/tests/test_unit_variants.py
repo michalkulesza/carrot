@@ -118,6 +118,47 @@ def test_stated_metric_equivalent_is_used_without_a_table_lookup():
     assert line == "125 g flour" and entry["kind"] == "density" and entry["converted_unit"] == "g"
 
 
+def test_consistent_stated_ml_is_kept_and_bracket_dropped():
+    line, entry = metric("1/4 cup (60ml) mirin", conversions={})
+    assert line == "60 ml mirin"
+    assert (entry["converted_qty"], entry["converted_unit"], entry["kind"]) == (60.0, "ml", "volume")
+    assert metric("1 cup (250 ml) milk", conversions={})[0] == "250 ml milk"
+    assert metric("1 cup (240 ml) milk", cup_ml=AU, conversions={})[0] == "240 ml milk"
+
+
+@pytest.mark.parametrize("line,cup_ml,expected,qty", [
+    ("1/3 cup (60ml) mirin", Decimal("236.6"), "80 ml mirin", 80.0),
+    ("1/20 cup (60ml) mirin", Decimal("236.6"), "12 ml mirin", 12.0),
+    ("1 cup (60ml) mirin", AU, "250 ml mirin", 250.0),
+    ("1 1/4 cups (240 ml) mirin", Decimal("236.6"), "295 ml mirin", 295.0),
+])
+def test_stale_stated_ml_is_recomputed_from_cups(line, cup_ml, expected, qty):
+    result, entry = metric(line, cup_ml=cup_ml, conversions={})
+    assert result == expected
+    assert (entry["converted_qty"], entry["converted_unit"], entry["kind"]) == (qty, "ml", "volume")
+
+
+def test_stated_grams_validated_only_with_a_density():
+    assert metric("1 cup (200 g) sugar")[0] == "200 g sugar"
+    assert metric("1 cup (190 g) sugar")[0] == "190 g sugar"
+    line, entry = metric("1 cup (125 g) sugar")
+    assert line == "200 g sugar" and entry["kind"] == "density" and entry["converted_unit"] == "g"
+    assert metric("2 cups (125 g) sugar")[0] == "400 g sugar"
+    assert metric("2 cups (125 g) quinoa")[0] == "125 g quinoa"
+    assert metric("2 cups (125 g) milk")[0] == "125 g milk"
+
+
+def test_converted_line_keeps_prefix_and_suffix_and_drops_bracket():
+    assert metric("about 1/3 cup (60 ml) mirin, divided", conversions={})[0] == "about 80 ml mirin, divided"
+
+
+def test_imperial_drops_only_a_stale_ml_bracket():
+    imperial = lambda line: convert_ingredient_with_metadata(line, "imperial", CONVERSIONS)
+    assert imperial("1/3 cup (60ml) mirin") == ("1/3 cup mirin", None)
+    assert imperial("1/4 cup (60ml) mirin") == ("1/4 cup (60ml) mirin", None)
+    assert imperial("1/3 cup (60 g) mirin") == ("1/3 cup (60 g) mirin", None)
+
+
 def test_unknown_ingredient_and_ranges_stay_as_written():
     assert metric("1 cup quinoa") == ("1 cup quinoa", None)
     assert metric("1-2 cups milk") == ("1-2 cups milk", None)

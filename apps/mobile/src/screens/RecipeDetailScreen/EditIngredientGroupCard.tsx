@@ -5,7 +5,7 @@ import { AppText, Card } from '../../components/ui'
 import { lightHaptic } from '../../components/ui/haptics'
 import EditIngredientRow from './EditIngredientRow'
 import EditTextInput from './EditTextInput'
-import type { EditComponent } from './helpers'
+import { isQtyInvalidAndChanged, type EditComponent } from './helpers'
 import type { AnchorRef } from './useScrollAnchor'
 import { styles } from './styles'
 
@@ -92,6 +92,7 @@ const EditIngredientGroupCard = ({
             ingredient={ingredient}
             isLast={ii === lastIndex}
             checking={checkingLines?.[ii] ?? false}
+            qtyInvalid={isQtyInvalidAndChanged(ingredient.qty, comp.original_qtys[ii] ?? '')}
             onPress={onOpenIngredient}
             anchorRef={registerAnchor?.(`ing:${ci}:${ii}`)}
           />

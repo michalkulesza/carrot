@@ -305,7 +305,8 @@
       "originalUnits": "Unidades originales",
       "displaysAs": "Se muestra como",
       "converting": "Convirtiendo…",
-      "cantConvert": "No se puede convertir"
+      "cantConvert": "No se puede convertir",
+      "invalidQuantity": "Usa un número como 1, 0,5, 1/2 o 1 1/2"
     },
     "notesEmptyTitle": "Aún no hay notas",
     "notesEmptyHint": "Solo tu hogar las ve",

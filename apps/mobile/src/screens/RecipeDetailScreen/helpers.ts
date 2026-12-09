@@ -14,6 +14,7 @@ import { getIngredientConversions, getVariantIngredients } from '@carrot/shared/
 import { effectiveAllergenFlag, isAllergenUnchecked, matchedAllergens, matchesActiveAllergen } from '@carrot/shared/utils/allergenKeys'
 import {
   getIngredientQuantityCount,
+  isValidQuantity,
   parseIngredient,
   serializeIngredient,
   type StructuredIngredient,
@@ -51,6 +52,8 @@ export interface EditComponent {
   name: string
   yield_note: string
   ingredients: StructuredIngredient[]
+  // The qty each ingredient started with, parallel to `ingredients` ('' for rows added in this draft).
+  original_qtys: string[]
   shopping_list_ingredients: string[] | null
   shopping_list_categories: ShoppingCategory[]
   steps: string[]
@@ -85,6 +88,7 @@ export const buildEmptyDraft = (): EditDraft => ({
       name: '',
       yield_note: '',
       ingredients: [{ qty: '', unit: '', name: '' }],
+      original_qtys: [''],
       shopping_list_ingredients: null,
       shopping_list_categories: ['other'],
       steps: [''],
@@ -114,6 +118,7 @@ export const buildDraft = (recipe: RecipeOut): EditDraft => ({
       name: component.name ?? '',
       yield_note: component.yield_note ?? '',
       ingredients,
+      original_qtys: ingredients.map((ingredient) => ingredient.qty),
       shopping_list_ingredients: component.shopping_list_ingredients ?? null,
       shopping_list_categories: ingredients.map(
         (_, index) => shoppingListCategories[index] ?? 'other'
@@ -366,6 +371,17 @@ export const createUnitTranslator = (t: TFunction) => (unit: string, qty: string
 
 export const formatEditIngredientQuantity = (ingredient: StructuredIngredient, t: TFunction) =>
   splitIngredient(serializeIngredient(ingredient), createUnitTranslator(t)).quantity
+
+// An amount the user typed that the validator rejects; untouched (e.g. imported) amounts are never flagged.
+export const isQtyInvalidAndChanged = (qty: string, originalQty: string) =>
+  qty !== originalQty && !isValidQuantity(qty)
+
+export const hasInvalidQuantity = (draft: EditDraft | null) =>
+  !!draft?.components.some((component) =>
+    component.ingredients.some((ingredient, index) =>
+      isQtyInvalidAndChanged(ingredient.qty, component.original_qtys[index] ?? ''),
+    ),
+  )
 
 export const isIngredientEmpty = (ingredient: StructuredIngredient) =>
   !ingredient.qty.trim() && !ingredient.unit.trim() && !ingredient.name.trim()

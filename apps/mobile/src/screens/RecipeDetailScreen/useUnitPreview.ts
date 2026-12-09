@@ -21,12 +21,15 @@ export type UnitPreviewState =
   | { kind: 'hidden' }
   | { kind: 'converting' }
   | { kind: 'failed' }
+  // The amount is not a valid quantity: the row stays visible with a muted "?" chip and nothing is requested.
+  | { kind: 'invalid' }
   // `loading`: the variant is the last known value, shown while a newer request is in flight.
   | { kind: 'converted'; variant: DisplayVariant; loading: boolean }
 
 const HIDDEN: UnitPreviewState = { kind: 'hidden' }
 const CONVERTING: UnitPreviewState = { kind: 'converting' }
 const FAILED: UnitPreviewState = { kind: 'failed' }
+const INVALID: UnitPreviewState = { kind: 'invalid' }
 
 export const toIngredientLine = (ingredient: StructuredIngredient) => serializeIngredient(ingredient).trim()
 
@@ -74,6 +77,8 @@ const responseToState = (response: UnitPreviewResponse, mode: UnitSystem, line: 
 interface UseUnitPreviewParams {
   active: boolean
   line: string
+  // The user changed the amount to something that is not a valid quantity.
+  invalidQuantity?: boolean
   mode: UnitSystem
   sourceUrl: string | null
   // Set when the line equals a line the recipe already stored: its stored variant is used and nothing is requested.
@@ -94,6 +99,7 @@ interface PreviewSession {
 
 // State machine for the "Displays as" row. For a line that differs from every stored line:
 //   hidden --(300 ms debounce, resolve: false)--> converted | hidden | converting | failed
+//   any state --(amount invalid)--> invalid (muted "?" chip, no request)
 //   converting --(text stable 1 s, resolve: true)--> converted | hidden | failed (stays converting if rate limited)
 // While a new request is pending the row stays visible with the last converted value (`loading: true`), or as a
 // "Converting" chip when there is no value yet; it hides only when a final result has nothing to show.
@@ -102,6 +108,7 @@ interface PreviewSession {
 export const useUnitPreview = ({
   active,
   line,
+  invalidQuantity = false,
   mode,
   sourceUrl,
   stored,
@@ -113,7 +120,7 @@ export const useUnitPreview = ({
   const cacheRef = useRef(new Map<string, UnitPreviewState>())
 
   const hasStored = stored?.has(line) ?? false
-  const needsRequest = active && mode !== 'original' && line !== '' && !hasStored
+  const needsRequest = active && mode !== 'original' && line !== '' && !hasStored && !invalidQuantity
   const sessionRef = useRef<PreviewSession>({ sessionKey: null, variant: null, visible: false })
 
   useEffect(() => {
@@ -188,6 +195,7 @@ export const useUnitPreview = ({
 
   let settled: UnitPreviewState | null
   if (!active || mode === 'original' || line === '') settled = HIDDEN
+  else if (invalidQuantity) settled = INVALID
   else if (hasStored) settled = visibleVariant(stored?.get(line), line)
   else settled = result?.key === key ? result.state : null
 
@@ -205,6 +213,13 @@ export const useUnitPreview = ({
     return settled
   }
   if (settled?.kind === 'failed') {
+    session.variant = null
+    session.visible = true
+
+    return settled
+  }
+  if (settled?.kind === 'invalid') {
+    // Keep `visible` so the row doesn't pop when the amount becomes valid again.
     session.variant = null
     session.visible = true
 

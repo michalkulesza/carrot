@@ -5,7 +5,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import type { ApiClient } from '@carrot/shared/api/client'
 import { getConflictInfo, getErrorStatus } from '@carrot/shared/api/errors'
 import type { RecipeOut } from '@carrot/shared/types'
-import { buildDraft, buildEditRecipeSaveRequest, type EditDraft } from './helpers'
+import { buildDraft, buildEditRecipeSaveRequest, hasInvalidQuantity, type EditDraft } from './helpers'
 import { useDraftMutators } from './useDraftMutators'
 import { useThumbnailPicker } from './useThumbnailPicker'
 import { showRecipeChangedAlert, useRecipeEditLock } from './useRecipeEditLock'
@@ -264,6 +264,8 @@ export const useEditDraft = ({
     [draft],
   )
 
+  const hasInvalidQty = useMemo(() => hasInvalidQuantity(draft), [draft])
+
   const handleCancelEdit = useCallback(() => {
     if (saving) return
     if (!isDirty) {
@@ -304,7 +306,7 @@ export const useEditDraft = ({
   }, [lock, t, handleReloadAfterConflict, onRecipeRemoved])
 
   const handleSaveEdit = useCallback(async () => {
-    if (!draft || !recipe || saving || savingRef.current) return
+    if (!draft || !recipe || saving || savingRef.current || hasInvalidQuantity(draft)) return
     savingRef.current = true
     setSaving(true)
     try {
@@ -336,6 +338,7 @@ export const useEditDraft = ({
     setDraft,
     saving,
     isDirty,
+    hasInvalidQty,
     uploadingThumb,
     thumbErrored,
     setThumbErrored,

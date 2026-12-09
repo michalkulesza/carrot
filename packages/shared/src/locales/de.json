@@ -303,7 +303,8 @@
       "originalUnits": "Originaleinheiten",
       "displaysAs": "Wird angezeigt als",
       "converting": "Wird umgerechnet…",
-      "cantConvert": "Kann nicht umgerechnet werden"
+      "cantConvert": "Kann nicht umgerechnet werden",
+      "invalidQuantity": "Gib eine Zahl ein, z. B. 1, 0,5, 1/2 oder 1 1/2"
     },
     "notesEmptyTitle": "Noch keine Notizen",
     "notesEmptyHint": "Nur dein Haushalt sieht sie",

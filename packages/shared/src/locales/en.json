@@ -303,7 +303,8 @@
       "originalUnits": "Original units",
       "displaysAs": "Displays as",
       "converting": "Converting…",
-      "cantConvert": "Can't convert this"
+      "cantConvert": "Can't convert this",
+      "invalidQuantity": "Use a number like 1, 0.5, 1/2 or 1 1/2"
     },
     "notesEmptyTitle": "No notes yet",
     "notesEmptyHint": "Only your household sees them",

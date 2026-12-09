@@ -132,6 +132,7 @@ export const useRecipeDetailHeader = ({
   handleCancelEdit,
   handleSaveEdit,
   editDirty,
+  editHasInvalidQty,
   editSaving,
   transitioning,
   handleOpenMealPlanSheet,
@@ -149,6 +150,7 @@ export const useRecipeDetailHeader = ({
   handleCancelEdit: () => void
   handleSaveEdit: () => void
   editDirty: boolean
+  editHasInvalidQty: boolean
   editSaving: boolean
   transitioning: boolean
   handleOpenMealPlanSheet: () => void
@@ -188,7 +190,7 @@ export const useRecipeDetailHeader = ({
       const editHeaderOptions = buildEditHeaderOptions({
         t,
         dirty: editDirty,
-        saveDisabled: !editDirty || editSaving,
+        saveDisabled: !editDirty || editSaving || editHasInvalidQty,
         transitioning,
         onCancel: handleCancelPress,
         onSave: handleSavePress,
@@ -211,6 +213,7 @@ export const useRecipeDetailHeader = ({
     navigation,
     editing,
     editDirty,
+    editHasInvalidQty,
     editSaving,
     transitioning,
     handleCancelPress,

@@ -16,13 +16,15 @@ interface EditIngredientRowProps {
   ingredient: StructuredIngredient
   isLast: boolean
   checking: boolean
+  // The amount was changed to something that is not a valid quantity: shown in red.
+  qtyInvalid?: boolean
   onPress: (ci: number, ii: number) => void
   anchorRef?: AnchorRef
 }
 
 const CHEVRON_SIZE = 13
 
-const EditIngredientRow = ({ ci, ii, ingredient, isLast, checking, onPress, anchorRef }: EditIngredientRowProps) => {
+const EditIngredientRow = ({ ci, ii, ingredient, isLast, checking, qtyInvalid = false, onPress, anchorRef }: EditIngredientRowProps) => {
   const { t } = useTranslation()
 
   const quantity = useMemo(() => formatEditIngredientQuantity(ingredient, t), [ingredient, t])
@@ -33,6 +35,7 @@ const EditIngredientRow = ({ ci, ii, ingredient, isLast, checking, onPress, anch
   }, [onPress, ci, ii])
 
   const rowStyle = useMemo(() => [styles.editIngredientRow, !isLast && styles.ingredientRowDivider], [isLast])
+  const quantityStyle = qtyInvalid ? styles.editIngredientQuantityInvalid : styles.editIngredientQuantity
   const hasName = ingredient.name.length > 0
   const nameStyle = useMemo(
     () => [styles.ingredientName, !hasName && styles.editIngredientPlaceholder],
@@ -50,7 +53,7 @@ const EditIngredientRow = ({ ci, ii, ingredient, isLast, checking, onPress, anch
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={t('recipes.editIngredient')}
     >
-      <Text style={styles.editIngredientQuantity} numberOfLines={3}>
+      <Text style={quantityStyle} numberOfLines={3}>
         {quantity}
       </Text>
       <View style={styles.editIngredientBody}>

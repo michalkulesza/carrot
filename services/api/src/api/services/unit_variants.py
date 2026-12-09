@@ -93,6 +93,29 @@ def _conversion_entry(
     }
 
 
+# A bracketed metric amount imported with a cup quantity goes stale when the cup
+# amount is edited. +/-15% covers 236.6/240/250 ml cups and source rounding but
+# still flags a one-step edit such as 1 -> 1 1/4 cups (ratio 0.81).
+_STATED_TOLERANCE = Decimal("0.15")
+
+
+def _is_consistent(stated: Decimal, expected: Decimal) -> bool:
+    return abs(stated - expected) <= expected * _STATED_TOLERANCE
+
+
+def _strip_stale_bracket(source: str, amount: Decimal, cup_ml: Decimal) -> str:
+    """Imperial keeps the cup text; drop an ml bracket that no longer matches it."""
+    cup_match = _CUP_MEASURE.match(source)
+    if cup_match is None or not cup_match.group("metric") or _source_amount(cup_match.group("amount")) != amount:
+        return source
+    if not cup_match.group("metric_unit").casefold().startswith("m"):
+        return source
+    stated = Decimal(cup_match.group("metric_amount").replace(",", "."))
+    if _is_consistent(stated, amount * cup_ml):
+        return source
+    return source[:cup_match.start("metric")] + source[cup_match.end():]
+
+
 def _convert_cup(
     source: str,
     amount: Decimal,
@@ -104,13 +127,25 @@ def _convert_cup(
         return source, None
 
     stated = cup_match.group("metric_amount")
+    conversion = None
+    name = normalize_ingredient_name(source)
+    if name:
+        conversion = (cup_conversions or {}).get(name)
     if stated:
         unit = "ml" if cup_match.group("metric_unit").casefold().startswith("m") else "g"
-        shown = _display(Decimal(stated.replace(",", ".")))
         kind = "volume" if unit == "ml" else "density"
+        stated_value = Decimal(stated.replace(",", "."))
+        if unit == "ml":
+            expected = amount * cup_ml
+        elif conversion is not None and conversion.unit != "ml" and conversion.grams_per_cup is not None:
+            expected = amount * conversion.grams_per_cup * cup_ml / US_CUP_ML
+        else:
+            expected = None  # Cannot be validated; trust the stated value.
+        if expected is None or _is_consistent(stated_value, expected):
+            shown = _display(stated_value)
+        else:
+            shown = _display(_round_metric(expected))
     else:
-        name = normalize_ingredient_name(source)
-        conversion = (cup_conversions or {}).get(name) if name else None
         if conversion is None:
             return source, None
         if conversion.unit == "ml":
@@ -142,7 +177,9 @@ def convert_ingredient_with_metadata(
     if amount is None:
         return source, None
     if parsed.unit == "cup":
-        return _convert_cup(source, amount, cup_conversions, cup_ml) if target == "metric" else (source, None)
+        if target == "metric":
+            return _convert_cup(source, amount, cup_conversions, cup_ml)
+        return _strip_stale_bracket(source, amount, cup_ml), None
 
     unit = parsed.unit
     measure_match = _SOURCE_MEASURE.match(source)

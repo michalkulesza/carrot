@@ -73,6 +73,7 @@ export const styles = StyleSheet.create({
   editIngredientCol: { width: 18, paddingTop: 17, alignItems: "flex-end" },
   editIngredientRow: { flexDirection: "row", alignItems: "flex-start", minHeight: 46 },
   editIngredientQuantity: { ...typography.cardTitle, ...typography.tabularNums, lineHeight: 23, width: READ_QUANTITY_WIDTH, paddingTop: 12, color: palette.ink },
+  editIngredientQuantityInvalid: { ...typography.cardTitle, ...typography.tabularNums, lineHeight: 23, width: READ_QUANTITY_WIDTH, paddingTop: 12, color: palette.error },
   editIngredientBody: { flex: 1, minWidth: 0, paddingVertical: 12, gap: 3 },
   editIngredientPlaceholder: { color: palette.textTertiary },
   editAddRow: { paddingTop: 12, paddingBottom: 8, alignSelf: "flex-start" },
@@ -136,6 +137,9 @@ export const styles = StyleSheet.create({
     ...typography.bodyLarge,
   },
   editSheetInputFocused: { borderColor: palette.action },
+  editSheetInputInvalid: { borderColor: palette.error },
+  editSheetQtyHint: { ...typography.caption, color: palette.error },
+  displaysAsInvalidChip: { opacity: 0.6 },
   editSheetQtyInput: { width: 96, textAlign: "center", fontWeight: "700" },
   editSheetNameInput: { flex: 1, height: undefined, minHeight: SHEET_FIELD_HEIGHT, paddingTop: 13, paddingBottom: 13 },
   editSheetStepInput: {

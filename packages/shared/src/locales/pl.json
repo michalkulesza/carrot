@@ -319,7 +319,8 @@
       "originalUnits": "Oryginalne jednostki",
       "displaysAs": "Wyświetla się jako",
       "converting": "Przeliczanie…",
-      "cantConvert": "Nie można przeliczyć"
+      "cantConvert": "Nie można przeliczyć",
+      "invalidQuantity": "Użyj liczby, np. 1, 0,5, 1/2 lub 1 1/2"
     },
     "notesEmptyTitle": "Brak notatek",
     "notesEmptyHint": "Widzi je tylko Twoje gospodarstwo",

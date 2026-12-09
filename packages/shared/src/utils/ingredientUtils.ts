@@ -114,6 +114,73 @@ export const serializeQtyParts = (
   return whole > 0 ? `${whole} ${remainder}` : remainder
 }
 
+// Grammar (whitespace trimmed; empty is valid):
+//   quantity := part ( ( "-" | "–" | "—" | " to " ) part )*
+//   part     := mixed | fraction | decimal | integer | integer? unicode-fraction
+//   mixed    := integer " " fraction | integer " " unicode-fraction
+//   fraction := integer "/" integer   (denominator > 0; "⁄" also accepted as the slash)
+//   decimal  := integer? ("." | ",") integer
+const QTY_RANGE_SEPARATOR = /\s*[–—-]\s*|\s+to\s+/i
+const QTY_UNICODE_FRACTION = '[¼½¾⅓⅔⅛⅜⅝⅞]'
+const QTY_PART = new RegExp(
+  String.raw`^(?:\d*[.,]\d+|\d+(?:\s+(?:(\d+)[/⁄](\d+)|${QTY_UNICODE_FRACTION}))?|(\d+)[/⁄](\d+)|\d*${QTY_UNICODE_FRACTION})$`,
+)
+
+const isValidQuantityPart = (part: string): boolean => {
+  const match = QTY_PART.exec(part)
+  if (!match) return false
+  const denominator = match[2] ?? match[4]
+
+  return denominator === undefined || Number(denominator) > 0
+}
+
+export const isValidQuantity = (qty: string): boolean => {
+  const trimmed = (qty ?? '').trim()
+  if (!trimmed) return true
+
+  return trimmed.split(QTY_RANGE_SEPARATOR).every(isValidQuantityPart)
+}
+
+// The numeric value of a valid quantity (first number of a range); null when empty, invalid or not > 0.
+export const parseQuantityNumber = (qty: string): number | null => {
+  if (!qty.trim() || !isValidQuantity(qty)) return null
+  const first = qty.trim().split(QTY_RANGE_SEPARATOR)[0].replace(',', '.')
+  let total = 0
+  for (const part of first.split(/\s+/)) {
+    const unicode = UNICODE_FRACTIONS[part.slice(-1)]
+    const text = unicode ? part.slice(0, -1) : part
+    if (text) {
+      const fraction = text.match(/^(\d+)[/⁄](\d+)$/)
+      total += fraction ? Number(fraction[1]) / Number(fraction[2]) : Number(text)
+    }
+    if (unicode) total += fractionValue(unicode)
+  }
+
+  return total > 0 && Number.isFinite(total) ? total : null
+}
+
+const LEADING_BRACKET = /^\((\d+(?:[.,]\d+)?)(\s*)(ml|g)\)(\s*)/i
+
+const roundBracketAmount = (value: number): number =>
+  value >= 20 ? Math.round(value / 5) * 5 : Math.round(value)
+
+// Scales a leading metric equivalent such as "(60ml) mirin" by toQty / fromQty, keeping its spacing and unit style.
+// Returns the name unchanged when it has no such bracket, either quantity is invalid or not > 0, or the ratio is 1.
+export const scaleBracketedEquivalent = (name: string, fromQty: string, toQty: string): string => {
+  const match = LEADING_BRACKET.exec(name)
+  const from = parseQuantityNumber(fromQty)
+  const to = parseQuantityNumber(toQty)
+  if (!match || from === null || to === null || from === to) return name
+
+  const amount = Number(match[1].replace(',', '.')) * (to / from)
+  const scaled = Math.max(1, roundBracketAmount(amount))
+
+  return `(${scaled}${match[2]}${match[3]})${match[4]}${name.slice(match[0].length)}`
+}
+
+// Removes a leading metric equivalent such as "(60ml) " (and the space after it).
+export const stripBracketedEquivalent = (name: string): string => name.replace(LEADING_BRACKET, '')
+
 export const displayIngredient = (s: string): string => {
   const parsed = parseIngredient(s)
   if (!parsed.unit) return s
