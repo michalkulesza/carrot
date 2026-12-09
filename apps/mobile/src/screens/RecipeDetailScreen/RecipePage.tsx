@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type RefObject } from 'react'
+import { useCallback, useEffect, useMemo, useState, type RefObject } from 'react'
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import type { EdgeInsets } from 'react-native-safe-area-context'
@@ -106,6 +106,16 @@ const RecipePage = ({
   const { editing, draft, saving } = editDraft
   const { keyboardScroll, anchor } = scroll
   const [stagedMount] = useState(!contentReady)
+  const [toggledGroups, setToggledGroups] = useState<ReadonlySet<string>>(() => new Set())
+  const handleToggleGroup = useCallback((key: string) => {
+    setToggledGroups((prev) => {
+      const next = new Set(prev)
+
+      if (!next.delete(key)) next.add(key)
+
+      return next
+    })
+  }, [])
   const editDraftValue = editing ? draft : null
   const hasScalableServings = recipe.servings !== null && recipe.servings > 0
   const hasSteps = recipe.components.some((component) => component.steps.length > 0)
@@ -178,7 +188,6 @@ const RecipePage = ({
     offsetRef: keyboardScroll.offsetRef,
     topInset: insets.top,
     focusKey: focusTarget?.key ?? null,
-    markProgrammaticScroll: keyboardScroll.markProgrammaticScroll,
   })
   const swapSheetMounted = useLatchedTrue(swap.plan !== null)
   // The edit sheets mount the first time they open (and unmount on leaving edit mode) so the read -> edit switch stays light.
@@ -210,7 +219,6 @@ const RecipePage = ({
             // Off: taps in the transparent header region triggered iOS's status-bar scroll-to-top.
             scrollsToTop={false}
             onScroll={keyboardScroll.handleScroll}
-            {...keyboardScroll.dragHandlers}
             onTouchStart={keyboardScroll.handleTouchStart}
             scrollEventThrottle={KEYBOARD_SCROLL_EVENT_THROTTLE}
             onContentSizeChange={anchor.handleContentSizeChange}
@@ -330,6 +338,8 @@ const RecipePage = ({
                         stagedMount={stagedMount}
                         unitView={unitView}
                         conversionSetting={conversionSetting}
+                        toggledGroups={toggledGroups}
+                        onToggleGroup={handleToggleGroup}
                         registerAnchor={anchor.register}
                       />
                     </IngredientSwapActionsContext.Provider>

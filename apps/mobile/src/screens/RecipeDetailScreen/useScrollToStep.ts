@@ -16,10 +16,9 @@ interface UseScrollToStepArgs {
   offsetRef: RefObject<number>
   topInset: number
   focusKey: string | null
-  markProgrammaticScroll?: () => void
 }
 
-export const useScrollToStep = ({ scrollRef, offsetRef, topInset, focusKey, markProgrammaticScroll }: UseScrollToStepArgs) => {
+export const useScrollToStep = ({ scrollRef, offsetRef, topInset, focusKey }: UseScrollToStepArgs) => {
   const handledKeyRef = useRef<string | null>(null)
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
   const frameRef = useRef<number | null>(null)
@@ -43,12 +42,11 @@ export const useScrollToStep = ({ scrollRef, offsetRef, topInset, focusKey, mark
         timeoutRef.current = setTimeout(() => {
           row.measureInWindow((_x, y) => {
             const target = Math.max(0, offsetRef.current + y - topClearance)
-            markProgrammaticScroll?.()
             scrollRef.current?.scrollTo({ y: target, animated: true })
           })
         }, SETTLE_DELAY_MS)
       })
     },
-    [focusKey, topInset, scrollRef, offsetRef, markProgrammaticScroll],
+    [focusKey, topInset, scrollRef, offsetRef],
   )
 }

@@ -97,10 +97,6 @@ interface UseUnitPreviewParams {
   sessionKey?: string | null
 }
 
-const devLog = (...args: unknown[]) => {
-  if (__DEV__) console.log('[unit-preview]', ...args)
-}
-
 interface PreviewSession {
   sessionKey: string | null
   variant: DisplayVariant | null
@@ -143,17 +139,10 @@ export const useUnitPreview = ({
   const sessionRef = useRef<PreviewSession>({ sessionKey: null, variant: null, visible: false })
 
   useEffect(() => {
-    if (!__DEV__) return
-    devLog('line changed', { line, key, active, mode, hasStored, storedVariant: hasStored ? stored?.get(line) ?? null : undefined })
-    // eslint-disable-next-line react-hooks/exhaustive-deps -- log only when the line/key changes
-  }, [line, key])
-
-  useEffect(() => {
     if (!needsRequest) return
 
     const cached = cacheRef.current.get(key)
     if (cached) {
-      devLog('cache hit', { key, state: cached })
       setResult({ key, state: cached })
 
       return
@@ -175,19 +164,10 @@ export const useUnitPreview = ({
 
     const request = async (resolve: boolean) => {
       try {
-        devLog('request', { line, resolve, sourceUrl })
         const response = await api.unitPreview(
           { line, source_url: sourceUrl, resolve, stated_equivalent: statedEquivalent },
           controller.signal,
         )
-        devLog('reply', {
-          forLine: line,
-          aborted: controller.signal.aborted,
-          status: response.status,
-          metric: response.metric?.line ?? null,
-          imperial: response.imperial?.line ?? null,
-          fromCache: false,
-        })
         if (controller.signal.aborted) return
 
         const state = responseToState(response, mode, line)
@@ -202,7 +182,6 @@ export const useUnitPreview = ({
         const wait = Math.max(0, RESOLVE_SETTLE_MS - (Date.now() - startedAt))
         timer = setTimeout(() => void request(true), wait)
       } catch (error) {
-        devLog('request failed', { line, aborted: controller.signal.aborted, error })
         publish(HIDDEN, false)
       }
     }

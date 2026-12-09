@@ -3,7 +3,6 @@ import type { NavigationProp, NavigationState } from '@react-navigation/native'
 import type { HouseholdOut } from '@carrot/shared/types'
 import { buildEditModeHeaderOptions, buildViewHeaderOptions } from './buildRecipeDetailHeaderOptions'
 import { createHeaderStore } from './headerStore'
-import { logHeaderSetOptions } from './scrollDiagnostics'
 
 export { TOGGLE_HOUSEHOLD_PREFIX, SHARE_PUBLICLY, TOGGLE_ORIGINAL_UNITS } from './HeaderItems'
 
@@ -85,7 +84,6 @@ export const useRecipeDetailHeader = ({
 
   // The only setOptions call: once per mode. Dynamic state flows through the store, never through new options.
   useLayoutEffect(() => {
-    logHeaderSetOptions(editing ? 'edit' : 'view')
     navigation.setOptions(editing ? editOptions : viewOptions)
   }, [navigation, editing, editOptions, viewOptions])
 }

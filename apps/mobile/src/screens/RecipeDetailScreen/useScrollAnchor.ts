@@ -14,8 +14,6 @@ const CORRECTION_TOLERANCE_PX = 1.5
 // The content-height hold is released just after the last correction check.
 const HOLD_RELEASE_DELAY_MS = CORRECTION_DELAYS_MS[CORRECTION_DELAYS_MS.length - 1] + 30
 
-const devNow = () => (__DEV__ ? performance.now() : 0)
-
 // Page sections in top-to-bottom order; used to find a fallback when an anchor row no longer exists.
 const SECTION_ORDER = ['hero', 'title', 'taxonomy', 'stats', 'serves', 'ingredients', 'steps', 'source-notes', 'notes', 'related']
 
@@ -59,10 +57,9 @@ interface UseScrollAnchorArgs {
   scrollRef: RefObject<ScrollView | null>
   offsetRef: RefObject<number>
   topInset: number
-  markProgrammaticScroll?: () => void
 }
 
-export const useScrollAnchor = ({ scrollRef, offsetRef, topInset, markProgrammaticScroll }: UseScrollAnchorArgs) => {
+export const useScrollAnchor = ({ scrollRef, offsetRef, topInset }: UseScrollAnchorArgs) => {
   const { waitFrame } = useCancellableWaits()
   const viewsRef = useRef(new Map<string, View>())
   const refCallbacksRef = useRef(new Map<string, AnchorRef>())
@@ -261,7 +258,6 @@ export const useScrollAnchor = ({ scrollRef, offsetRef, topInset, markProgrammat
     if (height <= 0) return
 
     setHoldHeight(height)
-    if (__DEV__) console.log('[mode-switch] hold', { height, natural: Math.round(naturalHeightRef.current) })
   }, [])
 
   // Lifts the hold once the restore is done. If the new natural height cannot reach the current offset plus the
@@ -274,14 +270,6 @@ export const useScrollAnchor = ({ scrollRef, offsetRef, topInset, markProgrammat
       const needed = Math.ceil(offsetRef.current + viewportHeightRef.current)
       const keep = natural > 0 && natural < needed ? needed : null
       setHoldHeight(keep)
-      if (__DEV__) {
-        console.log('[mode-switch] release', {
-          natural: Math.round(natural),
-          needed,
-          offset: Math.round(offsetRef.current),
-          kept: keep,
-        })
-      }
     },
     [offsetRef],
   )
@@ -299,14 +287,11 @@ export const useScrollAnchor = ({ scrollRef, offsetRef, topInset, markProgrammat
 
   const restore = useCallback(
     async (anchor: ScrollAnchor, generation: number) => {
-      const startedAt = devNow()
-      const trigger = await waitForLayout()
+      await waitForLayout()
       if (generation !== generationRef.current) return
 
       if (anchor.kind === 'top') {
-        markProgrammaticScroll?.()
         scrollRef.current?.scrollTo({ y: 0, animated: false })
-        if (__DEV__) console.log('[mode-switch] restore', { anchor, trigger, result: 'top' })
         scheduleRelease(generation)
 
         return
@@ -315,31 +300,17 @@ export const useScrollAnchor = ({ scrollRef, offsetRef, topInset, markProgrammat
       const resolved = await resolveTarget(anchor, generation)
       if (generation !== generationRef.current) return
       if (!resolved) {
-        if (__DEV__) console.log('[mode-switch] restore', { anchor, trigger, result: 'anchor-not-found, offset left as is' })
         scheduleRelease(generation)
 
         return
       }
 
-      markProgrammaticScroll?.()
       scrollRef.current?.scrollTo({ y: resolved.target, animated: false })
-      if (__DEV__) {
-        console.log('[mode-switch] restore', {
-          anchor,
-          trigger,
-          foundKey: resolved.key,
-          contentY: Math.round(resolved.contentY),
-          targetOffset: Math.round(resolved.target),
-          maxOffset: Math.round(resolved.maxOffset),
-          offsetBefore: Math.round(offsetRef.current),
-          ms: Math.round(devNow() - startedAt),
-        })
-      }
 
       scheduleRelease(generation)
 
       // Late layout or a native reset can still move the row; re-check without holding up the caller.
-      CORRECTION_DELAYS_MS.forEach((delay, attempt) => {
+      CORRECTION_DELAYS_MS.forEach((delay) => {
         const timer = setTimeout(() => {
           timersRef.current.delete(timer)
           if (generation !== generationRef.current) return
@@ -348,15 +319,7 @@ export const useScrollAnchor = ({ scrollRef, offsetRef, topInset, markProgrammat
             if (!next || generation !== generationRef.current) return
 
             const drift = next.target - offsetRef.current
-            if (__DEV__) {
-              console.log('[mode-switch] correction check', {
-                attempt,
-                offset: Math.round(offsetRef.current),
-                target: Math.round(next.target),
-              })
-            }
             if (Math.abs(drift) > CORRECTION_TOLERANCE_PX) {
-              markProgrammaticScroll?.()
               scrollRef.current?.scrollTo({ y: next.target, animated: false })
             }
           })
@@ -364,7 +327,7 @@ export const useScrollAnchor = ({ scrollRef, offsetRef, topInset, markProgrammat
         timersRef.current.add(timer)
       })
     },
-    [waitForLayout, resolveTarget, scrollRef, offsetRef, markProgrammaticScroll, scheduleRelease],
+    [waitForLayout, resolveTarget, scrollRef, offsetRef, scheduleRelease],
   )
 
   const handleContentSizeChange = useCallback((_width: number, height: number) => {
