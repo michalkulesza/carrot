@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, type RefObject } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState, type RefObject } from 'react'
 import type { LayoutChangeEvent, ScrollView, View } from 'react-native'
 import { HERO_HEIGHT } from './styles'
 import { useCancellableWaits } from './useCancellableWaits'
@@ -11,6 +11,8 @@ const LAYOUT_SAFETY_TIMEOUT_MS = 90
 // Late layout (e.g. the new rows finishing) can still move the row: re-check a couple of times after the first restore.
 const CORRECTION_DELAYS_MS = [60, 140]
 const CORRECTION_TOLERANCE_PX = 1.5
+// The content-height hold is released just after the last correction check.
+const HOLD_RELEASE_DELAY_MS = CORRECTION_DELAYS_MS[CORRECTION_DELAYS_MS.length - 1] + 30
 
 const devNow = () => (__DEV__ ? performance.now() : 0)
 
@@ -66,6 +68,9 @@ export const useScrollAnchor = ({ scrollRef, offsetRef, topInset, markProgrammat
   const refCallbacksRef = useRef(new Map<string, AnchorRef>())
   const generationRef = useRef(0)
   const contentHeightRef = useRef(0)
+  // Height of the page content itself (without the hold), reported by the content wrapper's onLayout.
+  const naturalHeightRef = useRef(0)
+  const [holdHeight, setHoldHeight] = useState<number | null>(null)
   const viewportHeightRef = useRef(0)
   const timersRef = useRef(new Set<ReturnType<typeof setTimeout>>())
   const layoutWaitRef = useRef<{ promise: Promise<void>; resolve: () => void } | null>(null)
@@ -250,6 +255,48 @@ export const useScrollAnchor = ({ scrollRef, offsetRef, topInset, markProgrammat
     [measureContentY],
   )
 
+  // Freezes the scroll content at its current height so the layout swap cannot shrink it and make iOS clamp the offset.
+  const hold = useCallback(() => {
+    const height = Math.ceil(contentHeightRef.current)
+    if (height <= 0) return
+
+    setHoldHeight(height)
+    if (__DEV__) console.log('[mode-switch] hold', { height, natural: Math.round(naturalHeightRef.current) })
+  }, [])
+
+  // Lifts the hold once the restore is done. If the new natural height cannot reach the current offset plus the
+  // viewport, keeps just enough height for that so releasing does not clamp the offset (next switch replaces it).
+  const releaseHold = useCallback(
+    (generation: number) => {
+      if (generation !== generationRef.current) return
+
+      const natural = naturalHeightRef.current
+      const needed = Math.ceil(offsetRef.current + viewportHeightRef.current)
+      const keep = natural > 0 && natural < needed ? needed : null
+      setHoldHeight(keep)
+      if (__DEV__) {
+        console.log('[mode-switch] release', {
+          natural: Math.round(natural),
+          needed,
+          offset: Math.round(offsetRef.current),
+          kept: keep,
+        })
+      }
+    },
+    [offsetRef],
+  )
+
+  const scheduleRelease = useCallback(
+    (generation: number) => {
+      const timer = setTimeout(() => {
+        timersRef.current.delete(timer)
+        releaseHold(generation)
+      }, HOLD_RELEASE_DELAY_MS)
+      timersRef.current.add(timer)
+    },
+    [releaseHold],
+  )
+
   const restore = useCallback(
     async (anchor: ScrollAnchor, generation: number) => {
       const startedAt = devNow()
@@ -260,6 +307,7 @@ export const useScrollAnchor = ({ scrollRef, offsetRef, topInset, markProgrammat
         markProgrammaticScroll?.()
         scrollRef.current?.scrollTo({ y: 0, animated: false })
         if (__DEV__) console.log('[mode-switch] restore', { anchor, trigger, result: 'top' })
+        scheduleRelease(generation)
 
         return
       }
@@ -268,6 +316,7 @@ export const useScrollAnchor = ({ scrollRef, offsetRef, topInset, markProgrammat
       if (generation !== generationRef.current) return
       if (!resolved) {
         if (__DEV__) console.log('[mode-switch] restore', { anchor, trigger, result: 'anchor-not-found, offset left as is' })
+        scheduleRelease(generation)
 
         return
       }
@@ -286,6 +335,8 @@ export const useScrollAnchor = ({ scrollRef, offsetRef, topInset, markProgrammat
           ms: Math.round(devNow() - startedAt),
         })
       }
+
+      scheduleRelease(generation)
 
       // Late layout or a native reset can still move the row; re-check without holding up the caller.
       CORRECTION_DELAYS_MS.forEach((delay, attempt) => {
@@ -313,7 +364,7 @@ export const useScrollAnchor = ({ scrollRef, offsetRef, topInset, markProgrammat
         timersRef.current.add(timer)
       })
     },
-    [waitForLayout, resolveTarget, scrollRef, offsetRef, markProgrammaticScroll],
+    [waitForLayout, resolveTarget, scrollRef, offsetRef, markProgrammaticScroll, scheduleRelease],
   )
 
   const handleContentSizeChange = useCallback((_width: number, height: number) => {
@@ -325,9 +376,35 @@ export const useScrollAnchor = ({ scrollRef, offsetRef, topInset, markProgrammat
     viewportHeightRef.current = event.nativeEvent.layout.height
   }, [])
 
+  const handleNaturalLayout = useCallback((event: LayoutChangeEvent) => {
+    naturalHeightRef.current = event.nativeEvent.layout.height
+  }, [])
+
   return useMemo(
-    () => ({ register, capture, restore, expectLayout, bumpGeneration, handleContentSizeChange, handleLayout }),
-    [register, capture, restore, expectLayout, bumpGeneration, handleContentSizeChange, handleLayout],
+    () => ({
+      register,
+      capture,
+      restore,
+      expectLayout,
+      bumpGeneration,
+      handleContentSizeChange,
+      handleLayout,
+      handleNaturalLayout,
+      hold,
+      holdHeight,
+    }),
+    [
+      register,
+      capture,
+      restore,
+      expectLayout,
+      bumpGeneration,
+      handleContentSizeChange,
+      handleLayout,
+      handleNaturalLayout,
+      hold,
+      holdHeight,
+    ],
   )
 }
 

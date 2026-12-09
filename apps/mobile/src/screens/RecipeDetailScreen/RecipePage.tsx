@@ -190,7 +190,9 @@ const RecipePage = ({
 
   const readFooterPadding = canDeleteRecipe ? EDIT_BOTTOM_PADDING : 0
   const readBottomPadding = groceryMode.active ? getGroceryBarClearance(insets.bottom) : insets.bottom + readFooterPadding
-  const scrollContentStyle = { paddingBottom: editing ? EDIT_BOTTOM_PADDING + insets.bottom : readBottomPadding }
+  const contentPaddingStyle = { paddingBottom: editing ? EDIT_BOTTOM_PADDING + insets.bottom : readBottomPadding }
+  // Held while switching modes so the swap cannot shrink the content and make iOS clamp the offset.
+  const scrollContentStyle = anchor.holdHeight === null ? undefined : { minHeight: anchor.holdHeight }
   const issueCodes = recipe.issue_codes ?? NO_ISSUES
 
   return (
@@ -205,7 +207,8 @@ const RecipePage = ({
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode={editing ? 'on-drag' : 'interactive'}
             automaticallyAdjustKeyboardInsets={!editing}
-            scrollsToTop
+            // Off: taps in the transparent header region triggered iOS's status-bar scroll-to-top.
+            scrollsToTop={false}
             onScroll={keyboardScroll.handleScroll}
             {...keyboardScroll.dragHandlers}
             onTouchStart={keyboardScroll.handleTouchStart}
@@ -213,7 +216,7 @@ const RecipePage = ({
             onContentSizeChange={anchor.handleContentSizeChange}
             onLayout={anchor.handleLayout}
           >
-            <>
+            <View style={contentPaddingStyle} onLayout={anchor.handleNaturalLayout}>
               <View ref={anchor.register('hero')} collapsable={false}>
                 {editDraftValue ? (
                   <EditHero
@@ -351,7 +354,7 @@ const RecipePage = ({
                   canDeleteRecipe={canDeleteRecipe}
                 />
               ) : null}
-            </>
+            </View>
           </ScrollView>
         </HiddenTopEdgeEffect>
         {editing ? (

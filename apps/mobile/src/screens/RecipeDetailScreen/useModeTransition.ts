@@ -50,6 +50,8 @@ export const useModeTransition = (anchor: ScrollAnchorApi) => {
         if (__DEV__) console.log('[mode-switch] captured', snapshot)
 
         anchor.expectLayout()
+        // Same tick as apply(): React commits the frozen height together with the new layout.
+        anchor.hold()
         apply()
         await anchor.restore(snapshot, generation)
         mark('applyToRestore')
