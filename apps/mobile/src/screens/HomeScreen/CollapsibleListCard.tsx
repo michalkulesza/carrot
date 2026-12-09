@@ -22,7 +22,7 @@ const CollapsibleListCard = <T,>({
   accessibilityLabel,
   expandWhenIncreases = 0,
 }: CollapsibleListCardProps<T>) => {
-  const { entering, rowExiting, rowLayout } = useMotion()
+  const { cardEntering, cardExiting, rowLayout } = useMotion()
   const [expanded, setExpanded] = useState(false)
   const previousTrigger = useRef(0)
 
@@ -34,7 +34,7 @@ const CollapsibleListCard = <T,>({
   const handleToggle = useCallback(() => setExpanded((value) => !value), [])
 
   return (
-    <Animated.View entering={entering} exiting={rowExiting} layout={rowLayout} style={styles.listSection}>
+    <Animated.View entering={cardEntering} exiting={cardExiting} layout={rowLayout} style={styles.listSection}>
       <Card style={styles.listCard}>
         <Expandable header={header} expanded={expanded} onToggle={handleToggle} accessibilityLabel={accessibilityLabel}>
           <View style={styles.listBody}>

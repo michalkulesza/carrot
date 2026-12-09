@@ -4,7 +4,9 @@ import {
   Easing,
   FadeIn,
   FadeInDown,
+  FadeInUp,
   FadeOut,
+  FadeOutUp,
   LinearTransition,
   ZoomIn,
   useAnimatedStyle,
@@ -17,6 +19,8 @@ import {
 
 export const enterFade = FadeInDown.duration(250)
 export const exitFade = FadeOut.duration(160)
+export const cardEnterFromTop = FadeInUp.duration(250)
+export const cardExitToTop = FadeOutUp.duration(200)
 export const fadeIn = FadeIn.duration(220)
 export const layout = LinearTransition.duration(200)
 
@@ -67,6 +71,8 @@ export const useMotion = () => {
             entering: undefined,
             fade: undefined,
             exiting: undefined,
+            cardEntering: undefined,
+            cardExiting: undefined,
             layout: undefined,
             rowEntering: undefined,
             rowExiting: undefined,
@@ -79,6 +85,8 @@ export const useMotion = () => {
             entering: enterFade,
             fade: fadeIn,
             exiting: exitFade,
+            cardEntering: cardEnterFromTop,
+            cardExiting: cardExitToTop,
             layout,
             rowEntering: rowEnter,
             rowExiting: rowExit,
