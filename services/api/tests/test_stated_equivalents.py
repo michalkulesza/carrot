@@ -1,3 +1,4 @@
+import asyncio
 from contextlib import asynccontextmanager
 from decimal import Decimal
 from types import SimpleNamespace
@@ -8,7 +9,7 @@ import pytest
 
 from api.models import AllergenFlag, RecipeExtraction, SaveComponent, StatedEquivalent
 from api.routes.recipes import UnitPreviewRequest, _reconcile_component_derivatives, unit_preview
-from api.services import cup_variants, stated_equivalent_backfill, variant_rebuild
+from api.services import cup_variants, data_migrations, stated_equivalent_backfill, variant_rebuild
 from api.services.ingredient_conversions import CupConversion
 from api.services.recipe_components import serialize_components
 from api.services.recipe_edit_locks import recipe_edit_locks
@@ -471,13 +472,22 @@ def test_backfill_component_skips_substituted_lines():
 class FakeSession:
     def __init__(self, recipes):
         self.recipes, self.updates, self.commits = recipes, [], 0
+        self.stale_updates = 0  # how many UPDATEs match 0 rows, as if a save landed after the read
+        self.reads = 0
 
     async def execute(self, statement, *args):
         text = str(statement)
         if text.startswith("UPDATE"):
+            if self.stale_updates:
+                self.stale_updates -= 1
+                return SimpleNamespace(rowcount=0)
             self.updates.append(statement.compile().params)
-            return None
+            return SimpleNamespace(rowcount=1)
+        if text.split("FROM")[0].strip() == "SELECT recipes.id":
+            wanted = [v for param in statement.compile().params.values() for v in (param if isinstance(param, list) else [param])]
+            return SimpleNamespace(scalars=lambda: iter([r.id for r in self.recipes if not wanted or r.id in wanted]))
         if "recipes.id =" in text or "recipes.id IN" in text or "FOR UPDATE" in text:
+            self.reads += 1
             wanted = statement.compile().params
             match = next((r for r in self.recipes if r.id in wanted.values()), None)
             return SimpleNamespace(scalar_one_or_none=lambda: match)
@@ -554,3 +564,135 @@ async def test_backfill_second_run_finds_nothing(fake_db):
     report = await stated_equivalent_backfill.backfill_stated_equivalents()
 
     assert report.recipes_changed == 0 and session.updates == []
+
+
+@pytest.mark.asyncio
+async def test_backfill_retries_once_when_a_save_lands_after_the_read(fake_db):
+    session = fake_db(recipe_row([old_component()]))
+    session.stale_updates = 1
+
+    report = await stated_equivalent_backfill.backfill_stated_equivalents()
+
+    assert session.reads == 2 and len(session.updates) == 1
+    assert "edit_version_1" in session.updates[0] and session.updates[0]["edit_version_1"] == 3
+    assert report.recipes_changed == 1 and report.deferred_ids == []
+
+
+@pytest.mark.asyncio
+async def test_backfill_defers_a_recipe_that_keeps_conflicting(fake_db):
+    recipe = recipe_row([old_component()])
+    session = fake_db(recipe)
+    session.stale_updates = 2
+
+    report = await stated_equivalent_backfill.backfill_stated_equivalents()
+
+    assert session.updates == [] and report.recipes_changed == 0
+    assert report.skipped_conflict == 1 and report.deferred_ids == [recipe.id]
+
+
+@pytest.mark.asyncio
+async def test_backfill_commits_once_per_batch_and_pauses_between(fake_db, monkeypatch):
+    session = fake_db(*(recipe_row([old_component()]) for _ in range(5)))
+    sleeps = []
+
+    async def fake_sleep(seconds):
+        sleeps.append(seconds)
+
+    monkeypatch.setattr(stated_equivalent_backfill.asyncio, "sleep", fake_sleep)
+
+    report = await stated_equivalent_backfill.backfill_stated_equivalents(batch_size=2, batch_pause=0.25)
+
+    assert report.recipes_changed == 5 and session.commits == 3 and sleeps == [0.25, 0.25]
+
+
+@pytest.fixture
+def marker(monkeypatch):
+    state = SimpleNamespace(done=False, marked=0)
+
+    async def is_done(name):
+        assert name == "stated_equivalents_v1"
+        return state.done
+
+    async def mark_done(name):
+        assert name == "stated_equivalents_v1"
+        state.done, state.marked = True, state.marked + 1
+
+    monkeypatch.setattr(data_migrations, "is_done", is_done)
+    monkeypatch.setattr(data_migrations, "mark_done", mark_done)
+    return state
+
+
+@pytest.mark.asyncio
+async def test_automatic_backfill_skips_when_marked_done(fake_db, marker):
+    session = fake_db(recipe_row([old_component()]))
+    marker.done = True
+
+    await stated_equivalent_backfill.run_automatic_backfill()
+
+    assert session.updates == [] and session.reads == 0 and marker.marked == 0
+
+
+@pytest.mark.asyncio
+async def test_automatic_backfill_defers_locked_recipes_then_processes_and_marks_done(fake_db, marker, monkeypatch):
+    locked, free = recipe_row([old_component()]), recipe_row([old_component()])
+    session = fake_db(locked, free)
+    recipe_edit_locks.acquire(locked.id, uuid4(), None, "Someone")
+    sleeps = []
+
+    async def fake_sleep(seconds):
+        sleeps.append(seconds)
+        if seconds == 300:
+            recipe_edit_locks.clear()  # the editor finished during the wait
+            assert marker.marked == 0 and len(session.updates) == 1
+
+    monkeypatch.setattr(stated_equivalent_backfill.asyncio, "sleep", fake_sleep)
+    try:
+        await stated_equivalent_backfill.run_automatic_backfill(retry_interval=300)
+    finally:
+        recipe_edit_locks.clear()
+
+    assert sleeps == [300] and len(session.updates) == 2 and marker.marked == 1
+
+
+@pytest.mark.asyncio
+async def test_automatic_backfill_cancellation_leaves_run_unmarked(fake_db, marker, monkeypatch):
+    locked = recipe_row([old_component()])
+    fake_db(locked)
+    recipe_edit_locks.acquire(locked.id, uuid4(), None, "Someone")
+
+    async def cancelling_sleep(seconds):
+        raise asyncio.CancelledError
+
+    monkeypatch.setattr(stated_equivalent_backfill.asyncio, "sleep", cancelling_sleep)
+    try:
+        with pytest.raises(asyncio.CancelledError):
+            await stated_equivalent_backfill.run_automatic_backfill()
+    finally:
+        recipe_edit_locks.clear()
+
+    assert marker.marked == 0
+
+
+@pytest.mark.asyncio
+async def test_data_migration_marker_helpers_use_the_table(monkeypatch):
+    executed = []
+
+    class Session:
+        async def execute(self, statement, params):
+            executed.append((str(statement), params))
+            return SimpleNamespace(first=lambda: (1,))
+
+        async def commit(self):
+            executed.append(("commit", None))
+
+    @asynccontextmanager
+    async def maker():
+        yield Session()
+
+    monkeypatch.setattr(data_migrations, "async_session_maker", maker)
+
+    assert await data_migrations.is_done("x") is True
+    await data_migrations.mark_done("x")
+
+    assert "FROM data_migrations" in executed[0][0] and "INSERT INTO data_migrations" in executed[1][0]
+    assert executed[2][0] == "commit"

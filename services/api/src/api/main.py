@@ -16,6 +16,7 @@ from api.import_event_notifier import import_event_notifier
 from api.models import Recipe
 from api.single_worker import warn_if_multi_worker
 from api.services.monitoring import init_sentry
+from api.services.stated_equivalent_backfill import run_automatic_backfill
 from api.services.taxonomy_migration import add_taxonomy_columns, run_taxonomy_migration
 from api.services.orphan_cleanup import delete_orphan_recipes
 from api.routes.auth import router as auth_verify_router
@@ -167,6 +168,10 @@ async def lifespan(app: FastAPI):
             "CONSTRAINT ck_recipe_related_recipes_order CHECK (recipe_id < related_recipe_id)"
             ")"
         ))
+        await conn.execute(text(
+            "CREATE TABLE IF NOT EXISTS data_migrations ("
+            "name TEXT PRIMARY KEY, completed_at TIMESTAMP NOT NULL)"
+        ))
         await conn.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS uq_import_jobs_user_idempotency_key ON import_jobs (user_id, idempotency_key)"))
         await conn.execute(text(
             "CREATE TABLE IF NOT EXISTS recipe_public_shares ("
@@ -297,11 +302,13 @@ async def lifespan(app: FastAPI):
     await _seed_demo_user()
     await showcase.ensure_showcase_user()
     showcase_task = asyncio.create_task(showcase.run())
+    backfill_task = asyncio.create_task(run_automatic_backfill())
     import_event_notifier.start()
     yield
     await import_event_notifier.stop()
     showcase_task.cancel()
-    for task in (showcase_task,):
+    backfill_task.cancel()
+    for task in (showcase_task, backfill_task):
         try:
             await task
         except asyncio.CancelledError:

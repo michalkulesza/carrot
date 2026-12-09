@@ -30,7 +30,7 @@ be stored as data on the ingredient and removed from the label.
 | Name edited | Keep it while `normalize_ingredient_name` (server) gives the same core ingredient ("butter" → "unsalted butter"). Drop it when the core ingredient differs ("butter" → "oil"). The app mirrors this with a shared helper; the server re-checks on save and wins. |
 | Visibility | In the ingredient sheet, under "Displays as": "From recipe: ½ cup = 60 ml", with an × to remove the link. |
 | Readers in original units | A line with a stated equivalent shows the existing "≈" conversion chip with the stated amount, so nothing the source said is lost. |
-| Existing recipes | A one-off backfill script pulls the brackets out of existing recipes (same pattern as `unit_variant_backfill.py`). |
+| Existing recipes | A backfill pulls the brackets out of existing recipes. It runs automatically in the background on API startup, once (tracked by the `data_migrations` marker `stated_equivalents_v1`); the script is for dry runs and debugging only. |
 | Replaced code | Remove the app's bracket text-scaling (`scaleBracketedEquivalent`, `stripBracketedEquivalent` and the sheet logic around them, with their tests). Keep the server stale-bracket check as a fallback for odd text the parser misses. |
 | Old app builds | They see the cleaner label and keep working. The server keeps the equivalent when an old client sends an unchanged line, and handles the array being missing from their payload. |
 
@@ -123,7 +123,15 @@ In `_reconcile_component_derivatives` / `variant_rebuild`:
 - Fill `stated_equivalents` and regenerate variants for the changed lines.
 - It is idempotent and has a `--dry-run` that prints counts and samples.
 - It must not bump `edit_version` or `updated_at`, and it skips recipes that are currently edit-locked.
-- Document how to run it in the module docstring. It is run manually on prod after deploy.
+- It runs automatically in the background on API startup until the `stated_equivalents_v1` marker in the
+  `data_migrations` table is set, so nothing is run by hand after deploy. It runs inside the API process, so
+  the edit locks are accurate.
+- It processes 50 recipes per transaction with a short pause between batches. Each write is
+  `UPDATE ... WHERE id = :id AND edit_version = :read_version`: if a save landed since the read, the recipe is
+  re-read and retried once, so a live save is never overwritten.
+- Locked or conflicting recipes are deferred and retried every ~5 minutes until none are left. Only then is
+  the marker set. Shutdown cancels it cleanly; a restart mid-way just runs again (idempotent).
+- `scripts/backfill_stated_equivalents.py` stays for `--dry-run` and debugging.
 
 ### Tests ☑
 
