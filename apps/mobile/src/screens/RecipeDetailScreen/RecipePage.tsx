@@ -180,6 +180,9 @@ const RecipePage = ({
     focusKey: focusTarget?.key ?? null,
   })
   const swapSheetMounted = useLatchedTrue(swap.plan !== null)
+  // The edit sheets mount the first time they open (and unmount on leaving edit mode) so the read -> edit switch stays light.
+  const ingredientSheetMounted = useLatchedTrue(sections.ingredientSheetProps.visible, !editing)
+  const stepSheetMounted = useLatchedTrue(sections.stepSheetProps.visible, !editing)
 
   const toastMessage =
     groceryMode.toastCount !== null ? t('recipes.addedItemsToast', { count: groceryMode.toastCount }) : null
@@ -350,8 +353,8 @@ const RecipePage = ({
         </HiddenTopEdgeEffect>
         {editing ? (
           <>
-            <IngredientEditSheet {...sections.ingredientSheetProps} />
-            <StepEditSheet {...sections.stepSheetProps} />
+            {ingredientSheetMounted ? <IngredientEditSheet {...sections.ingredientSheetProps} /> : null}
+            {stepSheetMounted ? <StepEditSheet {...sections.stepSheetProps} /> : null}
           </>
         ) : (
           <>

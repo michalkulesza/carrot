@@ -21,7 +21,8 @@ export type UnitPreviewState =
   | { kind: 'hidden' }
   | { kind: 'converting' }
   | { kind: 'failed' }
-  | { kind: 'converted'; variant: DisplayVariant }
+  // `loading`: the variant is the last known value, shown while a newer request is in flight.
+  | { kind: 'converted'; variant: DisplayVariant; loading: boolean }
 
 const HIDDEN: UnitPreviewState = { kind: 'hidden' }
 const CONVERTING: UnitPreviewState = { kind: 'converting' }
@@ -55,7 +56,7 @@ export const buildStoredVariants = (components: RecipeOut['components'], mode: U
 }
 
 const visibleVariant = (variant: DisplayVariant | null | undefined, line: string): UnitPreviewState =>
-  variant && variant.line.trim() !== line ? { kind: 'converted', variant } : HIDDEN
+  variant && variant.line.trim() !== line ? { kind: 'converted', variant, loading: false } : HIDDEN
 
 const responseToState = (response: UnitPreviewResponse, mode: UnitSystem, line: string): UnitPreviewState => {
   switch (response.status) {
@@ -77,14 +78,35 @@ interface UseUnitPreviewParams {
   sourceUrl: string | null
   // Set when the line equals a line the recipe already stored: its stored variant is used and nothing is requested.
   stored: StoredVariants | null
+  // Identifies the edited ingredient; the "last value" kept while loading is reset when it changes.
+  sessionKey?: string | null
+}
+
+const devLog = (...args: unknown[]) => {
+  if (__DEV__) console.log('[unit-preview]', ...args)
+}
+
+interface PreviewSession {
+  sessionKey: string | null
+  variant: DisplayVariant | null
+  visible: boolean
 }
 
 // State machine for the "Displays as" row. For a line that differs from every stored line:
 //   hidden --(300 ms debounce, resolve: false)--> converted | hidden | converting | failed
 //   converting --(text stable 1 s, resolve: true)--> converted | hidden | failed (stays converting if rate limited)
+// While a new request is pending the row stays visible with the last converted value (`loading: true`), or as a
+// "Converting" chip when there is no value yet; it hides only when a final result has nothing to show.
 // Any text change aborts the in-flight request and restarts from the debounce; replies are keyed by their input,
 // so a late reply for old text is never shown. Errors and offline hide the row.
-export const useUnitPreview = ({ active, line, mode, sourceUrl, stored }: UseUnitPreviewParams): UnitPreviewState => {
+export const useUnitPreview = ({
+  active,
+  line,
+  mode,
+  sourceUrl,
+  stored,
+  sessionKey = null,
+}: UseUnitPreviewParams): UnitPreviewState => {
   const api = useApiClient()
   const key = `${mode}\n${sourceUrl ?? ''}\n${line}`
   const [result, setResult] = useState<{ key: string; state: UnitPreviewState } | null>(null)
@@ -92,12 +114,20 @@ export const useUnitPreview = ({ active, line, mode, sourceUrl, stored }: UseUni
 
   const hasStored = stored?.has(line) ?? false
   const needsRequest = active && mode !== 'original' && line !== '' && !hasStored
+  const sessionRef = useRef<PreviewSession>({ sessionKey: null, variant: null, visible: false })
+
+  useEffect(() => {
+    if (!__DEV__) return
+    devLog('line changed', { line, key, active, mode, hasStored, storedVariant: hasStored ? stored?.get(line) ?? null : undefined })
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- log only when the line/key changes
+  }, [line, key])
 
   useEffect(() => {
     if (!needsRequest) return
 
     const cached = cacheRef.current.get(key)
     if (cached) {
+      devLog('cache hit', { key, state: cached })
       setResult({ key, state: cached })
 
       return
@@ -119,7 +149,16 @@ export const useUnitPreview = ({ active, line, mode, sourceUrl, stored }: UseUni
 
     const request = async (resolve: boolean) => {
       try {
+        devLog('request', { line, resolve, sourceUrl })
         const response = await api.unitPreview({ line, source_url: sourceUrl, resolve }, controller.signal)
+        devLog('reply', {
+          forLine: line,
+          aborted: controller.signal.aborted,
+          status: response.status,
+          metric: response.metric?.line ?? null,
+          imperial: response.imperial?.line ?? null,
+          fromCache: false,
+        })
         if (controller.signal.aborted) return
 
         const state = responseToState(response, mode, line)
@@ -133,7 +172,8 @@ export const useUnitPreview = ({ active, line, mode, sourceUrl, stored }: UseUni
         if (resolve) return
         const wait = Math.max(0, RESOLVE_SETTLE_MS - (Date.now() - startedAt))
         timer = setTimeout(() => void request(true), wait)
-      } catch {
+      } catch (error) {
+        devLog('request failed', { line, aborted: controller.signal.aborted, error })
         publish(HIDDEN, false)
       }
     }
@@ -146,8 +186,44 @@ export const useUnitPreview = ({ active, line, mode, sourceUrl, stored }: UseUni
     }
   }, [needsRequest, key, api, line, mode, sourceUrl])
 
-  if (!active || mode === 'original' || line === '') return HIDDEN
-  if (hasStored) return visibleVariant(stored?.get(line), line)
+  let settled: UnitPreviewState | null
+  if (!active || mode === 'original' || line === '') settled = HIDDEN
+  else if (hasStored) settled = visibleVariant(stored?.get(line), line)
+  else settled = result?.key === key ? result.state : null
 
-  return result?.key === key ? result.state : HIDDEN
+  const session = sessionRef.current
+  if (!active || session.sessionKey !== sessionKey) {
+    session.sessionKey = sessionKey
+    session.variant = null
+    session.visible = false
+  }
+
+  if (settled?.kind === 'converted') {
+    session.variant = settled.variant
+    session.visible = true
+
+    return settled
+  }
+  if (settled?.kind === 'failed') {
+    session.variant = null
+    session.visible = true
+
+    return settled
+  }
+  if (settled?.kind === 'hidden') {
+    session.variant = null
+    session.visible = false
+
+    return settled
+  }
+
+  // Loading: no settled result for this line yet (debouncing, in flight, or still converting).
+  if (session.variant) return { kind: 'converted', variant: session.variant, loading: true }
+  if (settled?.kind === 'converting' || session.visible) {
+    session.visible = true
+
+    return CONVERTING
+  }
+
+  return HIDDEN
 }

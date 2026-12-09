@@ -151,7 +151,7 @@ export const styles = StyleSheet.create({
   unitChip: { height: 38, justifyContent: "center", paddingHorizontal: 14, borderRadius: radius.control },
   unitChipText: { fontSize: 15, lineHeight: 20, fontWeight: "600" },
   displaysAsBlock: { gap: 6 },
-  displaysAsLine: { flexDirection: "row", alignItems: "center", gap: 8 },
+  displaysAsLine: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 26 },
   displaysAsChip: {
     flexDirection: "row",
     alignItems: "center",
@@ -165,6 +165,8 @@ export const styles = StyleSheet.create({
     backgroundColor: palette.control,
   },
   displaysAsChipText: { ...typography.cardTitle, ...typography.tabularNums, color: palette.ink },
+  displaysAsSpinner: { width: 12, height: 12, alignItems: "center", justifyContent: "center" },
+  displaysAsSpinnerIndicator: { transform: [{ scale: 0.6 }] },
   displaysAsApprox: { ...typography.cardTitle, fontWeight: "700", color: palette.approxMark },
   displaysAsText: { ...typography.cardTitle, ...typography.tabularNums, color: palette.ink },
   displaysAsName: { ...typography.cardTitle, flexShrink: 1, color: palette.ink },

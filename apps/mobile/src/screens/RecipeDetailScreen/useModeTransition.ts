@@ -4,8 +4,10 @@ import { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from '
 import { useCancellableWaits } from './useCancellableWaits'
 import type { ScrollAnchorApi } from './useScrollAnchor'
 
-const FADE_OUT_MS = 100
-const FADE_IN_MS = 150
+const FADE_OUT_MS = 70
+const FADE_IN_MS = 120
+// Dip only part way so the dark background never shows through for long.
+const DIP_OPACITY = 0.4
 const KEYBOARD_HIDE_TIMEOUT_MS = 400
 
 // Runs a read <-> edit switch: dismiss keyboard, capture the scroll anchor, dip opacity, apply, re-anchor, fade back in.
@@ -38,23 +40,40 @@ export const useModeTransition = (anchor: ScrollAnchorApi) => {
 
   const run = useCallback(
     async (apply: () => void) => {
+      const timings: Record<string, number> = {}
+      const startedAt = __DEV__ ? performance.now() : 0
+      let phaseStart = startedAt
+      const mark = (phase: string) => {
+        if (!__DEV__) return
+        const now = performance.now()
+        timings[phase] = Math.round(now - phaseStart)
+        phaseStart = now
+      }
+
       try {
         await settleKeyboard()
+        mark('keyboardSettle')
         const generation = anchor.bumpGeneration()
         const snapshot = await anchor.capture()
+        mark('capture')
 
         if (!reduceMotion) {
-          opacity.value = withTiming(0, { duration: FADE_OUT_MS })
+          opacity.value = withTiming(DIP_OPACITY, { duration: FADE_OUT_MS })
           await wait(FADE_OUT_MS)
         }
+        mark('fadeOut')
 
+        anchor.expectLayout()
         apply()
         await anchor.restore(snapshot, generation)
+        mark('applyToRestore')
 
         if (!reduceMotion) {
           opacity.value = withTiming(1, { duration: FADE_IN_MS })
           await wait(FADE_IN_MS)
         }
+        mark('fadeIn')
+        if (__DEV__) console.log('[mode-switch]', { ...timings, total: Math.round(performance.now() - startedAt) })
       } finally {
         opacity.value = 1
         runningRef.current = false

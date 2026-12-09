@@ -6,7 +6,10 @@ import { HEADER_HEIGHT } from './useScrollToStep'
 
 const MEASURE_TIMEOUT_MS = 200
 const TOP_ZONE = HERO_HEIGHT / 2
-const RESTORE_FRAMES = 2
+// Restore waits one frame, then for the content size to change after `apply`, but never longer than this.
+const LAYOUT_SAFETY_TIMEOUT_MS = 90
+
+const devNow = () => (__DEV__ ? performance.now() : 0)
 
 // Page sections in top-to-bottom order; used to find a fallback when an anchor row no longer exists.
 const SECTION_ORDER = ['hero', 'title', 'taxonomy', 'stats', 'serves', 'ingredients', 'steps', 'source-notes', 'notes', 'related']
@@ -52,6 +55,7 @@ export const useScrollAnchor = ({ scrollRef, offsetRef, topInset }: UseScrollAnc
   const contentHeightRef = useRef(0)
   const viewportHeightRef = useRef(0)
   const timersRef = useRef(new Set<ReturnType<typeof setTimeout>>())
+  const layoutWaitRef = useRef<{ promise: Promise<void>; resolve: () => void } | null>(null)
 
   useEffect(() => {
     const timers = timersRef.current
@@ -123,9 +127,36 @@ export const useScrollAnchor = ({ scrollRef, offsetRef, topInset }: UseScrollAnc
     return generationRef.current
   }, [])
 
+  // Call right before applying the mode switch: restore() then resolves as soon as the new layout reports its size.
+  const expectLayout = useCallback(() => {
+    let resolve: () => void = () => {}
+    const promise = new Promise<void>((done) => {
+      resolve = done
+    })
+    layoutWaitRef.current = { promise, resolve }
+  }, [])
+
+  const waitForLayout = useCallback(async () => {
+    const pending = layoutWaitRef.current
+    await waitFrame()
+    if (!pending) return
+
+    const timer = setTimeout(() => {
+      timersRef.current.delete(timer)
+      pending.resolve()
+    }, LAYOUT_SAFETY_TIMEOUT_MS)
+    timersRef.current.add(timer)
+    await pending.promise
+    clearTimeout(timer)
+    timersRef.current.delete(timer)
+    if (layoutWaitRef.current === pending) layoutWaitRef.current = null
+  }, [waitFrame])
+
   const restore = useCallback(
     async (anchor: ScrollAnchor, generation: number) => {
-      for (let frame = 0; frame < RESTORE_FRAMES; frame += 1) await waitFrame()
+      const startedAt = devNow()
+      await waitForLayout()
+      if (__DEV__) console.log('[mode-switch] layout settled', Math.round(devNow() - startedAt), 'ms')
       if (generation !== generationRef.current) return
 
       if (anchor.kind === 'top') {
@@ -152,11 +183,12 @@ export const useScrollAnchor = ({ scrollRef, offsetRef, topInset }: UseScrollAnc
       const target = Math.min(maxOffset, Math.max(0, offsetRef.current + (newScreenY - anchor.screenY)))
       scrollRef.current?.scrollTo({ y: target, animated: false })
     },
-    [waitFrame, measure, scrollRef, offsetRef],
+    [waitForLayout, measure, scrollRef, offsetRef],
   )
 
   const handleContentSizeChange = useCallback((_width: number, height: number) => {
     contentHeightRef.current = height
+    layoutWaitRef.current?.resolve()
   }, [])
 
   const handleLayout = useCallback((event: LayoutChangeEvent) => {
@@ -164,8 +196,8 @@ export const useScrollAnchor = ({ scrollRef, offsetRef, topInset }: UseScrollAnc
   }, [])
 
   return useMemo(
-    () => ({ register, capture, restore, bumpGeneration, handleContentSizeChange, handleLayout }),
-    [register, capture, restore, bumpGeneration, handleContentSizeChange, handleLayout],
+    () => ({ register, capture, restore, expectLayout, bumpGeneration, handleContentSizeChange, handleLayout }),
+    [register, capture, restore, expectLayout, bumpGeneration, handleContentSizeChange, handleLayout],
   )
 }
 

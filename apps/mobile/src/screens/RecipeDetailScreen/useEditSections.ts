@@ -195,6 +195,7 @@ export const useEditSections = ({
       category: sheetCategory,
       canRemove: canRemoveIngredient,
       unitMode,
+      targetKey: ingredientTarget ? `${ingredientTarget.ci}:${ingredientTarget.ii}` : null,
       sourceUrl: storedRecipe?.source_url ?? null,
       storedVariants: ingredientTarget ? storedVariants?.[ingredientTarget.ci] ?? null : null,
       onChange: handleSheetIngredientChange,

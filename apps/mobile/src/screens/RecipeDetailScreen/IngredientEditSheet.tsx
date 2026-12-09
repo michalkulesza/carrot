@@ -1,9 +1,10 @@
 import { memo, useCallback, useMemo, useRef } from 'react'
-import { Pressable, ScrollView, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native'
+import { ActivityIndicator, Pressable, ScrollView, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { SHOPPING_CATEGORIES, UNITS, type ShoppingCategory, type UnitSystem } from '@carrot/shared/types'
 import type { StructuredIngredient } from '@carrot/shared/utils/ingredientUtils'
 import { lightHaptic } from '../../components/ui/haptics'
+import { palette } from '../../theme'
 import EditSheet from './EditSheet'
 import EditSheetInput from './EditSheetInput'
 import { createUnitTranslator, splitIngredient } from './helpers'
@@ -17,6 +18,8 @@ interface IngredientEditSheetProps {
   canRemove: boolean
   // The user's unit system for this recipe ('original' hides the "Displays as" row).
   unitMode: UnitSystem
+  // Identifies the edited ingredient so the preview's last value resets when another one is opened.
+  targetKey?: string | null
   sourceUrl: string | null
   // Stored variants of the edited ingredient's component, by original line; null when the recipe has none.
   storedVariants: StoredVariants | null
@@ -95,16 +98,39 @@ interface DisplaysAsValueProps {
   failedLabel: string
 }
 
+const ChipSpinner = () => (
+  <View style={styles.displaysAsSpinner}>
+    <ActivityIndicator size="small" color={palette.ink} style={styles.displaysAsSpinnerIndicator} />
+  </View>
+)
+
 const DisplaysAsValue = ({ preview, quantity, name, convertingLabel, failedLabel }: DisplaysAsValueProps) => {
-  if (preview.kind === 'converting') return <Text style={styles.displaysAsStatus}>{convertingLabel}</Text>
-  if (preview.kind === 'failed') return <Text style={styles.displaysAsStatus}>{failedLabel}</Text>
   if (preview.kind === 'hidden') return null
+  if (preview.kind === 'failed') {
+    return (
+      <View style={styles.displaysAsLine}>
+        <Text style={styles.displaysAsStatus}>{failedLabel}</Text>
+      </View>
+    )
+  }
+  if (preview.kind === 'converting') {
+    return (
+      <View style={styles.displaysAsLine}>
+        <View style={styles.displaysAsChip}>
+          <ChipSpinner />
+          <Text style={styles.displaysAsChipText}>{convertingLabel}</Text>
+        </View>
+      </View>
+    )
+  }
+
+  const showChip = preview.loading || preview.variant.conversion !== null
 
   return (
     <View style={styles.displaysAsLine}>
-      {preview.variant.conversion ? (
+      {showChip ? (
         <View style={styles.displaysAsChip}>
-          <Text style={styles.displaysAsApprox}>≈</Text>
+          {preview.loading ? <ChipSpinner /> : <Text style={styles.displaysAsApprox}>≈</Text>}
           <Text style={styles.displaysAsChipText}>{quantity}</Text>
         </View>
       ) : (
@@ -123,6 +149,7 @@ const IngredientEditSheet = ({
   category,
   canRemove,
   unitMode,
+  targetKey = null,
   sourceUrl,
   storedVariants,
   onChange,
@@ -143,6 +170,7 @@ const IngredientEditSheet = ({
     mode: unitMode,
     sourceUrl,
     stored: storedVariants,
+    sessionKey: targetKey,
   })
   const previewLine = preview.kind === 'converted' ? preview.variant.line : ''
   const previewParts = useMemo(() => splitIngredient(previewLine, createUnitTranslator(t)), [previewLine, t])
