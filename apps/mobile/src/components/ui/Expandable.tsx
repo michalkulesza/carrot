@@ -1,4 +1,4 @@
-import { ReactNode, useCallback, useEffect } from 'react'
+import { ReactNode, useCallback, useEffect, useState } from 'react'
 import { type LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native'
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated'
 import { SymbolView } from 'expo-symbols'
@@ -35,6 +35,11 @@ const Expandable = ({
   const mountChildren = !lazy || hasExpanded
   const progress = useSharedValue(expanded ? 1 : 0)
   const contentHeight = useSharedValue(0)
+  // Mounted expanded: lay the body out at its natural height (no measured-height constraint) until the first
+  // collapse, so the first frame is not collapsed while waiting for onLayout. Animation takes over afterwards.
+  const [inFlow, setInFlow] = useState(expanded)
+
+  if (inFlow && !expanded) setInFlow(false)
 
   useEffect(() => {
     const target = expanded ? 1 : 0
@@ -81,12 +86,12 @@ const Expandable = ({
         </View>
       </Pressable>
       <Animated.View
-        style={[styles.body, bodyStyle]}
+        style={inFlow ? styles.bodyInFlow : [styles.body, bodyStyle]}
         pointerEvents={expanded ? 'auto' : 'none'}
         accessibilityElementsHidden={!expanded}
         importantForAccessibility={expanded ? 'auto' : 'no-hide-descendants'}
       >
-        <View style={styles.bodyContent} onLayout={handleContentLayout}>
+        <View style={inFlow ? undefined : styles.bodyContent} onLayout={handleContentLayout}>
           {mountChildren ? children : null}
         </View>
       </Animated.View>
@@ -98,6 +103,7 @@ const styles = StyleSheet.create({
   header: { flexDirection: 'row', alignItems: 'center', gap: space.md },
   headerContent: { flex: 1 },
   body: { overflow: 'hidden' },
+  bodyInFlow: { overflow: 'visible' },
   bodyContent: { position: 'absolute', top: 0, left: 0, right: 0 },
 })
 
