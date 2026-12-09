@@ -73,6 +73,7 @@ export const useEditDraft = ({
   const {
     updateComp,
     setIngredient,
+    setStatedEquivalent,
     setIngredientCategory,
     addIngredient,
     removeIngredient,
@@ -350,6 +351,7 @@ export const useEditDraft = ({
     updateComp,
     setIngredientCategory,
     setIngredient,
+    setStatedEquivalent,
     addIngredient,
     removeIngredient,
     setStep,

@@ -304,7 +304,9 @@
       "displaysAs": "Wird angezeigt als",
       "converting": "Wird umgerechnet…",
       "cantConvert": "Kann nicht umgerechnet werden",
-      "invalidQuantity": "Gib eine Zahl ein, z. B. 1, 0,5, 1/2 oder 1 1/2"
+      "invalidQuantity": "Gib eine Zahl ein, z. B. 1, 0,5, 1/2 oder 1 1/2",
+      "fromRecipe": "Aus dem Rezept",
+      "removeRecipeConversion": "Umrechnung aus dem Rezept entfernen"
     },
     "notesEmptyTitle": "Noch keine Notizen",
     "notesEmptyHint": "Nur dein Haushalt sieht sie",
@@ -1330,7 +1332,8 @@
     "a11yOriginal": "Originalmenge {{original}}, für Details tippen",
     "showOriginal": "Originaleinheiten anzeigen",
     "showConverted": "Umgerechnete Einheiten anzeigen",
-    "sheetLabel": "Umgerechnete Menge"
+    "sheetLabel": "Umgerechnete Menge",
+    "fromRecipe": "Aus dem Rezept"
   },
   "onboarding": {
     "landing": {

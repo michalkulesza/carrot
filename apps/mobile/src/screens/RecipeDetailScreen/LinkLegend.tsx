@@ -1,3 +1,4 @@
+import type { ConversionLegendMode } from '@carrot/shared/utils/unitConversions'
 import { memo } from 'react'
 import Animated from 'react-native-reanimated'
 import { Text, View } from 'react-native'
@@ -10,7 +11,7 @@ import { useGroceryLegendStyles, type GroceryModeTransition } from './useGrocery
 
 interface LinkLegendProps {
   hasLinks: boolean
-  conversionSetting: 'metric' | 'imperial' | null
+  conversionSetting: ConversionLegendMode | null
   groceryMode: boolean
   transition: GroceryModeTransition
   selectedCount: number

@@ -320,7 +320,9 @@
       "displaysAs": "Wyświetla się jako",
       "converting": "Przeliczanie…",
       "cantConvert": "Nie można przeliczyć",
-      "invalidQuantity": "Użyj liczby, np. 1, 0,5, 1/2 lub 1 1/2"
+      "invalidQuantity": "Użyj liczby, np. 1, 0,5, 1/2 lub 1 1/2",
+      "fromRecipe": "Z przepisu",
+      "removeRecipeConversion": "Usuń przeliczenie z przepisu"
     },
     "notesEmptyTitle": "Brak notatek",
     "notesEmptyHint": "Widzi je tylko Twoje gospodarstwo",
@@ -1388,7 +1390,8 @@
     "a11yOriginal": "Oryginalna ilość {{original}}, dotknij, aby zobaczyć szczegóły",
     "showOriginal": "Pokaż oryginalne jednostki",
     "showConverted": "Pokaż przeliczone jednostki",
-    "sheetLabel": "Przeliczona ilość"
+    "sheetLabel": "Przeliczona ilość",
+    "fromRecipe": "Z przepisu"
   },
   "onboarding": {
     "landing": {

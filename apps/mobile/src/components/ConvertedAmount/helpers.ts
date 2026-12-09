@@ -29,7 +29,8 @@ export const buildConvertedAmountInfo = ({
   unitSetting,
   showingOriginal,
 }: BuildConvertedAmountInfoParams): ConvertedAmountInfo => {
-  const toUs = unitSetting === 'imperial'
+  // An amount the recipe itself stated is always metric, whichever unit system the reader uses.
+  const toUs = unitSetting === 'imperial' && conversion.source !== 'recipe'
   const conversionMode = toUs ? 'imperial' : 'metric'
   const originalFormatted = formatConversionAmount(conversion.original_qty, conversion.original_unit, servingScale)
   const convertedFormatted = formatConversionAmount(conversion.converted_qty, conversion.converted_unit, servingScale)

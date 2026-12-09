@@ -1,3 +1,4 @@
+import type { ConversionLegendMode } from '@carrot/shared/utils/unitConversions'
 import { memo, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useRecipes } from '@carrot/shared/hooks/useRecipes'
@@ -28,7 +29,7 @@ interface IngredientsSectionProps {
   contentReady: boolean
   stagedMount: boolean
   unitView: UnitView
-  conversionSetting: 'metric' | 'imperial' | null
+  conversionSetting: ConversionLegendMode | null
   registerAnchor?: (key: string) => AnchorRef
 }
 

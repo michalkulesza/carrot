@@ -1,7 +1,14 @@
 import { useEffect, useRef, useState } from 'react'
 import { useApiClient } from '@carrot/shared/api/context'
-import type { IngredientConversion, RecipeOut, UnitPreviewResponse, UnitSystem } from '@carrot/shared/types'
+import type {
+  IngredientConversion,
+  RecipeOut,
+  StatedEquivalent,
+  UnitPreviewResponse,
+  UnitSystem,
+} from '@carrot/shared/types'
 import { parseIngredient, serializeIngredient, type StructuredIngredient } from '@carrot/shared/utils/ingredientUtils'
+import { previewWithStatedEquivalent } from '@carrot/shared/utils/statedEquivalents'
 import { getIngredientConversions, getVariantIngredients } from '@carrot/shared/utils/unitConversions'
 
 // Wait this long after the last keystroke before asking the server (cheap, deterministic lookup).
@@ -77,6 +84,9 @@ const responseToState = (response: UnitPreviewResponse, mode: UnitSystem, line: 
 interface UseUnitPreviewParams {
   active: boolean
   line: string
+  // The edited ingredient and its recipe-stated metric amount. With one, the metric preview is computed locally.
+  ingredient?: StructuredIngredient
+  statedEquivalent?: StatedEquivalent | null
   // The user changed the amount to something that is not a valid quantity.
   invalidQuantity?: boolean
   mode: UnitSystem
@@ -108,6 +118,8 @@ interface PreviewSession {
 export const useUnitPreview = ({
   active,
   line,
+  ingredient,
+  statedEquivalent = null,
   invalidQuantity = false,
   mode,
   sourceUrl,
@@ -115,12 +127,19 @@ export const useUnitPreview = ({
   sessionKey = null,
 }: UseUnitPreviewParams): UnitPreviewState => {
   const api = useApiClient()
-  const key = `${mode}\n${sourceUrl ?? ''}\n${line}`
+  const equivalentKey = statedEquivalent ? JSON.stringify(statedEquivalent) : ''
+  const key = `${mode}\n${sourceUrl ?? ''}\n${line}\n${equivalentKey}`
   const [result, setResult] = useState<{ key: string; state: UnitPreviewState } | null>(null)
   const cacheRef = useRef(new Map<string, UnitPreviewState>())
 
-  const hasStored = stored?.has(line) ?? false
-  const needsRequest = active && mode !== 'original' && line !== '' && !hasStored && !invalidQuantity
+  // A stored variant built from the recipe's own amount no longer applies once the user removed that amount.
+  const storedVariant = stored?.get(line)
+  const hasStored =
+    (stored?.has(line) ?? false) && !(storedVariant?.conversion?.source === 'recipe' && !statedEquivalent)
+  // The ratio is known, so the metric preview needs no request (imperial still asks the server).
+  const computedLocally = statedEquivalent !== null && mode === 'metric'
+  const needsRequest =
+    active && mode !== 'original' && line !== '' && !hasStored && !computedLocally && !invalidQuantity
   const sessionRef = useRef<PreviewSession>({ sessionKey: null, variant: null, visible: false })
 
   useEffect(() => {
@@ -157,7 +176,10 @@ export const useUnitPreview = ({
     const request = async (resolve: boolean) => {
       try {
         devLog('request', { line, resolve, sourceUrl })
-        const response = await api.unitPreview({ line, source_url: sourceUrl, resolve }, controller.signal)
+        const response = await api.unitPreview(
+          { line, source_url: sourceUrl, resolve, stated_equivalent: statedEquivalent },
+          controller.signal,
+        )
         devLog('reply', {
           forLine: line,
           aborted: controller.signal.aborted,
@@ -191,12 +213,15 @@ export const useUnitPreview = ({
       controller.abort()
       if (timer) clearTimeout(timer)
     }
-  }, [needsRequest, key, api, line, mode, sourceUrl])
+  }, [needsRequest, key, api, line, mode, sourceUrl, statedEquivalent])
 
   let settled: UnitPreviewState | null
   if (!active || mode === 'original' || line === '') settled = HIDDEN
   else if (invalidQuantity) settled = INVALID
-  else if (hasStored) settled = visibleVariant(stored?.get(line), line)
+  else if (computedLocally) {
+    const local = ingredient ? previewWithStatedEquivalent(statedEquivalent, ingredient) : null
+    settled = local ? visibleVariant(local, line) : HIDDEN
+  } else if (hasStored) settled = visibleVariant(stored?.get(line), line)
   else settled = result?.key === key ? result.state : null
 
   const session = sessionRef.current

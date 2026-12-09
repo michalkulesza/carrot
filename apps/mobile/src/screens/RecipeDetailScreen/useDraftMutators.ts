@@ -1,6 +1,7 @@
 import { useCallback, type Dispatch, type SetStateAction } from 'react'
-import type { ShoppingCategory } from '@carrot/shared/types'
+import type { ShoppingCategory, StatedEquivalent } from '@carrot/shared/types'
 import { serializeIngredient, type StructuredIngredient } from '@carrot/shared/utils/ingredientUtils'
+import { updateStatedEquivalent } from '@carrot/shared/utils/statedEquivalents'
 import type { EditComponent, EditDraft, NutritionField } from './helpers'
 
 export const useDraftMutators = (setDraft: Dispatch<SetStateAction<EditDraft | null>>) => {
@@ -16,10 +17,25 @@ export const useDraftMutators = (setDraft: Dispatch<SetStateAction<EditDraft | n
           ? {
               ...c,
               ingredients: c.ingredients.map((ing, j) => (j === ii ? val : ing)),
+              stated_equivalents: c.stated_equivalents.map((equivalent, j) =>
+                j === ii ? updateStatedEquivalent(equivalent, c.ingredients[ii], val) : equivalent,
+              ),
               shopping_list_ingredients: c.shopping_list_ingredients?.map(
                 (value, j) => j === ii ? serializeIngredient(val) : value,
               ) ?? null,
             }
+          : c,
+      ),
+    })
+  }, [setDraft])
+
+  // Sets (or with null removes) the recipe's own metric amount for one ingredient. Idempotent.
+  const setStatedEquivalent = useCallback((ci: number, ii: number, equivalent: StatedEquivalent | null) => {
+    setDraft((prev) => prev && {
+      ...prev,
+      components: prev.components.map((c, i) =>
+        i === ci
+          ? { ...c, stated_equivalents: c.stated_equivalents.map((value, j) => (j === ii ? equivalent : value)) }
           : c,
       ),
     })
@@ -50,6 +66,7 @@ export const useDraftMutators = (setDraft: Dispatch<SetStateAction<EditDraft | n
               ...c,
               ingredients: [...c.ingredients, { qty: '', unit: '', name: '' }],
               original_qtys: [...c.original_qtys, ''],
+              stated_equivalents: [...c.stated_equivalents, null],
               shopping_list_ingredients: c.shopping_list_ingredients
                 ? [...c.shopping_list_ingredients, '']
                 : null,
@@ -72,6 +89,7 @@ export const useDraftMutators = (setDraft: Dispatch<SetStateAction<EditDraft | n
                 ...c,
                 ingredients: c.ingredients.filter((_, j) => j !== ii),
                 original_qtys: c.original_qtys.filter((_, j) => j !== ii),
+                stated_equivalents: c.stated_equivalents.filter((_, j) => j !== ii),
                 shopping_list_ingredients: c.shopping_list_ingredients?.filter((_, j) => j !== ii) ?? null,
                 shopping_list_categories: c.shopping_list_categories.filter((_, j) => j !== ii),
               }
@@ -119,6 +137,7 @@ export const useDraftMutators = (setDraft: Dispatch<SetStateAction<EditDraft | n
   return {
     updateComp,
     setIngredient,
+    setStatedEquivalent,
     setIngredientCategory,
     addIngredient,
     removeIngredient,

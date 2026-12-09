@@ -212,7 +212,7 @@ async def _save_recipe(session, job: ImportJob, result: ImportResult) -> Recipe:
     metadata = result.metadata
     await apply_cup_conversions(recipe_data, metadata.source_url)
     components = with_link_kinds(
-        without_self_links(serialize_components(recipe_data, auto_substitute), metadata.source_url), metadata.source_url,
+        without_self_links(serialize_components(recipe_data, auto_substitute, metadata.source_url), metadata.source_url), metadata.source_url,
     )
     for component in components:
         for field in ("ingredients", "shopping_list_ingredients", "metric_ingredients", "imperial_ingredients"):

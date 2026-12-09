@@ -27,44 +27,64 @@ export const getVariantSteps = (component: SaveComponent, mode: string): string[
     : component.metric_steps ?? component.steps
 }
 
+// `showingOriginal` (original units on screen) adds the "≈" chips for lines whose recipe stated its own metric amount.
 export const getIngredientConversions = (
   component: SaveComponent,
   setting: string | undefined | null,
+  showingOriginal = false,
 ): (IngredientConversion | null)[] => {
-  if (setting === 'imperial') return component.imperial_ingredient_conversions ?? []
-  if (setting === 'metric') return component.metric_ingredient_conversions ?? []
+  let base: (IngredientConversion | null)[] = []
+  if (setting === 'imperial') base = component.imperial_ingredient_conversions ?? []
+  else if (setting === 'metric') base = component.metric_ingredient_conversions ?? []
 
-  return []
+  const original = showingOriginal ? component.original_ingredient_conversions ?? [] : []
+  if (original.length === 0) return base
+
+  return component.ingredients.map((_, index) => base[index] ?? original[index] ?? null)
 }
 
 export const hasIngredientConversions = (components: SaveComponent[], setting: string | undefined | null): boolean =>
   components.some((component) => getIngredientConversions(component, setting).some((conversion) => conversion !== null))
 
+// 'recipe': original units are shown and some lines carry the amount the recipe itself stated.
+export type ConversionLegendMode = ConversionMode | 'recipe'
+
 export const getConversionLegendMode = (
   components: SaveComponent[],
   setting: string | undefined | null,
   showingOriginal: boolean,
-): ConversionMode | null => {
+): ConversionLegendMode | null => {
+  if (setting === 'original') {
+    const hasRecipeAmounts = components.some((component) =>
+      (component.original_ingredient_conversions ?? []).some((conversion) => conversion !== null),
+    )
+
+    return hasRecipeAmounts ? 'recipe' : null
+  }
   if (showingOriginal || !hasIngredientConversions(components, setting)) return null
 
   return setting === 'imperial' ? 'imperial' : 'metric'
+}
+
+// Rounds a g/ml amount the way the "≈" chip shows it: whole numbers under 50, else to the nearest 5.
+export const roundCoarseAmount = (value: number): number => {
+  const step = value < 50 ? 1 : 5
+
+  return Math.round(value / step) * step
 }
 
 export const formatConversionAmount = (qty: number, unit: string, scale: number): string => {
   const safeScale = Number.isFinite(scale) && scale > 0 ? scale : 1
   const scaled = qty * safeScale
 
-  if (COARSE_UNITS.has(unit.toLowerCase())) {
-    const step = scaled < 50 ? 1 : 5
-    const rounded = Math.round(scaled / step) * step
-
-    return `${rounded} ${unit}`
-  }
+  if (COARSE_UNITS.has(unit.toLowerCase())) return `${roundCoarseAmount(scaled)} ${unit}`
 
   return `${formatQuantity(scaled, '.')} ${unit}`
 }
 
 export const getConversionNoteKey = (conversion: IngredientConversion, mode: ConversionMode): string => {
+  if (conversion.source === 'recipe') return 'conversion.fromRecipe'
+
   const us = mode === 'imperial'
 
   switch (conversion.kind) {

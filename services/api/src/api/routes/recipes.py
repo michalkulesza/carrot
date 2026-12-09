@@ -38,12 +38,14 @@ from api.models import (
     RecipeSaveRequest,
     clamp_servings,
     SaveComponent,
+    StatedEquivalent,
     recipe_households_table,
     recipe_related_recipes_table,
     user_recipe_favourites_table,
 )
 from api.routes.context import get_active_household_id, get_scope_key
 from api.services.ingredient_conversions import US_CUP_ML, CupConversion, cup_ml_for_source
+from api.services.stated_equivalents import extract_stated_equivalent, valid_equivalent
 from api.services.embeddings import _vector_literal, generate_embedding, queue_recipe_embedding
 from api.services.orphan_cleanup import delete_orphan_recipes
 from api.services.thumbnail_cleanup import delete_unreferenced_thumbnail
@@ -336,10 +338,20 @@ def _reconcile_component_derivatives(
                 updates["step_ingredient_line"] = None
                 updates["step_ingredient_component"] = None
 
+        # A pasted "(120 ml)" bracket becomes data here; the line keeps only its clean text.
+        lines, shopping_lines, equivalents = variant_rebuild.resolve_equivalents(stored, component, cup_ml)
+        updates.update({"ingredients": lines, "stated_equivalents": equivalents})
+        if shopping_lines is not None:
+            updates["shopping_list_ingredients"] = shopping_lines
+        component = component.model_copy(update={"ingredients": lines})
+
         if index in substitution_only:
             updates.update({field: getattr(component, field) for field in variant_rebuild.INGREDIENT_FIELDS})
+            updates[variant_rebuild.ORIGINAL_CONVERSIONS_FIELD] = variant_rebuild.original_conversions(
+                component.metric_ingredient_conversions or [], equivalents,
+            )
         else:
-            fields, misses = variant_rebuild.rebuild_ingredients(stored, component.ingredients, cup_conversions, cup_ml)
+            fields, misses = variant_rebuild.rebuild_ingredients(stored, lines, cup_conversions, cup_ml, equivalents)
             updates.update(fields)
             if cup_misses is not None:
                 for name, line in misses.items():
@@ -749,6 +761,7 @@ class UnitPreviewRequest(BaseModel):
     line: str = Field(max_length=500)
     source_url: str | None = Field(default=None, max_length=2048)
     resolve: bool = False
+    stated_equivalent: StatedEquivalent | None = None
 
 
 class UnitPreviewVariant(BaseModel):
@@ -760,6 +773,8 @@ class UnitPreviewResponse(BaseModel):
     status: Literal["converted", "unchanged", "pending", "failed"]
     metric: UnitPreviewVariant | None = None
     imperial: UnitPreviewVariant | None = None
+    # The source's own conversion of the line as written, for the original-units "≈" chip.
+    original: UnitPreviewVariant | None = None
 
 
 _UNIT_PREVIEW_LIMIT = Limit(120, 60)
@@ -797,16 +812,22 @@ async def unit_preview(
         and _within_rate_limit(f"unit-preview-resolve:user:{user.id}", _UNIT_PREVIEW_RESOLVE_LIMIT)
     )
 
-    line = body.line.strip()
-    conversions = {}
-    if line and variant_rebuild.is_cup_line(line):
-        conversions = await variant_rebuild.resolve_cup_conversions([line], allow_llm=resolve)
-    converted = variant_rebuild.convert_line(line, conversions, cup_ml_for_source(body.source_url))
+    cup_ml = cup_ml_for_source(body.source_url)
+    # A bracket typed into the line is the source's own amount, like on save; otherwise the sent equivalent applies.
+    line, from_text = extract_stated_equivalent(body.line.strip(), cup_ml)
+    equivalent = from_text or valid_equivalent(body.stated_equivalent)
+    converted = variant_rebuild.convert_line(line, {}, cup_ml, equivalent)
+    if converted.original_conversion is None:
+        conversions = {}
+        if line and variant_rebuild.is_cup_line(line):
+            conversions = await variant_rebuild.resolve_cup_conversions([line], allow_llm=resolve)
+        converted = variant_rebuild.convert_line(line, conversions, cup_ml, equivalent)
 
     metric = UnitPreviewVariant(line=converted.metric_line, conversion=converted.metric_conversion)         if converted.metric_conversion is not None or converted.metric_line != line else None
     imperial = UnitPreviewVariant(line=converted.imperial_line, conversion=converted.imperial_conversion)         if converted.imperial_conversion is not None or converted.imperial_line != line else None
+    original = UnitPreviewVariant(line=line, conversion=converted.original_conversion)         if converted.original_conversion is not None else None
     if metric is not None or imperial is not None:
-        return UnitPreviewResponse(status="converted", metric=metric, imperial=imperial)
+        return UnitPreviewResponse(status="converted", metric=metric, imperial=imperial, original=original)
     if converted.cup_miss is not None:
         return UnitPreviewResponse(status="failed" if resolve else "pending")
     return UnitPreviewResponse(status="unchanged")

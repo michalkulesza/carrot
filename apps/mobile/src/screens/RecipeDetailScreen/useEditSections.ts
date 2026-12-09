@@ -2,7 +2,7 @@ import { MAX_SERVINGS, MIN_SERVINGS } from '@carrot/shared/utils/servings'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { trackAllergenCheckingSeen } from '@carrot/shared/analytics'
 import type { RecipeTaxonomy } from '@carrot/shared/taxonomy'
-import type { RecipeOut, ShoppingCategory, UnitSystem } from '@carrot/shared/types'
+import type { RecipeOut, ShoppingCategory, StatedEquivalent, UnitSystem } from '@carrot/shared/types'
 import { hasIngredientConversions } from '@carrot/shared/utils/unitConversions'
 import type { StructuredIngredient } from '@carrot/shared/utils/ingredientUtils'
 import { getCheckingLines, isIngredientEmpty, type EditDraft } from './helpers'
@@ -26,6 +26,7 @@ type EditSectionsArgs = {
   | 'handleServingsChange'
   | 'updateComp'
   | 'setIngredient'
+  | 'setStatedEquivalent'
   | 'setIngredientCategory'
   | 'addIngredient'
   | 'removeIngredient'
@@ -45,6 +46,7 @@ export const useEditSections = ({
   handleServingsChange,
   updateComp,
   setIngredient,
+  setStatedEquivalent,
   setIngredientCategory,
   addIngredient,
   removeIngredient,
@@ -105,6 +107,9 @@ export const useEditSections = ({
   const ingredientComponent = ingredientTarget ? draft?.components[ingredientTarget.ci] : undefined
   const sheetIngredient = ingredientTarget ? ingredientComponent?.ingredients[ingredientTarget.ii] ?? null : null
   const sheetOriginalQty = ingredientTarget ? ingredientComponent?.original_qtys[ingredientTarget.ii] ?? '' : ''
+  const sheetStatedEquivalent = ingredientTarget
+    ? ingredientComponent?.stated_equivalents[ingredientTarget.ii] ?? null
+    : null
   const sheetCategory = ingredientTarget
     ? ingredientComponent?.shopping_list_categories[ingredientTarget.ii] ?? 'other'
     : 'other'
@@ -158,20 +163,29 @@ export const useEditSections = ({
   )
 
   const handleSheetIngredientChange = useCallback(
-    (ingredient: StructuredIngredient) => {
-      if (ingredientTarget) setIngredient(ingredientTarget.ci, ingredientTarget.ii, ingredient)
+    (ingredient: StructuredIngredient, statedEquivalent: StatedEquivalent | null) => {
+      if (!ingredientTarget) return
+      setIngredient(ingredientTarget.ci, ingredientTarget.ii, ingredient)
+      // The sheet works out the equivalent from the ingredient it opened with; that result wins over the
+      // keystroke-by-keystroke rule setIngredient applies.
+      setStatedEquivalent(ingredientTarget.ci, ingredientTarget.ii, statedEquivalent)
     },
-    [ingredientTarget, setIngredient],
+    [ingredientTarget, setIngredient, setStatedEquivalent],
   )
+
+  const handleSheetClearStatedEquivalent = useCallback(() => {
+    if (ingredientTarget) setStatedEquivalent(ingredientTarget.ci, ingredientTarget.ii, null)
+  }, [ingredientTarget, setStatedEquivalent])
 
   const { handleDismiss: dismissIngredientSheet, getTarget: getIngredientTarget } = ingredientSheet
   // Closing the sheet with an invalid amount puts back the ingredient as it was when the sheet opened, in the same
   // update that clears the target. Remove clears the target first, so a removed ingredient is not reverted.
   const handleIngredientSheetDismiss = useCallback(
-    (revert?: StructuredIngredient) => {
+    (revert?: { ingredient: StructuredIngredient; statedEquivalent: StatedEquivalent | null }) => {
       const dismissed = getIngredientTarget()
       if (dismissed && revert) {
-        setIngredient(dismissed.ci, dismissed.ii, revert)
+        setIngredient(dismissed.ci, dismissed.ii, revert.ingredient)
+        setStatedEquivalent(dismissed.ci, dismissed.ii, revert.statedEquivalent)
         // Keep the ref current so the new-row blank check sees the reverted ingredient.
         const current = draftRef.current
         if (current) {
@@ -179,7 +193,7 @@ export const useEditSections = ({
             ...current,
             components: current.components.map((component, ci) =>
               ci === dismissed.ci
-                ? { ...component, ingredients: component.ingredients.map((ing, ii) => (ii === dismissed.ii ? revert : ing)) }
+                ? { ...component, ingredients: component.ingredients.map((ing, ii) => (ii === dismissed.ii ? revert.ingredient : ing)) }
                 : component,
             ),
           }
@@ -187,7 +201,7 @@ export const useEditSections = ({
       }
       dismissIngredientSheet()
     },
-    [getIngredientTarget, dismissIngredientSheet, setIngredient],
+    [getIngredientTarget, dismissIngredientSheet, setIngredient, setStatedEquivalent],
   )
 
   const handleSheetCategoryChange = useCallback(
@@ -226,7 +240,9 @@ export const useEditSections = ({
       targetKey: ingredientTarget ? `${ingredientTarget.ci}:${ingredientTarget.ii}` : null,
       sourceUrl: storedRecipe?.source_url ?? null,
       storedVariants: ingredientTarget ? storedVariants?.[ingredientTarget.ci] ?? null : null,
+      statedEquivalent: sheetStatedEquivalent,
       onChange: handleSheetIngredientChange,
+      onClearStatedEquivalent: handleSheetClearStatedEquivalent,
       onCategoryChange: handleSheetCategoryChange,
       onRemove: ingredientSheet.handleRemove,
       onDismiss: handleIngredientSheetDismiss,

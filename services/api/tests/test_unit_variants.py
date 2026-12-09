@@ -28,7 +28,7 @@ def test_milk_converts_to_ml_with_volume_entry():
     assert line == "235 ml milk"
     assert entry == {
         "original_qty": 1.0, "original_unit": "cup", "converted_qty": 235.0,
-        "converted_unit": "ml", "kind": "volume", "cup_ml": 236.6,
+        "converted_unit": "ml", "kind": "volume", "cup_ml": 236.6, "source": "converter",
     }
 
 
@@ -178,7 +178,7 @@ def test_existing_conversions_carry_metadata_matching_the_line():
     assert line == "226.8 g butter"
     assert entry == {
         "original_qty": 8.0, "original_unit": "oz", "converted_qty": 226.8,
-        "converted_unit": "g", "kind": "weight", "cup_ml": None,
+        "converted_unit": "g", "kind": "weight", "cup_ml": None, "source": "converter",
     }
 
     line, entry = convert_ingredient_with_metadata("100 g sugar", "imperial")

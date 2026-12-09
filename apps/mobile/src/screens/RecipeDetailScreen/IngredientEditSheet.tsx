@@ -1,13 +1,16 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, Pressable, ScrollView, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import { SHOPPING_CATEGORIES, UNITS, type ShoppingCategory, type UnitSystem } from '@carrot/shared/types'
+import { Feather } from '@expo/vector-icons'
 import {
-  isValidQuantity,
-  scaleBracketedEquivalent,
-  stripBracketedEquivalent,
-  type StructuredIngredient,
-} from '@carrot/shared/utils/ingredientUtils'
+  SHOPPING_CATEGORIES,
+  UNITS,
+  type ShoppingCategory,
+  type StatedEquivalent,
+  type UnitSystem,
+} from '@carrot/shared/types'
+import { isValidQuantity, type StructuredIngredient } from '@carrot/shared/utils/ingredientUtils'
+import { formatStatedEquivalentLine, updateStatedEquivalent } from '@carrot/shared/utils/statedEquivalents'
 import { lightHaptic } from '../../components/ui/haptics'
 import { palette } from '../../theme'
 import EditSheet from './EditSheet'
@@ -30,11 +33,16 @@ interface IngredientEditSheetProps {
   sourceUrl: string | null
   // Stored variants of the edited ingredient's component, by original line; null when the recipe has none.
   storedVariants: StoredVariants | null
-  onChange: (ingredient: StructuredIngredient) => void
+  // The recipe's own metric amount for this ingredient ("From recipe: ½ cup = 60 ml"); null when none.
+  statedEquivalent: StatedEquivalent | null
+  // `statedEquivalent` is what the edit leaves of the recipe's metric amount (kept, rescaled or dropped).
+  onChange: (ingredient: StructuredIngredient, statedEquivalent: StatedEquivalent | null) => void
+  onClearStatedEquivalent: () => void
   onCategoryChange: (category: ShoppingCategory) => void
   onRemove: () => void
-  // `revert` is the ingredient as it was when the sheet opened, set when the amount was left invalid.
-  onDismiss: (revert?: StructuredIngredient) => void
+  // `revert` is the ingredient and its recipe metric amount as they were when the sheet opened, set when the amount
+  // was left invalid.
+  onDismiss: (revert?: { ingredient: StructuredIngredient; statedEquivalent: StatedEquivalent | null }) => void
 }
 
 interface ChipProps {
@@ -163,14 +171,17 @@ const EMPTY_INGREDIENT: StructuredIngredient = { qty: '', unit: '', name: '' }
 // Wait this long after the last keystroke before showing the invalid-amount hint.
 const QTY_HINT_DELAY_MS = 600
 
-// Captured when the sheet opens for an ingredient so repeated qty edits scale from the original, not compound.
-interface ScaleSession {
+// Captured when the sheet opens for an ingredient: the revert target, and the baseline the edit rules run from so that
+// typing a different word and back, or switching unit and back, restores the recipe's metric amount.
+interface EditSession {
   key: string | null
-  qty: string
-  name: string
-  // False once the user edits the name or changes the unit: their edit wins.
-  scaling: boolean
+  ingredient: StructuredIngredient
+  statedEquivalent: StatedEquivalent | null
+  // The opening amount, or null once the user removed the link with the × button.
+  baseEquivalent: StatedEquivalent | null
 }
+
+const NO_SESSION: EditSession = { key: null, ingredient: EMPTY_INGREDIENT, statedEquivalent: null, baseEquivalent: null }
 
 const IngredientEditSheet = ({
   visible,
@@ -182,7 +193,9 @@ const IngredientEditSheet = ({
   targetKey = null,
   sourceUrl,
   storedVariants,
+  statedEquivalent,
   onChange,
+  onClearStatedEquivalent,
   onCategoryChange,
   onRemove,
   onDismiss,
@@ -193,11 +206,16 @@ const IngredientEditSheet = ({
 
   const shown = ingredient ?? lastIngredientRef.current
 
-  const scaleRef = useRef<ScaleSession>({ key: null, qty: '', name: '', scaling: true })
+  const sessionRef = useRef<EditSession>(NO_SESSION)
   if (!visible || ingredient === null) {
-    scaleRef.current.key = null
-  } else if (scaleRef.current.key !== (targetKey ?? '')) {
-    scaleRef.current = { key: targetKey ?? '', qty: ingredient.qty, name: ingredient.name, scaling: true }
+    sessionRef.current = NO_SESSION
+  } else if (sessionRef.current.key !== (targetKey ?? '')) {
+    sessionRef.current = {
+      key: targetKey ?? '',
+      ingredient,
+      statedEquivalent,
+      baseEquivalent: statedEquivalent,
+    }
   }
 
   const qtyInvalid = shown.qty !== originalQty && !isValidQuantity(shown.qty)
@@ -217,6 +235,8 @@ const IngredientEditSheet = ({
   const preview = useUnitPreview({
     active: visible && ingredient !== null,
     line: toIngredientLine(shown),
+    ingredient: shown,
+    statedEquivalent,
     invalidQuantity: qtyInvalid,
     mode: unitMode,
     sourceUrl,
@@ -226,49 +246,63 @@ const IngredientEditSheet = ({
   const previewLine = preview.kind === 'converted' ? preview.variant.line : ''
   const previewParts = useMemo(() => splitIngredient(previewLine, createUnitTranslator(t)), [previewLine, t])
 
-  const handleQtyChange = useCallback(
-    (qty: string) => {
-      const session = scaleRef.current
-      // An invalid or empty amount leaves the name as is; a valid one scales the original bracket.
-      const canScale = session.scaling && qty.trim() !== '' && isValidQuantity(qty)
-      const name = canScale ? scaleBracketedEquivalent(session.name, session.qty, qty) : shown.name
-      onChange({ ...shown, qty, name })
+  // The edit rules run from the ingredient as it was when the sheet opened, so the result never depends on the
+  // order or number of keystrokes.
+  const applyChange = useCallback(
+    (next: StructuredIngredient) => {
+      const session = sessionRef.current
+      const equivalent =
+        session.key !== null ? updateStatedEquivalent(session.baseEquivalent, session.ingredient, next) : statedEquivalent
+      onChange(next, equivalent)
     },
-    [onChange, shown],
+    [onChange, statedEquivalent],
   )
+  const handleQtyChange = useCallback((qty: string) => applyChange({ ...shown, qty }), [applyChange, shown])
   const handleDismiss = useCallback(() => {
-    const session = scaleRef.current
+    const session = sessionRef.current
     const latest = latestRef.current
     // key is null after Remove (or when closed), so a removed ingredient is never reverted first.
     const revert =
       session.key !== null && latest.qtyInvalid
-        ? { ...latest.shown, qty: session.qty, name: session.scaling ? session.name : latest.shown.name }
+        ? {
+            ingredient: { ...latest.shown, qty: session.ingredient.qty },
+            statedEquivalent: session.statedEquivalent,
+          }
         : undefined
-    session.key = null
+    sessionRef.current = NO_SESSION
     onDismiss(revert)
   }, [onDismiss])
   const handleRemove = useCallback(() => {
-    scaleRef.current.key = null
+    sessionRef.current = NO_SESSION
     onRemove()
   }, [onRemove])
   const handleQtyBlur = useCallback(() => {
     if (qtyInvalid) setQtyHintShown(true)
   }, [qtyInvalid])
-  const handleNameChange = useCallback(
-    (name: string) => {
-      scaleRef.current.scaling = false
-      onChange({ ...shown, name })
-    },
-    [onChange, shown],
-  )
+  const handleNameChange = useCallback((name: string) => applyChange({ ...shown, name }), [applyChange, shown])
   const handleUnitSelect = useCallback(
     (unit: string) => {
       if (unit === shown.unit) return
-      scaleRef.current.scaling = false
-      onChange({ ...shown, unit, name: stripBracketedEquivalent(shown.name) })
+      applyChange({ ...shown, unit })
     },
-    [onChange, shown],
+    [applyChange, shown],
   )
+  // Safe to tap repeatedly: it only ever sets the link to none.
+  const handleClearEquivalent = useCallback(() => {
+    if (!statedEquivalent) return
+    lightHaptic()
+    sessionRef.current = { ...sessionRef.current, baseEquivalent: null }
+    onClearStatedEquivalent()
+  }, [statedEquivalent, onClearStatedEquivalent])
+  const unitTranslator = useMemo(() => createUnitTranslator(t), [t])
+  const fromRecipeLine = statedEquivalent
+    ? formatStatedEquivalentLine({
+        label: t('recipes.edit.fromRecipe'),
+        ingredient: shown,
+        equivalent: statedEquivalent,
+        translateUnit: unitTranslator,
+      })
+    : null
   const qtyInputStyle = useMemo(
     () => [styles.editSheetQtyInput, qtyHintShown && qtyInvalid && styles.editSheetInputInvalid],
     [qtyHintShown, qtyInvalid],
@@ -334,6 +368,20 @@ const IngredientEditSheet = ({
             convertingLabel={t('recipes.edit.converting')}
             failedLabel={t('recipes.edit.cantConvert')}
           />
+        </View>
+      ) : null}
+      {fromRecipeLine ? (
+        <View style={styles.recipeConversionRow}>
+          <Text style={styles.recipeConversionText}>{fromRecipeLine}</Text>
+          <Pressable
+            onPress={handleClearEquivalent}
+            hitSlop={6}
+            style={styles.recipeConversionRemove}
+            accessibilityRole="button"
+            accessibilityLabel={t('recipes.edit.removeRecipeConversion')}
+          >
+            <Feather name="x" size={16} color={palette.textTertiary} />
+          </Pressable>
         </View>
       ) : null}
       <Text style={styles.aisleLabel}>{t('recipes.shoppingAisle')}</Text>

@@ -85,7 +85,7 @@ export const buildCookIngredientGroups = (
 ): CookIngredientGroup[] =>
   components
     .map((component, componentIndex) => {
-      const conversions = getIngredientConversions(component, unitSetting)
+      const conversions = getIngredientConversions(component, unitSetting, mode === 'original')
 
       const ingredients = getVariantIngredients(component, mode).map((ingredient, ingredientIndex) => {
         const scaled = scaleIngredientQuantity(ingredient, servingScale)

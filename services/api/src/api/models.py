@@ -13,6 +13,7 @@ from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID as PG_UUID
 
 from api.database import Base
 from api.taxonomy import LLMTaxonomy, RecipeTaxonomy
+from api.services.stated_equivalents import valid_equivalent
 from api.services.recipe_payloads import slim_components, slim_nutrition_provenance, slim_total_time_provenance
 
 
@@ -374,6 +375,8 @@ class RecipeComponent(BaseModel):
     imperial_ingredients: list[str] = []
     metric_ingredient_conversions: list[dict[str, Any] | None] = []
     imperial_ingredient_conversions: list[dict[str, Any] | None] = []
+    stated_equivalents: list[dict[str, Any] | None] = []
+    original_ingredient_conversions: list[dict[str, Any] | None] = []
     metric_steps: list[str] = []
     imperial_steps: list[str] = []
     shopping_list_categories: list[ShoppingCategory] = []
@@ -513,6 +516,10 @@ class SaveComponent(BaseModel):
     imperial_ingredients: list[str] | None = None
     metric_ingredient_conversions: list[dict[str, Any] | None] | None = None
     imperial_ingredient_conversions: list[dict[str, Any] | None] | None = None
+    # Parallel to `ingredients`: the source's own metric amount per unit, or null. Missing from old clients.
+    stated_equivalents: list[dict[str, Any] | None] | None = None
+    # Server-owned: the "recipe" conversion of each line that has a stated equivalent, for original-unit readers.
+    original_ingredient_conversions: list[dict[str, Any] | None] | None = None
     metric_steps: list[str] | None = None
     imperial_steps: list[str] | None = None
     ingredient_flags: list[AllergenFlag] | None = None
@@ -524,6 +531,22 @@ class SaveComponent(BaseModel):
     ingredient_evidence: list[dict[str, Any]] = []
     step_evidence: list[dict[str, Any]] = []
     name_evidence: list[dict[str, Any]] = []
+
+    @model_validator(mode="after")
+    def clean_stated_equivalents(self) -> "SaveComponent":
+        # Junk entries count as "none"; an array that does not align with the lines is treated as missing.
+        if self.stated_equivalents is not None:
+            cleaned = [valid_equivalent(value) for value in self.stated_equivalents]
+            self.stated_equivalents = cleaned if len(cleaned) == len(self.ingredients) else None
+        return self
+
+
+class StatedEquivalent(BaseModel):
+    """The metric amount a recipe's source gave for ONE `per_unit` of an ingredient."""
+
+    per_unit: str
+    amount: float
+    unit: Literal["ml", "g"]
 
 
 class RecipeSaveRequest(BaseModel):

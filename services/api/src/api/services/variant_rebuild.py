@@ -22,6 +22,10 @@ from api.services.cup_resolver import resolve_cup_conversions
 from api.services.ingredient_conversions import US_CUP_ML, CupConversion, cup_ml_for_source, normalize_ingredient_name
 from api.services.ingredient_parser_v2 import parse_ingredient
 from api.services.recipe_edit_locks import recipe_edit_locks
+from api.services.stated_equivalents import (
+    carry_equivalent, equivalents_match, extract_stated_equivalent, line_volume_unit, same_core_ingredient,
+    strip_stated_bracket, valid_equivalent,
+)
 from api.services.unit_variants import convert_ingredient_with_metadata, convert_step
 
 log = logging.getLogger(__name__)
@@ -30,6 +34,7 @@ INGREDIENT_FIELDS = (
     "metric_ingredients", "imperial_ingredients",
     "metric_ingredient_conversions", "imperial_ingredient_conversions",
 )
+ORIGINAL_CONVERSIONS_FIELD = "original_ingredient_conversions"
 LOCK_POLL_SECONDS = 5.0
 LOCK_MAX_WAIT_SECONDS = 15 * 60
 _background_tasks: set[asyncio.Task] = set()
@@ -43,6 +48,8 @@ class LineConversion:
     imperial_conversion: dict[str, Any] | None
     # Normalised name of a cup ingredient that needs a table entry to convert, else None.
     cup_miss: str | None
+    # The "recipe" conversion when a stated equivalent produced the metric line, for original-unit readers.
+    original_conversion: dict[str, Any] | None = None
 
 
 def is_cup_line(line: str) -> bool:
@@ -50,16 +57,27 @@ def is_cup_line(line: str) -> bool:
     return parsed.status == "parsed" and parsed.unit == "cup"
 
 
+def original_conversion(metric_conversion: Mapping[str, Any] | None) -> dict[str, Any] | None:
+    """The metric conversion of a line when it came from the recipe's own stated equivalent, else None."""
+    if metric_conversion is None or metric_conversion.get("source") != "recipe":
+        return None
+    return dict(metric_conversion)
+
+
 def convert_line(
     line: str, conversions: Mapping[str, CupConversion] | None = None, cup_ml: Decimal = US_CUP_ML,
+    stated_equivalent: Mapping[str, Any] | None = None,
 ) -> LineConversion:
     """The one ingredient-line converter shared by save, the background lookup and the preview endpoint."""
-    metric_line, metric_conversion = convert_ingredient_with_metadata(line, "metric", conversions, cup_ml)
+    metric_line, metric_conversion = convert_ingredient_with_metadata(line, "metric", conversions, cup_ml, stated_equivalent)
     imperial_line, imperial_conversion = convert_ingredient_with_metadata(line, "imperial", conversions, cup_ml)
     miss = normalize_ingredient_name(line) if metric_conversion is None and is_cup_line(line) else None
     if miss is not None and miss in (conversions or {}):
         miss = None  # in the table, but the line itself has no convertible amount
-    return LineConversion(metric_line, metric_conversion, imperial_line, imperial_conversion, miss)
+    return LineConversion(
+        metric_line, metric_conversion, imperial_line, imperial_conversion, miss,
+        original_conversion(metric_conversion),
+    )
 
 
 def match_lines(stored_lines: Sequence[str], new_lines: Sequence[str]) -> list[int | None]:
@@ -85,27 +103,94 @@ def _stored_ingredient(stored: dict, index: int) -> tuple[str, str, Any, Any] | 
     )
 
 
+def _stored_equivalent(stored: dict, index: int | None) -> dict | None:
+    return valid_equivalent(_at(stored.get("stated_equivalents"), index)) if index is not None else None
+
+
+def resolve_equivalents(
+    stored: dict, component: SaveComponent, cup_ml: Decimal = US_CUP_ML,
+) -> tuple[list[str], list[str] | None, list[dict | None]]:
+    """The component's clean ingredient lines, clean shopping lines and stated equivalents, aligned.
+
+    A bracket in an incoming line becomes data. Otherwise a new client's array is taken (after the name rule); for an
+    old client with no array an unchanged line keeps its stored equivalent and an edited line follows the edit rules
+    against the stored line it replaces (the same position, when that line was not matched by text)."""
+    extracted = [extract_stated_equivalent(line, cup_ml) for line in component.ingredients]
+    lines = [line for line, _ in extracted]
+    stored_lines = stored.get("ingredients") or []
+    matches = match_lines(stored_lines, lines)
+    claimed = {match for match in matches if match is not None}
+    incoming = component.stated_equivalents
+    flags = component.ingredient_flags or []
+    equivalents: list[dict | None] = []
+    for index, (line, (_, from_text)) in enumerate(zip(lines, extracted)):
+        match = matches[index]
+        counterpart = match if match is not None else (
+            index if index < len(stored_lines) and index not in claimed else None
+        )
+        stored_equivalent = _stored_equivalent(stored, counterpart)
+        if index < len(flags) and flags[index].substitute_applied:
+            equivalent = None  # a swapped-in line is plain text
+        elif from_text is not None:
+            equivalent = from_text
+        elif incoming is not None:
+            equivalent = valid_equivalent(incoming[index])
+            if equivalent is not None and match is None and stored_equivalent is not None                     and not same_core_ingredient(stored_lines[counterpart], line):
+                equivalent = None
+        elif match is not None:
+            equivalent = stored_equivalent
+        elif stored_equivalent is not None:
+            equivalent = carry_equivalent(stored_lines[counterpart], stored_equivalent, line, cup_ml)
+        else:
+            equivalent = None
+        if equivalent is not None and line_volume_unit(line) is None:
+            equivalent = None  # the unit left the volume family: nothing to convert from
+        equivalents.append(equivalent)
+    shopping = component.shopping_list_ingredients
+    return lines, [strip_stated_bracket(line) for line in shopping] if shopping is not None else None, equivalents
+
+
 def changed_cup_lines(stored: dict, component: SaveComponent) -> list[str]:
     """Cup lines of `component` that rebuilding will convert (not text-matched to a stored line with variants)."""
-    matches = match_lines(stored.get("ingredients") or [], component.ingredients)
+    lines = [extract_stated_equivalent(line)[0] for line in component.ingredients]
+    matches = match_lines(stored.get("ingredients") or [], lines)
+    incoming = component.stated_equivalents
     return [
-        line for line, match in zip(component.ingredients, matches)
-        if (match is None or _stored_ingredient(stored, match) is None) and is_cup_line(line)
+        line for index, (line, match) in enumerate(zip(lines, matches))
+        if (
+            match is None or _stored_ingredient(stored, match) is None
+            or (incoming is not None and not equivalents_match(incoming[index], _stored_equivalent(stored, match)))
+        ) and is_cup_line(line)
+    ]
+
+
+def original_conversions(
+    metric_conversions: Sequence[Mapping[str, Any] | None], equivalents: Sequence[Mapping[str, Any] | None],
+) -> list[dict | None]:
+    """Per line: its "recipe" metric conversion when it has a stated equivalent, else None."""
+    return [
+        original_conversion(metric) if index < len(equivalents) and equivalents[index] is not None else None
+        for index, metric in enumerate(metric_conversions)
     ]
 
 
 def rebuild_ingredients(
     stored: dict, lines: Sequence[str], conversions: Mapping[str, CupConversion] | None, cup_ml: Decimal,
+    equivalents: Sequence[Mapping[str, Any] | None] | None = None,
 ) -> tuple[dict[str, list], dict[str, str]]:
-    """The four ingredient variant fields for `lines`, plus the cup misses as {normalised name: line}."""
+    """The ingredient variant fields for `lines` (and the original-unit conversions), plus the cup misses as
+    {normalised name: line}. A line keeps its stored variants only while its text and its equivalent are unchanged."""
     fields: dict[str, list] = {field: [] for field in INGREDIENT_FIELDS}
     misses: dict[str, str] = {}
-    for line, match in zip(lines, match_lines(stored.get("ingredients") or [], lines)):
+    equivalents = equivalents if equivalents is not None else [None] * len(lines)
+    for line, match, equivalent in zip(lines, match_lines(stored.get("ingredients") or [], lines), equivalents):
         kept = _stored_ingredient(stored, match) if match is not None else None
+        if kept is not None and not equivalents_match(equivalent, _stored_equivalent(stored, match)):
+            kept = None
         if kept is not None:
             values = kept
         else:
-            converted = convert_line(line, conversions, cup_ml)
+            converted = convert_line(line, conversions, cup_ml, equivalent)
             values = (
                 converted.metric_line, converted.imperial_line,
                 converted.metric_conversion, converted.imperial_conversion,
@@ -114,6 +199,7 @@ def rebuild_ingredients(
                 misses.setdefault(converted.cup_miss, line)
         for field, value in zip(INGREDIENT_FIELDS, values):
             fields[field].append(value)
+    fields[ORIGINAL_CONVERSIONS_FIELD] = original_conversions(fields["metric_ingredient_conversions"], equivalents)
     return fields, misses
 
 
@@ -192,7 +278,7 @@ def fill_resolved_lines(
         for field in INGREDIENT_FIELDS:
             updated[field] = list(component.get(field) or [])
         for index in targets:
-            converted = convert_line(lines[index], conversions, cup_ml)
+            converted = convert_line(lines[index], conversions, cup_ml, _at(component.get("stated_equivalents"), index))
             if converted.metric_conversion is None:
                 continue
             values = (

@@ -8,6 +8,7 @@ import type {
   RecipeSaveRequest,
   SaveComponent,
   ShoppingCategory,
+  StatedEquivalent,
 } from '@carrot/shared/types'
 import { EMPTY_TAXONOMY, type RecipeTaxonomy } from '@carrot/shared/taxonomy'
 import { getIngredientConversions, getVariantIngredients } from '@carrot/shared/utils/unitConversions'
@@ -54,6 +55,8 @@ export interface EditComponent {
   ingredients: StructuredIngredient[]
   // The qty each ingredient started with, parallel to `ingredients` ('' for rows added in this draft).
   original_qtys: string[]
+  // The recipe's own metric amount per source unit for each ingredient, parallel to `ingredients` (null: none).
+  stated_equivalents: (StatedEquivalent | null)[]
   shopping_list_ingredients: string[] | null
   shopping_list_categories: ShoppingCategory[]
   steps: string[]
@@ -89,6 +92,7 @@ export const buildEmptyDraft = (): EditDraft => ({
       yield_note: '',
       ingredients: [{ qty: '', unit: '', name: '' }],
       original_qtys: [''],
+      stated_equivalents: [null],
       shopping_list_ingredients: null,
       shopping_list_categories: ['other'],
       steps: [''],
@@ -119,6 +123,7 @@ export const buildDraft = (recipe: RecipeOut): EditDraft => ({
       yield_note: component.yield_note ?? '',
       ingredients,
       original_qtys: ingredients.map((ingredient) => ingredient.qty),
+      stated_equivalents: ingredients.map((_, index) => component.stated_equivalents?.[index] ?? null),
       shopping_list_ingredients: component.shopping_list_ingredients ?? null,
       shopping_list_categories: ingredients.map(
         (_, index) => shoppingListCategories[index] ?? 'other'
@@ -174,6 +179,7 @@ const buildDraftComponent = (component: EditComponent) => {
       ? retainedIngredientIndexes.map((index) => shoppingListIngredients[index])
       : null,
     shopping_list_categories: retainedIngredientIndexes.map((index) => component.shopping_list_categories[index]),
+    stated_equivalents: retainedIngredientIndexes.map((index) => component.stated_equivalents[index] ?? null),
     steps: component.steps.filter(Boolean),
     ingredient_flags: [],
     step_ingredient_line: component.step_ingredient_line,
@@ -303,7 +309,7 @@ export const buildIngredientGroups = (
 ): IngredientGroup[] =>
   components
     .map((component, componentIndex) => {
-      const conversions = getIngredientConversions(component, unitSetting)
+      const conversions = getIngredientConversions(component, unitSetting, mode === 'original')
       const entries = getVariantIngredients(component, mode).map((value, ingredientIndex): IngredientEntry => {
         const ingredient = scaleIngredientQuantity(value, servingScale)
         const originalValue = component.shopping_list_ingredients?.[ingredientIndex]

@@ -61,13 +61,16 @@ def _regenerate_component(
 ) -> dict:
     ingredients = component.get("ingredients", [])
     steps = component.get("steps", [])
-    generated = build_variants(ingredients, steps, cup_conversions=conversions, cup_ml=cup_ml)
+    generated = build_variants(
+        ingredients, steps, cup_conversions=conversions, cup_ml=cup_ml,
+        stated_equivalents=component.get("stated_equivalents"),
+    )
     replace_steps = component.get("metric_steps") == component.get("imperial_steps") == steps
     updated = component.copy()
     flags = component.get("ingredient_flags") or []
     substituted = {index for index, flag in enumerate(flags) if flag and flag.get("substitute_applied")}
 
-    for field in INGREDIENT_FIELDS:
+    for field in (*INGREDIENT_FIELDS, "original_ingredient_conversions"):
         if not substituted:
             updated[field] = generated[field]
             continue

@@ -154,6 +154,7 @@ const RecipePage = ({
     handleServingsChange: editDraft.handleServingsChange,
     updateComp: editDraft.updateComp,
     setIngredient: editDraft.setIngredient,
+    setStatedEquivalent: editDraft.setStatedEquivalent,
     setIngredientCategory: editDraft.setIngredientCategory,
     addIngredient: editDraft.addIngredient,
     removeIngredient: editDraft.removeIngredient,

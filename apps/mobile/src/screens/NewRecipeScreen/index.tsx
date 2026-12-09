@@ -48,6 +48,7 @@ const NewRecipeScreen = () => {
       handleServingsChange={state.handleServingsChange}
       updateComp={state.updateComp}
       setIngredient={state.setIngredient}
+      setStatedEquivalent={state.setStatedEquivalent}
       setIngredientCategory={state.setIngredientCategory}
       addIngredient={state.addIngredient}
       removeIngredient={state.removeIngredient}

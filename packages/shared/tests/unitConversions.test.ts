@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { IngredientConversion, SaveComponent } from '../src/types'
 import {
   formatConversionAmount,
+  getConversionLegendMode,
   getConversionNoteKey,
   getIngredientConversions,
   getVariantIngredients,
@@ -81,5 +82,30 @@ describe('conversions', () => {
     expect(getConversionNoteKey(conversion({ cup_ml: null }), 'metric')).toBe('conversion.noteVolumeMetric')
     expect(getConversionNoteKey(conversion({ kind: 'length' }), 'imperial')).toBe('conversion.noteLengthUs')
     expect(getConversionNoteKey(conversion({ kind: 'length' }), 'metric')).toBe('conversion.noteLengthMetric')
+  })
+})
+
+describe('original-units conversions', () => {
+  const recipeConversion = conversion({ converted_qty: 60, source: 'recipe', cup_ml: null })
+  const withOriginal: SaveComponent = {
+    ...component,
+    ingredients: ['1/2 cup butter', '1 cup flour'],
+    metric_ingredient_conversions: [null, conversion()],
+    original_ingredient_conversions: [recipeConversion, null],
+  }
+
+  it('uses original conversions only when showing original units', () => {
+    expect(getIngredientConversions(withOriginal, 'original')).toEqual([])
+    expect(getIngredientConversions(withOriginal, 'original', true)).toEqual([recipeConversion, null])
+    expect(getIngredientConversions(withOriginal, 'metric', true)).toEqual([recipeConversion, conversion()])
+  })
+
+  it('shows the recipe legend for the original setting', () => {
+    expect(getConversionLegendMode([withOriginal], 'original', true)).toBe('recipe')
+    expect(getConversionLegendMode([component], 'original', true)).toBeNull()
+  })
+
+  it('explains a recipe conversion with the from-recipe note', () => {
+    expect(getConversionNoteKey(recipeConversion, 'metric')).toBe('conversion.fromRecipe')
   })
 })

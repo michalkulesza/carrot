@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import re
-from collections.abc import Mapping
+from collections.abc import Mapping, Sequence
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from typing import Any
 
@@ -38,11 +38,28 @@ _CUP_MEASURE = re.compile(
     r"(?P<metric_unit>ml|g|grams?|millilit(?:er|re)s?)\s*\))?",
     re.I,
 )
+_EQUIVALENT_MEASURE = re.compile(
+    r"^(?P<prefix>\s*(?:(?:about|approx(?:imately)?|around|roughly|ca\.?)\s+)?)"
+    rf"(?P<amount>\d+\s+\d+\s*/\s*\d+|\d+\s*/\s*\d+|\d+\s*[{_FRACTION_CHARS}]|[{_FRACTION_CHARS}]|\d+(?:[.,]\d+)?)"
+    r"\s*(?P<unit>fl\.?\s?oz|fluid\s+ounces?|[^\W\d_]+)(?:\.(?=\s))?",
+    re.I,
+)
+# Millilitres in one of each volume unit; the cup is the recipe's own size.
+VOLUME_ML = {
+    "cup": None, "tbsp": Decimal("14.79"), "tsp": Decimal("4.93"), "floz": Decimal("29.57"),
+    "ml": Decimal("1"), "cl": Decimal("10"), "l": Decimal("1000"),
+}
 _KIND_BY_SOURCE_UNIT = {
     "oz": "weight", "lb": "weight", "g": "weight", "kg": "weight",
     "ml": "volume", "cl": "volume", "l": "volume", "floz": "volume", "qt": "volume",
     "in": "length", "cm": "length",
 }
+
+
+def volume_unit_ml(unit: str, cup_ml: Decimal = US_CUP_ML) -> Decimal | None:
+    if unit not in VOLUME_ML:
+        return None
+    return cup_ml if unit == "cup" else VOLUME_ML[unit]
 
 
 def _number(value: str) -> Decimal | None:
@@ -82,6 +99,7 @@ def _display(value: Decimal) -> str:
 
 def _conversion_entry(
     original_qty: Decimal, original_unit: str, converted: str, converted_unit: str, kind: str, cup_ml: Decimal | None = None,
+    source: str = "converter",
 ) -> dict[str, Any]:
     return {
         "original_qty": float(original_qty),
@@ -90,6 +108,7 @@ def _conversion_entry(
         "converted_unit": converted_unit,
         "kind": kind,
         "cup_ml": float(cup_ml) if cup_ml is not None else None,
+        "source": source,
     }
 
 
@@ -163,19 +182,47 @@ def _convert_cup(
     return line, _conversion_entry(amount, "cup", shown, unit, kind, cup_ml)
 
 
+def _convert_stated(
+    source: str, amount: Decimal, unit: str, equivalent: Mapping[str, Any], cup_ml: Decimal,
+) -> tuple[str, dict[str, Any]] | None:
+    """Metric line from the source's own amount per unit, rescaled within volume units."""
+    line_ml, stated_ml = volume_unit_ml(unit, cup_ml), volume_unit_ml(str(equivalent.get("per_unit")), cup_ml)
+    measure = _EQUIVALENT_MEASURE.match(source)
+    if line_ml is None or stated_ml is None or measure is None or _source_amount(measure.group("amount")) != amount:
+        return None
+    metric_unit = str(equivalent["unit"])
+    value = amount * Decimal(str(equivalent["amount"])) * line_ml / stated_ml
+    shown = _display(_round_metric(value))
+    if shown == "0":
+        return None
+    original_unit = "fl oz" if unit == "floz" else unit
+    entry = _conversion_entry(
+        amount, original_unit, shown, metric_unit, "volume" if metric_unit == "ml" else "density",
+        cup_ml if unit == "cup" else None, "recipe",
+    )
+    return f"{measure.group('prefix')}{shown} {metric_unit}{source[measure.end():]}", entry
+
+
 def convert_ingredient_with_metadata(
     source: str,
     target: str,
     cup_conversions: Mapping[str, CupConversion] | None = None,
     cup_ml: Decimal = US_CUP_ML,
+    stated_equivalent: Mapping[str, Any] | None = None,
 ) -> tuple[str, dict[str, Any] | None]:
-    """Convert an unambiguous parsed quantity; retain source for all other cases."""
+    """Convert an unambiguous parsed quantity; retain source for all other cases.
+
+    A `stated_equivalent` (the source's own metric amount per unit) wins over the cup table for a volume line."""
     parsed = parse_ingredient(source)
     if parsed.status != "parsed" or not parsed.qty or not parsed.unit or parsed.unit in _COUNT_UNITS:
         return source, None
     amount = _number(parsed.qty)
     if amount is None:
         return source, None
+    if stated_equivalent is not None and target == "metric":
+        stated = _convert_stated(source, amount, parsed.unit, stated_equivalent, cup_ml)
+        if stated is not None:
+            return stated
     if parsed.unit == "cup":
         if target == "metric":
             return _convert_cup(source, amount, cup_conversions, cup_ml)
@@ -277,13 +324,23 @@ def build_variants(
     *,
     cup_conversions: Mapping[str, CupConversion] | None = None,
     cup_ml: Decimal = US_CUP_ML,
+    stated_equivalents: Sequence[Mapping[str, Any] | None] | None = None,
 ) -> dict[str, list[Any]]:
-    metric = [convert_ingredient_with_metadata(value, "metric", cup_conversions, cup_ml) for value in ingredients]
+    equivalents = list(stated_equivalents or [])
+    metric = [
+        convert_ingredient_with_metadata(
+            value, "metric", cup_conversions, cup_ml, equivalents[index] if index < len(equivalents) else None,
+        )
+        for index, value in enumerate(ingredients)
+    ]
     imperial = [convert_ingredient_with_metadata(value, "imperial", cup_conversions, cup_ml) for value in ingredients]
     return {
         "metric_ingredients": [line for line, _ in metric],
         "imperial_ingredients": [line for line, _ in imperial],
         "metric_ingredient_conversions": [entry for _, entry in metric],
+        "original_ingredient_conversions": [
+            entry if entry is not None and entry.get("source") == "recipe" else None for _, entry in metric
+        ],
         "imperial_ingredient_conversions": [entry for _, entry in imperial],
         "metric_steps": [convert_step(value, "metric") for value in steps],
         "imperial_steps": [convert_step(value, "imperial") for value in steps],

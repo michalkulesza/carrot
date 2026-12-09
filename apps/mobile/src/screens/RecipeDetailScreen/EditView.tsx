@@ -51,6 +51,7 @@ type EditViewProps = {
   | 'handleServingsChange'
   | 'updateComp'
   | 'setIngredient'
+  | 'setStatedEquivalent'
   | 'addIngredient'
   | 'setIngredientCategory'
   | 'removeIngredient'
@@ -75,6 +76,7 @@ const EditView = ({
   handleServingsChange,
   updateComp,
   setIngredient,
+  setStatedEquivalent,
   setIngredientCategory,
   addIngredient,
   removeIngredient,
@@ -97,6 +99,7 @@ const EditView = ({
     handleServingsChange,
     updateComp,
     setIngredient,
+    setStatedEquivalent,
     setIngredientCategory,
     addIngredient,
     removeIngredient,
