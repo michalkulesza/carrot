@@ -79,7 +79,8 @@
     "build:android": "node scripts/eas-build-local.mjs android",
     "build:ios": "node scripts/eas-build-local.mjs ios",
     "submit:android": "node scripts/eas-submit-local.mjs android",
-    "submit:ios": "node scripts/eas-submit-local.mjs ios"
+    "submit:ios": "node scripts/eas-submit-local.mjs ios",
+    "submit:fastlane": "node scripts/fastlane-submit-ios.mjs"
   },
   "private": true
 }
