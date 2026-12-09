@@ -3,6 +3,7 @@ import { Pressable, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { lightHaptic } from '../../components/ui/haptics'
 import { parseDurationMatch } from '../../context/TimerContext'
+import type { ReadingMetrics } from './helpers'
 import type { AnchorRef } from './useScrollAnchor'
 import { styles } from './styles'
 import { GhostTimerChip } from './TimerChip'
@@ -11,14 +12,16 @@ interface EditStepRowProps {
   ci: number
   si: number
   step: string
+  metrics: ReadingMetrics
   onPress: (ci: number, si: number) => void
   anchorRef?: AnchorRef
 }
 
 const CIRCLE_STYLE = [styles.stepCircle, styles.editStepCircle]
-const BODY_STYLE = [styles.editStepBody, styles.stepBodySpaced]
+// Edit rows always have a following row (or the add button), so they keep the spaced body and the timeline line.
+const BODY_STYLE = [styles.stepBody, styles.stepBodySpaced]
 
-const EditStepRow = ({ ci, si, step, onPress, anchorRef }: EditStepRowProps) => {
+const EditStepRow = ({ ci, si, step, metrics, onPress, anchorRef }: EditStepRowProps) => {
   const { t } = useTranslation()
 
   const handlePress = useCallback(() => {
@@ -29,8 +32,12 @@ const EditStepRow = ({ ci, si, step, onPress, anchorRef }: EditStepRowProps) => 
   const hasText = step.length > 0
   const durationMatch = useMemo(() => parseDurationMatch(step), [step])
   const textStyle = useMemo(
-    () => [styles.editStepText, !hasText && styles.editIngredientPlaceholder],
-    [hasText],
+    () => [
+      styles.stepText,
+      { fontSize: metrics.fontSize, lineHeight: metrics.stepLineHeight },
+      !hasText && styles.editIngredientPlaceholder,
+    ],
+    [hasText, metrics.fontSize, metrics.stepLineHeight],
   )
 
   return (

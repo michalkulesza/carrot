@@ -6,7 +6,7 @@ import type { StructuredIngredient } from '@carrot/shared/utils/ingredientUtils'
 import { lightHaptic } from '../../components/ui/haptics'
 import { palette } from '../../theme'
 import AllergenBadge from './AllergenBadge'
-import { formatEditIngredientQuantity } from './helpers'
+import { formatEditIngredientQuantity, type ReadingMetrics } from './helpers'
 import type { AnchorRef } from './useScrollAnchor'
 import { styles } from './styles'
 
@@ -16,16 +16,19 @@ interface EditIngredientRowProps {
   ingredient: StructuredIngredient
   isLast: boolean
   checking: boolean
+  metrics: ReadingMetrics
   // The amount was changed to something that is not a valid quantity: shown in red.
   qtyInvalid?: boolean
   onPress: (ci: number, ii: number) => void
   anchorRef?: AnchorRef
 }
 
-const CHEVRON_SIZE = 13
+const CHEVRON_SIZE = 11
 
-const EditIngredientRow = ({ ci, ii, ingredient, isLast, checking, qtyInvalid = false, onPress, anchorRef }: EditIngredientRowProps) => {
+// Lays out exactly like the read IngredientRow (same row, quantity, body and name styles and reading metrics).
+const EditIngredientRow = ({ ci, ii, ingredient, isLast, checking, metrics, qtyInvalid = false, onPress, anchorRef }: EditIngredientRowProps) => {
   const { t } = useTranslation()
+  const { fontSize, ingredientLineHeight } = metrics
 
   const quantity = useMemo(() => formatEditIngredientQuantity(ingredient, t), [ingredient, t])
 
@@ -34,12 +37,19 @@ const EditIngredientRow = ({ ci, ii, ingredient, isLast, checking, qtyInvalid = 
     onPress(ci, ii)
   }, [onPress, ci, ii])
 
-  const rowStyle = useMemo(() => [styles.editIngredientRow, !isLast && styles.ingredientRowDivider], [isLast])
-  const quantityStyle = qtyInvalid ? styles.editIngredientQuantityInvalid : styles.editIngredientQuantity
+  const rowStyle = useMemo(() => [styles.readIngredientRow, !isLast && styles.ingredientRowDivider], [isLast])
+  const quantityStyle = useMemo(
+    () => [
+      styles.readIngredientQuantity,
+      { fontSize, lineHeight: ingredientLineHeight },
+      qtyInvalid && styles.ingredientQuantityInvalid,
+    ],
+    [fontSize, ingredientLineHeight, qtyInvalid],
+  )
   const hasName = ingredient.name.length > 0
   const nameStyle = useMemo(
-    () => [styles.ingredientName, !hasName && styles.editIngredientPlaceholder],
-    [hasName],
+    () => [styles.ingredientName, { fontSize, lineHeight: ingredientLineHeight }, !hasName && styles.editIngredientPlaceholder],
+    [fontSize, ingredientLineHeight, hasName],
   )
   const accessibilityLabel = [quantity, ingredient.name].filter(Boolean).join(' ') || t('recipes.editIngredient')
 
@@ -53,14 +63,16 @@ const EditIngredientRow = ({ ci, ii, ingredient, isLast, checking, qtyInvalid = 
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={t('recipes.editIngredient')}
     >
-      <Text style={quantityStyle} numberOfLines={3}>
-        {quantity}
-      </Text>
-      <View style={styles.editIngredientBody}>
+      <View style={styles.readIngredientLeading}>
+        <Text style={quantityStyle} numberOfLines={3}>
+          {quantity}
+        </Text>
+      </View>
+      <View style={styles.readIngredientBody}>
         <Text style={nameStyle}>{hasName ? ingredient.name : t('recipes.ingredientPlaceholder')}</Text>
         {checking ? <AllergenBadge accessibilityLabel={t('recipes.ingredientChecking')} checking /> : null}
       </View>
-      <View style={styles.editIngredientCol}>
+      <View style={styles.editRowChevron} pointerEvents="none">
         <SymbolView name="chevron.right" size={CHEVRON_SIZE} weight="semibold" tintColor={palette.textTertiary} />
       </View>
     </Pressable>

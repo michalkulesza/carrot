@@ -59,6 +59,7 @@ const DeferredSections = ({
           {editDraft ? (
             <EditStepsSection
               components={editDraft.components}
+              fontSizeIndex={fontSizeIndex}
               onOpenStep={onOpenStep}
               onAddStep={onAddStep}
               registerAnchor={registerAnchor}

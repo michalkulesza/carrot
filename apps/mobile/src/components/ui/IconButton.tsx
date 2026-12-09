@@ -23,6 +23,8 @@ interface IconButtonProps {
 }
 
 const ICON_SIZE = 18
+
+export const ICON_BUTTON_DEFAULT_SIZE = 40
 const PILL_PADDING = 16
 
 const FLAT_BACKGROUNDS = {
@@ -41,7 +43,7 @@ const IconButton = ({
   onPress,
   accessibilityLabel,
   variant = 'control',
-  size = 40,
+  size = ICON_BUTTON_DEFAULT_SIZE,
   disabled,
   loading,
   iconTone,

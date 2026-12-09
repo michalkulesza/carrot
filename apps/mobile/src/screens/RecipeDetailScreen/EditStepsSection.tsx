@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { AppText, SectionHeader } from '../../components/ui'
 import { lightHaptic } from '../../components/ui/haptics'
 import EditStepRow from './EditStepRow'
-import { capitalizeFirst, type EditComponent } from './helpers'
+import { capitalizeFirst, getReadingMetrics, type EditComponent } from './helpers'
 import type { AnchorRef } from './useScrollAnchor'
 import { styles } from './styles'
 
@@ -12,6 +12,7 @@ interface EditStepsSectionProps {
   components: EditComponent[]
   onOpenStep: (ci: number, si: number) => void
   onAddStep: (ci: number) => void
+  fontSizeIndex: number
   registerAnchor?: (key: string) => AnchorRef
 }
 
@@ -46,9 +47,10 @@ const AddStepRow = ({ ci, onAddStep }: AddStepRowProps) => {
   )
 }
 
-const EditStepsSection = ({ components, onOpenStep, onAddStep, registerAnchor }: EditStepsSectionProps) => {
+const EditStepsSection = ({ components, onOpenStep, onAddStep, fontSizeIndex, registerAnchor }: EditStepsSectionProps) => {
   const { t } = useTranslation()
 
+  const metrics = useMemo(() => getReadingMetrics(fontSizeIndex), [fontSizeIndex])
   const groups = useMemo(
     () => components.map((comp, ci) => ({ comp, ci })).filter(({ comp }) => comp.steps.length > 0),
     [components],
@@ -73,6 +75,7 @@ const EditStepsSection = ({ components, onOpenStep, onAddStep, registerAnchor }:
                 ci={ci}
                 si={si}
                 step={step}
+                metrics={metrics}
                 onPress={onOpenStep}
                 anchorRef={registerAnchor?.(`step:${ci}:${si}`)}
               />

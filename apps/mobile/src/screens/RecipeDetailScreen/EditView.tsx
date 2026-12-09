@@ -23,6 +23,7 @@ import TaxonomySection from './TaxonomySection'
 import { styles } from './styles'
 import type { useEditDraft } from './useEditDraft'
 import { ScrollIntoViewContext } from './ScrollIntoViewContext'
+import { useFontSizeIndex } from './useDisplayPrefs'
 import { useEditSections } from './useEditSections'
 import { KEYBOARD_SCROLL_EVENT_THROTTLE, useKeyboardScroll } from './useKeyboardScroll'
 
@@ -109,6 +110,7 @@ const EditView = ({
     setDraft,
   })
 
+  const fontSizeIndex = useFontSizeIndex()
   const keyboardScroll = useKeyboardScroll()
   const scrollContentStyle = { paddingBottom: 40 + insets.bottom }
 
@@ -156,12 +158,14 @@ const EditView = ({
             components={draft.components}
             checkingLines={sections.checkingLines}
             showOriginalUnitsCaption={sections.showOriginalUnitsCaption}
+            fontSizeIndex={fontSizeIndex}
             onNameChange={sections.handleGroupNameChange}
             onOpenIngredient={sections.ingredientSheet.open}
             onAddIngredient={sections.ingredientSheet.addAndOpen}
           />
           <EditStepsSection
             components={draft.components}
+            fontSizeIndex={fontSizeIndex}
             onOpenStep={sections.stepSheet.open}
             onAddStep={sections.stepSheet.addAndOpen}
           />

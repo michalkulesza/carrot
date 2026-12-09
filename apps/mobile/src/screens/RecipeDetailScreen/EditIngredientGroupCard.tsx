@@ -5,7 +5,7 @@ import { AppText, Card } from '../../components/ui'
 import { lightHaptic } from '../../components/ui/haptics'
 import EditIngredientRow from './EditIngredientRow'
 import EditTextInput from './EditTextInput'
-import { isQtyInvalidAndChanged, type EditComponent } from './helpers'
+import { isQtyInvalidAndChanged, type EditComponent, type ReadingMetrics } from './helpers'
 import type { AnchorRef } from './useScrollAnchor'
 import { styles } from './styles'
 
@@ -14,6 +14,7 @@ interface EditIngredientGroupCardProps {
   checkingLines: boolean[] | undefined
   ci: number
   multiComponent: boolean
+  metrics: ReadingMetrics
   onNameChange: (ci: number, name: string) => void
   onOpenIngredient: (ci: number, ii: number) => void
   onAddIngredient: (ci: number) => void
@@ -59,6 +60,7 @@ const EditIngredientGroupCard = ({
   checkingLines,
   ci,
   multiComponent,
+  metrics,
   onNameChange,
   onOpenIngredient,
   onAddIngredient,
@@ -66,7 +68,6 @@ const EditIngredientGroupCard = ({
 }: EditIngredientGroupCardProps) => {
   const { t } = useTranslation()
 
-  const editCardStyle = [styles.groupCard, styles.groupCardEdit]
   const lastIndex = comp.ingredients.length - 1
   const countLabel = t('recipes.ingredientsCount', { count: comp.ingredients.length })
 
@@ -76,12 +77,14 @@ const EditIngredientGroupCard = ({
   }, [onAddIngredient, ci])
 
   return (
-    <Card style={editCardStyle}>
-      <View style={styles.groupHeader}>
-        <GroupTitle ci={ci} name={comp.name} editable={multiComponent} onNameChange={onNameChange} />
-        <AppText variant="meta" tone="textTertiary">
-          {countLabel}
-        </AppText>
+    <Card style={styles.groupCard}>
+      <View style={styles.editGroupHeaderInset}>
+        <View style={styles.groupHeader}>
+          <GroupTitle ci={ci} name={comp.name} editable={multiComponent} onNameChange={onNameChange} />
+          <AppText variant="meta" tone="textTertiary" tabular>
+            {countLabel}
+          </AppText>
+        </View>
       </View>
       <View style={styles.groupBody}>
         {comp.ingredients.map((ingredient, ii) => (
@@ -91,6 +94,7 @@ const EditIngredientGroupCard = ({
             ii={ii}
             ingredient={ingredient}
             isLast={ii === lastIndex}
+            metrics={metrics}
             checking={checkingLines?.[ii] ?? false}
             qtyInvalid={isQtyInvalidAndChanged(ingredient.qty, comp.original_qtys[ii] ?? '')}
             onPress={onOpenIngredient}

@@ -3,6 +3,7 @@ import { memo } from 'react'
 import { View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { AppText, Button, Stepper } from '../../components/ui'
+import DimmedWhileEditing from './DimmedWhileEditing'
 import { styles } from './styles'
 
 interface ServesCookRowProps {
@@ -11,6 +12,8 @@ interface ServesCookRowProps {
   onDecreaseServings: () => void
   onIncreaseServings: () => void
   onOpenCookMode?: () => void
+  // The cook button stays in place (dimmed, inert) so the row keeps its read-mode layout.
+  editing?: boolean
 }
 
 
@@ -20,8 +23,11 @@ const ServesCookRow = ({
   onDecreaseServings,
   onIncreaseServings,
   onOpenCookMode,
+  editing = false,
 }: ServesCookRowProps) => {
   const { t } = useTranslation()
+
+  const cookWrapperStyle = servings === null ? styles.servesCookFill : undefined
 
   return (
     <View style={styles.servesBlock}>
@@ -40,15 +46,17 @@ const ServesCookRow = ({
           />
         ) : null}
         {onOpenCookMode ? (
-          <Button
-            label={t('cookMode.cook')}
-            accessibilityLabel={t('cookMode.start')}
-            icon="play.fill"
-            size="xl"
-            fullWidth={servings === null}
-            disabled={!hasSteps}
-            onPress={onOpenCookMode}
-          />
+          <DimmedWhileEditing active={editing} style={cookWrapperStyle}>
+            <Button
+              label={t('cookMode.cook')}
+              accessibilityLabel={t('cookMode.start')}
+              icon="play.fill"
+              size="xl"
+              fullWidth={servings === null}
+              disabled={!hasSteps}
+              onPress={onOpenCookMode}
+            />
+          </DimmedWhileEditing>
         ) : null}
       </View>
       {onOpenCookMode && !hasSteps ? (

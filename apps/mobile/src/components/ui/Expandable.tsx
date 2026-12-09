@@ -18,6 +18,9 @@ interface ExpandableProps {
 
 const CHEVRON_SIZE = 14
 
+// Width the header's trailing chevron takes (icon plus gap); static look-alikes reserve it to keep content aligned.
+export const EXPANDABLE_TRAILING_WIDTH = CHEVRON_SIZE + space.md
+
 const Expandable = ({
   header,
   expanded,

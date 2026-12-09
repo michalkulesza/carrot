@@ -255,6 +255,7 @@ const RecipePage = ({
                       title={editDraftValue.title}
                       onTitleChange={sections.handleTitleChange}
                       onDeleteRecipe={onDeleteRecipe}
+                      reserveFavouriteSpace
                     />
                   ) : (
                     <TitleBlock recipe={recipe} onToggleFavourite={handleToggleFavourite} onDeleteRecipe={onDeleteRecipe} />
@@ -294,7 +295,8 @@ const RecipePage = ({
                     hasSteps={hasSteps}
                     onDecreaseServings={editDraftValue ? sections.handleDecreaseServings : handleDecreaseServings}
                     onIncreaseServings={editDraftValue ? sections.handleIncreaseServings : handleIncreaseServings}
-                    onOpenCookMode={editDraftValue ? undefined : onOpenCookMode}
+                    onOpenCookMode={onOpenCookMode}
+                    editing={editing}
                   />
                 </View>
                 <DimmedWhileEditing active={editing}>
@@ -314,6 +316,7 @@ const RecipePage = ({
                       components={editDraftValue.components}
                       checkingLines={sections.checkingLines}
                       showOriginalUnitsCaption={sections.showOriginalUnitsCaption}
+                      fontSizeIndex={fontSizeIndex}
                       onNameChange={sections.handleGroupNameChange}
                       onOpenIngredient={sections.ingredientSheet.open}
                       onAddIngredient={sections.ingredientSheet.addAndOpen}

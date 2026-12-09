@@ -14,10 +14,12 @@ interface SectionHeaderProps {
   action?: ReactNode
   count?: string
   topGap?: number
+  // Keeps the row as tall as a trailing control that is absent (so the content below does not shift).
+  trailingMinHeight?: number
   variant?: SectionHeaderVariant
 }
 
-const SectionHeader = ({ title, actionLabel, onAction, actionDisabled, action, count, topGap = sectionGap, variant = 'heading' }: SectionHeaderProps) => {
+const SectionHeader = ({ title, actionLabel, onAction, actionDisabled, action, count, topGap = sectionGap, variant = 'heading', trailingMinHeight }: SectionHeaderProps) => {
   const showAction = Boolean(actionLabel && onAction)
   const caption = variant === 'caption'
   const rowStyle = useMemo(
@@ -35,7 +37,7 @@ const SectionHeader = ({ title, actionLabel, onAction, actionDisabled, action, c
       >
         {title}
       </AppText>
-      <View style={styles.trailing}>
+      <View style={[styles.trailing, trailingMinHeight !== undefined && { minHeight: trailingMinHeight }]}>
         {count ? (
           <AppText variant="meta" tone="textTertiary">
             {count}

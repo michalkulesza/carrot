@@ -12,17 +12,23 @@ const FONT_SIZE_QUERY_KEY = ['recipe-font-size-index']
 
 const readFontSizeIndex = async () => parseFontSizeIndex(await AsyncStorage.getItem(FONT_SIZE_STORAGE_KEY))
 
+export const useFontSizeIndex = () => {
+  const { data: fontSizeIndex = DEFAULT_FONT_SIZE_INDEX } = useQuery({
+    queryKey: FONT_SIZE_QUERY_KEY,
+    queryFn: readFontSizeIndex,
+    staleTime: Infinity,
+  })
+
+  return fontSizeIndex
+}
+
 export const useDisplayPrefs = () => {
   const { enabled: keepScreenOn, setEnabled: setKeepScreenOn } = useCookingMode()
   const isFocused = useIsFocused()
   const isAppActive = useIsAppActive()
   const queryClient = useQueryClient()
 
-  const { data: fontSizeIndex = DEFAULT_FONT_SIZE_INDEX } = useQuery({
-    queryKey: FONT_SIZE_QUERY_KEY,
-    queryFn: readFontSizeIndex,
-    staleTime: Infinity,
-  })
+  const fontSizeIndex = useFontSizeIndex()
 
   useEffect(() => {
     if (isAppActive && isFocused && keepScreenOn) {

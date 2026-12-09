@@ -1,7 +1,6 @@
 import { memo, useCallback, useMemo } from 'react'
-import { View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import { AppText } from '../../components/ui'
+import { MacroStrip, type MacroStripItem } from '../../components/ui'
 import EditTextInput from './EditTextInput'
 import { sanitizeNumber, type EditDraft, type NutritionField } from './helpers'
 import { styles } from './styles'
@@ -11,61 +10,53 @@ interface EditStatsGridProps {
   onChange: (field: NutritionField, value: string) => void
 }
 
-interface StatCellProps {
+interface StatInputProps {
   field: NutritionField
   value: string
-  label: string
   accessibilityLabel: string
-  divider: boolean
   onChange: (field: NutritionField, value: string) => void
 }
 
-const StatCell = ({ field, value, label, accessibilityLabel, divider, onChange }: StatCellProps) => {
+const StatInput = ({ field, value, accessibilityLabel, onChange }: StatInputProps) => {
   const handleChange = useCallback((text: string) => onChange(field, sanitizeNumber(text)), [onChange, field])
 
-  const cellStyle = useMemo(() => [styles.editStatsCell, divider && styles.editStatsCellDivider], [divider])
-
   return (
-    <View style={cellStyle}>
-      <EditTextInput
-        style={styles.editStatsInput}
-        value={value}
-        onChangeText={handleChange}
-        keyboardType="number-pad"
-        returnKeyType="done"
-        autoCorrect={false}
-        maxLength={5}
-        placeholder="–"
-        accessibilityLabel={accessibilityLabel}
-      />
-      <AppText variant="meta" tone="textSecondary" style={styles.editStatsLabel} numberOfLines={1}>
-        {label}
-      </AppText>
-    </View>
+    <EditTextInput
+      style={styles.editStatInput}
+      value={value}
+      onChangeText={handleChange}
+      keyboardType="number-pad"
+      returnKeyType="done"
+      autoCorrect={false}
+      maxLength={5}
+      placeholder="–"
+      accessibilityLabel={accessibilityLabel}
+    />
   )
 }
 
+// The same MacroStrip as the read form, with an input in place of each value.
 const EditStatsGrid = ({ values, onChange }: EditStatsGridProps) => {
   const { t } = useTranslation()
 
-  const cells = useMemo(
-    () => [
-      { field: 'totalTimeMinutes', value: values.totalTimeMinutes, label: t('recipes.totalTime'), accessibilityLabel: t('recipes.totalTimeMinutes') },
-      { field: 'kcal', value: values.kcal, label: t('recipes.colKcal'), accessibilityLabel: t('recipes.kcalPerServing') },
-      { field: 'protein', value: values.protein, label: t('recipes.protein'), accessibilityLabel: t('recipes.proteinPerServing') },
-      { field: 'fat', value: values.fat, label: t('recipes.fat'), accessibilityLabel: t('recipes.fatPerServing') },
-      { field: 'carbs', value: values.carbs, label: t('recipes.carbs'), accessibilityLabel: t('recipes.carbsPerServing') },
-    ] as const,
-    [values, t],
-  )
+  const items = useMemo<MacroStripItem[]>(() => {
+    const cells = [
+      { field: 'totalTimeMinutes', label: t('recipes.totalTime'), accessibilityLabel: t('recipes.totalTimeMinutes') },
+      { field: 'kcal', label: t('recipes.colKcal'), accessibilityLabel: t('recipes.kcalPerServing') },
+      { field: 'protein', label: t('recipes.protein'), accessibilityLabel: t('recipes.proteinPerServing') },
+      { field: 'fat', label: t('recipes.fat'), accessibilityLabel: t('recipes.fatPerServing') },
+      { field: 'carbs', label: t('recipes.carbs'), accessibilityLabel: t('recipes.carbsPerServing') },
+    ] as const
 
-  return (
-    <View style={styles.editStatsCard}>
-      {cells.map((cell, index) => (
-        <StatCell key={cell.field} {...cell} divider={index > 0} onChange={onChange} />
-      ))}
-    </View>
-  )
+    return cells.map(({ field, label, accessibilityLabel }) => ({
+      key: field,
+      label,
+      value: null,
+      valueNode: <StatInput field={field} value={values[field]} accessibilityLabel={accessibilityLabel} onChange={onChange} />,
+    }))
+  }, [values, onChange, t])
+
+  return <MacroStrip items={items} missingValue="–" />
 }
 
 export default memo(EditStatsGrid)
