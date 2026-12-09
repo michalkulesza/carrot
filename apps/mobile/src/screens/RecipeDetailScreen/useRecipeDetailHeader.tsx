@@ -23,6 +23,7 @@ const useViewHeaderItems = ({
   onSharePublicly,
   onEdit,
   editPending,
+  transitioning,
   unitSetting,
   showOriginalUnits,
 }: {
@@ -33,6 +34,7 @@ const useViewHeaderItems = ({
   onSharePublicly: () => void
   onEdit: () => void
   editPending: boolean
+  transitioning: boolean
   unitSetting: string
   showOriginalUnits: boolean
 }) => {
@@ -111,13 +113,14 @@ const useViewHeaderItems = ({
           icon="pencil"
           onPress={onEdit}
           loading={editPending}
+          disabled={transitioning}
           accessibilityLabel={t('common.edit')}
         />
       ),
     }
 
     return recipeActions.length > 0 ? [calendarItem, shareItem, editItem] : [calendarItem, editItem]
-  }, [editPending, handleMenuAction, handleMenuClose, onEdit, onOpenMealPlanSheet, recipeActions, t])
+  }, [editPending, transitioning, handleMenuAction, handleMenuClose, onEdit, onOpenMealPlanSheet, recipeActions, t])
 }
 
 export const useRecipeDetailHeader = ({
@@ -130,6 +133,7 @@ export const useRecipeDetailHeader = ({
   handleSaveEdit,
   editDirty,
   editSaving,
+  transitioning,
   handleOpenMealPlanSheet,
   households,
   handlePressRecipeAction,
@@ -146,6 +150,7 @@ export const useRecipeDetailHeader = ({
   handleSaveEdit: () => void
   editDirty: boolean
   editSaving: boolean
+  transitioning: boolean
   handleOpenMealPlanSheet: () => void
   households: HouseholdOut[]
   handlePressRecipeAction: ({ nativeEvent }: { nativeEvent: { event: string } }) => void
@@ -173,6 +178,7 @@ export const useRecipeDetailHeader = ({
     onSharePublicly: handleSharePublicly,
     onEdit: handleEdit,
     editPending,
+    transitioning,
     unitSetting,
     showOriginalUnits,
   })
@@ -183,6 +189,7 @@ export const useRecipeDetailHeader = ({
         t,
         dirty: editDirty,
         saveDisabled: !editDirty || editSaving,
+        transitioning,
         onCancel: handleCancelPress,
         onSave: handleSavePress,
       })
@@ -205,6 +212,7 @@ export const useRecipeDetailHeader = ({
     editing,
     editDirty,
     editSaving,
+    transitioning,
     handleCancelPress,
     handleSavePress,
     t,

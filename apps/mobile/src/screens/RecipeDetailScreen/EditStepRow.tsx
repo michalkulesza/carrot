@@ -4,6 +4,7 @@ import { SymbolView } from 'expo-symbols'
 import { useTranslation } from 'react-i18next'
 import { lightHaptic } from '../../components/ui/haptics'
 import { palette } from '../../theme'
+import type { AnchorRef } from './useScrollAnchor'
 import { styles } from './styles'
 
 interface EditStepRowProps {
@@ -11,13 +12,14 @@ interface EditStepRowProps {
   si: number
   step: string
   onPress: (ci: number, si: number) => void
+  anchorRef?: AnchorRef
 }
 
 const PENCIL_SIZE = 16
 const CIRCLE_STYLE = [styles.stepCircle, styles.editStepCircle]
 const BODY_STYLE = [styles.editStepBody, styles.stepBodySpaced]
 
-const EditStepRow = ({ ci, si, step, onPress }: EditStepRowProps) => {
+const EditStepRow = ({ ci, si, step, onPress, anchorRef }: EditStepRowProps) => {
   const { t } = useTranslation()
 
   const handlePress = useCallback(() => {
@@ -33,6 +35,8 @@ const EditStepRow = ({ ci, si, step, onPress }: EditStepRowProps) => {
 
   return (
     <Pressable
+      ref={anchorRef}
+      collapsable={false}
       onPress={handlePress}
       style={styles.stepRow}
       accessibilityRole="button"

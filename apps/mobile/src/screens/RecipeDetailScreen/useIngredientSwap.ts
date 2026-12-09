@@ -232,6 +232,14 @@ export const useIngredientSwap = ({
 
   const handleDismissSheet = useCallback(() => setBasePlan(null), [])
 
+  // Closes the sheet and drops any in-flight rewrite animations (used when the page leaves read mode).
+  const reset = useCallback(() => {
+    setBasePlan(null)
+    rewriteTimersRef.current.forEach(clearTimeout)
+    rewriteTimersRef.current.clear()
+    setRewrites(NO_REWRITES)
+  }, [])
+
   const handleRetrySubstitute = useCallback(() => {
     const { plan } = latestRef.current
     if (!plan) return
@@ -303,6 +311,7 @@ export const useIngredientSwap = ({
     state,
     actions,
     handleDismissSheet,
+    reset,
     handleConfirmSwap,
     handleRetrySubstitute,
   }

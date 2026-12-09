@@ -27,8 +27,8 @@ import {
   TOGGLE_ORIGINAL_UNITS,
 } from "./useRecipeDetailHeader";
 import { RECIPES_STALE_TIME_MS } from "./helpers";
-import EditView from "./EditView";
-import ReadView from "./ReadView";
+import RecipePage from "./RecipePage";
+import { useRecipePageScroll } from "./useRecipePageScroll";
 import { parseIndexParam } from "../../lib/parseIndexParam";
 import { clearShowOriginalUnits, toggleShowOriginalUnits, useShowOriginalUnits } from "../../lib/originalUnitsOverride";
 import type { StepFocusTarget } from "./useScrollToStep";
@@ -74,6 +74,8 @@ const RecipeDetailScreen = () => {
   const {
     recipes,
     isLoading,
+    isFetching,
+    refetch,
     error,
     toggleFavourite,
     dismissIssue,
@@ -95,6 +97,7 @@ const RecipeDetailScreen = () => {
   const deletedByMeRef = useRef(false);
   const recipeSeenRef = useRef(false);
   const recipeRemovedAlertShownRef = useRef(false);
+  const [missingRefetched, setMissingRefetched] = useState(false);
 
   const { setLastViewed } = useRecentActivityWriters();
 
@@ -150,10 +153,21 @@ const RecipeDetailScreen = () => {
     }
     if (isLoading || error) return
 
+    // Never seen on this screen (e.g. opened from a notification for a just-imported recipe): the cache may be stale.
+    // Refetch once and only redirect once that settles with the recipe still missing.
+    if (!recipeSeenRef.current) {
+      if (isFetching) return
+      if (!missingRefetched) {
+        setMissingRefetched(true)
+        void refetch()
+        return
+      }
+    }
+
     const removedByOthers = recipeSeenRef.current && !deletedByMeRef.current
     if (removedByOthers) handleRecipeRemoved()
     else router.replace('/(tabs)/home')
-  }, [error, isLoading, recipe, router, handleRecipeRemoved])
+  }, [error, isLoading, isFetching, missingRefetched, refetch, recipe, router, handleRecipeRemoved])
   const { selectedServings, setServings } = useRecipeServingPreference(
     recipe?.id,
     recipe?.servings ?? null,
@@ -163,6 +177,8 @@ const RecipeDetailScreen = () => {
     if (updated.servings !== null) setServings(updated.servings);
   }, [setServings]);
 
+  const pageScroll = useRecipePageScroll(insets.top);
+
   const editDraft = useEditDraft({
     recipe,
     recipeId,
@@ -171,6 +187,7 @@ const RecipeDetailScreen = () => {
     t,
     onSaveSuccess: handleEditSaveSuccess,
     onRecipeRemoved: handleRecipeRemoved,
+    runTransition: pageScroll.transition.switchMode,
   });
 
   useEffect(() => () => clearShowOriginalUnits(recipeId), [recipeId]);
@@ -349,6 +366,7 @@ const RecipeDetailScreen = () => {
     handleSaveEdit: editDraft.handleSaveEdit,
     editDirty: editDraft.isDirty,
     editSaving: editDraft.saving,
+    transitioning: pageScroll.transition.transitioning,
     handleOpenMealPlanSheet,
     households,
     handlePressRecipeAction,
@@ -357,7 +375,9 @@ const RecipeDetailScreen = () => {
     showOriginalUnits,
   });
 
-  if (isLoading) {
+  const awaitingMissingRecipe = !recipe && !recipeSeenRef.current && !error && (isFetching || !missingRefetched);
+
+  if (isLoading || awaitingMissingRecipe) {
     return (
       <View style={styles.center}>
         <ActivityIndicator
@@ -384,37 +404,11 @@ const RecipeDetailScreen = () => {
     );
   }
 
-  if (editDraft.editing && editDraft.draft) {
-    const editSource = { mode: 'edit' as const, recipe, onDeleteRecipe: handleDeleteRecipe }
-
-    return (
-      <EditView
-        source={editSource}
-        draft={editDraft.draft}
-        saving={editDraft.saving}
-        insets={insets}
-        handlePickThumbnail={editDraft.handlePickThumbnail}
-        handleNutritionChange={editDraft.handleNutritionChange}
-        handleServingsChange={editDraft.handleServingsChange}
-        updateComp={editDraft.updateComp}
-        setIngredient={editDraft.setIngredient}
-        setIngredientCategory={editDraft.setIngredientCategory}
-        addIngredient={editDraft.addIngredient}
-        removeIngredient={editDraft.removeIngredient}
-        setStep={editDraft.setStep}
-        addStep={editDraft.addStep}
-        removeStep={editDraft.removeStep}
-        setDraft={editDraft.setDraft}
-        setThumbErrored={editDraft.setThumbErrored}
-        uploadingThumb={editDraft.uploadingThumb}
-        thumbErrored={editDraft.thumbErrored}
-      />
-    );
-  }
-
   return (
-    <ReadView
+    <RecipePage
       recipe={recipe}
+      editDraft={editDraft}
+      scroll={pageScroll}
       activeAllergens={activeAllergens}
       selectedServings={selectedServings}
       unitSetting={unitSetting}

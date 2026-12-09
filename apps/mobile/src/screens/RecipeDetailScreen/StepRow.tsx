@@ -7,6 +7,7 @@ import { parseDurationMatch } from '../../context/TimerContext'
 import { palette, useMotion, usePressScale } from '../../theme'
 import { lightHaptic } from '../../components/ui/haptics'
 import type { ReadingMetrics } from './helpers'
+import type { AnchorRef } from './useScrollAnchor'
 import { styles } from './styles'
 import TimerChip from './TimerChip'
 
@@ -25,6 +26,7 @@ interface StepRowProps {
   animateLayout: boolean
   isFocusTarget: boolean
   onFocusRow: (row: View | null) => void
+  anchorRef?: AnchorRef
 }
 
 const CHECK_SIZE = 17
@@ -44,12 +46,20 @@ const StepRow = ({
   animateLayout,
   isFocusTarget,
   onFocusRow,
+  anchorRef,
 }: StepRowProps) => {
   const { t } = useTranslation()
   const { fade, exiting, layout } = useMotion()
   const { animatedStyle, onPressIn, onPressOut } = usePressScale()
 
-  const rootRef = useRef<View>(null)
+  const rootRef = useRef<View | null>(null)
+  const setRoot = useCallback(
+    (node: View | null) => {
+      rootRef.current = node
+      anchorRef?.(node)
+    },
+    [anchorRef],
+  )
 
   useEffect(() => {
     if (isFocusTarget) onFocusRow(rootRef.current)
@@ -79,7 +89,7 @@ const StepRow = ({
   const rowLayout = animateLayout ? layout : undefined
 
   return (
-    <Animated.View ref={rootRef} layout={rowLayout} style={styles.stepRow}>
+    <Animated.View ref={setRoot} collapsable={false} layout={rowLayout} style={styles.stepRow}>
       <View style={styles.stepTimeline}>
         <Pressable
           onPress={handleToggle}

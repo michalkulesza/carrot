@@ -6,6 +6,7 @@ import { lightHaptic } from '../../components/ui/haptics'
 import EditIngredientRow from './EditIngredientRow'
 import EditTextInput from './EditTextInput'
 import type { EditComponent } from './helpers'
+import type { AnchorRef } from './useScrollAnchor'
 import { styles } from './styles'
 
 interface EditIngredientGroupCardProps {
@@ -16,6 +17,7 @@ interface EditIngredientGroupCardProps {
   onNameChange: (ci: number, name: string) => void
   onOpenIngredient: (ci: number, ii: number) => void
   onAddIngredient: (ci: number) => void
+  registerAnchor?: (key: string) => AnchorRef
 }
 
 interface GroupTitleProps {
@@ -60,6 +62,7 @@ const EditIngredientGroupCard = ({
   onNameChange,
   onOpenIngredient,
   onAddIngredient,
+  registerAnchor,
 }: EditIngredientGroupCardProps) => {
   const { t } = useTranslation()
 
@@ -90,6 +93,7 @@ const EditIngredientGroupCard = ({
             isLast={ii === lastIndex}
             checking={checkingLines?.[ii] ?? false}
             onPress={onOpenIngredient}
+            anchorRef={registerAnchor?.(`ing:${ci}:${ii}`)}
           />
         ))}
       </View>

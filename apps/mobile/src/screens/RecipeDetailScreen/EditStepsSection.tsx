@@ -5,12 +5,14 @@ import { AppText, SectionHeader } from '../../components/ui'
 import { lightHaptic } from '../../components/ui/haptics'
 import EditStepRow from './EditStepRow'
 import { capitalizeFirst, type EditComponent } from './helpers'
+import type { AnchorRef } from './useScrollAnchor'
 import { styles } from './styles'
 
 interface EditStepsSectionProps {
   components: EditComponent[]
   onOpenStep: (ci: number, si: number) => void
   onAddStep: (ci: number) => void
+  registerAnchor?: (key: string) => AnchorRef
 }
 
 const SECTION_TOP_GAP = 36
@@ -44,7 +46,7 @@ const AddStepRow = ({ ci, onAddStep }: AddStepRowProps) => {
   )
 }
 
-const EditStepsSection = ({ components, onOpenStep, onAddStep }: EditStepsSectionProps) => {
+const EditStepsSection = ({ components, onOpenStep, onAddStep, registerAnchor }: EditStepsSectionProps) => {
   const { t } = useTranslation()
 
   const groups = useMemo(
@@ -66,7 +68,14 @@ const EditStepsSection = ({ components, onOpenStep, onAddStep }: EditStepsSectio
               </AppText>
             ) : null}
             {comp.steps.map((step, si) => (
-              <EditStepRow key={si} ci={ci} si={si} step={step} onPress={onOpenStep} />
+              <EditStepRow
+                key={si}
+                ci={ci}
+                si={si}
+                step={step}
+                onPress={onOpenStep}
+                anchorRef={registerAnchor?.(`step:${ci}:${si}`)}
+              />
             ))}
           </View>
         ))}

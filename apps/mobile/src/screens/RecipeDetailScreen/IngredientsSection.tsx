@@ -9,6 +9,7 @@ import type { IngredientSwapState } from './IngredientSwapContext'
 import LinkLegend from './LinkLegend'
 import { capitalizeFirst, getReadingMetrics, type IngredientEntry, type IngredientGroup, type UnitView } from './helpers'
 import { useGroceryModeTransition } from './useGroceryRowAnimation'
+import type { AnchorRef } from './useScrollAnchor'
 import { useGroupSelections } from './useGroupSelections'
 
 interface IngredientsSectionProps {
@@ -28,6 +29,7 @@ interface IngredientsSectionProps {
   stagedMount: boolean
   unitView: UnitView
   conversionSetting: 'metric' | 'imperial' | null
+  registerAnchor?: (key: string) => AnchorRef
 }
 
 const SECTION_TOP_GAP = 32
@@ -51,6 +53,7 @@ const IngredientsSection = ({
   stagedMount,
   unitView,
   conversionSetting,
+  registerAnchor,
 }: IngredientsSectionProps) => {
   const { t } = useTranslation()
 
@@ -94,6 +97,7 @@ const IngredientsSection = ({
       metrics={metrics}
       unitView={unitView}
       swapState={swapState}
+      registerAnchor={group.key === ALL_GROUP_KEY ? undefined : registerAnchor}
     />
   )
 

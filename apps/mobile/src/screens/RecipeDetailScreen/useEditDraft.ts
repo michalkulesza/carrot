@@ -20,6 +20,7 @@ export const useEditDraft = ({
   t,
   onSaveSuccess,
   onRecipeRemoved,
+  runTransition,
 }: {
   recipe: RecipeOut | undefined
   recipeId: string
@@ -28,6 +29,8 @@ export const useEditDraft = ({
   t: TFunction
   onSaveSuccess: (updated: RecipeOut) => void
   onRecipeRemoved: () => void
+  // Runs a mode switch with scroll anchoring; returns false (without running) while another switch is in progress.
+  runTransition?: (apply: () => void) => boolean
 }) => {
   const qc = useQueryClient()
 
@@ -81,7 +84,20 @@ export const useEditDraft = ({
   } = useDraftMutators(setDraft)
   const lock = useRecipeEditLock({ api, recipeId, editing, t })
 
-  const handleEdit = useCallback(async () => {
+  const switchMode = useCallback(
+    (apply: () => void) => {
+      if (!runTransition) {
+        apply()
+
+        return true
+      }
+
+      return runTransition(apply)
+    },
+    [runTransition],
+  )
+
+  const enterEditing = useCallback(async (animate: boolean) => {
     if (!recipe || editing || enterPendingRef.current) return
     enterPendingRef.current = true
     backgroundedRef.current = false
@@ -96,29 +112,56 @@ export const useEditDraft = ({
     // The app was backgrounded while the lock request was in flight: don't hold the lock or enter edit mode.
     if (backgroundedRef.current) {
       lock.release()
+
       return
     }
 
-    const initial = buildDraft(recipe)
-    const kept = keptDraftRef.current
-    keptDraftRef.current = null
-    savedSnapshotRef.current = JSON.stringify(initial)
-    if (kept && kept.editVersion !== recipe.edit_version) {
-      Alert.alert(t('recipes.unsavedChangesDiscardedTitle'), t('recipes.unsavedChangesDiscardedMessage'))
+    const applyEnter = () => {
+      // The app was backgrounded while the scroll anchor was captured: don't hold the lock or enter edit mode.
+      if (backgroundedRef.current) {
+        lock.release()
+
+        return
+      }
+
+      const initial = buildDraft(recipe)
+      const kept = keptDraftRef.current
+      keptDraftRef.current = null
+      savedSnapshotRef.current = JSON.stringify(initial)
+      if (kept && kept.editVersion !== recipe.edit_version) {
+        Alert.alert(t('recipes.unsavedChangesDiscardedTitle'), t('recipes.unsavedChangesDiscardedMessage'))
+      }
+      setDraft(kept && kept.editVersion === recipe.edit_version ? kept.draft : initial)
+      setThumbErrored(false)
+      editingRef.current = true
+      setEditing(true)
     }
-    setDraft(kept && kept.editVersion === recipe.edit_version ? kept.draft : initial)
-    setThumbErrored(false)
-    editingRef.current = true
-    setEditing(true)
-  }, [recipe, editing, lock, t, setThumbErrored])
+
+    // The scroll anchor is captured inside the transition, i.e. after the lock was granted, not at tap time.
+    if (animate && switchMode(applyEnter)) return
+    if (animate) {
+      // Another switch is running: don't hold a lock for an edit that cannot start.
+      lock.release()
+
+      return
+    }
+    applyEnter()
+  }, [recipe, editing, lock, t, setThumbErrored, switchMode])
+
+  const handleEdit = useCallback(() => enterEditing(true), [enterEditing])
 
   const exitEditing = useCallback(() => {
     keptDraftRef.current = null
     backgroundAtRef.current = null
     editingRef.current = false
-    setEditing(false)
-    lock.release()
-  }, [lock])
+    // Release the lock together with the state change so a keepalive can't re-take it in between.
+    const apply = () => {
+      setEditing(false)
+      lock.release()
+    }
+    // If another switch is already running, still leave edit mode (without anchoring) rather than stay in it unlocked.
+    if (!switchMode(apply)) apply()
+  }, [lock, switchMode])
 
   const leaveEditingForBackground = useCallback(() => {
     if (!editingRef.current) return
@@ -130,9 +173,11 @@ export const useEditDraft = ({
     Keyboard.dismiss()
     backgroundAtRef.current = null
     editingRef.current = false
-    setEditing(false)
+    // Release right away (the transition's frames may not run while backgrounded); keepalives are already paused.
     lock.release()
-  }, [lock])
+    const apply = () => setEditing(false)
+    if (!switchMode(apply)) apply()
+  }, [lock, switchMode])
 
   // Back in the app within the grace period: re-take the lock and make sure the recipe didn't change meanwhile.
   const resumeAfterBackground = useCallback(async () => {
@@ -210,9 +255,9 @@ export const useEditDraft = ({
   useEffect(() => {
     if (autoEditParam === '1' && recipe && !autoEditAppliedRef.current) {
       autoEditAppliedRef.current = true
-      void handleEdit()
+      void enterEditing(false)
     }
-  }, [autoEditParam, recipe, handleEdit])
+  }, [autoEditParam, recipe, enterEditing])
 
   const isDirty = useMemo(
     () => draft !== null && JSON.stringify(draft) !== savedSnapshotRef.current,

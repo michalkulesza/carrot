@@ -7,6 +7,7 @@ import { lightHaptic } from '../../components/ui/haptics'
 import { palette } from '../../theme'
 import AllergenBadge from './AllergenBadge'
 import { formatEditIngredientQuantity } from './helpers'
+import type { AnchorRef } from './useScrollAnchor'
 import { styles } from './styles'
 
 interface EditIngredientRowProps {
@@ -16,11 +17,12 @@ interface EditIngredientRowProps {
   isLast: boolean
   checking: boolean
   onPress: (ci: number, ii: number) => void
+  anchorRef?: AnchorRef
 }
 
 const CHEVRON_SIZE = 13
 
-const EditIngredientRow = ({ ci, ii, ingredient, isLast, checking, onPress }: EditIngredientRowProps) => {
+const EditIngredientRow = ({ ci, ii, ingredient, isLast, checking, onPress, anchorRef }: EditIngredientRowProps) => {
   const { t } = useTranslation()
 
   const quantity = useMemo(() => formatEditIngredientQuantity(ingredient, t), [ingredient, t])
@@ -40,6 +42,8 @@ const EditIngredientRow = ({ ci, ii, ingredient, isLast, checking, onPress }: Ed
 
   return (
     <Pressable
+      ref={anchorRef}
+      collapsable={false}
       onPress={handlePress}
       style={rowStyle}
       accessibilityRole="button"

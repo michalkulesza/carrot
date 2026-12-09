@@ -1,0 +1,172 @@
+import { useCallback, useEffect, useMemo, useRef, type RefObject } from 'react'
+import type { LayoutChangeEvent, ScrollView, View } from 'react-native'
+import { HERO_HEIGHT } from './styles'
+import { useCancellableWaits } from './useCancellableWaits'
+import { HEADER_HEIGHT } from './useScrollToStep'
+
+const MEASURE_TIMEOUT_MS = 200
+const TOP_ZONE = HERO_HEIGHT / 2
+const RESTORE_FRAMES = 2
+
+// Page sections in top-to-bottom order; used to find a fallback when an anchor row no longer exists.
+const SECTION_ORDER = ['hero', 'title', 'taxonomy', 'stats', 'serves', 'ingredients', 'steps', 'source-notes', 'notes', 'related']
+
+export type AnchorRef = (view: View | null) => void
+
+export type ScrollAnchor = { kind: 'top' } | { kind: 'item'; key: string; screenY: number }
+
+interface Measured {
+  y: number
+  height: number
+}
+
+const isRowKey = (key: string) => key.startsWith('ing:') || key.startsWith('step:')
+
+const sectionOf = (key: string) => {
+  if (key.startsWith('ing:')) return 'ingredients'
+  if (key.startsWith('step:')) return 'steps'
+
+  return key
+}
+
+// Candidate keys to restore to: the item itself, its section, then each preceding section.
+const fallbackKeys = (key: string) => {
+  const section = sectionOf(key)
+  const sectionIndex = SECTION_ORDER.indexOf(section)
+  const preceding = sectionIndex > 0 ? SECTION_ORDER.slice(0, sectionIndex).reverse() : []
+
+  return [...new Set([key, section, ...preceding])]
+}
+
+interface UseScrollAnchorArgs {
+  scrollRef: RefObject<ScrollView | null>
+  offsetRef: RefObject<number>
+  topInset: number
+}
+
+export const useScrollAnchor = ({ scrollRef, offsetRef, topInset }: UseScrollAnchorArgs) => {
+  const { waitFrame } = useCancellableWaits()
+  const viewsRef = useRef(new Map<string, View>())
+  const refCallbacksRef = useRef(new Map<string, AnchorRef>())
+  const generationRef = useRef(0)
+  const contentHeightRef = useRef(0)
+  const viewportHeightRef = useRef(0)
+  const timersRef = useRef(new Set<ReturnType<typeof setTimeout>>())
+
+  useEffect(() => {
+    const timers = timersRef.current
+
+    return () => {
+      timers.forEach((timer) => clearTimeout(timer))
+      timers.clear()
+    }
+  }, [])
+
+  const register = useCallback((key: string): AnchorRef => {
+    const existing = refCallbacksRef.current.get(key)
+    if (existing) return existing
+
+    const callback: AnchorRef = (view) => {
+      if (view) viewsRef.current.set(key, view)
+      else viewsRef.current.delete(key)
+    }
+    refCallbacksRef.current.set(key, callback)
+
+    return callback
+  }, [])
+
+  const measure = useCallback(
+    (view: View) =>
+      new Promise<Measured | null>((resolve) => {
+        const timer = setTimeout(() => {
+          timersRef.current.delete(timer)
+          resolve(null)
+        }, MEASURE_TIMEOUT_MS)
+        timersRef.current.add(timer)
+        view.measureInWindow((_x, y, _width, height) => {
+          clearTimeout(timer)
+          timersRef.current.delete(timer)
+          resolve({ y, height })
+        })
+      }),
+    [],
+  )
+
+  const capture = useCallback(async (): Promise<ScrollAnchor> => {
+    if (offsetRef.current < TOP_ZONE) return { kind: 'top' }
+
+    const viewportTop = topInset + HEADER_HEIGHT
+    const entries = [...viewsRef.current.entries()]
+    const measured = await Promise.all(
+      entries.map(async ([key, view]) => {
+        const result = await measure(view)
+
+        return result ? { key, ...result } : null
+      }),
+    )
+    const visible = measured.filter(
+      (item): item is { key: string; y: number; height: number } =>
+        item !== null && item.height > 0 && item.y + item.height > viewportTop,
+    )
+    const topmost = (items: typeof visible) => items.reduce<(typeof visible)[number] | null>(
+      (best, item) => (best === null || item.y < best.y ? item : best),
+      null,
+    )
+    const pick = topmost(visible.filter((item) => isRowKey(item.key))) ?? topmost(visible)
+
+    return pick ? { kind: 'item', key: pick.key, screenY: pick.y } : { kind: 'top' }
+  }, [offsetRef, topInset, measure])
+
+  const bumpGeneration = useCallback(() => {
+    generationRef.current += 1
+
+    return generationRef.current
+  }, [])
+
+  const restore = useCallback(
+    async (anchor: ScrollAnchor, generation: number) => {
+      for (let frame = 0; frame < RESTORE_FRAMES; frame += 1) await waitFrame()
+      if (generation !== generationRef.current) return
+
+      if (anchor.kind === 'top') {
+        scrollRef.current?.scrollTo({ y: 0, animated: false })
+
+        return
+      }
+
+      let newScreenY: number | null = null
+      for (const key of fallbackKeys(anchor.key)) {
+        const view = viewsRef.current.get(key)
+        if (!view) continue
+
+        const result = await measure(view)
+        if (generation !== generationRef.current) return
+        if (result) {
+          newScreenY = result.y
+          break
+        }
+      }
+      if (newScreenY === null) return
+
+      const maxOffset = Math.max(0, contentHeightRef.current - viewportHeightRef.current)
+      const target = Math.min(maxOffset, Math.max(0, offsetRef.current + (newScreenY - anchor.screenY)))
+      scrollRef.current?.scrollTo({ y: target, animated: false })
+    },
+    [waitFrame, measure, scrollRef, offsetRef],
+  )
+
+  const handleContentSizeChange = useCallback((_width: number, height: number) => {
+    contentHeightRef.current = height
+  }, [])
+
+  const handleLayout = useCallback((event: LayoutChangeEvent) => {
+    viewportHeightRef.current = event.nativeEvent.layout.height
+  }, [])
+
+  return useMemo(
+    () => ({ register, capture, restore, bumpGeneration, handleContentSizeChange, handleLayout }),
+    [register, capture, restore, bumpGeneration, handleContentSizeChange, handleLayout],
+  )
+}
+
+export type ScrollAnchorApi = ReturnType<typeof useScrollAnchor>

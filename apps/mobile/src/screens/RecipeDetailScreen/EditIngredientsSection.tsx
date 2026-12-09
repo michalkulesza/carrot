@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { SectionHeader } from '../../components/ui'
 import EditIngredientGroupCard from './EditIngredientGroupCard'
 import type { EditComponent } from './helpers'
+import type { AnchorRef } from './useScrollAnchor'
 
 interface EditIngredientsSectionProps {
   components: EditComponent[]
@@ -10,6 +11,7 @@ interface EditIngredientsSectionProps {
   onNameChange: (ci: number, name: string) => void
   onOpenIngredient: (ci: number, ii: number) => void
   onAddIngredient: (ci: number) => void
+  registerAnchor?: (key: string) => AnchorRef
 }
 
 const SECTION_TOP_GAP = 32
@@ -20,6 +22,7 @@ const EditIngredientsSection = ({
   onNameChange,
   onOpenIngredient,
   onAddIngredient,
+  registerAnchor,
 }: EditIngredientsSectionProps) => {
   const { t } = useTranslation()
 
@@ -38,6 +41,7 @@ const EditIngredientsSection = ({
           onNameChange={onNameChange}
           onOpenIngredient={onOpenIngredient}
           onAddIngredient={onAddIngredient}
+          registerAnchor={registerAnchor}
         />
       ))}
     </>

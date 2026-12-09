@@ -1,0 +1,195 @@
+import { MAX_SERVINGS, MIN_SERVINGS } from '@carrot/shared/utils/servings'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { trackAllergenCheckingSeen } from '@carrot/shared/analytics'
+import type { RecipeTaxonomy } from '@carrot/shared/taxonomy'
+import type { RecipeOut, ShoppingCategory } from '@carrot/shared/types'
+import type { StructuredIngredient } from '@carrot/shared/utils/ingredientUtils'
+import { getCheckingLines, isIngredientEmpty, type EditDraft } from './helpers'
+import type { useEditDraft } from './useEditDraft'
+import { useItemSheetTarget } from './useItemSheetTarget'
+
+type EditDraftState = ReturnType<typeof useEditDraft>
+
+type EditSectionsArgs = {
+  draft: EditDraft | null
+  // False while the draft is not being edited (recipe page in read mode): open sheets are reset.
+  active: boolean
+  checkingRecipe: RecipeOut | null
+} & Pick<
+  EditDraftState,
+  | 'handleServingsChange'
+  | 'updateComp'
+  | 'setIngredient'
+  | 'setIngredientCategory'
+  | 'addIngredient'
+  | 'removeIngredient'
+  | 'setStep'
+  | 'addStep'
+  | 'removeStep'
+  | 'setDraft'
+>
+
+// Sheet targeting and draft callbacks shared by the edit form on the recipe page and the new-recipe screen.
+export const useEditSections = ({
+  draft,
+  active,
+  checkingRecipe,
+  handleServingsChange,
+  updateComp,
+  setIngredient,
+  setIngredientCategory,
+  addIngredient,
+  removeIngredient,
+  setStep,
+  addStep,
+  removeStep,
+  setDraft,
+}: EditSectionsArgs) => {
+  const draftRef = useRef(draft)
+  const checkingLines = useMemo(() => (checkingRecipe ? getCheckingLines(checkingRecipe) : null), [checkingRecipe])
+  const checkingRecipeId = checkingRecipe?.id
+  const hasCheckingLine = checkingLines?.some((lines) => lines.some(Boolean)) ?? false
+
+  useEffect(() => {
+    if (hasCheckingLine && checkingRecipeId) trackAllergenCheckingSeen(checkingRecipeId, 'line')
+  }, [hasCheckingLine, checkingRecipeId])
+
+  useLayoutEffect(() => {
+    draftRef.current = draft
+  }, [draft])
+
+  const getIngredientCount = useCallback((ci: number) => draftRef.current?.components[ci]?.ingredients.length ?? 0, [])
+  const isIngredientBlank = useCallback((ci: number, ii: number) => {
+    const ingredient = draftRef.current?.components[ci]?.ingredients[ii]
+
+    return !!ingredient && isIngredientEmpty(ingredient)
+  }, [])
+
+  const getStepCount = useCallback((ci: number) => draftRef.current?.components[ci]?.steps.length ?? 0, [])
+  const isStepBlank = useCallback((ci: number, si: number) => {
+    const step = draftRef.current?.components[ci]?.steps[si]
+
+    return step !== undefined && step.trim() === ''
+  }, [])
+
+  const ingredientSheet = useItemSheetTarget({
+    getCount: getIngredientCount,
+    isEmpty: isIngredientBlank,
+    add: addIngredient,
+    remove: removeIngredient,
+  })
+  const stepSheet = useItemSheetTarget({
+    getCount: getStepCount,
+    isEmpty: isStepBlank,
+    add: addStep,
+    remove: removeStep,
+  })
+
+  const resetIngredientSheet = ingredientSheet.reset
+  const resetStepSheet = stepSheet.reset
+  useEffect(() => {
+    if (active) return
+    resetIngredientSheet()
+    resetStepSheet()
+  }, [active, resetIngredientSheet, resetStepSheet])
+
+  const ingredientTarget = ingredientSheet.target
+  const ingredientComponent = ingredientTarget ? draft?.components[ingredientTarget.ci] : undefined
+  const sheetIngredient = ingredientTarget ? ingredientComponent?.ingredients[ingredientTarget.ii] ?? null : null
+  const sheetCategory = ingredientTarget
+    ? ingredientComponent?.shopping_list_categories[ingredientTarget.ii] ?? 'other'
+    : 'other'
+  const canRemoveIngredient = (ingredientComponent?.ingredients.length ?? 0) > 1
+
+  const stepTarget = stepSheet.target
+  const stepComponent = stepTarget ? draft?.components[stepTarget.ci] : undefined
+  const sheetStep = stepTarget ? stepComponent?.steps[stepTarget.ii] ?? null : null
+  const canRemoveStep = (stepComponent?.steps.length ?? 0) > 1
+
+  const servings = Number(draft?.servings) || 0
+  const totalTimeMinutes = draft?.totalTimeMinutes ?? ''
+  const kcal = draft?.kcal ?? ''
+  const protein = draft?.protein ?? ''
+  const fat = draft?.fat ?? ''
+  const carbs = draft?.carbs ?? ''
+  const nutritionValues = useMemo(
+    () => ({ totalTimeMinutes, kcal, protein, fat, carbs }),
+    [totalTimeMinutes, kcal, protein, fat, carbs],
+  )
+
+  const handleTaxonomyChange = useCallback(
+    (taxonomy: RecipeTaxonomy) => setDraft((prev) => prev && { ...prev, taxonomy }),
+    [setDraft],
+  )
+
+  const handleTitleChange = useCallback(
+    (title: string) => setDraft((prev) => prev && { ...prev, title }),
+    [setDraft],
+  )
+
+  const handleGroupNameChange = useCallback(
+    (ci: number, name: string) => updateComp(ci, { name }),
+    [updateComp],
+  )
+
+  const handleDecreaseServings = useCallback(
+    () => handleServingsChange(Math.max(MIN_SERVINGS, servings - 1)),
+    [handleServingsChange, servings],
+  )
+  const handleIncreaseServings = useCallback(
+    () => handleServingsChange(Math.min(MAX_SERVINGS, servings + 1)),
+    [handleServingsChange, servings],
+  )
+
+  const handleSheetIngredientChange = useCallback(
+    (ingredient: StructuredIngredient) => {
+      if (ingredientTarget) setIngredient(ingredientTarget.ci, ingredientTarget.ii, ingredient)
+    },
+    [ingredientTarget, setIngredient],
+  )
+
+  const handleSheetCategoryChange = useCallback(
+    (category: ShoppingCategory) => {
+      if (ingredientTarget) setIngredientCategory(ingredientTarget.ci, ingredientTarget.ii, category)
+    },
+    [ingredientTarget, setIngredientCategory],
+  )
+
+  const handleSheetStepChange = useCallback(
+    (value: string) => {
+      if (stepTarget) setStep(stepTarget.ci, stepTarget.ii, value)
+    },
+    [stepTarget, setStep],
+  )
+
+  return {
+    checkingLines,
+    ingredientSheet,
+    stepSheet,
+    servings,
+    nutritionValues,
+    handleTaxonomyChange,
+    handleTitleChange,
+    handleGroupNameChange,
+    handleDecreaseServings,
+    handleIncreaseServings,
+    ingredientSheetProps: {
+      visible: ingredientTarget !== null,
+      ingredient: sheetIngredient,
+      category: sheetCategory,
+      canRemove: canRemoveIngredient,
+      onChange: handleSheetIngredientChange,
+      onCategoryChange: handleSheetCategoryChange,
+      onRemove: ingredientSheet.handleRemove,
+      onDismiss: ingredientSheet.handleDismiss,
+    },
+    stepSheetProps: {
+      visible: stepTarget !== null,
+      step: sheetStep,
+      canRemove: canRemoveStep,
+      onChange: handleSheetStepChange,
+      onRemove: stepSheet.handleRemove,
+      onDismiss: stepSheet.handleDismiss,
+    },
+  }
+}

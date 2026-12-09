@@ -8,6 +8,7 @@ import IngredientRow from './IngredientRow'
 import type { IngredientGroup, ReadingMetrics, UnitView } from './helpers'
 import { styles } from './styles'
 import type { GroceryModeTransition } from './useGroceryRowAnimation'
+import type { AnchorRef } from './useScrollAnchor'
 
 interface IngredientGroupCardProps {
   group: IngredientGroup
@@ -23,6 +24,7 @@ interface IngredientGroupCardProps {
   lazyBody: boolean
   recipesById: Map<string, RecipeOut>
   swapState: IngredientSwapState
+  registerAnchor?: (key: string) => AnchorRef
 }
 
 const IngredientGroupCard = ({
@@ -39,6 +41,7 @@ const IngredientGroupCard = ({
   lazyBody,
   recipesById,
   swapState,
+  registerAnchor,
 }: IngredientGroupCardProps) => {
   const { t } = useTranslation()
   const [expanded, setExpanded] = useState(defaultExpanded)
@@ -96,6 +99,9 @@ const IngredientGroupCard = ({
               activeAllergens={activeAllergens}
               metrics={metrics}
               unitView={unitView}
+              anchorRef={
+                expanded ? registerAnchor?.(`ing:${entry.componentIndex}:${entry.ingredientIndex}`) : undefined
+              }
             />
           ))}
         </View>

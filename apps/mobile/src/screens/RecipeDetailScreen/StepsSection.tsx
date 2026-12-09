@@ -6,6 +6,7 @@ import { AppText, SectionHeader } from '../../components/ui'
 import { getVariantSteps } from '@carrot/shared/utils/unitConversions'
 import { capitalizeFirst, getReadingMetrics } from './helpers'
 import StepRow from './StepRow'
+import type { AnchorRef } from './useScrollAnchor'
 import type { StepFocusTarget } from './useScrollToStep'
 import { styles } from './styles'
 
@@ -15,11 +16,19 @@ interface StepsSectionProps {
   fontSizeIndex: number
   focusTarget: StepFocusTarget | null
   onFocusRow: (row: View | null) => void
+  registerAnchor?: (key: string) => AnchorRef
 }
 
 const SECTION_TOP_GAP = 36
 
-const StepsSection = ({ recipe, unitMode, fontSizeIndex, focusTarget, onFocusRow }: StepsSectionProps) => {
+const StepsSection = ({
+  recipe,
+  unitMode,
+  fontSizeIndex,
+  focusTarget,
+  onFocusRow,
+  registerAnchor,
+}: StepsSectionProps) => {
   const { t } = useTranslation()
   const [doneKeys, setDoneKeys] = useState<Set<string>>(() => new Set())
   const [animateLayout, setAnimateLayout] = useState(false)
@@ -90,6 +99,7 @@ const StepsSection = ({ recipe, unitMode, fontSizeIndex, focusTarget, onFocusRow
                   animateLayout={animateLayout}
                   isFocusTarget={isFocusTarget}
                   onFocusRow={onFocusRow}
+                  anchorRef={registerAnchor?.(`step:${group.componentIndex}:${stepIndex}`)}
                 />
               )
             })}

@@ -12,7 +12,7 @@ import {
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
-const HERO_HEIGHT = Math.round(SCREEN_WIDTH * (3 / 4));
+export const HERO_HEIGHT = Math.round(SCREEN_WIDTH * (3 / 4));
 
 const SHEET_FIELD_HEIGHT = 50;
 
