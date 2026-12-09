@@ -41,6 +41,7 @@ import { useDrainPendingShareImports } from '../src/hooks/useDrainPendingShareIm
 import { useNotificationReconcile } from '../src/hooks/useNotificationReconcile'
 import { dismissPresentedByCollapseId } from '../src/lib/presentedNotifications'
 import { getNotificationDestination } from '../src/lib/notificationDestination'
+import { getNotificationData } from '../src/lib/notificationData'
 import { TimerProvider } from '../src/context/TimerContext'
 import { HouseholdProvider } from '../src/context/HouseholdContext'
 import { ColorSchemeProvider, useAppLaunch } from '../src/context/ColorSchemeContext'
@@ -228,10 +229,11 @@ function RootLayoutNav() {
 
   useEffect(() => {
     const handleResponse = (response: Notifications.NotificationResponse) => {
-      const { identifier, content } = response.notification.request
+      const { request } = response.notification
+      const { identifier } = request
       if (handledNotificationResponseIdsRef.current.has(identifier)) return
 
-      const destination = getNotificationDestination(content.data as Record<string, unknown> | undefined)
+      const destination = getNotificationDestination(getNotificationData(request))
       if (!destination) return
 
       handledNotificationResponseIdsRef.current.add(identifier)
@@ -239,7 +241,7 @@ function RootLayoutNav() {
     }
 
     const receivedSub = Notifications.addNotificationReceivedListener((notification) => {
-      const data = notification.request.content.data as Record<string, unknown> | undefined
+      const data = getNotificationData(notification.request)
       if (data?.type === 'recipe_imported') void qc.invalidateQueries()
     })
     const responseSub = Notifications.addNotificationResponseReceivedListener(handleResponse)

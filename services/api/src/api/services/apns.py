@@ -127,7 +127,9 @@ async def send_alert(
     aps: dict[str, Any] = {"alert": {"title": title, "body": body}, "sound": "default"}
     if thread_id:
         aps["thread-id"] = thread_id
-    payload = {"aps": aps, **(data or {})}
+    # expo-notifications on iOS only exposes userInfo["body"] as content.data, so nest a copy there;
+    # the top-level keys stay for builds that read the raw payload.
+    payload = {"aps": aps, **(data or {}), "body": dict(data or {})}
     return await _send(device_token, "alert", settings.apns_bundle_id, payload, collapse_id=collapse_id)
 
 

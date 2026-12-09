@@ -60,6 +60,7 @@ async def test_alert_sets_collapse_and_thread_headers(capture_apns):
     assert capture_apns[0]["headers"]["apns-push-type"] == "alert"
     assert capture_apns[0]["payload"]["aps"]["thread-id"] == "imports"
     assert capture_apns[0]["payload"]["type"] == "x"
+    assert capture_apns[0]["payload"]["body"] == {"type": "x"}
 
 
 @pytest.mark.asyncio
