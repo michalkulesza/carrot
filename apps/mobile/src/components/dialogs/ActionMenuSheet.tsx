@@ -57,7 +57,7 @@ const ActionMenuSheet = ({ request, onSettled }: ActionMenuSheetProps) => {
 
   return (
     <AppSheet ref={sheetRef} snapPoints={SNAP_POINTS} enableDynamicSizing={false} onDismiss={handleDismiss}>
-      <BottomSheetScrollView contentContainerStyle={contentStyle}>
+      <BottomSheetScrollView scrollsToTop={false} contentContainerStyle={contentStyle}>
         {request.title ? (
           <AppText variant="bodyLarge" style={styles.title} accessibilityRole="header">
             {request.title}

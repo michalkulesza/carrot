@@ -43,6 +43,7 @@ const DayListScroll = ({
 
   return (
     <BottomSheetScrollView
+    scrollsToTop={false}
       ref={scrollRef}
       style={styles.scroll}
       contentContainerStyle={styles.scrollContent}

@@ -388,6 +388,7 @@ const IngredientEditSheet = ({
       </View>
       {qtyHintShown && qtyInvalid ? <Text style={styles.editSheetQtyHint}>{t('recipes.edit.invalidQuantity')}</Text> : null}
       <ScrollView
+        scrollsToTop={false}
         horizontal
         style={styles.unitChipScroll}
         showsHorizontalScrollIndicator={false}

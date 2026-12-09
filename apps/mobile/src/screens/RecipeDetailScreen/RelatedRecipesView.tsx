@@ -175,7 +175,7 @@ const RelatedRecipesView = ({ recipeId, related, isSaving, editing, onSave }: Re
           </Animated.View>
         ) : (
           <Animated.View key="tiles" entering={entering} exiting={exiting}>
-            <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.relatedRecipesRow}>
+            <ScrollView horizontal scrollsToTop={false} showsHorizontalScrollIndicator={false} contentContainerStyle={styles.relatedRecipesRow}>
               {related.map((recipe) => (
                 <RelatedTile
                   key={recipe.id}

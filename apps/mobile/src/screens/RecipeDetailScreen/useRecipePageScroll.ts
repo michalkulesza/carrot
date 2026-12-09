@@ -9,6 +9,7 @@ export const useRecipePageScroll = (topInset: number) => {
     scrollRef: keyboardScroll.scrollRef,
     offsetRef: keyboardScroll.offsetRef,
     topInset,
+    markProgrammaticScroll: keyboardScroll.markProgrammaticScroll,
   })
   const transition = useModeTransition(anchor)
 

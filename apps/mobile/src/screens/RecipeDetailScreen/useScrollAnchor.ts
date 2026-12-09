@@ -57,9 +57,10 @@ interface UseScrollAnchorArgs {
   scrollRef: RefObject<ScrollView | null>
   offsetRef: RefObject<number>
   topInset: number
+  markProgrammaticScroll?: () => void
 }
 
-export const useScrollAnchor = ({ scrollRef, offsetRef, topInset }: UseScrollAnchorArgs) => {
+export const useScrollAnchor = ({ scrollRef, offsetRef, topInset, markProgrammaticScroll }: UseScrollAnchorArgs) => {
   const { waitFrame } = useCancellableWaits()
   const viewsRef = useRef(new Map<string, View>())
   const refCallbacksRef = useRef(new Map<string, AnchorRef>())
@@ -256,6 +257,7 @@ export const useScrollAnchor = ({ scrollRef, offsetRef, topInset }: UseScrollAnc
       if (generation !== generationRef.current) return
 
       if (anchor.kind === 'top') {
+        markProgrammaticScroll?.()
         scrollRef.current?.scrollTo({ y: 0, animated: false })
         if (__DEV__) console.log('[mode-switch] restore', { anchor, trigger, result: 'top' })
 
@@ -270,6 +272,7 @@ export const useScrollAnchor = ({ scrollRef, offsetRef, topInset }: UseScrollAnc
         return
       }
 
+      markProgrammaticScroll?.()
       scrollRef.current?.scrollTo({ y: resolved.target, animated: false })
       if (__DEV__) {
         console.log('[mode-switch] restore', {
@@ -301,13 +304,16 @@ export const useScrollAnchor = ({ scrollRef, offsetRef, topInset }: UseScrollAnc
                 target: Math.round(next.target),
               })
             }
-            if (Math.abs(drift) > CORRECTION_TOLERANCE_PX) scrollRef.current?.scrollTo({ y: next.target, animated: false })
+            if (Math.abs(drift) > CORRECTION_TOLERANCE_PX) {
+              markProgrammaticScroll?.()
+              scrollRef.current?.scrollTo({ y: next.target, animated: false })
+            }
           })
         }, delay)
         timersRef.current.add(timer)
       })
     },
-    [waitForLayout, resolveTarget, scrollRef, offsetRef],
+    [waitForLayout, resolveTarget, scrollRef, offsetRef, markProgrammaticScroll],
   )
 
   const handleContentSizeChange = useCallback((_width: number, height: number) => {

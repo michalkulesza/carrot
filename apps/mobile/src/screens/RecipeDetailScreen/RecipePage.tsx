@@ -178,6 +178,7 @@ const RecipePage = ({
     offsetRef: keyboardScroll.offsetRef,
     topInset: insets.top,
     focusKey: focusTarget?.key ?? null,
+    markProgrammaticScroll: keyboardScroll.markProgrammaticScroll,
   })
   const swapSheetMounted = useLatchedTrue(swap.plan !== null)
   // The edit sheets mount the first time they open (and unmount on leaving edit mode) so the read -> edit switch stays light.
@@ -204,7 +205,9 @@ const RecipePage = ({
             keyboardShouldPersistTaps="handled"
             keyboardDismissMode={editing ? 'on-drag' : 'interactive'}
             automaticallyAdjustKeyboardInsets={!editing}
+            scrollsToTop
             onScroll={keyboardScroll.handleScroll}
+            {...keyboardScroll.dragHandlers}
             onTouchStart={keyboardScroll.handleTouchStart}
             scrollEventThrottle={KEYBOARD_SCROLL_EVENT_THROTTLE}
             onContentSizeChange={anchor.handleContentSizeChange}

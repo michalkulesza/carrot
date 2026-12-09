@@ -45,7 +45,7 @@ const TaxonomyEditorSheet = ({ sheet, taxonomy, onChange }: TaxonomyEditorSheetP
 
   return (
     <PersistentSheet sheet={sheet} snapPoints={SNAP_POINTS} enableDynamicSizing={false}>
-      <BottomSheetScrollView contentContainerStyle={contentStyle}>
+      <BottomSheetScrollView scrollsToTop={false} contentContainerStyle={contentStyle}>
         <AppText variant="sheetTitle" accessibilityRole="header">
           {t('taxonomy.editTags')}
         </AppText>

@@ -111,6 +111,7 @@ const PersonalRecipePickerView = ({ recipes, isLoading, linkingRecipeId, onSelec
   // Header lives inside the list so BottomSheetFlatList stays the sheet's single scrollable child.
   return (
     <BottomSheetFlatList
+      scrollsToTop={false}
       contentContainerStyle={contentStyle}
       data={isLoading ? [] : filteredRecipes}
       renderItem={renderItem}

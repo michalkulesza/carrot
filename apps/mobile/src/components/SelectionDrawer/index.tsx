@@ -128,6 +128,7 @@ export const SelectionDrawer = <T,>({
         <SearchField value={search.value} onChange={onSearchChange} placeholder={search.placeholder} />
         {chips ? (
           <ScrollView
+            scrollsToTop={false}
             horizontal
             showsHorizontalScrollIndicator={false}
             keyboardShouldPersistTaps="handled"
@@ -139,6 +140,7 @@ export const SelectionDrawer = <T,>({
         ) : null}
       </View>
       <FlashList
+        scrollsToTop={false}
         data={rows}
         renderItem={renderRow}
         keyExtractor={getRowKey}
