@@ -62,8 +62,8 @@ export const styles = StyleSheet.create({
   editStatInput: { alignSelf: "stretch", textAlign: "center", ...typography.cardTitle, ...typography.tabularNums },
   // Edit rows reuse the read row styles (readIngredient*, ingredientName, stepText...) so both modes lay out identically.
   ingredientQuantityInvalid: { color: palette.error },
-  // The row chevron sits in the card's right padding so the text keeps the read-mode width.
-  editRowChevron: { position: "absolute", right: -12, top: 0, bottom: 0, width: 12, alignItems: "center", justifyContent: "center" },
+  // The row chevron is pinned to the row's right edge (its divider end). Edit row bodies reserve space for it.
+  editRowChevron: { position: "absolute", right: 0, top: 0, bottom: 0, width: 12, alignItems: "center", justifyContent: "center" },
   editGroupHeaderInset: { paddingRight: EXPANDABLE_TRAILING_WIDTH },
   // Same footprint as the favourite button, so the title wraps at the read-mode width.
   favouriteSpacer: { width: ICON_BUTTON_DEFAULT_SIZE },

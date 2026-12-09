@@ -25,8 +25,12 @@ interface EditIngredientRowProps {
 }
 
 const CHEVRON_SIZE = 11
+// Chevron box width (see styles.editRowChevron) plus a gap, so long names never run under it.
+const CHEVRON_BOX_WIDTH = 12
+const CHEVRON_GAP = 8
 // Same leading width as the read row (its grocery animation sets this width too).
 const LEADING_STYLE = [styles.readIngredientLeading, { width: READ_LEADING_WIDTH }]
+const EDIT_BODY_STYLE = [styles.readIngredientBody, { paddingRight: CHEVRON_BOX_WIDTH + CHEVRON_GAP }]
 
 // Lays out exactly like the read IngredientRow (same row, quantity, body and name styles and reading metrics).
 const EditIngredientRow = ({ ci, ii, ingredient, isLast, checking, metrics, qtyInvalid = false, onPress, anchorRef }: EditIngredientRowProps) => {
@@ -71,7 +75,7 @@ const EditIngredientRow = ({ ci, ii, ingredient, isLast, checking, metrics, qtyI
           {quantity}
         </Text>
       </View>
-      <View style={styles.readIngredientBody}>
+      <View style={EDIT_BODY_STYLE}>
         <Text style={nameStyle}>{hasName ? ingredient.name : t('recipes.ingredientPlaceholder')}</Text>
         {checking ? <AllergenBadge accessibilityLabel={t('recipes.ingredientChecking')} checking /> : null}
       </View>
