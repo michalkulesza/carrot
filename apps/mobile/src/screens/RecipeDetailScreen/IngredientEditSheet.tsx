@@ -1,18 +1,25 @@
-import { memo, useCallback, useRef } from 'react'
+import { memo, useCallback, useMemo, useRef } from 'react'
 import { Pressable, ScrollView, Text, View, type StyleProp, type TextStyle, type ViewStyle } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import { SHOPPING_CATEGORIES, UNITS, type ShoppingCategory } from '@carrot/shared/types'
+import { SHOPPING_CATEGORIES, UNITS, type ShoppingCategory, type UnitSystem } from '@carrot/shared/types'
 import type { StructuredIngredient } from '@carrot/shared/utils/ingredientUtils'
 import { lightHaptic } from '../../components/ui/haptics'
 import EditSheet from './EditSheet'
 import EditSheetInput from './EditSheetInput'
+import { createUnitTranslator, splitIngredient } from './helpers'
 import { styles } from './styles'
+import { toIngredientLine, useUnitPreview, type StoredVariants, type UnitPreviewState } from './useUnitPreview'
 
 interface IngredientEditSheetProps {
   visible: boolean
   ingredient: StructuredIngredient | null
   category: ShoppingCategory
   canRemove: boolean
+  // The user's unit system for this recipe ('original' hides the "Displays as" row).
+  unitMode: UnitSystem
+  sourceUrl: string | null
+  // Stored variants of the edited ingredient's component, by original line; null when the recipe has none.
+  storedVariants: StoredVariants | null
   onChange: (ingredient: StructuredIngredient) => void
   onCategoryChange: (category: ShoppingCategory) => void
   onRemove: () => void
@@ -80,6 +87,34 @@ const AisleChip = ({ category, label, selected, onSelect }: AisleChipProps) => {
   )
 }
 
+interface DisplaysAsValueProps {
+  preview: UnitPreviewState
+  quantity: string
+  name: string
+  convertingLabel: string
+  failedLabel: string
+}
+
+const DisplaysAsValue = ({ preview, quantity, name, convertingLabel, failedLabel }: DisplaysAsValueProps) => {
+  if (preview.kind === 'converting') return <Text style={styles.displaysAsStatus}>{convertingLabel}</Text>
+  if (preview.kind === 'failed') return <Text style={styles.displaysAsStatus}>{failedLabel}</Text>
+  if (preview.kind === 'hidden') return null
+
+  return (
+    <View style={styles.displaysAsLine}>
+      {preview.variant.conversion ? (
+        <View style={styles.displaysAsChip}>
+          <Text style={styles.displaysAsApprox}>≈</Text>
+          <Text style={styles.displaysAsChipText}>{quantity}</Text>
+        </View>
+      ) : (
+        <Text style={styles.displaysAsText}>{quantity}</Text>
+      )}
+      <Text style={styles.displaysAsName}>{name}</Text>
+    </View>
+  )
+}
+
 const EMPTY_INGREDIENT: StructuredIngredient = { qty: '', unit: '', name: '' }
 
 const IngredientEditSheet = ({
@@ -87,6 +122,9 @@ const IngredientEditSheet = ({
   ingredient,
   category,
   canRemove,
+  unitMode,
+  sourceUrl,
+  storedVariants,
   onChange,
   onCategoryChange,
   onRemove,
@@ -97,6 +135,17 @@ const IngredientEditSheet = ({
   if (ingredient) lastIngredientRef.current = ingredient
 
   const shown = ingredient ?? lastIngredientRef.current
+
+  // Hooks run here, outside EditSheet: its children are portaled above the API client provider.
+  const preview = useUnitPreview({
+    active: visible && ingredient !== null,
+    line: toIngredientLine(shown),
+    mode: unitMode,
+    sourceUrl,
+    stored: storedVariants,
+  })
+  const previewLine = preview.kind === 'converted' ? preview.variant.line : ''
+  const previewParts = useMemo(() => splitIngredient(previewLine, createUnitTranslator(t)), [previewLine, t])
 
   const handleQtyChange = useCallback((qty: string) => onChange({ ...shown, qty }), [onChange, shown])
   const handleNameChange = useCallback((name: string) => onChange({ ...shown, name }), [onChange, shown])
@@ -150,6 +199,18 @@ const IngredientEditSheet = ({
           <UnitChip key={unit} unit={unit} label={t(`units.${unit}`)} selected={shown.unit === unit} onSelect={handleUnitSelect} />
         ))}
       </ScrollView>
+      {preview.kind !== 'hidden' ? (
+        <View style={styles.displaysAsBlock}>
+          <Text style={styles.aisleLabel}>{t('recipes.edit.displaysAs')}</Text>
+          <DisplaysAsValue
+            preview={preview}
+            quantity={previewParts.quantity}
+            name={previewParts.name}
+            convertingLabel={t('recipes.edit.converting')}
+            failedLabel={t('recipes.edit.cantConvert')}
+          />
+        </View>
+      ) : null}
       <Text style={styles.aisleLabel}>{t('recipes.shoppingAisle')}</Text>
       <View style={styles.aisleChips}>
         {SHOPPING_CATEGORIES.map((option) => (

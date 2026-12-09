@@ -301,6 +301,12 @@
     "editStep": "Modifier l’étape",
     "qtyPlaceholder": "Qté",
     "shoppingAisle": "Rayon",
+    "edit": {
+      "originalUnits": "Unités d'origine",
+      "displaysAs": "S'affiche comme",
+      "converting": "Conversion…",
+      "cantConvert": "Conversion impossible"
+    },
     "notesEmptyTitle": "Aucune note",
     "notesEmptyHint": "Seul ton foyer les voit",
     "notePlaceholderOpen": "Ajustements, substitutions, l'avis des enfants…"

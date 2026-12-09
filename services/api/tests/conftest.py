@@ -29,3 +29,14 @@ def reset_rate_limits():
     rate_limit.limiter.reset()
     yield
     rate_limit.limiter.reset()
+
+
+@pytest.fixture(autouse=True)
+def no_cup_resolution_or_background_lookup(monkeypatch):
+    """Saves and previews would otherwise query the conversions table and queue real AI lookups."""
+    from unittest.mock import AsyncMock
+
+    from api.services import variant_rebuild
+
+    monkeypatch.setattr(variant_rebuild, "resolve_cup_conversions", AsyncMock(return_value={}))
+    monkeypatch.setattr(variant_rebuild, "schedule_cup_lookup", lambda *_args, **_kwargs: None)

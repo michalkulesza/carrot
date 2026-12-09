@@ -29,6 +29,7 @@ interface DeferredSectionsProps {
   onOpenStep: (ci: number, si: number) => void
   onAddStep: (ci: number) => void
   onDeleteRecipe: () => void
+  canDeleteRecipe: boolean
 }
 
 // The sections below the ingredients; each swaps between its read and edit form in place.
@@ -46,6 +47,7 @@ const DeferredSections = ({
   onOpenStep,
   onAddStep,
   onDeleteRecipe,
+  canDeleteRecipe,
 }: DeferredSectionsProps) => {
   const sourceNotes = recipe.source_notes?.trim()
   const editDraft = editing ? draft : null
@@ -94,7 +96,7 @@ const DeferredSections = ({
           <RelatedRecipesSection recipeId={recipe.id} editing={editing} />
         </View>
       </FadeSection>
-      {editing ? (
+      {editing || canDeleteRecipe ? (
         <View style={styles.editFooter}>
           <DeleteRecipeButton disabled={saving} onPress={onDeleteRecipe} />
         </View>

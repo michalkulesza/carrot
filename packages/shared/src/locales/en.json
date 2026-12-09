@@ -299,6 +299,12 @@
     "editStep": "Edit step",
     "qtyPlaceholder": "Qty",
     "shoppingAisle": "Shopping aisle",
+    "edit": {
+      "originalUnits": "Original units",
+      "displaysAs": "Displays as",
+      "converting": "Converting…",
+      "cantConvert": "Can't convert this"
+    },
     "notesEmptyTitle": "No notes yet",
     "notesEmptyHint": "Only your household sees them",
     "notePlaceholderOpen": "Tweaks, swaps, what the kids thought…"

@@ -301,6 +301,12 @@
     "editStep": "Editar passo",
     "qtyPlaceholder": "Qtd.",
     "shoppingAisle": "Corredor",
+    "edit": {
+      "originalUnits": "Unidades originais",
+      "displaysAs": "Aparece como",
+      "converting": "A converter…",
+      "cantConvert": "Não é possível converter"
+    },
     "notesEmptyTitle": "Ainda sem notas",
     "notesEmptyHint": "Só o teu agregado as vê",
     "notePlaceholderOpen": "Ajustes, trocas, o que os miúdos acharam…"

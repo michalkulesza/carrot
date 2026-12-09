@@ -32,7 +32,7 @@ const EditIngredientRow = ({ ci, ii, ingredient, isLast, checking, onPress, anch
     onPress(ci, ii)
   }, [onPress, ci, ii])
 
-  const rowStyle = useMemo(() => [styles.ingredientRow, !isLast && styles.ingredientRowDivider], [isLast])
+  const rowStyle = useMemo(() => [styles.editIngredientRow, !isLast && styles.ingredientRowDivider], [isLast])
   const hasName = ingredient.name.length > 0
   const nameStyle = useMemo(
     () => [styles.ingredientName, !hasName && styles.editIngredientPlaceholder],
@@ -50,10 +50,10 @@ const EditIngredientRow = ({ ci, ii, ingredient, isLast, checking, onPress, anch
       accessibilityLabel={accessibilityLabel}
       accessibilityHint={t('recipes.editIngredient')}
     >
-      <Text style={styles.ingredientQuantity} numberOfLines={3}>
+      <Text style={styles.editIngredientQuantity} numberOfLines={3}>
         {quantity}
       </Text>
-      <View style={styles.ingredientBody}>
+      <View style={styles.editIngredientBody}>
         <Text style={nameStyle}>{hasName ? ingredient.name : t('recipes.ingredientPlaceholder')}</Text>
         {checking ? <AllergenBadge accessibilityLabel={t('recipes.ingredientChecking')} checking /> : null}
       </View>

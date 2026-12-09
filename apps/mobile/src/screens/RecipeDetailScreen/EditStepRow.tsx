@@ -1,11 +1,11 @@
 import { memo, useCallback, useMemo } from 'react'
 import { Pressable, Text, View } from 'react-native'
-import { SymbolView } from 'expo-symbols'
 import { useTranslation } from 'react-i18next'
 import { lightHaptic } from '../../components/ui/haptics'
-import { palette } from '../../theme'
+import { parseDurationMatch } from '../../context/TimerContext'
 import type { AnchorRef } from './useScrollAnchor'
 import { styles } from './styles'
+import { GhostTimerChip } from './TimerChip'
 
 interface EditStepRowProps {
   ci: number
@@ -15,7 +15,6 @@ interface EditStepRowProps {
   anchorRef?: AnchorRef
 }
 
-const PENCIL_SIZE = 16
 const CIRCLE_STYLE = [styles.stepCircle, styles.editStepCircle]
 const BODY_STYLE = [styles.editStepBody, styles.stepBodySpaced]
 
@@ -28,6 +27,7 @@ const EditStepRow = ({ ci, si, step, onPress, anchorRef }: EditStepRowProps) => 
   }, [onPress, ci, si])
 
   const hasText = step.length > 0
+  const durationMatch = useMemo(() => parseDurationMatch(step), [step])
   const textStyle = useMemo(
     () => [styles.editStepText, !hasText && styles.editIngredientPlaceholder],
     [hasText],
@@ -51,9 +51,11 @@ const EditStepRow = ({ ci, si, step, onPress, anchorRef }: EditStepRowProps) => 
       </View>
       <View style={BODY_STYLE}>
         <Text style={textStyle}>{hasText ? step : t('recipes.stepPlaceholder')}</Text>
-        <View style={styles.editStepPencil}>
-          <SymbolView name="pencil" size={PENCIL_SIZE} weight="semibold" tintColor={palette.textTertiary} />
-        </View>
+        {durationMatch ? (
+          <View style={styles.timerRow}>
+            <GhostTimerChip seconds={durationMatch.seconds} />
+          </View>
+        ) : null}
       </View>
     </Pressable>
   )

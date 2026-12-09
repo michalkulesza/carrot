@@ -64,6 +64,7 @@ interface RecipePageProps {
   onOpenCookMode: () => void
   onDismissIssue: (issueCode: RecipeIssueCode) => Promise<void>
   onDeleteRecipe: () => void
+  canDeleteRecipe: boolean
   mealPlanSheetRef: RefObject<AddToMealPlanSheetHandle | null>
   onRecipeRemoved: () => void
   contentReady: boolean
@@ -96,6 +97,7 @@ const RecipePage = ({
   onOpenCookMode,
   onDismissIssue,
   onDeleteRecipe,
+  canDeleteRecipe,
   mealPlanSheetRef,
   onRecipeRemoved,
   contentReady,
@@ -147,6 +149,8 @@ const RecipePage = ({
     draft,
     active: editing,
     checkingRecipe: editing ? recipe : null,
+    storedRecipe: recipe,
+    unitMode,
     handleServingsChange: editDraft.handleServingsChange,
     updateComp: editDraft.updateComp,
     setIngredient: editDraft.setIngredient,
@@ -180,7 +184,8 @@ const RecipePage = ({
   const toastMessage =
     groceryMode.toastCount !== null ? t('recipes.addedItemsToast', { count: groceryMode.toastCount }) : null
 
-  const readBottomPadding = groceryMode.active ? getGroceryBarClearance(insets.bottom) : insets.bottom
+  const readFooterPadding = canDeleteRecipe ? EDIT_BOTTOM_PADDING : 0
+  const readBottomPadding = groceryMode.active ? getGroceryBarClearance(insets.bottom) : insets.bottom + readFooterPadding
   const scrollContentStyle = { paddingBottom: editing ? EDIT_BOTTOM_PADDING + insets.bottom : readBottomPadding }
   const issueCodes = recipe.issue_codes ?? NO_ISSUES
 
@@ -291,6 +296,7 @@ const RecipePage = ({
                     <EditIngredientsSection
                       components={editDraftValue.components}
                       checkingLines={sections.checkingLines}
+                      showOriginalUnitsCaption={sections.showOriginalUnitsCaption}
                       onNameChange={sections.handleGroupNameChange}
                       onOpenIngredient={sections.ingredientSheet.open}
                       onAddIngredient={sections.ingredientSheet.addAndOpen}
@@ -336,6 +342,7 @@ const RecipePage = ({
                   onOpenStep={sections.stepSheet.open}
                   onAddStep={sections.stepSheet.addAndOpen}
                   onDeleteRecipe={onDeleteRecipe}
+                  canDeleteRecipe={canDeleteRecipe}
                 />
               ) : null}
             </Animated.View>

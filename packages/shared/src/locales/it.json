@@ -301,6 +301,12 @@
     "editStep": "Modifica passaggio",
     "qtyPlaceholder": "Qtà",
     "shoppingAisle": "Reparto",
+    "edit": {
+      "originalUnits": "Unità originali",
+      "displaysAs": "Appare come",
+      "converting": "Conversione…",
+      "cantConvert": "Impossibile convertire"
+    },
     "notesEmptyTitle": "Ancora nessuna nota",
     "notesEmptyHint": "Solo la tua famiglia le vede",
     "notePlaceholderOpen": "Modifiche, sostituzioni, cosa ne hanno pensato i bambini…"

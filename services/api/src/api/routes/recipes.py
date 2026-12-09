@@ -6,6 +6,7 @@ import logging
 import uuid
 from typing import Literal
 from datetime import datetime, timedelta
+from decimal import Decimal
 import secrets
 
 from fastapi import APIRouter, Depends, File, Header, HTTPException, Query, Request, UploadFile
@@ -17,6 +18,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.broadcaster import broadcaster
 from api.config import settings
+from api.rate_limit import Limit, enforce_rate_limit
 from api.database import get_async_session
 from api.models import (
     HouseholdMember,
@@ -41,6 +43,7 @@ from api.models import (
     user_recipe_favourites_table,
 )
 from api.routes.context import get_active_household_id, get_scope_key
+from api.services.ingredient_conversions import US_CUP_ML, CupConversion, cup_ml_for_source
 from api.services.embeddings import _vector_literal, generate_embedding, queue_recipe_embedding
 from api.services.orphan_cleanup import delete_orphan_recipes
 from api.services.thumbnail_cleanup import delete_unreferenced_thumbnail
@@ -48,7 +51,7 @@ from api.services.recipe_edit_locks import recipe_edit_locks
 from api.services.related_recipes import add_related_recipes
 from api.services.monitoring import report_service_failure
 from api.constants import ALLERGENS
-from api.services import allergen_substitutes
+from api.services import allergen_substitutes, variant_rebuild
 from api.services.allergen_keys import (
     EMPTY_FLAG,
     analysis_text,
@@ -68,7 +71,7 @@ from api.services.linked_recipes import (
 )
 from api.services.text_sanitizing import sanitize_recipe
 from api.taxonomy import RecipeTaxonomy, normalize_taxonomy
-from api.showcase_limits import AI_BUCKET, IMPORT_BUCKET, UPLOAD_BUCKET, showcase_quota
+from api.showcase_limits import AI_BUCKET, enforce_for_user, IMPORT_BUCKET, UPLOAD_BUCKET, showcase_quota
 from api.users import User, current_active_user, presence_nickname
 
 router = APIRouter(prefix="/recipes", tags=["recipes"])
@@ -285,40 +288,73 @@ def _only_substitution_toggles(component: SaveComponent, stored: dict) -> bool:
     return True
 
 
+def _substitution_only_components(stored_components: list[dict], new_components: list[SaveComponent]) -> set[int]:
+    # A swap or undo rewrites the affected lines in every variant on the client, so its variants stay valid.
+    return {
+        index for index, component in enumerate(new_components)
+        if index < len(stored_components)
+        and component.ingredients != stored_components[index].get("ingredients", [])
+        and _only_substitution_toggles(component, stored_components[index])
+    }
+
+
+async def _cup_conversions_for_save(
+    stored_components: list[dict], new_components: list[SaveComponent],
+) -> dict[str, CupConversion]:
+    """Table-only (no AI) cup conversions for the lines this save will convert again."""
+    skip = _substitution_only_components(stored_components, new_components)
+    lines = [
+        line for index, component in enumerate(new_components) if index not in skip
+        for line in variant_rebuild.changed_cup_lines(
+            stored_components[index] if index < len(stored_components) else {}, component,
+        )
+    ]
+    return await variant_rebuild.resolve_cup_conversions(lines, allow_llm=False) if lines else {}
+
+
 def _reconcile_component_derivatives(
     stored_components: list[dict],
     new_components: list[SaveComponent],
+    *,
+    cup_conversions: dict[str, CupConversion] | None = None,
+    cup_ml: Decimal = US_CUP_ML,
+    cup_misses: dict[str, str] | None = None,
 ) -> list[SaveComponent]:
+    """Rebuild each component's unit variants per line: unchanged text keeps its stored variant, the rest is converted.
+
+    Cup ingredients missing from `cup_conversions` are added to `cup_misses` as {normalised name: line}."""
+    substitution_only = _substitution_only_components(stored_components, new_components)
     result: list[SaveComponent] = []
     for index, component in enumerate(new_components):
         stored = stored_components[index] if index < len(stored_components) else None
         if stored is None:
-            result.append(component.model_copy(update={"step_ingredient_line": None, "step_ingredient_component": None}))
-            continue
+            updates: dict[str, object] = {"step_ingredient_line": None, "step_ingredient_component": None}
+            stored = {}
+        else:
+            updates = {}
+            if not _step_anchors_still_valid(index, component, stored_components, new_components):
+                updates["step_ingredient_line"] = None
+                updates["step_ingredient_component"] = None
 
-        ingredients_unchanged = component.ingredients == stored.get("ingredients", [])
-        # A swap or undo rewrites the affected lines in every variant on the client, so its variants stay valid.
-        substitution_only = not ingredients_unchanged and _only_substitution_toggles(component, stored)
-        steps_unchanged = component.steps == stored.get("steps", [])
-        updates: dict[str, object] = {}
-
-        for field in (
-            "metric_ingredients", "imperial_ingredients",
-            "metric_ingredient_conversions", "imperial_ingredient_conversions",
-        ):
-            incoming = getattr(component, field)
-            if ingredients_unchanged:
-                updates[field] = incoming or stored.get(field)
-            else:
-                updates[field] = incoming if substitution_only else None
-
-        for field in ("metric_steps", "imperial_steps"):
-            incoming = getattr(component, field)
-            updates[field] = (incoming or stored.get(field)) if steps_unchanged else None
-
-        if not _step_anchors_still_valid(index, component, stored_components, new_components):
-            updates["step_ingredient_line"] = None
-            updates["step_ingredient_component"] = None
+        if index in substitution_only:
+            updates.update({field: getattr(component, field) for field in variant_rebuild.INGREDIENT_FIELDS})
+        else:
+            fields, misses = variant_rebuild.rebuild_ingredients(stored, component.ingredients, cup_conversions, cup_ml)
+            updates.update(fields)
+            if cup_misses is not None:
+                for name, line in misses.items():
+                    cup_misses.setdefault(name, line)
+            # Editing a swapped line replaces the swap: it is converted fresh and loses its "undo".
+            edited_swaps = variant_rebuild.edited_swapped_lines(stored, component)
+            if edited_swaps:
+                updates["ingredient_flags"] = [
+                    flag.model_copy(update={
+                        "substitute_applied": False, "original_display": None,
+                        "original_values": None, "original_conversions": None,
+                    }) if line_index in edited_swaps else flag
+                    for line_index, flag in enumerate(component.ingredient_flags or [])
+                ]
+        updates.update(variant_rebuild.rebuild_steps(stored, component.steps))
 
         result.append(component.model_copy(update=updates))
     return result
@@ -709,6 +745,73 @@ async def stream_recipes(
     )
 
 
+class UnitPreviewRequest(BaseModel):
+    line: str = Field(max_length=500)
+    source_url: str | None = Field(default=None, max_length=2048)
+    resolve: bool = False
+
+
+class UnitPreviewVariant(BaseModel):
+    line: str
+    conversion: dict | None = None
+
+
+class UnitPreviewResponse(BaseModel):
+    status: Literal["converted", "unchanged", "pending", "failed"]
+    metric: UnitPreviewVariant | None = None
+    imperial: UnitPreviewVariant | None = None
+
+
+_UNIT_PREVIEW_LIMIT = Limit(120, 60)
+_UNIT_PREVIEW_RESOLVE_LIMIT = Limit(20, 10 * 60)
+
+
+def _within_rate_limit(key: str, limit: Limit) -> bool:
+    try:
+        enforce_rate_limit((key, (limit,)))
+    except HTTPException:
+        return False
+    return True
+
+
+def _within_showcase_quota(request: Request, user: User) -> bool:
+    try:
+        enforce_for_user(AI_BUCKET, request, user)
+    except HTTPException:
+        return False
+    return True
+
+
+@router.post("/unit-preview", response_model=UnitPreviewResponse)
+async def unit_preview(
+    body: UnitPreviewRequest, request: Request, user: User = Depends(current_active_user),
+) -> UnitPreviewResponse:
+    """How one ingredient line converts in each unit system, using the same converter as a recipe save.
+
+    Over a rate limit this answers `pending` rather than an error, so the editor just keeps its "Converting" state."""
+    if not _within_rate_limit(f"unit-preview:user:{user.id}", _UNIT_PREVIEW_LIMIT):
+        return UnitPreviewResponse(status="pending")
+    resolve = (
+        body.resolve
+        and _within_showcase_quota(request, user)
+        and _within_rate_limit(f"unit-preview-resolve:user:{user.id}", _UNIT_PREVIEW_RESOLVE_LIMIT)
+    )
+
+    line = body.line.strip()
+    conversions = {}
+    if line and variant_rebuild.is_cup_line(line):
+        conversions = await variant_rebuild.resolve_cup_conversions([line], allow_llm=resolve)
+    converted = variant_rebuild.convert_line(line, conversions, cup_ml_for_source(body.source_url))
+
+    metric = UnitPreviewVariant(line=converted.metric_line, conversion=converted.metric_conversion)         if converted.metric_conversion is not None or converted.metric_line != line else None
+    imperial = UnitPreviewVariant(line=converted.imperial_line, conversion=converted.imperial_conversion)         if converted.imperial_conversion is not None or converted.imperial_line != line else None
+    if metric is not None or imperial is not None:
+        return UnitPreviewResponse(status="converted", metric=metric, imperial=imperial)
+    if converted.cup_miss is not None:
+        return UnitPreviewResponse(status="failed" if resolve else "pending")
+    return UnitPreviewResponse(status="unchanged")
+
+
 @router.post("", response_model=RecipeOut, status_code=201)
 async def save_recipe(
     body: RecipeSaveRequest,
@@ -872,8 +975,13 @@ async def update_recipe(
     recipe.source_url = body.source_url
     recipe.notes = body.notes
     recipe.edit_version = recipe.edit_version + 1
-    components = _reconcile_component_derivatives(recipe.components or [], body.components)
     stored_components = recipe.components or []
+    cup_misses: dict[str, str] = {}
+    components = _reconcile_component_derivatives(
+        stored_components, body.components,
+        cup_conversions=await _cup_conversions_for_save(stored_components, body.components),
+        cup_ml=cup_ml_for_source(body.source_url), cup_misses=cup_misses,
+    )
     stored_flags = _StoredFlags(stored_components)
     stored_flags.keep_unchanged_lines(stored_components, components)
     serialized_components = []
@@ -932,6 +1040,7 @@ async def update_recipe(
 
     scope = get_scope_key("recipes", user.id, household_id)
     await broadcaster.publish(scope, {"type": "recipe_changed", "id": str(recipe.id)})
+    variant_rebuild.schedule_cup_lookup(recipe.id, scope, list(cup_misses.values()))
 
     household_ids_map = await _get_household_ids_map(session, [recipe.id])
     viewer_allergens = await _viewer_allergens(session, user, household_id)

@@ -8,6 +8,7 @@ import type { AnchorRef } from './useScrollAnchor'
 interface EditIngredientsSectionProps {
   components: EditComponent[]
   checkingLines: boolean[][] | null
+  showOriginalUnitsCaption?: boolean
   onNameChange: (ci: number, name: string) => void
   onOpenIngredient: (ci: number, ii: number) => void
   onAddIngredient: (ci: number) => void
@@ -19,6 +20,7 @@ const SECTION_TOP_GAP = 32
 const EditIngredientsSection = ({
   components,
   checkingLines,
+  showOriginalUnitsCaption = false,
   onNameChange,
   onOpenIngredient,
   onAddIngredient,
@@ -30,7 +32,11 @@ const EditIngredientsSection = ({
 
   return (
     <>
-      <SectionHeader title={t('recipes.sectionIngredients')} topGap={SECTION_TOP_GAP} />
+      <SectionHeader
+        title={t('recipes.sectionIngredients')}
+        count={showOriginalUnitsCaption ? t('recipes.edit.originalUnits') : undefined}
+        topGap={SECTION_TOP_GAP}
+      />
       {components.map((comp, ci) => (
         <EditIngredientGroupCard
           key={ci}

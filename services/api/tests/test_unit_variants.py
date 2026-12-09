@@ -277,7 +277,7 @@ def save_component(ingredients, **extra):
     return SaveComponent(name="", yield_note="", ingredients=ingredients, steps=[], **extra)
 
 
-def test_save_keeps_stored_metadata_only_while_ingredients_are_unchanged():
+def test_save_keeps_stored_metadata_for_unchanged_lines_and_reconverts_edited_ones():
     entry = {"original_qty": 1.0, "original_unit": "cup", "converted_qty": 235.0,
              "converted_unit": "ml", "kind": "volume", "cup_ml": 236.6}
     stored = [{
@@ -293,12 +293,14 @@ def test_save_keeps_stored_metadata_only_while_ingredients_are_unchanged():
     incoming = _reconcile_component_derivatives(
         stored, [save_component(["1 cup milk"], metric_ingredient_conversions=[{**entry, "converted_qty": 1.0}])],
     )[0]
-    assert incoming.metric_ingredient_conversions == [{**entry, "converted_qty": 1.0}]
+    assert incoming.metric_ingredient_conversions == [entry]
 
-    edited = _reconcile_component_derivatives(stored, [save_component(["2 cups milk"])])[0]
-    assert edited.metric_ingredients is None
-    assert edited.metric_ingredient_conversions is None
-    assert edited.imperial_ingredient_conversions is None
+    edited = _reconcile_component_derivatives(
+        stored, [save_component(["2 cups milk"])], cup_conversions=CONVERSIONS, cup_ml=Decimal("236.6"),
+    )[0]
+    assert edited.metric_ingredients == ["475 ml milk"]
+    assert edited.metric_ingredient_conversions[0]["original_qty"] == 2.0
+    assert edited.imperial_ingredient_conversions == [None]
 
 
 def test_save_keeps_client_variants_and_metadata_for_a_substitution_toggle():
@@ -326,8 +328,9 @@ def test_save_keeps_client_variants_and_metadata_for_a_substitution_toggle():
 
     edited_without_toggle = _reconcile_component_derivatives(stored, [save_component(
         ["2 cups milk", "1 cup flour"], ingredient_flags=stored[0]["ingredient_flags"],
-    )])[0]
-    assert edited_without_toggle.metric_ingredient_conversions is None
+    )], cup_conversions=CONVERSIONS)[0]
+    assert edited_without_toggle.metric_ingredient_conversions[0]["original_qty"] == 2.0
+    assert edited_without_toggle.metric_ingredient_conversions[1] == entry
 
 
 def test_name_normalisation_folds_punctuation_variants():

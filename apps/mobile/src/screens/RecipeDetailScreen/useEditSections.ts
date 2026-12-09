@@ -2,11 +2,13 @@ import { MAX_SERVINGS, MIN_SERVINGS } from '@carrot/shared/utils/servings'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { trackAllergenCheckingSeen } from '@carrot/shared/analytics'
 import type { RecipeTaxonomy } from '@carrot/shared/taxonomy'
-import type { RecipeOut, ShoppingCategory } from '@carrot/shared/types'
+import type { RecipeOut, ShoppingCategory, UnitSystem } from '@carrot/shared/types'
+import { hasIngredientConversions } from '@carrot/shared/utils/unitConversions'
 import type { StructuredIngredient } from '@carrot/shared/utils/ingredientUtils'
 import { getCheckingLines, isIngredientEmpty, type EditDraft } from './helpers'
 import type { useEditDraft } from './useEditDraft'
 import { useItemSheetTarget } from './useItemSheetTarget'
+import { buildStoredVariants } from './useUnitPreview'
 
 type EditDraftState = ReturnType<typeof useEditDraft>
 
@@ -15,6 +17,10 @@ type EditSectionsArgs = {
   // False while the draft is not being edited (recipe page in read mode): open sheets are reset.
   active: boolean
   checkingRecipe: RecipeOut | null
+  // The recipe being edited (null on the new-recipe screen, which has no stored lines or conversions).
+  storedRecipe: RecipeOut | null
+  // The reader's unit system for this recipe: 'original' hides the unit preview and caption.
+  unitMode: UnitSystem
 } & Pick<
   EditDraftState,
   | 'handleServingsChange'
@@ -34,6 +40,8 @@ export const useEditSections = ({
   draft,
   active,
   checkingRecipe,
+  storedRecipe,
+  unitMode,
   handleServingsChange,
   updateComp,
   setIngredient,
@@ -99,6 +107,13 @@ export const useEditSections = ({
   const sheetCategory = ingredientTarget
     ? ingredientComponent?.shopping_list_categories[ingredientTarget.ii] ?? 'other'
     : 'other'
+  const storedComponents = storedRecipe?.components
+  const storedVariants = useMemo(
+    () => (storedComponents ? buildStoredVariants(storedComponents, unitMode) : null),
+    [storedComponents, unitMode],
+  )
+  const showOriginalUnitsCaption =
+    unitMode !== 'original' && !!storedComponents && hasIngredientConversions(storedComponents, unitMode)
   const canRemoveIngredient = (ingredientComponent?.ingredients.length ?? 0) > 1
 
   const stepTarget = stepSheet.target
@@ -164,6 +179,7 @@ export const useEditSections = ({
 
   return {
     checkingLines,
+    showOriginalUnitsCaption,
     ingredientSheet,
     stepSheet,
     servings,
@@ -178,6 +194,9 @@ export const useEditSections = ({
       ingredient: sheetIngredient,
       category: sheetCategory,
       canRemove: canRemoveIngredient,
+      unitMode,
+      sourceUrl: storedRecipe?.source_url ?? null,
+      storedVariants: ingredientTarget ? storedVariants?.[ingredientTarget.ci] ?? null : null,
       onChange: handleSheetIngredientChange,
       onCategoryChange: handleSheetCategoryChange,
       onRemove: ingredientSheet.handleRemove,

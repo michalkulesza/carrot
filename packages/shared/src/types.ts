@@ -118,6 +118,25 @@ export interface IngredientConversion {
   cup_ml: number | null;
 }
 
+export interface UnitPreviewRequest {
+  line: string;
+  source_url?: string | null;
+  resolve?: boolean;
+}
+
+export type UnitPreviewStatus = 'converted' | 'unchanged' | 'pending' | 'failed';
+
+export interface UnitPreviewVariant {
+  line: string;
+  conversion: IngredientConversion | null;
+}
+
+export interface UnitPreviewResponse {
+  status: UnitPreviewStatus;
+  metric: UnitPreviewVariant | null;
+  imperial: UnitPreviewVariant | null;
+}
+
 export interface RecipeComponent {
   role: string;
   name: string | null;

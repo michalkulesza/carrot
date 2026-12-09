@@ -404,6 +404,9 @@ const RecipeDetailScreen = () => {
     );
   }
 
+  const canDeleteRecipe =
+    recipe.author_id === user?.id || (!!activeHouseholdId && recipe.household_ids.includes(activeHouseholdId))
+
   return (
     <RecipePage
       recipe={recipe}
@@ -426,6 +429,7 @@ const RecipeDetailScreen = () => {
       onOpenCookMode={handleOpenCookMode}
       onDismissIssue={handleDismissIssue}
       onDeleteRecipe={handleDeleteRecipe}
+      canDeleteRecipe={canDeleteRecipe}
       mealPlanSheetRef={mealPlanSheetRef}
       onRecipeRemoved={handleRecipeRemoved}
       contentReady={contentReady}

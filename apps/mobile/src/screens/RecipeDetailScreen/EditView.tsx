@@ -1,7 +1,10 @@
 import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native'
+import { useShowOriginalUnits } from '../../lib/originalUnitsOverride'
 import HiddenTopEdgeEffect from '../../components/HiddenTopEdgeEffect'
 import type { EdgeInsets } from 'react-native-safe-area-context'
+import { usePreferences } from '@carrot/shared/hooks/usePreferences'
 import type { RecipeOut } from '@carrot/shared/types'
+import { resolveUnitMode } from '@carrot/shared/utils/unitConversions'
 import DeleteRecipeButton from './DeleteRecipeButton'
 import EditHero from './EditHero'
 import EditIngredientsSection from './EditIngredientsSection'
@@ -83,10 +86,14 @@ const EditView = ({
   uploadingThumb,
   thumbErrored,
 }: EditViewProps) => {
+  const { preferences } = usePreferences()
+  const showOriginalUnits = useShowOriginalUnits(source.mode === 'edit' ? source.recipe.id : '')
   const sections = useEditSections({
     draft,
     active: true,
     checkingRecipe: source.mode === 'edit' ? source.recipe : null,
+    storedRecipe: source.mode === 'edit' ? source.recipe : null,
+    unitMode: resolveUnitMode(preferences?.unit_system ?? 'metric', showOriginalUnits),
     handleServingsChange,
     updateComp,
     setIngredient,
@@ -145,6 +152,7 @@ const EditView = ({
           <EditIngredientsSection
             components={draft.components}
             checkingLines={sections.checkingLines}
+            showOriginalUnitsCaption={sections.showOriginalUnitsCaption}
             onNameChange={sections.handleGroupNameChange}
             onOpenIngredient={sections.ingredientSheet.open}
             onAddIngredient={sections.ingredientSheet.addAndOpen}

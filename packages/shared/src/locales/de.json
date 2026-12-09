@@ -299,6 +299,12 @@
     "editStep": "Schritt bearbeiten",
     "qtyPlaceholder": "Menge",
     "shoppingAisle": "Supermarktabteilung",
+    "edit": {
+      "originalUnits": "Originaleinheiten",
+      "displaysAs": "Wird angezeigt als",
+      "converting": "Wird umgerechnet…",
+      "cantConvert": "Kann nicht umgerechnet werden"
+    },
     "notesEmptyTitle": "Noch keine Notizen",
     "notesEmptyHint": "Nur dein Haushalt sieht sie",
     "notePlaceholderOpen": "Anpassungen, Austausch, was die Kinder meinten…"

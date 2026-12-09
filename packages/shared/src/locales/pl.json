@@ -315,6 +315,12 @@
     "editStep": "Edytuj krok",
     "qtyPlaceholder": "Ilość",
     "shoppingAisle": "Dział w sklepie",
+    "edit": {
+      "originalUnits": "Oryginalne jednostki",
+      "displaysAs": "Wyświetla się jako",
+      "converting": "Przeliczanie…",
+      "cantConvert": "Nie można przeliczyć"
+    },
     "notesEmptyTitle": "Brak notatek",
     "notesEmptyHint": "Widzi je tylko Twoje gospodarstwo",
     "notePlaceholderOpen": "Poprawki, zamienniki, co powiedziały dzieci…"

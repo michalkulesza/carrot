@@ -301,6 +301,12 @@
     "editStep": "Editar paso",
     "qtyPlaceholder": "Cant.",
     "shoppingAisle": "Pasillo",
+    "edit": {
+      "originalUnits": "Unidades originales",
+      "displaysAs": "Se muestra como",
+      "converting": "Convirtiendo…",
+      "cantConvert": "No se puede convertir"
+    },
     "notesEmptyTitle": "Aún no hay notas",
     "notesEmptyHint": "Solo tu hogar las ve",
     "notePlaceholderOpen": "Ajustes, cambios, lo que opinaron los niños…"
