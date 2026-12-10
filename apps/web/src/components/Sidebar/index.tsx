@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import {
   Book,
   Calendar,
-  HelpCircle,
   Home,
   Plus,
   Settings,
@@ -18,6 +17,7 @@ import { useHousehold } from '../../context/HouseholdContext'
 import { useSidebarFold } from '../../context/SidebarFoldContext'
 import ActivityCards from './ActivityCards'
 import type { ImportActions } from './ActivityCards/ImportsCard'
+import HelpMenu from './HelpMenu'
 import HouseholdButtonSkeleton from './HouseholdButtonSkeleton'
 import HouseholdCard from './HouseholdCard'
 import HouseholdDropdown from './HouseholdDropdown'
@@ -171,12 +171,7 @@ const Sidebar = ({
         {!isLoadingHouseholds && !isGated && !hideNextMeal && (
           <NextMealCard compact={folded} />
         )}
-        <SidebarLink
-          label={t('nav.helpFeedback')}
-          Icon={HelpCircle}
-          folded={folded}
-          compact
-        />
+        <HelpMenu folded={folded} />
         <SidebarUserRow folded={folded} />
       </div>
 

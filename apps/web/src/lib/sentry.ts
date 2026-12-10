@@ -23,7 +23,7 @@ const sentryOptions: Sentry.BrowserOptions = {
       matchRoutes,
     }),
     Sentry.feedbackIntegration({
-      autoInject: true,
+      autoInject: false,
       showName: false,
       showEmail: false,
       useSentryUser: { email: 'email' },
@@ -33,6 +33,30 @@ const sentryOptions: Sentry.BrowserOptions = {
   ],
 }
 
+const PHONE_QUERY = '(max-width: 767px)'
+
+/** The floating feedback button only shows below `md`, where there is no sidebar Help menu. */
+const syncFeedbackWidget = (): void => {
+  const feedback = Sentry.getFeedback()
+  if (!feedback) return
+
+  const query = window.matchMedia(PHONE_QUERY)
+  let widget: ReturnType<typeof feedback.createWidget> | null = null
+
+  const sync = () => {
+    if (query.matches && !widget) {
+      widget = feedback.createWidget()
+    } else if (!query.matches && widget) {
+      widget.removeFromDom()
+      widget = null
+    }
+  }
+
+  sync()
+  query.addEventListener('change', sync)
+}
+
 export const initSentry = (): void => {
   Sentry.init(sentryOptions)
+  syncFeedbackWidget()
 }
