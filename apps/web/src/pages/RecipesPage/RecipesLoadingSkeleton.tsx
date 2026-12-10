@@ -1,10 +1,12 @@
+import { GRID_CLASS } from './RecipeGrid/helpers'
+
 const MOBILE_SKELETON_ROWS = [1, 2, 3]
 const LIST_SKELETON_ROWS = [1, 2, 3, 4, 5, 6]
 const GRID_SKELETON_CARDS = [1, 2, 3, 4, 5, 6, 7, 8]
 
-// Mirrors the Recipes table columns: RECIPE, TIME, SERVES, KCAL, MACROS, BY.
+// Mirrors the Recipes table (components/RecipesTable/helpers.ts): RECIPE, TIME, SERVES, KCAL, MACROS, BY, actions.
 const LIST_COLUMNS =
-  'grid grid-cols-[minmax(0,1fr)_72px_72px_72px_150px_96px] items-center gap-4'
+  'grid grid-cols-[minmax(260px,1fr)_90px_80px_80px_170px_70px_96px] items-center gap-3'
 
 const Bar = ({ className }: { className: string }) => (
   <div
@@ -13,12 +15,10 @@ const Bar = ({ className }: { className: string }) => (
 )
 
 const ListRow = () => (
-  <div
-    className={`${LIST_COLUMNS} px-4 py-3 border-b border-divider last:border-b-0`}
-  >
-    <div className="flex items-center gap-3 min-w-0">
-      <Bar className="w-12 h-12 rounded-lg shrink-0" />
-      <div className="flex flex-col gap-2 min-w-0 flex-1">
+  <div className={`${LIST_COLUMNS} h-[68px] border-t border-line px-[18px]`}>
+    <div className="flex min-w-0 items-center gap-3.5">
+      <Bar className="h-11 w-11 shrink-0 rounded-[10px]" />
+      <div className="flex min-w-0 flex-1 flex-col gap-2">
         <Bar className="h-4 w-2/3" />
         <div className="flex gap-1.5">
           <Bar className="h-4 w-14 rounded-full" />
@@ -30,16 +30,21 @@ const ListRow = () => (
     <Bar className="h-4 w-8" />
     <Bar className="h-4 w-10" />
     <Bar className="h-4 w-28" />
-    <Bar className="w-7 h-7 rounded-full" />
+    <Bar className="h-7 w-7 rounded-full" />
+    <div />
   </div>
 )
 
+// Mirrors RecipeGrid cards: image on top, title row and tag pills below.
 const GridCard = () => (
-  <div className="rounded-card bg-surface-raised border border-divider overflow-hidden">
-    <Bar className="aspect-[4/3] w-full rounded-none" />
-    <div className="flex flex-col gap-2 p-3">
+  <div className="overflow-hidden rounded-[20px] bg-surface-raised shadow-[inset_0_0_0_1px_var(--color-line)]">
+    <Bar className="h-[170px] w-full rounded-none" />
+    <div className="flex flex-col gap-2 px-3.5 pb-3.5 pt-3">
       <Bar className="h-4 w-3/4" />
-      <Bar className="h-3 w-1/2" />
+      <div className="flex gap-1.5">
+        <Bar className="h-4 w-14 rounded-full" />
+        <Bar className="h-4 w-16 rounded-full" />
+      </div>
     </div>
   </div>
 )
@@ -61,15 +66,16 @@ const RecipesLoadingSkeleton = ({
       ))}
     </div>
     {view === 'list' ? (
-      <div className="hidden md:block px-6 mt-4">
-        <div className="rounded-xl bg-surface-raised shadow-sm border border-divider overflow-hidden">
+      <div className="hidden md:block mx-6">
+        <div className="overflow-hidden rounded-t-card bg-surface-raised">
+          <div className="h-10" />
           {LIST_SKELETON_ROWS.map((i) => (
             <ListRow key={i} />
           ))}
         </div>
       </div>
     ) : (
-      <div className="hidden md:grid grid-cols-3 xl:grid-cols-4 gap-4 px-6 mt-4">
+      <div className={`hidden md:grid ${GRID_CLASS}`}>
         {GRID_SKELETON_CARDS.map((i) => (
           <GridCard key={i} />
         ))}

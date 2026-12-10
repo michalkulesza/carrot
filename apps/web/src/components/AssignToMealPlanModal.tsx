@@ -21,7 +21,11 @@ import Modal from './AnimatedModal'
 interface AssignToMealPlanModalProps {
   isOpen: boolean
   onClose: () => void
-  recipeId: string
+  /** One recipe to plan. Use `recipeIds` to plan several on the same day. */
+  recipeId?: string
+  recipeIds?: readonly string[]
+  /** Runs once the entries were saved. */
+  onAssigned?: () => void
 }
 
 const startOfMonth = (date: Date) =>
@@ -140,6 +144,8 @@ const AssignToMealPlanModal = ({
   isOpen,
   onClose,
   recipeId,
+  recipeIds,
+  onAssigned,
 }: AssignToMealPlanModalProps) => {
   const { t, i18n } = useTranslation()
   const { preferences } = usePreferences()
@@ -158,13 +164,20 @@ const AssignToMealPlanModal = ({
   const monthKey = toYYYYMM(visibleMonth)
   const { entries } = useMealPlan(monthKey)
   const { addEntries } = useMealPlanMutations()
+  const idsKey = (recipeIds ?? (recipeId ? [recipeId] : [])).join(',')
+  const plannedRecipeIds = useMemo(
+    () => (idsKey ? idsKey.split(',') : []),
+    [idsKey]
+  )
 
   const assignedDates = useMemo(
     () =>
       new Set(
-        entries.filter((e) => e.recipe?.id === recipeId).map((e) => e.date)
+        entries
+          .filter((e) => e.recipe && plannedRecipeIds.includes(e.recipe.id))
+          .map((e) => e.date)
       ),
-    [entries, recipeId]
+    [entries, plannedRecipeIds]
   )
 
   const handleOpenChange = useCallback(
@@ -184,16 +197,20 @@ const AssignToMealPlanModal = ({
       setJustAssigned(isoDate)
 
       addEntries.mutate(
-        { date: isoDate, items: [{ recipeId }] },
+        {
+          date: isoDate,
+          items: plannedRecipeIds.map((id) => ({ recipeId: id })),
+        },
         {
           onSuccess: () => {
+            onAssigned?.()
             setTimeout(() => handleOpenChange(false), 500)
           },
           onError: () => setJustAssigned(null),
         }
       )
     },
-    [recipeId, addEntries, handleOpenChange]
+    [plannedRecipeIds, addEntries, handleOpenChange, onAssigned]
   )
 
   const handlePrevMonth = useCallback(() => {

@@ -1,11 +1,10 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
-import { toast } from '@heroui/react'
 import type { RecipeOut } from '@carrot/shared/types'
 import PageHeader from '../../components/PageHeader'
 import NextMealCard from '../../components/NextMealCard'
 import RecipesTable from '../../components/RecipesTable'
-import { deleteRecipe } from '../../api/client'
 import { useHousehold } from '../../context/HouseholdContext'
 import { analytics } from '@carrot/shared/analytics'
 import { useEmptyStateTracking } from '@carrot/shared/hooks/useBrowseTracking'
@@ -19,12 +18,21 @@ import DishTypeChips from './DishTypeChips'
 import ActiveFilterStrip from './ActiveFilterStrip'
 import SortFilterCard from './SortFilterCard'
 import RecipeCard from './RecipeCard'
+import RecipeGrid from './RecipeGrid'
+import RecipePreview from './RecipePreview'
+import { PREVIEW_LAYOUT } from './RecipePreview/helpers'
 import RecipesLoadingSkeleton from './RecipesLoadingSkeleton'
 import NoRecipesEmptyState from './NoRecipesEmptyState'
 import NoMatchingRecipesEmptyState from './NoMatchingRecipesEmptyState'
-import DeleteRecipeModal from './DeleteRecipeModal'
+import BulkBar from './BulkBar'
+import RecipeActionModals from './RecipeActions/RecipeActionModals'
+import { useRecipeActions } from './RecipeActions/useRecipeActions'
+import { useRecipeSelection } from './useRecipeSelection'
+import { useRecipePreviewParam } from './useRecipePreviewParam'
+import { usePreviewSidebarFold } from './usePreviewSidebarFold'
 import { useFavouriteOverrides } from './useFavouriteOverrides'
 import { useRecipeBrowseState } from './useRecipeBrowseState'
+import { useMediaQuery } from '../../components/Auth/FeatureOrbit/useMediaQuery'
 import { useRouteNavigation } from '../../routing/RouteNavigationContext'
 import {
   applyFavouriteOverrides,
@@ -40,6 +48,8 @@ interface RecipesPageProps {
   onAddRecipe: () => void
 }
 
+const DESKTOP_MD_QUERY = '(min-width: 768px)'
+
 const RecipesPage = ({
   recipes,
   loading,
@@ -50,10 +60,20 @@ const RecipesPage = ({
   const { activeHouseholdId } = useHousehold()
   const { t } = useTranslation()
   const { openRecipe } = useRouteNavigation()
-  const [deleteTarget, setDeleteTarget] = useState<RecipeOut | null>(null)
-  const [deleting, setDeleting] = useState(false)
   const [sortFilterOpen, setSortFilterOpen] = useState(false)
   const [searchFocusRequest, setSearchFocusRequest] = useState(0)
+  const reduceMotion = useReducedMotion()
+  const isDesktop = useMediaQuery(DESKTOP_MD_QUERY)
+  const { previewId, openPreview, closePreview } = useRecipePreviewParam()
+  const previewOpen = isDesktop && previewId !== null
+  // True from the start of the list's width animation until it settles; keeps the table from showing a sideways scrollbar mid-way.
+  const [listAnimating, setListAnimating] = useState(false)
+  const handleListAnimationStart = useCallback(() => setListAnimating(true), [])
+  const handleListAnimationComplete = useCallback(
+    () => setListAnimating(false),
+    []
+  )
+  usePreviewSidebarFold(previewOpen)
 
   const { favouriteOverrides, handleToggleFavourite } =
     useFavouriteOverrides(onRecipeUpdated)
@@ -70,6 +90,8 @@ const RecipesPage = ({
     lastAddedFilter,
     activeFilterCount,
   } = browse
+  const displayedIds = useMemo(() => displayed.map((r) => r.id), [displayed])
+  const selection = useRecipeSelection(displayedIds)
   const searchQuery = filters.q
   const filterGroups = useMemo(() => availableGroups(recipes).groups, [recipes])
   const dishTypes = useMemo(() => availableGroups(recipes).dishTypes, [recipes])
@@ -95,6 +117,65 @@ const RecipesPage = ({
   const openEdit = useCallback(
     (recipe: RecipeOut) => openRecipe(recipe.id, { editing: true }),
     [openRecipe]
+  )
+
+  const handleRecipeDeleted = useCallback(
+    (id: string) => {
+      if (id === previewId) closePreview()
+      onRecipeDeleted(id)
+    },
+    [previewId, closePreview, onRecipeDeleted]
+  )
+
+  const actions = useRecipeActions({
+    selection,
+    displayedRecipes: displayed,
+    onEdit: openEdit,
+    onRecipeDeleted: handleRecipeDeleted,
+  })
+
+  const { requestDelete } = actions
+
+  // A previewed recipe that was deleted, moved away or filtered out closes the preview.
+  const previewMissing = previewOpen && !displayedIds.includes(previewId)
+  useEffect(() => {
+    if (previewMissing && !loading) closePreview()
+  }, [previewMissing, loading, closePreview])
+
+  const handleOpenPreview = useCallback(
+    (recipe: RecipeOut) => openPreview(recipe.id),
+    [openPreview]
+  )
+
+  const handleToggleRowSelection = useCallback(
+    (recipe: RecipeOut) => {
+      if (selection.isSelecting) selection.toggle(recipe.id)
+      else selection.start(recipe.id)
+    },
+    [selection]
+  )
+  const handleToggleGridSelection = useCallback(
+    (id: string) => {
+      if (selection.isSelecting) selection.toggle(id)
+      else selection.start(id)
+    },
+    [selection]
+  )
+  const gridSelection = useMemo(
+    () => ({
+      isSelecting: selection.isSelecting,
+      selectedIds: selection.selectedIds,
+      onToggle: handleToggleGridSelection,
+    }),
+    [selection.isSelecting, selection.selectedIds, handleToggleGridSelection]
+  )
+  const tableSelection = useMemo(
+    () => ({
+      isSelecting: selection.isSelecting,
+      selectedIds: selection.selectedIds,
+      onToggle: handleToggleRowSelection,
+    }),
+    [selection.isSelecting, selection.selectedIds, handleToggleRowSelection]
   )
 
   const { setQuery } = browse
@@ -139,21 +220,6 @@ const RecipesPage = ({
   const handleOpenSortFilter = useCallback(() => setSortFilterOpen(true), [])
   const handleCloseSortFilter = useCallback(() => setSortFilterOpen(false), [])
 
-  const confirmDelete = useCallback(async () => {
-    if (!deleteTarget) return
-    setDeleting(true)
-    try {
-      await deleteRecipe(deleteTarget.id)
-      toast.danger(t('recipes.recipeDeleted'), { timeout: 3000 })
-      onRecipeDeleted(deleteTarget.id)
-      setDeleteTarget(null)
-    } catch {
-      toast.danger(t('recipes.failedToDelete'), { timeout: 3000 })
-    } finally {
-      setDeleting(false)
-    }
-  }, [deleteTarget, onRecipeDeleted, t])
-
   const searchInput = (
     <RecipeSearch
       search={search}
@@ -167,7 +233,7 @@ const RecipesPage = ({
   )
 
   return (
-    <div className="md:flex md:h-[calc(100dvh-1rem)] md:min-h-0 md:min-w-0 md:flex-col md:overflow-hidden">
+    <div className="md:relative md:flex md:h-[calc(100dvh-1rem)] md:min-h-0 md:min-w-0 md:flex-col md:overflow-hidden">
       <div className="contents md:hidden">
         <PageHeader title={t('nav.recipes')} />
       </div>
@@ -183,99 +249,122 @@ const RecipesPage = ({
 
       <div className="md:hidden px-4 mt-3">{searchInput}</div>
 
-      <div className="md:flex md:min-h-0 md:min-w-0 md:flex-1 md:flex-col">
-        <div className="md:hidden px-4 mt-3">
-          <NextMealCard />
-        </div>
+      <div className="md:flex md:min-h-0 md:min-w-0 md:flex-1 md:flex-row">
+        <motion.div
+          className="md:flex md:min-h-0 md:min-w-0 md:flex-none md:flex-col"
+          initial={false}
+          onAnimationStart={handleListAnimationStart}
+          onAnimationComplete={handleListAnimationComplete}
+          animate={{ width: previewOpen ? PREVIEW_LAYOUT.listWidthPx : '100%' }}
+          transition={{
+            duration: reduceMotion ? 0 : PREVIEW_LAYOUT.widthSeconds,
+            ease: PREVIEW_LAYOUT.ease,
+          }}
+        >
+          <div className="md:hidden px-4 mt-3">
+            <NextMealCard />
+          </div>
 
-        <div className="md:hidden">
-          <FilterBar
-            groups={filterGroups}
-            filters={filters}
-            onToggleFilterFavourites={browse.toggleFavourite}
-            onToggleGroupValue={browse.toggleFilter}
+          <div className="md:hidden">
+            <FilterBar
+              groups={filterGroups}
+              filters={filters}
+              onToggleFilterFavourites={browse.toggleFavourite}
+              onToggleGroupValue={browse.toggleFilter}
+            />
+          </div>
+
+          <DishTypeChips
+            dishTypes={dishTypes}
+            selectedDishType={filters.dishType}
+            favourite={filters.favourite}
+            onSelectAll={browse.clearDishTypeAndFavourites}
+            onToggleFavourite={browse.toggleFavourite}
+            onToggleDishType={(dishType) =>
+              browse.toggleFilter('dishType', dishType)
+            }
           />
-        </div>
+          {activeFilterCount > 0 && (
+            <ActiveFilterStrip
+              filters={filters}
+              shownCount={displayed.length}
+              totalCount={recipes.length}
+              onRemove={removeFilter}
+              onClearAll={handleClearFromStrip}
+            />
+          )}
 
-        <DishTypeChips
-          dishTypes={dishTypes}
-          selectedDishType={filters.dishType}
-          favourite={filters.favourite}
-          onSelectAll={browse.clearDishTypeAndFavourites}
-          onToggleFavourite={browse.toggleFavourite}
-          onToggleDishType={(dishType) =>
-            browse.toggleFilter('dishType', dishType)
-          }
-        />
-        {activeFilterCount > 0 && (
-          <ActiveFilterStrip
-            filters={filters}
-            shownCount={displayed.length}
-            totalCount={recipes.length}
-            onRemove={removeFilter}
-            onClearAll={handleClearFromStrip}
-          />
-        )}
-
-        {loading ? (
-          <RecipesLoadingSkeleton view={view} />
-        ) : displayed.length === 0 && recipes.length === 0 ? (
-          <NoRecipesEmptyState onAddRecipe={onAddRecipe} />
-        ) : displayed.length === 0 ? (
-          <NoMatchingRecipesEmptyState
-            activeFilterCount={activeFilterCount}
-            lastFilter={lastAddedFilter}
-            resultCountAfterRemove={browse.resultCountAfterRemoveLast}
-            onRemoveLast={handleRemoveLast}
-            onAskAi={handleAskAi}
-          />
-        ) : (
-          <>
-            <div className="md:hidden flex flex-col gap-3 px-4 mt-4">
-              {displayed.map((r) => (
-                <RecipeCard
-                  key={r.id}
-                  recipe={r}
-                  onView={() => openView(r)}
-                  onEdit={() => openEdit(r)}
-                  onDelete={() => setDeleteTarget(r)}
-                  onToggleTag={browse.toggleFilter}
-                  onToggleFavourite={() => handleToggleFavourite(r)}
-                />
-              ))}
-            </div>
-
-            {view === 'grid' ? (
-              <div className="hidden md:grid md:min-h-0 md:flex-1 md:grid-cols-[repeat(auto-fill,minmax(300px,1fr))] md:content-start md:gap-4 md:overflow-y-auto md:px-6 md:pb-6">
+          {loading ? (
+            <RecipesLoadingSkeleton view={view} />
+          ) : displayed.length === 0 && recipes.length === 0 ? (
+            <NoRecipesEmptyState onAddRecipe={onAddRecipe} />
+          ) : displayed.length === 0 ? (
+            <NoMatchingRecipesEmptyState
+              activeFilterCount={activeFilterCount}
+              lastFilter={lastAddedFilter}
+              resultCountAfterRemove={browse.resultCountAfterRemoveLast}
+              onRemoveLast={handleRemoveLast}
+              onAskAi={handleAskAi}
+            />
+          ) : (
+            <>
+              <div className="md:hidden flex flex-col gap-3 px-4 mt-4">
                 {displayed.map((r) => (
                   <RecipeCard
                     key={r.id}
                     recipe={r}
                     onView={() => openView(r)}
                     onEdit={() => openEdit(r)}
-                    onDelete={() => setDeleteTarget(r)}
+                    onDelete={() => requestDelete(r)}
                     onToggleTag={browse.toggleFilter}
                     onToggleFavourite={() => handleToggleFavourite(r)}
                   />
                 ))}
               </div>
-            ) : (
-              <div className="hidden md:min-h-0 md:min-w-0 md:flex-1 md:overflow-hidden md:flex">
-                <RecipesTable
-                  recipes={displayed}
-                  sortKey={browse.sort}
-                  sortDir={browse.direction}
-                  onSortChange={handleHeaderSort}
-                  onRowClick={openView}
-                  onView={openView}
-                  onEdit={openEdit}
-                  onDelete={(r) => setDeleteTarget(r)}
-                  onToggleFavourite={handleToggleFavourite}
-                />
-              </div>
-            )}
-          </>
-        )}
+
+              {view === 'grid' && !previewOpen ? (
+                <div className="hidden md:block md:min-h-0 md:flex-1 md:overflow-y-auto">
+                  <RecipeGrid
+                    recipes={displayed}
+                    getMenuItems={actions.buildMenuItems}
+                    onOpen={handleOpenPreview}
+                    onToggleFavourite={handleToggleFavourite}
+                    selection={gridSelection}
+                    activeRecipeId={previewId}
+                  />
+                </div>
+              ) : (
+                <div className="hidden md:min-h-0 md:min-w-0 md:flex-1 md:overflow-hidden md:flex">
+                  <RecipesTable
+                    recipes={displayed}
+                    compact={previewOpen}
+                    animating={listAnimating}
+                    activeRecipeId={previewOpen ? previewId : null}
+                    sortKey={browse.sort}
+                    sortDir={browse.direction}
+                    onSortChange={handleHeaderSort}
+                    onRowClick={handleOpenPreview}
+                    onPlan={actions.openPlan}
+                    getMenuItems={actions.buildMenuItems}
+                    selection={tableSelection}
+                    onToggleFavourite={handleToggleFavourite}
+                  />
+                </div>
+              )}
+            </>
+          )}
+        </motion.div>
+        <AnimatePresence>
+          {previewOpen && previewId && (
+            <RecipePreview
+              key="preview"
+              recipeId={previewId}
+              view={view}
+              onClose={closePreview}
+              onDeleted={closePreview}
+            />
+          )}
+        </AnimatePresence>
       </div>
 
       <SortFilterCard
@@ -292,12 +381,8 @@ const RecipesPage = ({
         onClearAll={handleClearFromCard}
       />
 
-      <DeleteRecipeModal
-        deleteTarget={deleteTarget}
-        deleting={deleting}
-        onCancel={() => setDeleteTarget(null)}
-        onConfirm={confirmDelete}
-      />
+      <BulkBar active={selection.isSelecting} bulk={actions.bulk} />
+      <RecipeActionModals actions={actions} />
     </div>
   )
 }

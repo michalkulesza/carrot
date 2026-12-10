@@ -2,6 +2,8 @@ import { Plus } from 'react-feather'
 import { useTranslation } from 'react-i18next'
 import type { MealPlanEntry } from '@carrot/shared/types'
 import { proxyUrl } from '../../utils/imageUtils'
+import type { ContextMenuAnchor } from '../../components/ContextMenu/types'
+import EntryListButton from './EntryListButton'
 import RecipeThumb from './RecipeThumb'
 import type { CalendarCell } from './helpers'
 
@@ -10,6 +12,7 @@ interface CalendarDayCellProps {
   entries: MealPlanEntry[]
   onClick: () => void
   onEntryClick: (entry: MealPlanEntry) => void
+  onAddToList: (entry: MealPlanEntry, anchor: ContextMenuAnchor) => void
   draggingEntryId?: string | null
   isDropTarget?: boolean
   onChipDragStart?: (entry: MealPlanEntry) => void
@@ -23,6 +26,7 @@ interface CalendarEntryChipProps {
   entry: MealPlanEntry
   isDragging: boolean
   onClick: (entry: MealPlanEntry) => void
+  onAddToList: (entry: MealPlanEntry, anchor: ContextMenuAnchor) => void
   onDragStart?: (entry: MealPlanEntry) => void
   onDragEnd?: () => void
 }
@@ -31,12 +35,13 @@ const CalendarEntryChip = ({
   entry,
   isDragging,
   onClick,
+  onAddToList,
   onDragStart,
   onDragEnd,
 }: CalendarEntryChipProps) => {
   const entryTitle = entry.recipe?.title ?? entry.text
   const thumb = entry.recipe ? proxyUrl(entry.recipe.thumbnail_url) : null
-  const chipClassName = `mt-1.5 flex items-center gap-1.5 rounded-md bg-action/10 px-1.5 py-1 overflow-hidden transition-opacity ${
+  const chipClassName = `group/chip mt-1.5 flex items-center gap-1.5 rounded-md bg-action/10 px-1.5 py-1 overflow-hidden transition-opacity ${
     isDragging ? 'opacity-40' : ''
   }`
 
@@ -67,6 +72,13 @@ const CalendarEntryChip = ({
       <span className="text-xs font-medium text-action-ink truncate">
         {entryTitle}
       </span>
+      {entry.recipe && (
+        <EntryListButton
+          entry={entry}
+          onOpen={onAddToList}
+          className="ml-auto h-5 w-5 opacity-0 group-hover/chip:opacity-100 focus-visible:opacity-100"
+        />
+      )}
     </div>
   )
 }
@@ -76,6 +88,7 @@ const CalendarDayCell = ({
   entries,
   onClick,
   onEntryClick,
+  onAddToList,
   draggingEntryId = null,
   isDropTarget = false,
   onChipDragStart,
@@ -125,6 +138,7 @@ const CalendarDayCell = ({
           entry={entry}
           isDragging={draggingEntryId === entry.id}
           onClick={onEntryClick}
+          onAddToList={onAddToList}
           onDragStart={onChipDragStart}
           onDragEnd={onChipDragEnd}
         />

@@ -23,7 +23,7 @@ from api.services.recipe_queries import (
     _link_recipe_to_household,
     _recipe_filter,
 )
-from api.routes.recipes.common import _get_favourite_ids, _viewer_allergens
+from api.routes.recipes.common import _get_favourite_ids, _require_member_of, _user_household_ids, _viewer_allergens
 
 router = APIRouter()
 
@@ -64,18 +64,24 @@ async def duplicate_recipe(
     idempotency_key: str | None = Header(default=None, alias="Idempotency-Key", min_length=1, max_length=128),
     user: User = Depends(current_active_user),
     session: AsyncSession = Depends(get_async_session),
-    household_id: uuid.UUID = Depends(get_active_household_id),
+    active_household_id: uuid.UUID = Depends(get_active_household_id),
 ) -> RecipeOut:
     user_id = user.id
+    household_id = active_household_id
     if idempotency_key:
         existing = await _existing_duplicate(session, user_id, idempotency_key)
         if existing is not None:
             return await _duplicate_out(session, existing, user, household_id)
 
+    target_household_id = active_household_id
+    if body and body.household_id and body.household_id != active_household_id:
+        _require_member_of(await _user_household_ids(session, user_id), body.household_id)
+        target_household_id = body.household_id
+
     source = await session.scalar(
         select(Recipe).where(
             Recipe.id == recipe_id,
-            or_(Recipe.author_id == user_id, _recipe_filter(household_id)),
+            or_(Recipe.author_id == user_id, _recipe_filter(active_household_id)),
         )
     )
     if source is None:
@@ -100,13 +106,15 @@ async def duplicate_recipe(
             return await _duplicate_out(session, existing, user, household_id)
 
     duplicate.thumbnail_url = await _copied_thumbnail(source.thumbnail_url, duplicate.id)
-    await _link_recipe_to_household(session, duplicate.id, household_id)
+    await _link_recipe_to_household(session, duplicate.id, target_household_id)
     await ensure_allergen_checks(session, [duplicate.id])
     await queue_recipe_embedding(session, duplicate)
     await session.commit()
     await session.refresh(duplicate)
 
-    scope = get_scope_key("recipes", user_id, household_id)
+    scope = get_scope_key("recipes", user_id, target_household_id)
     await broadcaster.publish(scope, {"type": "recipe_changed", "id": str(duplicate.id)})
 
-    return _build_recipe_out(duplicate, set(), [household_id], await _viewer_allergens(session, user, household_id))
+    return _build_recipe_out(
+        duplicate, set(), [target_household_id], await _viewer_allergens(session, user, target_household_id)
+    )

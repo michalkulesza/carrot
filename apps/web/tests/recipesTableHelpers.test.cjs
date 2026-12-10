@@ -16,8 +16,11 @@ new Function('exports', 'module', source)(module_.exports, module_)
 const {
   formatMacroValue,
   splitVisibleTags,
-  getTableColumns,
-  getTableMinWidth,
+  DETAIL_COLUMNS,
+  DETAIL_BLOCK_WIDTH_PX,
+  FULL_LIST_MIN_WIDTH_PX,
+  getDetailBlockClass,
+  joinSubtitle,
   getMacroShares,
   getColumnSortDirection,
   COLUMN_SORT_KEYS,
@@ -40,9 +43,18 @@ test('splitVisibleTags caps the list and counts the rest', () => {
   })
 })
 
-test('compact layout has fewer, narrower columns', () => {
-  assert.ok(getTableColumns(true).split(' ').length < getTableColumns(false).split(' ').length)
-  assert.ok(getTableMinWidth(true) < getTableMinWidth(false))
+test('detail block collapses to zero width in the compact list and animates only its width', () => {
+  const compact = getDetailBlockClass(true)
+  const full = getDetailBlockClass(false)
+  assert.ok(compact.includes('max-w-0'))
+  assert.ok(full.includes(`max-w-[${DETAIL_BLOCK_WIDTH_PX}px]`))
+  assert.equal(DETAIL_COLUMNS.split(' ').length, 5)
+  assert.ok(FULL_LIST_MIN_WIDTH_PX > DETAIL_BLOCK_WIDTH_PX)
+})
+
+test('joinSubtitle skips empty parts', () => {
+  assert.equal(joinSubtitle(['35 min', null, false, '520 kcal', 'Dinner']), '35 min · 520 kcal · Dinner')
+  assert.equal(joinSubtitle([null, undefined]), '')
 })
 
 test('getMacroShares splits energy by macro (4 / 9 / 4 kcal per gram)', () => {

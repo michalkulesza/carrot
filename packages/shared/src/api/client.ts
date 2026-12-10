@@ -345,6 +345,7 @@ export const createApiClient = (config: ApiClientConfig) => {
     id: string,
     title: string,
     idempotencyKey: string,
+    householdId?: string,
   ): Promise<RecipeOut> => {
     const res = await apiFetch(`/api/recipes/${id}/duplicate`, {
       method: "POST",
@@ -352,7 +353,7 @@ export const createApiClient = (config: ApiClientConfig) => {
         "Content-Type": "application/json",
         "Idempotency-Key": idempotencyKey,
       },
-      body: JSON.stringify({ title }),
+      body: JSON.stringify(householdId ? { title, household_id: householdId } : { title }),
     });
     await throwOnError(res, "Failed to duplicate recipe");
     return res.json() as Promise<RecipeOut>;

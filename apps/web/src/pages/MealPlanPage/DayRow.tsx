@@ -3,6 +3,8 @@ import { useTranslation } from 'react-i18next'
 import type { MealPlanEntry } from '@carrot/shared/types'
 import { formatWeekdayShort } from '@carrot/shared/utils/dateUtils'
 import { proxyUrl } from '../../utils/imageUtils'
+import type { ContextMenuAnchor } from '../../components/ContextMenu/types'
+import EntryListButton from './EntryListButton'
 import { formatMacroSummary } from './helpers'
 import RecipeThumb from './RecipeThumb'
 
@@ -17,39 +19,50 @@ interface DayRowProps {
   setRef: (el: HTMLDivElement | null) => void
   onAdd: () => void
   onTap: (entry: MealPlanEntry) => void
+  onAddToList: (entry: MealPlanEntry, anchor: ContextMenuAnchor) => void
 }
 
 interface DayRowEntryProps {
   entry: MealPlanEntry
   onTap: (entry: MealPlanEntry) => void
+  onAddToList: (entry: MealPlanEntry, anchor: ContextMenuAnchor) => void
 }
 
-const DayRowEntry = ({ entry, onTap }: DayRowEntryProps) => {
+const DayRowEntry = ({ entry, onTap, onAddToList }: DayRowEntryProps) => {
   const entryTitle = entry.recipe?.title ?? entry.text
   const thumb = entry.recipe ? proxyUrl(entry.recipe.thumbnail_url) : null
   const macroSummary = entry.recipe ? formatMacroSummary(entry.recipe) : null
   const handleClick = () => onTap(entry)
 
   return (
-    <button
-      onClick={handleClick}
-      className="flex items-center gap-3 min-w-0 active:opacity-60 transition-opacity"
-    >
-      <RecipeThumb
-        src={thumb}
-        alt={entryTitle ?? ''}
-        className="w-12 h-12 rounded-xl shrink-0"
-      />
-      <div className="min-w-0 flex-1 text-left">
-        <p className="text-sm font-semibold line-clamp-2 text-ink leading-snug">
-          {entryTitle}
-        </p>
-        {macroSummary && (
-          <p className="text-xs text-ink-tertiary mt-0.5">{macroSummary}</p>
-        )}
-      </div>
-      <ChevronRight className="w-4 h-4 text-ink-placeholder shrink-0" />
-    </button>
+    <div className="flex items-center gap-1 min-w-0">
+      <button
+        onClick={handleClick}
+        className="flex flex-1 items-center gap-3 min-w-0 active:opacity-60 transition-opacity"
+      >
+        <RecipeThumb
+          src={thumb}
+          alt={entryTitle ?? ''}
+          className="w-12 h-12 rounded-xl shrink-0"
+        />
+        <div className="min-w-0 flex-1 text-left">
+          <p className="text-sm font-semibold line-clamp-2 text-ink leading-snug">
+            {entryTitle}
+          </p>
+          {macroSummary && (
+            <p className="text-xs text-ink-tertiary mt-0.5">{macroSummary}</p>
+          )}
+        </div>
+        <ChevronRight className="w-4 h-4 text-ink-placeholder shrink-0" />
+      </button>
+      {entry.recipe && (
+        <EntryListButton
+          entry={entry}
+          onOpen={onAddToList}
+          className="h-9 w-9"
+        />
+      )}
+    </div>
   )
 }
 
@@ -64,6 +77,7 @@ const DayRow = ({
   setRef,
   onAdd,
   onTap,
+  onAddToList,
 }: DayRowProps) => {
   const { t } = useTranslation()
   const date = new Date(year, month - 1, day)
@@ -96,7 +110,12 @@ const DayRow = ({
 
       <div className="flex-1 flex flex-col gap-2 min-w-0">
         {entries.map((entry) => (
-          <DayRowEntry key={entry.id} entry={entry} onTap={onTap} />
+          <DayRowEntry
+            key={entry.id}
+            entry={entry}
+            onTap={onTap}
+            onAddToList={onAddToList}
+          />
         ))}
         {entries.length === 0 ? (
           <button

@@ -90,7 +90,7 @@ async def _duplicate(session, source_id, *, body=None, key=None, household_id=No
         idempotency_key=key,
         user=SimpleNamespace(id=uuid.uuid4(), active_household_id=household_id),
         session=session,
-        household_id=household_id or uuid.uuid4(),
+        active_household_id=household_id or uuid.uuid4(),
     )
 
 
@@ -119,6 +119,32 @@ async def test_duplicate_copies_content_into_active_household(route_deps) -> Non
     assert session.committed
     assert out.id == duplicate.id
     assert out.household_ids == [household_id]
+
+
+@pytest.mark.asyncio
+async def test_duplicate_into_member_household(route_deps, monkeypatch) -> None:
+    source = _source()
+    session = DuplicateSession([source])
+    target = uuid.uuid4()
+    monkeypatch.setattr(duplicate_route, "_user_household_ids", AsyncMock(return_value={target}))
+
+    out = await _duplicate(session, source.id, body=RecipeDuplicateRequest(household_id=target))
+
+    route_deps.link.assert_awaited_once_with(session, session.new_recipes[0].id, target)
+    assert out.household_ids == [target]
+
+
+@pytest.mark.asyncio
+async def test_duplicate_into_non_member_household_is_403(route_deps, monkeypatch) -> None:
+    source = _source()
+    session = DuplicateSession([source])
+    monkeypatch.setattr(duplicate_route, "_user_household_ids", AsyncMock(return_value={uuid.uuid4()}))
+
+    with pytest.raises(HTTPException) as error:
+        await _duplicate(session, source.id, body=RecipeDuplicateRequest(household_id=uuid.uuid4()))
+
+    assert error.value.status_code == 403
+    assert session.new_recipes == []
 
 
 @pytest.mark.asyncio

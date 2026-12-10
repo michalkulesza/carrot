@@ -649,6 +649,7 @@ class LinkedRecipeImportOut(BaseModel):
 
 class RecipeDuplicateRequest(BaseModel):
     title: str | None = Field(default=None, min_length=1, max_length=300)
+    household_id: uuid.UUID | None = None
 
 
 class RecipeHouseholdsRequest(BaseModel):

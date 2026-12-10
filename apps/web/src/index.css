@@ -161,6 +161,11 @@ html {
   --color-menu-separator: rgba(255, 255, 255, 0.08);
   --color-menu-danger: #ff8a7a;
   --color-row-hover: rgba(207, 101, 40, 0.1);
+  --color-row-active: rgba(255, 255, 255, 0.08);
+  --color-row-active-ring: rgba(255, 255, 255, 0.3);
+  --color-scrollbar-thumb: rgba(255, 255, 255, 0.18);
+  --color-scrollbar-thumb-hover: rgba(255, 255, 255, 0.32);
+  --color-tonight-danger: #ff8a80;
   --color-dialog-tile: rgba(255, 255, 255, 0.05);
   --color-dialog-tile-hover: rgba(255, 255, 255, 0.09);
   --color-fill-strong: #f2ede7;
@@ -362,6 +367,11 @@ html {
   --color-menu-separator: rgba(28, 28, 30, 0.08);
   --color-menu-danger: #b3261e;
   --color-row-hover: #fff8f2;
+  --color-row-active: #f1eeea;
+  --color-row-active-ring: #1c1511;
+  --color-scrollbar-thumb: rgba(28, 21, 17, 0.2);
+  --color-scrollbar-thumb-hover: rgba(28, 21, 17, 0.38);
+  --color-tonight-danger: #ff8a80;
   --color-dialog-tile: rgba(255, 255, 255, 0.7);
   --color-dialog-tile-hover: #ffffff;
   --color-fill-strong: #1c1511;
@@ -425,6 +435,18 @@ html {
 
   --animate-search-shimmer: search-shimmer 1.2s linear infinite;
   --animate-search-dot: search-dot 1s ease-in-out infinite;
+  --animate-duplicate-dialog-in: duplicate-dialog-in 140ms ease-out;
+
+  @keyframes duplicate-dialog-in {
+    from {
+      opacity: 0;
+      transform: scale(0.96);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
 
   @keyframes search-shimmer {
     from {
@@ -445,6 +467,32 @@ html {
       opacity: 1;
       transform: translateY(-2px);
     }
+  }
+}
+
+/* Thin, rounded, themed scrollbars app-wide (no arrow buttons). */
+@layer base {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--color-scrollbar-thumb) transparent;
+  }
+  ::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  ::-webkit-scrollbar-track,
+  ::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  ::-webkit-scrollbar-thumb {
+    background-color: var(--color-scrollbar-thumb);
+    border-radius: 9999px;
+  }
+  ::-webkit-scrollbar-thumb:hover {
+    background-color: var(--color-scrollbar-thumb-hover);
+  }
+  ::-webkit-scrollbar-button {
+    display: none;
   }
 }
 

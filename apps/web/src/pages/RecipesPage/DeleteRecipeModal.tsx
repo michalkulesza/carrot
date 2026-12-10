@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import {
   ModalContainer,
   ModalDialog,
@@ -7,38 +8,47 @@ import {
   Button,
 } from '@heroui/react'
 import { useTranslation } from 'react-i18next'
-import type { RecipeOut } from '@carrot/shared/types'
 import Modal from '../../components/AnimatedModal'
+import type { DeleteRequest } from './RecipeActions/useDeleteRecipes'
 
 interface DeleteRecipeModalProps {
-  deleteTarget: RecipeOut | null
+  request: DeleteRequest | null
   deleting: boolean
   onCancel: () => void
   onConfirm: () => void
 }
 
 const DeleteRecipeModal = ({
-  deleteTarget,
+  request,
   deleting,
   onCancel,
   onConfirm,
 }: DeleteRecipeModalProps) => {
   const { t } = useTranslation()
+  // Keep the last request so the text doesn't change while the dialog fades out.
+  const [current, setCurrent] = useState<DeleteRequest | null>(request)
+  if (request && request !== current) setCurrent(request)
 
   const handleOpenChange = (open: boolean) => {
     if (!open) onCancel()
   }
 
   return (
-    <Modal isOpen={!!deleteTarget} onOpenChange={handleOpenChange}>
+    <Modal isOpen={!!request} onOpenChange={handleOpenChange}>
       <ModalContainer size="sm" className="!rounded-xl">
         <ModalDialog>
           <ModalHeader className="text-base font-semibold">
-            {t('recipes.deleteTitle')}
+            {current?.kind === 'bulk'
+              ? t('recipes.bulkDeleteConfirm', {
+                  count: current.recipes.length,
+                })
+              : t('recipes.deleteTitle')}
           </ModalHeader>
           <ModalBody>
             <p className="text-sm text-ink-secondary">
-              {t('recipes.deleteConfirm', { title: deleteTarget?.title })}
+              {current?.kind === 'bulk'
+                ? t('recipes.bulkDeleteBody', { count: current.recipes.length })
+                : t('recipes.deleteConfirm', { title: current?.recipe.title })}
             </p>
           </ModalBody>
           <ModalFooter className="flex justify-end gap-2">

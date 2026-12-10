@@ -8,6 +8,11 @@ export interface ContextMenuAnchor {
   bottom: number
 }
 
+/** Passed to `onSelect`: where the chosen row was, so a follow-up popover can open in its place. */
+export interface ContextMenuSelectContext {
+  anchor: ContextMenuAnchor
+}
+
 export interface ContextMenuAction {
   id: string
   label: string
@@ -31,7 +36,7 @@ export interface ContextMenuAction {
   trailing?: string
   /** Makes the row open a cascading submenu instead of running `onSelect`. */
   items?: ContextMenuEntry[]
-  onSelect?: () => void
+  onSelect?: (context?: ContextMenuSelectContext) => void
 }
 
 export interface ContextMenuSeparator {

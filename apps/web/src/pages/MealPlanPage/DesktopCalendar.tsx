@@ -9,6 +9,7 @@ import {
   weekdayShortByIndex,
 } from '@carrot/shared/utils/dateUtils'
 import { buildCalendarCells } from './helpers'
+import type { ContextMenuAnchor } from '../../components/ContextMenu/types'
 import CalendarDayCell from './CalendarDayCell'
 
 const NO_ENTRIES: MealPlanEntry[] = []
@@ -26,6 +27,7 @@ interface DesktopCalendarProps {
   onToday: () => void
   onCellClick: (dateStr: string) => void
   onEntryClick: (entry: MealPlanEntry) => void
+  onAddToList: (entry: MealPlanEntry, anchor: ContextMenuAnchor) => void
   onMoveEntry: (id: string, to: string) => void
 }
 
@@ -42,6 +44,7 @@ const DesktopCalendar = ({
   onToday,
   onCellClick,
   onEntryClick,
+  onAddToList,
   onMoveEntry,
 }: DesktopCalendarProps) => {
   const { t } = useTranslation()
@@ -148,6 +151,7 @@ const DesktopCalendar = ({
               entries={entriesByDate.get(cell.dateStr) ?? NO_ENTRIES}
               onClick={getCellClickHandler(cell.dateStr)}
               onEntryClick={onEntryClick}
+              onAddToList={onAddToList}
               draggingEntryId={dragSource?.id ?? null}
               isDropTarget={dragOverDate === cell.dateStr}
               onChipDragStart={handleChipDragStart}

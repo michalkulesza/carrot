@@ -1,28 +1,44 @@
-import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { RecipeOut } from '@carrot/shared/types'
 import type { SortDirection, SortKey } from '@carrot/shared/taxonomy'
-import AssignToMealPlanModal from '../AssignToMealPlanModal'
+import type { ContextMenuEntry } from '../ContextMenu/types'
 import ColumnHeader from './ColumnHeader'
 import RecipeRow from './RecipeRow'
 import {
   COLUMN_SORT_KEYS,
+  DETAIL_COLUMNS,
+  DETAIL_GRID_WIDTH_PX,
+  FULL_LIST_MIN_WIDTH_PX,
+  PLAN_SLOT_CLASS,
   getColumnSortDirection,
-  getTableColumns,
-  getTableMinWidth,
+  getDetailBlockClass,
   type SortableColumn,
 } from './helpers'
 
+export interface RecipesTableSelection {
+  isSelecting: boolean
+  selectedIds: ReadonlySet<string>
+  /** Starts selection with the recipe, or toggles it while selecting. */
+  onToggle: (recipe: RecipeOut) => void
+}
+
 interface RecipesTableProps {
   recipes: RecipeOut[]
+  /** The narrow list shown beside the preview; the page flips it to the target state when the width animation starts. */
   compact?: boolean
+  /** True while the list's width animates, so the full list never shows a sideways scrollbar mid-way. */
+  animating?: boolean
+  /** Recipe open in the preview panel; its row is highlighted. */
+  activeRecipeId?: string | null
   sortKey: SortKey
   sortDir: SortDirection
   onSortChange: (key: SortKey) => void
   onRowClick: (recipe: RecipeOut) => void
-  onView: (recipe: RecipeOut) => void
-  onEdit: (recipe: RecipeOut) => void
-  onDelete: (recipe: RecipeOut) => void
+  onPlan: (recipe: RecipeOut) => void
+  /** The M1 row menu for a recipe (see `useRecipeActions().buildMenuItems`). */
+  getMenuItems: (recipe: RecipeOut) => ContextMenuEntry[]
+  /** Multi-select (M2); omit to disable. */
+  selection?: RecipesTableSelection
   onToggleFavourite: (recipe: RecipeOut) => void
 }
 
@@ -30,29 +46,21 @@ interface RecipesTableProps {
 const RecipesTable = ({
   recipes,
   compact = false,
+  animating = false,
+  activeRecipeId = null,
   sortKey,
   sortDir,
   onSortChange,
   onRowClick,
-  onView,
-  onEdit,
-  onDelete,
+  onPlan,
+  getMenuItems,
+  selection,
   onToggleFavourite,
 }: RecipesTableProps) => {
   const { t } = useTranslation()
-  const [plan, setPlan] = useState<{ recipeId: string; open: boolean }>({
-    recipeId: '',
-    open: false,
-  })
+  const selecting = selection?.isSelecting === true
 
-  const handleClosePlan = useCallback(
-    () => setPlan((prev) => ({ ...prev, open: false })),
-    []
-  )
-
-  const cols = getTableColumns(compact)
-  const tableContentStyle = { minWidth: getTableMinWidth(compact) }
-
+  const lockWidth = compact || animating
   const renderSortable = (column: SortableColumn, label: string) => (
     <ColumnHeader
       label={label}
@@ -62,21 +70,32 @@ const RecipesTable = ({
   )
 
   return (
-    <div className="mx-6 h-full min-h-0 min-w-0 flex-1 overflow-auto rounded-t-card bg-surface-raised text-ink">
-      <div style={tableContentStyle}>
-        <div
-          className="sticky top-0 z-10 grid h-10 items-center gap-3 bg-surface-raised px-[18px]"
-          style={{ gridTemplateColumns: cols }}
-        >
-          {renderSortable('recipe', t('recipes.colRecipe'))}
-          {renderSortable('time', t('recipes.totalTime'))}
-          {!compact && <ColumnHeader label={t('recipes.serves')} />}
-          {renderSortable('kcal', t('recipes.colKcal'))}
-          {!compact && (
-            <ColumnHeader label={t('recipes.colMacrosPerServing')} />
-          )}
-          {!compact && <ColumnHeader label={t('recipes.colBy')} />}
-          <div />
+    <div
+      className={`mx-6 h-full min-h-0 min-w-0 flex-1 overflow-y-auto rounded-t-card bg-surface-raised text-ink ${lockWidth ? 'overflow-x-hidden' : 'overflow-x-auto'}`}
+    >
+      <div style={{ minWidth: lockWidth ? undefined : FULL_LIST_MIN_WIDTH_PX }}>
+        <div className="sticky top-0 z-10 flex h-10 items-center bg-surface-raised px-[18px]">
+          {selecting && <div className="mr-3 w-5 shrink-0" />}
+          <div className="min-w-0 flex-1">
+            {renderSortable('recipe', t('recipes.colRecipe'))}
+          </div>
+          <div className={getDetailBlockClass(compact)} inert={compact}>
+            <div
+              className="grid shrink-0 items-center gap-3"
+              style={{
+                gridTemplateColumns: DETAIL_COLUMNS,
+                width: DETAIL_GRID_WIDTH_PX,
+              }}
+            >
+              {renderSortable('time', t('recipes.totalTime'))}
+              <ColumnHeader label={t('recipes.serves')} />
+              {renderSortable('kcal', t('recipes.colKcal'))}
+              <ColumnHeader label={t('recipes.colMacrosPerServing')} />
+              <ColumnHeader label={t('recipes.colBy')} />
+            </div>
+            <div className={PLAN_SLOT_CLASS} />
+          </div>
+          <div className="ml-3 w-[30px] shrink-0" />
         </div>
 
         {recipes.map((recipe) => (
@@ -84,22 +103,21 @@ const RecipesTable = ({
             key={recipe.id}
             recipe={recipe}
             compact={compact}
-            cols={cols}
+            active={recipe.id === activeRecipeId}
+            menuItems={getMenuItems(recipe)}
+            selection={
+              selection && {
+                active: selecting,
+                selected: selection.selectedIds.has(recipe.id),
+                onToggle: () => selection.onToggle(recipe),
+              }
+            }
             onRowClick={() => onRowClick(recipe)}
-            onView={() => onView(recipe)}
-            onEdit={() => onEdit(recipe)}
-            onDelete={() => onDelete(recipe)}
-            onPlan={() => setPlan({ recipeId: recipe.id, open: true })}
+            onPlan={() => onPlan(recipe)}
             onToggleFavourite={() => onToggleFavourite(recipe)}
           />
         ))}
       </div>
-
-      <AssignToMealPlanModal
-        isOpen={plan.open}
-        onClose={handleClosePlan}
-        recipeId={plan.recipeId}
-      />
     </div>
   )
 }

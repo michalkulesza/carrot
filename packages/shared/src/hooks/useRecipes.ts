@@ -184,10 +184,21 @@ export const useRecipes = (enabled = true, staleTime?: number) => {
   })
 
   const duplicate = useMutation({
-    mutationFn: ({ id, title, idempotencyKey }: { id: string; title: string; idempotencyKey: string }) =>
-      api.duplicateRecipe(id, title, idempotencyKey),
-    onSuccess: (created) => {
-      qc.setQueryData<RecipeOut[]>(['recipes'], (old) => (old ? upsertRecipe(old, created) : old))
+    mutationFn: ({
+      id,
+      title,
+      idempotencyKey,
+      householdId,
+    }: {
+      id: string
+      title: string
+      idempotencyKey: string
+      /** Target household; omit for the active one. */
+      householdId?: string
+    }) => api.duplicateRecipe(id, title, idempotencyKey, householdId),
+    onSuccess: (created, { householdId }) => {
+      // A copy sent to another household is not part of the cached (active) list.
+      if (!householdId) qc.setQueryData<RecipeOut[]>(['recipes'], (old) => (old ? upsertRecipe(old, created) : old))
       return invalidateRecipesAndHouseholds()
     },
   })

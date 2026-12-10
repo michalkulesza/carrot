@@ -518,6 +518,12 @@ Add to household…, Share link, Delete.
 **Done when:**
 - ☐ All items work; toasts on success; errors surfaced.
 
+**Done so far:** full M1 menu via `RecipeActions/useRecipeActions.ts` (list, compact, grid; ··· and
+right-click). Follows the refreshed design: "Duplicate…" opens the anchored Duplicate recipe dialog
+(name pre-selected, household picker; API takes optional `household_id`); "Move to household ›" is a
+submenu of other households → move confirmation; no "Add to household" (removed from the design).
+"Add to shopping list" opens the L1 popover where the menu item was. Checked in a browser.
+
 ### 13 · Multi-select and bulk bar (M2) ☐
 
 **Design:** checkboxes on rows; floating bar "N selected", Select all, Plan, Add to list,
@@ -544,6 +550,10 @@ Move to household…, Add to household…, Delete; ✕ clears.
 **Done when:**
 - ☐ Select via M1 or checkbox; Escape clears; all bulk actions work and report partial failures.
 
+**Done so far:** `useRecipeSelection`, checkboxes, floating `BulkBar` (Select all, Plan, Add to list,
+Move ›, Delete, ✕), Escape clears; selection survives list/grid switch. Bulk Add to list adds all
+ingredients directly (the L1 popover is one recipe at a time). Checked in a browser.
+
 ### 14 · Grid view (G1) ☐
 
 **Design:** photo cards with time, title, author, tags and kcal; favourite on the image.
@@ -552,6 +562,10 @@ Move to household…, Add to household…, Delete; ✕ clears.
 
 **Done when:**
 - ☐ Grid matches App Screens; same click, menu and selection behaviour as the list.
+
+**Done so far:** `pages/RecipesPage/RecipeGrid/**` photo cards (time pill, favourite on image,
+title + avatar, tags, kcal), shared menu, selection checkbox; phone `RecipeCard` unchanged. Checked in
+a browser.
 
 ### 15 · Recipe preview (R4) ☐
 
@@ -577,6 +591,15 @@ row switches the preview.
 **Done when:**
 - ☐ Animations match App Screens; Escape closes.
 - ☐ All four actions work.
+
+**Done so far:** `RecipePreview/**` + `useRecipePreviewParam` (`?preview=`); list compacts to 400 px
+(design compact rows), sidebar folds while open, no layout jump on close; Plan, Add to list (L1
+popover), Cook, Open full recipe. Grid view shows the compact list while previewing. Themed thin
+scrollbars app-wide. Checked in a browser.
+
+**L1 · Add to shopping list popover** (`components/AddToListPopover`, from App – Meal Plan): servings
+stepper, ingredient checkboxes, "In list" marker, Undo toast. Used by the row menu, the preview and a
+cart button on meal-plan dishes. No pantry-staple marker (no such concept yet).
 
 ### 16 · Sort & filter card (F2) ◐
 

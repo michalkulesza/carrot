@@ -1,0 +1,177 @@
+import { useCallback, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
+import { Check, Clock, Star } from 'react-feather'
+import type { RecipeOut } from '@carrot/shared/types'
+import Avatar from '../../../components/Avatar'
+import NetworkImage from '../../../components/NetworkImage'
+import RecipeTags from '../../../components/RecipesTable/RecipeTags'
+import RowMenu from '../../../components/RecipesTable/RowMenu'
+import { useRowMenu } from '../../../components/RecipesTable/useRowMenu'
+import type { ContextMenuEntry } from '../../../components/ContextMenu/types'
+import { formatCookingTime } from '../../../utils/formatCookingTime'
+import { proxyUrl } from '../../../utils/imageUtils'
+import {
+  FAVOURITE_BUTTON_CLASS,
+  MENU_WRAPPER_CLASS,
+  getCardClass,
+  getCheckboxClass,
+} from './helpers'
+
+interface RecipeGridCardProps {
+  recipe: RecipeOut
+  getMenuItems: (recipe: RecipeOut) => ContextMenuEntry[]
+  onOpen: (recipe: RecipeOut) => void
+  onToggleFavourite: (recipe: RecipeOut) => void
+  isSelecting: boolean
+  isSelected: boolean
+  isActive: boolean
+  onToggleSelected: (id: string) => void
+}
+
+const IMAGE_CLASS = 'h-[170px] w-full'
+
+const RecipeGridCard = ({
+  recipe,
+  getMenuItems,
+  onOpen,
+  onToggleFavourite,
+  isSelecting,
+  isSelected,
+  isActive,
+  onToggleSelected,
+}: RecipeGridCardProps) => {
+  const { t } = useTranslation()
+  const { menu, toggleFromButton, openAtCursor, close } = useRowMenu()
+  const menuItems = useMemo(() => getMenuItems(recipe), [getMenuItems, recipe])
+
+  const activate = useCallback(() => {
+    if (isSelecting) onToggleSelected(recipe.id)
+    else onOpen(recipe)
+  }, [isSelecting, onToggleSelected, onOpen, recipe])
+
+  const handleKeyDown = useCallback(
+    (e: React.KeyboardEvent) => {
+      if (e.key === 'Enter' && e.target === e.currentTarget) activate()
+    },
+    [activate]
+  )
+
+  const handleFavouriteClick = useCallback(
+    (e: React.MouseEvent) => {
+      e.stopPropagation()
+      onToggleFavourite(recipe)
+    },
+    [onToggleFavourite, recipe]
+  )
+
+  const handleCheckboxClick = useCallback(
+    (e: React.MouseEvent) => {
+      e.stopPropagation()
+      onToggleSelected(recipe.id)
+    },
+    [onToggleSelected, recipe.id]
+  )
+
+  const stopPropagation = useCallback(
+    (e: React.SyntheticEvent) => e.stopPropagation(),
+    []
+  )
+
+  const imageUrl = proxyUrl(recipe.thumbnail_url)
+  const authorName = recipe.added_by ?? recipe.creator_handle
+
+  return (
+    <div
+      tabIndex={0}
+      className={getCardClass(isSelected || isActive)}
+      data-recipe-id={recipe.id}
+      data-menu-open={menu ? 'true' : undefined}
+      onClick={activate}
+      onKeyDown={handleKeyDown}
+      onContextMenu={openAtCursor}
+    >
+      <div className="relative">
+        {imageUrl ? (
+          <NetworkImage
+            src={imageUrl}
+            alt={recipe.title}
+            className={IMAGE_CLASS}
+          />
+        ) : (
+          <div
+            className={`${IMAGE_CLASS} flex items-center justify-center bg-control text-4xl text-ink-placeholder`}
+          >
+            🍽
+          </div>
+        )}
+
+        <button
+          type="button"
+          role="checkbox"
+          aria-checked={isSelected}
+          aria-label={t('recipes.selectRecipe', { title: recipe.title })}
+          onClick={handleCheckboxClick}
+          className={getCheckboxClass(isSelected, isSelecting)}
+        >
+          <Check size={14} strokeWidth={3.5} aria-hidden="true" />
+        </button>
+
+        <button
+          type="button"
+          onClick={handleFavouriteClick}
+          aria-label={
+            recipe.is_favourite
+              ? t('recipes.removeFromFavourites')
+              : t('recipes.addToFavourites')
+          }
+          aria-pressed={recipe.is_favourite}
+          className={`absolute right-2.5 top-2.5 ${FAVOURITE_BUTTON_CLASS} ${recipe.is_favourite ? 'text-action' : ''}`}
+        >
+          <Star
+            size={16}
+            fill={recipe.is_favourite ? 'currentColor' : 'none'}
+            aria-hidden="true"
+          />
+        </button>
+
+        {recipe.total_time_minutes != null && (
+          <span className="absolute bottom-2.5 left-2.5 flex items-center gap-1 rounded-full bg-white/90 px-[9px] py-1 text-xs font-[650] tabular-nums text-[#3A332E]">
+            <Clock size={12} aria-hidden="true" />
+            {formatCookingTime(recipe.total_time_minutes, t)}
+          </span>
+        )}
+
+        <div className={MENU_WRAPPER_CLASS} onClick={stopPropagation}>
+          <RowMenu
+            items={menuItems}
+            menu={menu}
+            onToggle={toggleFromButton}
+            onClose={close}
+          />
+        </div>
+      </div>
+
+      <div className="flex min-w-0 flex-col gap-2 px-3.5 pb-3.5 pt-3">
+        <div className="flex items-center gap-2">
+          <p className="min-w-0 flex-1 truncate text-[15.5px] font-bold text-ink">
+            {recipe.title}
+          </p>
+          {authorName && <Avatar name={authorName} size="sm" />}
+        </div>
+        <div className="flex items-center gap-1.5">
+          <div className="min-w-0 flex-1 [&>div]:mt-0">
+            <RecipeTags taxonomy={recipe.taxonomy} />
+          </div>
+          {recipe.kcal_per_serving != null && (
+            <span className="shrink-0 text-[12.5px] text-ink-tertiary">
+              <b className="font-bold text-ink">{recipe.kcal_per_serving}</b>{' '}
+              {t('recipes.kcalUnit')}
+            </span>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+export default RecipeGridCard

@@ -71,18 +71,18 @@ const ContextMenu = ({
   )
 
   const handleSelect = useCallback(
-    (action: ContextMenuAction) => {
+    (action: ContextMenuAction, row: ContextMenuAnchor) => {
       if (doneRef.current || action.disabled || action.inert) return
 
       if (action.keepOpen) {
-        action.onSelect?.()
+        action.onSelect?.({ anchor: row })
 
         return
       }
 
       // Close first so a rapid second click cannot run the action twice.
       close(true)
-      action.onSelect?.()
+      action.onSelect?.({ anchor: row })
     },
     [close]
   )

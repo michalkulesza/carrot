@@ -1,5 +1,6 @@
 import { Star } from 'react-feather'
 import { useTranslation } from 'react-i18next'
+import { useOverflowFade } from './useOverflowFade'
 import { taxonomyLabel, type DishType } from '@carrot/shared/taxonomy'
 
 interface DishTypeChipsProps {
@@ -16,6 +17,16 @@ const CHIP_CLASS =
 const ACTIVE_CLASS = 'bg-fill-strong text-fill-strong-ink'
 const IDLE_CLASS = 'bg-control text-ink-body hover:bg-control-hover'
 
+const FADE_PX = 32
+
+const fadeMask = (start: boolean, end: boolean): string | undefined => {
+  if (!start && !end) return undefined
+  const from = start ? `transparent, #000 ${FADE_PX}px` : '#000, #000'
+  const to = end ? `#000 calc(100% - ${FADE_PX}px), transparent` : '#000, #000'
+
+  return `linear-gradient(to right, ${from}, ${to})`
+}
+
 const chipClass = (active: boolean) =>
   `${CHIP_CLASS} ${active ? ACTIVE_CLASS : IDLE_CLASS}`
 
@@ -28,6 +39,7 @@ const DishTypeChips = ({
   onToggleDishType,
 }: DishTypeChipsProps) => {
   const { t } = useTranslation()
+  const { ref, fade, onScroll } = useOverflowFade<HTMLDivElement>()
   const visible = dishTypes.includes(selectedDishType as DishType)
     ? dishTypes
     : selectedDishType
@@ -36,9 +48,15 @@ const DishTypeChips = ({
 
   return (
     <div
+      ref={ref}
+      onScroll={onScroll}
+      style={{
+        maskImage: fadeMask(fade.start, fade.end),
+        WebkitMaskImage: fadeMask(fade.start, fade.end),
+      }}
       role="group"
       aria-label={t('recipes.dishTypeFilter')}
-      className="hidden shrink-0 items-center gap-2 overflow-x-auto px-6 py-3 md:flex"
+      className="hidden shrink-0 items-center gap-2 overflow-x-auto px-6 py-3 scrollbar-hide md:flex"
     >
       <button
         type="button"

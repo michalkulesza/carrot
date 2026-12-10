@@ -16,8 +16,10 @@ import {
 } from '@carrot/shared/utils/dateUtils'
 import { useMealPlan } from '@carrot/shared/hooks/useMealPlan'
 import { useMealPlanMutations } from '@carrot/shared/hooks/useMealPlanMutations'
+import AddToListPopover from '../../components/AddToListPopover'
+import type { ContextMenuAnchor } from '../../components/ContextMenu/types'
 import PageHeader from '../../components/PageHeader'
-import { exportMealPlan, printMealPlan } from './helpers'
+import { exportMealPlan, formatDayLabel, printMealPlan } from './helpers'
 import { useScrollToToday } from './useScrollToToday'
 import DesktopCalendar from './DesktopCalendar'
 import DayRow from './DayRow'
@@ -57,6 +59,10 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
   const [actionEntry, setActionEntry] = useState<MealPlanEntry | null>(null)
   const [replaceEntryId, setReplaceEntryId] = useState<string | null>(null)
   const [searchQuery, setSearchQuery] = useState('')
+  const [listTarget, setListTarget] = useState<{
+    entry: MealPlanEntry
+    anchor: ContextMenuAnchor
+  } | null>(null)
 
   const { stickyRef, setDayRef } = useScrollToToday(
     viewYear,
@@ -163,6 +169,16 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
     })
   }, [actionEntry, removeEntry])
 
+  const handleAddToList = useCallback(
+    (entry: MealPlanEntry, anchor: ContextMenuAnchor) =>
+      // The cart button toggles: pressing it again on the same dish closes the popover.
+      setListTarget((current) =>
+        current?.entry.id === entry.id ? null : { entry, anchor }
+      ),
+    []
+  )
+  const closeAddToList = useCallback(() => setListTarget(null), [])
+
   const closeActionEntry = useCallback(() => setActionEntry(null), [])
   const handleViewRecipe = useCallback(() => {
     if (actionEntry?.recipe) openRecipe(actionEntry.recipe.id)
@@ -255,6 +271,7 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
           onToday={goToToday}
           onCellClick={openPicker}
           onEntryClick={setActionEntry}
+          onAddToList={handleAddToList}
           onMoveEntry={handleMoveEntry}
         />
       </div>
@@ -320,6 +337,7 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
                   setRef={setDayRef(day)}
                   onAdd={() => openPicker(dateStr)}
                   onTap={setActionEntry}
+                  onAddToList={handleAddToList}
                 />
               )
             })
@@ -338,6 +356,17 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
         onAddText={handleAddText}
         onSelectRecipe={handleAssign}
       />
+
+      {listTarget?.entry.recipe && (
+        <AddToListPopover
+          key={listTarget.entry.id}
+          recipeId={listTarget.entry.recipe.id}
+          initialRecipe={listTarget.entry.recipe}
+          contextLabel={formatDayLabel(listTarget.entry.date, locale)}
+          anchor={listTarget.anchor}
+          onClose={closeAddToList}
+        />
+      )}
 
       <DayActionModal
         entry={actionEntry}

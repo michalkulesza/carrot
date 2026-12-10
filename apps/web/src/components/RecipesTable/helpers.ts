@@ -2,29 +2,52 @@ import type { SortDirection, SortKey } from '@carrot/shared/taxonomy'
 
 export const MAX_VISIBLE_TAGS = 3
 
-// Fixed tracks: [recipe (flexible min), time, serves, kcal, macros, by, actions].
-const FULL_TRACKS = [260, 90, 80, 80, 170, 70, 96]
-const COMPACT_TRACKS = [200, 80, 60, 40]
-const TABLE_COLUMN_GAP_PX = 12
-const TABLE_PADDING_X_PX = 36
+// Fixed tracks of the detail columns: [time, serves, kcal, macros, by]. The recipe column takes the rest.
+const DETAIL_TRACKS = [90, 80, 80, 170, 70]
+const DETAIL_COLUMN_GAP_PX = 12
 
-const getTracks = (compact: boolean): number[] =>
-  compact ? COMPACT_TRACKS : FULL_TRACKS
+/** Grid template shared by the header and every row's detail columns. */
+export const DETAIL_COLUMNS = DETAIL_TRACKS.map((px) => `${px}px`).join(' ')
 
-export const getTableColumns = (compact: boolean): string =>
-  getTracks(compact)
-    .map((px, index) => (index === 0 ? `minmax(${px}px,1fr)` : `${px}px`))
-    .join(' ')
+export const DETAIL_GRID_WIDTH_PX =
+  DETAIL_TRACKS.reduce((sum, px) => sum + px, 0) +
+  (DETAIL_TRACKS.length - 1) * DETAIL_COLUMN_GAP_PX
+const PLAN_SLOT_PX = 64
+const MENU_SLOT_PX = 30
+const ROW_GAP_PX = 12
+const ROW_PADDING_X_PX = 36
 
-export const getTableMinWidth = (compact: boolean): number => {
-  const tracks = getTracks(compact)
+/** Full width of the detail block: leading gap, detail columns, plan slot. */
+export const DETAIL_BLOCK_WIDTH_PX =
+  ROW_GAP_PX + DETAIL_GRID_WIDTH_PX + ROW_GAP_PX + PLAN_SLOT_PX
 
-  return (
-    tracks.reduce((sum, px) => sum + px, 0) +
-    (tracks.length - 1) * TABLE_COLUMN_GAP_PX +
-    TABLE_PADDING_X_PX
-  )
-}
+/** Smallest width the recipe column keeps before the full list scrolls sideways. */
+export const RECIPE_MIN_WIDTH_PX = 260
+
+/** Width below which the full list scrolls horizontally. */
+export const FULL_LIST_MIN_WIDTH_PX =
+  RECIPE_MIN_WIDTH_PX +
+  DETAIL_BLOCK_WIDTH_PX +
+  ROW_GAP_PX +
+  MENU_SLOT_PX +
+  ROW_PADDING_X_PX
+
+/** Gap between the detail columns and the plan slot. */
+export const PLAN_SLOT_CLASS = 'ml-3 flex w-16 justify-end'
+
+/**
+ * Classes of the clipped block holding the detail columns. Header and rows always render it; only its
+ * max-width animates (0 in the compact list), so nothing inside ever reflows or mounts late.
+ */
+export const getDetailBlockClass = (compact: boolean): string =>
+  `flex shrink-0 items-center overflow-hidden pl-3 transition-[max-width,opacity,padding] duration-500 ease-[cubic-bezier(.22,.8,.2,1)] motion-reduce:transition-none ${
+    compact ? 'max-w-0 pl-0 opacity-0' : 'max-w-[626px] opacity-100'
+  }`
+
+/** The line under the title in the compact list: "35 min · 520 kcal · Tag, Tag". */
+export const joinSubtitle = (
+  parts: readonly (string | null | undefined | false)[]
+): string => parts.filter((part): part is string => !!part).join(' · ')
 
 export const formatMacroValue = (value: number | null): string =>
   value == null ? '—' : String(Math.round(value))

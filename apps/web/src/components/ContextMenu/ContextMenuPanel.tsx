@@ -38,7 +38,7 @@ interface ContextMenuPanelProps {
   ariaLabel?: string
   /** Move focus to the first row once placed (root menus, keyboard- or click-opened submenus). */
   focusFirst: boolean
-  onSelect: (action: ContextMenuAction) => void
+  onSelect: (action: ContextMenuAction, row: ContextMenuAnchor) => void
   /** Submenus only: ArrowLeft closes this panel. */
   onCloseSelf?: () => void
 }
@@ -126,7 +126,7 @@ const ContextMenuPanel = ({
 
         return
       }
-      onSelect(action)
+      onSelect(action, toAnchor(row.getBoundingClientRect()))
     },
     [onSelect, openSubmenuFor]
   )

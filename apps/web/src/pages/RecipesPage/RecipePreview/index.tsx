@@ -1,0 +1,80 @@
+import { motion, useReducedMotion } from 'framer-motion'
+import { useTranslation } from 'react-i18next'
+import RegionErrorBoundary from '../../../components/RegionErrorBoundary'
+import type { RecipesView } from '../useRecipeBrowseState'
+import { PREVIEW_LAYOUT } from './helpers'
+import PreviewBody from './PreviewBody'
+
+interface RecipePreviewProps {
+  recipeId: string
+  view: RecipesView
+  onClose: () => void
+  onDeleted?: () => void
+}
+
+/**
+ * Right-hand panel (R4). Render it inside `<AnimatePresence>` in a flex row next to the list: it grows
+ * from zero width to fill what the list leaves free, and its content slides in from the right.
+ */
+const RecipePreview = ({
+  recipeId,
+  view,
+  onClose,
+  onDeleted,
+}: RecipePreviewProps) => {
+  const { t } = useTranslation()
+  const reduceMotion = useReducedMotion()
+  const { ease, widthSeconds, fadeSeconds, fadeDelaySeconds, slideOffsetPx } =
+    PREVIEW_LAYOUT
+  const slide = reduceMotion ? 0 : slideOffsetPx
+  const duration = reduceMotion ? 0 : widthSeconds
+  const fade = reduceMotion ? 0 : fadeSeconds
+
+  return (
+    <motion.aside
+      aria-label={t('preview.panelLabel')}
+      className="h-full min-w-0 basis-0 overflow-hidden border-l border-line bg-surface-page"
+      initial={{ flexGrow: 0 }}
+      animate={{ flexGrow: 1 }}
+      exit={{ flexGrow: 0 }}
+      transition={{ duration, ease }}
+    >
+      <motion.div
+        className="h-full overflow-y-auto"
+        initial={{ opacity: 0, x: slide }}
+        animate={{
+          opacity: 1,
+          x: 0,
+          transition: {
+            opacity: {
+              duration: fade,
+              delay: reduceMotion ? 0 : fadeDelaySeconds,
+            },
+            x: { duration, ease },
+          },
+        }}
+        exit={{
+          opacity: 0,
+          x: slide,
+          transition: { opacity: { duration: fade }, x: { duration, ease } },
+        }}
+      >
+        <div
+          style={{ minWidth: PREVIEW_LAYOUT.contentMinWidthPx }}
+          className="flex flex-col gap-4 px-[26px] py-[22px]"
+        >
+          <RegionErrorBoundary region="recipePreview">
+            <PreviewBody
+              recipeId={recipeId}
+              view={view}
+              onClose={onClose}
+              onDeleted={onDeleted}
+            />
+          </RegionErrorBoundary>
+        </div>
+      </motion.div>
+    </motion.aside>
+  )
+}
+
+export default RecipePreview

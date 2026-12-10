@@ -229,3 +229,13 @@ export const formatMacroSummary = (recipe: RecipeOut): string | null => {
 
   return parts.length > 0 ? parts.join('  ·  ') : null
 }
+
+/** "Wed 9" for an ISO "YYYY-MM-DD" date. */
+export const formatDayLabel = (isoDate: string, locale: string): string => {
+  const [year, month, day] = isoDate.split('-').map(Number)
+  const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(
+    new Date(year, month - 1, day)
+  )
+
+  return `${weekday} ${day}`
+}
