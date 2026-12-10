@@ -139,6 +139,9 @@ html {
   --color-sidebar-hover: rgba(255, 255, 255, 0.06);
   --color-sidebar-card: rgba(255, 255, 255, 0.06);
   --color-sidebar-ring: #1d1814;
+  --color-tonight: #2a221c;
+  --color-tonight-ink: #f2ede7;
+  --color-tonight-muted: #a39a92;
   --color-search-panel-from: #26201b;
   --color-search-panel-to: #1e1915;
   --color-search-row-active: rgba(255, 255, 255, 0.06);
@@ -325,6 +328,9 @@ html {
   --color-sidebar-hover: rgba(28, 21, 17, 0.06);
   --color-sidebar-card: rgba(255, 255, 255, 0.6);
   --color-sidebar-ring: #ffffff;
+  --color-tonight: #1c1511;
+  --color-tonight-ink: #f7f2ec;
+  --color-tonight-muted: #b3a99f;
   --color-search-panel-from: #f4f2ef;
   --color-search-panel-to: #ece9e5;
   --color-search-row-active: rgba(28, 21, 17, 0.06);
@@ -429,6 +435,5 @@ html {
   }
   .recipe-step-highlight {
     background-color: var(--color-step-highlight) !important;
-    border-radius: 0.375rem;
   }
 }

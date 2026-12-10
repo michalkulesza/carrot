@@ -1,5 +1,12 @@
 import { MAX_SERVINGS, MIN_SERVINGS } from '@carrot/shared/utils/servings'
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import {
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   usePreferences,
@@ -42,7 +49,9 @@ import {
 import { useRecipeNotes } from './useRecipeNotes'
 import { useScreenWakeLock } from './useScreenWakeLock'
 import { useShoppingListActions } from './useShoppingListActions'
+import { useStepRequestScroll } from './useStepRequestScroll'
 import CookMode from './CookMode'
+import type { StepRequest } from './cookStart'
 import PopupRelatedSection from './PopupRelatedSection'
 import RecipeEditLayout from './RecipeEditLayout'
 import RecipeNotices from './RecipeNotices'
@@ -58,7 +67,8 @@ interface RecipeDetailModalProps {
   onOpenRecipe?: (id: string) => void
   initialMode?: Mode
   activeAllergens?: string[]
-  scrollToStep?: { componentIndex: number; stepIndex: number } | null
+  stepRequest?: StepRequest | null
+  onStepHandled?: () => void
   cookModeOpen?: boolean
   onOpenCookMode?: () => void
   onCloseCookMode?: () => void
@@ -73,7 +83,8 @@ const RecipeDetailModal = ({
   onOpenRecipe,
   initialMode,
   activeAllergens = [],
-  scrollToStep,
+  stepRequest,
+  onStepHandled,
   cookModeOpen = false,
   onOpenCookMode,
   onCloseCookMode,
@@ -144,7 +155,9 @@ const RecipeDetailModal = ({
   })
 
   const recipeRef = useRef(recipe)
-  recipeRef.current = recipe
+  useLayoutEffect(() => {
+    recipeRef.current = recipe
+  })
 
   const discardDraft = useCallback(() => {
     const latest = recipeRef.current
@@ -208,20 +221,16 @@ const RecipeDetailModal = ({
     }
   }, [recipe?.id, initialMode])
 
-  // Scroll to target step after modal opens (wait for open animation)
-  useEffect(() => {
-    if (!recipe || !scrollToStep) return
-    const timer = setTimeout(() => {
-      const el = document.getElementById(
-        `timer-step-${scrollToStep.componentIndex}-${scrollToStep.stepIndex}`
-      )
-      el?.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      el?.classList.add('recipe-step-highlight')
-      setTimeout(() => el?.classList.remove('recipe-step-highlight'), 1800)
-    }, 250)
-
-    return () => clearTimeout(timer)
-  }, [recipe?.id, scrollToStep])
+  // Scroll to and highlight the requested step once the modal has animated in,
+  // then consume the request. In cook mode, CookMode consumes it instead.
+  const inCookMode =
+    cookModeOpen &&
+    Boolean(recipe?.components.some((component) => component.steps.length > 0))
+  useStepRequestScroll(
+    stepRequest,
+    Boolean(recipe) && !inCookMode,
+    onStepHandled
+  )
 
   const handleThumbnailFile = useCallback(
     async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -250,6 +259,8 @@ const RecipeDetailModal = ({
     return (
       <CookMode
         recipe={r}
+        stepRequest={stepRequest}
+        onStepHandled={onStepHandled}
         onClose={onCloseCookMode ?? onClose}
         unitSystem={unitSystem}
         showOriginal={showOriginal}

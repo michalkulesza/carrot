@@ -24,6 +24,11 @@ import {
   RAIL_VISIBLE_STORAGE_KEY,
   resolveRailTargets,
 } from './helpers'
+import {
+  chooseCookStartIndex,
+  findCookStepIndex,
+  type StepRequest,
+} from './cookStart'
 import ConversionLegend from './ConversionLegend'
 import ConversionMarker from './ConversionMarker'
 
@@ -46,7 +51,11 @@ const CookMode = ({
   showOriginal,
   onToggleShowOriginal,
   servingScale,
+  stepRequest = null,
+  onStepHandled,
 }: {
+  stepRequest?: StepRequest | null
+  onStepHandled?: () => void
   recipe: RecipeOut
   onClose: () => void
   unitSystem: string
@@ -104,8 +113,15 @@ const CookMode = ({
     }
   }, [recipe.id])
   const [index, setIndex] = useState(() =>
-    Math.min(initial.index ?? 0, Math.max(0, steps.length - 1))
+    chooseCookStartIndex(steps, stepRequest, initial.index)
   )
+  // Jump when a step is requested while cook mode is already open.
+  useEffect(() => {
+    if (!stepRequest) return
+    const requested = findCookStepIndex(steps, stepRequest)
+    if (requested >= 0) setIndex(requested)
+    onStepHandled?.()
+  }, [stepRequest, steps, onStepHandled])
   const [railVisible, setRailVisible] = useState(
     () => localStorage.getItem(RAIL_VISIBLE_STORAGE_KEY) !== '0'
   )
@@ -268,6 +284,7 @@ const CookMode = ({
                             componentIndex: step.componentIndex,
                             stepIndex: step.stepIndex,
                             stepText: step.text,
+                            origin: 'cook',
                             totalSeconds: duration.seconds,
                           })
                         : !done && (running ? pauseTimer(id) : resumeTimer(id))

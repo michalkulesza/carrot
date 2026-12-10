@@ -40,7 +40,7 @@ const ImportTextPanel = ({
           <button
             type="button"
             onClick={onPasteText}
-            className="flex items-center gap-1.5 rounded-[9px] bg-success-check px-3 py-[7px] text-[13px] font-extrabold text-white"
+            className="flex items-center gap-1.5 rounded-[9px] bg-success-check px-3 py-[7px] text-[13px] font-extrabold text-white cursor-pointer transition-[filter] motion-reduce:transition-none hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-success-check"
           >
             <PasteIcon />
             {t('addRecipe.paste')}

@@ -829,6 +829,7 @@
     "addPersonalRecipe": "Adicionar {{title}} à casa",
     "recipeUrl": "URL da receita",
     "paste": "Colar",
+    "clipboardUnavailable": "Não foi possível ler a área de transferência. Cole o link no campo.",
     "importFailed": "Falha na importação",
     "by": "Por: @{{handle}}",
     "adaptedBy": "Adaptada por: @{{handle}}",
@@ -1407,5 +1408,26 @@
       "start": "Começar a cozinhar",
       "notifications": "Ativar notificações do plano de refeições"
     }
+  },
+  "account": {
+    "units": "Unidades",
+    "unitsMetric": "Métrico",
+    "unitsUS": "EUA",
+    "profile": "Perfil",
+    "roleAdmin": "Admin",
+    "roleMember": "Membro",
+    "unitsFailed": "Não foi possível alterar as unidades. Tente novamente."
+  },
+  "activity": {
+    "timers": "Temporizadores",
+    "running_one": "{{count}} a decorrer",
+    "running_other": "{{count}} a decorrer",
+    "imports": "Importações",
+    "importsProgress": "{{done}} de {{total}}",
+    "openTimer": "Abrir temporizador de {{name}}, faltam {{time}}"
+  },
+  "tonight": {
+    "kicker": "Esta noite",
+    "startCooking": "Começar a cozinhar"
   }
 }

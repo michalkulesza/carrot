@@ -825,6 +825,7 @@
     "addPersonalRecipe": "Add {{title}} to household",
     "recipeUrl": "Recipe URL",
     "paste": "Paste",
+    "clipboardUnavailable": "Couldn’t read your clipboard. Paste the link into the field.",
     "importFailed": "Import failed",
     "by": "By: @{{handle}}",
     "adaptedBy": "Adapted by: @{{handle}}",
@@ -1398,5 +1399,26 @@
       "start": "Start cooking",
       "notifications": "Turn on notifications for the meal plan"
     }
+  },
+  "account": {
+    "units": "Units",
+    "unitsMetric": "Metric",
+    "unitsUS": "US",
+    "profile": "Profile",
+    "roleAdmin": "Admin",
+    "roleMember": "Member",
+    "unitsFailed": "Couldn't change units. Please try again."
+  },
+  "activity": {
+    "timers": "Timers",
+    "running_one": "{{count}} running",
+    "running_other": "{{count}} running",
+    "imports": "Imports",
+    "importsProgress": "{{done}} of {{total}}",
+    "openTimer": "Open timer for {{name}}, {{time}} left"
+  },
+  "tonight": {
+    "kicker": "Tonight",
+    "startCooking": "Start cooking"
   }
 }

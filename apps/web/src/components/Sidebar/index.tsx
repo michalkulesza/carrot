@@ -11,10 +11,13 @@ import {
   ShoppingCart,
 } from 'react-feather'
 import { useShoppingListCount } from '@carrot/shared/hooks/useShoppingListCount'
+import type { RecipeOut } from '@carrot/shared/types'
 import NextMealCard from '../NextMealCard'
 import NextMealCardSkeleton from '../NextMealCardSkeleton'
 import { useHousehold } from '../../context/HouseholdContext'
 import { useSidebarFold } from '../../context/SidebarFoldContext'
+import ActivityCards from './ActivityCards'
+import type { ImportActions } from './ActivityCards/ImportsCard'
 import HouseholdButtonSkeleton from './HouseholdButtonSkeleton'
 import HouseholdCard from './HouseholdCard'
 import HouseholdDropdown from './HouseholdDropdown'
@@ -33,7 +36,9 @@ interface NavItem {
 interface SidebarProps {
   hideNextMeal?: boolean
   recipeCount: number
+  recipes: RecipeOut[]
   recipesLoading: boolean
+  imports: ImportActions
 }
 
 const NAV_ITEMS: NavItem[] = [
@@ -73,7 +78,9 @@ const GATED_NAV_ITEMS: NavItem[] = [
 const Sidebar = ({
   hideNextMeal = false,
   recipeCount,
+  recipes,
   recipesLoading,
+  imports,
 }: SidebarProps) => {
   const { households, isLoadingHouseholds, invitations } = useHousehold()
   const { folded } = useSidebarFold()
@@ -150,6 +157,14 @@ const Sidebar = ({
       </nav>
 
       <div className="mt-auto flex flex-col gap-4">
+        {!isLoadingHouseholds && !isGated && (
+          <ActivityCards
+            folded={folded}
+            recipes={recipes}
+            recipesLoading={recipesLoading}
+            imports={imports}
+          />
+        )}
         {isLoadingHouseholds && !hideNextMeal && (
           <NextMealCardSkeleton compact={folded} />
         )}

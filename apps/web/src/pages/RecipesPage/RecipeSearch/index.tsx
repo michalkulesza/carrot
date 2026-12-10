@@ -123,7 +123,7 @@ const RecipeSearch = ({
           onMouseDown={keepInputFocus}
           onClick={handleClear}
           aria-label={t('search.clear')}
-          className="absolute right-3 flex items-center justify-center w-[22px] h-[22px] rounded-full bg-control text-ink-secondary hover:bg-control-hover transition-colors"
+          className="absolute right-3 flex items-center justify-center w-[22px] h-[22px] rounded-full bg-control text-ink-secondary cursor-pointer hover:bg-control-hover hover:text-ink transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
         >
           <X className="w-[11px] h-[11px]" strokeWidth={3} />
         </button>

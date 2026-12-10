@@ -54,7 +54,7 @@ const AddRecipeImportView = ({
       type="button"
       onClick={onBack}
       aria-label={t('common.back')}
-      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-control text-ink-body hover:bg-control-hover focus-visible:outline-2 focus-visible:outline-fill-strong"
+      className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-control text-ink-body cursor-pointer transition-colors motion-reduce:transition-none hover:bg-control-hover focus-visible:outline-2 focus-visible:outline-fill-strong"
     >
       <ChevronLeftIcon />
     </button>
@@ -96,7 +96,7 @@ const AddRecipeImportView = ({
           type="button"
           onClick={onBack}
           disabled={loading}
-          className="h-11 rounded-[13px] bg-control px-[18px] text-[15px] font-semibold text-ink hover:bg-control-hover focus-visible:outline-2 focus-visible:outline-fill-strong disabled:opacity-60"
+          className="h-11 rounded-[13px] bg-control px-[18px] text-[15px] font-semibold text-ink cursor-pointer transition-colors motion-reduce:transition-none enabled:hover:bg-control-hover focus-visible:outline-2 focus-visible:outline-fill-strong disabled:cursor-default disabled:opacity-60"
         >
           {t('common.cancel')}
         </button>

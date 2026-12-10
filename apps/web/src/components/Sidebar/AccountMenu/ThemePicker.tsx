@@ -1,9 +1,9 @@
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { analytics } from '@carrot/shared/analytics'
-import { useTheme } from '../context/ThemeContext'
-import type { ThemePreference } from '../theme'
-import SegmentedControl from './SegmentedControl'
+import { useTheme } from '../../../context/ThemeContext'
+import type { ThemePreference } from '../../../theme'
+import SegmentedControl from '../../SegmentedControl'
 
 const ThemePicker = () => {
   const { t } = useTranslation()

@@ -10,6 +10,13 @@ Scoped to `apps/web/`. Root `CLAUDE.md` conventions still apply; these add/overr
 ## Styling
 - Tailwind utility classes; avoid inline `style={}` unless the value is dynamic/computed.
 - No custom CSS files unless Tailwind genuinely can't express it.
+- Every clickable element reacts to hover: buttons, links, menu items, rows, cards, chips,
+  tiles, avatars and icon buttons. Pair a visible `hover:` change (background, text colour,
+  border, shadow or image scale; semantic tokens, light and dark) with `cursor-pointer`, a
+  `focus-visible:` style that matches it, and a short `transition-colors` / `transition`
+  (respect `motion-reduce:`). Disabled and in-flight states drop the hover. Non-interactive
+  elements never get hover styles, so hover always means "you can click this". Exception: the
+  Carrot logo/title link gets no hover highlight (pointer cursor and focus ring only).
 
 ## State & data
 - React Query for all server data (see root `CLAUDE.md`).

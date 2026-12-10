@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { Plus } from 'react-feather'
 import { AnimatePresence, useIsPresent } from 'framer-motion'
 import {
@@ -46,6 +46,11 @@ import type {
 import PublicRecipePage from '../pages/PublicRecipePage'
 import { useHousehold } from '../context/HouseholdContext'
 import RecipeDetailModal from './RecipeDetailModal'
+import {
+  isNewStepNavigation,
+  stepNavigationToken,
+  type StepRequest,
+} from './RecipeDetailModal/cookStart'
 import {
   RouteNavigationProvider,
   getRoutedBackground,
@@ -130,42 +135,47 @@ const RecipeRouteOverlay = ({
     isError,
     refetch,
   } = useRecipe(validId, activeHouseholdId ?? 'personal', initialRecipe)
-  const step = parseStep(new URLSearchParams(location.search).get('step'))
+  const rawStep = new URLSearchParams(location.search).get('step')
+  const consumedStep = useRef<string | null>(null)
+  const [stepRequest, setStepRequest] = useState<StepRequest | null>(null)
+  const nextNonce = useRef(0)
+  const handleStepHandled = useCallback(() => setStepRequest(null), [])
   const initialMode = (location.state as { recipeMode?: 'editing' } | null)
     ?.recipeMode
   const activeAllergens = getActiveAllergens(activeHousehold, preferences)
 
+  const hasRecipe = Boolean(recipe)
+  // One effect owns every replace-navigation so they cannot fight.
   useEffect(() => {
-    if (isPresent && location.hash && location.hash !== '#cook')
-      navigate(`${location.pathname}${location.search}`, {
-        replace: true,
-        state: location.state,
-      })
-  }, [
-    location.hash,
-    location.pathname,
-    location.search,
-    location.state,
-    navigate,
-    isPresent,
-  ])
-  useEffect(() => {
-    if (!isPresent || !step || !recipe) return
+    if (!isPresent) return
     const params = new URLSearchParams(location.search)
+    // Hand a ?step= to the modal as a one-shot request (once per navigation).
+    if (
+      hasRecipe &&
+      isNewStepNavigation(consumedStep.current, location.key, rawStep)
+    ) {
+      const step = parseStep(rawStep)
+      consumedStep.current = stepNavigationToken(location.key, rawStep ?? '')
+      if (step) setStepRequest({ ...step, nonce: nextNonce.current++ })
+    }
+    const stripStep = hasRecipe && params.has('step')
+    const strayHash = Boolean(location.hash) && location.hash !== '#cook'
+    if (!stripStep && !strayHash) return
     params.delete('step')
     const query = params.toString()
     navigate(
-      `${location.pathname}${query ? `?${query}` : ''}${location.hash}`,
+      `${location.pathname}${query ? `?${query}` : ''}${strayHash ? '' : location.hash}`,
       { replace: true, state: location.state }
     )
   }, [
+    hasRecipe,
+    rawStep,
+    location.key,
     location.hash,
     location.pathname,
     location.search,
     location.state,
     navigate,
-    recipe,
-    step,
     isPresent,
   ])
 
@@ -196,7 +206,8 @@ const RecipeRouteOverlay = ({
       onOpenRecipe={openRelatedRecipe}
       initialMode={initialMode}
       activeAllergens={activeAllergens}
-      scrollToStep={step}
+      stepRequest={stepRequest}
+      onStepHandled={handleStepHandled}
       cookModeOpen={location.hash === '#cook'}
       onOpenCookMode={openCookMode}
       onCloseCookMode={closeCookMode}
@@ -351,11 +362,6 @@ const RoutedAppShell = ({
       loading={recipesLoading}
       onRecipeUpdated={onRecipeUpdated}
       onRecipeDeleted={onRecipeDeleted}
-      importJobs={importJobs}
-      onRetryImportJob={onRetryImportJob}
-      onImportAnywayImportJob={onImportAnywayImportJob}
-      onDismissImportJob={onDismissImportJob}
-      onContinueImportManually={onContinueImportManually}
       onAddRecipe={() => openAddRecipe()}
     />
   )
@@ -393,7 +399,15 @@ const RoutedAppShell = ({
           <Sidebar
             hideNextMeal={location.pathname.startsWith('/r/')}
             recipeCount={recipes.length}
+            recipes={recipes}
             recipesLoading={recipesLoading}
+            imports={{
+              jobs: importJobs,
+              onRetry: onRetryImportJob,
+              onImportAnyway: onImportAnywayImportJob,
+              onDismiss: onDismissImportJob,
+              onContinueManually: onContinueImportManually,
+            }}
           />
         </RegionErrorBoundary>
         <div className="flex-1 min-w-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
@@ -406,11 +420,6 @@ const RoutedAppShell = ({
                     loading={recipesLoading}
                     onRecipeUpdated={onRecipeUpdated}
                     onRecipeDeleted={onRecipeDeleted}
-                    importJobs={importJobs}
-                    onRetryImportJob={onRetryImportJob}
-                    onImportAnywayImportJob={onImportAnywayImportJob}
-                    onDismissImportJob={onDismissImportJob}
-                    onContinueImportManually={onContinueImportManually}
                     onAddRecipe={() => openAddRecipe()}
                   />
                 </>

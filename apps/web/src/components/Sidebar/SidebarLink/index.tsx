@@ -2,7 +2,7 @@ import type { ComponentType } from 'react'
 import { NavLink } from 'react-router-dom'
 import InvitationCountBadge from '../../InvitationCountBadge'
 import SidebarCount from '../SidebarCount'
-import { FOCUS_RING, getFadeClass } from '../styles'
+import { FOCUS_RING, HOVER_WASH, getFadeClass } from '../styles'
 
 interface SidebarLinkProps {
   to?: string
@@ -17,8 +17,9 @@ interface SidebarLinkProps {
   compact?: boolean
 }
 
-const ITEM_BASE = `flex w-full items-center gap-3 overflow-hidden whitespace-nowrap rounded-xl px-3 transition-colors motion-reduce:transition-none ${FOCUS_RING}`
-const INACTIVE = 'font-medium text-sidebar-ink hover:bg-sidebar-hover'
+const ITEM_BASE = `flex w-full items-center gap-3 overflow-hidden whitespace-nowrap rounded-xl px-3 ${FOCUS_RING}`
+const INACTIVE = `font-medium text-sidebar-ink ${HOVER_WASH}`
+const INERT = 'font-medium text-sidebar-ink cursor-default'
 const ACTIVE =
   'bg-sidebar-active font-semibold text-sidebar-active-ink shadow-sidebar-active'
 
@@ -83,7 +84,7 @@ const SidebarLink = ({
         aria-disabled="true"
         title={title}
         aria-label={folded ? label : undefined}
-        className={`${ITEM_BASE} ${itemSize} ${INACTIVE}`}
+        className={`${ITEM_BASE} ${itemSize} ${INERT}`}
       >
         {renderContent(false)}
       </button>
@@ -97,7 +98,7 @@ const SidebarLink = ({
       title={title}
       aria-label={ariaLabel ?? (folded ? label : undefined)}
       className={({ isActive }) =>
-        `${ITEM_BASE} ${itemSize} ${isActive ? ACTIVE : INACTIVE}`
+        `${ITEM_BASE} ${itemSize} ${isActive ? `${ACTIVE} cursor-pointer` : INACTIVE}`
       }
     >
       {({ isActive }) => renderContent(isActive)}

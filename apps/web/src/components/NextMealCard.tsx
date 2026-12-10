@@ -1,154 +1,150 @@
-import { useCallback } from 'react'
+import { useCallback, useRef } from 'react'
 import { Calendar } from 'react-feather'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { analytics } from '@carrot/shared/analytics'
 import { useNextMealPlanEntry } from '@carrot/shared/hooks/useNextMealPlanEntry'
 import { formatNextMealDate } from '@carrot/shared/utils/dateUtils'
 import NetworkImage from './NetworkImage'
 import NextMealCardSkeleton from './NextMealCardSkeleton'
 import NextMealCardLabel from './NextMealCardLabel'
 import { proxyUrl } from '../utils/imageUtils'
-import { formatCookingTime } from '../utils/formatCookingTime'
 import { useRouteNavigation } from '../routing/RouteNavigationContext'
 
-const CARD_SHELL =
-  'flex flex-col gap-2.5 rounded-2xl border border-line bg-surface-raised p-3'
-const CARD_HOVER = 'transition-colors hover:border-line-strong hover:shadow-sm'
+const REPEAT_GUARD_MS = 1000
+const FOCUS_RING =
+  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action'
 
 interface NextMealCardProps {
   compact?: boolean
   className?: string
 }
 
+interface TonightPhotoProps {
+  src: string | null
+  className: string
+}
+
+const TonightPhoto = ({ src, className }: TonightPhotoProps) =>
+  src ? (
+    <NetworkImage src={src} alt="" className={className} />
+  ) : (
+    <span
+      aria-hidden="true"
+      className={`flex items-center justify-center bg-tonight-ink/10 text-tonight-muted ${className}`}
+    >
+      <Calendar size={24} />
+    </span>
+  )
+
 const NextMealCard = ({
   compact = false,
   className = '',
 }: NextMealCardProps) => {
   const navigate = useNavigate()
-  const { openRecipe: openRecipeRoute } = useRouteNavigation()
+  const { openRecipe } = useRouteNavigation()
   const { t, i18n } = useTranslation()
-  const { entry, todayIso, isLoading, error, refetch } = useNextMealPlanEntry()
+  const { entry, todayIso, isLoading, error } = useNextMealPlanEntry()
+  const lastStartedAt = useRef(0)
+  const lastOpenedAt = useRef(0)
 
-  const openMealPlan = useCallback(() => navigate('/plan'), [navigate])
-  const openRecipe = useCallback(() => {
-    if (!entry?.recipe) {
-      openMealPlan()
+  const recipe = entry?.recipe ?? null
+  const recipeId = recipe?.id ?? null
+  const startCooking = useCallback(() => {
+    const now = Date.now()
+    if (now - lastStartedAt.current < REPEAT_GUARD_MS) return
+    lastStartedAt.current = now
+
+    if (!recipeId) {
+      navigate('/plan')
 
       return
     }
 
-    openRecipeRoute(entry.recipe.id)
-  }, [entry, openMealPlan, openRecipeRoute])
-  const handleRetry = useCallback(() => void refetch(), [refetch])
+    analytics.track('tonight_cook_started', {})
+    openRecipe(recipeId, { cook: true })
+  }, [navigate, openRecipe, recipeId])
+
+  const openDetails = useCallback(() => {
+    if (!recipeId) return
+    const now = Date.now()
+    if (now - lastOpenedAt.current < REPEAT_GUARD_MS) return
+    lastOpenedAt.current = now
+    openRecipe(recipeId)
+  }, [openRecipe, recipeId])
 
   if (isLoading) {
     return <NextMealCardSkeleton compact={compact} className={className} />
   }
 
+  if (error || !entry) return null
+
+  const title = recipe?.title ?? entry.text ?? ''
+  const photoSrc = recipe ? proxyUrl(recipe.thumbnail_url) : null
+  const isTonight = entry.date === todayIso
+  const kicker = isTonight
+    ? t('tonight.kicker')
+    : formatNextMealDate(
+        entry.date,
+        todayIso,
+        i18n.language,
+        t('nextMeal.today'),
+        t('nextMeal.tomorrow')
+      )
+
   if (compact) {
-    const label = error
-      ? t('nextMeal.error')
-      : entry
-        ? `${t('nextMeal.title')}: ${entry.recipe?.title ?? entry.text}`
-        : t('nextMeal.openPlan')
-    const handleClick = error ? handleRetry : entry ? openRecipe : openMealPlan
-
     return (
       <button
         type="button"
-        onClick={handleClick}
-        title={label}
-        aria-label={label}
-        className={`flex min-h-11 w-full items-center justify-center rounded-xl p-2.5 text-ink-secondary transition-colors hover:bg-control-hover/60 hover:text-ink ${className}`}
+        onClick={recipeId ? openDetails : startCooking}
+        title={`${kicker}: ${title}`}
+        aria-label={`${kicker}: ${title}`}
+        className={`mx-auto block h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-tonight cursor-pointer transition-[filter] motion-reduce:transition-none hover:brightness-110 ${FOCUS_RING} ${className}`}
       >
-        <Calendar size={20} />
+        <TonightPhoto src={photoSrc} className="h-11 w-11" />
       </button>
     )
   }
-
-  if (error) {
-    return (
-      <div className={`${CARD_SHELL} ${className}`}>
-        <NextMealCardLabel>{t('nextMeal.title')}</NextMealCardLabel>
-        <p className="text-sm font-semibold text-danger-ink">
-          {t('nextMeal.error')}
-        </p>
-        <button
-          type="button"
-          onClick={handleRetry}
-          className="min-h-11 self-start text-sm font-bold text-action-ink underline underline-offset-2"
-        >
-          {t('nextMeal.retry')}
-        </button>
-      </div>
-    )
-  }
-
-  if (!entry) {
-    return (
-      <button
-        type="button"
-        onClick={openMealPlan}
-        className={`${CARD_SHELL} ${CARD_HOVER} w-full cursor-pointer text-left ${className}`}
-      >
-        <NextMealCardLabel>{t('nextMeal.title')}</NextMealCardLabel>
-        <span className="flex min-w-0 flex-col gap-0.5">
-          <span className="text-[15px] font-extrabold leading-tight text-ink">
-            {t('nextMeal.empty')}
-          </span>
-          <span className="text-xs font-semibold text-action-ink">
-            {t('nextMeal.openPlan')}
-          </span>
-        </span>
-      </button>
-    )
-  }
-
-  const dateLabel = formatNextMealDate(
-    entry.date,
-    todayIso,
-    i18n.language,
-    t('nextMeal.today'),
-    t('nextMeal.tomorrow')
-  )
-  const entryTitle = entry.recipe?.title ?? entry.text ?? ''
-  const thumbnailSrc = entry.recipe
-    ? proxyUrl(entry.recipe.thumbnail_url)
-    : null
-  const cookingTime =
-    entry.recipe && entry.recipe.total_time_minutes !== null
-      ? formatCookingTime(entry.recipe.total_time_minutes, t)
-      : ''
-  const metaLabel = cookingTime ? `${dateLabel} · ${cookingTime}` : dateLabel
 
   return (
-    <button
-      type="button"
-      onClick={openRecipe}
-      className={`${CARD_SHELL} ${CARD_HOVER} w-full cursor-pointer text-left ${className}`}
-      aria-label={`${t('nextMeal.title')}: ${entryTitle}, ${dateLabel}`}
+    <div
+      className={`flex flex-col gap-2.5 rounded-2xl bg-tonight p-3 text-tonight-ink shadow-sidebar-card ${className}`}
     >
-      <NextMealCardLabel>{t('nextMeal.title')}</NextMealCardLabel>
-      {thumbnailSrc ? (
-        <NetworkImage
-          src={thumbnailSrc}
-          alt=""
-          className="h-[132px] w-full shrink-0 rounded-xl"
-        />
+      <NextMealCardLabel>{kicker}</NextMealCardLabel>
+      {recipeId ? (
+        <button
+          type="button"
+          onClick={openDetails}
+          aria-label={title}
+          className={`group flex cursor-pointer flex-col gap-2.5 rounded-xl text-left ${FOCUS_RING}`}
+        >
+          <TonightPhoto
+            src={photoSrc}
+            className="h-[110px] w-full rounded-xl transition-[filter] motion-reduce:transition-none group-hover:brightness-110"
+          />
+          <span className="line-clamp-2 text-[15px] font-extrabold leading-tight decoration-2 underline-offset-2 group-hover:underline">
+            {title}
+          </span>
+        </button>
       ) : (
-        <span className="flex h-[132px] w-full shrink-0 items-center justify-center rounded-xl bg-action-tint text-action-ink">
-          <Calendar size={32} aria-hidden="true" />
-        </span>
+        <>
+          <TonightPhoto
+            src={photoSrc}
+            className="h-[110px] w-full rounded-xl"
+          />
+          <span className="line-clamp-2 text-[15px] font-extrabold leading-tight">
+            {title}
+          </span>
+        </>
       )}
-      <span className="flex min-w-0 flex-col gap-0.5">
-        <span className="line-clamp-2 text-[15px] font-extrabold leading-tight text-ink">
-          {entryTitle}
-        </span>
-        <span className="text-xs font-semibold text-ink-secondary">
-          {metaLabel}
-        </span>
-      </span>
-    </button>
+      <button
+        type="button"
+        onClick={startCooking}
+        className={`min-h-9 w-full rounded-xl bg-action px-3 text-sm font-bold text-action-foreground cursor-pointer transition-colors motion-reduce:transition-none hover:bg-action-hover ${FOCUS_RING}`}
+      >
+        {recipe ? t('tonight.startCooking') : t('nextMeal.openPlan')}
+      </button>
+    </div>
   )
 }
 

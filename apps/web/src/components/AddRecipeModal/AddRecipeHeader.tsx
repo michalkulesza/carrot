@@ -28,7 +28,7 @@ const AddRecipeHeader = ({
         type="button"
         onClick={onClose}
         aria-label={t('common.close')}
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-control text-ink-body hover:bg-control-hover focus-visible:outline-2 focus-visible:outline-fill-strong"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-control text-ink-body cursor-pointer transition-colors motion-reduce:transition-none hover:bg-control-hover focus-visible:outline-2 focus-visible:outline-fill-strong"
       >
         <CloseIcon size={12} strokeWidth={2.4} />
       </button>

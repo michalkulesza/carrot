@@ -48,7 +48,7 @@ const AddRecipeLibrary = ({
               type="button"
               disabled={linking}
               onClick={() => onLink(r)}
-              className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm transition-colors hover:bg-control disabled:opacity-50"
+              className="flex w-full items-center justify-between gap-2 rounded-lg px-3 py-2 text-left text-sm cursor-pointer transition-colors motion-reduce:transition-none enabled:hover:bg-control focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-fill-strong disabled:cursor-default disabled:opacity-50"
             >
               <div className="flex min-w-0 items-center gap-2">
                 {r.thumbnail_url && (

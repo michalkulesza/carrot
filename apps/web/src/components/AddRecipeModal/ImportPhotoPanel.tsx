@@ -63,7 +63,7 @@ const ImportPhotoPanel = ({
             type="button"
             onClick={() => onPhotoChange(null)}
             aria-label={t('addRecipe.removePhoto')}
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-[rgba(31,29,43,0.7)] text-white"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-[rgba(31,29,43,0.7)] text-white cursor-pointer transition-colors motion-reduce:transition-none hover:bg-[rgba(31,29,43,0.9)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-source-image-solid"
           >
             <CloseIcon size={12} strokeWidth={3} />
           </button>
@@ -108,7 +108,7 @@ const ImportPhotoPanel = ({
                   event.stopPropagation()
                   cameraInputRef.current?.click()
                 }}
-                className="flex items-center gap-1.5 rounded-xl border-[1.5px] border-source-image-border-strong bg-surface-raised px-4 py-2.5 text-sm font-extrabold text-source-image-hint"
+                className="flex items-center gap-1.5 rounded-xl border-[1.5px] border-source-image-border-strong bg-surface-raised px-4 py-2.5 text-sm font-extrabold text-source-image-hint cursor-pointer transition-colors motion-reduce:transition-none hover:bg-source-image-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-source-image-solid"
               >
                 {t('addRecipe.takePhoto')}
               </button>
@@ -118,7 +118,7 @@ const ImportPhotoPanel = ({
             <button
               type="button"
               onClick={() => cameraInputRef.current?.click()}
-              className="flex h-[150px] flex-col items-center justify-center gap-2.5 rounded-[18px] bg-source-image-solid text-lg font-extrabold text-white"
+              className="flex h-[150px] flex-col items-center justify-center gap-2.5 rounded-[18px] bg-source-image-solid text-lg font-extrabold text-white cursor-pointer transition-[filter] motion-reduce:transition-none hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-source-image-solid"
             >
               <span className="flex h-14 w-14 items-center justify-center rounded-full bg-surface-raised/20">
                 <CameraIcon />
@@ -128,7 +128,7 @@ const ImportPhotoPanel = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="flex h-[52px] items-center justify-center rounded-[14px] border-[1.5px] border-source-image-border-strong bg-source-image-surface text-base font-extrabold text-source-image-hint"
+              className="flex h-[52px] items-center justify-center rounded-[14px] border-[1.5px] border-source-image-border-strong bg-source-image-surface text-base font-extrabold text-source-image-hint cursor-pointer transition-colors motion-reduce:transition-none hover:bg-source-image-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-source-image-solid"
             >
               {t('addRecipe.chooseFile')}
             </button>

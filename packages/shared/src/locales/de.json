@@ -825,6 +825,7 @@
     "addPersonalRecipe": "{{title}} zum Haushalt hinzufügen",
     "recipeUrl": "Rezept-URL",
     "paste": "Einfügen",
+    "clipboardUnavailable": "Zwischenablage konnte nicht gelesen werden. Füge den Link ins Feld ein.",
     "importFailed": "Import fehlgeschlagen",
     "by": "Von: @{{handle}}",
     "adaptedBy": "Angepasst von: @{{handle}}",
@@ -1398,5 +1399,26 @@
       "start": "Los kochen",
       "notifications": "Benachrichtigungen für den Essensplan aktivieren"
     }
+  },
+  "account": {
+    "units": "Einheiten",
+    "unitsMetric": "Metrisch",
+    "unitsUS": "US",
+    "profile": "Profil",
+    "roleAdmin": "Admin",
+    "roleMember": "Mitglied",
+    "unitsFailed": "Einheiten konnten nicht geändert werden. Bitte versuche es erneut."
+  },
+  "activity": {
+    "timers": "Timer",
+    "running_one": "{{count}} läuft",
+    "running_other": "{{count}} laufen",
+    "imports": "Importe",
+    "importsProgress": "{{done}} von {{total}}",
+    "openTimer": "Timer für {{name}} öffnen, noch {{time}}"
+  },
+  "tonight": {
+    "kicker": "Heute Abend",
+    "startCooking": "Jetzt kochen"
   }
 }

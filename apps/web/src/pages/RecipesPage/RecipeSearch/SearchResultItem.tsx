@@ -40,7 +40,7 @@ const SearchResultItem = ({
       ? highlightTitle(recipe.title, query)
       : [{ text: recipe.title, highlighted: false }]
   const meta = buildMetaLine(result, t, showAddedBy)
-  const rowClassName = `flex items-center gap-3 px-2.5 py-2 rounded-xl cursor-pointer ${active ? 'bg-search-row-active' : ''}`
+  const rowClassName = `flex items-center gap-3 px-2.5 py-2 rounded-xl cursor-pointer transition-colors motion-reduce:transition-none ${active ? 'bg-search-row-active' : ''}`
 
   return (
     <div

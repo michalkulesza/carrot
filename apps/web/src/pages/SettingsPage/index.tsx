@@ -36,6 +36,10 @@ import ManageHouseholdModal from './ManageHouseholdModal'
 import LogoutConfirmModal from './LogoutConfirmModal'
 import { settingsHashes } from '../../routing/routeState'
 
+// Sticky PageHeader is h-14 plus the safe-area inset; keep anchored sections clear of it.
+const SECTION_ANCHOR_CLASS =
+  'scroll-mt-[calc(4.5rem+env(safe-area-inset-top))] focus:outline-none'
+
 interface SettingsPageProps {
   stats: RecipeStats | null
   allergenRecheckStatus: AllergenRecheckStatus | null
@@ -198,13 +202,13 @@ const SettingsPage = ({
       block: 'start',
     })
     target.focus({ preventScroll: true })
-  }, [location.hash, navigate])
+  }, [location.hash, location.key, navigate])
 
   return (
     <>
       <PageHeader title={t('settings.title')} />
       <div className="px-4 md:px-6 py-6 flex flex-col gap-6">
-        <section id="profile" tabIndex={-1}>
+        <section className={SECTION_ANCHOR_CLASS} id="profile" tabIndex={-1}>
           <ProfileSection
             displayName={displayName}
             nickname={user?.nickname}
@@ -212,13 +216,13 @@ const SettingsPage = ({
           />
         </section>
 
-        <section id="stats" tabIndex={-1}>
+        <section className={SECTION_ANCHOR_CLASS} id="stats" tabIndex={-1}>
           <StatsSection stats={stats} />
         </section>
 
         <InvitationsSection />
 
-        <section id="households" tabIndex={-1}>
+        <section className={SECTION_ANCHOR_CLASS} id="households" tabIndex={-1}>
           <HouseholdsSection
             households={households}
             activeHouseholdId={activeHouseholdId}
@@ -227,14 +231,14 @@ const SettingsPage = ({
           />
         </section>
 
-        <section id="my-recipes" tabIndex={-1}>
+        <section className={SECTION_ANCHOR_CLASS} id="my-recipes" tabIndex={-1}>
           <MyRecipesSection
             households={households}
             activeHouseholdId={activeHouseholdId}
           />
         </section>
 
-        <section id="allergies" tabIndex={-1}>
+        <section className={SECTION_ANCHOR_CLASS} id="allergies" tabIndex={-1}>
           <AllergiesSection
             remountKey={activeHouseholdId ?? 'personal'}
             allergens={currentAllergens}
@@ -245,14 +249,18 @@ const SettingsPage = ({
           />
         </section>
 
-        <section id="account" tabIndex={-1}>
+        <section className={SECTION_ANCHOR_CLASS} id="account" tabIndex={-1}>
           <AccountSection
             loggingOut={loggingOut}
             onLogoutClick={handleLogoutClick}
           />
         </section>
 
-        <section id="preferences" tabIndex={-1}>
+        <section
+          className={SECTION_ANCHOR_CLASS}
+          id="preferences"
+          tabIndex={-1}
+        >
           <PreferencesSection
             preferences={preferences}
             wakeLockDefault={wakeLockDefault}
@@ -260,15 +268,15 @@ const SettingsPage = ({
           />
         </section>
 
-        <section id="privacy" tabIndex={-1}>
+        <section className={SECTION_ANCHOR_CLASS} id="privacy" tabIndex={-1}>
           <PrivacySection />
         </section>
 
-        <section id="timers" tabIndex={-1}>
+        <section className={SECTION_ANCHOR_CLASS} id="timers" tabIndex={-1}>
           <TimerSettingsSection />
         </section>
 
-        <section id="data" tabIndex={-1}>
+        <section className={SECTION_ANCHOR_CLASS} id="data" tabIndex={-1}>
           <DataSection
             exporting={exporting}
             importing={importing}

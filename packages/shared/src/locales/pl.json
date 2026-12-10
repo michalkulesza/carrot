@@ -861,6 +861,7 @@
     "addPersonalRecipe": "Dodaj {{title}} do gospodarstwa domowego",
     "recipeUrl": "URL przepisu",
     "paste": "Wklej",
+    "clipboardUnavailable": "Nie udało się odczytać schowka. Wklej link w polu.",
     "importFailed": "Import nieudany",
     "by": "Przez: @{{handle}}",
     "adaptedBy": "Zaadaptowany przez: @{{handle}}",
@@ -1462,5 +1463,28 @@
       "start": "Zaczynam gotować",
       "notifications": "Włącz powiadomienia o planie posiłków"
     }
+  },
+  "account": {
+    "units": "Jednostki",
+    "unitsMetric": "Metryczne",
+    "unitsUS": "US",
+    "profile": "Profil",
+    "roleAdmin": "Administrator",
+    "roleMember": "Członek",
+    "unitsFailed": "Nie udało się zmienić jednostek. Spróbuj ponownie."
+  },
+  "activity": {
+    "timers": "Minutniki",
+    "running_one": "{{count}} działa",
+    "running_few": "{{count}} działają",
+    "running_many": "{{count}} działa",
+    "running_other": "{{count}} działa",
+    "imports": "Importy",
+    "importsProgress": "{{done}} z {{total}}",
+    "openTimer": "Otwórz minutnik: {{name}}, zostało {{time}}"
+  },
+  "tonight": {
+    "kicker": "Dziś wieczorem",
+    "startCooking": "Zacznij gotować"
   }
 }

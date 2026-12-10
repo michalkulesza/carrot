@@ -48,7 +48,9 @@ TODO item "Visual recipe library / grid view".
 Every section uses the same headings: **Design** (from App Screens), **Today** (current code and
 files that change), **Backend**, **Text** (new strings, added to all 7 locales: en, pl, de, fr,
 es, it, pt), **States** (loading / empty / error), **Repeat clicks** (what prevents duplicate
-work), **Done when** (checklist). Error reporting and analytics events for every section are listed
+work), **Done when** (checklist). Every clickable element in a section has a hover, focus-visible
+and pointer state (rule in `apps/web/CLAUDE.md` → Styling); a section is not done without it.
+Error reporting and analytics events for every section are listed
 in O1 and O2; a section is not done until its rows there are done.
 
 ---
@@ -234,7 +236,7 @@ query).
 - ◐ Folds to icons when a preview opens, unfolds when it closes (`SidebarFoldContext` / `useSidebarFold().setFolded` ready; section 15 calls it).
 - ☑ Keyboard: every item reachable and labelled.
 
-### 3 · Household dropdown (H1) ☐
+### 3 · Household dropdown (H1) ☑
 
 **Design:** popover from the household card listing households (avatar, name, "3 members · 125
 recipes"), the current one ticked; then Invite people, Household settings, Create household.
@@ -252,16 +254,19 @@ recipes"), the current one ticked; then Invite people, Household settings, Creat
 **Repeat clicks:** switching ignores clicks while a switch is in flight.
 
 **Done when:**
-- ☐ Switch, invite, settings and create all work from the dropdown.
-- ☐ Closes on Escape and outside click; focus returns to the card.
+- ☑ Switch, invite, settings and create all work from the dropdown.
+- ☑ Closes on Escape and outside click; focus returns to the card.
 
-### 4 · Account menu (C1) ☐
+Done so far: `components/Sidebar/HouseholdDropdown/**` (rows, loading, error with retry, keyboard nav), `GET /households` returns `member_count` and `recipe_count`, `household_switched` tracked (source `sidebar`); switching ignores clicks in flight. Not yet checked visually in light/dark.
+Hover/focus states added.
+
+### 4 · Account menu (C1) ☑
 
 **Design:** popover from the cog: user name and role ("Admin · Limburger"), Profile, Settings,
 Theme (Light / Dark / Auto segmented), Units (Metric / US segmented), Sign out.
 
 **Today:** settings in `pages/SettingsPage/AccountSection.tsx`; `unit_system` preference exists
-(`usePreferences`). The theme picker (`components/ThemePicker.tsx`, built on the shared
+(`usePreferences`). The theme picker (now `components/Sidebar/AccountMenu/ThemePicker.tsx`; was `components/ThemePicker.tsx`, built on the shared
 `components/SegmentedControl.tsx`) was built early with section 19 and sits temporarily in
 Settings → Preferences ("Look" row in `PreferencesSection.tsx`). **Move it into this menu** and
 remove the Settings row.
@@ -280,11 +285,20 @@ existing confirmation.
 **Done when:**
 - ☑ Theme saved per browser (default Auto, follows `prefers-color-scheme`) and applied before
   first paint (no flash). Done with section 19; `theme_changed` is already tracked.
-- ☐ Theme picker moved from Settings into this menu.
-- ☐ Units switch updates the preference.
-- ☐ Profile and Settings navigate; Sign out works.
+- ☑ Theme picker moved from Settings into this menu.
+- ☑ Units switch updates the preference; `units_changed` fired once per change (O2).
+- ☑ Profile and Settings navigate; Sign out works.
 
-### 5 · Sidebar activity cards (J1) ☐
+**Done so far:** `components/Sidebar/AccountMenu/**` (popover opens upwards from the cog, or from
+the avatar when the sidebar is folded). Profile goes to `/settings#profile` (no separate profile
+page). Role line = member role in the active household (via `useMembers`) + household name.
+Units: Metric = `metric`, US = `imperial`; legacy `original` shows neither selected. Sign out
+reuses `LogoutConfirmModal`. Arrow keys also reach the segmented controls; Escape/Tab close and
+return focus. New keys (account.units, unitsMetric, unitsUS, profile, roleAdmin, roleMember,
+unitsFailed) are pending locale merge.
+Hover/focus states added; popover anchors bottom-left to the trigger and clamps to the viewport.
+
+### 5 · Sidebar activity cards (J1) ◐
 
 **Design:** two small white cards above Tonight: **Timers** ("2 running", each with name, ticking
 time and a draining ring) and **Imports** ("1 of 3", rows reading / waiting / saved).
@@ -309,14 +323,20 @@ imports shown by `pages/RecipesPage/ImportJobCards.tsx` / `ImportJobCard.tsx` vi
 **Repeat clicks:** retry uses the existing import retry guard.
 
 **Done when:**
-- ☐ Timers tick and rings drain; click returns to the right place for both origins.
-- ☐ Timer removed when its recipe is deleted.
-- ☐ Imports card shows all states; Recipes page import cards removed.
+- ◐ Timers tick and rings drain; click returns to the right place for both origins (built; not yet checked visually in light/dark).
+- ◐ Timer removed when its recipe is deleted (recipe list + 404 lookup; not yet exercised in the browser).
+- ◐ Imports card shows reading / waiting / failed rows (saved jobs leave the list); Recipes page import cards removed (built; not yet checked visually).
 
-### 6 · Tonight card ☐
+**Done so far:** `components/Sidebar/ActivityCards/**` (Timers and Imports cards, folded icon form with count),
+`TimerEntry.origin`, `openRecipe(..., { cook })` and `CookMode` `initialStep` for cook-origin clicks,
+`sidebar_timer_opened` in the catalogue and wired. New text keys are in the scratchpad file, waiting
+to be merged into the 7 locale files.
+Hover/focus states added.
+
+### 6 · Tonight card ◐
 
 **Design:** espresso card: "TONIGHT" kicker, photo, recipe title, orange "Start cooking". Shrinks
-to its photo when the sidebar folds.
+to its photo when the sidebar folds. Photo and title open Recipe details; Start cooking opens cook mode.
 
 **Today:** `components/NextMealCard.tsx`, `NextMealCardSkeleton.tsx`, `NextMealCardLabel.tsx`.
 
@@ -330,8 +350,16 @@ behaviour for "tomorrow"/later if the current card shows it — confirm against 
 **Repeat clicks:** Start cooking navigates once.
 
 **Done when:**
-- ☐ No cook name, no clock time, no cooking time.
-- ☐ Start cooking opens cook mode for that recipe.
+- ☑ No cook name, no clock time, no cooking time.
+- ☑ Start cooking opens cook mode for that recipe.
+- ☐ Checked visually in light and dark (not yet).
+
+**Done so far:** `NextMealCard` rebuilt as the espresso card (new `--color-tonight*` tokens), photo
+fallback icon tile, skeleton incl. compact, hidden on error/nothing planned. Later meals still
+shown, kicker becomes Tomorrow / date. Start cooking: openRecipe then openCookMode (`#cook`),
+1 s repeat guard. New keys `tonight.kicker`, `tonight.startCooking` pending locale merge.
+Hover/focus states added. Photo + title are one button opening Recipe details (`openRecipe(id)`, 1 s
+guard; folded photo too); no analytics event (catalog has no recipe-opened event).
 
 ### 7 · Page header ☐
 
@@ -578,6 +606,7 @@ sync with `?mode=`. Pasting a recognised link starts the import at once. Write i
 blank "Untitled recipe" in the current household and opens it in edit mode. The "From Personal
 Library" list is kept below the tiles. New tokens `dialog-*`, `fill-strong*`, `shadow-dialog`,
 `shadow-fill-strong` (light and dark).
+Hover/focus states added. Paste button in the link field reads the clipboard (link: imports at once; other text: just fills the field; denied/empty: focus + toast `addRecipe.clipboardUnavailable`).
 
 **Done when:**
 - ◐ All four ways work; modal closes after starting an import. (Checked in light and dark; imports
@@ -622,9 +651,9 @@ colours moved to tokens with dark values: aisle colours, import-source and platf
 highlight, shadows (`shadow-*` tokens, darker in dark mode), `text-action-foreground` on
 `bg-action` fills. Left as-is on purpose: scrims and white text over photos, print HTML
 (`MealPlanPage/helpers.ts`), `HouseholdGate` gradient, sign-in feature-card gradients. Light /
-Dark / Auto picker (`components/ThemePicker.tsx` on the shared radiogroup
+Dark / Auto picker (`components/Sidebar/AccountMenu/ThemePicker.tsx` on the shared radiogroup
 `components/SegmentedControl.tsx`, arrow-key navigation; also used by the **Recipe details** edit
-ingredients toggle) sits in Settings → Preferences until section 4 moves it into the account menu.
+ingredients toggle) lives in the sidebar account menu (section 4).
 
 **Done when:**
 - ☑ Theme switching: saved per browser, default Auto, applied before first paint, forced light
@@ -752,10 +781,10 @@ Everything stays behind the existing consent banner.
 | `recipe_menu_action` | `action: 'plan' \| 'add_to_list' \| 'select' \| 'edit' \| 'duplicate' \| 'move_household' \| 'add_household' \| 'share_link' \| 'delete'` | 12 |
 | `recipe_bulk_action` | `action: 'plan' \| 'add_to_list' \| 'move_household' \| 'add_household' \| 'delete'`, `count` | 13 |
 | `add_recipe_started` | `kind: 'url' \| 'text' \| 'photo' \| 'blank'` | 17 |
-| `household_switched` | `source: 'sidebar'` | 3 |
-| `theme_changed` | `theme: 'light' \| 'dark' \| 'auto'` | 4 (wired early in `ThemePicker`) |
-| `units_changed` | `units: 'metric' \| 'us'` | 4 |
-| `sidebar_timer_opened` | `origin: 'view' \| 'cook'` | 5 |
+| `household_switched` | `source: 'sidebar'` | 3 (done) |
+| `theme_changed` | `theme: 'light' \| 'dark' \| 'auto'` | 4 (wired in `AccountMenu/ThemePicker`) |
+| `units_changed` | `units: 'metric' \| 'us'` | 4 (wired in `AccountMenu/UnitsPicker`) |
+| `sidebar_timer_opened` | `origin: 'view' \| 'cook'` | 5 (wired) |
 | `tonight_cook_started` | — | 6 |
 | `get_app_shown`, `get_app_store_clicked`, `get_app_continued_in_browser` | — | 20 |
 

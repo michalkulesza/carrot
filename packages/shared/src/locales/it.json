@@ -829,6 +829,7 @@
     "addPersonalRecipe": "Aggiungi {{title}} alla famiglia",
     "recipeUrl": "URL della ricetta",
     "paste": "Incolla",
+    "clipboardUnavailable": "Impossibile leggere gli appunti. Incolla il link nel campo.",
     "importFailed": "Importazione non riuscita",
     "by": "Di: @{{handle}}",
     "adaptedBy": "Adattata da: @{{handle}}",
@@ -1407,5 +1408,26 @@
       "start": "Inizia a cucinare",
       "notifications": "Attiva le notifiche per il piano pasti"
     }
+  },
+  "account": {
+    "units": "Unità",
+    "unitsMetric": "Metrico",
+    "unitsUS": "US",
+    "profile": "Profilo",
+    "roleAdmin": "Admin",
+    "roleMember": "Membro",
+    "unitsFailed": "Impossibile cambiare le unità. Riprova."
+  },
+  "activity": {
+    "timers": "Timer",
+    "running_one": "{{count}} in corso",
+    "running_other": "{{count}} in corso",
+    "imports": "Importazioni",
+    "importsProgress": "{{done}} di {{total}}",
+    "openTimer": "Apri il timer di {{name}}, restano {{time}}"
+  },
+  "tonight": {
+    "kicker": "Stasera",
+    "startCooking": "Inizia a cucinare"
   }
 }

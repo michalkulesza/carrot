@@ -829,6 +829,7 @@
     "addPersonalRecipe": "Ajouter {{title}} au foyer",
     "recipeUrl": "URL de la recette",
     "paste": "Coller",
+    "clipboardUnavailable": "Impossible de lire le presse-papiers. Collez le lien dans le champ.",
     "importFailed": "Échec de l'importation",
     "by": "Par : @{{handle}}",
     "adaptedBy": "Adapté par : @{{handle}}",
@@ -1407,5 +1408,26 @@
       "start": "Commencer à cuisiner",
       "notifications": "Activer les notifications pour le planning des repas"
     }
+  },
+  "account": {
+    "units": "Unités",
+    "unitsMetric": "Métrique",
+    "unitsUS": "US",
+    "profile": "Profil",
+    "roleAdmin": "Admin",
+    "roleMember": "Membre",
+    "unitsFailed": "Impossible de changer les unités. Réessayez."
+  },
+  "activity": {
+    "timers": "Minuteurs",
+    "running_one": "{{count}} en cours",
+    "running_other": "{{count}} en cours",
+    "imports": "Importations",
+    "importsProgress": "{{done}} sur {{total}}",
+    "openTimer": "Ouvrir le minuteur de {{name}}, {{time}} restantes"
+  },
+  "tonight": {
+    "kicker": "Ce soir",
+    "startCooking": "Commencer à cuisiner"
   }
 }

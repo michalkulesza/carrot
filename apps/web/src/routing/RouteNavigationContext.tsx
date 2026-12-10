@@ -25,6 +25,7 @@ type RouteNavigation = {
     options?: {
       editing?: boolean
       step?: StepLocation
+      cook?: boolean
       background?: Location
     }
   ) => void
@@ -66,6 +67,7 @@ export const RouteNavigationProvider = ({
       options: {
         editing?: boolean
         step?: StepLocation
+        cook?: boolean
         background?: Location
       } = {}
     ) =>
@@ -77,7 +79,7 @@ export const RouteNavigationProvider = ({
           marker: documentMarker,
           recipeMode: options.editing ? 'editing' : undefined,
         }
-        const target = recipePath(id, options.step)
+        const target = `${recipePath(id, options.step)}${options.cook ? '#cook' : ''}`
         if (`${location.pathname}${location.search}${location.hash}` === target)
           return
         navigate(target, { state })

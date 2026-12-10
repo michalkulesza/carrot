@@ -24,10 +24,10 @@ const getKeyStep = (key: string) => {
 }
 
 const getSegmentClassName = (active: boolean) =>
-  `rounded-lg px-3 py-2 text-[13px] font-extrabold focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action lg:px-3.5 lg:py-1.5 ${
+  `cursor-pointer rounded-lg px-3 py-2 text-[13px] font-extrabold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action lg:px-3.5 lg:py-1.5 ${
     active
       ? 'bg-surface-raised text-ink shadow-segment dark:bg-control-hover'
-      : 'text-ink-secondary'
+      : 'text-ink-secondary hover:bg-sidebar-hover hover:text-ink'
   }`
 
 const SegmentedControl = <T extends string>({

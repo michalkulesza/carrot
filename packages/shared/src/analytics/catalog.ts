@@ -38,8 +38,11 @@ export interface AnalyticsEvents {
   allergen_substitute_failed: { reason: 'error' | 'none' }
   allergen_checking_seen: { scope: 'recipe' | 'line' }
   theme_changed: { theme: 'light' | 'dark' | 'auto' }
+  units_changed: { units: 'metric' | 'us' }
   household_switched: { source: 'sidebar' }
+  sidebar_timer_opened: { origin: 'view' | 'cook' }
   add_recipe_started: { kind: 'url' | 'text' | 'photo' | 'blank' }
+  tonight_cook_started: Record<string, never>
 }
 
 export type AnalyticsEventName = keyof AnalyticsEvents

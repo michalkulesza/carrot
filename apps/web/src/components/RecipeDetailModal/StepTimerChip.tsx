@@ -40,6 +40,7 @@ const StepTimerChip = ({
       componentIndex,
       stepIndex,
       stepText,
+      origin: 'view',
       totalSeconds,
     })
 

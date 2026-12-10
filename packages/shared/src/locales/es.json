@@ -829,6 +829,7 @@
     "addPersonalRecipe": "Añadir {{title}} al hogar",
     "recipeUrl": "URL de la receta",
     "paste": "Pegar",
+    "clipboardUnavailable": "No se pudo leer el portapapeles. Pega el enlace en el campo.",
     "importFailed": "Importación fallida",
     "by": "Por: @{{handle}}",
     "adaptedBy": "Adaptado por: @{{handle}}",
@@ -1407,5 +1408,26 @@
       "start": "Empezar a cocinar",
       "notifications": "Activar notificaciones del plan de comidas"
     }
+  },
+  "account": {
+    "units": "Unidades",
+    "unitsMetric": "Métrico",
+    "unitsUS": "EE. UU.",
+    "profile": "Perfil",
+    "roleAdmin": "Admin",
+    "roleMember": "Miembro",
+    "unitsFailed": "No se pudieron cambiar las unidades. Inténtalo de nuevo."
+  },
+  "activity": {
+    "timers": "Temporizadores",
+    "running_one": "{{count}} en marcha",
+    "running_other": "{{count}} en marcha",
+    "imports": "Importaciones",
+    "importsProgress": "{{done}} de {{total}}",
+    "openTimer": "Abrir temporizador de {{name}}, quedan {{time}}"
+  },
+  "tonight": {
+    "kicker": "Esta noche",
+    "startCooking": "Empezar a cocinar"
   }
 }

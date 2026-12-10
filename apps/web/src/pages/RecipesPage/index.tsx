@@ -2,7 +2,7 @@ import { useCallback, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { toast } from '@heroui/react'
-import type { ImportJob, RecipeOut } from '@carrot/shared/types'
+import type { RecipeOut } from '@carrot/shared/types'
 import PageHeader from '../../components/PageHeader'
 import NextMealCard from '../../components/NextMealCard'
 import RecipesTable from '../../components/RecipesTable'
@@ -27,7 +27,6 @@ import RecipesLoadingSkeleton from './RecipesLoadingSkeleton'
 import NoRecipesEmptyState from './NoRecipesEmptyState'
 import NoMatchingRecipesEmptyState from './NoMatchingRecipesEmptyState'
 import DeleteRecipeModal from './DeleteRecipeModal'
-import ImportJobCards from './ImportJobCards'
 import { useFavouriteOverrides } from './useFavouriteOverrides'
 import { useRouteNavigation } from '../../routing/RouteNavigationContext'
 import { parseRecipeFilters, recipeFiltersPath } from '../../routing/routeState'
@@ -38,11 +37,6 @@ interface RecipesPageProps {
   loading: boolean
   onRecipeUpdated: (r: RecipeOut) => void
   onRecipeDeleted: (id: string) => void
-  importJobs: ImportJob[]
-  onRetryImportJob: (jobId: string) => Promise<unknown>
-  onImportAnywayImportJob: (jobId: string) => Promise<unknown>
-  onDismissImportJob: (jobId: string) => Promise<unknown>
-  onContinueImportManually: (sourceUrl: string | null) => void
   onAddRecipe: () => void
 }
 
@@ -51,11 +45,6 @@ const RecipesPage = ({
   loading,
   onRecipeUpdated,
   onRecipeDeleted,
-  importJobs,
-  onRetryImportJob,
-  onImportAnywayImportJob,
-  onDismissImportJob,
-  onContinueImportManually,
   onAddRecipe,
 }: RecipesPageProps) => {
   const { activeHouseholdId } = useHousehold()
@@ -88,7 +77,6 @@ const RecipesPage = ({
     searchQuery,
     activeHouseholdId ?? 'personal'
   )
-  const showImportJobs = !query && !hasActiveFilters
 
   useEmptyStateTracking(
     hasActiveFilters && !query && !loading && displayed.length === 0,
@@ -222,17 +210,6 @@ const RecipesPage = ({
           totalCount={recipes.length}
           onClearAll={handleClearFilters}
         />
-
-        {showImportJobs && (
-          <ImportJobCards
-            jobs={importJobs}
-            onRetry={onRetryImportJob}
-            onImportAnyway={onImportAnywayImportJob}
-            onOpenRecipe={openRecipe}
-            onDismiss={onDismissImportJob}
-            onContinueManually={onContinueImportManually}
-          />
-        )}
 
         {loading ? (
           <RecipesLoadingSkeleton />

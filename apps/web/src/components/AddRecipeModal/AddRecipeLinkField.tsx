@@ -1,20 +1,26 @@
-import type { ClipboardEvent } from 'react'
+import { toast } from '@heroui/react'
+import { useRef, type ClipboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { LinkIcon } from './ImportIcons'
+import { readClipboard } from './helpers'
+import { LinkIcon, PasteIcon } from './ImportIcons'
 import { PLATFORM_COLORS, detectPlatform } from './importSources'
 
 interface AddRecipeLinkFieldProps {
   url: string
   onUrlChange: (value: string) => void
   onLinkPasted: (value: string) => void
+  disabled?: boolean
 }
 
 const AddRecipeLinkField = ({
   url,
   onUrlChange,
   onLinkPasted,
+  disabled = false,
 }: AddRecipeLinkFieldProps) => {
   const { t } = useTranslation()
+  const inputRef = useRef<HTMLInputElement>(null)
+  const readingRef = useRef(false)
   const platform = detectPlatform(url)
   const platformColors = platform ? PLATFORM_COLORS[platform] : null
   const platformLabel =
@@ -28,12 +34,31 @@ const AddRecipeLinkField = ({
     onLinkPasted(text)
   }
 
+  const handlePasteClick = async () => {
+    if (readingRef.current || disabled) return
+    readingRef.current = true
+    try {
+      const text = await readClipboard()
+      if (!text) {
+        inputRef.current?.focus()
+        toast.danger(t('addRecipe.clipboardUnavailable'), { timeout: 4000 })
+
+        return
+      }
+      if (detectPlatform(text) === null) onUrlChange(text)
+      else onLinkPasted(text)
+    } finally {
+      readingRef.current = false
+    }
+  }
+
   return (
     <div className="flex h-[52px] items-center gap-2.5 rounded-[15px] bg-surface-raised px-3.5 shadow-[inset_0_0_0_1px_var(--color-line)] transition-shadow focus-within:shadow-[inset_0_0_0_1.5px_var(--color-fill-strong),0_0_0_3px_color-mix(in_srgb,var(--color-fill-strong)_10%,transparent)]">
       <span className="shrink-0 text-ink-body">
         <LinkIcon />
       </span>
       <input
+        ref={inputRef}
         id="recipe-url"
         type="text"
         inputMode="url"
@@ -55,6 +80,15 @@ const AddRecipeLinkField = ({
           {platformLabel}
         </span>
       )}
+      <button
+        type="button"
+        onClick={() => void handlePasteClick()}
+        disabled={disabled}
+        className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[9px] bg-line px-2.5 py-[7px] text-[13px] font-extrabold text-ink-body transition-colors motion-reduce:transition-none hover:bg-line-strong hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fill-strong disabled:cursor-default disabled:opacity-50 disabled:hover:bg-line disabled:hover:text-ink-body"
+      >
+        <PasteIcon />
+        {t('addRecipe.paste')}
+      </button>
     </div>
   )
 }

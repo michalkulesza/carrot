@@ -235,7 +235,7 @@ const ViewComponent = ({
                 <li
                   key={i}
                   id={`timer-step-${componentIndex}-${i}`}
-                  className={`flex items-start gap-2 ${TEXT_SIZE_CLASSES[fontSizeIndex]} transition-colors duration-300`}
+                  className={`flex items-start gap-2 rounded-md ${TEXT_SIZE_CLASSES[fontSizeIndex]} transition-colors duration-300`}
                 >
                   <span className="text-ink-tertiary font-medium shrink-0">
                     {i + 1}.

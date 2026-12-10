@@ -67,6 +67,8 @@ const closeNotif = (tag: string) => {
     .catch(() => {})
 }
 
+export type TimerOrigin = 'view' | 'cook'
+
 export interface TimerEntry {
   id: string
   recipeId: string
@@ -74,6 +76,8 @@ export interface TimerEntry {
   componentIndex: number
   stepIndex: number
   stepText: string
+  /** Where the timer was started: Recipe details ('view') or cook mode ('cook'). */
+  origin: TimerOrigin
   totalSeconds: number
   remainingAtStart: number
   startedAt: number | null
@@ -151,7 +155,11 @@ const loadFromStorage = (): {
   try {
     const raw = localStorage.getItem(STORAGE_KEY)
     if (!raw) return { initialTimers: new Map(), resumeInfo: null }
-    const arr: TimerEntry[] = JSON.parse(raw)
+    // Timers saved before `origin` existed were always started from Recipe details.
+    const arr: TimerEntry[] = (JSON.parse(raw) as TimerEntry[]).map((t) => ({
+      ...t,
+      origin: t.origin ?? 'view',
+    }))
     const now = Date.now()
     const initialTimers = new Map<string, TimerEntry>()
     const interrupted: TimerEntry[] = []

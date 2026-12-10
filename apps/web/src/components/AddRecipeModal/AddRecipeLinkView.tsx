@@ -66,6 +66,7 @@ const AddRecipeLinkView = ({
               url={url}
               onUrlChange={onUrlChange}
               onLinkPasted={onLinkPasted}
+              disabled={busy}
             />
             <div className="flex justify-end">
               <AddRecipePrimaryButton
