@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { getErrorStatus } from '@carrot/shared/api/errors'
 import { analytics } from '@carrot/shared/analytics'
 import { useRecipe, useRecipes } from '@carrot/shared/hooks/useRecipes'
@@ -54,7 +54,11 @@ const PreviewBody = ({
   }, [notFound, onClose, onDeleted])
 
   // Once per opened recipe (switching rows counts as a new open).
+  const openedRecipeRef = useRef<string | null>(null)
   useEffect(() => {
+    // Guards the StrictMode double effect run.
+    if (openedRecipeRef.current === recipeId) return
+    openedRecipeRef.current = recipeId
     analytics.track('recipe_preview_opened', { view })
     // `view` changing while open is not a new open.
     // eslint-disable-next-line react-hooks/exhaustive-deps

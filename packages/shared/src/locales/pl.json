@@ -947,7 +947,7 @@
     "fromNotes": "Z notatek lub wiadomości",
     "fromPhoto": "Ze zdjęcia",
     "untitledRecipe": "Przepis bez nazwy",
-    "fromPersonalLibrary": "Z osobistej biblioteki",
+    "fromPersonalLibrary": "Z moich przepisów",
     "fromMyRecipes": "Dodaj z moich przepisów",
     "addPersonalRecipe": "Dodaj {{title}} do gospodarstwa domowego",
     "recipeUrl": "URL przepisu",
@@ -1634,5 +1634,9 @@
     "add_few": "Dodaj {{count}} pozycje",
     "add_many": "Dodaj {{count}} pozycji",
     "add_other": "Dodaj {{count}} pozycji"
+  },
+  "help": {
+    "sendFeedback": "Wyślij opinię",
+    "feedbackUnavailable": "Opinie są teraz niedostępne."
   }
 }

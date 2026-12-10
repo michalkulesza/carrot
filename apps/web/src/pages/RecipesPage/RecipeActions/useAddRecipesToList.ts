@@ -4,6 +4,7 @@ import { toast } from '@heroui/react'
 import { useShoppingList } from '@carrot/shared/hooks/useShoppingList'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
 import type { RecipeOut } from '@carrot/shared/types'
+import { reportBulkFailure } from '../../../lib/reportBulkFailure'
 import { buildShoppingItems } from './shoppingItems'
 
 /** Adds all ingredients of the recipes (default servings) to the shopping list. Resolves true on success. */
@@ -16,7 +17,7 @@ export const useAddRecipesToList = () => {
   const [adding, setAdding] = useState(false)
 
   const addRecipesToList = useCallback(
-    async (recipes: readonly RecipeOut[]): Promise<boolean> => {
+    async (recipes: readonly RecipeOut[], isBulk = false): Promise<boolean> => {
       if (running.current) return false
       const items = buildShoppingItems(recipes, unitSystem, () =>
         crypto.randomUUID()
@@ -36,6 +37,7 @@ export const useAddRecipesToList = () => {
 
         return true
       } catch {
+        if (isBulk) reportBulkFailure('add_to_list', recipes.length)
         toast.danger(t('recipes.addToListFailed'), { timeout: 4000 })
 
         return false

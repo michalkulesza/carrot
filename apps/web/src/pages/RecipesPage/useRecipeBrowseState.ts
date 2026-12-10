@@ -1,6 +1,8 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import * as Sentry from '@sentry/react'
+import { getErrorStatus } from '@carrot/shared/api/errors'
 import type { RecipeOut } from '@carrot/shared/types'
 import { useCookCounts } from '@carrot/shared/hooks/useCookCounts'
 import {
@@ -105,10 +107,21 @@ export const useRecipeBrowseState = (recipes: RecipeOut[]) => {
   const [view, setViewState] = useState<RecipesView>(readStoredView)
   const [lastAdded, setLastAdded] = useState<FilterEntry | null>(null)
 
-  const { counts: cookCounts } = useCookCounts(
+  const { counts: cookCounts, error: cookCountsError } = useCookCounts(
     activeHouseholdId ?? null,
     sort === 'mostCooked'
   )
+
+  // A non-OK response (a 400 means the device clock is over a day off) falls back to zeros in the UI.
+  useEffect(() => {
+    const status = getErrorStatus(cookCountsError)
+    if (status === null) return
+    Sentry.captureMessage('Cook counts request failed', {
+      level: 'warning',
+      tags: { apiContext: 'cookCounts' },
+      extra: { status },
+    })
+  }, [cookCountsError])
 
   const go = useCallback(
     (nextFilters: RecipeFilters, nextSort: SortKey, nextDir: SortDirection) => {

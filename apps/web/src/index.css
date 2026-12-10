@@ -90,6 +90,9 @@ html {
     inset 0 0 0 1px rgba(255, 255, 255, 0.8),
     0 30px 60px -24px rgba(28, 21, 17, 0.45), 0 0 0 1px rgba(28, 28, 30, 0.07);
   --elevation-fill-strong: 0 10px 22px -12px rgba(28, 21, 17, 0.7);
+  --elevation-grid-card: 0 10px 24px -20px rgba(40, 30, 20, 0.5);
+  --elevation-grid-card-hover: 0 16px 30px -18px rgba(40, 30, 20, 0.55);
+  --elevation-bulk-bar: 0 24px 50px -20px rgba(28, 21, 17, 0.8);
   --elevation-menu-panel:
     inset 0 0 0 1px rgba(255, 255, 255, 0.8),
     0 30px 60px -24px rgba(28, 21, 17, 0.45), 0 0 0 1px rgba(28, 28, 30, 0.07);
@@ -108,8 +111,8 @@ html {
   --color-ink: #f2ede7;
   --color-ink-body: #d8d0c8;
   --color-ink-secondary: #a39a92;
-  --color-ink-tertiary: #8a817a;
-  --color-ink-placeholder: #7d746d;
+  --color-ink-tertiary: #9a918a;
+  --color-ink-placeholder: #948b84;
   --color-ink-inverse: #1c1511;
 
   --color-divider: rgba(255, 255, 255, 0.08);
@@ -118,6 +121,7 @@ html {
 
   --color-action: #cf6528;
   --color-action-hover: #e3773c;
+  --color-action-foreground: #1c1511;
   --color-action-ink: #f3a673;
   --color-action-tint: rgba(207, 101, 40, 0.16);
   --color-action-tint-ink: #f3a673;
@@ -148,7 +152,8 @@ html {
   --color-search-panel-from: #26201b;
   --color-search-panel-to: #1e1915;
   --color-search-row-active: rgba(255, 255, 255, 0.06);
-  --color-search-highlight: rgba(207, 101, 40, 0.3);
+  --color-search-highlight: rgba(207, 101, 40, 0.22);
+  --color-search-field: #211b17;
   --color-search-skeleton: #2a231f;
   --color-search-skeleton-shine: #3a312b;
   --color-dialog-from: #26201b;
@@ -156,13 +161,16 @@ html {
   --color-menu-from: #2a2420;
   --color-menu-to: #211c18;
   --color-menu-ink: #f2ede7;
-  --color-menu-muted: #9c948c;
+  --color-menu-muted: #a8a099;
   --color-menu-hover: rgba(255, 255, 255, 0.08);
   --color-menu-separator: rgba(255, 255, 255, 0.08);
+  --color-menu-segment: rgba(255, 255, 255, 0.14);
+  --color-menu-segment-ink: #f2ede7;
   --color-menu-danger: #ff8a7a;
   --color-row-hover: rgba(207, 101, 40, 0.1);
   --color-row-active: rgba(255, 255, 255, 0.08);
-  --color-row-active-ring: rgba(255, 255, 255, 0.3);
+  --color-row-active-ring: rgba(255, 255, 255, 0.4);
+  --color-toggle-off: #7a716a;
   --color-scrollbar-thumb: rgba(255, 255, 255, 0.18);
   --color-scrollbar-thumb-hover: rgba(255, 255, 255, 0.32);
   --color-tonight-danger: #ff8a80;
@@ -245,6 +253,9 @@ html {
     inset 0 0 0 1px rgba(255, 255, 255, 0.06),
     0 30px 60px -24px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(0, 0, 0, 0.3);
   --elevation-fill-strong: 0 10px 22px -12px rgba(0, 0, 0, 0.7);
+  --elevation-grid-card: 0 10px 24px -20px rgba(0, 0, 0, 0.7);
+  --elevation-grid-card-hover: 0 16px 30px -18px rgba(0, 0, 0, 0.75);
+  --elevation-bulk-bar: 0 24px 50px -20px rgba(0, 0, 0, 0.8);
   --elevation-menu-panel:
     inset 0 0 0 1px rgba(255, 255, 255, 0.08),
     0 30px 60px -24px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(0, 0, 0, 0.4);
@@ -263,7 +274,7 @@ html {
   --field-background: var(--color-surface-raised);
   --field-foreground: var(--color-ink);
   --field-placeholder: var(--color-ink-placeholder);
-  --segment: var(--color-control-hover);
+  --segment: #3a312b;
   --segment-foreground: var(--color-ink);
   --border: var(--color-line);
   --separator: var(--color-divider);
@@ -290,6 +301,9 @@ html {
   --shadow-search-panel: var(--elevation-search-panel);
   --shadow-dialog: var(--elevation-dialog);
   --shadow-fill-strong: var(--elevation-fill-strong);
+  --shadow-grid-card: var(--elevation-grid-card);
+  --shadow-grid-card-hover: var(--elevation-grid-card-hover);
+  --shadow-bulk-bar: var(--elevation-bulk-bar);
   --shadow-menu-panel: var(--elevation-menu-panel);
 }
 
@@ -355,6 +369,7 @@ html {
   --color-search-panel-to: #ece9e5;
   --color-search-row-active: rgba(28, 21, 17, 0.06);
   --color-search-highlight: rgba(207, 101, 40, 0.22);
+  --color-search-field: #ffffff;
   --color-search-skeleton: #e0d9d1;
   --color-search-skeleton-shine: #eee8e1;
   --color-dialog-from: #f4f2ef;
@@ -365,10 +380,13 @@ html {
   --color-menu-muted: #8a817a;
   --color-menu-hover: rgba(28, 21, 17, 0.07);
   --color-menu-separator: rgba(28, 28, 30, 0.08);
+  --color-menu-segment: #ffffff;
+  --color-menu-segment-ink: #1c1c1e;
   --color-menu-danger: #b3261e;
   --color-row-hover: #fff8f2;
   --color-row-active: #f1eeea;
   --color-row-active-ring: #1c1511;
+  --color-toggle-off: #d6cec5;
   --color-scrollbar-thumb: rgba(28, 21, 17, 0.2);
   --color-scrollbar-thumb-hover: rgba(28, 21, 17, 0.38);
   --color-tonight-danger: #ff8a80;

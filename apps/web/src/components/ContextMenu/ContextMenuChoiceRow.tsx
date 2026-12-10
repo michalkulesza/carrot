@@ -9,8 +9,7 @@ interface ContextMenuChoiceRowProps {
 
 const SEGMENT_CLASS =
   'h-6 cursor-pointer rounded-[7px] px-[9px] text-xs font-[650] transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-action'
-const SEGMENT_ACTIVE =
-  'bg-white text-[#1c1c1e] shadow-[0_1px_3px_rgba(0,0,0,0.12)]'
+const SEGMENT_ACTIVE = 'bg-menu-segment text-menu-segment-ink shadow-segment'
 const SEGMENT_IDLE = 'text-menu-muted hover:text-menu-ink'
 
 /** Row with a segmented control. Left/Right change the option; Up/Down leave the row. */

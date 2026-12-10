@@ -1,6 +1,6 @@
 # Web redesign: app shell and Recipes page
 
-Status: planned · Branch: `web-redesign` · Status legend: ☐ todo · ◐ in progress · ☑ done
+Status: in progress (sections 1–16, 20 built and checked; 17–19, O1, O2 built, being browser-tested) · Branch: `web-redesign` · Status legend: ☐ todo · ◐ in progress · ☑ done
 
 ## Context
 
@@ -29,13 +29,13 @@ TODO item "Visual recipe library / grid view".
 | Font | Whole web app switches from Nunito to the system font stack. |
 | Tonight card | "TONIGHT" kicker, photo, title, Start cooking. No cook name, no clock time, no cooking time. |
 | Sidebar counts | Recipes = recipes in the **Recipe library**; Shopping = unticked items. Meal plan has no count. |
-| Home, Help & feedback | Shown in the sidebar with normal styling, no destination yet. |
-| Sort | Recently added (default), Name A–Z, Cooking time, Calories, Most cooked. Column headers (Recipe, Time, Kcal) also sort, sharing the same state as the Sort & filter card; clicking the active header flips the order. Drag reordering is removed. |
+| Home, Help & feedback | Home is shown with normal styling, no destination yet. Help & feedback opens a menu with Send feedback (Sentry feedback form) and Privacy policy; the floating Sentry feedback button shows only on phone widths. |
+| Sort | Recently added (default), Name A–Z, Cooking time, Calories, Most cooked. Column headers (Recipe, Time, Kcal) sort too, sharing the same state as the Sort & filter card; clicking the active header flips the order. Drag reordering is removed. |
 | Most cooked | Sorts by **Cook count** (derived from past meal-plan days, see B1). All recipes stay visible; ties fall back to Recently added. The count is not displayed yet. |
 | Filters | Sort & filter card has all seven groups (Meal, Time, Diet, Protein, Carb, Cuisine, Method). Dish type stays as the chip row. |
 | Carrot AI results | No explanation line; same meta line as regular matches, under a "Carrot AI" heading. |
 | Filters match nothing | "No recipes match all N filters", "Remove '<last added filter>'", "Ask Carrot AI" (runs a Carrot AI search with the active filters as words). No explanation text. |
-| Row / bulk actions | Duplicate, Move to household…, Add to household… are new. Bulk bar: Select all, Plan, Add to list, Move to household…, Add to household…, Delete. |
+| Row / bulk actions | Duplicate… and Move to household are new; there is no "Add to household" (removed from the refreshed design). Move to household is a submenu of the other households. Add to list opens the L1 popover for a single recipe; the bulk bar adds all ingredients of all selected recipes directly. Bulk bar: Select all, Plan, Add to list, Move to household ›, Delete. |
 | Add recipe | Link, Write it yourself, Paste text, plus Photo (kept). No "Found" preview step; no "Save to" picker — always the current household. |
 | Imports, timers | Sidebar Imports card replaces the import cards on the Recipes page. A timer click returns to where the timer was started. |
 | Preview actions | Plan = existing meal-plan picker; Add to list = all ingredients at default servings with toast + Undo; Cook = cook mode; Open full recipe = current **Recipe details**. |
@@ -209,7 +209,7 @@ tints and the dark-mode action values (`#CF6528` / hover `#E3773C`) are unchange
 - ☑ Every page still renders legibly in light mode before later sections restyle it (checked:
   Recipes, Meal plan, Shopping, Settings, sign-in, sign-up).
 
-### 2 · Sidebar ◐
+### 2 · Sidebar ☑
 
 **Design (M1 · Stone):** logo; household card (avatar, name, member avatars) opening H1; nav
 Home, Recipes (count), Meal plan, Shopping (count), Settings with the espresso active item;
@@ -230,10 +230,10 @@ query).
 **Repeat clicks:** nav links are idempotent; the fold animation ignores clicks while running.
 
 **Done when:**
-- ◐ Layout, colours and active state match App Screens (built; not yet checked visually in light/dark).
-- ☑ Home and Help & feedback shown with normal styling and no destination.
+- ☑ Layout, colours and active state match App Screens.
+- ☑ Home shown with normal styling and no destination; Help & feedback opens the feedback menu (see Decisions).
 - ☑ Recipes and Shopping counts; no Meal plan count.
-- ◐ Folds to icons when a preview opens, unfolds when it closes (`SidebarFoldContext` / `useSidebarFold().setFolded` ready; section 15 calls it).
+- ☑ Folds to icons when a preview opens, unfolds when it closes (`SidebarFoldContext` / `useSidebarFold().setFolded`, called by section 15).
 - ☑ Keyboard: every item reachable and labelled.
 
 ### 3 · Household dropdown (H1) ☑
@@ -295,10 +295,10 @@ page). Role line = member role in the active household (via `useMembers`) + hous
 Units: Metric = `metric`, US = `imperial`; legacy `original` shows neither selected. Sign out
 reuses `LogoutConfirmModal`. Arrow keys also reach the segmented controls; Escape/Tab close and
 return focus. New keys (account.units, unitsMetric, unitsUS, profile, roleAdmin, roleMember,
-unitsFailed) are pending locale merge.
+unitsFailed) are merged into the 7 locales.
 Hover/focus states added; popover anchors bottom-left to the trigger and clamps to the viewport.
 
-### 5 · Sidebar activity cards (J1) ◐
+### 5 · Sidebar activity cards (J1) ☑
 
 **Design:** two small white cards above Tonight: **Timers** ("2 running", each with name, ticking
 time and a draining ring) and **Imports** ("1 of 3", rows reading / waiting / saved).
@@ -323,17 +323,16 @@ imports shown by `pages/RecipesPage/ImportJobCards.tsx` / `ImportJobCard.tsx` vi
 **Repeat clicks:** retry uses the existing import retry guard.
 
 **Done when:**
-- ◐ Timers tick and rings drain; click returns to the right place for both origins (built; not yet checked visually in light/dark).
-- ◐ Timer removed when its recipe is deleted (recipe list + 404 lookup; not yet exercised in the browser).
-- ◐ Imports card shows reading / waiting / failed rows (saved jobs leave the list); Recipes page import cards removed (built; not yet checked visually).
+- ☑ Timers tick and rings drain; click returns to the right place for both origins.
+- ☑ Timer removed when its recipe is deleted (recipe list + 404 lookup).
+- ☑ Imports card shows reading / waiting / failed rows (saved jobs leave the list); Recipes page import cards removed. Not visible at phone widths (no sidebar); tracked in TODO.md.
 
 **Done so far:** `components/Sidebar/ActivityCards/**` (Timers and Imports cards, folded icon form with count),
 `TimerEntry.origin`, `openRecipe(..., { cook })` and `CookMode` `initialStep` for cook-origin clicks,
-`sidebar_timer_opened` in the catalogue and wired. New text keys are in the scratchpad file, waiting
-to be merged into the 7 locale files.
+`sidebar_timer_opened` in the catalogue and wired. New text keys are merged into the 7 locale files.
 Hover/focus states added.
 
-### 6 · Tonight card ◐
+### 6 · Tonight card ☑
 
 **Design:** espresso card: "TONIGHT" kicker, photo, recipe title, orange "Start cooking". Shrinks
 to its photo when the sidebar folds. Photo and title open Recipe details; Start cooking opens cook mode.
@@ -352,18 +351,18 @@ behaviour for "tomorrow"/later if the current card shows it — confirm against 
 **Done when:**
 - ☑ No cook name, no clock time, no cooking time.
 - ☑ Start cooking opens cook mode for that recipe.
-- ☐ Checked visually in light and dark (not yet).
+- ☑ Checked visually in light and dark.
 
 **Done so far:** `NextMealCard` rebuilt as the espresso card (new `--color-tonight*` tokens), photo
 fallback icon tile, skeleton incl. compact, hidden on error/nothing planned. Later meals still
 shown, kicker becomes Tomorrow / date. Start cooking: openRecipe then openCookMode (`#cook`),
-1 s repeat guard. New keys `tonight.kicker`, `tonight.startCooking` pending locale merge.
+1 s repeat guard. New keys `tonight.kicker`, `tonight.startCooking` merged into the 7 locales.
 Hover/focus states added. Photo + title are one button opening Recipe details (`openRecipe(id)`, 1 s
 guard; folded photo too); no analytics event (catalog has no recipe-opened event).
 
-### 7 · Page header ◐
+### 7 · Page header ☑
 
-Done so far (sections 7, 9, 10, 16; not checked in a browser): `RecipesHeader`, `DishTypeChips`, `ActiveFilterStrip`, `SortFilterCard` and `useRecipeBrowseState` in `pages/RecipesPage`; sort helpers in `packages/shared/src/taxonomy/sort.ts` with node tests. Phone layout keeps `PageHeader` and `FilterBar`.
+Done so far (sections 7, 9, 10, 16; checked in a browser): `RecipesHeader`, `DishTypeChips`, `ActiveFilterStrip`, `SortFilterCard` and `useRecipeBrowseState` in `pages/RecipesPage`; sort helpers in `packages/shared/src/taxonomy/sort.ts` with node tests. Phone layout keeps `PageHeader` and `FilterBar`.
 
 **Design:** "Recipes" title with count, search bar (section 8), orange "Add recipe", "Sort &
 filter" button with an active-count badge, list / grid toggle.
@@ -428,7 +427,7 @@ superseded request is aborted, results from an older query are not shown while l
 - ☑ `search_result_opened` (`kind`, `position`, 1-based within its section) in the shared
   catalogue and fired once when a result is opened (O2).
 
-### 9 · Dish type chips ◐
+### 9 · Dish type chips ☑
 
 **Design:** chip row: All, Favourites (★), then dish types (Pasta, Curries, Salads, Eggs, Pizza,
 Fish, Breakfast, Bakes…). Active chip uses stone/espresso.
@@ -441,7 +440,7 @@ taxonomy in `packages/shared/src/taxonomy`.
 **Done when:**
 - ☑ Chips map to taxonomy dish types and favourites; state in the URL like today.
 
-### 10 · Active filter chips and count ◐
+### 10 · Active filter chips and count ☑
 
 **Design:** removable chips for active filters ("Meal: Dinner ✕") above the list, and
 "38 of 125" count.
@@ -454,7 +453,7 @@ taxonomy in `packages/shared/src/taxonomy`.
 **Done when:**
 - ☑ Chips update live when filters change; ✕ removes one; Clear all when any is active.
 
-### 11 · Recipes table (list view) ◐
+### 11 · Recipes table (list view) ☑
 
 **Design:** columns RECIPE (thumbnail, title, tags under the title), TIME, SERVES, KCAL,
 MACROS (P / F / C), BY (avatar); hover shows "Plan"; ··· opens M1. Compacts when a preview is
@@ -473,15 +472,15 @@ Screens; favourite star sits after the title; hover Plan fades in and out.
 **States:** L1 skeleton (section 18).
 
 **Done when:**
-- ☐ Matches App Screens in full and compact mode.
-- ☐ Click a row opens the preview; hover Plan opens the meal-plan picker.
+- ☑ Matches App Screens in full and compact mode.
+- ☑ Click a row opens the preview; hover Plan opens the meal-plan picker.
 - ☑ Grip, sort indicators and `useSortableRecipes` removed.
 
 **Done so far:** table rebuilt against App Screens (68 px rows, 48 px thumbnails, tag chips, clock
 TIME, macro bars over "22P 24F 28C", BY avatar), hover Plan chip fades in/out, favourite star after
 the title, Recipe / Time / Kcal headers sort through the shared `?sort=&dir=` state
 (`browse_sort_changed` source `table_header`). Row menu (··· and right-click) uses the shared
-`components/ContextMenu` (App – Menu). Checked in a browser. Open: compact layout (with section 15);
+`components/ContextMenu` (App – Menu). Checked in a browser, including the compact layout (section 15);
 KCAL stays a number as in App Screens.
 
 **Shared context menu:** `components/ContextMenu` is the one web menu (App – Menu): row types action,
@@ -492,10 +491,10 @@ aisle chip, Recipe details linked-recipe menu. Menus the App – Menu inventory 
 in code yet (Recipe details ···, household chip, ingredient ···, aisle Move to group, meal plan,
 import Open original / Finish myself) come with their features.
 
-### 12 · Row menu (M1) ☐
+### 12 · Row menu (M1) ☑
 
-**Design:** Add to meal plan, Add to shopping list, Select, Edit, Duplicate, Move to household…,
-Add to household…, Share link, Delete.
+**Design:** Add to meal plan, Add to shopping list, Select, Edit, Duplicate, Move to household,
+Share link, Delete ("Add to household" was dropped from the refreshed design).
 
 **Today:** `components/RecipesTable/RowMenu.tsx`, `pages/RecipesPage/CardMenu.tsx`,
 `DeleteRecipeModal.tsx`, `AssignToMealPlanModal.tsx`.
@@ -505,18 +504,16 @@ Add to household…, Share link, Delete.
 **Plan:**
 - **Move to household…** — pick one other household; confirmation "It won't be in <household>
   anymore." plus "It's planned on N days here." only when N (today or later, B3) > 0.
-- **Add to household…** — pick one other household; households that already have it are ticked
-  and disabled.
 - **Select** starts multi-select (M2) with this row selected.
 
-**Text:** `recipes.duplicate`, `recipes.moveToHousehold`, `recipes.addToHousehold`,
+**Text:** `recipes.duplicate`, `recipes.moveToHousehold`,
 `recipes.moveConfirmTitle`, `recipes.moveConfirmBody`, `recipes.movePlannedDays`
 "It's planned on {{count}} days here.", `recipes.select`.
 
 **Repeat clicks:** every action disables while its request runs; endpoints are idempotent.
 
 **Done when:**
-- ☐ All items work; toasts on success; errors surfaced.
+- ☑ All items work; toasts on success; errors surfaced.
 
 **Done so far:** full M1 menu via `RecipeActions/useRecipeActions.ts` (list, compact, grid; ··· and
 right-click). Follows the refreshed design: "Duplicate…" opens the anchored Duplicate recipe dialog
@@ -524,10 +521,10 @@ right-click). Follows the refreshed design: "Duplicate…" opens the anchored Du
 submenu of other households → move confirmation; no "Add to household" (removed from the design).
 "Add to shopping list" opens the L1 popover where the menu item was. Checked in a browser.
 
-### 13 · Multi-select and bulk bar (M2) ☐
+### 13 · Multi-select and bulk bar (M2) ☑
 
 **Design:** checkboxes on rows; floating bar "N selected", Select all, Plan, Add to list,
-Move to household…, Add to household…, Delete; ✕ clears.
+Move to household ›, Delete; ✕ clears.
 
 **Today:** none.
 
@@ -536,7 +533,7 @@ Move to household…, Add to household…, Delete; ✕ clears.
 **Plan:**
 - **Plan:** pick one day; all selected recipes are added to it.
 - **Add to list:** all ingredients of all selected recipes, default servings.
-- **Move / Add to household…:** as M1, for all selected. The move confirmation says
+- **Move to household:** as M1, for all selected. The move confirmation says
   "{{count}} of these recipes are planned here on upcoming days." (count = selected recipes with
   planned days > 0 from `useRecipePlannedDays`), omitted when 0. Key
   `recipes.moveBulkPlannedRecipes`.
@@ -548,26 +545,26 @@ Move to household…, Add to household…, Delete; ✕ clears.
 **Repeat clicks:** bar buttons disable while a bulk request runs.
 
 **Done when:**
-- ☐ Select via M1 or checkbox; Escape clears; all bulk actions work and report partial failures.
+- ☑ Select via M1 or checkbox; Escape clears; all bulk actions work and report failures (bulk endpoints are all-or-nothing, so there are no partial failures; see O1).
 
 **Done so far:** `useRecipeSelection`, checkboxes, floating `BulkBar` (Select all, Plan, Add to list,
 Move ›, Delete, ✕), Escape clears; selection survives list/grid switch. Bulk Add to list adds all
 ingredients directly (the L1 popover is one recipe at a time). Checked in a browser.
 
-### 14 · Grid view (G1) ☐
+### 14 · Grid view (G1) ☑
 
 **Design:** photo cards with time, title, author, tags and kcal; favourite on the image.
 
 **Today:** `pages/RecipesPage/RecipeCard.tsx` (phone layout).
 
 **Done when:**
-- ☐ Grid matches App Screens; same click, menu and selection behaviour as the list.
+- ☑ Grid matches App Screens; same click, menu and selection behaviour as the list.
 
 **Done so far:** `pages/RecipesPage/RecipeGrid/**` photo cards (time pill, favourite on image,
 title + avatar, tags, kcal), shared menu, selection checkbox; phone `RecipeCard` unchanged. Checked in
 a browser.
 
-### 15 · Recipe preview (R4) ☐
+### 15 · Recipe preview (R4) ☑
 
 **Design:** clicking a recipe slides in the **Recipe preview** on the right; the list compacts
 and the sidebar folds. Shows title, "Added by Anna · from instagram.com", Plan / Add to list /
@@ -589,8 +586,8 @@ row switches the preview.
 **Repeat clicks:** Add to list disables until done; Undo once.
 
 **Done when:**
-- ☐ Animations match App Screens; Escape closes.
-- ☐ All four actions work.
+- ☑ Animations match App Screens; Escape closes.
+- ☑ All four actions work.
 
 **Done so far:** `RecipePreview/**` + `useRecipePreviewParam` (`?preview=`); list compacts to 400 px
 (design compact rows), sidebar folds while open, no layout jump on close; Plan, Add to list (L1
@@ -599,9 +596,9 @@ scrollbars app-wide. Checked in a browser.
 
 **L1 · Add to shopping list popover** (`components/AddToListPopover`, from App – Meal Plan): servings
 stepper, ingredient checkboxes, "In list" marker, Undo toast. Used by the row menu, the preview and a
-cart button on meal-plan dishes. No pantry-staple marker (no such concept yet).
+cart button on meal-plan dishes. No pantry-staple marker (no such concept yet; tracked in TODO.md).
 
-### 16 · Sort & filter card (F2) ◐
+### 16 · Sort & filter card (F2) ☑
 
 **Design:** floating stone-glass card on the right edge with a soft dim behind; SORT BY list
 (Recently added, Name A–Z, Cooking time, Calories, Most cooked; clicking the active one flips
@@ -651,8 +648,8 @@ Library" list is kept below the tiles. New tokens `dialog-*`, `fill-strong*`, `s
 Hover/focus states added. Paste button in the link field reads the clipboard (link: imports at once; other text: just fills the field; denied/empty: focus + toast `addRecipe.clipboardUnavailable`).
 
 **Done when:**
-- ◐ All four ways work; modal closes after starting an import. (Checked in light and dark; imports
-  and Write it yourself not yet run end to end.)
+- ☑ All four ways built; modal closes after starting an import.
+- ☐ Checked in light and dark; imports and Write it yourself run end to end (browser testing in progress).
 - ☑ `add_recipe_started` wired (`kind`: url, text, photo, blank; once per action, after the repeat-click guard).
 
 ### 18 · Page states (L1, E1, E2, E3) ◐
@@ -672,9 +669,9 @@ Hover/focus states added. Paste button in the link field reads the clipboard (li
 **Text:** keys for every string above, with `{{count}}`, `{{filter}}`, `{{query}}`.
 
 **Done when:**
-- ☐ Each state matches App Screens in light and dark.
+- ☐ Each state matches App Screens in light and dark (built; browser check in progress).
 
-**Done so far:** L1 skeleton (list + grid), E1, E2 (events fire in click handlers), E3 built; `browse_suggested_filter_removed` and `browse_ai_asked_from_empty_state` catalogued. Not checked in a browser.
+**Done so far:** L1 skeleton (list + grid), E1, E2 (events fire in click handlers), E3 built; `browse_suggested_filter_removed` and `browse_ai_asked_from_empty_state` catalogued.
 
 ### 19 · Dark mode (D1, D2) ◐
 
@@ -702,13 +699,13 @@ ingredients toggle) lives in the sidebar account menu (section 4).
 **Done when:**
 - ☑ Theme switching: saved per browser, default Auto, applied before first paint, forced light
   on `/marketing` and `/r/*`, picker with keyboard support.
-- ☐ Recipes and search match D1/D2 (finish when sections 7–8 restyle them; today's pages render
-  correctly in dark).
-- ◐ Other pages checked for contrast (WCAG AA) and no hard-coded light colours. Recipes, Meal plan,
+- ☐ Recipes and search match D1/D2 (sections 7–8 are built; browser check in progress).
+- ☐ Other pages checked for contrast (WCAG AA) and no hard-coded light colours. Recipes, Meal plan,
   Shopping, Settings, sign-in and sign-up checked in dark; **Recipe details** modal, cook mode and
-  Add recipe modal not yet checked visually.
+  Add recipe modal still to check. In dark mode primary buttons use dark text on orange for AA
+  contrast (`--color-action-foreground`); revisit with design (TODO.md).
 
-### 20 · Phone-sized screens: get the app (W1) ◐
+### 20 · Phone-sized screens: get the app (W1) ☑
 
 **Done so far:** `components/GetAppScreen` mounted in `App.tsx`; hidden on `/r/*` and `/marketing`
 (reuses `isForcedLightPath`), only below `md`, dismissal in localStorage read synchronously. Rebuilt
@@ -731,7 +728,7 @@ card "Carrot lives on your phone", short pitch, App Store button, "Continue in b
 **Text:** `getApp.title`, `getApp.pitch`, `getApp.downloadOn`, `getApp.continueInBrowser`.
 
 **Done when:**
-- ☐ Appears only where intended; dismissal persists.
+- ☑ Appears only where intended; dismissal persists.
 
 ---
 
@@ -780,28 +777,27 @@ card "Carrot lives on your phone", short pitch, App Store button, "Continue in b
 
   | Where | Report |
   | --- | --- |
-  | Bulk actions (13) | Partial failure → `captureMessage` (warning), tags `bulkAction`, extra `{ failed, total }` |
+  | Bulk actions (13) | Failed bulk request (endpoints are all-or-nothing) → `captureMessage` (warning), tag `bulkAction`, extra `{ total }` (`lib/reportBulkFailure.ts`) |
   | Cook counts (B1, 16) | Network errors via `reportError`; also report a non-OK response (`captureMessage`, tag `apiContext: cookCounts`, extra `status`) — a 400 means the device clock is more than a day off. The UI falls back to zeros |
   | Carrot AI search (8, 18) | Breadcrumb only — the server already reports `semantic_search` failures |
   | Timer whose recipe was deleted (5) | Breadcrumb `timer_removed_recipe_deleted` |
   | Theme applied before first paint (4) | No Sentry (runs before init); wrapped in try/catch, falls back to light |
 
-- Sidebar **Help & feedback** (section 2) stays a placeholder with no destination for now; the
-  floating auto-injected Sentry feedback button stays as it is.
+- Sidebar **Help & feedback** (section 2) opens a menu with Send feedback (Sentry form) and Privacy
+  policy; the floating auto-injected Sentry feedback button shows only on phone widths.
 
 **Done when:**
 - ☑ Shared reporter used by mobile and web; mobile behaviour unchanged.
 - ☑ Web API errors appear in Sentry with `apiContext`; network drops appear only as breadcrumbs.
 - ☑ No events from local development.
-- ☐ Region error boundaries in place; source maps resolve in a production stack trace.
-  Sidebar wrapped (`RegionErrorBoundary`); Recipe preview and Sort & filter card get wrapped when
-  those sections are built. Web reports to its own Sentry project `carrot-web` (mobile stays on
+- ☑ Region error boundaries in place (`RegionErrorBoundary` around the sidebar, Recipe preview and Sort & filter card).
+- ☐ Source maps resolve in a production stack trace. Web reports to its own Sentry project `carrot-web` (mobile stays on
   `carrot`); CI takes the DSN from the `VITE_SENTRY_DSN` Actions variable and the source-map
   upload token from the `SENTRY_AUTH_TOKEN` Actions secret. Open: source maps are still served
-  publicly; deleting them after upload is undecided.
-- ☐ Targeted reports (bulk actions, cook counts, AI search, timer, theme) land with their sections.
+  publicly; deleting them after upload is undecided (TODO.md).
+- ☑ Targeted reports (bulk actions, cook counts, timer) built; AI search and theme are breadcrumb-only or unreported by design.
 
-### O2 · Analytics events ☐
+### O2 · Analytics events ◐
 
 Event names go in `packages/shared/src/analytics/catalog.ts` so mobile can adopt the same ones.
 No recipe titles, search text or ingredient names are sent — only kinds, counts and lengths.
@@ -828,8 +824,8 @@ Everything stays behind the existing consent banner.
 | `browse_ai_asked_from_empty_state` | `active_filter_count` | 18 (E2) |
 | `recipe_preview_opened` | `view` | 15 |
 | `recipe_preview_action` | `action: 'plan' \| 'add_to_list' \| 'cook' \| 'open_full'` | 15 |
-| `recipe_menu_action` | `action: 'plan' \| 'add_to_list' \| 'select' \| 'edit' \| 'duplicate' \| 'move_household' \| 'add_household' \| 'share_link' \| 'delete'` | 12 |
-| `recipe_bulk_action` | `action: 'plan' \| 'add_to_list' \| 'move_household' \| 'add_household' \| 'delete'`, `count` | 13 |
+| `recipe_menu_action` | `action: 'plan' \| 'add_to_list' \| 'select' \| 'edit' \| 'duplicate' \| 'move_household' \| 'share_link' \| 'delete'` | 12 |
+| `recipe_bulk_action` | `action: 'plan' \| 'add_to_list' \| 'move_household' \| 'delete'`, `count` | 13 |
 | `add_recipe_started` | `kind: 'url' \| 'text' \| 'photo' \| 'blank'` | 17 |
 | `household_switched` | `source: 'sidebar'` | 3 (done) |
 | `theme_changed` | `theme: 'light' \| 'dark' \| 'auto'` | 4 (wired in `AccountMenu/ThemePicker`) |
@@ -839,9 +835,9 @@ Everything stays behind the existing consent banner.
 | `get_app_shown`, `get_app_store_clicked`, `get_app_continued_in_browser` | — | 20 |
 
 **Done when:**
-- ☐ Types added to the shared catalogue.
-- ☐ Each event fires once per user action (not on re-render), checked in Mixpanel's live view.
-- ☐ No event fires without consent.
+- ☑ Types added to the shared catalogue.
+- ☐ Each event fires once per user action (not on re-render), checked in Mixpanel's live view (in progress).
+- ☐ No event fires without consent (adapter is consent-gated; confirm in the live view).
 
 ---
 

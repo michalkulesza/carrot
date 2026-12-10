@@ -4,6 +4,7 @@ import { toast } from '@heroui/react'
 import { useRecipes } from '@carrot/shared/hooks/useRecipes'
 import type { RecipeOut } from '@carrot/shared/types'
 import { deleteRecipe } from '../../../api/client'
+import { reportBulkFailure } from '../../../lib/reportBulkFailure'
 
 /** What is waiting for delete confirmation: one recipe, or several chosen in the bulk bar. */
 export type DeleteRequest =
@@ -61,6 +62,8 @@ export const useDeleteRecipes = (
       }
       setRequest(null)
     } catch {
+      if (request.kind === 'bulk')
+        reportBulkFailure('delete', request.recipes.length)
       toast.danger(
         t(
           request.kind === 'single'

@@ -192,7 +192,7 @@ const RecipeMetaBar = ({
                   className="peer sr-only"
                   aria-label={t('settings.screenAwake')}
                 />
-                <span className="h-6 w-11 rounded-full bg-control-hover transition-colors peer-checked:bg-action peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-action after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-surface-raised after:shadow-sm after:transition-transform peer-checked:after:translate-x-5" />
+                <span className="h-6 w-11 rounded-full bg-toggle-off transition-colors peer-checked:bg-action peer-focus-visible:outline peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-action after:absolute after:left-0.5 after:top-0.5 after:h-5 after:w-5 after:rounded-full after:bg-surface-raised after:shadow-sm after:transition-transform peer-checked:after:translate-x-5" />
               </label>
             </div>
           )}

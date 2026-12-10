@@ -520,7 +520,6 @@ const RoutedAppShell = ({
         onSaved={onRecipeSaved}
         onImportEnqueued={(job) => {
           seedImportJob(job)
-          navigate('/')
         }}
       />
       <ResumeTimersModal />

@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from '@heroui/react'
 import { useRecipes } from '@carrot/shared/hooks/useRecipes'
 import type { HouseholdOut, RecipeOut } from '@carrot/shared/types'
+import { reportBulkFailure } from '../../../lib/reportBulkFailure'
 
 interface TransferState {
   recipes: RecipeOut[]
@@ -67,6 +68,7 @@ export const useHouseholdTransfer = (
       if (bulk) onBulkDone?.()
       setConfirmOpen(false)
     } catch {
+      if (bulk) reportBulkFailure('move_household', recipes.length)
       toast.danger(t('recipes.moveToHouseholdFailed'), { timeout: 4000 })
     } finally {
       running.current = false

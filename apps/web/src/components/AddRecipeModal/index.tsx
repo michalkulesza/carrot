@@ -56,6 +56,7 @@ const AddRecipeModal = ({
   const [photoPreview, setPhotoPreview] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const submittingRef = useRef(false)
+  const idempotencyRef = useRef<{ signature: string; key: string } | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [creating, setCreating] = useState(false)
   const creatingRef = useRef(false)
@@ -71,6 +72,27 @@ const AddRecipeModal = ({
     queryFn: listMyRecipes,
     enabled: isOpen,
   })
+
+  const reset = () => {
+    setImportMode('url')
+    setUrl('')
+    setPastedText('')
+    setPhoto(null)
+    setLoading(false)
+    submittingRef.current = false
+    setError(null)
+    creatingRef.current = false
+    setCreating(false)
+    linkingRef.current = false
+    setLinking(false)
+    idempotencyRef.current = null
+  }
+
+  /* Success paths leave the busy flags set until the modal is gone, so a
+     rapid second click cannot start a duplicate; clear everything on open. */
+  useEffect(() => {
+    if (isOpen) reset()
+  }, [isOpen])
 
   useEffect(() => {
     if (isOpen) setImportMode(initialImportMode)
@@ -88,18 +110,6 @@ const AddRecipeModal = ({
     return () => URL.revokeObjectURL(objectUrl)
   }, [photo])
 
-  const reset = () => {
-    setImportMode('url')
-    setUrl('')
-    setPastedText('')
-    setPhoto(null)
-    setLoading(false)
-    submittingRef.current = false
-    setError(null)
-    creatingRef.current = false
-    setCreating(false)
-  }
-
   const handleLink = async (recipe: RecipeOut) => {
     if (!activeHouseholdId || linkingRef.current) return
     linkingRef.current = true
@@ -112,20 +122,15 @@ const AddRecipeModal = ({
       await setRecipeHouseholds(recipe.id, householdIds)
       toast.success(t('addRecipe.recipeAddedToHousehold'), { timeout: 3000 })
       onSaved?.()
-      reset()
       onClose()
     } catch (err) {
       setError(err instanceof Error ? err.message : t('addRecipe.failedToAdd'))
-    } finally {
       linkingRef.current = false
       setLinking(false)
     }
   }
 
-  const handleClose = () => {
-    reset()
-    onClose()
-  }
+  const handleClose = () => onClose()
 
   const handlePasteText = async () => {
     const text = await readClipboard()
@@ -139,15 +144,18 @@ const AddRecipeModal = ({
     setLoading(true)
     setError(null)
     try {
+      /* A retry of the same input reuses its key so the API dedupes it. */
+      const signature = JSON.stringify([kind, input])
+      if (idempotencyRef.current?.signature !== signature)
+        idempotencyRef.current = { signature, key: crypto.randomUUID() }
       const job = await enqueueImportJob({
         kind,
         input,
-        idempotency_key: crypto.randomUUID(),
+        idempotency_key: idempotencyRef.current.key,
         entry_point: 'web',
       })
       onImportEnqueued(job)
       toast.success(t('importJobs.queued'), { timeout: 3000 })
-      reset()
       onClose()
     } catch (err) {
       setError(
@@ -159,7 +167,9 @@ const AddRecipeModal = ({
   }
 
   const enqueuePhoto = (file: File) => {
+    if (submittingRef.current || creatingRef.current) return
     const reader = new FileReader()
+    reader.onerror = () => setError(t('importJobs.enqueueFailed'))
     reader.onload = () => {
       const dataUrl = reader.result as string
       void enqueue('image', {
@@ -215,7 +225,6 @@ const AddRecipeModal = ({
         buildBlankRecipePayload(t('addRecipe.untitledRecipe'))
       )
       onSaved?.()
-      reset()
       openRecipe(recipe.id, { editing: true })
     } catch (err) {
       setError(err instanceof Error ? err.message : t('addRecipe.failedToSave'))
@@ -247,7 +256,7 @@ const AddRecipeModal = ({
       >
         <ModalDialog
           aria-label={t('addRecipe.title')}
-          className="relative flex !h-dvh !max-h-none !w-screen !max-w-none flex-col !rounded-none !bg-linear-to-b !from-dialog-from !to-dialog-to !p-0 sm:!h-auto sm:!max-h-[calc(100dvh-2rem)] sm:!w-[min(800px,calc(100vw-5rem))] sm:!max-w-[800px] sm:!rounded-[28px] sm:!p-6 sm:!shadow-dialog"
+          className="relative flex !h-dvh !max-h-none !w-screen !max-w-none flex-col !rounded-none !bg-linear-to-b !from-dialog-from !to-dialog-to !p-0 sm:!h-auto sm:!max-h-[calc(100dvh-2rem)] sm:!w-[min(600px,calc(100vw-5rem))] sm:!max-w-[600px] sm:!rounded-[28px] sm:!p-6 sm:!shadow-dialog"
         >
           {importMode === 'url' ? (
             <AddRecipeLinkView

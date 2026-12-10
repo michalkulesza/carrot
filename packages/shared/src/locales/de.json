@@ -894,7 +894,7 @@
     "fromNotes": "Aus Notizen oder einer Nachricht",
     "fromPhoto": "Aus einem Foto",
     "untitledRecipe": "Unbenanntes Rezept",
-    "fromPersonalLibrary": "Aus persönlicher Bibliothek",
+    "fromPersonalLibrary": "Aus meinen Rezepten",
     "fromMyRecipes": "Aus meinen Rezepten hinzufügen",
     "addPersonalRecipe": "{{title}} zum Haushalt hinzufügen",
     "recipeUrl": "Rezept-URL",
@@ -1549,5 +1549,9 @@
     "inListAmount": "Auf der Liste · {{amount}}",
     "add_one": "{{count}} Artikel hinzufügen",
     "add_other": "{{count}} Artikel hinzufügen"
+  },
+  "help": {
+    "sendFeedback": "Feedback senden",
+    "feedbackUnavailable": "Feedback ist gerade nicht verfügbar."
   }
 }

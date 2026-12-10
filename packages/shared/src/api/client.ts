@@ -536,7 +536,7 @@ export const createApiClient = (config: ApiClientConfig) => {
     const res = await apiFetch(
       `/api/recipes/cook-counts?today=${encodeURIComponent(today)}`,
     );
-    if (!res.ok) throw new Error("Failed to load cook counts");
+    if (!res.ok) throw new ApiError("Failed to load cook counts", res.status);
     return res.json() as Promise<CookCounts>;
   };
 

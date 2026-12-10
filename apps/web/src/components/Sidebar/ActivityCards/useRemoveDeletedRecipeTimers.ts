@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import * as Sentry from '@sentry/react'
 import { useApiClient } from '@carrot/shared/api/context'
 import { getErrorStatus } from '@carrot/shared/api/errors'
 import type { RecipeOut } from '@carrot/shared/types'
@@ -37,6 +38,11 @@ export const useRemoveDeletedRecipeTimers = (
         .then(() => confirmedExisting.current.add(recipeId))
         .catch((error: unknown) => {
           if (getErrorStatus(error) !== 404) return
+          Sentry.addBreadcrumb({
+            category: 'timer',
+            message: 'timer_removed_recipe_deleted',
+            level: 'info',
+          })
           for (const timer of timers.values()) {
             if (timer.recipeId === recipeId) cancelTimer(timer.id)
           }

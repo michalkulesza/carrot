@@ -174,7 +174,7 @@ export const useRecipeActions = ({
       },
       addToList: async () => {
         trackBulk('add_to_list')
-        if (await addRecipesToList(selectedRecipes)) clearSelection()
+        if (await addRecipesToList(selectedRecipes, true)) clearSelection()
       },
       remove: () => {
         trackBulk('delete')

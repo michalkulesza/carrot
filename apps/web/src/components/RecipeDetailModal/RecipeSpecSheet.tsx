@@ -167,7 +167,7 @@ const RecipeSpecSheet = ({
             onClick={onToggleWakeLock}
             className={`relative shrink-0 rounded-full transition-colors duration-200 ${
               desktop ? 'h-[22px] w-10' : 'h-7 w-12'
-            } ${wakeLockActive ? 'bg-action' : 'bg-line-strong'}`}
+            } ${wakeLockActive ? 'bg-action' : 'bg-toggle-off'}`}
           >
             <span
               className={`absolute left-0.5 top-0.5 rounded-full bg-surface-raised shadow-[0_1px_3px_rgba(0,0,0,0.2)] transition-transform duration-200 ${

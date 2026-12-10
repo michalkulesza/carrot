@@ -885,7 +885,7 @@
   },
   "addRecipe": {
     "urlPlaceholder": "Instagram, TikTok, YouTube, or any recipe page URL",
-    "importRecipe": "Import Recipe",
+    "importRecipe": "Import recipe",
     "title": "Add a recipe",
     "subtitle": "Paste a link and Carrot does the rest.",
     "writeYourself": "Write it yourself",
@@ -894,7 +894,7 @@
     "fromNotes": "From notes or a message",
     "fromPhoto": "From a photo",
     "untitledRecipe": "Untitled recipe",
-    "fromPersonalLibrary": "From Personal Library",
+    "fromPersonalLibrary": "From my recipes",
     "fromMyRecipes": "Add from my recipes",
     "addPersonalRecipe": "Add {{title}} to household",
     "recipeUrl": "Recipe URL",
@@ -1549,5 +1549,9 @@
     "inListAmount": "In list · {{amount}}",
     "add_one": "Add {{count}} item",
     "add_other": "Add {{count}} items"
+  },
+  "help": {
+    "sendFeedback": "Send feedback",
+    "feedbackUnavailable": "Feedback isn't available right now."
   }
 }

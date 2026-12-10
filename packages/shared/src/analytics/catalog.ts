@@ -45,8 +45,8 @@ export interface AnalyticsEvents {
   sidebar_timer_opened: { origin: 'view' | 'cook' }
   recipe_preview_opened: { view: AnalyticsView }
   recipe_preview_action: { action: 'plan' | 'add_to_list' | 'cook' | 'open_full' }
-  recipe_menu_action: { action: 'plan' | 'add_to_list' | 'select' | 'edit' | 'duplicate' | 'move_household' | 'add_household' | 'share_link' | 'delete' }
-  recipe_bulk_action: { action: 'plan' | 'add_to_list' | 'move_household' | 'add_household' | 'delete'; count: number }
+  recipe_menu_action: { action: 'plan' | 'add_to_list' | 'select' | 'edit' | 'duplicate' | 'move_household' | 'share_link' | 'delete' }
+  recipe_bulk_action: { action: 'plan' | 'add_to_list' | 'move_household' | 'delete'; count: number }
   add_recipe_started: { kind: 'url' | 'text' | 'photo' | 'blank' }
   tonight_cook_started: Record<string, never>
   get_app_shown: Record<string, never>

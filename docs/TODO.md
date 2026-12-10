@@ -17,6 +17,7 @@ Open work only. When an item is completed, move it to the matching category in [
 - [ ] **Multiple meals per day** — Support breakfast, lunch, dinner, and leftovers instead of a single recipe for each date.
 - [ ] **Round up fractional shopping-list quantities** — Display purchasable whole-item amounts while retaining the precise underlying quantity to prevent over-buying.
 - [ ] **Cook from what I have / pantry** — Track pantry staples, rank recipes by missing ingredients, and subtract pantry items from the shopping list.
+  - [ ] Pantry-staple concept for ingredients (salt, oil…), so the Add to shopping list popover can mark staples (see the L1 popover in [Web recipes redesign](specs/web-recipes-redesign.md)).
 - [ ] **Web recipe import source icons** — Add icons for supported sources beneath the import method buttons.
 - [ ] **Threads, YouTube, Facebook, and Pinterest recipe imports** — Support recipe URLs from these platforms through source-specific acquisition adapters feeding extractor v2. Preserve source provenance and apply the existing safe-fetch and fallback rules. Keep this work separate from the extractor-v2 release.
 - [ ] Support Threads posts, including post text, media, and linked recipe pages where available.
@@ -43,11 +44,17 @@ Open work only. When an item is completed, move it to the matching category in [
 - [ ] **iOS Universal Links for recipe URLs** — Configure the Associated Domains entitlement and `apple-app-site-association` hosting so supported Carrot web recipe links can open the native app, with authenticated scope handling and browser fallback.
 - [ ] **Step titles** — Recipe steps have no title in the data model, so Cook Mode shows "Step N" in the title slot. Add an optional title per step to the extractor, API and editors, then show it in Cook Mode and the recipe step list. Plan: [Cook Mode redesign](specs/completed/mobile-cook-mode-redesign.md).
 - [ ] **Android fallback for SF Symbols** — `SymbolView` (expo-symbols) renders nothing on Android; add `md`/Material fallbacks across the app (checkmarks, taxonomy tile icons, headers).
+- [ ] **Web redesign polish** — Follow-ups from the [Web recipes redesign](specs/web-recipes-redesign.md).
+  - [ ] Show the Imports activity card at phone widths; it lives in the sidebar, which phones don't have.
+  - [ ] Dark mode primary buttons use dark text on orange for AA contrast; revisit with design.
+  - [ ] Grid card selection checkbox and ··· placement were invented; confirm with design.
+  - [ ] Bulk Add to list adds all ingredients directly, with no per-recipe popover; decide whether it needs one.
 
 ## Quality, release, and growth
 
 - [ ] **Verify rendered HTML imports after deployment** — Run a production import of a JavaScript-created recipe card and confirm title, ingredients, steps, servings, total time, available nutrition, source evidence, and renderer diagnostics. Check the renderer health and import trace.
 - [ ] **Verify the no-recipe-content import UI** — Import the "Chocolate Lava Cake" Instagram reel (https://www.instagram.com/reel/DcN5C3VxozV/?stkn=MTkzbGZnOHFmY3JoaA==), which correctly fails extraction v2 with `no_recipe_content`. Confirm web and mobile show the failure clearly in the import queue and notification, with a localized message and a way to dismiss or retry.
+- [ ] **Web Sentry source maps served publicly** — The web build uploads source maps to Sentry but still serves them publicly. Decide whether to delete them after upload.
 - [ ] **Safari share-extension HTML preprocessing** — Capture the page DOM from the Safari share extension with `NSExtensionJavaScriptPreprocessingFile` and send it as captured HTML, so blocked pages import without the in-app hidden WebView. Follow-up to [device HTML capture](specs/completed/device-html-capture.md).
 - [ ] **Premium lock** — Gate paid capabilities with a clear upgrade flow.
 - [ ] **Home "Most cooked" section** — Needs cook tracking (record each time a recipe is cooked), then show the most-cooked recipes as a Home row. See [Home and Browse tabs](specs/completed/home-and-browse-tabs.md).

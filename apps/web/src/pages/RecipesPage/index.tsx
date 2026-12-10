@@ -17,6 +17,7 @@ import RecipesHeader from './RecipesHeader'
 import DishTypeChips from './DishTypeChips'
 import ActiveFilterStrip from './ActiveFilterStrip'
 import SortFilterCard from './SortFilterCard'
+import RegionErrorBoundary from '../../components/RegionErrorBoundary'
 import RecipeCard from './RecipeCard'
 import RecipeGrid from './RecipeGrid'
 import RecipePreview from './RecipePreview'
@@ -367,19 +368,21 @@ const RecipesPage = ({
         </AnimatePresence>
       </div>
 
-      <SortFilterCard
-        isOpen={sortFilterOpen}
-        recipes={recipesWithOverrides}
-        filters={filters}
-        activeFilterCount={activeFilterCount}
-        shownCount={displayed.length}
-        sort={browse.sort}
-        direction={browse.direction}
-        onClose={handleCloseSortFilter}
-        onSort={browse.setSort}
-        onToggleFilter={browse.toggleFilter}
-        onClearAll={handleClearFromCard}
-      />
+      <RegionErrorBoundary region="sortFilter">
+        <SortFilterCard
+          isOpen={sortFilterOpen}
+          recipes={recipesWithOverrides}
+          filters={filters}
+          activeFilterCount={activeFilterCount}
+          shownCount={displayed.length}
+          sort={browse.sort}
+          direction={browse.direction}
+          onClose={handleCloseSortFilter}
+          onSort={browse.setSort}
+          onToggleFilter={browse.toggleFilter}
+          onClearAll={handleClearFromCard}
+        />
+      </RegionErrorBoundary>
 
       <BulkBar active={selection.isSelecting} bulk={actions.bulk} />
       <RecipeActionModals actions={actions} />

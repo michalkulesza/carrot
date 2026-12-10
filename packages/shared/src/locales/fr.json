@@ -899,7 +899,7 @@
     "fromNotes": "À partir de notes ou d'un message",
     "fromPhoto": "À partir d'une photo",
     "untitledRecipe": "Recette sans titre",
-    "fromPersonalLibrary": "De ma bibliothèque personnelle",
+    "fromPersonalLibrary": "De mes recettes",
     "fromMyRecipes": "Ajouter depuis mes recettes",
     "addPersonalRecipe": "Ajouter {{title}} au foyer",
     "recipeUrl": "URL de la recette",
@@ -1560,5 +1560,9 @@
     "add_one": "Ajouter {{count}} article",
     "add_many": "Ajouter {{count}} articles",
     "add_other": "Ajouter {{count}} articles"
+  },
+  "help": {
+    "sendFeedback": "Envoyer un commentaire",
+    "feedbackUnavailable": "Les commentaires ne sont pas disponibles pour le moment."
   }
 }

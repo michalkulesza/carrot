@@ -21,6 +21,9 @@ const AddRecipeLinkField = ({
   const { t } = useTranslation()
   const inputRef = useRef<HTMLInputElement>(null)
   const readingRef = useRef(false)
+  const canHover = window.matchMedia(
+    '(hover: hover) and (pointer: fine)'
+  ).matches
   const platform = detectPlatform(url)
   const platformColors = platform ? PLATFORM_COLORS[platform] : null
   const platformLabel =
@@ -60,6 +63,7 @@ const AddRecipeLinkField = ({
       <input
         ref={inputRef}
         id="recipe-url"
+        autoFocus={canHover}
         type="text"
         inputMode="url"
         autoCapitalize="off"
