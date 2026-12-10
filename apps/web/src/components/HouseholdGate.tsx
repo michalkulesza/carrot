@@ -86,6 +86,7 @@ const buildGlowTimeline = (
     tl.to(box, CODE_BOX_IDLE_COLORS, 0)
     if (label) tl.to(label, CODE_LABEL_IDLE_COLOR, 0)
   }
+
   return tl
 }
 

@@ -45,7 +45,10 @@ interface PendingSignup {
   token: string | null
 }
 
-const CLEARING_VERIFY_ERRORS = ['SIGNUP_CODE_EXPIRED', 'SIGNUP_CODE_TOO_MANY_ATTEMPTS']
+const CLEARING_VERIFY_ERRORS = [
+  'SIGNUP_CODE_EXPIRED',
+  'SIGNUP_CODE_TOO_MANY_ATTEMPTS',
+]
 
 interface AuthContextValue {
   user: AuthUser | null
@@ -148,7 +151,10 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   const requestSignupCode = useCallback(
     async (email: string, options?: { resend?: boolean }) => {
-      const { codePending } = await apiRequestSignupCode(email, { ...options, locale: i18n.language })
+      const { codePending } = await apiRequestSignupCode(email, {
+        ...options,
+        locale: i18n.language,
+      })
       setSignupEmail(email)
       setSignupToken(null)
       setSignupCodePending(codePending)

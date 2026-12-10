@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react'
+import { useEffect, useLayoutEffect, useRef } from 'react'
 import { getConflictInfo } from '@carrot/shared/api/errors'
 import type { RecipeLockedConflict } from '@carrot/shared/utils/recipeEditLock'
 import { setRecipeEditLock } from '../../api/client'
@@ -22,9 +22,13 @@ export const useRecipeEditLock = ({
 }: UseRecipeEditLockOptions) => {
   const expectedVersionRef = useRef<number | undefined>(undefined)
   const editVersionRef = useRef(editVersion)
-  editVersionRef.current = editVersion
   const onLockedRef = useRef(onLocked)
-  onLockedRef.current = onLocked
+
+  // Layout effects run before the passive effect below, so it sees fresh values.
+  useLayoutEffect(() => {
+    editVersionRef.current = editVersion
+    onLockedRef.current = onLocked
+  })
 
   useEffect(() => {
     if (!active || !recipeId) return

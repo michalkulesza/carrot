@@ -26,6 +26,7 @@ const RelatedRecipesSection = ({
     () => recipes.filter((recipe) => recipe.id !== recipeId),
     [recipeId, recipes]
   )
+
   return (
     <section className="mb-5">
       <p className="text-xs font-semibold uppercase text-ink-tertiary mb-2">
