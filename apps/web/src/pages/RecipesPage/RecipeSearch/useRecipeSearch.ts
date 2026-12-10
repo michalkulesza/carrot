@@ -1,4 +1,5 @@
-import { useEffect, useMemo } from 'react'
+import { useCallback, useEffect, useMemo } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import * as Sentry from '@sentry/react'
 import type { RecipeOut } from '@carrot/shared/types'
 import { useSemanticRecipeSearch } from '@carrot/shared/hooks/useRecipes'
@@ -10,6 +11,7 @@ export const useRecipeSearch = (
   searchQuery: string,
   scopeKey: string
 ) => {
+  const qc = useQueryClient()
   const query = searchQuery.trim().toLowerCase()
   const {
     semanticRecipes,
@@ -40,11 +42,18 @@ export const useRecipeSearch = (
     })
   }, [isSemanticError])
 
+  const retryAi = useCallback(
+    () => qc.invalidateQueries({ queryKey: ['recipes', 'semantic-search'] }),
+    [qc]
+  )
+
   return {
     matches,
     aiMatches,
     isAiEnabled: isSemanticEnabled,
     isAiLoading: isSemanticLoading,
+    isAiError: isSemanticError,
+    retryAi,
   }
 }
 

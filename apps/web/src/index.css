@@ -90,6 +90,9 @@ html {
     inset 0 0 0 1px rgba(255, 255, 255, 0.8),
     0 30px 60px -24px rgba(28, 21, 17, 0.45), 0 0 0 1px rgba(28, 28, 30, 0.07);
   --elevation-fill-strong: 0 10px 22px -12px rgba(28, 21, 17, 0.7);
+  --elevation-menu-panel:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.8),
+    0 30px 60px -24px rgba(28, 21, 17, 0.45), 0 0 0 1px rgba(28, 28, 30, 0.07);
 }
 
 [data-theme='dark'] {
@@ -150,6 +153,14 @@ html {
   --color-search-skeleton-shine: #3a312b;
   --color-dialog-from: #26201b;
   --color-dialog-to: #1e1915;
+  --color-menu-from: #2a2420;
+  --color-menu-to: #211c18;
+  --color-menu-ink: #f2ede7;
+  --color-menu-muted: #9c948c;
+  --color-menu-hover: rgba(255, 255, 255, 0.08);
+  --color-menu-separator: rgba(255, 255, 255, 0.08);
+  --color-menu-danger: #ff8a7a;
+  --color-row-hover: rgba(207, 101, 40, 0.1);
   --color-dialog-tile: rgba(255, 255, 255, 0.05);
   --color-dialog-tile-hover: rgba(255, 255, 255, 0.09);
   --color-fill-strong: #f2ede7;
@@ -229,6 +240,9 @@ html {
     inset 0 0 0 1px rgba(255, 255, 255, 0.06),
     0 30px 60px -24px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(0, 0, 0, 0.3);
   --elevation-fill-strong: 0 10px 22px -12px rgba(0, 0, 0, 0.7);
+  --elevation-menu-panel:
+    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    0 30px 60px -24px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(0, 0, 0, 0.4);
 
   --background: var(--color-surface-page);
   --foreground: var(--color-ink);
@@ -271,6 +285,7 @@ html {
   --shadow-search-panel: var(--elevation-search-panel);
   --shadow-dialog: var(--elevation-dialog);
   --shadow-fill-strong: var(--elevation-fill-strong);
+  --shadow-menu-panel: var(--elevation-menu-panel);
 }
 
 @theme {
@@ -339,6 +354,14 @@ html {
   --color-search-skeleton-shine: #eee8e1;
   --color-dialog-from: #f4f2ef;
   --color-dialog-to: #ece9e5;
+  --color-menu-from: #f4f2ef;
+  --color-menu-to: #ece9e5;
+  --color-menu-ink: #26201c;
+  --color-menu-muted: #8a817a;
+  --color-menu-hover: rgba(28, 21, 17, 0.07);
+  --color-menu-separator: rgba(28, 28, 30, 0.08);
+  --color-menu-danger: #b3261e;
+  --color-row-hover: #fff8f2;
   --color-dialog-tile: rgba(255, 255, 255, 0.7);
   --color-dialog-tile-hover: #ffffff;
   --color-fill-strong: #1c1511;

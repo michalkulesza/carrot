@@ -16,6 +16,7 @@ import { webClient } from './api/client'
 import { useAuth } from './context/AuthContext'
 import PublicRecipePage from './pages/PublicRecipePage'
 import PublicSidebar from './components/PublicSidebar'
+import GetAppScreen from './components/GetAppScreen'
 import { TimerProvider } from './context/TimerContext'
 
 const queryClient = new QueryClient()
@@ -47,6 +48,7 @@ const App = () => (
       <BrowserRouter>
         <ThemeProvider>
           <ToastProvider placement="bottom" className="z-[200]" />
+          <GetAppScreen />
           <CookingModeProvider>
             <AuthProvider>
               <SentryRoutes>

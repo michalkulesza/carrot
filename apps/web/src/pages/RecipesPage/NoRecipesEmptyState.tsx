@@ -1,35 +1,131 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Button } from '@heroui/react'
-import { useMyRecipes } from '@carrot/shared/hooks/useRecipes'
-import { useHousehold } from '../../context/HouseholdContext'
+import { useRouteNavigation } from '../../routing/RouteNavigationContext'
+import {
+  CameraIcon,
+  LinkIcon,
+  ListIcon,
+  PasteIcon,
+} from '../../components/AddRecipeModal/ImportIcons'
+import {
+  PLATFORM_COLORS,
+  SOURCE_STYLES,
+  type LinkPlatform,
+} from '../../components/AddRecipeModal/importSources'
 
 interface NoRecipesEmptyStateProps {
-  onAddRecipe: () => void
+  /** Opens the Add recipe modal on the link tab. Defaults to openAddRecipe('url'). */
+  onAddRecipe?: () => void
+  /** Starts a blank recipe. The blank-recipe flow lives inside AddRecipeModal, so the default opens the modal. */
+  onWriteRecipe?: () => void
 }
 
-const NoRecipesEmptyState = ({ onAddRecipe }: NoRecipesEmptyStateProps) => {
+interface SourceChip {
+  key: string
+  label: string
+  background: string
+  color: string
+  icon: ReactNode
+}
+
+const platformChip = (
+  platform: LinkPlatform,
+  initials: string
+): SourceChip => ({
+  key: platform,
+  label: platform,
+  background: PLATFORM_COLORS[platform].bg,
+  color: PLATFORM_COLORS[platform].fg,
+  icon: <span className="text-[11px] font-extrabold">{initials}</span>,
+})
+
+const SOURCE_CHIPS: SourceChip[] = [
+  platformChip('Instagram', 'IG'),
+  platformChip('TikTok', 'TT'),
+  platformChip('YouTube', 'YT'),
+  {
+    key: 'web',
+    label: 'Web',
+    background: SOURCE_STYLES.url.tile,
+    color: SOURCE_STYLES.url.title,
+    icon: <LinkIcon />,
+  },
+  {
+    key: 'photo',
+    label: 'Photo',
+    background: SOURCE_STYLES.image.tile,
+    color: SOURCE_STYLES.image.title,
+    icon: <CameraIcon />,
+  },
+  {
+    key: 'text',
+    label: 'Text',
+    background: SOURCE_STYLES.text.tile,
+    color: SOURCE_STYLES.text.title,
+    icon: <ListIcon />,
+  },
+]
+
+const PRIMARY_BUTTON_CLASS =
+  'flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[13px] bg-fill-strong px-[18px] text-[15px] font-semibold text-fill-strong-ink shadow-fill-strong cursor-pointer transition-opacity motion-reduce:transition-none hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fill-strong'
+const SECONDARY_BUTTON_CLASS =
+  'flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[13px] bg-control px-[18px] text-[15px] font-semibold text-ink cursor-pointer transition-colors motion-reduce:transition-none hover:bg-control-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fill-strong'
+
+const NoRecipesEmptyState = ({
+  onAddRecipe,
+  onWriteRecipe,
+}: NoRecipesEmptyStateProps) => {
   const { t } = useTranslation()
-  const { activeHouseholdId } = useHousehold()
-  const { data: myRecipes = [] } = useMyRecipes()
-  const hasUnlinkedRecipes = myRecipes.some(
-    (r) => !activeHouseholdId || !r.household_ids.includes(activeHouseholdId)
-  )
+  const { openAddRecipe } = useRouteNavigation()
+
+  const handlePasteLink = () => {
+    if (onAddRecipe) onAddRecipe()
+    else openAddRecipe('url')
+  }
+  const handleAddFromLibrary = () => openAddRecipe('url', { focus: 'library' })
+  const handleWriteRecipe = () => {
+    if (onWriteRecipe) onWriteRecipe()
+    else openAddRecipe('url')
+  }
 
   return (
-    <div className="flex flex-col items-center justify-center py-24 text-ink-tertiary px-4 text-center gap-4">
-      <div>
-        <p className="text-lg">{t('recipes.noRecipesYet')}</p>
-        <p className="text-sm mt-1">{t('recipes.addPrompt')}</p>
+    <div className="flex flex-col items-center justify-center py-20 px-4 text-center gap-6">
+      <div className="flex items-center gap-2" aria-hidden="true">
+        {SOURCE_CHIPS.map((chip) => (
+          <span
+            key={chip.key}
+            title={chip.label}
+            className="flex h-10 w-10 items-center justify-center rounded-xl"
+            style={{ background: chip.background, color: chip.color }}
+          >
+            {chip.icon}
+          </span>
+        ))}
       </div>
-      <div className="flex gap-2">
-        <Button variant="primary" size="sm" onPress={onAddRecipe}>
-          {t('recipes.addARecipe')}
-        </Button>
-        {hasUnlinkedRecipes && (
-          <Button variant="secondary" size="sm" onPress={onAddRecipe}>
-            {t('addRecipe.fromMyRecipes')}
-          </Button>
-        )}
+      <h2 className="text-xl font-bold text-ink">{t('recipes.empty.title')}</h2>
+      <div className="flex flex-wrap items-center justify-center gap-2">
+        <button
+          type="button"
+          onClick={handlePasteLink}
+          className={PRIMARY_BUTTON_CLASS}
+        >
+          <PasteIcon />
+          {t('recipes.empty.pasteLink')}
+        </button>
+        <button
+          type="button"
+          onClick={handleWriteRecipe}
+          className={SECONDARY_BUTTON_CLASS}
+        >
+          {t('recipes.empty.writeRecipe')}
+        </button>
+        <button
+          type="button"
+          onClick={handleAddFromLibrary}
+          className={SECONDARY_BUTTON_CLASS}
+        >
+          {t('addRecipe.fromMyRecipes')}
+        </button>
       </div>
     </div>
   )

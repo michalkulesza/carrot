@@ -24,11 +24,13 @@ export interface AnalyticsEvents {
   browse_filter_removed: BrowseFilterChangeProps
   browse_dish_type_toggled: { dish_type: string; selected: boolean; result_count?: number; view?: AnalyticsView }
   browse_favourites_toggled: { selected: boolean; result_count?: number }
-  browse_filters_cleared: { active_filter_count: number; source: 'count_line' | 'empty_state' }
+  browse_filters_cleared: { active_filter_count: number; source: 'count_line' | 'empty_state' | 'filter_card' | 'chip_row' }
   browse_empty_state_shown: { active_filter_count: number }
   browse_most_restrictive_removed: { filter_group: AnalyticsFilterGroup; filter_value: string; result_count?: number }
+  browse_suggested_filter_removed: { filter_group: AnalyticsFilterGroup; filter_value: string; result_count?: number }
+  browse_ai_asked_from_empty_state: { active_filter_count: number }
   browse_view_toggled: { view: AnalyticsView }
-  browse_sort_changed: { sort: string }
+  browse_sort_changed: { sort: string; source?: 'sort_filter_card' | 'table_header' }
   browse_searched: { query_length: number; literal_count?: number; semantic_count?: number }
   search_result_opened: { kind: 'match' | 'carrot_ai'; position: number }
   dish_type_thumbnail_changed: { dish_type: string }
@@ -43,6 +45,9 @@ export interface AnalyticsEvents {
   sidebar_timer_opened: { origin: 'view' | 'cook' }
   add_recipe_started: { kind: 'url' | 'text' | 'photo' | 'blank' }
   tonight_cook_started: Record<string, never>
+  get_app_shown: Record<string, never>
+  get_app_store_clicked: Record<string, never>
+  get_app_continued_in_browser: Record<string, never>
 }
 
 export type AnalyticsEventName = keyof AnalyticsEvents

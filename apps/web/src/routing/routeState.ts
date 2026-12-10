@@ -63,8 +63,23 @@ export const parseStep = (value: string | null): StepLocation | null => {
 export const parseImportMode = (value: string | null): ImportMode =>
   value === 'text' || value === 'image' ? value : 'url'
 
-export const addRecipePath = (mode: ImportMode = 'url') =>
-  mode === 'url' ? '/recipe/new' : `/recipe/new?mode=${mode}`
+export type AddRecipeFocus = 'library'
+
+export const parseAddRecipeFocus = (
+  value: string | null
+): AddRecipeFocus | null => (value === 'library' ? 'library' : null)
+
+export const addRecipePath = (
+  mode: ImportMode = 'url',
+  focus?: AddRecipeFocus | null
+) => {
+  const params = new URLSearchParams()
+  if (mode !== 'url') params.set('mode', mode)
+  if (focus) params.set('focus', focus)
+  const query = params.toString()
+
+  return query ? `/recipe/new?${query}` : '/recipe/new'
+}
 
 const parseSlugs = <T extends string>(
   params: URLSearchParams,

@@ -22,11 +22,15 @@ import {
   toAnalyticsKind,
 } from './helpers'
 import type { ImportMode } from './importSources'
+import { useFocusLibrary } from './useFocusLibrary'
+import type { AddRecipeFocus } from '../../routing/routeState'
 import Modal from '../AnimatedModal'
 
 interface AddRecipeModalProps {
   isOpen: boolean
   initialImportMode?: ImportMode
+  /** Scrolls to and focuses a section once the modal has rendered. */
+  initialFocus?: AddRecipeFocus | null
   onClose: () => void
   onSaved?: () => void
   onImportEnqueued: (job: ImportJob) => void
@@ -36,13 +40,14 @@ interface AddRecipeModalProps {
 const AddRecipeModal = ({
   isOpen,
   initialImportMode = 'url',
+  initialFocus = null,
   onClose,
   onSaved,
   onImportEnqueued,
   onImportModeChange,
 }: AddRecipeModalProps) => {
   const { t } = useTranslation()
-  const { activeHouseholdId } = useHousehold()
+  const { activeHouseholdId, activeHousehold } = useHousehold()
   const { openRecipe } = useRouteNavigation()
   const [importMode, setImportMode] = useState<ImportMode>('url')
   const [url, setUrl] = useState('')
@@ -56,7 +61,12 @@ const AddRecipeModal = ({
   const creatingRef = useRef(false)
   const [linking, setLinking] = useState(false)
   const linkingRef = useRef(false)
-  const { data: myRecipes = [] } = useQuery({
+  const {
+    data: myRecipes = [],
+    isLoading: myRecipesLoading,
+    isError: myRecipesError,
+    refetch: refetchMyRecipes,
+  } = useQuery({
     queryKey: ['recipes', 'mine'],
     queryFn: listMyRecipes,
     enabled: isOpen,
@@ -178,6 +188,11 @@ const AddRecipeModal = ({
     (r) => !activeHouseholdId || !r.household_ids.includes(activeHouseholdId)
   )
 
+  const libraryRef = useFocusLibrary({
+    isOpen,
+    enabled: initialFocus === 'library' && importMode === 'url',
+  })
+
   const handleModalOpenChange = (open: boolean) => {
     if (!open) handleClose()
   }
@@ -212,8 +227,14 @@ const AddRecipeModal = ({
   const library = (
     <AddRecipeLibrary
       recipes={unlinkedRecipes}
+      totalCount={myRecipes.length}
+      isLoading={myRecipesLoading}
+      isError={myRecipesError}
+      onRetry={() => void refetchMyRecipes()}
+      householdName={activeHousehold?.name}
       linking={linking}
       onLink={handleLink}
+      sectionRef={libraryRef}
     />
   )
 

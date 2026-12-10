@@ -1,11 +1,23 @@
+import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { AlertCircle, X } from 'react-feather'
+import { AlertCircle, MoreHorizontal, X } from 'react-feather'
 import type { ImportJob } from '@carrot/shared/types'
 import {
   getImportJobMessageKey,
   importJobNeedsAttention,
 } from '../../../pages/RecipesPage/helpers'
+import ContextMenu, { CONTEXT_MENU_TRIGGER_ATTRIBUTE } from '../../ContextMenu'
+import { toAnchor } from '../../ContextMenu/helpers'
+import type {
+  ContextMenuAnchor,
+  ContextMenuEntry,
+} from '../../ContextMenu/types'
 import { FOCUS_RING, HOVER_WASH } from '../styles'
+
+// Icon paths from the "App - Menu" design (24x24 stroke icons).
+const RETRY_ICON = 'M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6'
+const REMOVE_ICON = 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13'
+const TRIGGER_PROPS = { [CONTEXT_MENU_TRIGGER_ATTRIBUTE]: '' }
 
 interface ImportRowProps {
   job: ImportJob
@@ -40,6 +52,33 @@ const ImportRow = ({
   const failed = job.status === 'failed'
   const message = t(getImportJobMessageKey(job))
   const source = getSourceLabel(job, t(`recipes.extractingFrom_${job.kind}`))
+  const [menuAnchor, setMenuAnchor] = useState<ContextMenuAnchor | null>(null)
+
+  const toggleMenu = useCallback((e: React.MouseEvent<HTMLButtonElement>) => {
+    const anchor = toAnchor(e.currentTarget.getBoundingClientRect())
+    setMenuAnchor((current) => (current ? null : anchor))
+  }, [])
+  const closeMenu = useCallback(() => setMenuAnchor(null), [])
+
+  const menuItems = useMemo<ContextMenuEntry[]>(
+    () => [
+      {
+        id: 'retry',
+        label: t('importJobs.retry'),
+        iconPath: RETRY_ICON,
+        onSelect: () => onRetry(job.id),
+      },
+      { id: 'separator-remove', separator: true },
+      {
+        id: 'remove',
+        label: t('importJobs.remove'),
+        iconPath: REMOVE_ICON,
+        destructive: true,
+        onSelect: () => onDismiss(job.id),
+      },
+    ],
+    [t, job.id, onRetry, onDismiss]
+  )
 
   return (
     <li className="flex items-center gap-2 py-1.5">
@@ -72,20 +111,25 @@ const ImportRow = ({
         <>
           <button
             type="button"
-            className={`${TEXT_BUTTON} text-action-ink`}
+            {...TRIGGER_PROPS}
+            className={`rounded-md p-1 text-ink-secondary hover:text-ink ${HOVER_WASH} disabled:opacity-50 ${FOCUS_RING}`}
             disabled={actionPending}
-            onClick={() => onRetry(job.id)}
+            onClick={toggleMenu}
+            aria-haspopup="menu"
+            aria-expanded={menuAnchor !== null}
+            aria-label={t('importJobs.moreActions')}
+            title={t('importJobs.moreActions')}
           >
-            {t('importJobs.retry')}
+            <MoreHorizontal size={14} />
           </button>
-          <button
-            type="button"
-            className={`${TEXT_BUTTON} text-ink-secondary`}
-            disabled={actionPending}
-            onClick={() => onDismiss(job.id)}
-          >
-            {t('importJobs.remove')}
-          </button>
+          {menuAnchor && (
+            <ContextMenu
+              items={menuItems}
+              anchor={menuAnchor}
+              ariaLabel={t('importJobs.moreActions')}
+              onClose={closeMenu}
+            />
+          )}
         </>
       ) : (
         <button

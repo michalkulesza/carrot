@@ -4,7 +4,15 @@ import type {
   RecipeOut,
   UserPreferences,
 } from '@carrot/shared/types'
-import { matchesFilters, type BrowseFilterState } from '@carrot/shared/taxonomy'
+import {
+  activeFilters,
+  groupLabel,
+  matchesFilters,
+  taxonomyLabel,
+  type ActiveFilter,
+  type BrowseFilterState,
+  type TaxonomyGroup,
+} from '@carrot/shared/taxonomy'
 import { unionAllergens } from '@carrot/shared/utils/unionAllergens'
 
 export const getActiveAllergens = (
@@ -24,17 +32,46 @@ export const applyFavouriteOverrides = (
       : r.is_favourite,
   }))
 
-export const filterAndSortRecipes = (
+export const filterRecipes = (
   recipes: RecipeOut[],
   filters: BrowseFilterState
-): RecipeOut[] =>
-  recipes
-    .filter((r) => matchesFilters(r, filters))
-    .slice()
-    .sort(
-      (a, b) =>
-        new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
-    )
+): RecipeOut[] => recipes.filter((r) => matchesFilters(r, filters))
+
+type Translate = (key: string, options?: Record<string, unknown>) => string
+
+export const FAVOURITE_GROUP = 'favourite'
+
+export interface FilterEntry {
+  group: string
+  value: string
+}
+
+export const toFilterEntry = (filter: ActiveFilter): FilterEntry => {
+  if (filter.kind === 'favourite')
+    return { group: FAVOURITE_GROUP, value: FAVOURITE_GROUP }
+  if (filter.kind === 'chip') return { group: filter.group, value: filter.slug }
+
+  return { group: filter.kind, value: filter.slug }
+}
+
+export const filterEntries = (filters: BrowseFilterState): FilterEntry[] =>
+  activeFilters(filters).map(toFilterEntry)
+
+/** Active filters shown as removable chips; dish type and favourites live in the chip row. */
+export const chipFilterEntries = (filters: BrowseFilterState): FilterEntry[] =>
+  filterEntries(filters).filter(
+    (entry) => entry.group !== 'dishType' && entry.group !== FAVOURITE_GROUP
+  )
+
+export const filterValueLabel = (t: Translate, entry: FilterEntry): string =>
+  entry.group === FAVOURITE_GROUP
+    ? t('recipes.filterFavourites')
+    : taxonomyLabel(t, entry.group as TaxonomyGroup, entry.value)
+
+export const filterGroupLabel = (t: Translate, entry: FilterEntry): string =>
+  entry.group === FAVOURITE_GROUP
+    ? t('recipes.filterFavourites')
+    : groupLabel(t, entry.group as TaxonomyGroup)
 
 const USER_ACTION_FAILURE_CODES = new Set([
   'user_action_required',

@@ -30,7 +30,7 @@ TODO item "Visual recipe library / grid view".
 | Tonight card | "TONIGHT" kicker, photo, title, Start cooking. No cook name, no clock time, no cooking time. |
 | Sidebar counts | Recipes = recipes in the **Recipe library**; Shopping = unticked items. Meal plan has no count. |
 | Home, Help & feedback | Shown in the sidebar with normal styling, no destination yet. |
-| Sort | Recently added (default), Name A–Z, Cooking time, Calories, Most cooked. Column-header sorting and drag reordering are removed. |
+| Sort | Recently added (default), Name A–Z, Cooking time, Calories, Most cooked. Column headers (Recipe, Time, Kcal) also sort, sharing the same state as the Sort & filter card; clicking the active header flips the order. Drag reordering is removed. |
 | Most cooked | Sorts by **Cook count** (derived from past meal-plan days, see B1). All recipes stay visible; ties fall back to Recently added. The count is not displayed yet. |
 | Filters | Sort & filter card has all seven groups (Meal, Time, Diet, Protein, Carb, Cuisine, Method). Dish type stays as the chip row. |
 | Carrot AI results | No explanation line; same meta line as regular matches, under a "Carrot AI" heading. |
@@ -361,7 +361,9 @@ shown, kicker becomes Tomorrow / date. Start cooking: openRecipe then openCookMo
 Hover/focus states added. Photo + title are one button opening Recipe details (`openRecipe(id)`, 1 s
 guard; folded photo too); no analytics event (catalog has no recipe-opened event).
 
-### 7 · Page header ☐
+### 7 · Page header ◐
+
+Done so far (sections 7, 9, 10, 16; not checked in a browser): `RecipesHeader`, `DishTypeChips`, `ActiveFilterStrip`, `SortFilterCard` and `useRecipeBrowseState` in `pages/RecipesPage`; sort helpers in `packages/shared/src/taxonomy/sort.ts` with node tests. Phone layout keeps `PageHeader` and `FilterBar`.
 
 **Design:** "Recipes" title with count, search bar (section 8), orange "Add recipe", "Sort &
 filter" button with an active-count badge, list / grid toggle.
@@ -375,8 +377,8 @@ filter" button with an active-count badge, list / grid toggle.
 **Repeat clicks:** Add recipe opens one modal; toggle is idempotent.
 
 **Done when:**
-- ☐ Badge shows the number of active filters + non-default sort.
-- ☐ List / grid choice remembered per browser, default list.
+- ☑ Badge shows the number of active filters + non-default sort.
+- ☑ List / grid choice remembered per browser, default list.
 
 ### 8 · Search (Q1) ☑
 
@@ -426,7 +428,7 @@ superseded request is aborted, results from an older query are not shown while l
 - ☑ `search_result_opened` (`kind`, `position`, 1-based within its section) in the shared
   catalogue and fired once when a result is opened (O2).
 
-### 9 · Dish type chips ☐
+### 9 · Dish type chips ◐
 
 **Design:** chip row: All, Favourites (★), then dish types (Pasta, Curries, Salads, Eggs, Pizza,
 Fish, Breakfast, Bakes…). Active chip uses stone/espresso.
@@ -437,9 +439,9 @@ taxonomy in `packages/shared/src/taxonomy`.
 **Text:** reuse `taxonomy.*` labels and `recipes.filterFavourites`.
 
 **Done when:**
-- ☐ Chips map to taxonomy dish types and favourites; state in the URL like today.
+- ☑ Chips map to taxonomy dish types and favourites; state in the URL like today.
 
-### 10 · Active filter chips and count ☐
+### 10 · Active filter chips and count ◐
 
 **Design:** removable chips for active filters ("Meal: Dinner ✕") above the list, and
 "38 of 125" count.
@@ -450,9 +452,9 @@ taxonomy in `packages/shared/src/taxonomy`.
 `recipes.clearAll`.
 
 **Done when:**
-- ☐ Chips update live when filters change; ✕ removes one; Clear all when any is active.
+- ☑ Chips update live when filters change; ✕ removes one; Clear all when any is active.
 
-### 11 · Recipes table (list view) ☐
+### 11 · Recipes table (list view) ◐
 
 **Design:** columns RECIPE (thumbnail, title, tags under the title), TIME, SERVES, KCAL,
 MACROS (P / F / C), BY (avatar); hover shows "Plan"; ··· opens M1. Compacts when a preview is
@@ -461,8 +463,10 @@ open.
 **Today:** `components/RecipesTable/**` (sortable rows, `GripIcon`, `SortIndicator`,
 `ColHeader`, `MacroCell`, `RowMenu`, `useSortableRecipes`).
 
-**Plan:** remove drag reordering and column-header sorting (B4); order comes from the Sort &
-filter card.
+**Plan:** remove drag reordering (B4). Column headers sort through the same `?sort=&dir=` state as
+the Sort & filter card. Row menu uses the shared web context menu from **App – Menu** (stone
+glass, icons left, 34–36 px rows, cascading submenus). KCAL and MACROS are bars as drawn in App
+Screens; favourite star sits after the title; hover Plan fades in and out.
 
 **Text:** reuse existing column keys; `recipes.plan` "Plan".
 
@@ -471,7 +475,22 @@ filter card.
 **Done when:**
 - ☐ Matches App Screens in full and compact mode.
 - ☐ Click a row opens the preview; hover Plan opens the meal-plan picker.
-- ☐ Grip, sort indicators and `useSortableRecipes` removed.
+- ☑ Grip, sort indicators and `useSortableRecipes` removed.
+
+**Done so far:** table rebuilt against App Screens (68 px rows, 48 px thumbnails, tag chips, clock
+TIME, macro bars over "22P 24F 28C", BY avatar), hover Plan chip fades in/out, favourite star after
+the title, Recipe / Time / Kcal headers sort through the shared `?sort=&dir=` state
+(`browse_sort_changed` source `table_header`). Row menu (··· and right-click) uses the shared
+`components/ContextMenu` (App – Menu). Checked in a browser. Open: compact layout (with section 15);
+KCAL stays a number as in App Screens.
+
+**Shared context menu:** `components/ContextMenu` is the one web menu (App – Menu): row types action,
+subtitle, custom icon, section title, inline choice, checked, destructive, disabled, submenu; only
+one open at a time; outside click closes. Moved onto it: table and grid row menus, Sidebar account
+menu and household switcher, Imports row ···, language switcher, Settings My recipes row, shopping
+aisle chip, Recipe details linked-recipe menu. Menus the App – Menu inventory lists that don't exist
+in code yet (Recipe details ···, household chip, ingredient ···, aisle Move to group, meal plan,
+import Open original / Finish myself) come with their features.
 
 ### 12 · Row menu (M1) ☐
 
@@ -559,7 +578,7 @@ row switches the preview.
 - ☐ Animations match App Screens; Escape closes.
 - ☐ All four actions work.
 
-### 16 · Sort & filter card (F2) ☐
+### 16 · Sort & filter card (F2) ◐
 
 **Design:** floating stone-glass card on the right edge with a soft dim behind; SORT BY list
 (Recently added, Name A–Z, Cooking time, Calories, Most cooked; clicking the active one flips
@@ -578,9 +597,9 @@ stored in the URL with the filters.
 "Show {{count}} recipes".
 
 **Done when:**
-- ☐ Sorting works for all five options; Most cooked ties fall back to Recently added.
-- ☐ Live filter counts per option.
-- ☐ Escape and the dim close the card.
+- ☑ Sorting works for all five options; Most cooked ties fall back to Recently added.
+- ☑ Live filter counts per option.
+- ☑ Escape and the dim close the card.
 
 ### 17 · Add recipe modal (A1) ◐
 
@@ -613,7 +632,7 @@ Hover/focus states added. Paste button in the link field reads the clipboard (li
   and Write it yourself not yet run end to end.)
 - ☑ `add_recipe_started` wired (`kind`: url, text, photo, blank; once per action, after the repeat-click guard).
 
-### 18 · Page states (L1, E1, E2, E3) ☐
+### 18 · Page states (L1, E1, E2, E3) ◐
 
 **Design:**
 - **L1 first load:** skeleton rows.
@@ -631,6 +650,8 @@ Hover/focus states added. Paste button in the link field reads the clipboard (li
 
 **Done when:**
 - ☐ Each state matches App Screens in light and dark.
+
+**Done so far:** L1 skeleton (list + grid), E1, E2 (events fire in click handlers), E3 built; `browse_suggested_filter_removed` and `browse_ai_asked_from_empty_state` catalogued. Not checked in a browser.
 
 ### 19 · Dark mode (D1, D2) ◐
 
@@ -664,7 +685,13 @@ ingredients toggle) lives in the sidebar account menu (section 4).
   Shopping, Settings, sign-in and sign-up checked in dark; **Recipe details** modal, cook mode and
   Add recipe modal not yet checked visually.
 
-### 20 · Phone-sized screens: get the app (W1) ☐
+### 20 · Phone-sized screens: get the app (W1) ◐
+
+**Done so far:** `components/GetAppScreen` mounted in `App.tsx`; hidden on `/r/*` and `/marketing`
+(reuses `isForcedLightPath`), only below `md`, dismissal in localStorage read synchronously. Rebuilt
+against W1: design photo `auth-photo-2.jpg` → `public/get-app/phone-photo.jpg`, logo, glass card,
+App Store button with "Download on the" line, 16 s alternating zoom. Open: real App Store URL
+(placeholder constant).
 
 **Design (App – Home → W1 · Photo + glass):** full-screen food photo with a slow zoom, dark glass
 card "Carrot lives on your phone", short pitch, App Store button, "Continue in browser".
@@ -678,7 +705,7 @@ card "Carrot lives on your phone", short pitch, App Store button, "Continue in b
   remembered per browser.
 - Respects `prefers-reduced-motion` (no zoom).
 
-**Text:** `getApp.title`, `getApp.body`, `getApp.appStore`, `getApp.continueInBrowser`.
+**Text:** `getApp.title`, `getApp.pitch`, `getApp.downloadOn`, `getApp.continueInBrowser`.
 
 **Done when:**
 - ☐ Appears only where intended; dismissal persists.
@@ -774,7 +801,7 @@ Everything stays behind the existing consent banner.
 | Event | Props | Section |
 | --- | --- | --- |
 | `search_result_opened` | `kind: 'match' \| 'carrot_ai'`, `position` | 8 |
-| `browse_suggested_filter_removed` | `filter_group`, `filter_value`, `result_count` | 18 (E2) |
+| `browse_suggested_filter_removed` | `filter_group`, `filter_value`, `result_count` | 18 (E2) (built, catalogued) |
 | `browse_ai_asked_from_empty_state` | `active_filter_count` | 18 (E2) |
 | `recipe_preview_opened` | `view` | 15 |
 | `recipe_preview_action` | `action: 'plan' \| 'add_to_list' \| 'cook' \| 'open_full'` | 15 |

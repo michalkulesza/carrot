@@ -92,7 +92,6 @@
     "semanticSearchLoading": "Buscando recetas…",
     "servings_one": "{{count}} ración",
     "servings_other": "{{count}} raciones",
-    "noRecipesYet": "Aún no hay recetas.",
     "addFirstRecipe": "Añade tu primera receta",
     "addPrompt": "Pulsa + Añadir para importar una.",
     "addARecipe": "Añadir una receta",
@@ -302,7 +301,31 @@
     "shoppingAisle": "Pasillo",
     "notesEmptyTitle": "Aún no hay notas",
     "notesEmptyHint": "Solo tu hogar las ve",
-    "notePlaceholderOpen": "Ajustes, cambios, lo que opinaron los niños…"
+    "notePlaceholderOpen": "Ajustes, cambios, lo que opinaron los niños…",
+    "sortFilter": "Ordenar y filtrar",
+    "sortByHeading": "Ordenar por",
+    "sortAscending": "Ascendente",
+    "sortDescending": "Descendente",
+    "activeCount": "{{count}} activo(s)",
+    "filterChip": "{{group}}: {{value}}",
+    "dishTypeFilter": "Tipo de plato",
+    "plan": "Planificar",
+    "colRecipe": "Receta",
+    "colMacros": "P / G / C",
+    "colBy": "Por",
+    "empty": {
+      "title": "Tu recetario está vacío",
+      "pasteLink": "Pegar un enlace",
+      "writeRecipe": "Escribir una receta"
+    },
+    "noMatch": {
+      "title_one": "Ninguna receta coincide con este filtro",
+      "title_other": "Ninguna receta coincide con los {{count}} filtros",
+      "removeFilter": "Quitar «{{filter}}»",
+      "askAi": "Preguntar a Carrot AI"
+    },
+    "colMacrosPerServing": "Macros / ración",
+    "linkedRecipeMenu": "Acciones de la receta vinculada"
   },
   "nav": {
     "recipes": "Recetas",
@@ -807,7 +830,8 @@
     "householdSettings": "Ajustes del hogar",
     "createHousehold": "Crear hogar",
     "loadFailed": "No se pudieron cargar los hogares",
-    "switchFailed": "No se pudo cambiar de hogar"
+    "switchFailed": "No se pudo cambiar de hogar",
+    "title": "Hogares"
   },
   "tags": {
     "removeTag": "Eliminar {{name}}",
@@ -893,7 +917,11 @@
       "instagram": "Reel de Instagram",
       "tiktok": "Vídeo de TikTok",
       "youtube": "Vídeo de YouTube"
-    }
+    },
+    "libraryEmpty": "Todavía no has añadido ninguna receta.",
+    "libraryAllHere": "Todas tus recetas ya están en {{household}}.",
+    "libraryAllHereNoName": "Todas tus recetas ya están en este hogar.",
+    "libraryError": "No se pudieron cargar tus recetas."
   },
   "shoppingList": {
     "title": "Lista de compras",
@@ -1005,7 +1033,8 @@
       "model_rate_limited": "El modelo est? ocupado. Int?ntalo pronto.",
       "invalid_model_response": "La respuesta de extracci?n no era v?lida.",
       "unknown_error": "La importaci?n fall? inesperadamente. Int?ntalo de nuevo."
-    }
+    },
+    "moreActions": "Más acciones"
   },
   "languages": {
     "en": "English",
@@ -1344,7 +1373,11 @@
     "ideasThatFit": "ideas que encajan",
     "lookingThrough_one": "Revisando tu receta…",
     "lookingThrough_many": "Revisando tus {{count}} recetas…",
-    "lookingThrough_other": "Revisando tus {{count}} recetas…"
+    "lookingThrough_other": "Revisando tus {{count}} recetas…",
+    "noRecipeCalled": "Aún no hay ninguna receta llamada «{{query}}».",
+    "aiFailed": "Carrot AI no pudo responder",
+    "offline": "Parece que no tienes conexión. Las coincidencias siguen funcionando.",
+    "tryAgain": "Intentar de nuevo"
   },
   "onboarding": {
     "landing": {
@@ -1416,7 +1449,8 @@
     "profile": "Perfil",
     "roleAdmin": "Admin",
     "roleMember": "Miembro",
-    "unitsFailed": "No se pudieron cambiar las unidades. Inténtalo de nuevo."
+    "unitsFailed": "No se pudieron cambiar las unidades. Inténtalo de nuevo.",
+    "theme": "Tema"
   },
   "activity": {
     "timers": "Temporizadores",
@@ -1429,5 +1463,18 @@
   "tonight": {
     "kicker": "Esta noche",
     "startCooking": "Empezar a cocinar"
+  },
+  "sort": {
+    "recent": "Añadidas recientemente",
+    "name": "Nombre A–Z",
+    "time": "Tiempo de cocción",
+    "kcal": "Calorías",
+    "mostCooked": "Más cocinadas"
+  },
+  "getApp": {
+    "title": "Carrot vive en tu teléfono",
+    "continueInBrowser": "Continuar en el navegador",
+    "pitch": "Guarda recetas de Instagram y TikTok con un toque, cocina con la pantalla encendida y mantén los temporizadores en marcha.",
+    "downloadOn": "Descárgala en la"
   }
 }

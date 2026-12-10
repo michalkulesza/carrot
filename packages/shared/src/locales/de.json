@@ -92,7 +92,6 @@
     "semanticSearchLoading": "Rezepte werden gesucht…",
     "servings_one": "{{count}} Portion",
     "servings_other": "{{count}} Portionen",
-    "noRecipesYet": "Noch keine Rezepte.",
     "addFirstRecipe": "Füge dein erstes Rezept hinzu",
     "addPrompt": "Tippe auf + Hinzufügen, um eines zu importieren.",
     "addARecipe": "Rezept hinzufügen",
@@ -300,7 +299,31 @@
     "shoppingAisle": "Supermarktabteilung",
     "notesEmptyTitle": "Noch keine Notizen",
     "notesEmptyHint": "Nur dein Haushalt sieht sie",
-    "notePlaceholderOpen": "Anpassungen, Austausch, was die Kinder meinten…"
+    "notePlaceholderOpen": "Anpassungen, Austausch, was die Kinder meinten…",
+    "sortFilter": "Sortieren & filtern",
+    "sortByHeading": "Sortieren nach",
+    "sortAscending": "Aufsteigend",
+    "sortDescending": "Absteigend",
+    "activeCount": "{{count}} aktiv",
+    "filterChip": "{{group}}: {{value}}",
+    "dishTypeFilter": "Gerichtart",
+    "plan": "Planen",
+    "colRecipe": "Rezept",
+    "colMacros": "E / F / K",
+    "colBy": "Von",
+    "empty": {
+      "title": "Deine Rezeptbox ist leer",
+      "pasteLink": "Link einfügen",
+      "writeRecipe": "Rezept schreiben"
+    },
+    "noMatch": {
+      "title_one": "Kein Rezept passt zu diesem Filter",
+      "title_other": "Kein Rezept passt zu allen {{count}} Filtern",
+      "removeFilter": "„{{filter}}“ entfernen",
+      "askAi": "Carrot AI fragen"
+    },
+    "colMacrosPerServing": "Makros / Portion",
+    "linkedRecipeMenu": "Aktionen für verknüpftes Rezept"
   },
   "nav": {
     "recipes": "Rezepte",
@@ -803,7 +826,8 @@
     "householdSettings": "Haushaltseinstellungen",
     "createHousehold": "Haushalt erstellen",
     "loadFailed": "Haushalte konnten nicht geladen werden",
-    "switchFailed": "Haushalt konnte nicht gewechselt werden"
+    "switchFailed": "Haushalt konnte nicht gewechselt werden",
+    "title": "Haushalte"
   },
   "tags": {
     "removeTag": "{{name}} entfernen",
@@ -888,7 +912,11 @@
       "instagram": "Instagram-Reel",
       "tiktok": "TikTok-Video",
       "youtube": "YouTube-Video"
-    }
+    },
+    "libraryEmpty": "Du hast noch keine Rezepte hinzugefügt.",
+    "libraryAllHere": "Alle deine Rezepte sind bereits in {{household}}.",
+    "libraryAllHereNoName": "Alle deine Rezepte sind bereits in diesem Haushalt.",
+    "libraryError": "Deine Rezepte konnten nicht geladen werden."
   },
   "shoppingList": {
     "title": "Einkaufsliste",
@@ -997,7 +1025,8 @@
       "model_rate_limited": "Das Modell ist besch?ftigt. Versuche es gleich erneut.",
       "invalid_model_response": "Die Extraktionsantwort war ung?ltig.",
       "unknown_error": "Der Import ist unerwartet fehlgeschlagen. Versuche es erneut."
-    }
+    },
+    "moreActions": "Weitere Aktionen"
   },
   "languages": {
     "en": "English",
@@ -1335,7 +1364,11 @@
     "carrotAi": "Carrot AI",
     "ideasThatFit": "passende Ideen",
     "lookingThrough_one": "Durchsuche dein {{count}} Rezept…",
-    "lookingThrough_other": "Durchsuche deine {{count}} Rezepte…"
+    "lookingThrough_other": "Durchsuche deine {{count}} Rezepte…",
+    "noRecipeCalled": "Noch kein Rezept namens „{{query}}“.",
+    "aiFailed": "Carrot AI konnte nicht antworten",
+    "offline": "Du bist offenbar offline. Treffer funktionieren weiterhin.",
+    "tryAgain": "Erneut versuchen"
   },
   "onboarding": {
     "landing": {
@@ -1407,7 +1440,8 @@
     "profile": "Profil",
     "roleAdmin": "Admin",
     "roleMember": "Mitglied",
-    "unitsFailed": "Einheiten konnten nicht geändert werden. Bitte versuche es erneut."
+    "unitsFailed": "Einheiten konnten nicht geändert werden. Bitte versuche es erneut.",
+    "theme": "Design"
   },
   "activity": {
     "timers": "Timer",
@@ -1420,5 +1454,18 @@
   "tonight": {
     "kicker": "Heute Abend",
     "startCooking": "Jetzt kochen"
+  },
+  "sort": {
+    "recent": "Zuletzt hinzugefügt",
+    "name": "Name A–Z",
+    "time": "Kochzeit",
+    "kcal": "Kalorien",
+    "mostCooked": "Am häufigsten gekocht"
+  },
+  "getApp": {
+    "title": "Carrot lebt auf deinem Handy",
+    "continueInBrowser": "Im Browser fortfahren",
+    "pitch": "Speichere Rezepte von Instagram und TikTok mit einem Tipp, koche bei eingeschaltetem Display und lass Timer weiterlaufen.",
+    "downloadOn": "Laden im"
   }
 }

@@ -59,6 +59,7 @@ import {
 import {
   addRecipePath,
   isRecipeId,
+  parseAddRecipeFocus,
   parseImportMode,
   parseStep,
 } from '../routing/routeState'
@@ -356,6 +357,9 @@ const RoutedAppShell = ({
   const importMode = parseImportMode(
     new URLSearchParams(location.search).get('mode')
   )
+  const addRecipeFocus = parseAddRecipeFocus(
+    new URLSearchParams(location.search).get('focus')
+  )
   const recipesPage = (
     <RecipesPage
       recipes={recipes}
@@ -370,8 +374,18 @@ const RoutedAppShell = ({
     if (!isAddRoute) return
     const mode = new URLSearchParams(location.search).get('mode')
     if (mode && mode !== importMode)
-      navigate('/recipe/new', { replace: true, state: location.state })
-  }, [importMode, isAddRoute, location.search, location.state, navigate])
+      navigate(addRecipePath('url', addRecipeFocus), {
+        replace: true,
+        state: location.state,
+      })
+  }, [
+    addRecipeFocus,
+    importMode,
+    isAddRoute,
+    location.search,
+    location.state,
+    navigate,
+  ])
 
   useEffect(() => {
     if (location.pathname !== '/') return
@@ -471,7 +485,9 @@ const RoutedAppShell = ({
         </div>
       </div>
       <BottomNav onAddRecipe={() => openAddRecipe()} />
-      <AddRecipeFab onAddRecipe={() => openAddRecipe()} />
+      {contentLocation.pathname !== '/' && (
+        <AddRecipeFab onAddRecipe={() => openAddRecipe()} />
+      )}
       <AnimatePresence>
         {location.pathname.startsWith('/r/') && (
           <PublicRecipeOverlay
@@ -493,6 +509,7 @@ const RoutedAppShell = ({
       <AddRecipeModal
         isOpen={isAddRoute}
         initialImportMode={importMode}
+        initialFocus={addRecipeFocus}
         onImportModeChange={(mode) =>
           navigate(addRecipePath(mode), {
             replace: true,

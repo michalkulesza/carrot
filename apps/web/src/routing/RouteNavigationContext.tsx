@@ -9,6 +9,7 @@ import {
 import { useLocation, useNavigate, type Location } from 'react-router-dom'
 import {
   addRecipePath,
+  type AddRecipeFocus,
   recipePath,
   type ImportMode,
   type StepLocation,
@@ -30,7 +31,10 @@ type RouteNavigation = {
     }
   ) => void
   openRelatedRecipe: (id: string) => void
-  openAddRecipe: (mode?: ImportMode) => void
+  openAddRecipe: (
+    mode?: ImportMode,
+    options?: { focus?: AddRecipeFocus }
+  ) => void
   openCookMode: () => void
   closeCookMode: () => void
   closeOverlay: (replace?: boolean) => void
@@ -98,9 +102,11 @@ export const RouteNavigationProvider = ({
     [guard, location, navigate]
   )
   const openAddRecipe = useCallback(
-    (mode: ImportMode = 'url') =>
+    (mode: ImportMode = 'url', options?: { focus?: AddRecipeFocus }) =>
       guard(() => {
-        const target = addRecipePath(mode)
+        // The focus param is part of the target, so re-opening with a different
+        // focus while the modal is already open re-triggers the scroll.
+        const target = addRecipePath(mode, options?.focus)
         if (`${location.pathname}${location.search}` === target) return
         navigate(target, {
           state: {

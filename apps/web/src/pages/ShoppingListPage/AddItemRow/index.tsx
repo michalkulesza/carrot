@@ -32,7 +32,7 @@ const AddItemRow = ({ categories, onAdd }: AddItemRowProps) => {
     setPicked(null)
   }
 
-  const renderChips = (menuAbove: boolean) =>
+  const renderChips = () =>
     parsed && category ? (
       <>
         {parsed.amount && (
@@ -44,7 +44,6 @@ const AddItemRow = ({ categories, onAdd }: AddItemRowProps) => {
           category={category}
           categories={categories}
           onPick={setPicked}
-          menuAbove={menuAbove}
         />
       </>
     ) : null
@@ -54,7 +53,7 @@ const AddItemRow = ({ categories, onAdd }: AddItemRowProps) => {
       onSubmit={handleSubmit}
       className="fixed inset-x-0 bottom-[calc(4.5rem+env(safe-area-inset-bottom))] z-30 flex flex-col gap-2 border-t border-line bg-surface-raised px-3.5 pb-3 pt-3 md:static md:z-auto md:flex-row md:items-center md:gap-2.5 md:rounded-[14px] md:border md:border-t md:border-[1.5px] md:py-0 md:pl-4 md:pr-1.5 md:h-[52px]"
     >
-      <div className="flex min-h-0 gap-1.5 md:hidden">{renderChips(true)}</div>
+      <div className="flex min-h-0 gap-1.5 md:hidden">{renderChips()}</div>
       <div className="flex items-center gap-2 md:contents">
         <div className="flex h-[52px] flex-1 items-center rounded-full bg-control px-[18px] md:h-auto md:bg-transparent md:p-0">
           <input
@@ -75,7 +74,7 @@ const AddItemRow = ({ categories, onAdd }: AddItemRowProps) => {
           />
         </div>
         <div className="hidden items-center gap-2.5 md:flex">
-          {renderChips(false)}
+          {renderChips()}
         </div>
         <button
           type="submit"

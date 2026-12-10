@@ -1,124 +1,105 @@
-import { useMemo } from 'react'
+import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { RecipeOut } from '@carrot/shared/types'
-import ColHeader from './ColHeader'
+import type { SortDirection, SortKey } from '@carrot/shared/taxonomy'
+import AssignToMealPlanModal from '../AssignToMealPlanModal'
+import ColumnHeader from './ColumnHeader'
 import RecipeRow from './RecipeRow'
-import { getMacroMax, getTableColumns, getTableMinWidth } from './helpers'
-import { useRecipesSort } from './useRecipesSort'
+import {
+  COLUMN_SORT_KEYS,
+  getColumnSortDirection,
+  getTableColumns,
+  getTableMinWidth,
+  type SortableColumn,
+} from './helpers'
 
 interface RecipesTableProps {
   recipes: RecipeOut[]
-  showAddedBy: boolean
+  compact?: boolean
+  sortKey: SortKey
+  sortDir: SortDirection
+  onSortChange: (key: SortKey) => void
+  onRowClick: (recipe: RecipeOut) => void
   onView: (recipe: RecipeOut) => void
   onEdit: (recipe: RecipeOut) => void
   onDelete: (recipe: RecipeOut) => void
   onToggleFavourite: (recipe: RecipeOut) => void
 }
 
+// Renders recipes in the order given; sorting is the page's shared state (headers and the Sort & filter card).
 const RecipesTable = ({
   recipes,
-  showAddedBy,
+  compact = false,
+  sortKey,
+  sortDir,
+  onSortChange,
+  onRowClick,
   onView,
   onEdit,
   onDelete,
   onToggleFavourite,
 }: RecipesTableProps) => {
   const { t } = useTranslation()
-  const { sort, displayed, toggleSort } = useRecipesSort(recipes)
+  const [plan, setPlan] = useState<{ recipeId: string; open: boolean }>({
+    recipeId: '',
+    open: false,
+  })
 
-  const macroMax = useMemo(() => getMacroMax(displayed), [displayed])
-  const cols = getTableColumns(showAddedBy)
-  const tableContentStyle = { minWidth: getTableMinWidth(showAddedBy) }
+  const handleClosePlan = useCallback(
+    () => setPlan((prev) => ({ ...prev, open: false })),
+    []
+  )
+
+  const cols = getTableColumns(compact)
+  const tableContentStyle = { minWidth: getTableMinWidth(compact) }
+
+  const renderSortable = (column: SortableColumn, label: string) => (
+    <ColumnHeader
+      label={label}
+      sort={getColumnSortDirection(column, sortKey, sortDir)}
+      onSort={() => onSortChange(COLUMN_SORT_KEYS[column])}
+    />
+  )
 
   return (
-    <div className="h-full min-h-0 min-w-0 w-full flex-1 overflow-auto bg-surface-raised text-ink">
+    <div className="mx-6 h-full min-h-0 min-w-0 flex-1 overflow-auto rounded-t-card bg-surface-raised text-ink">
       <div style={tableContentStyle}>
         <div
-          className="sticky top-0 z-10 grid items-center gap-4 border-b border-control bg-surface-raised px-5 py-3"
+          className="sticky top-0 z-10 grid h-10 items-center gap-3 bg-surface-raised px-[18px]"
           style={{ gridTemplateColumns: cols }}
         >
-          <div />
-          <div />
-          <ColHeader
-            label={t('recipes.colTitle')}
-            field="title"
-            sort={sort}
-            onToggleSort={toggleSort}
-          />
-          <ColHeader
-            label={t('recipes.colServings')}
-            field="servings"
-            sort={sort}
-            onToggleSort={toggleSort}
-            align="center"
-          />
-          <ColHeader
-            label={t('recipes.colKcal')}
-            field="kcal_per_serving"
-            sort={sort}
-            onToggleSort={toggleSort}
-          />
-          <ColHeader
-            label={t('recipes.colProtein')}
-            field="protein_per_serving"
-            sort={sort}
-            onToggleSort={toggleSort}
-            idleClassName="text-protein-ink"
-          />
-          <ColHeader
-            label={t('recipes.colFat')}
-            field="fat_per_serving"
-            sort={sort}
-            onToggleSort={toggleSort}
-            idleClassName="text-fat-ink"
-          />
-          <ColHeader
-            label={t('recipes.colCarbs')}
-            field="carbs_per_serving"
-            sort={sort}
-            onToggleSort={toggleSort}
-            idleClassName="text-carbs-ink"
-          />
-          <div className="text-xs font-extrabold uppercase tracking-[.06em] text-ink-tertiary">
-            {t('recipes.colHousehold')}
-          </div>
-          <ColHeader
-            label={t('recipes.colAuthor')}
-            field="creator_handle"
-            sort={sort}
-            onToggleSort={toggleSort}
-          />
-          {showAddedBy && (
-            <ColHeader
-              label={t('recipes.colAddedBy')}
-              field="added_by"
-              sort={sort}
-              onToggleSort={toggleSort}
-            />
+          {renderSortable('recipe', t('recipes.colRecipe'))}
+          {renderSortable('time', t('recipes.totalTime'))}
+          {!compact && <ColumnHeader label={t('recipes.serves')} />}
+          {renderSortable('kcal', t('recipes.colKcal'))}
+          {!compact && (
+            <ColumnHeader label={t('recipes.colMacrosPerServing')} />
           )}
-          <ColHeader
-            label={t('recipes.colAdded')}
-            field="created_at"
-            sort={sort}
-            onToggleSort={toggleSort}
-          />
-          <div className="sticky right-0 z-[1] bg-surface-raised" />
+          {!compact && <ColumnHeader label={t('recipes.colBy')} />}
+          <div />
         </div>
 
-        {displayed.map((recipe) => (
+        {recipes.map((recipe) => (
           <RecipeRow
             key={recipe.id}
             recipe={recipe}
-            showAddedBy={showAddedBy}
+            compact={compact}
             cols={cols}
-            macroMax={macroMax}
+            onRowClick={() => onRowClick(recipe)}
             onView={() => onView(recipe)}
             onEdit={() => onEdit(recipe)}
             onDelete={() => onDelete(recipe)}
+            onPlan={() => setPlan({ recipeId: recipe.id, open: true })}
             onToggleFavourite={() => onToggleFavourite(recipe)}
           />
         ))}
       </div>
+
+      <AssignToMealPlanModal
+        isOpen={plan.open}
+        onClose={handleClosePlan}
+        recipeId={plan.recipeId}
+      />
     </div>
   )
 }

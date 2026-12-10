@@ -1,35 +1,44 @@
-import { AnimatePresence } from 'framer-motion'
-import {
-  useCallback,
-  useEffect,
-  useLayoutEffect,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type RefObject,
-} from 'react'
-import { createPortal } from 'react-dom'
+import { useCallback, useMemo, useRef, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
-import { Plus, Settings, UserPlus } from 'react-feather'
 import { useMutation } from '@tanstack/react-query'
+import type { TFunction } from 'i18next'
 import { toast } from '@heroui/react'
 import { analytics } from '@carrot/shared/analytics'
+import type { HouseholdOut } from '@carrot/shared/types'
 import { useHousehold } from '../../../context/HouseholdContext'
 import CreateHouseholdModal from '../../../pages/SettingsPage/CreateHouseholdModal'
 import ManageHouseholdModal from '../../../pages/SettingsPage/ManageHouseholdModal'
-import PopupSurface from '../../PopupSurface'
-import ActionRow from './ActionRow'
-import ErrorRow from './ErrorRow'
-import HouseholdRow from './HouseholdRow'
-import LoadingRows from './LoadingRows'
-import { POPOVER_WIDTH, getMenuItems, getPopoverPosition } from './helpers'
+import Avatar from '../../Avatar'
+import ContextMenu from '../../ContextMenu'
+import type { ContextMenuEntry } from '../../ContextMenu/types'
+import {
+  ALERT_ICON,
+  CREATE_ICON,
+  INVITE_ICON,
+  SETTINGS_ICON,
+} from '../menuIcons'
+import { useMenuAnchor } from '../useMenuAnchor'
 
 interface HouseholdDropdownProps {
   open: boolean
   folded: boolean
   anchorRef: RefObject<HTMLButtonElement | null>
   onClose: () => void
+}
+
+const MENU_WIDTH = 300
+
+const getHouseholdMeta = (
+  { member_count, recipe_count }: HouseholdOut,
+  t: TFunction
+) => {
+  const recipes = t('households.recipeCount', { count: recipe_count })
+  if (member_count <= 1) return t('households.justYou', { recipes })
+
+  const members = t('households.memberCount', { count: member_count })
+
+  return t('households.membersAndRecipes', { members, recipes })
 }
 
 const HouseholdDropdown = ({
@@ -49,10 +58,9 @@ const HouseholdDropdown = ({
     switchHousehold,
     refetchHouseholds,
   } = useHousehold()
-  const [position, setPosition] = useState({ top: 0, left: 0 })
+  const measured = useMenuAnchor(open, folded, anchorRef)
   const [inviteOpen, setInviteOpen] = useState(false)
   const [createOpen, setCreateOpen] = useState(false)
-  const menuRef = useRef<HTMLDivElement>(null)
   const switchingRef = useRef(false)
 
   const closeAndRestoreFocus = useCallback(() => {
@@ -94,155 +102,112 @@ const HouseholdDropdown = ({
     [activeHouseholdId, closeAndRestoreFocus, switchTo]
   )
 
-  const handleInvite = useCallback(() => {
-    onClose()
-    setInviteOpen(true)
-  }, [onClose])
-
-  const handleSettings = useCallback(() => {
-    onClose()
-    navigate('/settings#households')
-  }, [onClose, navigate])
-
-  const handleCreate = useCallback(() => {
-    onClose()
-    setCreateOpen(true)
-  }, [onClose])
-
+  const handleInvite = useCallback(() => setInviteOpen(true), [])
+  const handleSettings = useCallback(
+    () => navigate('/settings#households'),
+    [navigate]
+  )
+  const handleCreate = useCallback(() => setCreateOpen(true), [])
   const handleInviteClose = useCallback(() => setInviteOpen(false), [])
   const handleCreateClose = useCallback(() => setCreateOpen(false), [])
 
-  const handleKeyDown = useCallback(
-    (e: KeyboardEvent<HTMLDivElement>) => {
-      if (e.key === 'Escape') {
-        e.preventDefault()
-        closeAndRestoreFocus()
+  const items = useMemo<ContextMenuEntry[]>(() => {
+    const isBlocked = switchingId !== null
+    const householdRows: ContextMenuEntry[] = isLoadingHouseholds
+      ? [
+          {
+            id: 'loading',
+            label: t('common.loading'),
+            inert: true,
+            loading: true,
+          },
+        ]
+      : isHouseholdsError
+        ? [
+            {
+              id: 'error',
+              label: t('households.loadFailed'),
+              iconPath: ALERT_ICON,
+              destructive: true,
+              inert: true,
+            },
+            {
+              id: 'retry',
+              label: t('common.tryAgain'),
+              keepOpen: true,
+              onSelect: refetchHouseholds,
+            },
+          ]
+        : households.map((household) => ({
+            id: household.id,
+            label: household.name,
+            subtitle: getHouseholdMeta(household, t),
+            icon: (
+              <Avatar
+                name={household.name}
+                color={household.color}
+                size="md"
+                shape="square"
+                decorative
+              />
+            ),
+            checked: household.id === activeHouseholdId,
+            loading: household.id === switchingId,
+            disabled: isBlocked && household.id !== switchingId,
+            // Stays open while switching; closes itself once the switch succeeds.
+            keepOpen: household.id !== activeHouseholdId,
+            onSelect: () => handleSelect(household.id),
+          }))
 
-        return
-      }
-
-      if (e.key === 'Tab') {
-        closeAndRestoreFocus()
-
-        return
-      }
-
-      const items = getMenuItems(menuRef.current)
-      if (items.length === 0) return
-
-      const current = items.indexOf(document.activeElement as HTMLElement)
-      const lastIndex = items.length - 1
-      const nextIndexByKey: Record<string, number> = {
-        ArrowDown: current >= lastIndex ? 0 : current + 1,
-        ArrowUp: current <= 0 ? lastIndex : current - 1,
-        Home: 0,
-        End: lastIndex,
-      }
-      const nextIndex = nextIndexByKey[e.key]
-      if (nextIndex === undefined) return
-
-      e.preventDefault()
-      items[nextIndex].focus()
-    },
-    [closeAndRestoreFocus]
-  )
-
-  useLayoutEffect(() => {
-    if (!open || !anchorRef.current) return
-    setPosition(
-      getPopoverPosition(anchorRef.current.getBoundingClientRect(), folded)
-    )
-  }, [open, folded, anchorRef])
-
-  useEffect(() => {
-    if (!open) return
-
-    const items = getMenuItems(menuRef.current)
-    const initial =
-      items.find((item) => item.getAttribute('aria-checked') === 'true') ??
-      items[0]
-    ;(initial ?? menuRef.current)?.focus()
-  }, [open, isLoadingHouseholds])
-
-  useEffect(() => {
-    if (!open) return
-
-    const handlePointerDown = (e: PointerEvent) => {
-      const target = e.target as Node
-      if (menuRef.current?.contains(target)) return
-      if (anchorRef.current?.contains(target)) return
-      onClose()
-    }
-    document.addEventListener('pointerdown', handlePointerDown)
-    window.addEventListener('resize', onClose)
-
-    return () => {
-      document.removeEventListener('pointerdown', handlePointerDown)
-      window.removeEventListener('resize', onClose)
-    }
-  }, [open, onClose, anchorRef])
-
-  const menuStyle = {
-    position: 'fixed' as const,
-    top: position.top,
-    left: position.left,
-    width: POPOVER_WIDTH,
-    zIndex: 9999,
-  }
-  const isBlocked = switchingId !== null
-  const showHouseholds = !isLoadingHouseholds && !isHouseholdsError
+    return [
+      { id: 'title', sectionTitle: t('households.title') },
+      ...householdRows,
+      { id: 'separator-actions', separator: true },
+      {
+        id: 'invite',
+        label: t('households.invitePeople'),
+        iconPath: INVITE_ICON,
+        onSelect: handleInvite,
+      },
+      {
+        id: 'settings',
+        label: t('households.householdSettings'),
+        iconPath: SETTINGS_ICON,
+        onSelect: handleSettings,
+      },
+      {
+        id: 'create',
+        label: t('households.createHousehold'),
+        iconPath: CREATE_ICON,
+        onSelect: handleCreate,
+      },
+    ]
+  }, [
+    t,
+    households,
+    isLoadingHouseholds,
+    isHouseholdsError,
+    activeHouseholdId,
+    switchingId,
+    refetchHouseholds,
+    handleSelect,
+    handleInvite,
+    handleSettings,
+    handleCreate,
+  ])
 
   return (
     <>
-      {createPortal(
-        <AnimatePresence>
-          {open && (
-            <PopupSurface
-              ref={menuRef}
-              role="menu"
-              tabIndex={-1}
-              aria-label={t('households.switchContext')}
-              style={menuStyle}
-              onKeyDown={handleKeyDown}
-              className="rounded-[14px] border border-divider bg-surface-raised p-1.5 shadow-xl outline-none"
-            >
-              <div className="flex max-h-[min(50vh,320px)] flex-col overflow-y-auto">
-                {isLoadingHouseholds && <LoadingRows />}
-                {isHouseholdsError && !isLoadingHouseholds && (
-                  <ErrorRow onRetry={refetchHouseholds} />
-                )}
-                {showHouseholds &&
-                  households.map((household) => (
-                    <HouseholdRow
-                      key={household.id}
-                      household={household}
-                      isActive={household.id === activeHouseholdId}
-                      isSwitching={household.id === switchingId}
-                      isBlocked={isBlocked}
-                      onSelect={handleSelect}
-                    />
-                  ))}
-              </div>
-              <div role="separator" className="my-1.5 h-px bg-divider" />
-              <ActionRow
-                Icon={UserPlus}
-                label={t('households.invitePeople')}
-                onClick={handleInvite}
-              />
-              <ActionRow
-                Icon={Settings}
-                label={t('households.householdSettings')}
-                onClick={handleSettings}
-              />
-              <ActionRow
-                Icon={Plus}
-                label={t('households.createHousehold')}
-                onClick={handleCreate}
-              />
-            </PopupSurface>
-          )}
-        </AnimatePresence>,
-        document.body
+      {measured && (
+        <ContextMenu
+          items={items}
+          anchor={measured.anchor}
+          ariaLabel={t('households.switchContext')}
+          width={MENU_WIDTH}
+          placement={folded ? 'right-start' : 'below-start'}
+          returnFocusTo={measured.trigger}
+          onClose={onClose}
+        />
       )}
       {activeHousehold && (
         <ManageHouseholdModal

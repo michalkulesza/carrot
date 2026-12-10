@@ -94,7 +94,6 @@
     "servings_few": "{{count}} porcje",
     "servings_many": "{{count}} porcji",
     "servings_other": "{{count}} porcji",
-    "noRecipesYet": "Brak przepisów.",
     "addFirstRecipe": "Dodaj swój pierwszy przepis",
     "addPrompt": "Naciśnij + Dodaj, aby zaimportować przepis.",
     "addARecipe": "Dodaj przepis",
@@ -316,7 +315,33 @@
     "shoppingAisle": "Dział w sklepie",
     "notesEmptyTitle": "Brak notatek",
     "notesEmptyHint": "Widzi je tylko Twoje gospodarstwo",
-    "notePlaceholderOpen": "Poprawki, zamienniki, co powiedziały dzieci…"
+    "notePlaceholderOpen": "Poprawki, zamienniki, co powiedziały dzieci…",
+    "sortFilter": "Sortuj i filtruj",
+    "sortByHeading": "Sortuj według",
+    "sortAscending": "Rosnąco",
+    "sortDescending": "Malejąco",
+    "activeCount": "Aktywne: {{count}}",
+    "filterChip": "{{group}}: {{value}}",
+    "dishTypeFilter": "Rodzaj dania",
+    "plan": "Zaplanuj",
+    "colRecipe": "Przepis",
+    "colMacros": "B / T / W",
+    "colBy": "Dodał(a)",
+    "empty": {
+      "title": "Twoja książka kucharska jest pusta",
+      "pasteLink": "Wklej link",
+      "writeRecipe": "Napisz przepis"
+    },
+    "noMatch": {
+      "title_one": "Żaden przepis nie pasuje do tego filtra",
+      "title_few": "Żaden przepis nie pasuje do wszystkich {{count}} filtrów",
+      "title_many": "Żaden przepis nie pasuje do wszystkich {{count}} filtrów",
+      "title_other": "Żaden przepis nie pasuje do wszystkich {{count}} filtrów",
+      "removeFilter": "Usuń „{{filter}}”",
+      "askAi": "Zapytaj Carrot AI"
+    },
+    "colMacrosPerServing": "Makro / porcja",
+    "linkedRecipeMenu": "Akcje powiązanego przepisu"
   },
   "nav": {
     "recipes": "Przepisy",
@@ -839,7 +864,8 @@
     "householdSettings": "Ustawienia gospodarstwa",
     "createHousehold": "Utwórz gospodarstwo",
     "loadFailed": "Nie udało się wczytać gospodarstw",
-    "switchFailed": "Nie udało się przełączyć gospodarstwa"
+    "switchFailed": "Nie udało się przełączyć gospodarstwa",
+    "title": "Gospodarstwa"
   },
   "tags": {
     "removeTag": "Usuń {{name}}",
@@ -924,7 +950,11 @@
       "instagram": "Rolka z Instagrama",
       "tiktok": "Wideo z TikToka",
       "youtube": "Film z YouTube"
-    }
+    },
+    "libraryEmpty": "Nie dodałeś jeszcze żadnych przepisów.",
+    "libraryAllHere": "Wszystkie Twoje przepisy są już w {{household}}.",
+    "libraryAllHereNoName": "Wszystkie Twoje przepisy są już w tym gospodarstwie.",
+    "libraryError": "Nie udało się wczytać Twoich przepisów."
   },
   "shoppingList": {
     "title": "Lista zakupów",
@@ -1039,7 +1069,8 @@
       "model_rate_limited": "Model jest zaj?ty. Spr?buj ponownie za chwil?.",
       "invalid_model_response": "Odpowied? ekstrakcji by?a nieprawid?owa.",
       "unknown_error": "Import nieoczekiwanie si? nie powi?d?. Spr?buj ponownie."
-    }
+    },
+    "moreActions": "Więcej działań"
   },
   "languages": {
     "en": "English",
@@ -1399,7 +1430,11 @@
     "lookingThrough_one": "Przeglądam Twój {{count}} przepis…",
     "lookingThrough_few": "Przeglądam Twoje {{count}} przepisy…",
     "lookingThrough_many": "Przeglądam Twoich {{count}} przepisów…",
-    "lookingThrough_other": "Przeglądam Twoje przepisy ({{count}})…"
+    "lookingThrough_other": "Przeglądam Twoje przepisy ({{count}})…",
+    "noRecipeCalled": "Nie ma jeszcze przepisu „{{query}}”.",
+    "aiFailed": "Carrot AI nie mógł odpowiedzieć",
+    "offline": "Wygląda na to, że jesteś offline. Dopasowania nadal działają.",
+    "tryAgain": "Spróbuj ponownie"
   },
   "onboarding": {
     "landing": {
@@ -1471,7 +1506,8 @@
     "profile": "Profil",
     "roleAdmin": "Administrator",
     "roleMember": "Członek",
-    "unitsFailed": "Nie udało się zmienić jednostek. Spróbuj ponownie."
+    "unitsFailed": "Nie udało się zmienić jednostek. Spróbuj ponownie.",
+    "theme": "Motyw"
   },
   "activity": {
     "timers": "Minutniki",
@@ -1486,5 +1522,18 @@
   "tonight": {
     "kicker": "Dziś wieczorem",
     "startCooking": "Zacznij gotować"
+  },
+  "sort": {
+    "recent": "Ostatnio dodane",
+    "name": "Nazwa A–Z",
+    "time": "Czas gotowania",
+    "kcal": "Kalorie",
+    "mostCooked": "Najczęściej gotowane"
+  },
+  "getApp": {
+    "title": "Carrot mieszka w Twoim telefonie",
+    "continueInBrowser": "Kontynuuj w przeglądarce",
+    "pitch": "Zapisuj przepisy z Instagrama i TikToka jednym dotknięciem, gotuj z włączonym ekranem i miej stale działające timery.",
+    "downloadOn": "Pobierz z"
   }
 }

@@ -92,7 +92,6 @@
     "semanticSearchLoading": "Recherche de recettes…",
     "servings_one": "{{count}} portion",
     "servings_other": "{{count}} portions",
-    "noRecipesYet": "Aucune recette pour l'instant.",
     "addFirstRecipe": "Ajoutez votre première recette",
     "addPrompt": "Appuyez sur + Ajouter pour en importer une.",
     "addARecipe": "Ajouter une recette",
@@ -302,7 +301,31 @@
     "shoppingAisle": "Rayon",
     "notesEmptyTitle": "Aucune note",
     "notesEmptyHint": "Seul ton foyer les voit",
-    "notePlaceholderOpen": "Ajustements, substitutions, l'avis des enfants…"
+    "notePlaceholderOpen": "Ajustements, substitutions, l'avis des enfants…",
+    "sortFilter": "Trier et filtrer",
+    "sortByHeading": "Trier par",
+    "sortAscending": "Croissant",
+    "sortDescending": "Décroissant",
+    "activeCount": "{{count}} actif(s)",
+    "filterChip": "{{group}} : {{value}}",
+    "dishTypeFilter": "Type de plat",
+    "plan": "Planifier",
+    "colRecipe": "Recette",
+    "colMacros": "P / L / G",
+    "colBy": "Par",
+    "empty": {
+      "title": "Votre boîte à recettes est vide",
+      "pasteLink": "Coller un lien",
+      "writeRecipe": "Écrire une recette"
+    },
+    "noMatch": {
+      "title_one": "Aucune recette ne correspond à ce filtre",
+      "title_other": "Aucune recette ne correspond aux {{count}} filtres",
+      "removeFilter": "Retirer « {{filter}} »",
+      "askAi": "Demander à Carrot AI"
+    },
+    "colMacrosPerServing": "Macros / portion",
+    "linkedRecipeMenu": "Actions de la recette liée"
   },
   "nav": {
     "recipes": "Recettes",
@@ -807,7 +830,8 @@
     "householdSettings": "Paramètres du foyer",
     "createHousehold": "Créer un foyer",
     "loadFailed": "Impossible de charger les foyers",
-    "switchFailed": "Impossible de changer de foyer"
+    "switchFailed": "Impossible de changer de foyer",
+    "title": "Foyers"
   },
   "tags": {
     "removeTag": "Supprimer {{name}}",
@@ -893,7 +917,11 @@
       "instagram": "Reel Instagram",
       "tiktok": "Vidéo TikTok",
       "youtube": "Vidéo YouTube"
-    }
+    },
+    "libraryEmpty": "Vous n'avez pas encore ajouté de recettes.",
+    "libraryAllHere": "Toutes vos recettes sont déjà dans {{household}}.",
+    "libraryAllHereNoName": "Toutes vos recettes sont déjà dans ce foyer.",
+    "libraryError": "Impossible de charger vos recettes."
   },
   "shoppingList": {
     "title": "Liste de courses",
@@ -1005,7 +1033,8 @@
       "model_rate_limited": "Le mod?le est occup?. R?essayez bient?t.",
       "invalid_model_response": "La r?ponse d'extraction ?tait invalide.",
       "unknown_error": "L'importation a ?chou? de mani?re inattendue. R?essayez."
-    }
+    },
+    "moreActions": "Plus d'actions"
   },
   "languages": {
     "en": "English",
@@ -1344,7 +1373,11 @@
     "ideasThatFit": "des idées qui collent",
     "lookingThrough_one": "Je parcours votre recette…",
     "lookingThrough_many": "Je parcours vos {{count}} recettes…",
-    "lookingThrough_other": "Je parcours vos {{count}} recettes…"
+    "lookingThrough_other": "Je parcours vos {{count}} recettes…",
+    "noRecipeCalled": "Aucune recette nommée « {{query}} » pour l’instant.",
+    "aiFailed": "Carrot AI n’a pas pu répondre",
+    "offline": "Vous semblez être hors ligne. Les correspondances fonctionnent toujours.",
+    "tryAgain": "Réessayer"
   },
   "onboarding": {
     "landing": {
@@ -1416,7 +1449,8 @@
     "profile": "Profil",
     "roleAdmin": "Admin",
     "roleMember": "Membre",
-    "unitsFailed": "Impossible de changer les unités. Réessayez."
+    "unitsFailed": "Impossible de changer les unités. Réessayez.",
+    "theme": "Thème"
   },
   "activity": {
     "timers": "Minuteurs",
@@ -1429,5 +1463,18 @@
   "tonight": {
     "kicker": "Ce soir",
     "startCooking": "Commencer à cuisiner"
+  },
+  "sort": {
+    "recent": "Ajoutées récemment",
+    "name": "Nom A–Z",
+    "time": "Temps de cuisson",
+    "kcal": "Calories",
+    "mostCooked": "Les plus cuisinées"
+  },
+  "getApp": {
+    "title": "Carrot vit sur votre téléphone",
+    "continueInBrowser": "Continuer dans le navigateur",
+    "pitch": "Enregistrez des recettes d'Instagram et TikTok en un geste, cuisinez avec l'écran allumé et gardez vos minuteurs actifs.",
+    "downloadOn": "Télécharger dans l'"
   }
 }

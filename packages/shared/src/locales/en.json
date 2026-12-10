@@ -98,7 +98,6 @@
     "dragToReorder": "Drag to reorder",
     "servings_one": "{{count}} serving",
     "servings_other": "{{count}} servings",
-    "noRecipesYet": "No recipes yet.",
     "addFirstRecipe": "Add your first recipe",
     "addPrompt": "Tap the + Add button to import one.",
     "addARecipe": "Add a recipe",
@@ -300,7 +299,31 @@
     "shoppingAisle": "Shopping aisle",
     "notesEmptyTitle": "No notes yet",
     "notesEmptyHint": "Only your household sees them",
-    "notePlaceholderOpen": "Tweaks, swaps, what the kids thought…"
+    "notePlaceholderOpen": "Tweaks, swaps, what the kids thought…",
+    "sortFilter": "Sort & filter",
+    "sortByHeading": "Sort by",
+    "sortAscending": "Ascending",
+    "sortDescending": "Descending",
+    "activeCount": "{{count}} active",
+    "filterChip": "{{group}}: {{value}}",
+    "dishTypeFilter": "Dish type",
+    "plan": "Plan",
+    "colRecipe": "Recipe",
+    "colMacros": "P / F / C",
+    "colBy": "By",
+    "empty": {
+      "title": "Your recipe box is empty",
+      "pasteLink": "Paste a link",
+      "writeRecipe": "Write a recipe"
+    },
+    "noMatch": {
+      "title_one": "No recipes match this filter",
+      "title_other": "No recipes match all {{count}} filters",
+      "removeFilter": "Remove “{{filter}}”",
+      "askAi": "Ask Carrot AI"
+    },
+    "colMacrosPerServing": "Macros / serving",
+    "linkedRecipeMenu": "Linked recipe actions"
   },
   "nav": {
     "recipes": "Recipes",
@@ -803,7 +826,8 @@
     "householdSettings": "Household settings",
     "createHousehold": "Create household",
     "loadFailed": "Couldn't load households",
-    "switchFailed": "Couldn't switch household"
+    "switchFailed": "Couldn't switch household",
+    "title": "Households"
   },
   "tags": {
     "removeTag": "Remove {{name}}",
@@ -888,7 +912,11 @@
       "instagram": "Instagram reel",
       "tiktok": "TikTok video",
       "youtube": "YouTube video"
-    }
+    },
+    "libraryEmpty": "You haven't added any recipes yet.",
+    "libraryAllHere": "All your recipes are already in {{household}}.",
+    "libraryAllHereNoName": "All your recipes are already in this household.",
+    "libraryError": "Couldn't load your recipes."
   },
   "importJobs": {
     "openLink": "Open link",
@@ -942,7 +970,8 @@
       "model_rate_limited": "The model is busy. Try again shortly.",
       "invalid_model_response": "The extraction response was invalid.",
       "unknown_error": "The import failed unexpectedly. Try again."
-    }
+    },
+    "moreActions": "More actions"
   },
   "shoppingList": {
     "title": "Shopping List",
@@ -1335,7 +1364,11 @@
     "carrotAi": "Carrot AI",
     "ideasThatFit": "ideas that fit",
     "lookingThrough_one": "Looking through your {{count}} recipe…",
-    "lookingThrough_other": "Looking through your {{count}} recipes…"
+    "lookingThrough_other": "Looking through your {{count}} recipes…",
+    "noRecipeCalled": "No recipe called “{{query}}” yet.",
+    "aiFailed": "Carrot AI couldn’t answer",
+    "offline": "Looks like you’re offline. Matches still work.",
+    "tryAgain": "Try again"
   },
   "onboarding": {
     "landing": {
@@ -1407,7 +1440,8 @@
     "profile": "Profile",
     "roleAdmin": "Admin",
     "roleMember": "Member",
-    "unitsFailed": "Couldn't change units. Please try again."
+    "unitsFailed": "Couldn't change units. Please try again.",
+    "theme": "Theme"
   },
   "activity": {
     "timers": "Timers",
@@ -1420,5 +1454,18 @@
   "tonight": {
     "kicker": "Tonight",
     "startCooking": "Start cooking"
+  },
+  "sort": {
+    "recent": "Recently added",
+    "name": "Name A–Z",
+    "time": "Cooking time",
+    "kcal": "Calories",
+    "mostCooked": "Most cooked"
+  },
+  "getApp": {
+    "title": "Carrot lives on your phone",
+    "continueInBrowser": "Continue in browser",
+    "pitch": "Save recipes from Instagram and TikTok in one tap, cook with the screen on, and keep timers running.",
+    "downloadOn": "Download on the"
   }
 }

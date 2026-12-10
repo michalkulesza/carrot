@@ -3,8 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { Settings } from 'react-feather'
 import { useAuth } from '../../context/AuthContext'
 import { getInitials } from '@carrot/shared/utils/initials'
+import { CONTEXT_MENU_TRIGGER_ATTRIBUTE } from '../ContextMenu'
 import AccountMenu from './AccountMenu'
 import { FOCUS_RING, HOVER_WASH, getFadeClass } from './styles'
+
+// Clicking the open menu's own trigger must toggle it, not close it and reopen it.
+const TRIGGER_PROPS = { [CONTEXT_MENU_TRIGGER_ATTRIBUTE]: '' }
 
 interface SidebarUserRowProps {
   folded: boolean
@@ -33,6 +37,7 @@ const SidebarUserRow = ({ folded }: SidebarUserRowProps) => {
         type="button"
         onClick={toggleMenu}
         aria-label={t('nav.settings')}
+        {...TRIGGER_PROPS}
         aria-haspopup="menu"
         aria-expanded={folded && menuOpen}
         tabIndex={folded ? undefined : -1}
@@ -51,6 +56,7 @@ const SidebarUserRow = ({ folded }: SidebarUserRowProps) => {
         ref={cogRef}
         type="button"
         onClick={toggleMenu}
+        {...TRIGGER_PROPS}
         aria-haspopup="menu"
         aria-expanded={!folded && menuOpen}
         aria-label={t('nav.settings')}

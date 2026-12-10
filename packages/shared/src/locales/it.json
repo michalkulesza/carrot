@@ -98,7 +98,6 @@
     "dragToReorder": "Trascina per riordinare",
     "servings_one": "{{count}} porzione",
     "servings_other": "{{count}} porzioni",
-    "noRecipesYet": "Ancora nessuna ricetta.",
     "addFirstRecipe": "Aggiungi la tua prima ricetta",
     "addPrompt": "Tocca il pulsante + Aggiungi per importarne una.",
     "addARecipe": "Aggiungi una ricetta",
@@ -302,7 +301,31 @@
     "shoppingAisle": "Reparto",
     "notesEmptyTitle": "Ancora nessuna nota",
     "notesEmptyHint": "Solo la tua famiglia le vede",
-    "notePlaceholderOpen": "Modifiche, sostituzioni, cosa ne hanno pensato i bambini…"
+    "notePlaceholderOpen": "Modifiche, sostituzioni, cosa ne hanno pensato i bambini…",
+    "sortFilter": "Ordina e filtra",
+    "sortByHeading": "Ordina per",
+    "sortAscending": "Crescente",
+    "sortDescending": "Decrescente",
+    "activeCount": "{{count}} attivo/i",
+    "filterChip": "{{group}}: {{value}}",
+    "dishTypeFilter": "Tipo di piatto",
+    "plan": "Pianifica",
+    "colRecipe": "Ricetta",
+    "colMacros": "P / G / C",
+    "colBy": "Di",
+    "empty": {
+      "title": "Il tuo ricettario è vuoto",
+      "pasteLink": "Incolla un link",
+      "writeRecipe": "Scrivi una ricetta"
+    },
+    "noMatch": {
+      "title_one": "Nessuna ricetta corrisponde a questo filtro",
+      "title_other": "Nessuna ricetta corrisponde a tutti i {{count}} filtri",
+      "removeFilter": "Rimuovi «{{filter}}»",
+      "askAi": "Chiedi a Carrot AI"
+    },
+    "colMacrosPerServing": "Macro / porzione",
+    "linkedRecipeMenu": "Azioni della ricetta collegata"
   },
   "nav": {
     "recipes": "Ricette",
@@ -807,7 +830,8 @@
     "householdSettings": "Impostazioni della famiglia",
     "createHousehold": "Crea famiglia",
     "loadFailed": "Impossibile caricare le famiglie",
-    "switchFailed": "Impossibile cambiare famiglia"
+    "switchFailed": "Impossibile cambiare famiglia",
+    "title": "Famiglie"
   },
   "tags": {
     "removeTag": "Rimuovi {{name}}",
@@ -893,7 +917,11 @@
       "instagram": "Reel di Instagram",
       "tiktok": "Video TikTok",
       "youtube": "Video YouTube"
-    }
+    },
+    "libraryEmpty": "Non hai ancora aggiunto nessuna ricetta.",
+    "libraryAllHere": "Tutte le tue ricette sono già in {{household}}.",
+    "libraryAllHereNoName": "Tutte le tue ricette sono già in questa famiglia.",
+    "libraryError": "Impossibile caricare le tue ricette."
   },
   "importJobs": {
     "openLink": "Apri link",
@@ -947,7 +975,8 @@
       "invalid_model_response": "La risposta dell'estrazione non era valida.",
       "unknown_error": "L'importazione è fallita in modo imprevisto. Riprova."
     },
-    "cancelImport": "Annulla importazione"
+    "cancelImport": "Annulla importazione",
+    "moreActions": "Altre azioni"
   },
   "shoppingList": {
     "title": "Lista della spesa",
@@ -1344,7 +1373,11 @@
     "ideasThatFit": "idee adatte",
     "lookingThrough_one": "Sto guardando la tua ricetta…",
     "lookingThrough_many": "Sto guardando le tue {{count}} ricette…",
-    "lookingThrough_other": "Sto guardando le tue {{count}} ricette…"
+    "lookingThrough_other": "Sto guardando le tue {{count}} ricette…",
+    "noRecipeCalled": "Ancora nessuna ricetta chiamata «{{query}}».",
+    "aiFailed": "Carrot AI non ha potuto rispondere",
+    "offline": "Sembra che tu sia offline. Le corrispondenze funzionano ancora.",
+    "tryAgain": "Riprova"
   },
   "onboarding": {
     "landing": {
@@ -1416,7 +1449,8 @@
     "profile": "Profilo",
     "roleAdmin": "Admin",
     "roleMember": "Membro",
-    "unitsFailed": "Impossibile cambiare le unità. Riprova."
+    "unitsFailed": "Impossibile cambiare le unità. Riprova.",
+    "theme": "Tema"
   },
   "activity": {
     "timers": "Timer",
@@ -1429,5 +1463,18 @@
   "tonight": {
     "kicker": "Stasera",
     "startCooking": "Inizia a cucinare"
+  },
+  "sort": {
+    "recent": "Aggiunte di recente",
+    "name": "Nome A–Z",
+    "time": "Tempo di cottura",
+    "kcal": "Calorie",
+    "mostCooked": "Più cucinate"
+  },
+  "getApp": {
+    "title": "Carrot vive sul tuo telefono",
+    "continueInBrowser": "Continua nel browser",
+    "pitch": "Salva le ricette da Instagram e TikTok con un tocco, cucina con lo schermo acceso e tieni attivi i timer.",
+    "downloadOn": "Scarica da"
   }
 }

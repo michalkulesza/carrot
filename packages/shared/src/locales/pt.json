@@ -98,7 +98,6 @@
     "dragToReorder": "Arraste para reordenar",
     "servings_one": "{{count}} porção",
     "servings_other": "{{count}} porções",
-    "noRecipesYet": "Nenhuma receita ainda.",
     "addFirstRecipe": "Adicione sua primeira receita",
     "addPrompt": "Toque no botão + Adicionar para importar uma.",
     "addARecipe": "Adicionar uma receita",
@@ -302,7 +301,31 @@
     "shoppingAisle": "Corredor",
     "notesEmptyTitle": "Ainda sem notas",
     "notesEmptyHint": "Só o teu agregado as vê",
-    "notePlaceholderOpen": "Ajustes, trocas, o que os miúdos acharam…"
+    "notePlaceholderOpen": "Ajustes, trocas, o que os miúdos acharam…",
+    "sortFilter": "Ordenar e filtrar",
+    "sortByHeading": "Ordenar por",
+    "sortAscending": "Crescente",
+    "sortDescending": "Decrescente",
+    "activeCount": "{{count}} ativo(s)",
+    "filterChip": "{{group}}: {{value}}",
+    "dishTypeFilter": "Tipo de prato",
+    "plan": "Planear",
+    "colRecipe": "Receita",
+    "colMacros": "P / G / C",
+    "colBy": "Por",
+    "empty": {
+      "title": "O seu livro de receitas está vazio",
+      "pasteLink": "Colar um link",
+      "writeRecipe": "Escrever uma receita"
+    },
+    "noMatch": {
+      "title_one": "Nenhuma receita corresponde a este filtro",
+      "title_other": "Nenhuma receita corresponde a todos os {{count}} filtros",
+      "removeFilter": "Remover «{{filter}}»",
+      "askAi": "Perguntar ao Carrot AI"
+    },
+    "colMacrosPerServing": "Macros / porção",
+    "linkedRecipeMenu": "Ações da receita associada"
   },
   "nav": {
     "recipes": "Receitas",
@@ -807,7 +830,8 @@
     "householdSettings": "Configurações da família",
     "createHousehold": "Criar família",
     "loadFailed": "Não foi possível carregar as famílias",
-    "switchFailed": "Não foi possível trocar de família"
+    "switchFailed": "Não foi possível trocar de família",
+    "title": "Famílias"
   },
   "tags": {
     "removeTag": "Remover {{name}}",
@@ -893,7 +917,11 @@
       "instagram": "Reel do Instagram",
       "tiktok": "Vídeo do TikTok",
       "youtube": "Vídeo do YouTube"
-    }
+    },
+    "libraryEmpty": "Ainda não adicionaste nenhuma receita.",
+    "libraryAllHere": "Todas as tuas receitas já estão em {{household}}.",
+    "libraryAllHereNoName": "Todas as tuas receitas já estão neste agregado.",
+    "libraryError": "Não foi possível carregar as tuas receitas."
   },
   "importJobs": {
     "openLink": "Abrir link",
@@ -947,7 +975,8 @@
       "invalid_model_response": "A resposta da extração era inválida.",
       "unknown_error": "A importação falhou inesperadamente. Tente novamente."
     },
-    "cancelImport": "Cancelar importação"
+    "cancelImport": "Cancelar importação",
+    "moreActions": "Mais ações"
   },
   "shoppingList": {
     "title": "Lista de compras",
@@ -1344,7 +1373,11 @@
     "ideasThatFit": "ideias que combinam",
     "lookingThrough_one": "A ver a sua receita…",
     "lookingThrough_many": "A ver as suas {{count}} receitas…",
-    "lookingThrough_other": "A ver as suas {{count}} receitas…"
+    "lookingThrough_other": "A ver as suas {{count}} receitas…",
+    "noRecipeCalled": "Ainda não há nenhuma receita chamada «{{query}}».",
+    "aiFailed": "O Carrot AI não conseguiu responder",
+    "offline": "Parece que está offline. As correspondências continuam a funcionar.",
+    "tryAgain": "Tentar novamente"
   },
   "onboarding": {
     "landing": {
@@ -1416,7 +1449,8 @@
     "profile": "Perfil",
     "roleAdmin": "Admin",
     "roleMember": "Membro",
-    "unitsFailed": "Não foi possível alterar as unidades. Tente novamente."
+    "unitsFailed": "Não foi possível alterar as unidades. Tente novamente.",
+    "theme": "Tema"
   },
   "activity": {
     "timers": "Temporizadores",
@@ -1429,5 +1463,18 @@
   "tonight": {
     "kicker": "Esta noite",
     "startCooking": "Começar a cozinhar"
+  },
+  "sort": {
+    "recent": "Adicionadas recentemente",
+    "name": "Nome A–Z",
+    "time": "Tempo de preparo",
+    "kcal": "Calorias",
+    "mostCooked": "Mais cozinhadas"
+  },
+  "getApp": {
+    "title": "O Carrot vive no seu telemóvel",
+    "continueInBrowser": "Continuar no navegador",
+    "pitch": "Guarde receitas do Instagram e do TikTok com um toque, cozinhe com o ecrã ligado e mantenha os temporizadores a funcionar.",
+    "downloadOn": "Transferir na"
   }
 }

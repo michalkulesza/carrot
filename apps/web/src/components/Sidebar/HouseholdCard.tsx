@@ -3,8 +3,12 @@ import { useTranslation } from 'react-i18next'
 import { ChevronDown } from 'react-feather'
 import { useHousehold } from '../../context/HouseholdContext'
 import Avatar from '../Avatar'
+import { CONTEXT_MENU_TRIGGER_ATTRIBUTE } from '../ContextMenu'
 import HouseholdMemberAvatars from './HouseholdMemberAvatars'
 import { FOCUS_RING, HOVER_WASH, getFadeClass } from './styles'
+
+// Clicking the open menu's own trigger must toggle it, not close it and reopen it.
+const TRIGGER_PROPS = { [CONTEXT_MENU_TRIGGER_ATTRIBUTE]: '' }
 
 interface HouseholdCardProps {
   folded: boolean
@@ -31,6 +35,7 @@ const HouseholdCard = ({
     <button
       ref={buttonRef}
       type="button"
+      {...TRIGGER_PROPS}
       aria-haspopup="menu"
       aria-expanded={expanded}
       onClick={onOpen}

@@ -1,5 +1,4 @@
 import { useCallback, useMemo, useState } from 'react'
-import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { toast } from '@heroui/react'
 import type { RecipeOut } from '@carrot/shared/types'
@@ -8,29 +7,30 @@ import NextMealCard from '../../components/NextMealCard'
 import RecipesTable from '../../components/RecipesTable'
 import { deleteRecipe } from '../../api/client'
 import { useHousehold } from '../../context/HouseholdContext'
-import { analytics, trackGroupValueChange } from '@carrot/shared/analytics'
+import { analytics } from '@carrot/shared/analytics'
 import { useEmptyStateTracking } from '@carrot/shared/hooks/useBrowseTracking'
-import {
-  activeFilterCount,
-  availableGroups,
-  EMPTY_FILTERS,
-  selectedSlugsFor,
-  toggleFilterValue,
-  type TaxonomyGroup,
-} from '@carrot/shared/taxonomy'
+import { availableGroups, type SortKey } from '@carrot/shared/taxonomy'
 import RecipeSearch from './RecipeSearch'
 import { useRecipeSearch } from './RecipeSearch/useRecipeSearch'
 import type { SearchResult } from './RecipeSearch/helpers'
 import FilterBar from './FilterBar'
+import RecipesHeader from './RecipesHeader'
+import DishTypeChips from './DishTypeChips'
+import ActiveFilterStrip from './ActiveFilterStrip'
+import SortFilterCard from './SortFilterCard'
 import RecipeCard from './RecipeCard'
 import RecipesLoadingSkeleton from './RecipesLoadingSkeleton'
 import NoRecipesEmptyState from './NoRecipesEmptyState'
 import NoMatchingRecipesEmptyState from './NoMatchingRecipesEmptyState'
 import DeleteRecipeModal from './DeleteRecipeModal'
 import { useFavouriteOverrides } from './useFavouriteOverrides'
+import { useRecipeBrowseState } from './useRecipeBrowseState'
 import { useRouteNavigation } from '../../routing/RouteNavigationContext'
-import { parseRecipeFilters, recipeFiltersPath } from '../../routing/routeState'
-import { applyFavouriteOverrides, filterAndSortRecipes } from './helpers'
+import {
+  applyFavouriteOverrides,
+  filterValueLabel,
+  filterEntries,
+} from './helpers'
 
 interface RecipesPageProps {
   recipes: RecipeOut[]
@@ -49,17 +49,11 @@ const RecipesPage = ({
 }: RecipesPageProps) => {
   const { activeHouseholdId } = useHousehold()
   const { t } = useTranslation()
-  const location = useLocation()
-  const navigate = useNavigate()
   const { openRecipe } = useRouteNavigation()
-  const filters = useMemo(
-    () => parseRecipeFilters(new URLSearchParams(location.search)),
-    [location.search]
-  )
-  const hasActiveFilters = activeFilterCount(filters) > 0
-  const searchQuery = filters.q
   const [deleteTarget, setDeleteTarget] = useState<RecipeOut | null>(null)
   const [deleting, setDeleting] = useState(false)
+  const [sortFilterOpen, setSortFilterOpen] = useState(false)
+  const [searchFocusRequest, setSearchFocusRequest] = useState(0)
 
   const { favouriteOverrides, handleToggleFavourite } =
     useFavouriteOverrides(onRecipeUpdated)
@@ -68,10 +62,18 @@ const RecipesPage = ({
     () => applyFavouriteOverrides(recipes, favouriteOverrides),
     [recipes, favouriteOverrides]
   )
-  const displayed = filterAndSortRecipes(recipesWithOverrides, filters)
+  const browse = useRecipeBrowseState(recipesWithOverrides)
+  const {
+    filters,
+    view,
+    visibleRecipes: displayed,
+    lastAddedFilter,
+    activeFilterCount,
+  } = browse
+  const searchQuery = filters.q
   const filterGroups = useMemo(() => availableGroups(recipes).groups, [recipes])
+  const dishTypes = useMemo(() => availableGroups(recipes).dishTypes, [recipes])
 
-  const query = searchQuery.trim().toLowerCase()
   const search = useRecipeSearch(
     recipes,
     searchQuery,
@@ -79,16 +81,13 @@ const RecipesPage = ({
   )
 
   useEmptyStateTracking(
-    hasActiveFilters && !query && !loading && displayed.length === 0,
+    activeFilterCount > 0 &&
+      !searchQuery.trim() &&
+      !loading &&
+      displayed.length === 0,
     filters
   )
 
-  const updateFilters = useCallback(
-    (next: typeof filters) => {
-      navigate(recipeFiltersPath(location, next), { replace: true })
-    },
-    [location, navigate]
-  )
   const openView = useCallback(
     (recipe: RecipeOut) => openRecipe(recipe.id),
     [openRecipe]
@@ -98,71 +97,47 @@ const RecipesPage = ({
     [openRecipe]
   )
 
+  const { setQuery } = browse
   const handleSelectSearchResult = useCallback(
     ({ recipe, kind, position }: SearchResult) => {
-      updateFilters({ ...filters, q: '' })
+      setQuery('')
       openView(recipe)
       analytics.track('search_result_opened', { kind, position })
     },
-    [filters, openView, updateFilters]
-  )
-  const handleSearchQueryChange = useCallback(
-    (q: string) => updateFilters({ ...filters, q }),
-    [filters, updateFilters]
+    [openView, setQuery]
   )
 
-  const countResults = useCallback(
-    (next: typeof filters) =>
-      filterAndSortRecipes(recipesWithOverrides, next).length,
-    [recipesWithOverrides]
+  const { removeFilter, clearAll } = browse
+  const handleClearFromStrip = useCallback(
+    () => clearAll('chip_row'),
+    [clearAll]
+  )
+  const handleClearFromCard = useCallback(
+    () => clearAll('filter_card'),
+    [clearAll]
+  )
+  const handleRemoveLast = useCallback(() => {
+    if (lastAddedFilter)
+      removeFilter(lastAddedFilter.group, lastAddedFilter.value)
+  }, [lastAddedFilter, removeFilter])
+
+  // Runs a Carrot AI search using the active filters' labels as the query words.
+  const handleAskAi = useCallback(() => {
+    const words = filterEntries(filters)
+      .map((entry) => filterValueLabel(t, entry))
+      .join(' ')
+    setQuery(words)
+    setSearchFocusRequest((n) => n + 1)
+  }, [filters, setQuery, t])
+
+  const { setSort } = browse
+  const handleHeaderSort = useCallback(
+    (key: SortKey) => setSort(key, 'table_header'),
+    [setSort]
   )
 
-  const clearFiltersFrom = useCallback(
-    (source: 'count_line' | 'empty_state') => {
-      const before = activeFilterCount(filters)
-      updateFilters({ ...EMPTY_FILTERS, q: filters.q })
-      if (before > 0) {
-        analytics.track('browse_filters_cleared', {
-          active_filter_count: before,
-          source,
-        })
-      }
-    },
-    [filters, updateFilters]
-  )
-
-  const handleClearFilters = useCallback(
-    () => clearFiltersFrom('count_line'),
-    [clearFiltersFrom]
-  )
-  const handleClearFiltersFromEmptyState = useCallback(
-    () => clearFiltersFrom('empty_state'),
-    [clearFiltersFrom]
-  )
-
-  const handleToggleFilterFavourites = useCallback(() => {
-    const next = { ...filters, favourite: !filters.favourite }
-    updateFilters(next)
-    analytics.track('browse_favourites_toggled', {
-      selected: next.favourite,
-      result_count: countResults(next),
-    })
-  }, [filters, updateFilters, countResults])
-
-  const handleToggleGroupValue = useCallback(
-    (group: TaxonomyGroup, slug: string) => {
-      const selected = !selectedSlugsFor(filters, group).includes(slug)
-      const next = toggleFilterValue(filters, group, slug)
-      updateFilters(next)
-      trackGroupValueChange({
-        group,
-        slug,
-        selected,
-        resultCount: countResults(next),
-      })
-    },
-    [filters, updateFilters, countResults]
-  )
+  const handleOpenSortFilter = useCallback(() => setSortFilterOpen(true), [])
+  const handleCloseSortFilter = useCallback(() => setSortFilterOpen(false), [])
 
   const confirmDelete = useCallback(async () => {
     if (!deleteTarget) return
@@ -185,14 +160,26 @@ const RecipesPage = ({
       recipeCount={recipes.length}
       searchQuery={searchQuery}
       showAddedBy={!!activeHouseholdId}
-      onSearchQueryChange={handleSearchQueryChange}
+      onSearchQueryChange={setQuery}
       onSelectResult={handleSelectSearchResult}
+      focusRequest={searchFocusRequest}
     />
   )
 
   return (
     <div className="md:flex md:h-[calc(100dvh-1rem)] md:min-h-0 md:min-w-0 md:flex-col md:overflow-hidden">
-      <PageHeader title={t('nav.recipes')} searchSlot={searchInput} />
+      <div className="contents md:hidden">
+        <PageHeader title={t('nav.recipes')} />
+      </div>
+      <RecipesHeader
+        totalCount={recipes.length}
+        searchSlot={searchInput}
+        badgeCount={browse.sortFilterBadgeCount}
+        view={view}
+        onViewChange={browse.setView}
+        onOpenSortFilter={handleOpenSortFilter}
+        onAddRecipe={onAddRecipe}
+      />
 
       <div className="md:hidden px-4 mt-3">{searchInput}</div>
 
@@ -201,25 +188,46 @@ const RecipesPage = ({
           <NextMealCard />
         </div>
 
-        <FilterBar
-          groups={filterGroups}
-          filters={filters}
-          onToggleFilterFavourites={handleToggleFilterFavourites}
-          onToggleGroupValue={handleToggleGroupValue}
-          shownCount={displayed.length}
-          totalCount={recipes.length}
-          onClearAll={handleClearFilters}
+        <div className="md:hidden">
+          <FilterBar
+            groups={filterGroups}
+            filters={filters}
+            onToggleFilterFavourites={browse.toggleFavourite}
+            onToggleGroupValue={browse.toggleFilter}
+          />
+        </div>
+
+        <DishTypeChips
+          dishTypes={dishTypes}
+          selectedDishType={filters.dishType}
+          favourite={filters.favourite}
+          onSelectAll={browse.clearDishTypeAndFavourites}
+          onToggleFavourite={browse.toggleFavourite}
+          onToggleDishType={(dishType) =>
+            browse.toggleFilter('dishType', dishType)
+          }
         />
+        {activeFilterCount > 0 && (
+          <ActiveFilterStrip
+            filters={filters}
+            shownCount={displayed.length}
+            totalCount={recipes.length}
+            onRemove={removeFilter}
+            onClearAll={handleClearFromStrip}
+          />
+        )}
 
         {loading ? (
-          <RecipesLoadingSkeleton />
+          <RecipesLoadingSkeleton view={view} />
         ) : displayed.length === 0 && recipes.length === 0 ? (
           <NoRecipesEmptyState onAddRecipe={onAddRecipe} />
         ) : displayed.length === 0 ? (
           <NoMatchingRecipesEmptyState
-            filterFavourites={filters.favourite}
-            filterTag={activeFilterCount({ ...filters, favourite: false }) > 0}
-            onClearFilters={handleClearFiltersFromEmptyState}
+            activeFilterCount={activeFilterCount}
+            lastFilter={lastAddedFilter}
+            resultCountAfterRemove={browse.resultCountAfterRemoveLast}
+            onRemoveLast={handleRemoveLast}
+            onAskAi={handleAskAi}
           />
         ) : (
           <>
@@ -231,25 +239,58 @@ const RecipesPage = ({
                   onView={() => openView(r)}
                   onEdit={() => openEdit(r)}
                   onDelete={() => setDeleteTarget(r)}
-                  onToggleTag={handleToggleGroupValue}
+                  onToggleTag={browse.toggleFilter}
                   onToggleFavourite={() => handleToggleFavourite(r)}
                 />
               ))}
             </div>
 
-            <div className="hidden md:min-h-0 md:min-w-0 md:flex-1 md:overflow-hidden md:flex">
-              <RecipesTable
-                recipes={displayed}
-                showAddedBy={!!activeHouseholdId}
-                onView={openView}
-                onEdit={openEdit}
-                onDelete={(r) => setDeleteTarget(r)}
-                onToggleFavourite={handleToggleFavourite}
-              />
-            </div>
+            {view === 'grid' ? (
+              <div className="hidden md:grid md:min-h-0 md:flex-1 md:grid-cols-[repeat(auto-fill,minmax(300px,1fr))] md:content-start md:gap-4 md:overflow-y-auto md:px-6 md:pb-6">
+                {displayed.map((r) => (
+                  <RecipeCard
+                    key={r.id}
+                    recipe={r}
+                    onView={() => openView(r)}
+                    onEdit={() => openEdit(r)}
+                    onDelete={() => setDeleteTarget(r)}
+                    onToggleTag={browse.toggleFilter}
+                    onToggleFavourite={() => handleToggleFavourite(r)}
+                  />
+                ))}
+              </div>
+            ) : (
+              <div className="hidden md:min-h-0 md:min-w-0 md:flex-1 md:overflow-hidden md:flex">
+                <RecipesTable
+                  recipes={displayed}
+                  sortKey={browse.sort}
+                  sortDir={browse.direction}
+                  onSortChange={handleHeaderSort}
+                  onRowClick={openView}
+                  onView={openView}
+                  onEdit={openEdit}
+                  onDelete={(r) => setDeleteTarget(r)}
+                  onToggleFavourite={handleToggleFavourite}
+                />
+              </div>
+            )}
           </>
         )}
       </div>
+
+      <SortFilterCard
+        isOpen={sortFilterOpen}
+        recipes={recipesWithOverrides}
+        filters={filters}
+        activeFilterCount={activeFilterCount}
+        shownCount={displayed.length}
+        sort={browse.sort}
+        direction={browse.direction}
+        onClose={handleCloseSortFilter}
+        onSort={browse.setSort}
+        onToggleFilter={browse.toggleFilter}
+        onClearAll={handleClearFromCard}
+      />
 
       <DeleteRecipeModal
         deleteTarget={deleteTarget}

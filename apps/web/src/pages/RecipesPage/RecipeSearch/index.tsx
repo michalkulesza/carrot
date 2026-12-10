@@ -1,7 +1,9 @@
 import {
   useCallback,
+  useEffect,
   useId,
   useMemo,
+  useRef,
   useState,
   type ChangeEvent,
   type KeyboardEvent,
@@ -21,6 +23,8 @@ interface RecipeSearchProps {
   showAddedBy: boolean
   onSearchQueryChange: (value: string) => void
   onSelectResult: (result: SearchResult) => void
+  /** Increment to focus the field and show its results panel (e.g. after the query is set externally). */
+  focusRequest?: number
 }
 
 const RecipeSearch = ({
@@ -30,14 +34,23 @@ const RecipeSearch = ({
   showAddedBy,
   onSearchQueryChange,
   onSelectResult,
+  focusRequest = 0,
 }: RecipeSearchProps) => {
   const { t } = useTranslation()
   const listboxId = useId()
   const optionIdPrefix = useId()
   const [open, setOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
+  const inputRef = useRef<HTMLInputElement>(null)
 
-  const { matches, aiMatches, isAiEnabled, isAiLoading } = search
+  useEffect(() => {
+    if (focusRequest === 0) return
+    inputRef.current?.focus()
+    setOpen(true)
+  }, [focusRequest])
+
+  const { matches, aiMatches, isAiEnabled, isAiLoading, isAiError, retryAi } =
+    search
   const options = useMemo(
     () => (isAiLoading ? matches : [...matches, ...aiMatches]),
     [isAiLoading, matches, aiMatches]
@@ -100,6 +113,7 @@ const RecipeSearch = ({
     <div className="relative flex items-center w-full">
       <SearchFieldIcon hasQuery={hasQuery} />
       <input
+        ref={inputRef}
         type="text"
         role="combobox"
         aria-label={t('search.label')}
@@ -137,6 +151,8 @@ const RecipeSearch = ({
             aiMatches={aiMatches}
             isAiEnabled={isAiEnabled}
             isAiLoading={isAiLoading}
+            isAiError={isAiError}
+            onRetryAi={retryAi}
             recipeCount={recipeCount}
             query={searchQuery}
             activeIndex={activeIndex}

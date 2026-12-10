@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import PopupSurface from '../../../components/PopupSurface'
 import SearchResultItem from './SearchResultItem'
 import CarrotAiSection from './CarrotAiSection'
+import SearchNoMatch from './SearchNoMatch'
 import { SECTION_HEADER_CLASS, type SearchResult } from './helpers'
 
 interface SearchPanelProps {
@@ -11,6 +12,8 @@ interface SearchPanelProps {
   aiMatches: SearchResult[]
   isAiEnabled: boolean
   isAiLoading: boolean
+  isAiError: boolean
+  onRetryAi: () => void
   recipeCount: number
   query: string
   activeIndex: number
@@ -26,6 +29,8 @@ const SearchPanel = ({
   aiMatches,
   isAiEnabled,
   isAiLoading,
+  isAiError,
+  onRetryAi,
   recipeCount,
   query,
   activeIndex,
@@ -61,9 +66,11 @@ const SearchPanel = ({
         className="max-h-[60vh] overflow-y-auto"
       >
         {isEmpty && (
-          <p className="px-4 py-8 text-sm text-ink-tertiary text-center">
-            {t('recipes.noResults')}
-          </p>
+          <SearchNoMatch
+            query={query}
+            aiFailed={isAiEnabled && isAiError}
+            onRetryAi={onRetryAi}
+          />
         )}
         {matches.length > 0 && (
           <div role="group" aria-label={t('search.matches')}>

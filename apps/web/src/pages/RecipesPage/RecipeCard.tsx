@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { useCallback, useMemo } from 'react'
 import { Star } from 'react-feather'
 import { useTranslation } from 'react-i18next'
 import {
@@ -10,7 +10,9 @@ import {
 import type { RecipeOut } from '@carrot/shared/types'
 import { proxyUrl } from '../../utils/imageUtils'
 import RecipeThumb from './RecipeThumb'
-import CardMenu from './CardMenu'
+import RowMenu from '../../components/RecipesTable/RowMenu'
+import { buildRowMenuItems } from '../../components/RecipesTable/rowMenuItems'
+import { useRowMenu } from '../../components/RecipesTable/useRowMenu'
 
 interface RecipeCardProps {
   recipe: RecipeOut
@@ -31,6 +33,11 @@ const RecipeCard = ({
 }: RecipeCardProps) => {
   const { t } = useTranslation()
   const thumb = proxyUrl(recipe.thumbnail_url)
+  const { menu, toggleFromButton, openAtCursor, close } = useRowMenu()
+  const menuItems = useMemo(
+    () => buildRowMenuItems(t, { onView, onEdit, onDelete }),
+    [t, onView, onEdit, onDelete]
+  )
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
@@ -55,6 +62,7 @@ const RecipeCard = ({
       tabIndex={0}
       onClick={onView}
       onKeyDown={handleKeyDown}
+      onContextMenu={openAtCursor}
       className="flex gap-3 items-start p-3 rounded-xl bg-surface-raised shadow-sm w-full text-left active:opacity-70 transition-opacity cursor-pointer"
     >
       {thumb && <RecipeThumb src={thumb} alt={recipe.title} />}
@@ -122,7 +130,12 @@ const RecipeCard = ({
             aria-hidden={true}
           />
         </button>
-        <CardMenu onView={onView} onEdit={onEdit} onDelete={onDelete} />
+        <RowMenu
+          items={menuItems}
+          menu={menu}
+          onToggle={toggleFromButton}
+          onClose={close}
+        />
       </div>
     </div>
   )
