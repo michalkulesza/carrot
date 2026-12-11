@@ -1078,6 +1078,14 @@
     "moreActions": "More actions"
   },
   "shoppingList": {
+    "buyAgain": {
+      "title": "Buy again",
+      "hint": "What you buy most. Tap to add.",
+      "hintWeb": "What you buy most. Click to add.",
+      "addChip": "Add {{name}}",
+      "expand": "Show Buy again suggestions",
+      "collapse": "Hide Buy again suggestions"
+    },
     "title": "Shopping List",
     "category": "Category",
     "categories": {

@@ -1023,6 +1023,14 @@
     "libraryError": "Deine Rezepte konnten nicht geladen werden."
   },
   "shoppingList": {
+    "buyAgain": {
+      "title": "Nochmal kaufen",
+      "hint": "Was du am häufigsten kaufst. Tippen zum Hinzufügen.",
+      "hintWeb": "Was du am häufigsten kaufst. Klicken zum Hinzufügen.",
+      "addChip": "{{name}} hinzufügen",
+      "expand": "Vorschläge „Nochmal kaufen“ anzeigen",
+      "collapse": "Vorschläge „Nochmal kaufen“ ausblenden"
+    },
     "title": "Einkaufsliste",
     "category": "Kategorie",
     "categories": {

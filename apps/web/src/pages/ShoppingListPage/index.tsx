@@ -17,6 +17,7 @@ import {
 import { arrayMove, sortableKeyboardCoordinates } from '@dnd-kit/sortable'
 import { useTranslation } from 'react-i18next'
 import { useShoppingList } from '@carrot/shared/hooks/useShoppingList'
+import { useBuyAgain } from '@carrot/shared/hooks/useBuyAgain'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
 import {
   DEFAULT_SHOPPING_CATEGORIES,
@@ -32,6 +33,7 @@ import { AISLE_STYLES } from './aisles'
 import { AISLE_DROP_PREFIX } from './AisleCard'
 import AddItemRow from './AddItemRow'
 import AisleCard from './AisleCard'
+import BuyAgainCard from './BuyAgainCard'
 import EmptyState from './EmptyState'
 import ShoppingItemPreview from './ShoppingItemPreview'
 import LoadingState from './LoadingState'
@@ -54,6 +56,13 @@ const ShoppingListPage = () => {
     remove,
     clearCompleted,
   } = useShoppingList()
+  const buyAgain = useBuyAgain({
+    items: incompleteItems,
+    onAdd: (s) =>
+      addItems.mutateAsync([
+        { id: crypto.randomUUID(), text: s.name, category: s.category },
+      ]),
+  })
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
@@ -330,6 +339,13 @@ const ShoppingListPage = () => {
                   addItems.mutate([{ id: crypto.randomUUID(), text, category }])
                 }
               />
+
+              {buyAgain.hasAny && (
+                <BuyAgainCard
+                  suggestions={buyAgain.visible}
+                  onAdd={buyAgain.add}
+                />
+              )}
 
               {!showCompleted && doneAisles.length > 0 && (
                 <div className="flex flex-wrap items-center gap-2">

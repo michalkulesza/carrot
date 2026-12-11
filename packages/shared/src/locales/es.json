@@ -1029,6 +1029,14 @@
     "libraryError": "No se pudieron cargar tus recetas."
   },
   "shoppingList": {
+    "buyAgain": {
+      "title": "Comprar de nuevo",
+      "hint": "Lo que más compras. Toca para añadir.",
+      "hintWeb": "Lo que más compras. Haz clic para añadir.",
+      "addChip": "Añadir {{name}}",
+      "expand": "Mostrar sugerencias de Comprar de nuevo",
+      "collapse": "Ocultar sugerencias de Comprar de nuevo"
+    },
     "title": "Lista de compras",
     "category": "Categoría",
     "categories": {

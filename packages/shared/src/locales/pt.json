@@ -1084,6 +1084,14 @@
     "moreActions": "Mais ações"
   },
   "shoppingList": {
+    "buyAgain": {
+      "title": "Comprar de novo",
+      "hint": "O que você mais compra. Toque para adicionar.",
+      "hintWeb": "O que você mais compra. Clique para adicionar.",
+      "addChip": "Adicionar {{name}}",
+      "expand": "Mostrar sugestões de Comprar de novo",
+      "collapse": "Ocultar sugestões de Comprar de novo"
+    },
     "title": "Lista de compras",
     "category": "Categoria",
     "categories": {

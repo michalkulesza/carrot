@@ -3,6 +3,7 @@ import type {
   PresenceUser,
   ShoppingListItemInput,
   ShoppingCategoryOrders,
+  BuyAgainSuggestion,
 } from "../types";
 import type { ApiCore } from "./core";
 import type { LiveEvents } from "./live";
@@ -15,6 +16,12 @@ export const createShoppingListApi = (
     const res = await apiFetch("/api/shopping-list");
     if (!res.ok) throw new Error("Failed to load shopping list");
     return res.json() as Promise<ShoppingListItem[]>;
+  };
+
+  const getBuyAgain = async (limit = 24): Promise<BuyAgainSuggestion[]> => {
+    const res = await apiFetch(`/api/shopping-list/buy-again?limit=${limit}`);
+    await throwOnError(res, "Failed to load buy again suggestions");
+    return res.json() as Promise<BuyAgainSuggestion[]>;
   };
 
   const addShoppingListItems = async (
@@ -94,6 +101,7 @@ export const createShoppingListApi = (
 
   return {
     listShoppingList,
+    getBuyAgain,
     addShoppingListItems,
     updateShoppingListItem,
     reorderShoppingList,

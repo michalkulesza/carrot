@@ -1,5 +1,6 @@
 import { defineConfig } from 'vitest/config'
 
 export default defineConfig({
-  test: { include: ['tests/taxonomy/**/*.test.ts', 'tests/analytics/**/*.test.ts', 'tests/browse/**/*.test.ts', 'tests/allergens/**/*.test.ts', 'tests/api/**/*.test.ts', 'tests/importProgress.test.ts', 'tests/unitConversions.test.ts'] },
+  test: { include: ['tests/taxonomy/**/*.test.ts', 'tests/analytics/**/*.test.ts', 'tests/browse/**/*.test.ts', 'tests/allergens/**/*.test.ts', 'tests/api/**/*.test.ts',
+      'tests/shopping/**/*.test.ts', 'tests/importProgress.test.ts', 'tests/unitConversions.test.ts'] },
 })

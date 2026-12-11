@@ -207,6 +207,7 @@ def _item_session(item, category_items, before_lock=None):
 
 def _patch_side_effects(monkeypatch) -> None:
     monkeypatch.setattr(broadcaster, "publish", AsyncMock())
+    monkeypatch.setattr(update_item_module, "record_shopping_events", AsyncMock())
     monkeypatch.setattr(update_item_module, "shopping_list_snapshot", AsyncMock(return_value=[]))
     monkeypatch.setattr(broadcaster, "is_locked_by_other", lambda *_: False)
     monkeypatch.setattr(

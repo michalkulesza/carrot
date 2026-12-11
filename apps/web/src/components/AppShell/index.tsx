@@ -58,6 +58,7 @@ const AppShell = () => {
     void qc.invalidateQueries({ queryKey: ['recipes', 'stats'] })
     void qc.invalidateQueries({ queryKey: ['preferences'] })
     void qc.invalidateQueries({ queryKey: ['mealPlan'] })
+    void qc.invalidateQueries({ queryKey: ['shopping-list'] })
   }, [user?.active_household_id, qc])
 
   const handleRecipeUpdated = useCallback(
