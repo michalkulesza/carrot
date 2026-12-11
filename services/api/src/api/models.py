@@ -892,38 +892,6 @@ class ShoppingListReorderRequest(BaseModel):
     category_orders: dict[ShoppingCategory, list[uuid.UUID]]
 
 
-class ShoppingItemEvent(Base):
-    """Append-only log of items added to / bought from the shopping list (powers "Buy again")."""
-
-    __tablename__ = "shopping_item_events"
-    __table_args__ = (
-        UniqueConstraint("item_id", "kind", name="uq_shopping_item_events_item_kind"),
-        Index("ix_shopping_item_events_household_created", "household_id", "created_at"),
-    )
-
-    id: Mapped[uuid.UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    household_id: Mapped[uuid.UUID] = mapped_column(
-        PG_UUID(as_uuid=True), ForeignKey("households.id", ondelete="CASCADE"), nullable=False
-    )
-    user_id: Mapped[uuid.UUID] = mapped_column(
-        PG_UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
-    )
-    item_id: Mapped[uuid.UUID] = mapped_column(PG_UUID(as_uuid=True), nullable=False)
-    name_key: Mapped[str] = mapped_column(String(200), nullable=False)
-    display_name: Mapped[str] = mapped_column(String(200), nullable=False)
-    category: Mapped[str] = mapped_column(String(32), nullable=False)
-    kind: Mapped[str] = mapped_column(String(16), nullable=False)
-    created_at: Mapped[datetime] = mapped_column(
-        DateTime(timezone=True), nullable=False, server_default=func.now()
-    )
-
-
-class BuyAgainSuggestionOut(BaseModel):
-    name: str
-    category: ShoppingCategory
-    count: int
-
-
 # ── Background Import Jobs ─────────────────────────────────────────────────────
 
 class ImportJobStatus(StrEnum):

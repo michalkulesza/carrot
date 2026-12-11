@@ -2,7 +2,6 @@ from fastapi import APIRouter
 
 from api.routes.shopping_list import (
     add_items,
-    buy_again,
     clear_completed,
     delete_item,
     list_items,
@@ -14,12 +13,11 @@ from api.routes.shopping_list import (
 
 router = APIRouter(tags=["shopping-list"])
 
-# Registration order matters: /stream, /presence, /order, /buy-again and /completed must come before /{item_id}.
+# Registration order matters: /stream, /presence, /order and /completed must come before /{item_id}.
 _ENDPOINT_MODULES = (
     list_items,
     stream,
     add_items,
-    buy_again,
     update_presence,
     reorder_items,
     update_item,

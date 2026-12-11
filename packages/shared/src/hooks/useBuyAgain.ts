@@ -41,6 +41,8 @@ export const useBuyAgain = ({ items, onAdd, enabled = true }: UseBuyAgainOptions
     queryFn: () => api.getBuyAgain(BUY_AGAIN_FETCH),
     enabled,
     staleTime: 30_000,
+    // Optional extra: a failing endpoint just hides the card, no retry storm.
+    retry: false,
     refetchOnWindowFocus: true,
   })
 

@@ -63,7 +63,6 @@ export const HouseholdProvider = ({ children }: { children: ReactNode }) => {
     void qc.invalidateQueries({ queryKey: ['recipes', 'stats'] })
     void qc.invalidateQueries({ queryKey: ['preferences'] })
     void qc.invalidateQueries({ queryKey: ['mealPlan'] })
-    void qc.invalidateQueries({ queryKey: ['shopping-list'] })
   }, [userId, activeHouseholdId, qc])
 
   const switchHousehold = useCallback(async (id: string | null) => {

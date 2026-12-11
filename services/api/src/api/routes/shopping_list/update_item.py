@@ -11,12 +11,7 @@ from api.models import ShoppingListItem, ShoppingListItemOut, ShoppingListItemUp
 from api.routes.context import get_active_household_id
 from api.shopping_list_order import tick_item, untick_item
 from api.users import User, current_active_user
-from api.services.shopping_list import (
-    _scope_filter,
-    record_shopping_events,
-    shopping_list_scope,
-    shopping_list_snapshot,
-)
+from api.services.shopping_list import _scope_filter, shopping_list_scope, shopping_list_snapshot
 
 
 router = APIRouter()
@@ -61,9 +56,6 @@ async def update_item(
         if body.completed != item.completed:
             if body.completed:
                 tick_item(item, category_items)
-                await record_shopping_events(
-                    session, household_id=household_id, user_id=user.id, items=[item], kind="bought"
-                )
             else:
                 untick_item(item, category_items)
 
