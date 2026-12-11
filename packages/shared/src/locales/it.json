@@ -886,17 +886,6 @@
       },
       "mainProtein": "Proteina principale",
       "baseLabel": "Base",
-      "ai": "IA",
-      "aiHint": "Stimato dall'IA in base ai tuoi piatti",
-      "tip": {
-        "noPlans": "Pianifica qualche pasto e i tuoi consigli compariranno qui.",
-        "rareProteinSuggest": "{{protein}} solo {{count}}× in questo periodo. Prova <recipes/> dalle tue ricette.",
-        "carbDominance": "{{carb}} {{count}}× contro {{otherCarb}} {{otherCount}}×.",
-        "takeawayRate": "Cibo da asporto circa una volta a settimana.",
-        "topRecipe": "Piatti diversi pianificati: {{dishes}}. In testa: <recipes/> ({{count}}×).",
-        "missingProtein": "{{protein}} {{count}}×, niente pesce questa settimana.",
-        "planningGap": "Hai pianificato {{planned}} giorni su {{total}}."
-      },
       "switchDayHint": "Clicca su un altro giorno per cambiare",
       "countSort": "{{count}} ricette · {{sort}}",
       "clear": "Cancella",

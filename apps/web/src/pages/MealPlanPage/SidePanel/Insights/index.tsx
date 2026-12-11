@@ -6,7 +6,6 @@ import {
   type InsightPeriod,
 } from '@carrot/shared/types'
 import { useHousehold } from '../../../../context/HouseholdContext'
-import { useRouteNavigation } from '../../../../routing/RouteNavigationContext'
 import BarList from './BarList'
 import DayStrip from './DayStrip'
 import InsightsError from './InsightsError'
@@ -14,7 +13,6 @@ import InsightsSkeleton from './InsightsSkeleton'
 import PeriodControl from './PeriodControl'
 import SectionLabel from './SectionLabel'
 import StatTile from './StatTile'
-import TipCard from './TipCard'
 import { parseStrip, toBarItems } from './insightsView'
 
 interface InsightsPanelProps {
@@ -24,7 +22,6 @@ interface InsightsPanelProps {
 const InsightsPanel = ({ householdName }: InsightsPanelProps) => {
   const { t } = useTranslation()
   const { activeHouseholdId } = useHousehold()
-  const { openRecipe } = useRouteNavigation()
   const [period, setPeriod] = useState<InsightPeriod>(DEFAULT_INSIGHT_PERIOD)
   const { insights, isPending, error, refetch } = useMealPlanInsights(
     activeHouseholdId ?? null
@@ -84,23 +81,17 @@ const InsightsPanel = ({ householdName }: InsightsPanelProps) => {
 
               {proteinItems.length > 0 && (
                 <section>
-                  <SectionLabel ai>
-                    {t('mealPlan.panel.mainProtein')}
-                  </SectionLabel>
+                  <SectionLabel>{t('mealPlan.panel.mainProtein')}</SectionLabel>
                   <BarList items={proteinItems} fillClass="bg-action" />
                 </section>
               )}
 
               {carbItems.length > 0 && (
                 <section>
-                  <SectionLabel ai>
-                    {t('mealPlan.panel.baseLabel')}
-                  </SectionLabel>
+                  <SectionLabel>{t('mealPlan.panel.baseLabel')}</SectionLabel>
                   <BarList items={carbItems} fillClass="bg-action-ink" />
                 </section>
               )}
-
-              {data.tip && <TipCard tip={data.tip} onOpenRecipe={openRecipe} />}
             </>
           )}
         </>

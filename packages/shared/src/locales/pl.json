@@ -932,17 +932,6 @@
       },
       "mainProtein": "Główne białko",
       "baseLabel": "Baza",
-      "ai": "AI",
-      "aiHint": "Oszacowane przez AI na podstawie Twoich dań",
-      "tip": {
-        "noPlans": "Zaplanuj kilka posiłków, a wskazówki pojawią się tutaj.",
-        "rareProteinSuggest": "{{protein}} tylko {{count}}× w tym okresie. Wypróbuj <recipes/> ze swoich przepisów.",
-        "carbDominance": "{{carb}} {{count}}× vs {{otherCarb}} {{otherCount}}×.",
-        "takeawayRate": "Jedzenie na wynos mniej więcej raz w tygodniu.",
-        "topRecipe": "Zaplanowane różne dania: {{dishes}}. Na szczycie: <recipes/> ({{count}}×).",
-        "missingProtein": "{{protein}} {{count}}×, w tym tygodniu bez ryby.",
-        "planningGap": "Zaplanowano {{planned}} z {{total}} dni."
-      },
       "switchDayHint": "Kliknij inny dzień, aby przełączyć",
       "countSort": "{{count}} przepisów · {{sort}}",
       "clear": "Wyczyść",

@@ -883,17 +883,6 @@
       },
       "mainProtein": "Haupteiweiß",
       "baseLabel": "Basis",
-      "ai": "KI",
-      "aiHint": "Von der KI aus deinen Gerichten geschätzt",
-      "tip": {
-        "noPlans": "Plane ein paar Mahlzeiten, dann erscheinen hier deine Tipps.",
-        "rareProteinSuggest": "{{protein}} nur {{count}}× in diesem Zeitraum. Probiere <recipes/> aus deinen Rezepten.",
-        "carbDominance": "{{carb}} {{count}}× vs. {{otherCarb}} {{otherCount}}×.",
-        "takeawayRate": "Essen zum Mitnehmen etwa einmal pro Woche.",
-        "topRecipe": "Verschiedene geplante Gerichte: {{dishes}}. Spitzenreiter: <recipes/> ({{count}}×).",
-        "missingProtein": "{{protein}} {{count}}×, diese Woche kein Fisch.",
-        "planningGap": "Du hast {{planned}} von {{total}} Tagen geplant."
-      },
       "switchDayHint": "Klicke auf einen anderen Tag, um zu wechseln",
       "countSort": "{{count}} Rezepte · {{sort}}",
       "clear": "Zurücksetzen",

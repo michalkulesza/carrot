@@ -30,20 +30,3 @@ test('toBarItems labels slugs and keeps API order and counts', () => {
   ])
   assert.deepEqual(view.toBarItems([], (s) => s), [])
 })
-
-test('resolveTipValues translates only slug-valued keys', () => {
-  const label = (group, slug) => `${group}:${slug}`
-  assert.deepEqual(
-    view.resolveTipValues(
-      { protein: 'fish', carb: 'pasta', otherCarb: 'potatoes', otherCount: 4, count: 1 },
-      label
-    ),
-    {
-      protein: 'protein:fish',
-      carb: 'carb:pasta',
-      otherCarb: 'carb:potatoes',
-      otherCount: 4,
-      count: 1,
-    }
-  )
-})

@@ -883,17 +883,6 @@
       },
       "mainProtein": "Main protein",
       "baseLabel": "Base",
-      "ai": "AI",
-      "aiHint": "Estimated by AI from your dishes",
-      "tip": {
-        "noPlans": "Plan a few meals and your tips show up here.",
-        "rareProteinSuggest": "{{protein}} only {{count}}× in this period. Try <recipes/> from your recipes.",
-        "carbDominance": "{{carb}} {{count}}× vs {{otherCarb}} {{otherCount}}×.",
-        "takeawayRate": "Takeaway about once a week.",
-        "topRecipe": "Different dishes planned: {{dishes}}. Top: <recipes/> ({{count}}×).",
-        "missingProtein": "{{protein}} {{count}}×, no fish this week.",
-        "planningGap": "You planned {{planned}} of {{total}} days."
-      },
       "switchDayHint": "Click another day to switch",
       "countSort": "{{count}} recipes · {{sort}}",
       "clear": "Clear",
