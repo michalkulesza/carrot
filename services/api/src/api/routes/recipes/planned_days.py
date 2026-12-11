@@ -9,7 +9,7 @@ from api.database import get_async_session
 from api.models import MealPlanEntry, MAX_BULK_RECIPE_IDS
 from api.routes.context import get_active_household_id
 from api.users import User, current_active_user
-from api.routes.recipes.common import _parse_cook_counts_today
+from api.routes.dates import parse_client_today
 
 router = APIRouter()
 
@@ -47,7 +47,7 @@ async def recipe_planned_days(
     household_id: uuid.UUID = Depends(get_active_household_id),
 ) -> dict[str, int]:
     recipe_ids = _parse_recipe_ids(ids)
-    from_date = _parse_cook_counts_today(from_, datetime.now(timezone.utc).date())
+    from_date = parse_client_today(from_, datetime.now(timezone.utc).date())
     if not recipe_ids:
         return {}
 

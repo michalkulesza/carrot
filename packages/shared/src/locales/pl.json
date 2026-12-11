@@ -934,28 +934,14 @@
       "baseLabel": "Baza",
       "ai": "AI",
       "aiHint": "Oszacowane przez AI na podstawie Twoich dań",
-      "protein": {
-        "chicken": "Kurczak",
-        "beef": "Wołowina",
-        "veggie": "Wegetariańskie",
-        "pork": "Wieprzowina",
-        "fish": "Ryby",
-        "eggs": "Jajka"
-      },
-      "base": {
-        "pasta": "Makaron",
-        "rice": "Ryż",
-        "potato": "Ziemniaki",
-        "bread": "Chleb",
-        "noodles": "Kluski"
-      },
-      "fishOnceNote": "Ryby raz w 30 dni",
       "tip": {
-        "7d": "Dwa razy kurczak, w tym tygodniu bez ryb.",
-        "30d": "Makaron {{pasta}}× vs ziemniaki {{potato}}×. Ryby tylko raz — {{recipe}} jest w Twoich przepisach.",
-        "3m": "Ryby to Twoje najrzadsze białko w tym kwartale ({{count}}×).",
-        "6m": "Jedzenie na wynos mniej więcej raz w tygodniu. Makaron prowadzi w każdym miesiącu.",
-        "12m": "W tym roku ugotowano {{dishes}} różnych dań. Najczęściej: {{recipe}} ({{count}}×)."
+        "noPlans": "Zaplanuj kilka posiłków, a wskazówki pojawią się tutaj.",
+        "rareProteinSuggest": "{{protein}} tylko {{count}}× w tym okresie. Wypróbuj <recipes/> ze swoich przepisów.",
+        "carbDominance": "{{carb}} {{count}}× vs {{otherCarb}} {{otherCount}}×.",
+        "takeawayRate": "Jedzenie na wynos mniej więcej raz w tygodniu.",
+        "topRecipe": "Zaplanowane różne dania: {{dishes}}. Na szczycie: <recipes/> ({{count}}×).",
+        "missingProtein": "{{protein}} {{count}}×, w tym tygodniu bez ryby.",
+        "planningGap": "Zaplanowano {{planned}} z {{total}} dni."
       },
       "switchDayHint": "Kliknij inny dzień, aby przełączyć",
       "countSort": "{{count}} przepisów · {{sort}}",
@@ -963,7 +949,10 @@
       "showCount": "Pokaż {{count}}",
       "addRecipe": "Dodaj {{title}}",
       "noMatch": "Brak pasujących przepisów.",
-      "clearFilters": "Wyczyść filtry"
+      "clearFilters": "Wyczyść filtry",
+      "empty": "Zaplanuj kilka posiłków, a statystyki pojawią się tutaj.",
+      "loadError": "Nie udało się wczytać statystyk.",
+      "retry": "Spróbuj ponownie"
     }
   },
   "households": {

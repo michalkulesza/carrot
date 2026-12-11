@@ -888,28 +888,14 @@
       "baseLabel": "Base",
       "ai": "IA",
       "aiHint": "Estimé par l'IA à partir de vos plats",
-      "protein": {
-        "chicken": "Poulet",
-        "beef": "Bœuf",
-        "veggie": "Végétarien",
-        "pork": "Porc",
-        "fish": "Poisson",
-        "eggs": "Œufs"
-      },
-      "base": {
-        "pasta": "Pâtes",
-        "rice": "Riz",
-        "potato": "Pommes de terre",
-        "bread": "Pain",
-        "noodles": "Nouilles"
-      },
-      "fishOnceNote": "Poisson une fois en 30 jours",
       "tip": {
-        "7d": "Poulet deux fois, pas de poisson cette semaine.",
-        "30d": "Pâtes {{pasta}}× contre pommes de terre {{potato}}×. Poisson une seule fois — {{recipe}} est dans vos recettes.",
-        "3m": "Le poisson est votre protéine la plus rare ce trimestre ({{count}}×).",
-        "6m": "Plat à emporter environ une fois par semaine. Les pâtes dominent chaque mois.",
-        "12m": "Vous avez cuisiné {{dishes}} plats différents cette année. Top : {{recipe}} ({{count}}×)."
+        "noPlans": "Planifiez quelques repas et vos conseils apparaîtront ici.",
+        "rareProteinSuggest": "{{protein}} seulement {{count}}× sur cette période. Essayez <recipes/> parmi vos recettes.",
+        "carbDominance": "{{carb}} {{count}}× contre {{otherCarb}} {{otherCount}}×.",
+        "takeawayRate": "Repas à emporter environ une fois par semaine.",
+        "topRecipe": "Plats différents planifiés : {{dishes}}. En tête : <recipes/> ({{count}}×).",
+        "missingProtein": "{{protein}} {{count}}×, pas de poisson cette semaine.",
+        "planningGap": "Vous avez planifié {{planned}} jours sur {{total}}."
       },
       "switchDayHint": "Cliquez sur un autre jour pour changer",
       "countSort": "{{count}} recettes · {{sort}}",
@@ -917,7 +903,10 @@
       "showCount": "Afficher {{count}}",
       "addRecipe": "Ajouter {{title}}",
       "noMatch": "Aucune recette ne correspond.",
-      "clearFilters": "Effacer les filtres"
+      "clearFilters": "Effacer les filtres",
+      "empty": "Planifiez quelques repas et vos statistiques apparaîtront ici.",
+      "loadError": "Impossible de charger vos statistiques.",
+      "retry": "Réessayer"
     }
   },
   "households": {

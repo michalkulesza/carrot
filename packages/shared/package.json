@@ -17,6 +17,7 @@
     "./hooks/useNextMealPlanEntry": "./src/hooks/useNextMealPlanEntry.ts",
     "./hooks/useNextMealPlanDay": "./src/hooks/useNextMealPlanDay.ts",
     "./hooks/useCookCounts": "./src/hooks/useCookCounts.ts",
+    "./hooks/useMealPlanInsights": "./src/hooks/useMealPlanInsights.ts",
     "./hooks/useRecipePlannedDays": "./src/hooks/useRecipePlannedDays.ts",
     "./hooks/useTodayIso": "./src/hooks/useTodayIso.ts",
     "./hooks/usePreferences": "./src/hooks/usePreferences.ts",

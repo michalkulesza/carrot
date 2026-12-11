@@ -888,28 +888,14 @@
       "baseLabel": "Base",
       "ai": "IA",
       "aiHint": "Estimado por la IA a partir de tus platos",
-      "protein": {
-        "chicken": "Pollo",
-        "beef": "Ternera",
-        "veggie": "Vegetariano",
-        "pork": "Cerdo",
-        "fish": "Pescado",
-        "eggs": "Huevos"
-      },
-      "base": {
-        "pasta": "Pasta",
-        "rice": "Arroz",
-        "potato": "Patata",
-        "bread": "Pan",
-        "noodles": "Fideos"
-      },
-      "fishOnceNote": "Pescado una vez en 30 días",
       "tip": {
-        "7d": "Pollo dos veces, sin pescado esta semana.",
-        "30d": "Pasta {{pasta}}× frente a patata {{potato}}×. Pescado solo una vez — {{recipe}} está en tus recetas.",
-        "3m": "El pescado es tu proteína menos frecuente este trimestre ({{count}}×).",
-        "6m": "Comida para llevar casi una vez por semana. La pasta lidera cada mes.",
-        "12m": "Has cocinado {{dishes}} platos distintos este año. El más repetido: {{recipe}} ({{count}}×)."
+        "noPlans": "Planifica unas comidas y tus consejos aparecerán aquí.",
+        "rareProteinSuggest": "{{protein}} solo {{count}}× en este periodo. Prueba <recipes/> de tus recetas.",
+        "carbDominance": "{{carb}} {{count}}× frente a {{otherCarb}} {{otherCount}}×.",
+        "takeawayRate": "Comida para llevar más o menos una vez por semana.",
+        "topRecipe": "Platos distintos planificados: {{dishes}}. El primero: <recipes/> ({{count}}×).",
+        "missingProtein": "{{protein}} {{count}}×, sin pescado esta semana.",
+        "planningGap": "Has planificado {{planned}} de {{total}} días."
       },
       "switchDayHint": "Haz clic en otro día para cambiar",
       "countSort": "{{count}} recetas · {{sort}}",
@@ -917,7 +903,10 @@
       "showCount": "Mostrar {{count}}",
       "addRecipe": "Añadir {{title}}",
       "noMatch": "Ninguna receta coincide.",
-      "clearFilters": "Borrar filtros"
+      "clearFilters": "Borrar filtros",
+      "empty": "Planifica unas comidas y tus estadísticas aparecerán aquí.",
+      "loadError": "No se pudieron cargar tus estadísticas.",
+      "retry": "Reintentar"
     }
   },
   "households": {

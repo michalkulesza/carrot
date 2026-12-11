@@ -4,6 +4,7 @@ from api.routes.meal_plan import (
     add_entries,
     delete_entry,
     delete_entry_by_id,
+    insights,
     list_month,
     move_entry,
     move_entry_by_id,
@@ -19,6 +20,7 @@ router = APIRouter(tags=["meal-plan"])
 _ENDPOINT_MODULES = (
     list_month,
     next_entry,
+    insights,
     next_day,
     stream,
     add_entries,

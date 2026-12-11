@@ -8,7 +8,7 @@ from fastapi import HTTPException
 from sqlalchemy.dialects import postgresql
 
 from api.routes.recipes import router
-from api.routes.recipes.common import _parse_cook_counts_today
+from api.routes.dates import parse_client_today
 from api.routes.recipes.cook_counts import _cook_counts_statement, recipe_cook_counts
 
 SERVER_TODAY = date(2026, 7, 14)
@@ -64,7 +64,7 @@ async def test_route_returns_counts_keyed_by_recipe_id() -> None:
 @pytest.mark.parametrize("value", ["20260714", "2026-7-14", "2026-02-30", "not-a-date", ""])
 def test_rejects_malformed_today(value: str) -> None:
     with pytest.raises(HTTPException) as exc_info:
-        _parse_cook_counts_today(value, SERVER_TODAY)
+        parse_client_today(value, SERVER_TODAY)
 
     assert exc_info.value.status_code == 400
 
@@ -74,7 +74,7 @@ def test_rejects_today_far_from_server_date(offset: int) -> None:
     value = (SERVER_TODAY + timedelta(days=offset)).isoformat()
 
     with pytest.raises(HTTPException) as exc_info:
-        _parse_cook_counts_today(value, SERVER_TODAY)
+        parse_client_today(value, SERVER_TODAY)
 
     assert exc_info.value.status_code == 400
 
@@ -83,7 +83,7 @@ def test_rejects_today_far_from_server_date(offset: int) -> None:
 def test_accepts_today_within_one_day(offset: int) -> None:
     expected = SERVER_TODAY + timedelta(days=offset)
 
-    assert _parse_cook_counts_today(expected.isoformat(), SERVER_TODAY) == expected
+    assert parse_client_today(expected.isoformat(), SERVER_TODAY) == expected
 
 
 def test_route_is_not_shadowed_by_recipe_id_route() -> None:

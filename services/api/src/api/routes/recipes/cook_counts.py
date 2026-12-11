@@ -9,7 +9,7 @@ from api.database import get_async_session
 from api.models import MealPlanEntry
 from api.routes.context import get_active_household_id
 from api.users import User, current_active_user
-from api.routes.recipes.common import _parse_cook_counts_today
+from api.routes.dates import parse_client_today
 
 router = APIRouter()
 
@@ -33,7 +33,7 @@ async def recipe_cook_counts(
     session: AsyncSession = Depends(get_async_session),
     household_id: uuid.UUID = Depends(get_active_household_id),
 ) -> dict[str, int]:
-    parsed_today = _parse_cook_counts_today(today, datetime.now(timezone.utc).date())
+    parsed_today = parse_client_today(today, datetime.now(timezone.utc).date())
     result = await session.execute(_cook_counts_statement(household_id, parsed_today))
 
     return {str(recipe_id): count for recipe_id, count in result.all() if count > 0}

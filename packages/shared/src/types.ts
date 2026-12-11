@@ -429,6 +429,37 @@ export interface RecipeStats {
 
 export type CookCounts = Record<string, number>
 
+export const INSIGHT_PERIODS = ['7d', '30d', '3m', '6m', '12m'] as const
+export type InsightPeriod = (typeof INSIGHT_PERIODS)[number]
+export const DEFAULT_INSIGHT_PERIOD: InsightPeriod = '30d'
+
+export interface InsightCount {
+  slug: string
+  count: number
+}
+
+export interface InsightTip {
+  key: string
+  values: Record<string, string | number>
+  recipes: { id: string; title: string }[]
+}
+
+export interface InsightPeriodStats {
+  days_total: number
+  days_planned: number
+  different_dishes: number
+  takeaways: number
+  /** One char per day, oldest to today: r = recipe, q = quick meal, n = nothing. */
+  strip: string | null
+  protein: InsightCount[]
+  carb: InsightCount[]
+  tip: InsightTip | null
+}
+
+export interface MealPlanInsights {
+  periods: Record<InsightPeriod, InsightPeriodStats>
+}
+
 export type RecipePlannedDays = Record<string, number>
 
 export interface MealPlanEntry {

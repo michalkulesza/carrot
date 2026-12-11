@@ -2,6 +2,7 @@ import type {
   MealPlanEntry,
   MealPlanItemInput,
   CookCounts,
+  MealPlanInsights,
   RecipePlannedDays,
 } from "../types";
 import type { ApiCore } from "./core";
@@ -42,6 +43,16 @@ export const createMealPlanApi = (
     );
     if (!res.ok) throw new ApiError("Failed to load cook counts", res.status);
     return res.json() as Promise<CookCounts>;
+  };
+
+  const getMealPlanInsights = async (
+    today: string,
+  ): Promise<MealPlanInsights> => {
+    const res = await apiFetch(
+      `/api/meal-plan/insights?today=${encodeURIComponent(today)}`,
+    );
+    if (!res.ok) throw new ApiError("Failed to load meal plan insights", res.status);
+    return res.json() as Promise<MealPlanInsights>;
   };
 
   const getRecipePlannedDays = async (
@@ -105,6 +116,7 @@ export const createMealPlanApi = (
     getNextMealPlanEntry,
     getNextMealPlanDay,
     getCookCounts,
+    getMealPlanInsights,
     getRecipePlannedDays,
     addMealPlanEntries,
     deleteMealPlanEntryById,

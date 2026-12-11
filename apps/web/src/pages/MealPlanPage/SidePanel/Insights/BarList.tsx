@@ -2,7 +2,6 @@ export interface BarItem {
   key: string
   label: string
   count: number
-  note?: string
 }
 
 interface BarListProps {
@@ -31,11 +30,6 @@ const BarList = ({ items, fillClass }: BarListProps) => {
               {item.count}
             </span>
           </div>
-          {item.note && (
-            <p className="mt-0.5 pl-[100px] text-[11.5px] text-ink-tertiary">
-              {item.note}
-            </p>
-          )}
         </li>
       ))}
     </ul>

@@ -885,28 +885,14 @@
       "baseLabel": "Basis",
       "ai": "KI",
       "aiHint": "Von der KI aus deinen Gerichten geschätzt",
-      "protein": {
-        "chicken": "Hähnchen",
-        "beef": "Rind",
-        "veggie": "Vegetarisch",
-        "pork": "Schwein",
-        "fish": "Fisch",
-        "eggs": "Eier"
-      },
-      "base": {
-        "pasta": "Pasta",
-        "rice": "Reis",
-        "potato": "Kartoffeln",
-        "bread": "Brot",
-        "noodles": "Nudeln"
-      },
-      "fishOnceNote": "Fisch einmal in 30 Tagen",
       "tip": {
-        "7d": "Zweimal Hähnchen, diese Woche kein Fisch.",
-        "30d": "Pasta {{pasta}}× vs. Kartoffeln {{potato}}×. Fisch nur einmal — {{recipe}} ist in deinen Rezepten.",
-        "3m": "Fisch ist dein seltenstes Eiweiß in diesem Quartal ({{count}}×).",
-        "6m": "Etwa einmal pro Woche Essen zum Mitnehmen. Pasta führt in jedem Monat.",
-        "12m": "Du hast dieses Jahr {{dishes}} verschiedene Gerichte gekocht. Top: {{recipe}} ({{count}}×)."
+        "noPlans": "Plane ein paar Mahlzeiten, dann erscheinen hier deine Tipps.",
+        "rareProteinSuggest": "{{protein}} nur {{count}}× in diesem Zeitraum. Probiere <recipes/> aus deinen Rezepten.",
+        "carbDominance": "{{carb}} {{count}}× vs. {{otherCarb}} {{otherCount}}×.",
+        "takeawayRate": "Essen zum Mitnehmen etwa einmal pro Woche.",
+        "topRecipe": "Verschiedene geplante Gerichte: {{dishes}}. Spitzenreiter: <recipes/> ({{count}}×).",
+        "missingProtein": "{{protein}} {{count}}×, diese Woche kein Fisch.",
+        "planningGap": "Du hast {{planned}} von {{total}} Tagen geplant."
       },
       "switchDayHint": "Klicke auf einen anderen Tag, um zu wechseln",
       "countSort": "{{count}} Rezepte · {{sort}}",
@@ -914,7 +900,10 @@
       "showCount": "{{count}} anzeigen",
       "addRecipe": "{{title}} hinzufügen",
       "noMatch": "Keine passenden Rezepte.",
-      "clearFilters": "Filter zurücksetzen"
+      "clearFilters": "Filter zurücksetzen",
+      "empty": "Plane ein paar Mahlzeiten, dann erscheinen hier deine Statistiken.",
+      "loadError": "Statistiken konnten nicht geladen werden.",
+      "retry": "Erneut versuchen"
     }
   },
   "households": {

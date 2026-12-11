@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { INSIGHT_PERIODS, type InsightPeriod } from './placeholderInsights'
+import { INSIGHT_PERIODS, type InsightPeriod } from '@carrot/shared/types'
 
 interface PeriodControlProps {
   value: InsightPeriod

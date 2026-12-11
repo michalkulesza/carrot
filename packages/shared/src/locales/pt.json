@@ -888,28 +888,14 @@
       "baseLabel": "Base",
       "ai": "IA",
       "aiHint": "Estimado pela IA a partir dos teus pratos",
-      "protein": {
-        "chicken": "Frango",
-        "beef": "Vaca",
-        "veggie": "Vegetariano",
-        "pork": "Porco",
-        "fish": "Peixe",
-        "eggs": "Ovos"
-      },
-      "base": {
-        "pasta": "Massa",
-        "rice": "Arroz",
-        "potato": "Batata",
-        "bread": "Pão",
-        "noodles": "Noodles"
-      },
-      "fishOnceNote": "Peixe uma vez em 30 dias",
       "tip": {
-        "7d": "Frango duas vezes, sem peixe esta semana.",
-        "30d": "Massa {{pasta}}× contra batata {{potato}}×. Peixe só uma vez — {{recipe}} está nas tuas receitas.",
-        "3m": "O peixe é a tua proteína mais rara este trimestre ({{count}}×).",
-        "6m": "Takeaway cerca de uma vez por semana. A massa lidera todos os meses.",
-        "12m": "Cozinhaste {{dishes}} pratos diferentes este ano. O principal: {{recipe}} ({{count}}×)."
+        "noPlans": "Planeie algumas refeições e as suas dicas aparecerão aqui.",
+        "rareProteinSuggest": "{{protein}} apenas {{count}}× neste período. Experimente <recipes/> das suas receitas.",
+        "carbDominance": "{{carb}} {{count}}× contra {{otherCarb}} {{otherCount}}×.",
+        "takeawayRate": "Comida para levar cerca de uma vez por semana.",
+        "topRecipe": "Pratos diferentes planeados: {{dishes}}. Em primeiro: <recipes/> ({{count}}×).",
+        "missingProtein": "{{protein}} {{count}}×, sem peixe esta semana.",
+        "planningGap": "Planeou {{planned}} de {{total}} dias."
       },
       "switchDayHint": "Clica noutro dia para mudar",
       "countSort": "{{count}} receitas · {{sort}}",
@@ -917,7 +903,10 @@
       "showCount": "Mostrar {{count}}",
       "addRecipe": "Adicionar {{title}}",
       "noMatch": "Nenhuma receita corresponde.",
-      "clearFilters": "Limpar filtros"
+      "clearFilters": "Limpar filtros",
+      "empty": "Planeie algumas refeições e as suas estatísticas aparecerão aqui.",
+      "loadError": "Não foi possível carregar as suas estatísticas.",
+      "retry": "Tentar novamente"
     }
   },
   "households": {

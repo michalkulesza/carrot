@@ -1,18 +1,21 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import BarList, { type BarItem } from './BarList'
-import DayStrip from './DayStrip'
+import { useMealPlanInsights } from '@carrot/shared/hooks/useMealPlanInsights'
 import {
-  BASE_KEYS,
   DEFAULT_INSIGHT_PERIOD,
-  PLACEHOLDER_INSIGHTS,
-  PROTEIN_KEYS,
   type InsightPeriod,
-} from './placeholderInsights'
+} from '@carrot/shared/types'
+import { useHousehold } from '../../../../context/HouseholdContext'
+import { useRouteNavigation } from '../../../../routing/RouteNavigationContext'
+import BarList from './BarList'
+import DayStrip from './DayStrip'
+import InsightsError from './InsightsError'
+import InsightsSkeleton from './InsightsSkeleton'
 import PeriodControl from './PeriodControl'
 import SectionLabel from './SectionLabel'
 import StatTile from './StatTile'
 import TipCard from './TipCard'
+import { parseStrip, toBarItems } from './insightsView'
 
 interface InsightsPanelProps {
   householdName: string
@@ -20,20 +23,21 @@ interface InsightsPanelProps {
 
 const InsightsPanel = ({ householdName }: InsightsPanelProps) => {
   const { t } = useTranslation()
+  const { activeHouseholdId } = useHousehold()
+  const { openRecipe } = useRouteNavigation()
   const [period, setPeriod] = useState<InsightPeriod>(DEFAULT_INSIGHT_PERIOD)
-  const data = PLACEHOLDER_INSIGHTS[period]
-
-  const proteinItems: BarItem[] = PROTEIN_KEYS.map((key) => ({
-    key,
-    label: t(`mealPlan.panel.protein.${key}`),
-    count: data.protein[key],
-    note: data.proteinNotes?.[key] ? t(data.proteinNotes[key]) : undefined,
-  }))
-  const baseItems: BarItem[] = BASE_KEYS.map((key) => ({
-    key,
-    label: t(`mealPlan.panel.base.${key}`),
-    count: data.base[key],
-  }))
+  const { insights, isPending, error, refetch } = useMealPlanInsights(
+    activeHouseholdId ?? null
+  )
+  const data = insights?.periods[period]
+  const strip = data ? parseStrip(data.strip) : null
+  const isEmpty = data?.days_planned === 0
+  const proteinItems = toBarItems(data?.protein ?? [], (slug) =>
+    t(`taxonomy.protein.${slug}`, { defaultValue: slug })
+  )
+  const carbItems = toBarItems(data?.carb ?? [], (slug) =>
+    t(`taxonomy.carb.${slug}`, { defaultValue: slug })
+  )
 
   return (
     <div className="flex flex-col gap-4">
@@ -50,34 +54,57 @@ const InsightsPanel = ({ householdName }: InsightsPanelProps) => {
 
       <PeriodControl value={period} onChange={setPeriod} />
 
-      <div className="flex gap-2">
-        <StatTile
-          value={`${data.daysPlanned}/${data.daysTotal}`}
-          label={t('mealPlan.panel.stat.daysPlanned')}
-        />
-        <StatTile
-          value={String(data.differentDishes)}
-          label={t('mealPlan.panel.stat.differentDishes')}
-        />
-        <StatTile
-          value={String(data.takeaways)}
-          label={t('mealPlan.panel.stat.takeaways')}
-        />
-      </div>
+      {error && !data && <InsightsError onRetry={() => void refetch()} />}
+      {isPending && !error && <InsightsSkeleton />}
 
-      {data.strip && <DayStrip cells={data.strip} />}
+      {data && (
+        <>
+          <div className="flex gap-2">
+            <StatTile
+              value={`${data.days_planned}/${data.days_total}`}
+              label={t('mealPlan.panel.stat.daysPlanned')}
+            />
+            <StatTile
+              value={String(data.different_dishes)}
+              label={t('mealPlan.panel.stat.differentDishes')}
+            />
+            <StatTile
+              value={String(data.takeaways)}
+              label={t('mealPlan.panel.stat.takeaways')}
+            />
+          </div>
 
-      <section>
-        <SectionLabel ai>{t('mealPlan.panel.mainProtein')}</SectionLabel>
-        <BarList items={proteinItems} fillClass="bg-action" />
-      </section>
+          {isEmpty ? (
+            <p className="text-[13px] text-ink-secondary">
+              {t('mealPlan.panel.empty')}
+            </p>
+          ) : (
+            <>
+              {strip && <DayStrip cells={strip} />}
 
-      <section>
-        <SectionLabel ai>{t('mealPlan.panel.baseLabel')}</SectionLabel>
-        <BarList items={baseItems} fillClass="bg-action-ink" />
-      </section>
+              {proteinItems.length > 0 && (
+                <section>
+                  <SectionLabel ai>
+                    {t('mealPlan.panel.mainProtein')}
+                  </SectionLabel>
+                  <BarList items={proteinItems} fillClass="bg-action" />
+                </section>
+              )}
 
-      <TipCard text={t(data.tipKey, data.tipValues)} />
+              {carbItems.length > 0 && (
+                <section>
+                  <SectionLabel ai>
+                    {t('mealPlan.panel.baseLabel')}
+                  </SectionLabel>
+                  <BarList items={carbItems} fillClass="bg-action-ink" />
+                </section>
+              )}
+
+              {data.tip && <TipCard tip={data.tip} onOpenRecipe={openRecipe} />}
+            </>
+          )}
+        </>
+      )}
     </div>
   )
 }

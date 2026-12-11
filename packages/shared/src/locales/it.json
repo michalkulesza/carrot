@@ -888,28 +888,14 @@
       "baseLabel": "Base",
       "ai": "IA",
       "aiHint": "Stimato dall'IA in base ai tuoi piatti",
-      "protein": {
-        "chicken": "Pollo",
-        "beef": "Manzo",
-        "veggie": "Vegetariano",
-        "pork": "Maiale",
-        "fish": "Pesce",
-        "eggs": "Uova"
-      },
-      "base": {
-        "pasta": "Pasta",
-        "rice": "Riso",
-        "potato": "Patate",
-        "bread": "Pane",
-        "noodles": "Noodles"
-      },
-      "fishOnceNote": "Pesce una volta in 30 giorni",
       "tip": {
-        "7d": "Pollo due volte, niente pesce questa settimana.",
-        "30d": "Pasta {{pasta}}× contro patate {{potato}}×. Pesce solo una volta — {{recipe}} è tra le tue ricette.",
-        "3m": "Il pesce è la tua proteina più rara di questo trimestre ({{count}}×).",
-        "6m": "Cibo da asporto circa una volta a settimana. La pasta è in testa ogni mese.",
-        "12m": "Quest'anno hai cucinato {{dishes}} piatti diversi. Il primo: {{recipe}} ({{count}}×)."
+        "noPlans": "Pianifica qualche pasto e i tuoi consigli compariranno qui.",
+        "rareProteinSuggest": "{{protein}} solo {{count}}× in questo periodo. Prova <recipes/> dalle tue ricette.",
+        "carbDominance": "{{carb}} {{count}}× contro {{otherCarb}} {{otherCount}}×.",
+        "takeawayRate": "Cibo da asporto circa una volta a settimana.",
+        "topRecipe": "Piatti diversi pianificati: {{dishes}}. In testa: <recipes/> ({{count}}×).",
+        "missingProtein": "{{protein}} {{count}}×, niente pesce questa settimana.",
+        "planningGap": "Hai pianificato {{planned}} giorni su {{total}}."
       },
       "switchDayHint": "Clicca su un altro giorno per cambiare",
       "countSort": "{{count}} ricette · {{sort}}",
@@ -917,7 +903,10 @@
       "showCount": "Mostra {{count}}",
       "addRecipe": "Aggiungi {{title}}",
       "noMatch": "Nessuna ricetta corrisponde.",
-      "clearFilters": "Cancella filtri"
+      "clearFilters": "Cancella filtri",
+      "empty": "Pianifica qualche pasto e le tue statistiche compariranno qui.",
+      "loadError": "Impossibile caricare le statistiche.",
+      "retry": "Riprova"
     }
   },
   "households": {

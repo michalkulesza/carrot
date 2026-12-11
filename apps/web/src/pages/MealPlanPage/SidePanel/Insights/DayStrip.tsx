@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import type { StripCell } from './placeholderInsights'
+import type { StripCell } from './insightsView'
 
 interface DayStripProps {
   cells: readonly StripCell[]

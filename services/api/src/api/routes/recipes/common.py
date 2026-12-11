@@ -1,7 +1,6 @@
 import asyncio
-import re
 import uuid
-from datetime import date as DateType, datetime
+from datetime import datetime
 
 from fastapi import HTTPException
 from sqlalchemy import and_, exists, or_, select
@@ -53,23 +52,6 @@ async def _get_favourite_ids(session: AsyncSession, user_id: uuid.UUID) -> set[u
 
 async def _viewer_allergens(session: AsyncSession, user: User, household_id: uuid.UUID | None = None) -> frozenset[str]:
     return await active_allergens_for(session, user.id, household_id or user.active_household_id)
-
-
-_ISO_DATE_PATTERN = re.compile(r"\d{4}-\d{2}-\d{2}")
-
-
-def _parse_cook_counts_today(value: str, server_today: DateType) -> DateType:
-    if _ISO_DATE_PATTERN.fullmatch(value) is None:
-        raise HTTPException(status_code=400, detail="Invalid date format, use YYYY-MM-DD")
-    try:
-        parsed = DateType.fromisoformat(value)
-    except ValueError:
-        raise HTTPException(status_code=400, detail="Invalid date format, use YYYY-MM-DD")
-
-    if abs((parsed - server_today).days) > 1:
-        raise HTTPException(status_code=400, detail="today is too far from the server date")
-
-    return parsed
 
 
 async def _user_household_ids(session: AsyncSession, user_id: uuid.UUID) -> set[uuid.UUID]:

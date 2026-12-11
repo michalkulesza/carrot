@@ -885,28 +885,14 @@
       "baseLabel": "Base",
       "ai": "AI",
       "aiHint": "Estimated by AI from your dishes",
-      "protein": {
-        "chicken": "Chicken",
-        "beef": "Beef",
-        "veggie": "Veggie",
-        "pork": "Pork",
-        "fish": "Fish",
-        "eggs": "Eggs"
-      },
-      "base": {
-        "pasta": "Pasta",
-        "rice": "Rice",
-        "potato": "Potato",
-        "bread": "Bread",
-        "noodles": "Noodles"
-      },
-      "fishOnceNote": "Fish once in 30 days",
       "tip": {
-        "7d": "Chicken twice, no fish this week.",
-        "30d": "Pasta {{pasta}}× vs potato {{potato}}×. Fish only once — {{recipe}} is in your recipes.",
-        "3m": "Fish is your rarest protein this quarter ({{count}}×).",
-        "6m": "Takeaway about once a week. Pasta leads every month.",
-        "12m": "You cooked {{dishes}} different dishes this year. Top: {{recipe}} ({{count}}×)."
+        "noPlans": "Plan a few meals and your tips show up here.",
+        "rareProteinSuggest": "{{protein}} only {{count}}× in this period. Try <recipes/> from your recipes.",
+        "carbDominance": "{{carb}} {{count}}× vs {{otherCarb}} {{otherCount}}×.",
+        "takeawayRate": "Takeaway about once a week.",
+        "topRecipe": "Different dishes planned: {{dishes}}. Top: <recipes/> ({{count}}×).",
+        "missingProtein": "{{protein}} {{count}}×, no fish this week.",
+        "planningGap": "You planned {{planned}} of {{total}} days."
       },
       "switchDayHint": "Click another day to switch",
       "countSort": "{{count}} recipes · {{sort}}",
@@ -914,7 +900,10 @@
       "showCount": "Show {{count}}",
       "addRecipe": "Add {{title}}",
       "noMatch": "No recipes match.",
-      "clearFilters": "Clear filters"
+      "clearFilters": "Clear filters",
+      "empty": "Plan a few meals and your stats show up here.",
+      "loadError": "Couldn't load your stats.",
+      "retry": "Retry"
     }
   },
   "households": {
