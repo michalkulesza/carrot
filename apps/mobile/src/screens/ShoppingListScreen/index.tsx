@@ -14,7 +14,7 @@ import { useReducedMotion, useSharedValue } from 'react-native-reanimated'
 import { DraxProvider, SortableBoardContainer } from 'react-native-drax'
 import { useShoppingList } from '@carrot/shared/hooks/useShoppingList'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
-import type { ShoppingCategory } from '@carrot/shared/types'
+import type { BuyAgainSuggestion, ShoppingCategory } from '@carrot/shared/types'
 import { SwipeRowCoordinatorContext, useCreateSwipeRowCoordinator } from '../../components/swipeRow'
 import { heavyHaptic, lightHaptic, selectionHaptic } from '../../components/ui/haptics'
 import { useTabScreenInsets } from '../../hooks/useTabScreenInsets'
@@ -22,6 +22,7 @@ import { useScreenLoading } from '../../hooks/useScreenLoading'
 import { useScreenReaderEnabled } from '../../hooks/useScreenReaderEnabled'
 import { useAuth } from '../../context/AuthContext'
 import { createShoppingListItemInput } from '../../utils/uuid'
+import BuyAgainCard from './BuyAgainCard'
 import AisleCard, { type AisleCardHandlers } from './AisleCard'
 import PresenceBar from './PresenceBar'
 import ProgressCard from './ProgressCard'
@@ -313,6 +314,15 @@ const ShoppingListScreen = () => {
     announce(t('shoppingList.itemAddedAnnouncement', { item: text, aisle: aisleNameOf(category) }))
   }, [addItemsAsync, alertSaveFailed, announce, t, aisleNameOf])
 
+  const handleBuyAgainAdd = useCallback((suggestion: BuyAgainSuggestion) => {
+    const input = createShoppingListItemInput(suggestion.name, suggestion.category)
+    freshIdsRef.current.set(input.id, Date.now())
+    return addItemsAsync([input]).catch((error: unknown) => {
+      alertSaveFailed()
+      throw error
+    })
+  }, [addItemsAsync, alertSaveFailed])
+
   const handleEditEnd = useCallback((id: string, initialText: string, nextText: string) => {
     endEdit(id, initialText, nextText)
     resumeEdited(id)
@@ -425,6 +435,7 @@ const ShoppingListScreen = () => {
               canClear={progress.done > 0 && !clearing}
               onClear={handleClear}
             />
+            <BuyAgainCard items={items} instant={instant} onAdd={handleBuyAgainAdd} />
             {displayedAisles.map((aisle) => (
               <AisleCard
                 key={aisle.category}

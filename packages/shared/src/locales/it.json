@@ -956,6 +956,14 @@
     "cancelImport": "Annulla importazione"
   },
   "shoppingList": {
+    "buyAgain": {
+      "title": "Compra di nuovo",
+      "hint": "Quello che compri più spesso. Tocca per aggiungere.",
+      "hintWeb": "Quello che compri più spesso. Fai clic per aggiungere.",
+      "addChip": "Aggiungi {{name}}",
+      "expand": "Mostra i suggerimenti Compra di nuovo",
+      "collapse": "Nascondi i suggerimenti Compra di nuovo"
+    },
     "title": "Lista della spesa",
     "category": "Categoria",
     "categories": {

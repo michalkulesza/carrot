@@ -11,6 +11,7 @@ interface ExpandableProps {
   expanded: boolean
   onToggle: () => void
   accessibilityLabel?: string
+  accessibilityHint?: string
   unclipWhenExpanded?: boolean
   lazy?: boolean
   children?: ReactNode
@@ -26,6 +27,7 @@ const Expandable = ({
   expanded,
   onToggle,
   accessibilityLabel,
+  accessibilityHint,
   unclipWhenExpanded = false,
   lazy = false,
   children,
@@ -76,6 +78,7 @@ const Expandable = ({
         onPress={handleToggle}
         accessibilityRole="button"
         accessibilityLabel={accessibilityLabel}
+        accessibilityHint={accessibilityHint}
         accessibilityState={{ expanded }}
       >
         <View style={styles.header}>

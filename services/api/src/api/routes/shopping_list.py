@@ -21,6 +21,7 @@ from api.models import (
     ShoppingCategory,
 )
 from api.routes.context import get_active_household_id, get_scope_key
+from api.services.shopping_item_events import record_shopping_events
 from api.shopping_list_order import tick_item, untick_item
 from api.users import presence_nickname, User, current_active_user
 
@@ -183,6 +184,9 @@ async def add_items(
         new_items.append(item)
         returned_items.append(item)
 
+    await record_shopping_events(
+        session, household_id=household_id, user_id=user.id, items=new_items, kind="added"
+    )
     await session.commit()
     for item in new_items:
         await session.refresh(item)
@@ -297,6 +301,9 @@ async def update_item(
         if body.completed != item.completed:
             if body.completed:
                 tick_item(item, category_items)
+                await record_shopping_events(
+                    session, household_id=household_id, user_id=user.id, items=[item], kind="bought"
+                )
             else:
                 untick_item(item, category_items)
 

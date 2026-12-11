@@ -34,6 +34,7 @@ from api.routes.proxy import router as proxy_router
 from api.routes.recipes import router as recipes_router
 from api.routes.public_recipes import router as public_recipes_router
 from api.routes.shopping_list import router as shopping_list_router
+from api.routes.shopping_list_buy_again import router as shopping_list_buy_again_router
 from api.routes.signup import router as signup_router
 from api.routes.tags import router as tags_router
 from api import showcase
@@ -345,6 +346,7 @@ app.include_router(preferences_router, prefix="/api")
 app.include_router(proxy_router, prefix="/api")
 app.include_router(recipes_router, prefix="/api")
 app.include_router(public_recipes_router, prefix="/api")
+app.include_router(shopping_list_buy_again_router, prefix="/api")
 app.include_router(shopping_list_router, prefix="/api")
 app.include_router(tags_router, prefix="/api")
 

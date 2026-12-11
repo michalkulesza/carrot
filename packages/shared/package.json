@@ -22,6 +22,7 @@
     "./hooks/useInvitations": "./src/hooks/useInvitations.ts",
     "./hooks/useHouseholdLeaveNotifications": "./src/hooks/useHouseholdLeaveNotifications.ts",
     "./hooks/useMembers": "./src/hooks/useMembers.ts",
+    "./hooks/useBuyAgain": "./src/hooks/useBuyAgain.ts",
     "./hooks/useShoppingList": "./src/hooks/useShoppingList.ts",
     "./hooks/useImportJobs": "./src/hooks/useImportJobs.ts",
     "./hooks/useRelatedRecipes": "./src/hooks/useRelatedRecipes.ts",

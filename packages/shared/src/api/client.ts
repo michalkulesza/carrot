@@ -25,6 +25,7 @@ import type {
   RecipeSourceEvidence,
   RecipePublicShare,
   ShoppingListItemInput,
+  BuyAgainSuggestion,
   ShoppingCategoryOrders,
 } from "../types";
 import { ApiError, rateLimitErrorFromResponse } from "./errors";
@@ -988,6 +989,12 @@ export const createApiClient = (config: ApiClientConfig) => {
     return res.json() as Promise<ShoppingListItem[]>;
   };
 
+  const getBuyAgain = async (limit = 24): Promise<BuyAgainSuggestion[]> => {
+    const res = await apiFetch(`/api/shopping-list/buy-again?limit=${limit}`);
+    if (!res.ok) throw new Error("Failed to load buy again suggestions");
+    return res.json() as Promise<BuyAgainSuggestion[]>;
+  };
+
   const addShoppingListItems = async (
     items: ShoppingListItemInput[],
   ): Promise<ShoppingListItem[]> => {
@@ -1367,6 +1374,7 @@ export const createApiClient = (config: ApiClientConfig) => {
     unregisterDevice,
     subscribeImportJobs,
     listShoppingList,
+    getBuyAgain,
     addShoppingListItems,
     updateShoppingListItem,
     reorderShoppingList,

@@ -48,6 +48,12 @@ export interface ShoppingListItemInput {
   category: ShoppingCategory;
 }
 
+export interface BuyAgainSuggestion {
+  name: string;
+  category: ShoppingCategory;
+  count: number;
+}
+
 export type ShoppingCategoryOrders = Partial<
   Record<ShoppingCategory, string[]>
 >;

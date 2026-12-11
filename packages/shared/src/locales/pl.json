@@ -931,6 +931,14 @@
     }
   },
   "shoppingList": {
+    "buyAgain": {
+      "title": "Kup ponownie",
+      "hint": "To, co kupujesz najczęściej. Dotknij, aby dodać.",
+      "hintWeb": "To, co kupujesz najczęściej. Kliknij, aby dodać.",
+      "addChip": "Dodaj {{name}}",
+      "expand": "Pokaż sugestie Kup ponownie",
+      "collapse": "Ukryj sugestie Kup ponownie"
+    },
     "title": "Lista zakupów",
     "category": "Kategoria",
     "categories": {

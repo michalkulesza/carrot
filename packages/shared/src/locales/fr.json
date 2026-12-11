@@ -902,6 +902,14 @@
     }
   },
   "shoppingList": {
+    "buyAgain": {
+      "title": "Racheter",
+      "hint": "Ce que vous achetez le plus. Touchez pour ajouter.",
+      "hintWeb": "Ce que vous achetez le plus. Cliquez pour ajouter.",
+      "addChip": "Ajouter {{name}}",
+      "expand": "Afficher les suggestions Racheter",
+      "collapse": "Masquer les suggestions Racheter"
+    },
     "title": "Liste de courses",
     "category": "Catégorie",
     "categories": {
