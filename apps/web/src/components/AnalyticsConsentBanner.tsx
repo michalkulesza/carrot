@@ -15,7 +15,7 @@ const AnalyticsConsentBanner = () => {
   return (
     <section
       aria-labelledby="analytics-consent-title"
-      className="fixed inset-x-4 bottom-20 z-[150] mx-auto flex max-w-md flex-col gap-3 rounded-xl border border-line bg-surface-raised p-4 shadow-lg md:bottom-4 md:left-auto md:right-4 md:mx-0"
+      className="fixed inset-x-4 bottom-20 z-banner mx-auto flex max-w-md flex-col gap-3 rounded-xl border border-line bg-surface-raised p-4 shadow-lg md:bottom-4 md:left-auto md:right-4 md:mx-0"
     >
       <div className="flex flex-col gap-1">
         <h2

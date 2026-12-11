@@ -6,7 +6,7 @@ import {
   LinkIcon,
   ListIcon,
   PasteIcon,
-} from '../../components/AddRecipeModal/ImportIcons'
+} from '../../components/AddRecipeModal/Icons'
 import {
   PLATFORM_COLORS,
   SOURCE_STYLES,

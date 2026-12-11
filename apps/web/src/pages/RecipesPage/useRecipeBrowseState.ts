@@ -14,12 +14,10 @@ import {
   activeFilterCount as countActiveFilters,
   analyticsSortName,
   defaultDirection,
-  DEFAULT_SORT,
   EMPTY_FILTERS,
   flipDirection,
   isDefaultSort,
   selectedSlugsFor,
-  SORT_KEYS,
   sortRecipes,
   toggleFilterValue,
   type SortDirection,
@@ -39,8 +37,13 @@ import {
   filterValueLabel,
   type FilterEntry,
 } from './helpers'
+import { applySort, parseSort } from './sortSearchParams'
+import {
+  readStoredView,
+  writeStoredView,
+  type RecipesView,
+} from './viewStorage'
 
-export type RecipesView = 'list' | 'grid'
 export type ClearSource =
   | 'count_line'
   | 'filter_card'
@@ -53,38 +56,6 @@ export interface LastAddedFilter {
   group: string
   value: string
   label: string
-}
-
-const VIEW_STORAGE_KEY = 'carrot.recipes.view'
-const SORT_PARAM = 'sort'
-const DIRECTION_PARAM = 'dir'
-
-const readStoredView = (): RecipesView => {
-  try {
-    return localStorage.getItem(VIEW_STORAGE_KEY) === 'grid' ? 'grid' : 'list'
-  } catch {
-    return 'list'
-  }
-}
-
-const writeStoredView = (view: RecipesView) => {
-  try {
-    localStorage.setItem(VIEW_STORAGE_KEY, view)
-  } catch {
-    // Storage can be unavailable (private mode); the choice then lasts for the session.
-  }
-}
-
-const parseSort = (
-  params: URLSearchParams
-): { sort: SortKey; direction: SortDirection } => {
-  const requested = params.get(SORT_PARAM)
-  const sort = SORT_KEYS.find((key) => key === requested) ?? DEFAULT_SORT
-  const dir = params.get(DIRECTION_PARAM)
-  const direction =
-    dir === 'asc' || dir === 'desc' ? dir : defaultDirection(sort)
-
-  return { sort, direction }
 }
 
 const sameEntry = (a: FilterEntry, b: FilterEntry) =>
@@ -126,10 +97,7 @@ export const useRecipeBrowseState = (recipes: RecipeOut[]) => {
   const go = useCallback(
     (nextFilters: RecipeFilters, nextSort: SortKey, nextDir: SortDirection) => {
       const params = new URLSearchParams(location.search)
-      if (nextSort === DEFAULT_SORT) params.delete(SORT_PARAM)
-      else params.set(SORT_PARAM, nextSort)
-      if (nextDir === defaultDirection(nextSort)) params.delete(DIRECTION_PARAM)
-      else params.set(DIRECTION_PARAM, nextDir)
+      applySort(params, nextSort, nextDir)
       const search = params.toString()
       navigate(
         recipeFiltersPath(

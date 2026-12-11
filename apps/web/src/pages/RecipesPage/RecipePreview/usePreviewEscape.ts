@@ -1,13 +1,11 @@
 import { useEffect } from 'react'
-
-const NESTED_LAYER = '[role="dialog"], [role="menu"], [role="alertdialog"]'
+import { shouldClosePreviewOnEscape } from './helpers'
 
 /** Closes on Escape (before the bulk bar's handler sees it) unless something opened from the panel (modal, menu) is already handling it. */
 export const usePreviewEscape = (onClose: () => void, blocked: boolean) => {
   useEffect(() => {
     const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== 'Escape' || event.defaultPrevented || blocked) return
-      if (document.querySelector(NESTED_LAYER)) return
+      if (!shouldClosePreviewOnEscape(event, document, blocked)) return
       // Mark handled so a multi-select bar listening afterwards leaves the selection for the next Escape.
       event.preventDefault()
       onClose()

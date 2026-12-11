@@ -4,11 +4,11 @@ import { useTranslation } from 'react-i18next'
 import type { RecipeOut } from '@carrot/shared/types'
 import { useHousehold } from '../../../context/HouseholdContext'
 import type { ContextMenuAnchor } from '../../../components/ContextMenu/types'
+import { anchoredStyle } from '../../../utils/anchoredPlacement'
 import { buildCopyTitle } from '../RecipeActions/helpers'
 import HouseholdSelect from './HouseholdSelect'
 import { useDuplicateSubmit } from './useDuplicateDialog'
 import {
-  DIALOG_WIDTH,
   canSubmitDuplicate,
   placeDuplicateDialog,
   type DialogPosition,
@@ -137,14 +137,8 @@ const DuplicateRecipeDialog = ({
       aria-modal="true"
       aria-label={t('recipes.duplicateDialog.title')}
       onKeyDown={handleKeyDown}
-      className="fixed z-50 flex max-w-[calc(100vw-16px)] flex-col gap-3 rounded-[18px] bg-surface-overlay p-4 shadow-dialog ring-1 ring-divider motion-safe:animate-duplicate-dialog-in"
-      style={{
-        width: DIALOG_WIDTH,
-        left: position?.left ?? 0,
-        top: position?.top ?? 0,
-        transformOrigin: position?.origin,
-        visibility: position ? 'visible' : 'hidden',
-      }}
+      className={`${position ? '' : 'invisible '}fixed z-50 flex w-[380px] max-w-[calc(100vw-16px)] flex-col gap-3 rounded-popup bg-surface-overlay p-4 shadow-dialog ring-1 ring-divider motion-safe:animate-duplicate-dialog-in`}
+      style={anchoredStyle(position)}
     >
       <div className="flex flex-col">
         <b className="text-[15.5px] text-ink">

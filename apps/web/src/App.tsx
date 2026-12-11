@@ -47,7 +47,7 @@ const App = () => (
     <ApiClientProvider client={webClient}>
       <BrowserRouter>
         <ThemeProvider>
-          <ToastProvider placement="bottom" className="z-[200]" />
+          <ToastProvider placement="bottom" className="z-toast" />
           <GetAppScreen />
           <CookingModeProvider>
             <AuthProvider>

@@ -32,6 +32,9 @@ export const FULL_LIST_MIN_WIDTH_PX =
   MENU_SLOT_PX +
   ROW_PADDING_X_PX
 
+/** Literal class so Tailwind can see it; a test keeps it equal to FULL_LIST_MIN_WIDTH_PX. */
+export const FULL_LIST_MIN_WIDTH_CLASS = 'min-w-[964px]'
+
 /** Gap between the detail columns and the plan slot. */
 export const PLAN_SLOT_CLASS = 'ml-3 flex w-16 justify-end'
 

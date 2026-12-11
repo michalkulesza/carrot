@@ -74,7 +74,7 @@ const EditIdentity = ({
     <>
       <div
         ref={photoRef}
-        className="relative h-[190px] shrink-0 overflow-hidden rounded-[18px] bg-control lg:-mx-2.5 lg:h-[200px] lg:rounded-[14px]"
+        className="relative h-[190px] shrink-0 overflow-hidden rounded-popup bg-control lg:-mx-2.5 lg:h-[200px] lg:rounded-[14px]"
       >
         {thumbnail && (
           <NetworkImage

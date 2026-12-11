@@ -1,0 +1,261 @@
+import type {
+  AuthUser,
+} from "../types";
+import type { ApiCore } from "./core";
+
+export type VerifyEmailCodeResult =
+  | { status: "signed_in"; accessToken: string }
+  | { status: "signup_required"; token: string };
+
+export const createAuthApi = (
+  { baseUrl, credentials, loginEndpoint, logoutEndpoint, reportError, rawFetch, apiFetch, throwOnError }: ApiCore,
+) => {
+  const requestSignupCode = async (
+    email: string,
+    options?: { resend?: boolean; locale?: string },
+  ): Promise<{ codePending: boolean }> => {
+    const res = await rawFetch(
+      `${baseUrl}/api/auth/request-signup-code`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          resend: options?.resend ?? false,
+          locale: options?.locale,
+        }),
+        credentials,
+      },
+      "requestSignupCode",
+    );
+    if (!res.ok) {
+      const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
+      throw new Error(parseAuthError(err.detail));
+    }
+    const data = (await res.json()) as { code_pending?: boolean };
+    return { codePending: data.code_pending === true };
+  };
+
+  const verifySignupCode = async (
+    email: string,
+    code: string,
+  ): Promise<{ token: string }> => {
+    const res = await rawFetch(
+      `${baseUrl}/api/auth/verify-signup-code`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, code }),
+        credentials,
+      },
+      "verifySignupCode",
+    );
+    if (!res.ok) {
+      const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
+      throw new Error(parseAuthError(err.detail));
+    }
+    return res.json() as Promise<{ token: string }>;
+  };
+
+  const requestEmailCode = async (
+    email: string,
+    options?: { resend?: boolean; locale?: string },
+  ): Promise<{ codePending: boolean; accountExists: boolean }> => {
+    const res = await rawFetch(
+      `${baseUrl}/api/auth/request-email-code`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          email,
+          resend: options?.resend ?? false,
+          locale: options?.locale,
+        }),
+        credentials,
+      },
+      "requestEmailCode",
+    );
+    if (!res.ok) {
+      const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
+      throw new Error(parseAuthError(err.detail));
+    }
+    const data = (await res.json()) as {
+      code_pending?: boolean;
+      account_exists?: boolean;
+    };
+    return {
+      codePending: data.code_pending === true,
+      accountExists: data.account_exists === true,
+    };
+  };
+
+  const verifyEmailCode = async (
+    email: string,
+    code: string,
+  ): Promise<VerifyEmailCodeResult> => {
+    const res = await rawFetch(
+      `${baseUrl}/api/auth/verify-email-code`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, code }),
+        credentials,
+      },
+      "verifyEmailCode",
+    );
+    if (!res.ok) {
+      const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
+      throw new Error(parseAuthError(err.detail));
+    }
+    const data = (await res.json()) as {
+      status: "signed_in" | "signup_required";
+      access_token?: string;
+      token?: string;
+    };
+    if (data.status === "signed_in") {
+      return { status: "signed_in", accessToken: data.access_token ?? "" };
+    }
+    return { status: "signup_required", token: data.token ?? "" };
+  };
+
+  const completeSignup = async (
+    token: string,
+    password?: string,
+    nickname?: string,
+  ): Promise<{ access_token: string; token_type: string }> => {
+    const res = await rawFetch(
+      `${baseUrl}/api/auth/complete-signup`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          token,
+          password: password ?? null,
+          nickname: nickname ?? null,
+        }),
+        credentials,
+      },
+      "completeSignup",
+    );
+    if (!res.ok) {
+      const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
+      throw new Error(parseAuthError(err.detail));
+    }
+    return res.json() as Promise<{ access_token: string; token_type: string }>;
+  };
+
+  const googleLogin = async (
+    idToken: string,
+  ): Promise<{ access_token: string; token_type: string; is_new_user?: boolean }> => {
+    const res = await rawFetch(
+      `${baseUrl}/api/auth/google`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id_token: idToken }),
+        credentials,
+      },
+      "googleLogin",
+    );
+    if (!res.ok) {
+      const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
+      throw new Error(parseAuthError(err.detail));
+    }
+    return res.json() as Promise<{ access_token: string; token_type: string; is_new_user?: boolean }>;
+  };
+
+  const appleLogin = async (payload: {
+    identity_token: string;
+    nonce: string;
+    authorization_code?: string | null;
+    full_name?: string | null;
+  }): Promise<{ access_token: string; token_type: string; is_new_user?: boolean }> => {
+    const res = await rawFetch(
+      `${baseUrl}/api/auth/apple`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        credentials,
+      },
+      "appleLogin",
+    );
+    if (!res.ok) {
+      const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
+      throw new Error(parseAuthError(err.detail));
+    }
+    return res.json() as Promise<{ access_token: string; token_type: string; is_new_user?: boolean }>;
+  };
+
+  // ── Auth ───────────────────────────────────────────────────────────────────
+
+  const ERROR_MESSAGES: Record<string, string> = {
+    LOGIN_BAD_CREDENTIALS: "Invalid email or password.",
+  };
+
+  const parseAuthError = (detail: unknown): string => {
+    if (typeof detail === "string") return ERROR_MESSAGES[detail] ?? detail;
+    return "Something went wrong.";
+  };
+
+  const login = async (
+    email: string,
+    password: string,
+  ): Promise<{ access_token: string; token_type: string } | null> => {
+    const body = new URLSearchParams({ username: email, password });
+    const res = await rawFetch(
+      `${baseUrl}${loginEndpoint}`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+        body: body.toString(),
+        credentials,
+      },
+      "login",
+    );
+    if (!res.ok) {
+      const data = (await res.json().catch(() => ({}))) as { detail?: unknown };
+      throw new Error(parseAuthError(data.detail));
+    }
+    const text = await res.text();
+    if (!text) return null;
+    try {
+      return JSON.parse(text) as { access_token: string; token_type: string };
+    } catch {
+      return null;
+    }
+  };
+
+  const logout = async (): Promise<void> => {
+    try {
+      await apiFetch(logoutEndpoint, { method: "POST" });
+    } catch (err) {
+      reportError?.(err, "logout");
+    }
+  };
+
+  const getMe = async (): Promise<AuthUser | null> => {
+    const res = await apiFetch("/api/users/me");
+    if (!res.ok) return null;
+    return res.json() as Promise<AuthUser>;
+  };
+
+  const deleteAccount = async (): Promise<void> => {
+    const res = await apiFetch("/api/users/me", { method: "DELETE" });
+    await throwOnError(res, "Failed to delete account");
+  };
+
+  return {
+    requestSignupCode,
+    verifySignupCode,
+    requestEmailCode,
+    verifyEmailCode,
+    completeSignup,
+    googleLogin,
+    appleLogin,
+    login,
+    logout,
+    getMe,
+    deleteAccount,
+  };
+};

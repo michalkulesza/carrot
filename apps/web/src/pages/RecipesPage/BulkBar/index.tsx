@@ -8,13 +8,15 @@ import BulkBarButton from './BulkBarButton'
 import BulkMoveButton from './BulkMoveButton'
 
 // Icon paths from the "App - Menu" / M2 design (24x24 stroke icons).
-const PLAN_ICON = 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4'
-const LIST_ICON = 'M3 4h2l2.4 11h10.2L20 8H6.2M9 20h.01M17 20h.01'
-const DELETE_ICON = 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13'
-const CLOSE_ICON = 'M6 6l12 12M18 6L6 18'
+const PLAN_ICON_PATH = 'M4 6h16v14H4zM4 10h16M8 3v4M16 3v4'
+const LIST_ICON_PATH = 'M3 4h2l2.4 11h10.2L20 8H6.2M9 20h.01M17 20h.01'
+const DELETE_ICON_PATH = 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13'
+const CLOSE_ICON_PATH = 'M6 6l12 12M18 6L6 18'
 
 interface BulkBarProps {
   active: boolean
+  /** The recipe preview is open: it closes on Escape before the selection is cleared. */
+  previewOpen: boolean
   bulk: RecipeActions['bulk']
 }
 
@@ -24,7 +26,7 @@ const CLOSE_CLASS =
   'ml-1 flex h-9 w-9 shrink-0 cursor-pointer items-center justify-center rounded-[11px] bg-tonight-ink/10 transition-colors motion-reduce:transition-none hover:bg-tonight-ink/20 focus-visible:bg-tonight-ink/20 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action'
 
 // Floating bar for the multi-selected recipes (M2). Escape clears the selection.
-const BulkBar = ({ active, bulk }: BulkBarProps) => {
+const BulkBar = ({ active, previewOpen, bulk }: BulkBarProps) => {
   const { t } = useTranslation()
   const reduceMotion = useReducedMotion()
   const { clear } = bulk
@@ -32,12 +34,12 @@ const BulkBar = ({ active, bulk }: BulkBarProps) => {
   useEffect(() => {
     if (!active) return
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (shouldClearOnEscape(e, document)) clear()
+      if (shouldClearOnEscape(e, document, previewOpen)) clear()
     }
     window.addEventListener('keydown', handleKeyDown)
 
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [active, clear])
+  }, [active, clear, previewOpen])
 
   const disabled = bulk.busy || bulk.count === 0
 
@@ -69,13 +71,13 @@ const BulkBar = ({ active, bulk }: BulkBarProps) => {
           </span>
           <BulkBarButton
             label={t('recipes.plan')}
-            iconPath={PLAN_ICON}
+            iconPath={PLAN_ICON_PATH}
             disabled={disabled}
             onClick={bulk.plan}
           />
           <BulkBarButton
             label={t('recipes.bulkAddToList')}
-            iconPath={LIST_ICON}
+            iconPath={LIST_ICON_PATH}
             disabled={disabled}
             onClick={bulk.addToList}
           />
@@ -84,7 +86,7 @@ const BulkBar = ({ active, bulk }: BulkBarProps) => {
           )}
           <BulkBarButton
             label={t('common.delete')}
-            iconPath={DELETE_ICON}
+            iconPath={DELETE_ICON_PATH}
             disabled={disabled}
             destructive
             onClick={bulk.remove}
@@ -95,7 +97,7 @@ const BulkBar = ({ active, bulk }: BulkBarProps) => {
             aria-label={t('recipes.clearSelection')}
             className={CLOSE_CLASS}
           >
-            <ContextMenuIcon path={CLOSE_ICON} />
+            <ContextMenuIcon path={CLOSE_ICON_PATH} />
           </button>
         </motion.div>
       )}

@@ -4,7 +4,7 @@ import { toast } from '@heroui/react'
 import { useRecipes } from '@carrot/shared/hooks/useRecipes'
 import type { RecipeOut } from '@carrot/shared/types'
 import { deleteRecipe } from '../../../api/client'
-import { reportBulkFailure } from '../../../lib/reportBulkFailure'
+import { runBulk } from './runBulk'
 
 /** What is waiting for delete confirmation: one recipe, or several chosen in the bulk bar. */
 export type DeleteRequest =
@@ -48,30 +48,32 @@ export const useDeleteRecipes = (
     running.current = true
     setDeleting(true)
     try {
-      if (request.kind === 'single') {
-        await deleteRecipe(request.recipe.id)
-        onRecipeDeleted(request.recipe.id)
-        toast.danger(t('recipes.recipeDeleted'), { timeout: 3000 })
-      } else {
-        await removeMany.mutateAsync(request.recipes.map((r) => r.id))
-        toast.danger(
-          t('recipes.recipesDeleted', { count: request.recipes.length }),
-          { timeout: 3000 }
-        )
-        onDone?.()
-      }
-      setRequest(null)
-    } catch {
-      if (request.kind === 'bulk')
-        reportBulkFailure('delete', request.recipes.length)
-      toast.danger(
-        t(
-          request.kind === 'single'
-            ? 'recipes.failedToDelete'
-            : 'recipes.failedToDeleteMany'
+      const isSingle = request.kind === 'single'
+      const succeeded = await runBulk({
+        run: async () => {
+          if (request.kind === 'single') {
+            await deleteRecipe(request.recipe.id)
+            onRecipeDeleted(request.recipe.id)
+            toast.danger(t('recipes.recipeDeleted'), { timeout: 3000 })
+          } else {
+            await removeMany.mutateAsync(request.recipes.map((r) => r.id))
+            toast.danger(
+              t('recipes.recipesDeleted', { count: request.recipes.length }),
+              { timeout: 3000 }
+            )
+            onDone?.()
+          }
+        },
+        failureMessage: t(
+          isSingle ? 'recipes.failedToDelete' : 'recipes.failedToDeleteMany'
         ),
-        { timeout: 3000 }
-      )
+        failureTimeoutMs: 3000,
+        report:
+          request.kind === 'bulk'
+            ? { action: 'delete', total: request.recipes.length }
+            : undefined,
+      })
+      if (succeeded) setRequest(null)
     } finally {
       running.current = false
       setDeleting(false)

@@ -2,7 +2,7 @@ import { toast } from '@heroui/react'
 import { useRef, type ClipboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { readClipboard } from './helpers'
-import { LinkIcon, PasteIcon } from './ImportIcons'
+import { LinkIcon, PasteIcon } from './Icons'
 import { PLATFORM_COLORS, detectPlatform } from './importSources'
 
 interface AddRecipeLinkFieldProps {

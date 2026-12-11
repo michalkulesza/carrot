@@ -1,5 +1,5 @@
-import { proxyUrl } from '../../utils/imageUtils'
-import NetworkImage from '../NetworkImage'
+import { proxyUrl } from '../../../../utils/imageUtils'
+import NetworkImage from '../../../NetworkImage'
 
 interface ThumbCellProps {
   url: string | null

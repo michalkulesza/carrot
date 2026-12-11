@@ -1,15 +1,13 @@
 const assert = require('node:assert/strict')
-const { readFileSync } = require('node:fs')
 const path = require('node:path')
 const { test } = require('node:test')
-const ts = require('typescript')
+const { loadTs } = require('./loadTs.cjs')
 
-const file = path.resolve(__dirname, '../src/components/ContextMenu/helpers.ts')
-const module_ = { exports: {} }
-const source = ts.transpileModule(readFileSync(file, 'utf8'), {
-  compilerOptions: { module: ts.ModuleKind.CommonJS },
-}).outputText
-new Function('exports', 'module', source)(module_.exports, module_)
+const module_ = {
+  exports: loadTs(
+    path.resolve(__dirname, '../src/components/ContextMenu/helpers.ts')
+  ),
+}
 const { placePanel, placeSubmenu, wrapIndex, pointAnchor } = module_.exports
 
 const viewport = { width: 1000, height: 800 }
@@ -36,10 +34,11 @@ test('button anchor flips up near the bottom', () => {
 })
 
 test('cursor opens at the point and flips left / up near the edges', () => {
-  assert.deepEqual(
-    placePanel(pointAnchor(100, 100), size, viewport),
-    { left: 100, top: 100, origin: 'left top' }
-  )
+  assert.deepEqual(placePanel(pointAnchor(100, 100), size, viewport), {
+    left: 100,
+    top: 100,
+    origin: 'left top',
+  })
   const flipped = placePanel(pointAnchor(900, 750), size, viewport)
   assert.equal(flipped.left, 660)
   assert.equal(flipped.top, 550)

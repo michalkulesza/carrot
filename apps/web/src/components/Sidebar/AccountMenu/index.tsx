@@ -8,7 +8,11 @@ import { useHousehold } from '../../../context/HouseholdContext'
 import LogoutConfirmModal from '../../../pages/SettingsPage/LogoutConfirmModal'
 import ContextMenu from '../../ContextMenu'
 import type { ContextMenuEntry } from '../../ContextMenu/types'
-import { PROFILE_ICON, SETTINGS_ICON, SIGN_OUT_ICON } from '../menuIcons'
+import {
+  PROFILE_ICON_PATH,
+  SETTINGS_ICON_PATH,
+  SIGN_OUT_ICON_PATH,
+} from '../Icons'
 import { useMenuAnchor } from '../useMenuAnchor'
 import { useAccountChoices } from './useAccountChoices'
 
@@ -84,13 +88,13 @@ const AccountMenu = ({
       {
         id: 'profile',
         label: t('account.profile'),
-        iconPath: PROFILE_ICON,
+        iconPath: PROFILE_ICON_PATH,
         onSelect: handleProfile,
       },
       {
         id: 'settings',
         label: t('nav.settings'),
-        iconPath: SETTINGS_ICON,
+        iconPath: SETTINGS_ICON_PATH,
         onSelect: handleSettings,
       },
       theme,
@@ -99,7 +103,7 @@ const AccountMenu = ({
       {
         id: 'sign-out',
         label: t('settings.logOut'),
-        iconPath: SIGN_OUT_ICON,
+        iconPath: SIGN_OUT_ICON_PATH,
         destructive: true,
         onSelect: handleSignOut,
       },

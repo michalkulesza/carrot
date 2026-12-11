@@ -7,7 +7,7 @@ import { useRouteNavigation } from '../../../routing/RouteNavigationContext'
 import AddToListPopover from '../../../components/AddToListPopover'
 import AssignToMealPlanModal from '../../../components/AssignToMealPlanModal'
 import type { ContextMenuAnchor } from '../../../components/ContextMenu/types'
-import type { RecipesView } from '../useRecipeBrowseState'
+import type { RecipesView } from '../viewStorage'
 import PreviewActions from './PreviewActions'
 import PreviewError from './PreviewError'
 import PreviewHeader from './PreviewHeader'
@@ -53,15 +53,19 @@ const PreviewBody = ({
     if (notFound) (onDeleted ?? onClose)()
   }, [notFound, onClose, onDeleted])
 
+  // `view` changing while open is not a new open, so the open event reads it from a ref.
+  const viewRef = useRef(view)
+  useEffect(() => {
+    viewRef.current = view
+  }, [view])
+
   // Once per opened recipe (switching rows counts as a new open).
   const openedRecipeRef = useRef<string | null>(null)
   useEffect(() => {
     // Guards the StrictMode double effect run.
     if (openedRecipeRef.current === recipeId) return
     openedRecipeRef.current = recipeId
-    analytics.track('recipe_preview_opened', { view })
-    // `view` changing while open is not a new open.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
+    analytics.track('recipe_preview_opened', { view: viewRef.current })
   }, [recipeId])
 
   const track = (action: PreviewAction) =>

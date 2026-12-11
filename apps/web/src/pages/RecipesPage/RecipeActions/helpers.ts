@@ -1,4 +1,8 @@
-import type { HouseholdOut, RecipePlannedDays } from '@carrot/shared/types'
+import type {
+  HouseholdOut,
+  RecipeOut,
+  RecipePlannedDays,
+} from '@carrot/shared/types'
 
 /** "<name> (copy)": the suffix is localized by the caller. */
 export const buildCopyTitle = (title: string, suffix: string): string =>
@@ -27,3 +31,16 @@ export const getMoveTargets = (
   activeHouseholdId === null || households.length < 2
     ? []
     : getOtherHouseholds(households, activeHouseholdId)
+
+/**
+ * Ingredient scale for a bulk add: the recipe's saved servings preference when there is one
+ * (same rule as the Add to list popover), otherwise its own servings (scale 1).
+ */
+export const getBulkServingScale = (
+  recipe: Pick<RecipeOut, 'id' | 'servings'>,
+  servingOverrides: Readonly<Record<string, number>> | null | undefined
+): number => {
+  const servings = servingOverrides?.[recipe.id] ?? recipe.servings
+
+  return recipe.servings && servings ? servings / recipe.servings : 1
+}

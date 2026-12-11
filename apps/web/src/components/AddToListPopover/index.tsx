@@ -7,6 +7,7 @@ import { useShoppingList } from '@carrot/shared/hooks/useShoppingList'
 import type { RecipeOut } from '@carrot/shared/types'
 import { useHousehold } from '../../context/HouseholdContext'
 import PopupSurface from '../PopupSurface'
+import { anchoredStyle } from '../../utils/anchoredPlacement'
 import type { ContextMenuAnchor } from '../ContextMenu/types'
 import IngredientRow from './IngredientRow'
 import PopoverFooter from './PopoverFooter'
@@ -14,8 +15,6 @@ import PopoverHeader from './PopoverHeader'
 import SelectionBar from './SelectionBar'
 import { buildRows, getServingScale, isRowChecked, toInputs } from './helpers'
 import {
-  POPOVER_WIDTH,
-  VIEWPORT_MARGIN,
   placePopover,
   type PopoverPlacement,
   type PopoverPosition,
@@ -159,14 +158,8 @@ const AddToListPopover = ({
       aria-modal="true"
       aria-labelledby="add-to-list-title"
       tabIndex={-1}
-      style={{
-        left: position?.left ?? 0,
-        top: position?.top ?? 0,
-        width: `min(${POPOVER_WIDTH}px, calc(100vw - ${VIEWPORT_MARGIN * 2}px))`,
-        transformOrigin: position?.origin,
-        visibility: position ? 'visible' : 'hidden',
-      }}
-      className="fixed z-[9999] box-border flex max-h-[calc(100dvh-16px)] flex-col gap-1.5 rounded-[18px] bg-surface-overlay p-3.5 font-sans shadow-menu-panel outline-none"
+      style={anchoredStyle(position)}
+      className={`${position ? '' : 'invisible '}fixed z-popup box-border w-[min(400px,calc(100vw-16px))] flex max-h-[calc(100dvh-16px)] flex-col gap-1.5 rounded-popup bg-surface-overlay p-3.5 font-sans shadow-menu-panel outline-none`}
     >
       <PopoverHeader
         recipe={recipe}

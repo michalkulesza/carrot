@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import ContextMenuIcon from '../ContextMenu/ContextMenuIcon'
+import ContextMenuIcon from '../../../ContextMenu/ContextMenuIcon'
 
 interface SelectCheckboxProps {
   checked: boolean
@@ -11,7 +11,11 @@ interface SelectCheckboxProps {
 const BOX_CLASS =
   'flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-md border-[1.5px] transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action'
 
-const stopPropagation = (e: React.SyntheticEvent) => e.stopPropagation()
+// Keep Space/Enter from reaching the row's own key handler. Everything else (notably Escape, which the
+// bulk bar and preview listen for on window) must still bubble, or Escape does nothing while this has focus.
+const stopActivationKeys = (e: React.KeyboardEvent) => {
+  if (e.key === ' ' || e.key === 'Enter') e.stopPropagation()
+}
 
 // 20px checkbox from the M2 design: dark filled with a check when selected, outlined otherwise.
 const SelectCheckbox = ({
@@ -34,7 +38,7 @@ const SelectCheckbox = ({
       aria-checked={checked}
       aria-label={t('recipes.selectRecipe', { title })}
       onClick={handleClick}
-      onKeyDown={stopPropagation}
+      onKeyDown={stopActivationKeys}
       className={`${BOX_CLASS} ${
         checked
           ? 'border-fill-strong bg-fill-strong text-fill-strong-ink'

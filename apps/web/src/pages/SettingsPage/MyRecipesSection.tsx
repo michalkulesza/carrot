@@ -40,15 +40,6 @@ const MyRecipesSection = ({
     [qc, invalidateMyRecipes]
   )
 
-  const handleUpdated = useCallback(
-    (updated: RecipeOut) => {
-      qc.setQueryData<RecipeOut[]>(['recipes', 'mine'], (old = []) =>
-        old.map((r) => (r.id === updated.id ? updated : r))
-      )
-    },
-    [qc]
-  )
-
   const handleToggleExpanded = useCallback(() => setExpanded((v) => !v), [])
   const hasMoreThanDefault = myRecipes.length > DEFAULT_VISIBLE_COUNT
   const visibleRecipes = expanded
@@ -78,7 +69,6 @@ const MyRecipesSection = ({
                 activeHouseholdId={activeHouseholdId}
                 onView={handleView}
                 onDeleted={handleDeleted}
-                onUpdated={handleUpdated}
               />
             ))}
           </ul>

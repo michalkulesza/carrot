@@ -17,6 +17,7 @@ const RecipeActionModals = ({ actions }: RecipeActionModalsProps) => {
     plan,
     closePlan,
     onPlanned,
+    onPlanFailed,
     transfer,
     deletion,
     duplicateRequest,
@@ -32,6 +33,7 @@ const RecipeActionModals = ({ actions }: RecipeActionModalsProps) => {
         onClose={closePlan}
         recipeIds={plan.recipeIds}
         onAssigned={onPlanned}
+        onFailed={onPlanFailed}
       />
       <MoveHouseholdConfirmModal
         isOpen={transfer.confirmOpen}

@@ -9,6 +9,7 @@ import {
   ModalDialog,
   ModalHeader,
   ModalBody,
+  toast,
 } from '@heroui/react'
 import {
   toYYYYMM,
@@ -26,6 +27,8 @@ interface AssignToMealPlanModalProps {
   recipeIds?: readonly string[]
   /** Runs once the entries were saved. */
   onAssigned?: () => void
+  /** Runs when saving the entries failed (an error toast is shown either way). */
+  onFailed?: () => void
 }
 
 const startOfMonth = (date: Date) =>
@@ -146,6 +149,7 @@ const AssignToMealPlanModal = ({
   recipeId,
   recipeIds,
   onAssigned,
+  onFailed,
 }: AssignToMealPlanModalProps) => {
   const { t, i18n } = useTranslation()
   const { preferences } = usePreferences()
@@ -206,11 +210,15 @@ const AssignToMealPlanModal = ({
             onAssigned?.()
             setTimeout(() => handleOpenChange(false), 500)
           },
-          onError: () => setJustAssigned(null),
+          onError: () => {
+            setJustAssigned(null)
+            toast.danger(t('mealPlan.addFailed'), { timeout: 4000 })
+            onFailed?.()
+          },
         }
       )
     },
-    [plannedRecipeIds, addEntries, handleOpenChange, onAssigned]
+    [plannedRecipeIds, addEntries, handleOpenChange, onAssigned, onFailed, t]
   )
 
   const handlePrevMonth = useCallback(() => {

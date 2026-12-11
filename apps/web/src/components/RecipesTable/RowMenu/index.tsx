@@ -1,6 +1,9 @@
 import { useTranslation } from 'react-i18next'
-import ContextMenu, { CONTEXT_MENU_TRIGGER_ATTRIBUTE } from '../ContextMenu'
-import type { ContextMenuAnchor, ContextMenuEntry } from '../ContextMenu/types'
+import ContextMenu, { CONTEXT_MENU_TRIGGER_ATTRIBUTE } from '../../ContextMenu'
+import type {
+  ContextMenuAnchor,
+  ContextMenuEntry,
+} from '../../ContextMenu/types'
 
 interface RowMenuProps {
   items: ContextMenuEntry[]

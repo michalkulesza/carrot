@@ -1,23 +1,10 @@
 const assert = require('node:assert/strict')
-const { readFileSync } = require('node:fs')
 const path = require('node:path')
 const { test } = require('node:test')
-const ts = require('typescript')
+const { loadTs } = require('./loadTs.cjs')
 
-const load = (name, deps = {}) => {
-  const file = path.resolve(__dirname, `../src/components/ContextMenu/${name}`)
-  const module_ = { exports: {} }
-  const source = ts.transpileModule(readFileSync(file, 'utf8'), {
-    compilerOptions: { module: ts.ModuleKind.CommonJS },
-  }).outputText
-  new Function('exports', 'module', 'require', source)(
-    module_.exports,
-    module_,
-    (id) => deps[id]
-  )
-
-  return module_.exports
-}
+const load = (name) =>
+  loadTs(path.resolve(__dirname, `../src/components/ContextMenu/${name}`))
 
 const { registerOpenMenu } = load('openMenuRegistry.ts')
 const { isOwnTrigger } = load('helpers.ts')

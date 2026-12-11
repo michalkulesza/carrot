@@ -1,6 +1,6 @@
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CloseIcon, CameraIcon, UploadIcon } from './ImportIcons'
+import { CloseIcon, CameraIcon, UploadIcon } from './Icons'
 
 interface ImportPhotoPanelProps {
   photo: File | null
@@ -48,7 +48,7 @@ const ImportPhotoPanel = ({
         }}
       />
       {photo && photoPreview ? (
-        <div className="flex items-center gap-4 rounded-[18px] border-[1.5px] border-source-image-border bg-source-image-surface p-4">
+        <div className="flex items-center gap-4 rounded-popup border-[1.5px] border-source-image-border bg-source-image-surface p-4">
           <div className="relative aspect-[3/4] w-[88px] shrink-0 overflow-hidden rounded-[10px] border-[1.5px] border-source-image-border">
             <img
               src={photoPreview}
@@ -85,7 +85,7 @@ const ImportPhotoPanel = ({
               event.preventDefault()
               handleFiles(event.dataTransfer.files)
             }}
-            className="hidden cursor-pointer flex-col items-center gap-3.5 rounded-[18px] border-2 border-dashed border-source-image-border-strong bg-source-image-surface px-5 py-7 text-center hover:border-source-image-solid hover:bg-source-image-surface-hover sm:flex"
+            className="hidden cursor-pointer flex-col items-center gap-3.5 rounded-popup border-2 border-dashed border-source-image-border-strong bg-source-image-surface px-5 py-7 text-center hover:border-source-image-solid hover:bg-source-image-surface-hover sm:flex"
           >
             <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-source-image-tile text-source-image-solid">
               <UploadIcon />
@@ -118,7 +118,7 @@ const ImportPhotoPanel = ({
             <button
               type="button"
               onClick={() => cameraInputRef.current?.click()}
-              className="flex h-[150px] flex-col items-center justify-center gap-2.5 rounded-[18px] bg-source-image-solid text-lg font-extrabold text-white cursor-pointer transition-[filter] motion-reduce:transition-none hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-source-image-solid"
+              className="flex h-[150px] flex-col items-center justify-center gap-2.5 rounded-popup bg-source-image-solid text-lg font-extrabold text-white cursor-pointer transition-[filter] motion-reduce:transition-none hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-source-image-solid"
             >
               <span className="flex h-14 w-14 items-center justify-center rounded-full bg-surface-raised/20">
                 <CameraIcon />

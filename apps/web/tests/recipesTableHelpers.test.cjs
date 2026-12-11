@@ -19,6 +19,7 @@ const {
   DETAIL_COLUMNS,
   DETAIL_BLOCK_WIDTH_PX,
   FULL_LIST_MIN_WIDTH_PX,
+  FULL_LIST_MIN_WIDTH_CLASS,
   getDetailBlockClass,
   joinSubtitle,
   getMacroShares,
@@ -50,10 +51,14 @@ test('detail block collapses to zero width in the compact list and animates only
   assert.ok(full.includes(`max-w-[${DETAIL_BLOCK_WIDTH_PX}px]`))
   assert.equal(DETAIL_COLUMNS.split(' ').length, 5)
   assert.ok(FULL_LIST_MIN_WIDTH_PX > DETAIL_BLOCK_WIDTH_PX)
+  assert.equal(FULL_LIST_MIN_WIDTH_CLASS, `min-w-[${FULL_LIST_MIN_WIDTH_PX}px]`)
 })
 
 test('joinSubtitle skips empty parts', () => {
-  assert.equal(joinSubtitle(['35 min', null, false, '520 kcal', 'Dinner']), '35 min · 520 kcal · Dinner')
+  assert.equal(
+    joinSubtitle(['35 min', null, false, '520 kcal', 'Dinner']),
+    '35 min · 520 kcal · Dinner'
+  )
   assert.equal(joinSubtitle([null, undefined]), '')
 })
 

@@ -6,7 +6,7 @@ import AddRecipeLinkField from './AddRecipeLinkField'
 import AddRecipePrimaryButton from './AddRecipePrimaryButton'
 import AddRecipeTile from './AddRecipeTile'
 import ImportLoadingState from './ImportLoadingState'
-import { ListIcon, PlusIcon, CameraIcon } from './ImportIcons'
+import { ListIcon, PlusIcon, CameraIcon } from './Icons'
 import type { ImportMode } from './importSources'
 
 interface AddRecipeLinkViewProps {

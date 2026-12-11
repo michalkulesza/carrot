@@ -8,14 +8,12 @@ import type { ContextMenuEntry } from '../../components/ContextMenu/types'
 import { useRowMenu } from '../../components/RecipesTable/useRowMenu'
 
 // Icon paths from the "App - Menu" design (24x24 stroke icons).
-const ADD_ICON = 'M12 5v14M5 12h14'
-const DELETE_ICON = 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13'
+const DELETE_ICON_PATH = 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13'
 
 interface MyRecipeRowMenuProps {
   busy: boolean
   showDeleteFromHousehold: boolean
   householdName?: string
-  onAddToHousehold: () => void
   onDeleteFromHousehold: () => void
   onDeleteEverywhere: () => void
 }
@@ -27,7 +25,6 @@ const MyRecipeRowMenu = ({
   busy,
   showDeleteFromHousehold,
   householdName,
-  onAddToHousehold,
   onDeleteFromHousehold,
   onDeleteEverywhere,
 }: MyRecipeRowMenuProps) => {
@@ -36,19 +33,12 @@ const MyRecipeRowMenu = ({
 
   const items = useMemo<ContextMenuEntry[]>(
     () => [
-      {
-        id: 'add-to-household',
-        label: t('recipes.addToHousehold'),
-        iconPath: ADD_ICON,
-        onSelect: onAddToHousehold,
-      },
-      { id: 'separator-destructive', separator: true },
       ...(showDeleteFromHousehold
         ? [
             {
               id: 'delete-from-household',
               label: t('recipes.deleteFromHousehold', { name: householdName }),
-              iconPath: DELETE_ICON,
+              iconPath: DELETE_ICON_PATH,
               destructive: true,
               onSelect: onDeleteFromHousehold,
             },
@@ -60,7 +50,7 @@ const MyRecipeRowMenu = ({
           t,
           showDeleteFromHousehold ? householdName : null
         ),
-        iconPath: DELETE_ICON,
+        iconPath: DELETE_ICON_PATH,
         destructive: true,
         onSelect: onDeleteEverywhere,
       },
@@ -69,7 +59,6 @@ const MyRecipeRowMenu = ({
       t,
       showDeleteFromHousehold,
       householdName,
-      onAddToHousehold,
       onDeleteFromHousehold,
       onDeleteEverywhere,
     ]

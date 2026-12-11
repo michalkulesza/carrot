@@ -15,8 +15,8 @@ import type {
 import { FOCUS_RING, HOVER_WASH } from '../styles'
 
 // Icon paths from the "App - Menu" design (24x24 stroke icons).
-const RETRY_ICON = 'M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6'
-const REMOVE_ICON = 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13'
+const RETRY_ICON_PATH = 'M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6'
+const REMOVE_ICON_PATH = 'M5 7h14M9 7V4h6v3M7 7l1 13h8l1-13'
 const TRIGGER_PROPS = { [CONTEXT_MENU_TRIGGER_ATTRIBUTE]: '' }
 
 interface ImportRowProps {
@@ -65,14 +65,14 @@ const ImportRow = ({
       {
         id: 'retry',
         label: t('importJobs.retry'),
-        iconPath: RETRY_ICON,
+        iconPath: RETRY_ICON_PATH,
         onSelect: () => onRetry(job.id),
       },
       { id: 'separator-remove', separator: true },
       {
         id: 'remove',
         label: t('importJobs.remove'),
-        iconPath: REMOVE_ICON,
+        iconPath: REMOVE_ICON_PATH,
         destructive: true,
         onSelect: () => onDismiss(job.id),
       },

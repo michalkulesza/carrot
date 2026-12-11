@@ -8,7 +8,7 @@ import type {
 } from '../../../components/ContextMenu/types'
 import BulkBarButton from './BulkBarButton'
 
-const MOVE_ICON =
+const MOVE_ICON_PATH =
   'M9 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM3 20a6 6 0 0 1 12 0M16 5a3 3 0 0 1 0 6M21 20a6 6 0 0 0-4-5.6'
 
 interface BulkMoveButtonProps {
@@ -32,7 +32,7 @@ const BulkMoveButton = ({ items, disabled }: BulkMoveButtonProps) => {
       <BulkBarButton
         label={t('recipes.bulkMoveButton')}
         ariaLabel={t('recipes.moveToHouseholdMenu')}
-        iconPath={MOVE_ICON}
+        iconPath={MOVE_ICON_PATH}
         disabled={disabled}
         menuOpen={anchor !== null}
         onClick={handleClick}

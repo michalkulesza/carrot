@@ -10,6 +10,31 @@
   }
 }
 
+/* Overlay stacking order, lowest to highest. `.modal__backdrop` below shares the modal layer. */
+@utility z-sidebar {
+  z-index: 69;
+}
+
+@utility z-modal {
+  z-index: 100;
+}
+
+@utility z-banner {
+  z-index: 150;
+}
+
+@utility z-toast {
+  z-index: 200;
+}
+
+@utility z-fullscreen {
+  z-index: 300;
+}
+
+@utility z-popup {
+  z-index: 9999;
+}
+
 .modal__backdrop {
   z-index: 100;
 }
@@ -315,6 +340,7 @@ html {
   --radius-card: 20px;
   --radius-control: 14px;
   --radius-field: 10px;
+  --radius-popup: 18px;
 
   --color-surface-page: #fbf8f4;
   --color-surface-card: #f7f5f2;
@@ -409,6 +435,15 @@ html {
   --color-carbs-ink: #a9521d;
   --color-carbs-track: #fbe9dc;
 
+  --color-get-app-backdrop: #1c1511;
+  --background-image-get-app-scrim: linear-gradient(
+    180deg,
+    rgba(15, 10, 6, 0.45) 0%,
+    rgba(15, 10, 6, 0.05) 30%,
+    rgba(15, 10, 6, 0.55) 62%,
+    rgba(15, 10, 6, 0.9) 100%
+  );
+
   --color-step-highlight: oklch(0.97 0.05 85);
 
   --color-aisle-produce-bg: #e5f4ea;
@@ -449,7 +484,6 @@ html {
   --color-platform-youtube-fg: #c53030;
   --color-platform-website-bg: #e6eefd;
   --color-platform-website-fg: #2b5bc4;
-
 
   --animate-search-shimmer: search-shimmer 1.2s linear infinite;
   --animate-search-dot: search-dot 1s ease-in-out infinite;

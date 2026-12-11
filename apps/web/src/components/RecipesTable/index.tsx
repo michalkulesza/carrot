@@ -8,7 +8,7 @@ import {
   COLUMN_SORT_KEYS,
   DETAIL_COLUMNS,
   DETAIL_GRID_WIDTH_PX,
-  FULL_LIST_MIN_WIDTH_PX,
+  FULL_LIST_MIN_WIDTH_CLASS,
   PLAN_SLOT_CLASS,
   getColumnSortDirection,
   getDetailBlockClass,
@@ -73,7 +73,7 @@ const RecipesTable = ({
     <div
       className={`mx-6 h-full min-h-0 min-w-0 flex-1 overflow-y-auto rounded-t-card bg-surface-raised text-ink ${lockWidth ? 'overflow-x-hidden' : 'overflow-x-auto'}`}
     >
-      <div style={{ minWidth: lockWidth ? undefined : FULL_LIST_MIN_WIDTH_PX }}>
+      <div className={lockWidth ? undefined : FULL_LIST_MIN_WIDTH_CLASS}>
         <div className="sticky top-0 z-10 flex h-10 items-center bg-surface-raised px-[18px]">
           {selecting && <div className="mr-3 w-5 shrink-0" />}
           <div className="min-w-0 flex-1">

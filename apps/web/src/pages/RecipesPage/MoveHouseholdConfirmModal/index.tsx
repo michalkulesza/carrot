@@ -11,6 +11,7 @@ import { useRecipePlannedDays } from '@carrot/shared/hooks/useRecipePlannedDays'
 import type { HouseholdOut, RecipeOut } from '@carrot/shared/types'
 import Modal from '../../../components/AnimatedModal'
 import { countRecipesWithPlannedDays } from '../RecipeActions/helpers'
+import { useLookupGrace } from './useLookupGrace'
 
 interface MoveHouseholdConfirmModalProps {
   isOpen: boolean
@@ -34,10 +35,13 @@ const MoveHouseholdConfirmModal = ({
 }: MoveHouseholdConfirmModalProps) => {
   const { t } = useTranslation()
   const recipeIds = isOpen ? recipes.map((r) => r.id) : []
-  const { plannedDays, isPending } = useRecipePlannedDays(
+  const { plannedDays, isPending, error } = useRecipePlannedDays(
     recipeIds,
     source?.id ?? null
   )
+  // The planned-days line is a nicety: a failed or slow lookup must never block moving.
+  const graceElapsed = useLookupGrace(isOpen, isPending)
+  const lookupBlocking = isOpen && isPending && !error && !graceElapsed
   const isBulk = recipes.length > 1
   const plannedRecipeCount = countRecipesWithPlannedDays(recipeIds, plannedDays)
   const singlePlannedDays = isBulk ? 0 : (plannedDays[recipeIds[0]] ?? 0)
@@ -86,7 +90,7 @@ const MoveHouseholdConfirmModal = ({
             <Button
               variant="primary"
               onPress={onConfirm}
-              isDisabled={moving || (isOpen && isPending)}
+              isDisabled={moving || lookupBlocking}
             >
               {t('recipes.moveConfirmAction')}
             </Button>

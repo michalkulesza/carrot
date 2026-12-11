@@ -10,7 +10,7 @@ const PreviewError = ({ onRetry }: PreviewErrorProps) => {
   return (
     <div
       role="alert"
-      className="flex flex-col items-center gap-3 rounded-[18px] border border-line bg-surface-raised px-6 py-10 text-center"
+      className="flex flex-col items-center gap-3 rounded-popup border border-line bg-surface-raised px-6 py-10 text-center"
     >
       <p className="text-sm text-ink">{t('preview.loadFailed')}</p>
       <button

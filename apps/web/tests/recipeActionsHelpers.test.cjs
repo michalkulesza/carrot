@@ -1,26 +1,14 @@
 const assert = require('node:assert/strict')
-const { readFileSync } = require('node:fs')
 const path = require('node:path')
 const { test } = require('node:test')
-const ts = require('typescript')
+const { loadTs } = require('./loadTs.cjs')
 
-const load = (relative) => {
-  const file = path.resolve(__dirname, relative)
-  const module_ = { exports: {} }
-  const source = ts.transpileModule(readFileSync(file, 'utf8'), {
-    compilerOptions: {
-      module: ts.ModuleKind.CommonJS,
-      target: ts.ScriptTarget.ES2020,
-    },
-  }).outputText
-  new Function('exports', 'module', source)(module_.exports, module_)
-
-  return module_.exports
-}
+const load = (relative) => loadTs(path.resolve(__dirname, relative))
 
 const selection = load('../src/pages/RecipesPage/selectionHelpers.ts')
 const actions = load('../src/pages/RecipesPage/RecipeActions/helpers.ts')
 const bulkBar = load('../src/pages/RecipesPage/BulkBar/helpers.ts')
+const preview = load('../src/pages/RecipesPage/RecipePreview/helpers.ts')
 
 test('toggleId adds and removes without mutating', () => {
   const start = new Set(['a'])
@@ -58,21 +46,67 @@ test('countRecipesWithPlannedDays counts recipes with at least one planned day',
   assert.equal(actions.buildCopyTitle('Soup', '(copy)'), 'Soup (copy)')
 })
 
-test('Escape clears only when no dialog or menu is open', () => {
+test('Escape clears the selection only when nothing else takes the key first', () => {
+  const docWith = (...els) => ({ querySelectorAll: () => els })
+  const visible = { closest: () => null }
+  const hiddenWrapper = { closest: () => ({}) }
+  const none = docWith()
+  const open = docWith(visible)
+  const esc = { key: 'Escape', defaultPrevented: false }
+  assert.equal(bulkBar.shouldClearOnEscape(esc, none, false), true)
+  assert.equal(bulkBar.shouldClearOnEscape(esc, open, false), false)
+  // closed-but-mounted dialog (hidden / aria-hidden / inert) does not block
+  assert.equal(
+    bulkBar.shouldClearOnEscape(esc, docWith(hiddenWrapper), false),
+    true
+  )
+  assert.equal(bulkBar.shouldClearOnEscape(esc, none, true), false)
+  assert.equal(
+    bulkBar.shouldClearOnEscape(
+      { ...esc, defaultPrevented: true },
+      none,
+      false
+    ),
+    false
+  )
+  assert.equal(
+    bulkBar.shouldClearOnEscape({ ...esc, key: 'a' }, none, false),
+    false
+  )
+})
+
+test('Escape closes the preview unless a layer is open, blocked or handled', () => {
   const none = { querySelector: () => null }
   const open = { querySelector: () => ({}) }
   const esc = { key: 'Escape', defaultPrevented: false }
-  assert.equal(bulkBar.shouldClearOnEscape(esc, none), true)
-  assert.equal(bulkBar.shouldClearOnEscape(esc, open), false)
+  assert.equal(preview.shouldClosePreviewOnEscape(esc, none, false), true)
+  assert.equal(preview.shouldClosePreviewOnEscape(esc, open, false), false)
+  assert.equal(preview.shouldClosePreviewOnEscape(esc, none, true), false)
   assert.equal(
-    bulkBar.shouldClearOnEscape({ ...esc, defaultPrevented: true }, none),
+    preview.shouldClosePreviewOnEscape(
+      { ...esc, defaultPrevented: true },
+      none,
+      false
+    ),
     false
   )
-  assert.equal(bulkBar.shouldClearOnEscape({ ...esc, key: 'a' }, none), false)
 })
 
+test('getBulkServingScale uses the saved servings preference, else scale 1', () => {
+  const recipe = { id: 'r', servings: 4 }
+  assert.equal(actions.getBulkServingScale(recipe, undefined), 1)
+  assert.equal(actions.getBulkServingScale(recipe, { other: 8 }), 1)
+  assert.equal(actions.getBulkServingScale(recipe, { r: 8 }), 2)
+  assert.equal(actions.getBulkServingScale(recipe, { r: 2 }), 0.5)
+  assert.equal(
+    actions.getBulkServingScale({ id: 'r', servings: null }, { r: 8 }),
+    1
+  )
+})
 
-const duplicateDialog = load('../src/pages/RecipesPage/DuplicateRecipeDialog/helpers.ts')
+const duplicateDialog = load(
+  '../src/pages/RecipesPage/DuplicateRecipeDialog/helpers.ts'
+)
 
 test('placeDuplicateDialog overlaps the row, right-aligned, and flips near the bottom', () => {
   const size = { width: 380, height: 300 }

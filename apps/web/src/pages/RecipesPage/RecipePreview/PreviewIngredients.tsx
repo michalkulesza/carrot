@@ -43,7 +43,7 @@ const PreviewIngredients = ({
   }, [mode, recipe.components, t])
 
   return (
-    <section className="flex flex-col gap-1.5 rounded-[18px] border border-line bg-surface-raised px-4 py-3.5">
+    <section className="flex flex-col gap-1.5 rounded-popup border border-line bg-surface-raised px-4 py-3.5">
       <div className="flex items-center">
         <h3 className="text-base font-[750] text-ink">
           {t('preview.ingredients')}

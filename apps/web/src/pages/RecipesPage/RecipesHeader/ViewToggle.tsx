@@ -1,6 +1,6 @@
 import { Grid, List } from 'react-feather'
 import { useTranslation } from 'react-i18next'
-import type { RecipesView } from '../useRecipeBrowseState'
+import type { RecipesView } from '../viewStorage'
 
 interface ViewToggleProps {
   view: RecipesView

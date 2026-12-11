@@ -2,13 +2,8 @@ import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, toast } from '@heroui/react'
 import type { HouseholdOut, RecipeOut } from '@carrot/shared/types'
-import {
-  deleteRecipe,
-  removeRecipeFromHousehold,
-  setRecipeHouseholds,
-} from '../../api/client'
+import { deleteRecipe, removeRecipeFromHousehold } from '../../api/client'
 import HouseholdAvatarIndicators from '../../components/HouseholdAvatarIndicators'
-import RecipeHouseholdsPicker from '../../components/RecipeDetailModal/RecipeHouseholdsPicker'
 import { proxyUrl } from '../../utils/imageUtils'
 import NetworkImage from '../../components/NetworkImage'
 import MyRecipeRowMenu from './MyRecipeRowMenu'
@@ -19,7 +14,6 @@ interface MyRecipeRowProps {
   activeHouseholdId: string | null
   onView: (id: string) => void
   onDeleted: (id: string) => void
-  onUpdated: (recipe: RecipeOut) => void
 }
 
 const MyRecipeRow = ({
@@ -28,39 +22,12 @@ const MyRecipeRow = ({
   activeHouseholdId,
   onView,
   onDeleted,
-  onUpdated,
 }: MyRecipeRowProps) => {
   const { t } = useTranslation()
-  const [managingHouseholds, setManagingHouseholds] = useState(false)
   const [busy, setBusy] = useState(false)
   const linkedToActiveHousehold =
     !!activeHouseholdId && recipe.household_ids.includes(activeHouseholdId)
   const activeHousehold = households.find((h) => h.id === activeHouseholdId)
-
-  const handleToggleManageHouseholds = useCallback(
-    () => setManagingHouseholds((v) => !v),
-    []
-  )
-
-  const handleHouseholdsChange = useCallback(
-    async (householdIds: string[]) => {
-      setBusy(true)
-      try {
-        const updated = await setRecipeHouseholds(recipe.id, householdIds)
-        onUpdated(updated)
-      } catch (e) {
-        toast.danger(
-          e instanceof Error ? e.message : t('recipes.failedToSave'),
-          {
-            timeout: 3000,
-          }
-        )
-      } finally {
-        setBusy(false)
-      }
-    },
-    [recipe.id, onUpdated, t]
-  )
 
   const handleRemoveFromHousehold = useCallback(async () => {
     if (!activeHouseholdId) return
@@ -124,20 +91,10 @@ const MyRecipeRow = ({
           busy={busy}
           showDeleteFromHousehold={linkedToActiveHousehold && !!activeHousehold}
           householdName={activeHousehold?.name}
-          onAddToHousehold={handleToggleManageHouseholds}
           onDeleteFromHousehold={handleRemoveFromHousehold}
           onDeleteEverywhere={handleDeleteEverywhere}
         />
       </div>
-
-      {managingHouseholds && (
-        <RecipeHouseholdsPicker
-          households={households}
-          householdIds={recipe.household_ids}
-          busy={busy}
-          onChange={handleHouseholdsChange}
-        />
-      )}
     </li>
   )
 }

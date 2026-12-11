@@ -1,7 +1,7 @@
 import { motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import RegionErrorBoundary from '../../../components/RegionErrorBoundary'
-import type { RecipesView } from '../useRecipeBrowseState'
+import type { RecipesView } from '../viewStorage'
 import { PREVIEW_LAYOUT } from './helpers'
 import PreviewBody from './PreviewBody'
 

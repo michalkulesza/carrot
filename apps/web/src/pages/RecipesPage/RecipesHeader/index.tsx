@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Plus } from 'react-feather'
 import { useTranslation } from 'react-i18next'
-import type { RecipesView } from '../useRecipeBrowseState'
+import type { RecipesView } from '../viewStorage'
 import SortFilterButton from './SortFilterButton'
 import ViewToggle from './ViewToggle'
 

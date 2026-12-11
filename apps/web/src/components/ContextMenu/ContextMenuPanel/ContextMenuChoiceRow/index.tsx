@@ -1,7 +1,7 @@
 import { useCallback, type KeyboardEvent } from 'react'
-import ContextMenuIcon from './ContextMenuIcon'
-import { stepChoice } from './helpers'
-import type { ContextMenuInlineChoice } from './types'
+import ContextMenuIcon from '../../ContextMenuIcon'
+import { stepChoice } from '../../helpers'
+import type { ContextMenuInlineChoice } from '../../types'
 
 interface ContextMenuChoiceRowProps {
   choice: ContextMenuInlineChoice

@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
-import ContextMenuIcon from './ContextMenuIcon'
-import type { ContextMenuAction } from './types'
+import ContextMenuIcon from '../../ContextMenuIcon'
+import type { ContextMenuAction } from '../../types'
 
 interface ContextMenuItemRowProps {
   action: ContextMenuAction

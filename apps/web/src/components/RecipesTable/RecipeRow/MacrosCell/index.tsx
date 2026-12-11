@@ -1,5 +1,5 @@
-import EmptyDash from './EmptyDash'
-import { formatMacroValue, getMacroShares } from './helpers'
+import EmptyDash from '../../EmptyDash'
+import { formatMacroValue, getMacroShares } from '../../helpers'
 
 interface MacrosCellProps {
   protein: number | null

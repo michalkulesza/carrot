@@ -77,19 +77,16 @@ const PhotoBackdrop = () => {
   return (
     <div
       aria-hidden="true"
-      className="absolute inset-0 overflow-hidden bg-[#1C1511]"
+      className="absolute inset-0 overflow-hidden bg-get-app-backdrop"
     >
       {GET_APP_PHOTO_SRC && (
         <div
           ref={ref}
-          className="absolute inset-0 bg-cover bg-no-repeat"
-          style={{
-            backgroundImage: `url(${GET_APP_PHOTO_SRC})`,
-            backgroundPosition: '50% 35%',
-          }}
+          className="absolute inset-0 bg-cover bg-position-[50%_35%] bg-no-repeat"
+          style={{ backgroundImage: `url(${GET_APP_PHOTO_SRC})` }}
         />
       )}
-      <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(15,10,6,0.45)_0%,rgba(15,10,6,0.05)_30%,rgba(15,10,6,0.55)_62%,rgba(15,10,6,0.9)_100%)]" />
+      <div className="absolute inset-0 bg-get-app-scrim" />
     </div>
   )
 }
@@ -131,7 +128,7 @@ const GetAppScreen = () => {
       role="dialog"
       aria-modal="true"
       aria-labelledby="get-app-title"
-      className="fixed inset-0 z-[300] overflow-hidden text-white md:hidden"
+      className="fixed inset-0 z-fullscreen overflow-hidden text-white md:hidden"
     >
       <PhotoBackdrop />
       <div className="absolute left-6 top-[max(1.5rem,calc(env(safe-area-inset-top)+1rem))]">

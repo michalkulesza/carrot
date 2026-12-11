@@ -15,33 +15,18 @@ import {
 import { ModalBody, ModalContainer, ModalDialog, toast } from '@heroui/react'
 import { EMPTY_TAXONOMY, type RecipeTaxonomy } from '@carrot/shared/taxonomy'
 import type { RecipeOut, SaveComponent } from '@carrot/shared/types'
-import {
-  setRecipeEditLock,
-  toggleFavourite,
-  updateRecipe,
-  uploadThumbnail,
-} from '../../api/client'
+import { updateRecipe } from '../../api/client'
 import { getConflictInfo } from '@carrot/shared/api/errors'
 import { useAuth } from '../../context/AuthContext'
 import { useHousehold } from '../../context/HouseholdContext'
 import AssignToMealPlanModal from '../AssignToMealPlanModal'
-import {
-  applyIngredientReplace,
-  applyIngredientRestore,
-} from '@carrot/shared/utils/ingredientSubstitution'
-import {
-  buildRecipeUpdateFromDraft,
-  buildRecipeUpdateFromRecipe,
-  toEditState,
-  type Mode,
-} from './helpers'
+import { buildRecipeUpdateFromDraft, toEditState, type Mode } from './helpers'
+import { useEnterEditMode } from './useEnterEditMode'
+import { useIngredientSubstitution } from './useIngredientSubstitution'
+import { useThumbnailUpload } from './useThumbnailUpload'
+import { useRecipeFavourite } from './useRecipeFavourite'
 import { useRecipeDeletion } from './useRecipeDeletion'
 import { useRecipeDraft } from './useRecipeDraft'
-import {
-  acquireRecipeEditLock,
-  MIN_EDIT_PENDING_MS,
-} from '@carrot/shared/utils/recipeEditLock'
-import { withMinimumDuration } from '@carrot/shared/utils/withMinimumDuration'
 import {
   useRecipeEditLock,
   type RecipeLockedConflict,
@@ -95,22 +80,16 @@ const RecipeDetailModal = ({
   const { user } = useAuth()
   const { households, activeHouseholdId } = useHousehold()
   const [mode, setMode] = useState<Mode>('view')
-  const [editPending, setEditPending] = useState(false)
-  const editPendingRef = useRef(false)
-  // Shown straight away on tap; cleared once the recipe itself catches up.
-  const [localFavourite, setLocalFavourite] = useState<boolean | null>(null)
-  const favouritePendingRef = useRef(false)
-  useEffect(() => {
-    setLocalFavourite(null)
-  }, [recipe?.id, recipe?.is_favourite])
+  const { localFavourite, handleToggleFavourite } = useRecipeFavourite(
+    recipe,
+    onUpdated
+  )
   const [mealPlanOpen, setMealPlanOpen] = useState(false)
   const [checkedIngredients, setCheckedIngredients] = useState<Set<string>>(
     new Set()
   )
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [imgUploading, setImgUploading] = useState(false)
-  const fileInputRef = useRef<HTMLInputElement>(null)
   const unitSystem = preferences?.unit_system ?? 'metric'
   const [showOriginal, setShowOriginal] = useState(false)
   const recipeId = recipe?.id
@@ -133,6 +112,8 @@ const RecipeDetailModal = ({
 
   const { draft, setDraft, ...draftActions } = useRecipeDraft()
   const { setThumbnailUrl } = draftActions
+  const { imgUploading, fileInputRef, handleThumbnailFile } =
+    useThumbnailUpload(recipe?.id, setThumbnailUrl)
   const [taxonomy, setTaxonomy] = useState<RecipeTaxonomy>(
     recipe?.taxonomy ?? EMPTY_TAXONOMY
   )
@@ -198,6 +179,19 @@ const RecipeDetailModal = ({
     onLocked: handleLocked,
   })
 
+  const { editPending, enterEditMode } = useEnterEditMode(
+    recipe?.id,
+    () => setMode('editing'),
+    handleLocked
+  )
+  const { handleReplaceIngredient, handleRestoreIngredient } =
+    useIngredientSubstitution({
+      recipe,
+      localNotes: notes.localNotes,
+      onUpdated,
+      setDraft,
+    })
+
   const dirty = useMemo(
     () =>
       Boolean(recipe && draft) &&
@@ -230,24 +224,6 @@ const RecipeDetailModal = ({
     stepRequest,
     Boolean(recipe) && !inCookMode,
     onStepHandled
-  )
-
-  const handleThumbnailFile = useCallback(
-    async (e: React.ChangeEvent<HTMLInputElement>) => {
-      const file = e.target.files?.[0]
-      if (!file || !recipe) return
-      setImgUploading(true)
-      try {
-        const result = await uploadThumbnail(file, recipe.id)
-        setThumbnailUrl(result.url)
-      } catch {
-        // keep existing thumbnail on failure
-      } finally {
-        setImgUploading(false)
-        if (fileInputRef.current) fileInputRef.current.value = ''
-      }
-    },
-    [recipe, setThumbnailUrl]
   )
 
   if (!recipe || !draft) return null
@@ -295,65 +271,6 @@ const RecipeDetailModal = ({
     }
   }
 
-  const applySubstitutionUpdate = async (
-    newComponents: SaveComponent[] | null,
-    failureMessage: string
-  ) => {
-    if (!newComponents) return
-    try {
-      const updated = await updateRecipe(
-        r.id,
-        buildRecipeUpdateFromRecipe(r, {
-          components: newComponents,
-          notes: notes.localNotes.trim() || null,
-        })
-      )
-      onUpdated?.(updated)
-      setDraft(toEditState(updated))
-    } catch (err) {
-      toast.danger(err instanceof Error ? err.message : failureMessage, {
-        timeout: 3000,
-      })
-    }
-  }
-
-  const handleReplaceIngredient = (
-    ci: number,
-    ii: number,
-    substitute: string
-  ) =>
-    applySubstitutionUpdate(
-      applyIngredientReplace(
-        r.components as SaveComponent[],
-        ci,
-        ii,
-        substitute
-      ),
-      t('recipes.failedToApplySubstitute')
-    )
-
-  const handleRestoreIngredient = (ci: number, ii: number) =>
-    applySubstitutionUpdate(
-      applyIngredientRestore(r.components as SaveComponent[], ci, ii),
-      t('recipes.failedToRestoreIngredient')
-    )
-
-  const handleToggleFavourite = async () => {
-    if (favouritePendingRef.current) return
-    favouritePendingRef.current = true
-    setLocalFavourite(!(localFavourite ?? r.is_favourite))
-    try {
-      const result = await toggleFavourite(r.id)
-      setLocalFavourite(result.is_favourite)
-      onUpdated?.({ ...r, is_favourite: result.is_favourite })
-    } catch {
-      setLocalFavourite(null)
-      toast.danger(t('recipes.failedToSave'), { timeout: 3000 })
-    } finally {
-      favouritePendingRef.current = false
-    }
-  }
-
   const handleDecreaseServings = () => {
     if (selectedServings !== null)
       setServings(Math.max(MIN_SERVINGS, selectedServings - 1))
@@ -396,36 +313,6 @@ const RecipeDetailModal = ({
 
   const openCookMode = onOpenCookMode ?? (() => {})
   const openMealPlan = () => setMealPlanOpen(true)
-  const enterEditMode = async () => {
-    if (editPendingRef.current) return
-    editPendingRef.current = true
-    setEditPending(true)
-
-    const lockApi = { setRecipeEditLock }
-    const result = await withMinimumDuration(
-      acquireRecipeEditLock(lockApi, r.id),
-      MIN_EDIT_PENDING_MS
-    )
-
-    editPendingRef.current = false
-    setEditPending(false)
-
-    if (result.status === 'acquired') {
-      setMode('editing')
-
-      return
-    }
-    if (result.status === 'locked') {
-      handleLocked(result.conflict)
-
-      return
-    }
-    toast.danger(t('recipes.editLockCheckFailedTitle'), {
-      description: t('recipes.editLockCheckFailedMessage'),
-      timeout: 5000,
-    })
-  }
-
   const viewLayout = mode === 'view'
   const viewContent = (
     <RecipeViewLayout

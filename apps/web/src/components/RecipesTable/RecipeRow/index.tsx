@@ -2,24 +2,24 @@ import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Clock } from 'react-feather'
 import type { RecipeOut } from '@carrot/shared/types'
-import Avatar from '../Avatar'
-import type { ContextMenuEntry } from '../ContextMenu/types'
-import { formatCookingTime } from '../../utils/formatCookingTime'
+import Avatar from '../../Avatar'
+import type { ContextMenuEntry } from '../../ContextMenu/types'
+import { formatCookingTime } from '../../../utils/formatCookingTime'
 import StarIcon from './StarIcon'
 import ThumbCell from './ThumbCell'
-import EmptyDash from './EmptyDash'
+import EmptyDash from '../EmptyDash'
 import MacrosCell from './MacrosCell'
-import RecipeTags from './RecipeTags'
-import RowMenu from './RowMenu'
+import RecipeTags from '../RecipeTags'
+import RowMenu from '../RowMenu'
 import SelectCheckbox from './SelectCheckbox'
-import { useRowMenu } from './useRowMenu'
+import { useRowMenu } from '../useRowMenu'
 import {
   DETAIL_COLUMNS,
   DETAIL_GRID_WIDTH_PX,
   PLAN_SLOT_CLASS,
   getDetailBlockClass,
   joinSubtitle,
-} from './helpers'
+} from '../helpers'
 import { taxonomyEntries, taxonomyLabel } from '@carrot/shared/taxonomy'
 
 interface RecipeRowProps {

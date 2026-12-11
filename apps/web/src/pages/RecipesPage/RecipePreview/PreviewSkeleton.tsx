@@ -22,7 +22,7 @@ const PreviewSkeleton = () => (
       <Bar className="h-[68px] rounded-2xl" />
       <Bar className="h-[68px] rounded-2xl" />
     </div>
-    <Bar className="h-48 rounded-[18px]" />
+    <Bar className="h-48 rounded-popup" />
   </div>
 )
 

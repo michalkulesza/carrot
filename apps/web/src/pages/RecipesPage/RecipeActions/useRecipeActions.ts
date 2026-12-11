@@ -18,6 +18,7 @@ import { useAddRecipesToList } from './useAddRecipesToList'
 import { useDeleteRecipes } from './useDeleteRecipes'
 import { useHouseholdTransfer } from './useHouseholdTransfer'
 import { useShareRecipeLink } from './useShareRecipeLink'
+import { reportBulkFailure } from '../../../lib/reportBulkFailure'
 
 interface PlanTarget {
   open: boolean
@@ -212,6 +213,10 @@ export const useRecipeActions = ({
     if (plan.bulk) clearSelection()
   }, [plan.bulk, clearSelection])
 
+  const handlePlanFailed = useCallback(() => {
+    if (plan.bulk) reportBulkFailure('plan', plan.recipeIds.length)
+  }, [plan.bulk, plan.recipeIds.length])
+
   return {
     buildMenuItems,
     openPlan,
@@ -225,6 +230,7 @@ export const useRecipeActions = ({
       closeAddToList,
       closePlan,
       onPlanned: handlePlanned,
+      onPlanFailed: handlePlanFailed,
       transfer,
       deletion,
     },

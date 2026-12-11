@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import ImportFoundChip from './ImportFoundChip'
-import { PasteIcon } from './ImportIcons'
+import { PasteIcon } from './Icons'
 import { parseRecipeText } from './importSources'
 
 interface ImportTextPanelProps {
@@ -26,7 +26,7 @@ const ImportTextPanel = ({
   return (
     <div className="flex flex-col gap-3">
       <div
-        className="flex flex-col overflow-hidden rounded-[18px] border-[1.5px] transition-colors"
+        className="flex flex-col overflow-hidden rounded-popup border-[1.5px] transition-colors"
         style={{
           borderColor: text.trim()
             ? 'var(--color-success-check)'

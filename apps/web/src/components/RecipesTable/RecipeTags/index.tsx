@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { taxonomyEntries, taxonomyLabel } from '@carrot/shared/taxonomy'
 import type { RecipeOut } from '@carrot/shared/types'
-import { splitVisibleTags } from './helpers'
+import { splitVisibleTags } from '../helpers'
 
 interface RecipeTagsProps {
   taxonomy: RecipeOut['taxonomy']

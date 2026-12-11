@@ -1,29 +1,21 @@
+import {
+  VIEWPORT_MARGIN,
+  buildPosition,
+  isPointAnchor,
+  maxOrigin,
+  placeVertically,
+  type AnchoredPosition,
+  type Size,
+} from '../../utils/anchoredPlacement'
 import type { ContextMenuAnchor, ContextMenuPlacement } from './types'
 
 export const MENU_WIDTH = 240
-const VIEWPORT_MARGIN = 8
 const ANCHOR_GAP = 4
 const SUBMENU_OVERLAP = 4
 // Panel padding, so a submenu's first row lines up with the row that opened it.
 const PANEL_PADDING = 6
 
-interface Size {
-  width: number
-  height: number
-}
-
-export interface PanelPosition {
-  left: number
-  top: number
-  /** CSS transform-origin so the open animation grows from the anchor's corner. */
-  origin: string
-}
-
-const clamp = (value: number, min: number, max: number) =>
-  Math.min(Math.max(value, min), Math.max(min, max))
-
-const isPoint = (anchor: ContextMenuAnchor) =>
-  anchor.left === anchor.right && anchor.top === anchor.bottom
+export type PanelPosition = AnchoredPosition
 
 const SIDE_GAP = 8
 
@@ -34,17 +26,17 @@ const placeBeside = (
   viewport: Size,
   placement: Exclude<ContextMenuPlacement, 'below-end'>
 ): PanelPosition => {
-  const maxLeft = viewport.width - size.width - VIEWPORT_MARGIN
-  const maxTop = viewport.height - size.height - VIEWPORT_MARGIN
+  if (placement === 'right-start')
+    return buildPosition(
+      anchor.right + SIDE_GAP,
+      anchor.top,
+      size,
+      viewport,
+      'left',
+      'top'
+    )
 
-  if (placement === 'right-start') {
-    return {
-      left: clamp(anchor.right + SIDE_GAP, VIEWPORT_MARGIN, maxLeft),
-      top: clamp(anchor.top, VIEWPORT_MARGIN, maxTop),
-      origin: 'left top',
-    }
-  }
-
+  const { maxTop } = maxOrigin(size, viewport)
   const above = anchor.top - SIDE_GAP - size.height
   const below = anchor.bottom + SIDE_GAP
   const openUp =
@@ -52,11 +44,14 @@ const placeBeside = (
       ? above >= VIEWPORT_MARGIN || below > maxTop
       : below > maxTop && above >= VIEWPORT_MARGIN
 
-  return {
-    left: clamp(anchor.left, VIEWPORT_MARGIN, maxLeft),
-    top: clamp(openUp ? above : below, VIEWPORT_MARGIN, maxTop),
-    origin: `left ${openUp ? 'bottom' : 'top'}`,
-  }
+  return buildPosition(
+    anchor.left,
+    openUp ? above : below,
+    size,
+    viewport,
+    'left',
+    openUp ? 'bottom' : 'top'
+  )
 }
 
 /**
@@ -71,12 +66,9 @@ export const placePanel = (
   viewport: Size,
   placement: ContextMenuPlacement = 'below-end'
 ): PanelPosition => {
-  const point = isPoint(anchor)
+  const point = isPointAnchor(anchor)
   if (!point && placement !== 'below-end')
     return placeBeside(anchor, size, viewport, placement)
-
-  const maxLeft = viewport.width - size.width - VIEWPORT_MARGIN
-  const maxTop = viewport.height - size.height - VIEWPORT_MARGIN
 
   let left = point ? anchor.left : anchor.right - size.width
   let openLeft = !point
@@ -85,22 +77,21 @@ export const placePanel = (
     openLeft = true
   }
 
-  const gap = point ? 0 : ANCHOR_GAP
-  let top = point ? anchor.top : anchor.bottom + gap
-  let openUp = false
-  if (top > maxTop) {
-    const above = anchor.top - gap - size.height
-    if (above >= VIEWPORT_MARGIN) {
-      top = above
-      openUp = true
-    }
-  }
+  const { top, openUp } = placeVertically(
+    anchor,
+    point ? 0 : ANCHOR_GAP,
+    size.height,
+    viewport.height
+  )
 
-  return {
-    left: clamp(left, VIEWPORT_MARGIN, maxLeft),
-    top: clamp(top, VIEWPORT_MARGIN, maxTop),
-    origin: `${openLeft ? 'right' : 'left'} ${openUp ? 'bottom' : 'top'}`,
-  }
+  return buildPosition(
+    left,
+    top,
+    size,
+    viewport,
+    openLeft ? 'right' : 'left',
+    openUp ? 'bottom' : 'top'
+  )
 }
 
 /** Cascading submenu: opens to the right with a 4px overlap, flips left near the viewport edge. */
@@ -117,19 +108,14 @@ export const placeSubmenu = (
     openLeft = true
   }
 
-  return {
-    left: clamp(
-      left,
-      VIEWPORT_MARGIN,
-      viewport.width - size.width - VIEWPORT_MARGIN
-    ),
-    top: clamp(
-      row.top - PANEL_PADDING,
-      VIEWPORT_MARGIN,
-      viewport.height - size.height - VIEWPORT_MARGIN
-    ),
-    origin: `${openLeft ? 'right' : 'left'} top`,
-  }
+  return buildPosition(
+    left,
+    row.top - PANEL_PADDING,
+    size,
+    viewport,
+    openLeft ? 'right' : 'left',
+    'top'
+  )
 }
 
 /** Next index when moving `delta` steps through `count` items, wrapping at both ends. */
@@ -171,7 +157,7 @@ export const isOwnTrigger = (
   trigger: TriggerBox,
   anchor: ContextMenuAnchor
 ) => {
-  if (isPoint(anchor)) return false
+  if (isPointAnchor(anchor)) return false
 
   const x = (trigger.left + trigger.right) / 2
   const y = (trigger.top + trigger.bottom) / 2

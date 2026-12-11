@@ -2,17 +2,17 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { HelpCircle } from 'react-feather'
 import { toast } from '@heroui/react'
-import { PRIVACY_POLICY_URL } from '../../../constants/links'
 import ContextMenu, { CONTEXT_MENU_TRIGGER_ATTRIBUTE } from '../../ContextMenu'
 import type { ContextMenuEntry } from '../../ContextMenu/types'
 import { useMenuAnchor } from '../useMenuAnchor'
 import { FOCUS_RING, HOVER_WASH, getFadeClass } from '../styles'
-import { FEEDBACK_ICON, PRIVACY_ICON } from './helpIcons'
+import { FEEDBACK_ICON_PATH, PRIVACY_ICON_PATH } from '../Icons'
 import { openFeedbackForm } from './openFeedbackForm'
 
 // Clicking the open menu's own trigger must toggle it, not close it and reopen it.
 const TRIGGER_PROPS = { [CONTEXT_MENU_TRIGGER_ATTRIBUTE]: '' }
 const MENU_WIDTH = 220
+const PRIVACY_POLICY_URL = 'https://carrot.xcxz.xyz/privacy-policy'
 
 interface HelpMenuProps {
   folded: boolean
@@ -51,13 +51,13 @@ const HelpMenu = ({ folded }: HelpMenuProps) => {
       {
         id: 'feedback',
         label: t('help.sendFeedback'),
-        iconPath: FEEDBACK_ICON,
+        iconPath: FEEDBACK_ICON_PATH,
         onSelect: handleFeedback,
       },
       {
         id: 'privacy',
         label: t('settings.privacyPolicy'),
-        iconPath: PRIVACY_ICON,
+        iconPath: PRIVACY_ICON_PATH,
         onSelect: handlePrivacy,
       },
     ],

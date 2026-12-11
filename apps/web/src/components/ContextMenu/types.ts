@@ -1,12 +1,8 @@
 import type { ReactNode } from 'react'
+import type { AnchorRect } from '../../utils/anchoredPlacement'
 
 /** Viewport rectangle (same shape as DOMRect's edges). A zero-size box is a point, e.g. the cursor. */
-export interface ContextMenuAnchor {
-  left: number
-  top: number
-  right: number
-  bottom: number
-}
+export type ContextMenuAnchor = AnchorRect
 
 /** Passed to `onSelect`: where the chosen row was, so a follow-up popover can open in its place. */
 export interface ContextMenuSelectContext {

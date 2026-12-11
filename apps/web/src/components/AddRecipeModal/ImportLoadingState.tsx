@@ -12,7 +12,7 @@ const ImportLoadingState = ({ mode }: ImportLoadingStateProps) => {
   return (
     <div
       aria-live="polite"
-      className="flex min-h-[200px] flex-col items-center justify-center gap-3.5 rounded-[18px] p-[22px] text-center sm:min-h-0"
+      className="flex min-h-[200px] flex-col items-center justify-center gap-3.5 rounded-popup p-[22px] text-center sm:min-h-0"
       style={{ background: style.tile }}
     >
       <div

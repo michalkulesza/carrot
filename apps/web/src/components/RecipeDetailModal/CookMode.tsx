@@ -195,7 +195,7 @@ const CookMode = ({
 
   return (
     <div
-      className="fixed inset-0 z-[100] select-none overflow-y-auto bg-surface-card text-ink"
+      className="fixed inset-0 z-modal select-none overflow-y-auto bg-surface-card text-ink"
       onTouchStart={(e) => {
         touchStart.current = e.touches[0].clientX
       }}

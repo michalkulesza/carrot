@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from '@heroui/react'
 import { useRecipes } from '@carrot/shared/hooks/useRecipes'
 import type { HouseholdOut, RecipeOut } from '@carrot/shared/types'
-import { reportBulkFailure } from '../../../lib/reportBulkFailure'
+import { runBulk } from './runBulk'
 
 interface TransferState {
   recipes: RecipeOut[]
@@ -57,19 +57,26 @@ export const useHouseholdTransfer = (
     running.current = true
     setBusy(true)
     try {
-      await moveToHousehold.mutateAsync({
-        recipeIds: recipes.map((r) => r.id),
-        fromHouseholdId: activeHouseholdId ?? '',
-        toHouseholdId: target.id,
+      const succeeded = await runBulk({
+        run: async () => {
+          await moveToHousehold.mutateAsync({
+            recipeIds: recipes.map((r) => r.id),
+            fromHouseholdId: activeHouseholdId ?? '',
+            toHouseholdId: target.id,
+          })
+          toast.success(
+            t('recipes.movedToHousehold', { household: target.name }),
+            { timeout: 3000 }
+          )
+          if (bulk) onBulkDone?.()
+        },
+        failureMessage: t('recipes.moveToHouseholdFailed'),
+        failureTimeoutMs: 4000,
+        report: bulk
+          ? { action: 'move_household', total: recipes.length }
+          : undefined,
       })
-      toast.success(t('recipes.movedToHousehold', { household: target.name }), {
-        timeout: 3000,
-      })
-      if (bulk) onBulkDone?.()
-      setConfirmOpen(false)
-    } catch {
-      if (bulk) reportBulkFailure('move_household', recipes.length)
-      toast.danger(t('recipes.moveToHouseholdFailed'), { timeout: 4000 })
+      if (succeeded) setConfirmOpen(false)
     } finally {
       running.current = false
       setBusy(false)

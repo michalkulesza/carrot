@@ -1,28 +1,9 @@
 const assert = require('node:assert/strict')
-const { readFileSync } = require('node:fs')
 const path = require('node:path')
 const { test } = require('node:test')
-const ts = require('typescript')
+const { loadTs } = require('./loadTs.cjs')
 
-const load = (relative) => {
-  const file = path.resolve(__dirname, relative)
-  const module_ = { exports: {} }
-  const source = ts.transpileModule(readFileSync(file, 'utf8'), {
-    compilerOptions: {
-      module: ts.ModuleKind.CommonJS,
-      target: ts.ScriptTarget.ES2020,
-    },
-  }).outputText
-  const localRequire = (request) =>
-    load(path.join(path.dirname(file), request + '.ts'))
-  new Function('exports', 'module', 'require', source)(
-    module_.exports,
-    module_,
-    localRequire
-  )
-
-  return module_.exports
-}
+const load = (relative) => loadTs(path.resolve(__dirname, relative))
 
 const matching = load('../src/components/AddToListPopover/listMatching.ts')
 const placement = load('../src/components/AddToListPopover/placement.ts')

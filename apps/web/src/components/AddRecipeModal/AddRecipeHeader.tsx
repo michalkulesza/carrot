@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CloseIcon } from './ImportIcons'
+import { CloseIcon } from './Icons'
 
 interface AddRecipeHeaderProps {
   title: string

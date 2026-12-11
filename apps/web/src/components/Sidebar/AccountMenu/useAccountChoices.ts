@@ -7,7 +7,7 @@ import type { UnitSystem } from '@carrot/shared/types'
 import { useTheme } from '../../../context/ThemeContext'
 import type { ThemePreference } from '../../../theme'
 import type { ContextMenuInlineChoice } from '../../ContextMenu/types'
-import { THEME_ICON, UNITS_ICON } from '../menuIcons'
+import { THEME_ICON_PATH, UNITS_ICON_PATH } from '../Icons'
 
 /** The account menu's Theme and Units rows. */
 export const useAccountChoices = (): {
@@ -52,7 +52,7 @@ export const useAccountChoices = (): {
       theme: {
         id: 'theme',
         label: t('account.theme'),
-        iconPath: THEME_ICON,
+        iconPath: THEME_ICON_PATH,
         options: [
           { id: 'light', label: t('settings.appearanceLight') },
           { id: 'dark', label: t('settings.appearanceDark') },
@@ -64,7 +64,7 @@ export const useAccountChoices = (): {
       units: {
         id: 'units',
         label: t('account.units'),
-        iconPath: UNITS_ICON,
+        iconPath: UNITS_ICON_PATH,
         options: [
           { id: 'metric', label: t('account.unitsMetric') },
           { id: 'imperial', label: t('account.unitsUS') },

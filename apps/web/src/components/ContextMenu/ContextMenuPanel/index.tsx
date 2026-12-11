@@ -6,7 +6,8 @@ import {
   useState,
   type KeyboardEvent,
 } from 'react'
-import PopupSurface from '../PopupSurface'
+import PopupSurface from '../../PopupSurface'
+import { anchoredStyle } from '../../../utils/anchoredPlacement'
 import ContextMenuChoiceRow from './ContextMenuChoiceRow'
 import ContextMenuItemRow from './ContextMenuItemRow'
 import {
@@ -15,7 +16,7 @@ import {
   toAnchor,
   wrapIndex,
   type PanelPosition,
-} from './helpers'
+} from '../helpers'
 import {
   isAction,
   isInlineChoice,
@@ -25,7 +26,7 @@ import {
   type ContextMenuAnchor,
   type ContextMenuEntry,
   type ContextMenuPlacement,
-} from './types'
+} from '../types'
 
 interface ContextMenuPanelProps {
   entries: ContextMenuEntry[]
@@ -51,7 +52,7 @@ interface OpenSubmenu {
 }
 
 const PANEL_CLASS =
-  'fixed z-[9999] box-border max-h-[calc(100dvh-16px)] overflow-y-auto rounded-[14px] bg-linear-to-b from-menu-from to-menu-to p-1.5 text-left font-sans shadow-menu-panel backdrop-blur-xl backdrop-saturate-150 outline-none'
+  'fixed z-popup box-border max-h-[calc(100dvh-16px)] overflow-y-auto rounded-[14px] bg-linear-to-b from-menu-from to-menu-to p-1.5 text-left font-sans shadow-menu-panel backdrop-blur-xl backdrop-saturate-150 outline-none'
 
 // One focus stop per inline choice (its selected option), so Up/Down skip the other options.
 const ENABLED_ITEMS = '[role="menuitem"]:not(:disabled), [data-choice-stop]'
@@ -212,13 +213,10 @@ const ContextMenuPanel = ({
         data-context-menu=""
         tabIndex={-1}
         style={{
-          left: position?.left ?? 0,
-          top: position?.top ?? 0,
+          ...anchoredStyle(position),
           width,
-          transformOrigin: position?.origin,
-          visibility: placed ? 'visible' : 'hidden',
         }}
-        className={PANEL_CLASS}
+        className={placed ? PANEL_CLASS : `invisible ${PANEL_CLASS}`}
         onKeyDown={handleKeyDown}
         onClick={stop}
         onDoubleClick={stop}

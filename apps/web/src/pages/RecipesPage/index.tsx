@@ -384,7 +384,11 @@ const RecipesPage = ({
         />
       </RegionErrorBoundary>
 
-      <BulkBar active={selection.isSelecting} bulk={actions.bulk} />
+      <BulkBar
+        active={selection.isSelecting}
+        previewOpen={previewOpen}
+        bulk={actions.bulk}
+      />
       <RecipeActionModals actions={actions} />
     </div>
   )

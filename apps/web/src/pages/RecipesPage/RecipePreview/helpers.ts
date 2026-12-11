@@ -45,3 +45,15 @@ export const siteFromUrl = (url: string | null | undefined): string | null => {
 
 export const formatGrams = (value: number | null | undefined): string | null =>
   value == null ? null : `${Math.round(value)} g`
+
+/** Escape closes the preview unless a menu/modal/popover is open (it handles the key first) or the key was already handled. */
+export const shouldClosePreviewOnEscape = (
+  e: Pick<KeyboardEvent, 'key' | 'defaultPrevented'>,
+  doc: Pick<Document, 'querySelector'>,
+  blocked: boolean
+): boolean =>
+  e.key === 'Escape' &&
+  !e.defaultPrevented &&
+  !blocked &&
+  doc.querySelector('[role="dialog"], [role="menu"], [role="alertdialog"]') ===
+    null

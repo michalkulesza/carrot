@@ -112,7 +112,7 @@ const Sidebar = ({
 
   return (
     <aside
-      className={`sticky top-0 z-[69] hidden h-screen shrink-0 flex-col gap-4 overflow-hidden border-r border-sidebar-border bg-gradient-to-b from-sidebar-from to-sidebar-to px-3.5 py-5 transition-[width] duration-500 ease-[cubic-bezier(.22,.8,.2,1)] motion-reduce:transition-none md:flex ${widthClass}`}
+      className={`sticky top-0 z-sidebar hidden h-screen shrink-0 flex-col gap-4 overflow-hidden border-r border-sidebar-border bg-gradient-to-b from-sidebar-from to-sidebar-to px-3.5 py-5 transition-[width] duration-500 ease-[cubic-bezier(.22,.8,.2,1)] motion-reduce:transition-none md:flex ${widthClass}`}
     >
       <SidebarLogo folded={folded} />
 

@@ -13,11 +13,11 @@ import Avatar from '../../Avatar'
 import ContextMenu from '../../ContextMenu'
 import type { ContextMenuEntry } from '../../ContextMenu/types'
 import {
-  ALERT_ICON,
-  CREATE_ICON,
-  INVITE_ICON,
-  SETTINGS_ICON,
-} from '../menuIcons'
+  ALERT_ICON_PATH,
+  CREATE_ICON_PATH,
+  INVITE_ICON_PATH,
+  SETTINGS_ICON_PATH,
+} from '../Icons'
 import { useMenuAnchor } from '../useMenuAnchor'
 
 interface HouseholdDropdownProps {
@@ -127,7 +127,7 @@ const HouseholdDropdown = ({
             {
               id: 'error',
               label: t('households.loadFailed'),
-              iconPath: ALERT_ICON,
+              iconPath: ALERT_ICON_PATH,
               destructive: true,
               inert: true,
             },
@@ -166,19 +166,19 @@ const HouseholdDropdown = ({
       {
         id: 'invite',
         label: t('households.invitePeople'),
-        iconPath: INVITE_ICON,
+        iconPath: INVITE_ICON_PATH,
         onSelect: handleInvite,
       },
       {
         id: 'settings',
         label: t('households.householdSettings'),
-        iconPath: SETTINGS_ICON,
+        iconPath: SETTINGS_ICON_PATH,
         onSelect: handleSettings,
       },
       {
         id: 'create',
         label: t('households.createHousehold'),
-        iconPath: CREATE_ICON,
+        iconPath: CREATE_ICON_PATH,
         onSelect: handleCreate,
       },
     ]

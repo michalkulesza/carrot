@@ -1,0 +1,144 @@
+import { useCallback, useEffect, useRef } from 'react'
+import { useNavigate } from 'react-router-dom'
+import { useQueryClient } from '@tanstack/react-query'
+import { useRecipes, useRecipeStats } from '@carrot/shared/hooks/useRecipes'
+import { useHouseholds } from '@carrot/shared/hooks/useHouseholds'
+import { usePreferences } from '@carrot/shared/hooks/usePreferences'
+import { useImportJobs } from '@carrot/shared/hooks/useImportJobs'
+import type { RecipeOut, UserPreferences } from '@carrot/shared/types'
+import i18n from '../../i18n'
+import AnalyticsConsentBanner from '../AnalyticsConsentBanner'
+import RoutedAppShell from './RoutedAppShell'
+import { SidebarFoldProvider } from '../../context/SidebarFoldContext'
+import { useAuth } from '../../context/AuthContext'
+import { HouseholdProvider } from '../../context/HouseholdContext'
+import { TimerProvider } from '../../context/TimerContext'
+import { RouteNavigationProvider } from '../../routing/RouteNavigationContext'
+
+const AppShell = () => {
+  const { user } = useAuth()
+  const navigate = useNavigate()
+  const qc = useQueryClient()
+  const handlePublicRecipeAdded = useCallback(
+    async (recipe: RecipeOut) => {
+      await qc.invalidateQueries({ queryKey: ['recipes'] })
+      navigate(`/recipe/${recipe.id}`)
+    },
+    [navigate, qc]
+  )
+
+  const { households } = useHouseholds()
+  const hasHousehold = households.length > 0
+  const { recipes, isLoading: recipesLoading } = useRecipes(hasHousehold)
+  const { data: statsData } = useRecipeStats(hasHousehold)
+  const stats = statsData ?? null
+  const { preferences } = usePreferences()
+  const {
+    jobs: importJobs,
+    seed: seedImportJob,
+    retry: retryImportJob,
+    importAnyway: importAnywayImportJob,
+    dismiss: dismissImportJob,
+  } = useImportJobs(
+    hasHousehold && user
+      ? `${user.id}:${user.active_household_id ?? 'personal'}`
+      : null
+  )
+
+  useEffect(() => {
+    if (preferences?.language) void i18n.changeLanguage(preferences.language)
+  }, [preferences?.language])
+
+  // Ref starts at the current id so this effect skips the initial mount and only fires on actual switches
+  const prevHouseholdId = useRef(user?.active_household_id)
+  useEffect(() => {
+    if (prevHouseholdId.current === user?.active_household_id) return
+    prevHouseholdId.current = user?.active_household_id
+    void qc.invalidateQueries({ queryKey: ['recipes'] })
+    void qc.invalidateQueries({ queryKey: ['recipes', 'stats'] })
+    void qc.invalidateQueries({ queryKey: ['preferences'] })
+    void qc.invalidateQueries({ queryKey: ['mealPlan'] })
+  }, [user?.active_household_id, qc])
+
+  const handleRecipeUpdated = useCallback(
+    (updated: RecipeOut) => {
+      qc.setQueryData<RecipeOut[]>(['recipes'], (old = []) =>
+        old.map((r) => (r.id === updated.id ? updated : r))
+      )
+      // The open recipe popup reads its own detail query, so update that too.
+      qc.setQueriesData<RecipeOut>(
+        { queryKey: ['recipes', 'detail'] },
+        (old) => (old && old.id === updated.id ? updated : old)
+      )
+      void qc.invalidateQueries({ queryKey: ['allergen-recheck-status'] })
+    },
+    [qc]
+  )
+
+  const handleRecipeDeleted = useCallback(
+    (id: string) => {
+      qc.setQueryData<RecipeOut[]>(['recipes'], (old = []) =>
+        old.filter((r) => r.id !== id)
+      )
+      void qc.invalidateQueries({ queryKey: ['recipes', 'stats'] })
+    },
+    [qc]
+  )
+
+  const handleRecipeSaved = useCallback(() => {
+    void qc.invalidateQueries({ queryKey: ['recipes'] })
+    void qc.invalidateQueries({ queryKey: ['recipes', 'stats'] })
+    void qc.invalidateQueries({ queryKey: ['allergen-recheck-status'] })
+  }, [qc])
+
+  const handleStatsRefresh = useCallback(() => {
+    void qc.invalidateQueries({ queryKey: ['recipes', 'stats'] })
+  }, [qc])
+
+  const handlePreferencesChange = useCallback(
+    (prefs: UserPreferences) => {
+      qc.setQueryData(['preferences'], prefs)
+    },
+    [qc]
+  )
+
+  const openTextImport = useCallback(
+    (sourceUrl: string | null) => {
+      navigate('/recipe/new?mode=text')
+      if (sourceUrl) window.open(sourceUrl, '_blank', 'noopener,noreferrer')
+    },
+    [navigate]
+  )
+
+  return (
+    <TimerProvider>
+      <HouseholdProvider>
+        <RouteNavigationProvider>
+          <SidebarFoldProvider>
+            <RoutedAppShell
+              recipes={recipes}
+              recipesLoading={recipesLoading}
+              preferences={preferences}
+              stats={stats}
+              onRecipeUpdated={handleRecipeUpdated}
+              onRecipeDeleted={handleRecipeDeleted}
+              onStatsRefresh={handleStatsRefresh}
+              onPreferencesChange={handlePreferencesChange}
+              importJobs={importJobs}
+              onRetryImportJob={retryImportJob.mutateAsync}
+              onImportAnywayImportJob={importAnywayImportJob.mutateAsync}
+              onDismissImportJob={dismissImportJob.mutateAsync}
+              onContinueImportManually={openTextImport}
+              onRecipeSaved={handleRecipeSaved}
+              seedImportJob={seedImportJob}
+              onPublicRecipeAdded={handlePublicRecipeAdded}
+            />
+            <AnalyticsConsentBanner />
+          </SidebarFoldProvider>
+        </RouteNavigationProvider>
+      </HouseholdProvider>
+    </TimerProvider>
+  )
+}
+
+export default AppShell
