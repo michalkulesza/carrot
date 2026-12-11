@@ -16,6 +16,7 @@ from api.import_event_notifier import import_event_notifier
 from api.models import Recipe
 from api.single_worker import warn_if_multi_worker
 from api.services.monitoring import init_sentry
+from api.services.shopping_event_backfill import run_automatic_backfill as run_shopping_events_backfill
 from api.services.stated_equivalent_backfill import run_automatic_backfill
 from api.services.taxonomy_migration import add_taxonomy_columns, run_taxonomy_migration
 from api.services.orphan_cleanup import delete_orphan_recipes
@@ -304,12 +305,14 @@ async def lifespan(app: FastAPI):
     await showcase.ensure_showcase_user()
     showcase_task = asyncio.create_task(showcase.run())
     backfill_task = asyncio.create_task(run_automatic_backfill())
+    shopping_events_task = asyncio.create_task(run_shopping_events_backfill())
     import_event_notifier.start()
     yield
     await import_event_notifier.stop()
     showcase_task.cancel()
     backfill_task.cancel()
-    for task in (showcase_task, backfill_task):
+    shopping_events_task.cancel()
+    for task in (showcase_task, backfill_task, shopping_events_task):
         try:
             await task
         except asyncio.CancelledError:
