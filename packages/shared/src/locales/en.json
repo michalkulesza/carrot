@@ -812,15 +812,9 @@
     "today": "Today",
     "print": "Print",
     "exportXlsx": "Export as xlsx",
-    "chooseDish": "Choose a dish",
-    "quickEntryPlaceholder": "Quick meal (e.g. Frozen pizza)",
-    "addMeal": "Add meal",
-    "searchRecipes": "Search recipes…",
     "noRecipesYet": "No recipes yet. Add some from the Recipes tab first.",
     "noRecipesMatch": "No recipes match your search.",
     "viewRecipe": "View recipe",
-    "changeMeal": "Change meal",
-    "changeRecipe": "Change recipe",
     "removeFromPlan": "Remove from plan",
     "prevMonth": "Previous month",
     "nextMonth": "Next month",
@@ -850,7 +844,78 @@
     "addToTomorrow": "Add to tomorrow",
     "addedToToday": "Added to today",
     "addedToTomorrow": "Added to tomorrow",
-    "addedToDay": "Added to {{day}}"
+    "addedToDay": "Added to {{day}}",
+    "addWeekToList": "Add week to list",
+    "goToThisWeek": "Go to this week",
+    "lastWeek": "Last week",
+    "removed": "Removed {{name}}",
+    "moveToNextDay": "Move to next day",
+    "swapDish": "Swap dish",
+    "addToShoppingList": "Add to shopping list…",
+    "startCooking": "Start cooking",
+    "moreOptions": "More options",
+    "panel": {
+      "periodLabel": "Period",
+      "period": {
+        "7d": "7d",
+        "30d": "30d",
+        "3m": "3m",
+        "6m": "6m",
+        "12m": "12m"
+      },
+      "insightsTitle": "Your cooking",
+      "insightsSub": {
+        "7d": "{{household}} · last 7 days",
+        "30d": "{{household}} · last 30 days",
+        "3m": "{{household}} · last 3 months",
+        "6m": "{{household}} · last 6 months",
+        "12m": "{{household}} · last 12 months"
+      },
+      "stat": {
+        "daysPlanned": "days planned",
+        "differentDishes": "different dishes",
+        "takeaways": "takeaways"
+      },
+      "legend": {
+        "recipe": "Recipe",
+        "quick": "Quick meal",
+        "nothing": "Nothing"
+      },
+      "mainProtein": "Main protein",
+      "baseLabel": "Base",
+      "ai": "AI",
+      "aiHint": "Estimated by AI from your dishes",
+      "protein": {
+        "chicken": "Chicken",
+        "beef": "Beef",
+        "veggie": "Veggie",
+        "pork": "Pork",
+        "fish": "Fish",
+        "eggs": "Eggs"
+      },
+      "base": {
+        "pasta": "Pasta",
+        "rice": "Rice",
+        "potato": "Potato",
+        "bread": "Bread",
+        "noodles": "Noodles"
+      },
+      "fishOnceNote": "Fish once in 30 days",
+      "tip": {
+        "7d": "Chicken twice, no fish this week.",
+        "30d": "Pasta {{pasta}}× vs potato {{potato}}×. Fish only once — {{recipe}} is in your recipes.",
+        "3m": "Fish is your rarest protein this quarter ({{count}}×).",
+        "6m": "Takeaway about once a week. Pasta leads every month.",
+        "12m": "You cooked {{dishes}} different dishes this year. Top: {{recipe}} ({{count}}×)."
+      },
+      "switchDayHint": "Click another day to switch",
+      "countSort": "{{count}} recipes · {{sort}}",
+      "clear": "Clear",
+      "showCount": "Show {{count}}",
+      "addRecipe": "Add {{title}}",
+      "noMatch": "No recipes match.",
+      "clearFilters": "Clear filters"
+    }
   },
   "households": {
     "switchContext": "Switch household",

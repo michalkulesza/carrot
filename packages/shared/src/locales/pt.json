@@ -815,15 +815,9 @@
     "today": "Hoje",
     "print": "Imprimir",
     "exportXlsx": "Exportar como xlsx",
-    "chooseDish": "Escolha um prato",
-    "quickEntryPlaceholder": "Refeição rápida (ex.: pizza congelada)",
-    "addMeal": "Adicionar refeição",
-    "searchRecipes": "Buscar receitas…",
     "noRecipesYet": "Nenhuma receita ainda. Adicione algumas primeiro na aba Receitas.",
     "noRecipesMatch": "Nenhuma receita corresponde à sua busca.",
     "viewRecipe": "Ver receita",
-    "changeMeal": "Trocar refeição",
-    "changeRecipe": "Trocar receita",
     "removeFromPlan": "Remover do plano",
     "prevMonth": "Mês anterior",
     "nextMonth": "Próximo mês",
@@ -853,7 +847,78 @@
     "addToTomorrow": "Adicionar a amanhã",
     "addedToToday": "Adicionado a hoje",
     "addedToTomorrow": "Adicionado a amanhã",
-    "addedToDay": "Adicionado a {{day}}"
+    "addedToDay": "Adicionado a {{day}}",
+    "addWeekToList": "Adicionar a semana à lista",
+    "goToThisWeek": "Ir para esta semana",
+    "lastWeek": "Semana passada",
+    "removed": "{{name}} removido",
+    "moveToNextDay": "Mover para o dia seguinte",
+    "swapDish": "Trocar prato",
+    "addToShoppingList": "Adicionar à lista de compras…",
+    "startCooking": "Começar a cozinhar",
+    "moreOptions": "Mais opções",
+    "panel": {
+      "periodLabel": "Período",
+      "period": {
+        "7d": "7 d",
+        "30d": "30 d",
+        "3m": "3 m",
+        "6m": "6 m",
+        "12m": "12 m"
+      },
+      "insightsTitle": "A tua cozinha",
+      "insightsSub": {
+        "7d": "{{household}} · últimos 7 dias",
+        "30d": "{{household}} · últimos 30 dias",
+        "3m": "{{household}} · últimos 3 meses",
+        "6m": "{{household}} · últimos 6 meses",
+        "12m": "{{household}} · últimos 12 meses"
+      },
+      "stat": {
+        "daysPlanned": "dias planeados",
+        "differentDishes": "pratos diferentes",
+        "takeaways": "refeições takeaway"
+      },
+      "legend": {
+        "recipe": "Receita",
+        "quick": "Refeição rápida",
+        "nothing": "Nada"
+      },
+      "mainProtein": "Proteína principal",
+      "baseLabel": "Base",
+      "ai": "IA",
+      "aiHint": "Estimado pela IA a partir dos teus pratos",
+      "protein": {
+        "chicken": "Frango",
+        "beef": "Vaca",
+        "veggie": "Vegetariano",
+        "pork": "Porco",
+        "fish": "Peixe",
+        "eggs": "Ovos"
+      },
+      "base": {
+        "pasta": "Massa",
+        "rice": "Arroz",
+        "potato": "Batata",
+        "bread": "Pão",
+        "noodles": "Noodles"
+      },
+      "fishOnceNote": "Peixe uma vez em 30 dias",
+      "tip": {
+        "7d": "Frango duas vezes, sem peixe esta semana.",
+        "30d": "Massa {{pasta}}× contra batata {{potato}}×. Peixe só uma vez — {{recipe}} está nas tuas receitas.",
+        "3m": "O peixe é a tua proteína mais rara este trimestre ({{count}}×).",
+        "6m": "Takeaway cerca de uma vez por semana. A massa lidera todos os meses.",
+        "12m": "Cozinhaste {{dishes}} pratos diferentes este ano. O principal: {{recipe}} ({{count}}×)."
+      },
+      "switchDayHint": "Clica noutro dia para mudar",
+      "countSort": "{{count}} receitas · {{sort}}",
+      "clear": "Limpar",
+      "showCount": "Mostrar {{count}}",
+      "addRecipe": "Adicionar {{title}}",
+      "noMatch": "Nenhuma receita corresponde.",
+      "clearFilters": "Limpar filtros"
+    }
   },
   "households": {
     "switchContext": "Trocar de casa",

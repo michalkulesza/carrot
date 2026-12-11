@@ -1,4 +1,4 @@
-import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
@@ -14,11 +14,8 @@ import PopoverFooter from './PopoverFooter'
 import PopoverHeader from './PopoverHeader'
 import SelectionBar from './SelectionBar'
 import { buildRows, getServingScale, isRowChecked, toInputs } from './helpers'
-import {
-  placePopover,
-  type PopoverPlacement,
-  type PopoverPosition,
-} from './placement'
+import { type PopoverPlacement } from './placement'
+import { usePopoverPlacement } from './usePopoverPlacement'
 import { useAddSelected } from './useAddSelected'
 import { usePopoverBehavior } from './usePopoverBehavior'
 
@@ -63,7 +60,6 @@ const AddToListPopover = ({
     error,
   } = useRecipe(recipeId, activeHouseholdId ?? 'personal', initialRecipe)
   const panelRef = useRef<HTMLDivElement>(null)
-  const [position, setPosition] = useState<PopoverPosition | null>(null)
   const [servingsOverride, setServingsOverride] = useState<number | null>(null)
   const [overrides, setOverrides] = useState<ReadonlyMap<string, boolean>>(
     new Map()
@@ -121,31 +117,7 @@ const AddToListPopover = ({
     [add, rows, overrides]
   )
 
-  // Re-place whenever the content (and so the panel height) changes.
-  useLayoutEffect(() => {
-    const panel = panelRef.current
-    if (!panel) return
-
-    const place = () =>
-      setPosition(
-        placePopover(
-          anchor,
-          { width: panel.offsetWidth, height: panel.offsetHeight },
-          { width: window.innerWidth, height: window.innerHeight },
-          placement
-        )
-      )
-    place()
-    const observer = new ResizeObserver(place)
-    observer.observe(panel)
-
-    return () => observer.disconnect()
-  }, [anchor, placement])
-
-  // Focus the dialog once placed so Tab starts inside it.
-  useLayoutEffect(() => {
-    panelRef.current?.focus({ preventScroll: true })
-  }, [])
+  const position = usePopoverPlacement(panelRef, anchor, placement)
 
   const title = recipe?.title ?? initialRecipe?.title ?? ''
   const subtitle = contextLabel ? `${title} · ${contextLabel}` : title

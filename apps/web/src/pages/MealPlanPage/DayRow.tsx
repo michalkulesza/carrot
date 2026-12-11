@@ -1,141 +1,120 @@
-import { ChevronRight, Plus } from 'react-feather'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { MealPlanEntry } from '@carrot/shared/types'
-import { formatWeekdayShort } from '@carrot/shared/utils/dateUtils'
-import { proxyUrl } from '../../utils/imageUtils'
-import type { ContextMenuAnchor } from '../../components/ContextMenu/types'
-import EntryListButton from './EntryListButton'
-import { formatMacroSummary } from './helpers'
-import RecipeThumb from './RecipeThumb'
+import ContextMenuIcon from '../../components/ContextMenu/ContextMenuIcon'
+import DishChip from './DishChip'
+import type { DishActions } from './dishActions'
+import { ENTRY_DRAG_TYPE, RECIPE_DRAG_TYPE, isPlanDrag } from './dragTypes'
+import { formatDayLabel } from './helpers'
+import { dayOfMonth, formatWeekdayShort } from './weekUtils'
 
 interface DayRowProps {
-  day: number
-  year: number
-  month: number
+  date: string
   locale: string
   entries: MealPlanEntry[]
   isToday: boolean
   isSelected: boolean
-  setRef: (el: HTMLDivElement | null) => void
-  onAdd: () => void
-  onTap: (entry: MealPlanEntry) => void
-  onAddToList: (entry: MealPlanEntry, anchor: ContextMenuAnchor) => void
+  actions: DishActions
+  onOpenPicker: (date: string) => void
+  onDropEntry: (entryId: string, date: string) => void
+  onDropRecipe: (recipeId: string, date: string) => void
 }
 
-interface DayRowEntryProps {
-  entry: MealPlanEntry
-  onTap: (entry: MealPlanEntry) => void
-  onAddToList: (entry: MealPlanEntry, anchor: ContextMenuAnchor) => void
+const rowTone = (isSelected: boolean, isToday: boolean, isOver: boolean) => {
+  if (isOver) return 'bg-action-tint'
+  if (isSelected) return 'bg-action-tint/60 shadow-sm'
+  if (isToday) return 'bg-action-tint/30'
+
+  return ''
 }
 
-const DayRowEntry = ({ entry, onTap, onAddToList }: DayRowEntryProps) => {
-  const entryTitle = entry.recipe?.title ?? entry.text
-  const thumb = entry.recipe ? proxyUrl(entry.recipe.thumbnail_url) : null
-  const macroSummary = entry.recipe ? formatMacroSummary(entry.recipe) : null
-  const handleClick = () => onTap(entry)
-
-  return (
-    <div className="flex items-center gap-1 min-w-0">
-      <button
-        onClick={handleClick}
-        className="flex flex-1 items-center gap-3 min-w-0 active:opacity-60 transition-opacity"
-      >
-        <RecipeThumb
-          src={thumb}
-          alt={entryTitle ?? ''}
-          className="w-12 h-12 rounded-xl shrink-0"
-        />
-        <div className="min-w-0 flex-1 text-left">
-          <p className="text-sm font-semibold line-clamp-2 text-ink leading-snug">
-            {entryTitle}
-          </p>
-          {macroSummary && (
-            <p className="text-xs text-ink-tertiary mt-0.5">{macroSummary}</p>
-          )}
-        </div>
-        <ChevronRight className="w-4 h-4 text-ink-placeholder shrink-0" />
-      </button>
-      {entry.recipe && (
-        <EntryListButton
-          entry={entry}
-          onOpen={onAddToList}
-          className="h-9 w-9"
-        />
-      )}
-    </div>
-  )
-}
-
+/** One day: date column, its dishes, and a + button. Clicking the row opens the picker for it. */
 const DayRow = ({
-  day,
-  year,
-  month,
+  date,
   locale,
   entries,
   isToday,
   isSelected,
-  setRef,
-  onAdd,
-  onTap,
-  onAddToList,
+  actions,
+  onOpenPicker,
+  onDropEntry,
+  onDropRecipe,
 }: DayRowProps) => {
   const { t } = useTranslation()
-  const date = new Date(year, month - 1, day)
-  const dayName = formatWeekdayShort(date, locale)
-  const dateColumnClassName = `w-12 shrink-0 text-center ${isToday || isSelected ? 'text-action-ink' : 'text-ink-secondary'}`
-  const dayNumberClassName = `text-2xl font-bold leading-tight ${isSelected ? 'text-action-ink' : 'text-ink'}`
-  const dividerClassName = `w-px self-stretch ${isToday || isSelected ? 'bg-action/30' : 'bg-line'}`
+  const [isOver, setIsOver] = useState(false)
+
+  const handleOpen = () => onOpenPicker(date)
+  const handleDragOver = (event: React.DragEvent) => {
+    if (!isPlanDrag(Array.from(event.dataTransfer.types))) return
+
+    event.preventDefault()
+    setIsOver(true)
+  }
+  const handleDragLeave = (event: React.DragEvent) => {
+    if (!event.currentTarget.contains(event.relatedTarget as Node | null))
+      setIsOver(false)
+  }
+  const handleDrop = (event: React.DragEvent) => {
+    setIsOver(false)
+    const recipeId = event.dataTransfer.getData(RECIPE_DRAG_TYPE)
+    const entryId = event.dataTransfer.getData(ENTRY_DRAG_TYPE)
+    if (!recipeId && !entryId) return
+
+    event.preventDefault()
+    if (recipeId) onDropRecipe(recipeId, date)
+    else if (!entries.some((entry) => entry.id === entryId))
+      onDropEntry(entryId, date)
+  }
 
   return (
     <div
-      ref={setRef}
-      className={`flex items-center gap-3 py-3 border-b border-line border-l-[3px] transition-colors ${
-        isSelected ? 'border-l-action bg-action/10' : 'border-l-transparent'
-      } pl-[13px] pr-4`}
+      onClick={handleOpen}
+      onDragOver={handleDragOver}
+      onDragLeave={handleDragLeave}
+      onDrop={handleDrop}
+      className={`flex min-h-[52px] cursor-pointer items-center gap-2 rounded-2xl border-b border-divider py-2 pl-1.5 pr-3 transition-colors last:border-b-0 motion-reduce:transition-none ${rowTone(isSelected, isToday, isOver)}`}
     >
-      <div className={dateColumnClassName}>
-        <p className="text-[10px] font-semibold uppercase tracking-wide">
-          {dayName}
-        </p>
-        {isToday ? (
-          <p className="text-2xl font-bold leading-none flex items-center justify-center mx-auto w-9 h-9 rounded-full bg-action text-action-foreground">
-            {day}
-          </p>
-        ) : (
-          <p className={dayNumberClassName}>{day}</p>
-        )}
+      <div className="flex w-[58px] shrink-0 flex-col items-center">
+        <span
+          className={`text-[11px] font-extrabold uppercase tracking-[0.08em] ${isToday ? 'text-action-ink' : 'text-ink-tertiary'}`}
+        >
+          {formatWeekdayShort(date, locale)}
+        </span>
+        <span
+          className={`text-xl font-extrabold leading-tight ${isToday ? 'text-action' : 'text-ink'}`}
+        >
+          {dayOfMonth(date)}
+        </span>
       </div>
-
-      <div className={dividerClassName} />
-
-      <div className="flex-1 flex flex-col gap-2 min-w-0">
-        {entries.map((entry) => (
-          <DayRowEntry
-            key={entry.id}
-            entry={entry}
-            onTap={onTap}
-            onAddToList={onAddToList}
-          />
-        ))}
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
         {entries.length === 0 ? (
-          <button
-            onClick={onAdd}
-            className="flex items-center gap-2 py-3 px-4 rounded-xl border border-dashed border-line text-ink-tertiary text-sm hover:border-line-strong hover:text-ink-secondary active:opacity-60 transition-all"
-          >
-            <Plus className="w-4 h-4 shrink-0" />
-            <span>{t('mealPlan.addDish')}</span>
-          </button>
+          <span className="text-[13.5px] text-ink-tertiary">
+            {t('mealPlan.free')}
+          </span>
         ) : (
-          <button
-            onClick={onAdd}
-            aria-label={t('mealPlan.addDish')}
-            className="flex items-center gap-1 self-start text-xs text-ink-tertiary hover:text-ink-secondary active:opacity-60 transition-colors"
-          >
-            <Plus className="w-3 h-3 shrink-0" />
-            <span>{t('mealPlan.addDish')}</span>
-          </button>
+          entries.map((entry) => (
+            <DishChip key={entry.id} entry={entry} actions={actions} />
+          ))
         )}
       </div>
+      <button
+        type="button"
+        onClick={(event) => {
+          event.stopPropagation()
+          handleOpen()
+        }}
+        aria-label={t('mealPlan.addDishTo', {
+          day: formatDayLabel(date, locale),
+        })}
+        aria-pressed={isSelected}
+        className={`flex h-[34px] w-[34px] shrink-0 cursor-pointer items-center justify-center rounded-[11px] transition-colors focus-visible:outline-2 focus-visible:outline-action motion-reduce:transition-none ${
+          isSelected
+            ? 'bg-action text-action-foreground hover:bg-action-hover'
+            : 'bg-control text-ink hover:bg-control-hover'
+        }`}
+      >
+        <ContextMenuIcon path="M12 5v14M5 12h14" size={18} strokeWidth={2.4} />
+      </button>
     </div>
   )
 }

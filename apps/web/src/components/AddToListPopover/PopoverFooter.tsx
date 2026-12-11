@@ -2,7 +2,8 @@ import { useTranslation } from 'react-i18next'
 import ContextMenuIcon from '../ContextMenu/ContextMenuIcon'
 
 interface PopoverFooterProps {
-  listName: string
+  /** When given, shows "To: <name> list" beside the buttons. */
+  listName?: string
   count: number
   pending: boolean
   onCancel: () => void
@@ -23,13 +24,15 @@ const PopoverFooter = ({
   const disabled = pending || count === 0
 
   return (
-    <div className="mt-1.5 flex items-center gap-2">
-      <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink-tertiary">
-        {t('addToList.to')}{' '}
-        <b className="text-ink-body">
-          {t('addToList.listName', { name: listName })}
-        </b>
-      </span>
+    <div className="mt-1.5 flex items-center justify-end gap-2">
+      {listName && (
+        <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink-tertiary">
+          {t('addToList.to')}{' '}
+          <b className="text-ink-body">
+            {t('addToList.listName', { name: listName })}
+          </b>
+        </span>
+      )}
       <button
         type="button"
         onClick={onCancel}

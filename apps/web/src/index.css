@@ -193,6 +193,7 @@ html {
   --color-menu-segment-ink: #f2ede7;
   --color-menu-danger: #ff8a7a;
   --color-row-hover: rgba(207, 101, 40, 0.1);
+  --color-bar-track: rgba(255, 255, 255, 0.08);
   --color-row-active: rgba(255, 255, 255, 0.08);
   --color-row-active-ring: rgba(255, 255, 255, 0.4);
   --color-toggle-off: #7a716a;
@@ -410,6 +411,7 @@ html {
   --color-menu-segment-ink: #1c1c1e;
   --color-menu-danger: #b3261e;
   --color-row-hover: #fff8f2;
+  --color-bar-track: #f1ece6;
   --color-row-active: #f1eeea;
   --color-row-active-ring: #1c1511;
   --color-toggle-off: #d6cec5;

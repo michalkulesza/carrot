@@ -1,0 +1,34 @@
+import { Search } from 'react-feather'
+import { useTranslation } from 'react-i18next'
+
+interface SearchFieldProps {
+  value: string
+  onChange: (value: string) => void
+}
+
+const SearchField = ({ value, onChange }: SearchFieldProps) => {
+  const { t } = useTranslation()
+  const label = t('mealPlan.dishSearchPlaceholder')
+
+  return (
+    <div className="relative">
+      <Search
+        size={16}
+        aria-hidden="true"
+        className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-tertiary"
+      />
+      <input
+        type="text"
+        value={value}
+        onChange={(event) => onChange(event.target.value)}
+        placeholder={label}
+        aria-label={label}
+        maxLength={200}
+        autoFocus
+        className="h-[42px] w-full rounded-[13px] bg-surface-card pl-10 pr-3 text-sm text-ink placeholder:text-ink-placeholder transition-shadow motion-reduce:transition-none hover:ring-1 hover:ring-line-strong focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-action"
+      />
+    </div>
+  )
+}
+
+export default SearchField

@@ -812,15 +812,9 @@
     "today": "Heute",
     "print": "Drucken",
     "exportXlsx": "Als xlsx exportieren",
-    "chooseDish": "Gericht auswählen",
-    "quickEntryPlaceholder": "Schnelle Mahlzeit (z. B. Tiefkühlpizza)",
-    "addMeal": "Mahlzeit hinzufügen",
-    "searchRecipes": "Rezepte suchen…",
     "noRecipesYet": "Noch keine Rezepte. Füge welche über den Tab Rezepte hinzu.",
     "noRecipesMatch": "Keine Rezepte entsprechen deiner Suche.",
     "viewRecipe": "Rezept anzeigen",
-    "changeMeal": "Mahlzeit ändern",
-    "changeRecipe": "Rezept ändern",
     "removeFromPlan": "Aus dem Plan entfernen",
     "nextMonth": "Nächster Monat",
     "prevMonth": "Vorheriger Monat",
@@ -850,7 +844,78 @@
     "addToTomorrow": "Zu morgen hinzufügen",
     "addedToToday": "Zu heute hinzugefügt",
     "addedToTomorrow": "Zu morgen hinzugefügt",
-    "addedToDay": "Zu {{day}} hinzugefügt"
+    "addedToDay": "Zu {{day}} hinzugefügt",
+    "addWeekToList": "Woche zur Liste hinzufügen",
+    "goToThisWeek": "Zu dieser Woche",
+    "lastWeek": "Letzte Woche",
+    "removed": "{{name}} entfernt",
+    "moveToNextDay": "Auf nächsten Tag verschieben",
+    "swapDish": "Gericht tauschen",
+    "addToShoppingList": "Zur Einkaufsliste hinzufügen…",
+    "startCooking": "Kochen starten",
+    "moreOptions": "Weitere Optionen",
+    "panel": {
+      "periodLabel": "Zeitraum",
+      "period": {
+        "7d": "7 T",
+        "30d": "30 T",
+        "3m": "3 Mon.",
+        "6m": "6 Mon.",
+        "12m": "12 Mon."
+      },
+      "insightsTitle": "Dein Kochen",
+      "insightsSub": {
+        "7d": "{{household}} · letzte 7 Tage",
+        "30d": "{{household}} · letzte 30 Tage",
+        "3m": "{{household}} · letzte 3 Monate",
+        "6m": "{{household}} · letzte 6 Monate",
+        "12m": "{{household}} · letzte 12 Monate"
+      },
+      "stat": {
+        "daysPlanned": "Tage geplant",
+        "differentDishes": "verschiedene Gerichte",
+        "takeaways": "Essen zum Mitnehmen"
+      },
+      "legend": {
+        "recipe": "Rezept",
+        "quick": "Schnelles Gericht",
+        "nothing": "Nichts"
+      },
+      "mainProtein": "Haupteiweiß",
+      "baseLabel": "Basis",
+      "ai": "KI",
+      "aiHint": "Von der KI aus deinen Gerichten geschätzt",
+      "protein": {
+        "chicken": "Hähnchen",
+        "beef": "Rind",
+        "veggie": "Vegetarisch",
+        "pork": "Schwein",
+        "fish": "Fisch",
+        "eggs": "Eier"
+      },
+      "base": {
+        "pasta": "Pasta",
+        "rice": "Reis",
+        "potato": "Kartoffeln",
+        "bread": "Brot",
+        "noodles": "Nudeln"
+      },
+      "fishOnceNote": "Fisch einmal in 30 Tagen",
+      "tip": {
+        "7d": "Zweimal Hähnchen, diese Woche kein Fisch.",
+        "30d": "Pasta {{pasta}}× vs. Kartoffeln {{potato}}×. Fisch nur einmal — {{recipe}} ist in deinen Rezepten.",
+        "3m": "Fisch ist dein seltenstes Eiweiß in diesem Quartal ({{count}}×).",
+        "6m": "Etwa einmal pro Woche Essen zum Mitnehmen. Pasta führt in jedem Monat.",
+        "12m": "Du hast dieses Jahr {{dishes}} verschiedene Gerichte gekocht. Top: {{recipe}} ({{count}}×)."
+      },
+      "switchDayHint": "Klicke auf einen anderen Tag, um zu wechseln",
+      "countSort": "{{count}} Rezepte · {{sort}}",
+      "clear": "Zurücksetzen",
+      "showCount": "{{count}} anzeigen",
+      "addRecipe": "{{title}} hinzufügen",
+      "noMatch": "Keine passenden Rezepte.",
+      "clearFilters": "Filter zurücksetzen"
+    }
   },
   "households": {
     "switchContext": "Haushalt wechseln",

@@ -1,79 +1,62 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import { ChevronLeft, ChevronRight } from 'react-feather'
 import { useTranslation } from 'react-i18next'
-import { Button, Spinner, toast } from '@heroui/react'
 import { getLocalTimeZone, today } from '@internationalized/date'
 import type {
   MealPlanEntry,
   RecipeOut,
   UserPreferences,
 } from '@carrot/shared/types'
+import { useHousehold } from '../../context/HouseholdContext'
 import {
-  ymToYYYYMM,
-  ymdToISODate,
-  formatMonthYear,
-} from '@carrot/shared/utils/dateUtils'
-import { useMealPlan } from '@carrot/shared/hooks/useMealPlan'
-import { useMealPlanMutations } from '@carrot/shared/hooks/useMealPlanMutations'
-import AddToListPopover from '../../components/AddToListPopover'
-import type { ContextMenuAnchor } from '../../components/ContextMenu/types'
-import PageHeader from '../../components/PageHeader'
-import { exportMealPlan, formatDayLabel, printMealPlan } from './helpers'
-import { useScrollToToday } from './useScrollToToday'
-import DesktopCalendar from './DesktopCalendar'
-import DayRow from './DayRow'
-import RecipePickerModal from './RecipePickerModal'
-import DayActionModal from './DayActionModal'
+  DESKTOP_QUERY,
+  useMediaQuery,
+} from '../../components/Auth/FeatureOrbit/useMediaQuery'
 import { useRouteNavigation } from '../../routing/RouteNavigationContext'
-import { parseMonth, planPath } from '../../routing/routeState'
+import MealPlanHeader from './MealPlanHeader'
+import PickerSheet from './PickerSheet'
+import WeekList from './WeekList'
+import { MealPlanSidePanel, type SidePanelMode } from './SidePanel'
+import { exportMealPlan } from './helpers'
+import { printMealPlan } from './printMealPlan'
+import { useDishActions } from './useDishActions'
+import { useMealPlanActions } from './useMealPlanActions'
+import { useWeekEntries } from './useWeekEntries'
+import { resolveWeek, weekPath } from './weekRoute'
+import { DAYS_PER_WEEK, addDays, startOfWeek, weeksBetween } from './weekUtils'
 
 interface MealPlanPageProps {
   recipes: RecipeOut[]
   preferences: UserPreferences | null
 }
 
+const INSIGHTS: SidePanelMode = { kind: 'insights' }
+
 const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
   const { t, i18n } = useTranslation()
   const locale = i18n.language
-
   const location = useLocation()
   const navigate = useNavigate()
   const { openRecipe } = useRouteNavigation()
-  const todayDate = today(getLocalTimeZone())
-  const currentMonthKey = ymToYYYYMM(todayDate.year, todayDate.month)
-  const parsedMonth = parseMonth(
-    new URLSearchParams(location.search).get('month'),
-    currentMonthKey
-  )
-  const monthKey = parsedMonth ?? currentMonthKey
-  const [viewYear, viewMonth] = monthKey.split('-').map(Number)
+  const { activeHousehold } = useHousehold()
+  const isLarge = useMediaQuery(DESKTOP_QUERY)
 
-  const { entries, isLoading: loading } = useMealPlan(monthKey)
-  const { addEntries, removeEntry, moveEntry } = useMealPlanMutations()
-  const busy =
-    addEntries.isPending || removeEntry.isPending || moveEntry.isPending
-
-  const [pickerOpen, setPickerOpen] = useState(false)
-  const [targetDate, setTargetDate] = useState<string | null>(null)
-  const [actionEntry, setActionEntry] = useState<MealPlanEntry | null>(null)
-  const [replaceEntryId, setReplaceEntryId] = useState<string | null>(null)
-  const [searchQuery, setSearchQuery] = useState('')
-  const [listTarget, setListTarget] = useState<{
-    entry: MealPlanEntry
-    anchor: ContextMenuAnchor
-  } | null>(null)
-
-  const { stickyRef, setDayRef } = useScrollToToday(
-    viewYear,
-    viewMonth,
-    todayDate
+  const weekStartDay = preferences?.week_start_day ?? 1
+  const todayIso = today(getLocalTimeZone()).toString()
+  const currentWeek = startOfWeek(todayIso, weekStartDay)
+  const { week: start, canonical } = resolveWeek(
+    location.search,
+    currentWeek,
+    weekStartDay
   )
 
-  const daysInMonth = useMemo(
-    () => new Date(viewYear, viewMonth, 0).getDate(),
-    [viewYear, viewMonth]
-  )
+  useEffect(() => {
+    if (canonical) navigate(canonical, { replace: true })
+  }, [canonical, navigate])
+
+  const { entries, isLoading } = useWeekEntries(start)
+  const { addDish, moveDish, removeDish, removeWithUndo } = useMealPlanActions()
+  const [mode, setMode] = useState<SidePanelMode>(INSIGHTS)
 
   const entriesByDate = useMemo(() => {
     const byDate = new Map<string, MealPlanEntry[]>()
@@ -84,300 +67,168 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
     return byDate
   }, [entries])
 
-  const filteredRecipes = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase()
+  const weekRecipes = useMemo(() => {
+    const end = addDays(start, DAYS_PER_WEEK)
+    const byId = new Map<string, RecipeOut>()
+    for (const entry of entries) {
+      if (entry.recipe && entry.date < end)
+        byId.set(entry.recipe.id, entry.recipe)
+    }
 
-    return q
-      ? recipes.filter((r) => r.title.toLowerCase().includes(q))
-      : recipes
-  }, [recipes, searchQuery])
+    return [...byId.values()]
+  }, [entries, start])
 
-  const goToMonth = useCallback(
-    (year: number, month: number) => {
-      navigate(planPath(ymToYYYYMM(year, month), currentMonthKey))
-    },
-    [currentMonthKey, navigate]
-  )
-  const goToPrevMonth = useCallback(
+  const selectedDate = mode.kind === 'picker' ? mode.date : null
+  const addedRecipeIds = useMemo(
     () =>
-      goToMonth(
-        viewMonth === 1 ? viewYear - 1 : viewYear,
-        viewMonth === 1 ? 12 : viewMonth - 1
+      new Set(
+        (selectedDate ? (entriesByDate.get(selectedDate) ?? []) : []).flatMap(
+          (entry) => (entry.recipe ? [entry.recipe.id] : [])
+        )
       ),
-    [goToMonth, viewMonth, viewYear]
-  )
-  const goToNextMonth = useCallback(
-    () =>
-      goToMonth(
-        viewMonth === 12 ? viewYear + 1 : viewYear,
-        viewMonth === 12 ? 1 : viewMonth + 1
-      ),
-    [goToMonth, viewMonth, viewYear]
+    [entriesByDate, selectedDate]
   )
 
-  const goToToday = useCallback(() => {
-    navigate('/plan')
-  }, [navigate])
+  const openPicker = useCallback(
+    (date: string) => setMode({ kind: 'picker', date }),
+    []
+  )
+  const closePanel = useCallback(() => setMode(INSIGHTS), [])
 
-  const openPicker = useCallback((dateStr: string) => {
-    setTargetDate(dateStr)
-    setSearchQuery('')
-    setPickerOpen(true)
-    setActionEntry(null)
-  }, [])
+  const dishActions = useDishActions({
+    openRecipe,
+    moveDish,
+    removeWithUndo,
+    openPicker: setMode,
+  })
 
-  const closePicker = useCallback(() => {
-    setPickerOpen(false)
-    setTargetDate(null)
-    setReplaceEntryId(null)
-  }, [])
-
-  const finishAssign = useCallback(() => {
-    if (replaceEntryId) removeEntry.mutate(replaceEntryId)
-    closePicker()
-  }, [replaceEntryId, removeEntry, closePicker])
-
-  const handleAssign = useCallback(
+  const handleAddRecipe = useCallback(
     (recipe: RecipeOut) => {
-      if (!targetDate) return
+      if (mode.kind !== 'picker') return
 
-      addEntries.mutate(
-        { date: targetDate, items: [{ recipeId: recipe.id, recipe }] },
-        { onSuccess: finishAssign }
-      )
+      const replaced = mode.replaceEntryId
+        ? entries.find((entry) => entry.id === mode.replaceEntryId)
+        : undefined
+      if (!replaced && addedRecipeIds.has(recipe.id)) return
+
+      const item = { recipeId: recipe.id, recipe }
+      if (!replaced) {
+        void addDish(mode.date, item)
+
+        return
+      }
+
+      // Swap: add the new dish, then drop the old one; closing the panel blocks a second click.
+      closePanel()
+      if (replaced.recipe?.id === recipe.id) return
+      void addDish(mode.date, item).then((added) => {
+        if (added) void removeDish(replaced.id)
+      })
     },
-    [targetDate, addEntries, finishAssign]
+    [mode, entries, addedRecipeIds, addDish, removeDish, closePanel]
   )
 
   const handleAddText = useCallback(
     (text: string) => {
-      if (!targetDate) return
+      if (mode.kind !== 'picker') return
 
-      addEntries.mutate(
-        { date: targetDate, items: [{ text }] },
-        { onSuccess: finishAssign }
-      )
+      const replaced = mode.replaceEntryId
+        ? entries.find((entry) => entry.id === mode.replaceEntryId)
+        : undefined
+      if (replaced) closePanel()
+      void addDish(mode.date, { text }).then((added) => {
+        if (added && replaced) void removeDish(replaced.id)
+      })
     },
-    [targetDate, addEntries, finishAssign]
+    [mode, entries, addDish, removeDish, closePanel]
   )
 
-  const handleRemove = useCallback(() => {
-    if (!actionEntry) return
+  const handleDropRecipe = useCallback(
+    (recipeId: string, date: string) => {
+      const recipe = recipes.find((candidate) => candidate.id === recipeId)
+      const onDay = entriesByDate.get(date) ?? []
+      if (!recipe || onDay.some((entry) => entry.recipe?.id === recipeId))
+        return
 
-    removeEntry.mutate(actionEntry.id, {
-      onSuccess: () => setActionEntry(null),
-    })
-  }, [actionEntry, removeEntry])
-
-  const handleAddToList = useCallback(
-    (entry: MealPlanEntry, anchor: ContextMenuAnchor) =>
-      // The cart button toggles: pressing it again on the same dish closes the popover.
-      setListTarget((current) =>
-        current?.entry.id === entry.id ? null : { entry, anchor }
-      ),
-    []
-  )
-  const closeAddToList = useCallback(() => setListTarget(null), [])
-
-  const closeActionEntry = useCallback(() => setActionEntry(null), [])
-  const handleViewRecipe = useCallback(() => {
-    if (actionEntry?.recipe) openRecipe(actionEntry.recipe.id)
-  }, [actionEntry, openRecipe])
-
-  const handleChangeRecipe = useCallback(() => {
-    if (!actionEntry) return
-
-    const { id, date } = actionEntry
-    openPicker(date)
-    setReplaceEntryId(id)
-  }, [actionEntry, openPicker])
-
-  const handleMoveEntry = useCallback(
-    (id: string, to: string) => {
-      moveEntry.mutate(
-        { id, to },
-        {
-          onError: () =>
-            toast.danger(t('mealPlan.moveFailed'), { timeout: 3000 }),
-        }
-      )
+      void addDish(date, { recipeId, recipe })
     },
-    [moveEntry, t]
+    [recipes, entriesByDate, addDish]
   )
 
-  const handleMoveActionEntry = useCallback(
-    (to: string) => {
-      if (!actionEntry) return
-      handleMoveEntry(actionEntry.id, to)
-      setActionEntry(null)
-    },
-    [actionEntry, handleMoveEntry]
+  const goToWeek = useCallback(
+    (week: string) => navigate(weekPath(week, currentWeek)),
+    [currentWeek, navigate]
   )
-
+  const handlePrev = useCallback(
+    () => goToWeek(addDays(start, -DAYS_PER_WEEK)),
+    [goToWeek, start]
+  )
+  const handleNext = useCallback(
+    () => goToWeek(addDays(start, DAYS_PER_WEEK)),
+    [goToWeek, start]
+  )
+  const handleToday = useCallback(
+    () => goToWeek(currentWeek),
+    [goToWeek, currentWeek]
+  )
   const handlePrint = useCallback(
-    () => printMealPlan(entries, viewYear, viewMonth),
-    [entries, viewYear, viewMonth]
+    () => printMealPlan(entries, start),
+    [entries, start]
   )
   const handleExport = useCallback(
-    () => void exportMealPlan(viewYear, viewMonth),
-    [viewYear, viewMonth]
+    () => void exportMealPlan(start.slice(0, 7)),
+    [start]
   )
 
-  const exportDisabled = loading || entries.length === 0
-  const isActionModalOpen = !!actionEntry
-
-  useEffect(() => {
-    if (parsedMonth !== null) return
-    navigate('/plan', { replace: true })
-  }, [navigate, parsedMonth])
+  const panel = (
+    <MealPlanSidePanel
+      mode={mode}
+      recipes={recipes}
+      householdName={activeHousehold?.name ?? t('households.personal')}
+      addedRecipeIds={addedRecipeIds}
+      onAddRecipe={handleAddRecipe}
+      onAddText={handleAddText}
+      onClose={closePanel}
+    />
+  )
 
   return (
-    <div className="flex flex-col min-h-full">
-      <PageHeader
-        title={t('mealPlan.title')}
-        action={
-          <div className="flex gap-2">
-            <Button
-              size="sm"
-              variant="secondary"
-              isDisabled={exportDisabled}
-              onPress={handlePrint}
-            >
-              {t('mealPlan.print')}
-            </Button>
-            <Button
-              size="sm"
-              variant="secondary"
-              isDisabled={exportDisabled}
-              onPress={handleExport}
-            >
-              {t('mealPlan.exportXlsx')}
-            </Button>
-          </div>
-        }
+    <div className="flex min-h-full flex-col gap-4 px-4 pb-24 pt-4 md:px-6 lg:h-[calc(100dvh-1rem)] lg:min-h-0 lg:pb-0">
+      <MealPlanHeader
+        start={start}
+        offset={weeksBetween(currentWeek, start)}
+        locale={locale}
+        weekRecipes={weekRecipes}
+        exportDisabled={isLoading || entries.length === 0}
+        onPrev={handlePrev}
+        onNext={handleNext}
+        onToday={handleToday}
+        onPrint={handlePrint}
+        onExport={handleExport}
       />
-
-      <div className="hidden md:block">
-        <DesktopCalendar
-          viewYear={viewYear}
-          viewMonth={viewMonth}
+      <div className="flex min-h-0 flex-1 gap-4">
+        <WeekList
+          start={start}
+          currentWeek={currentWeek}
           locale={locale}
+          today={todayIso}
+          loading={isLoading}
+          selectedDate={selectedDate}
           entriesByDate={entriesByDate}
-          loading={loading}
-          todayDate={todayDate}
-          weekStart={preferences?.week_start_day ?? 1}
-          onPrev={goToPrevMonth}
-          onNext={goToNextMonth}
-          onToday={goToToday}
-          onCellClick={openPicker}
-          onEntryClick={setActionEntry}
-          onAddToList={handleAddToList}
-          onMoveEntry={handleMoveEntry}
+          actions={dishActions}
+          onOpenPicker={openPicker}
+          onDropEntry={moveDish}
+          onDropRecipe={handleDropRecipe}
         />
+        {isLarge && (
+          <aside className="flex w-[400px] shrink-0 flex-col overflow-hidden rounded-t-[20px] bg-surface-raised">
+            {panel}
+          </aside>
+        )}
       </div>
-
-      <div className="md:hidden">
-        <div
-          ref={stickyRef}
-          className="sticky top-14 z-20 bg-background/95 backdrop-blur-md border-b border-line"
-        >
-          <div className="flex items-center justify-between px-4 md:px-6 py-3">
-            <h2 className="text-base font-semibold">
-              {formatMonthYear(new Date(viewYear, viewMonth - 1, 1), locale)}
-            </h2>
-            <div className="flex items-center gap-1">
-              <button
-                onClick={goToToday}
-                className="px-2.5 py-1 text-xs font-medium rounded-lg border border-line active:bg-control transition-colors mr-1"
-              >
-                {t('mealPlan.today')}
-              </button>
-              <button
-                onClick={goToPrevMonth}
-                className="p-1.5 rounded-lg active:bg-control transition-colors"
-                aria-label={t('mealPlan.prevMonth')}
-              >
-                <ChevronLeft size={16} />
-              </button>
-              <button
-                onClick={goToNextMonth}
-                className="p-1.5 rounded-lg active:bg-control transition-colors"
-                aria-label={t('mealPlan.nextMonth')}
-              >
-                <ChevronRight size={16} />
-              </button>
-            </div>
-          </div>
-        </div>
-
-        <div>
-          {loading ? (
-            <div className="flex justify-center py-16">
-              <Spinner size="lg" />
-            </div>
-          ) : (
-            Array.from({ length: daysInMonth }, (_, i) => i + 1).map((day) => {
-              const dateStr = ymdToISODate(viewYear, viewMonth, day)
-              const dayEntries = entriesByDate.get(dateStr) ?? []
-              const isToday =
-                day === todayDate.day &&
-                viewMonth === todayDate.month &&
-                viewYear === todayDate.year
-
-              return (
-                <DayRow
-                  key={dateStr}
-                  day={day}
-                  year={viewYear}
-                  month={viewMonth}
-                  locale={locale}
-                  entries={dayEntries}
-                  isToday={isToday}
-                  isSelected={isToday}
-                  setRef={setDayRef(day)}
-                  onAdd={() => openPicker(dateStr)}
-                  onTap={setActionEntry}
-                  onAddToList={handleAddToList}
-                />
-              )
-            })
-          )}
-        </div>
-      </div>
-
-      <RecipePickerModal
-        isOpen={pickerOpen}
-        onClose={closePicker}
-        hasRecipes={recipes.length > 0}
-        filteredRecipes={filteredRecipes}
-        searchQuery={searchQuery}
-        onSearchQueryChange={setSearchQuery}
-        busy={busy}
-        onAddText={handleAddText}
-        onSelectRecipe={handleAssign}
-      />
-
-      {listTarget?.entry.recipe && (
-        <AddToListPopover
-          key={listTarget.entry.id}
-          recipeId={listTarget.entry.recipe.id}
-          initialRecipe={listTarget.entry.recipe}
-          contextLabel={formatDayLabel(listTarget.entry.date, locale)}
-          anchor={listTarget.anchor}
-          onClose={closeAddToList}
-        />
+      {!isLarge && mode.kind === 'picker' && (
+        <PickerSheet onClose={closePanel}>{panel}</PickerSheet>
       )}
-
-      <DayActionModal
-        entry={actionEntry}
-        isOpen={isActionModalOpen}
-        onClose={closeActionEntry}
-        busy={busy}
-        onViewRecipe={handleViewRecipe}
-        onChangeRecipe={handleChangeRecipe}
-        onRemove={handleRemove}
-        onMoveEntry={handleMoveActionEntry}
-      />
     </div>
   )
 }

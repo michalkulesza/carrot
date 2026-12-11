@@ -861,15 +861,9 @@
     "today": "Dziś",
     "print": "Drukuj",
     "exportXlsx": "Eksportuj jako xlsx",
-    "chooseDish": "Wybierz posiłek",
-    "quickEntryPlaceholder": "Szybki posiłek (np. mrożona pizza)",
-    "addMeal": "Dodaj posiłek",
-    "searchRecipes": "Szukaj przepisów…",
     "noRecipesYet": "Brak przepisów. Dodaj je najpierw w zakładce Przepisy.",
     "noRecipesMatch": "Żadne przepisy nie pasują do wyszukiwania.",
     "viewRecipe": "Wyświetl przepis",
-    "changeMeal": "Zmień posiłek",
-    "changeRecipe": "Zmień przepis",
     "removeFromPlan": "Usuń z planu",
     "nextMonth": "Następny miesiąc",
     "prevMonth": "Poprzedni miesiąc",
@@ -899,7 +893,78 @@
     "addToTomorrow": "Dodaj na jutro",
     "addedToToday": "Dodano na dziś",
     "addedToTomorrow": "Dodano na jutro",
-    "addedToDay": "Dodano: {{day}}"
+    "addedToDay": "Dodano: {{day}}",
+    "addWeekToList": "Dodaj tydzień do listy",
+    "goToThisWeek": "Przejdź do tego tygodnia",
+    "lastWeek": "Zeszły tydzień",
+    "removed": "Usunięto: {{name}}",
+    "moveToNextDay": "Przenieś na następny dzień",
+    "swapDish": "Zamień danie",
+    "addToShoppingList": "Dodaj do listy zakupów…",
+    "startCooking": "Zacznij gotować",
+    "moreOptions": "Więcej opcji",
+    "panel": {
+      "periodLabel": "Okres",
+      "period": {
+        "7d": "7 d",
+        "30d": "30 d",
+        "3m": "3 mies.",
+        "6m": "6 mies.",
+        "12m": "12 mies."
+      },
+      "insightsTitle": "Twoje gotowanie",
+      "insightsSub": {
+        "7d": "{{household}} · ostatnie 7 dni",
+        "30d": "{{household}} · ostatnie 30 dni",
+        "3m": "{{household}} · ostatnie 3 miesiące",
+        "6m": "{{household}} · ostatnie 6 miesięcy",
+        "12m": "{{household}} · ostatnie 12 miesięcy"
+      },
+      "stat": {
+        "daysPlanned": "zaplanowanych dni",
+        "differentDishes": "różnych dań",
+        "takeaways": "dań na wynos"
+      },
+      "legend": {
+        "recipe": "Przepis",
+        "quick": "Szybkie danie",
+        "nothing": "Nic"
+      },
+      "mainProtein": "Główne białko",
+      "baseLabel": "Baza",
+      "ai": "AI",
+      "aiHint": "Oszacowane przez AI na podstawie Twoich dań",
+      "protein": {
+        "chicken": "Kurczak",
+        "beef": "Wołowina",
+        "veggie": "Wegetariańskie",
+        "pork": "Wieprzowina",
+        "fish": "Ryby",
+        "eggs": "Jajka"
+      },
+      "base": {
+        "pasta": "Makaron",
+        "rice": "Ryż",
+        "potato": "Ziemniaki",
+        "bread": "Chleb",
+        "noodles": "Kluski"
+      },
+      "fishOnceNote": "Ryby raz w 30 dni",
+      "tip": {
+        "7d": "Dwa razy kurczak, w tym tygodniu bez ryb.",
+        "30d": "Makaron {{pasta}}× vs ziemniaki {{potato}}×. Ryby tylko raz — {{recipe}} jest w Twoich przepisach.",
+        "3m": "Ryby to Twoje najrzadsze białko w tym kwartale ({{count}}×).",
+        "6m": "Jedzenie na wynos mniej więcej raz w tygodniu. Makaron prowadzi w każdym miesiącu.",
+        "12m": "W tym roku ugotowano {{dishes}} różnych dań. Najczęściej: {{recipe}} ({{count}}×)."
+      },
+      "switchDayHint": "Kliknij inny dzień, aby przełączyć",
+      "countSort": "{{count}} przepisów · {{sort}}",
+      "clear": "Wyczyść",
+      "showCount": "Pokaż {{count}}",
+      "addRecipe": "Dodaj {{title}}",
+      "noMatch": "Brak pasujących przepisów.",
+      "clearFilters": "Wyczyść filtry"
+    }
   },
   "households": {
     "switchContext": "Przełącz gospodarstwo domowe",

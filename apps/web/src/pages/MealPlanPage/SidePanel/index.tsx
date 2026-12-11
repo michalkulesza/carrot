@@ -1,0 +1,48 @@
+import type { RecipeOut } from '@carrot/shared/types'
+import InsightsPanel from './Insights'
+import PickerPanel from './Picker'
+
+export type SidePanelMode =
+  | { kind: 'insights' }
+  | {
+      kind: 'picker'
+      date: string /* YYYY-MM-DD */
+      replaceEntryId?: string
+    }
+
+export interface MealPlanSidePanelProps {
+  mode: SidePanelMode
+  recipes: RecipeOut[]
+  householdName: string
+  addedRecipeIds: ReadonlySet<string>
+  onAddRecipe: (recipe: RecipeOut) => void
+  onAddText: (text: string) => void
+  onClose: () => void
+}
+
+export function MealPlanSidePanel({
+  mode,
+  recipes,
+  householdName,
+  addedRecipeIds,
+  onAddRecipe,
+  onAddText,
+  onClose,
+}: MealPlanSidePanelProps) {
+  return (
+    <div className="h-full overflow-y-auto p-5">
+      {mode.kind === 'insights' ? (
+        <InsightsPanel householdName={householdName} />
+      ) : (
+        <PickerPanel
+          date={mode.date}
+          recipes={recipes}
+          addedRecipeIds={addedRecipeIds}
+          onAddRecipe={onAddRecipe}
+          onAddText={onAddText}
+          onClose={onClose}
+        />
+      )}
+    </div>
+  )
+}

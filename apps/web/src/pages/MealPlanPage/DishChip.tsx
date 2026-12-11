@@ -1,0 +1,116 @@
+import { useCallback, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { MealPlanEntry } from '@carrot/shared/types'
+import AddToListPopover from '../../components/AddToListPopover'
+import ContextMenu, {
+  CONTEXT_MENU_TRIGGER_ATTRIBUTE,
+} from '../../components/ContextMenu'
+import { toAnchor } from '../../components/ContextMenu/helpers'
+import type { ContextMenuAnchor } from '../../components/ContextMenu/types'
+import DishThumb from './DishThumb'
+import { buildDishMenu } from './buildDishMenu'
+import { entryTitle } from './dishEntry'
+import type { DishActions } from './dishActions'
+import { dishMeta } from './dishMeta'
+import { ENTRY_DRAG_TYPE } from './dragTypes'
+import { formatDayLabel } from './helpers'
+
+interface DishChipProps {
+  entry: MealPlanEntry
+  actions: DishActions
+}
+
+/** One planned dish: click or right-click opens its menu; drag it onto another day to move it. */
+const DishChip = ({ entry, actions }: DishChipProps) => {
+  const { t, i18n } = useTranslation()
+  const chipRef = useRef<HTMLButtonElement>(null)
+  const [menuAnchor, setMenuAnchor] = useState<ContextMenuAnchor | null>(null)
+  const [listAnchor, setListAnchor] = useState<ContextMenuAnchor | null>(null)
+  const [lastChipAnchor, setLastChipAnchor] =
+    useState<ContextMenuAnchor | null>(null)
+  const [dragging, setDragging] = useState(false)
+  const title = entryTitle(entry)
+
+  const closeMenu = useCallback(() => setMenuAnchor(null), [])
+  const closeList = useCallback(() => setListAnchor(null), [])
+  const openList = useCallback(
+    () => setListAnchor(lastChipAnchor),
+    [lastChipAnchor]
+  )
+
+  const items = useMemo(
+    () => buildDishMenu(entry, t, actions, openList),
+    [entry, t, actions, openList]
+  )
+
+  const openMenu = (toggle: boolean) => {
+    if (!chipRef.current) return
+
+    const next = toAnchor(chipRef.current.getBoundingClientRect())
+    setLastChipAnchor(next)
+    setMenuAnchor((current) => (toggle && current ? null : next))
+  }
+  const handleClick = (event: React.MouseEvent) => {
+    event.stopPropagation()
+    openMenu(true)
+  }
+  const handleContextMenu = (event: React.MouseEvent) => {
+    event.preventDefault()
+    event.stopPropagation()
+    openMenu(false)
+  }
+  const handleDragStart = (event: React.DragEvent) => {
+    event.dataTransfer.setData(ENTRY_DRAG_TYPE, entry.id)
+    event.dataTransfer.effectAllowed = 'move'
+    setDragging(true)
+  }
+  const handleDragEnd = () => setDragging(false)
+
+  return (
+    <>
+      <button
+        ref={chipRef}
+        type="button"
+        draggable
+        {...{ [CONTEXT_MENU_TRIGGER_ATTRIBUTE]: '' }}
+        aria-haspopup="menu"
+        aria-expanded={menuAnchor !== null}
+        onClick={handleClick}
+        onContextMenu={handleContextMenu}
+        onDragStart={handleDragStart}
+        onDragEnd={handleDragEnd}
+        className={`flex max-w-[260px] min-w-0 cursor-pointer items-center gap-2.5 rounded-[14px] py-1.5 pl-1.5 pr-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-action motion-reduce:transition-none ${
+          menuAnchor ? 'bg-control' : 'bg-surface-card hover:bg-control'
+        } ${dragging ? 'opacity-40' : ''}`}
+      >
+        <DishThumb entry={entry} />
+        <span className="flex min-w-0 flex-col">
+          <span className="truncate text-sm font-bold text-ink">{title}</span>
+          <span className="truncate text-xs text-ink-secondary">
+            {dishMeta(entry, t)}
+          </span>
+        </span>
+      </button>
+      {menuAnchor && (
+        <ContextMenu
+          items={items}
+          anchor={menuAnchor}
+          ariaLabel={title}
+          placement="below-start"
+          onClose={closeMenu}
+        />
+      )}
+      {listAnchor && entry.recipe && (
+        <AddToListPopover
+          recipeId={entry.recipe.id}
+          initialRecipe={entry.recipe}
+          contextLabel={formatDayLabel(entry.date, i18n.language)}
+          anchor={listAnchor}
+          onClose={closeList}
+        />
+      )}
+    </>
+  )
+}
+
+export default DishChip

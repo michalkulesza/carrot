@@ -142,9 +142,6 @@ export const parseMonth = (
   return value
 }
 
-export const planPath = (month: string, current: string) =>
-  month === current ? '/plan' : `/plan?month=${month}`
-
 export const settingsHashes = new Set([
   '#profile',
   '#stats',
