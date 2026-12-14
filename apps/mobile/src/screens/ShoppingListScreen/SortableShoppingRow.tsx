@@ -19,13 +19,13 @@ type SortableShoppingRowProps = ComponentProps<typeof ShoppingItemRow> & {
 const LIFTED_HOVER_STYLE = { transform: [{ scale: LIFT_SCALE }] }
 
 const SortableShoppingRow = ({ sortable, index, draggable, fixed, reduceMotion, moveLayout, onSnapEnd, ...rowProps }: SortableShoppingRowProps) => {
-  const { text, phase } = rowProps
+  const { id, text, phase } = rowProps
 
   const renderHoverContent = useCallback(
     ({ dimensions }: DraxRenderHoverContentProps) => (
-      <DragPreviewRow text={text} width={dimensions?.width} height={dimensions?.height} />
+      <DragPreviewRow text={text} debugId={id} width={dimensions?.width} height={dimensions?.height} />
     ),
-    [text],
+    [id, text],
   )
 
   const hoverDraggingStyle = reduceMotion ? undefined : LIFTED_HOVER_STYLE
