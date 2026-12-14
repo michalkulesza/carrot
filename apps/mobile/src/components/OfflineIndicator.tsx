@@ -14,6 +14,7 @@ import { SymbolView } from 'expo-symbols'
 import { useTranslation } from 'react-i18next'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useResolvedColorScheme } from '../context/ColorSchemeContext'
+import { NAV_BAR_HEIGHT } from '../hooks/useTabScreenInsets'
 import { useConnectionPill, type ConnectionPillPhase } from '../hooks/useConnectionPill'
 import { paletteTones, typography, useMotion } from '../theme'
 
@@ -85,7 +86,7 @@ const OfflineIndicator = () => {
   if (phase === 'hidden') return null
 
   return (
-    <View style={[styles.wrapper, { top: insets.top + 4 }]} pointerEvents="none">
+    <View style={[styles.wrapper, { top: insets.top }]} pointerEvents="none">
       <Animated.View
         style={[styles.pill, pillStyle]}
         entering={cardEntering}
@@ -123,6 +124,8 @@ const styles = StyleSheet.create({
     position: 'absolute',
     left: 0,
     right: 0,
+    height: NAV_BAR_HEIGHT,
+    justifyContent: 'center',
     alignItems: 'center',
     zIndex: 100,
   },
