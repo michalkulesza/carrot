@@ -20,8 +20,9 @@ const FIELD_PADDING_LEFT = 14
 const FIELD_PADDING_RIGHT = SUBMIT_INSET - FIELD_BORDER
 const EDIT_HEIGHT = 36
 const UNDERLINE_HEIGHT = 1.5
-const LIFT_SHADOW_OPACITY = 0.12
-const LIFT_SHADOW_RADIUS = 8
+// Same dark shadow token as the context menus (opacity is baked into the colour), scaled down for a row-sized card.
+const LIFT_SHADOW_OFFSET_Y = 8
+const LIFT_SHADOW_RADIUS = 16
 
 const CHECKBOX_SLOP_Y = (ROW_MIN_HEIGHT - CIRCLE_SIZE) / 2
 
@@ -85,9 +86,9 @@ export const styles = StyleSheet.create({
     backgroundColor: palette.card,
     paddingHorizontal: space.lg,
     justifyContent: 'center',
-    shadowColor: palette.ink,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: LIFT_SHADOW_OPACITY,
+    shadowColor: palette.menuShadow,
+    shadowOffset: { width: 0, height: LIFT_SHADOW_OFFSET_Y },
+    shadowOpacity: 1,
     shadowRadius: LIFT_SHADOW_RADIUS,
   },
   liftedRowContent: { flexDirection: 'row', alignItems: 'center', gap: space.md },

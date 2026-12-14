@@ -19,11 +19,12 @@ const DragPreviewRow = ({ text, width, height }: DragPreviewRowProps) => {
   const outlineColor = useResolvedTone('outlineSubtle')
   const surfaceColor = useResolvedTone('card')
   const inkColor = useResolvedTone('ink')
+  const shadowColor = useResolvedTone('menuShadow')
 
   const displayText = useMemo(() => displayItemText(text, t), [text, t])
   const liftedStyle = useMemo(
-    () => [styles.liftedRow, { width, height, borderColor: outlineColor, backgroundColor: surfaceColor }],
-    [width, height, outlineColor, surfaceColor],
+    () => [styles.liftedRow, { width, height, borderColor: outlineColor, backgroundColor: surfaceColor, shadowColor }],
+    [width, height, outlineColor, surfaceColor, shadowColor],
   )
   const textStyle = useMemo(() => [styles.flex, { color: inkColor }], [inkColor])
 
