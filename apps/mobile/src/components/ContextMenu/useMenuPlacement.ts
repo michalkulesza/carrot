@@ -18,7 +18,7 @@ interface OverlayRect {
 }
 
 /** Measures the overlay (window coords) and the menu's natural height, then places the menu. `resetKey` restarts measuring for a new opening. */
-export const useMenuPlacement = (anchor: ContextMenuAnchor | undefined, wide: boolean, resetKey: unknown) => {
+export const useMenuPlacement = (anchor: ContextMenuAnchor | undefined, wide: boolean, cornerAnchored: boolean, resetKey: unknown) => {
   const insets = useSafeAreaInsets()
   const overlayRef = useRef<View>(null)
   const [overlay, setOverlay] = useState<OverlayRect | null>(null)
@@ -43,13 +43,14 @@ export const useMenuPlacement = (anchor: ContextMenuAnchor | undefined, wide: bo
     return placeMenu({
       anchor: anchor ? { ...anchor, x: anchor.x - overlay.x, y: anchor.y - overlay.y } : undefined,
       width: wide ? MENU_WIDTH_WIDE : MENU_WIDTH,
+      cornerAnchored,
       firstHeight: heights.first,
       height: heights.current,
       viewport: overlay,
       insetTop: insets.top,
       insetBottom: insets.bottom,
     })
-  }, [overlay, heights, anchor, wide, insets.top, insets.bottom])
+  }, [overlay, heights, anchor, wide, cornerAnchored, insets.top, insets.bottom])
 
   return { overlayRef, handleOverlayLayout, handleContentLayout, placement, contentHeight: heights?.current ?? 0 }
 }

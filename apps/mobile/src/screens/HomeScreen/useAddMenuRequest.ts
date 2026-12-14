@@ -79,6 +79,7 @@ export const useAddMenuRequest = (onOpenSheet: (sheet: AddRecipeSheet) => void) 
       setOpen(true)
       openMenu({
         anchor,
+        cornerAnchored: true,
         wide: true,
         items,
         tip: t('addMenu.tip'),

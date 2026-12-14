@@ -28,6 +28,7 @@ export const useHouseholdMenu = (isFetching: boolean) => {
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
       openMenu({
         anchor,
+        cornerAnchored: true,
         title: t('households.switchContext'),
         items: households.map((h) => ({
           key: h.id,

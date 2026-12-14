@@ -44,6 +44,7 @@ const ContextMenuHost = ({ request, open, visible, onSelect, onRequestClose, onE
   const { overlayRef, handleOverlayLayout, handleContentLayout, placement, contentHeight } = useMenuPlacement(
     request?.anchor,
     !!request?.wide,
+    !!request?.cornerAnchored,
     request,
   )
   const placed = placement !== null

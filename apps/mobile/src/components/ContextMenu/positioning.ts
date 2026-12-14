@@ -8,6 +8,7 @@ export interface MenuPlacement {
 
 interface PlaceMenuArgs {
   anchor?: ContextMenuAnchor
+  cornerAnchored?: boolean
   width: number
   /** Natural height of the first page; decides the side of the anchor so later pages never flip it. */
   firstHeight: number
@@ -21,6 +22,7 @@ const clamp = (value: number, min: number, max: number) => Math.max(min, Math.mi
 
 export const placeMenu = ({
   anchor,
+  cornerAnchored = false,
   width,
   firstHeight,
   height,
@@ -47,19 +49,24 @@ export const placeMenu = ({
     }
   }
 
-  const spaceBelow = bottomLimit - (anchor.y + anchor.height + MENU_ANCHOR_GAP)
-  const spaceAbove = anchor.y - MENU_ANCHOR_GAP - topLimit
+  // Corner mode: no gap and no side margin, so the menu's corner sits exactly on the trigger's corner.
+  const gap = cornerAnchored ? 0 : MENU_ANCHOR_GAP
+  const sideMargin = cornerAnchored ? 0 : MENU_MARGIN
+  const belowEdge = cornerAnchored ? anchor.y : anchor.y + anchor.height
+  const aboveEdge = cornerAnchored ? anchor.y + anchor.height : anchor.y
+  const spaceBelow = bottomLimit - (belowEdge + gap)
+  const spaceAbove = aboveEdge - gap - topLimit
   const below = firstHeight <= spaceBelow || (firstHeight > spaceAbove && spaceBelow >= spaceAbove)
   const alignRight = anchor.x + anchor.width / 2 > viewport.width / 2
   const preferredLeft = alignRight ? anchor.x + anchor.width - menuWidth : anchor.x
-  const left = clamp(preferredLeft, MENU_MARGIN, Math.max(MENU_MARGIN, viewport.width - MENU_MARGIN - menuWidth))
+  const left = clamp(preferredLeft, sideMargin, Math.max(sideMargin, viewport.width - sideMargin - menuWidth))
   const origin = `${below ? 'top' : 'bottom'} ${alignRight ? 'right' : 'left'}`
 
   if (below) {
     return {
       style: {
         left,
-        top: anchor.y + anchor.height + MENU_ANCHOR_GAP,
+        top: belowEdge + gap,
         width: menuWidth,
         maxHeight: Math.max(spaceBelow, 0),
       },
@@ -70,7 +77,7 @@ export const placeMenu = ({
   return {
     style: {
       left,
-      bottom: viewport.height - (anchor.y - MENU_ANCHOR_GAP),
+      bottom: viewport.height - (aboveEdge - gap),
       width: menuWidth,
       maxHeight: Math.max(spaceAbove, 0),
     },
