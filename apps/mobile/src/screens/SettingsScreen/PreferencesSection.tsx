@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
 import type { SFSymbol } from 'expo-symbols'
 import type { UnitSystem, UserPreferences } from '@carrot/shared/types'
-import { menuIcons, useContextMenu, type ContextMenuAnchor, type ContextMenuItem } from '../../components/ContextMenu'
+import { menuIcons, ROW_MENU, useContextMenu, type ContextMenuAnchor, type ContextMenuItem } from '../../components/ContextMenu'
 import { AppText, Button, SectionHeader, SettingsGroup, SettingsRow } from '../../components/ui'
 import { useAppearanceMode } from '../../context/ColorSchemeContext'
 import { useScreenLoading } from '../../hooks/useScreenLoading'
@@ -111,7 +111,7 @@ const PreferencesSection = () => {
         },
       }))
 
-      openMenu({ anchor, anchorGap: 0, align: 'end', title: t('settings.units'), items })
+      openMenu({ anchor, ...ROW_MENU, title: t('settings.units'), items })
     },
     [t, openMenu, unitSystem, savePreferences],
   )
@@ -128,7 +128,7 @@ const PreferencesSection = () => {
         },
       }))
 
-      openMenu({ anchor, anchorGap: 0, align: 'end', title: t('settings.look'), items })
+      openMenu({ anchor, ...ROW_MENU, title: t('settings.look'), items })
     },
     [t, openMenu, appearanceMode, setAppearanceMode],
   )
@@ -155,7 +155,7 @@ const PreferencesSection = () => {
         },
       }))
 
-      openMenu({ anchor, anchorGap: 0, align: 'end', title: t('settings.language'), items })
+      openMenu({ anchor, ...ROW_MENU, title: t('settings.language'), items })
     },
     [t, openMenu, languageCode, handleLanguageChange],
   )
@@ -171,7 +171,7 @@ const PreferencesSection = () => {
         },
       }))
 
-      openMenu({ anchor, anchorGap: 0, align: 'end', title: t('settings.weekStartsOn'), items })
+      openMenu({ anchor, ...ROW_MENU, title: t('settings.weekStartsOn'), items })
     },
     [t, openMenu, weekStartDay, savePreferences],
   )

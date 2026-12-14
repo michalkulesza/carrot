@@ -5,7 +5,7 @@ import type { TFunction } from 'i18next'
 import * as Haptics from 'expo-haptics'
 import type { ImportJob } from '@carrot/shared/types'
 import { isOptimisticJobId } from '@carrot/shared/utils/optimisticImportJob'
-import { menuIcons, useContextMenu, type ContextMenuAnchor, type ContextMenuItem } from '../../components/ContextMenu'
+import { menuIcons, ROW_MENU, useContextMenu, type ContextMenuAnchor, type ContextMenuItem } from '../../components/ContextMenu'
 import { deviceCaptureStore, useDeviceCaptureState } from '../../components/DeviceHtmlCapture/store'
 import { dismissPresentedByCollapseId } from '../../lib/presentedNotifications'
 import { isDuplicateJob } from './helpers'
@@ -107,7 +107,7 @@ export const useImportJobActions = (job: ImportJob, actions: ImportJobActions) =
 
   const showMenu = useCallback(
     (anchor: ContextMenuAnchor, items: ContextMenuItem[], message?: string) => {
-      openMenu({ anchor, anchorGap: 0, title, message, items })
+      openMenu({ anchor, ...ROW_MENU, title, message, items })
     },
     [openMenu, title],
   )

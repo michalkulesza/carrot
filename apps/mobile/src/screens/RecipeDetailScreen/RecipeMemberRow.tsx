@@ -3,7 +3,7 @@ import { Pressable, View } from 'react-native'
 import * as Haptics from 'expo-haptics'
 import { useTranslation } from 'react-i18next'
 import Avatar from '../../components/Avatar'
-import { menuIcons, useContextMenu } from '../../components/ContextMenu'
+import { menuIcons, ROW_MENU, useContextMenu } from '../../components/ContextMenu'
 import { AppText } from '../../components/ui'
 import { styles } from './styles'
 
@@ -31,7 +31,7 @@ const MemberChip = memo(({ member, onDeleteRecipe }: MemberChipProps) => {
     anchorRef.current?.measureInWindow((x, y, width, height) => {
       openMenu({
         anchor: { x, y, width, height },
-        anchorGap: 0,
+        ...ROW_MENU,
         title: member.name,
         items: [
           { key: 'delete', label: t('common.delete'), icon: menuIcons.trash, destructive: true, onPress: onDeleteRecipe },

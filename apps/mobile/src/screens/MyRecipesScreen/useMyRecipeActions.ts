@@ -6,7 +6,7 @@ import { useApiClient } from '@carrot/shared/api/context'
 import { getConflictInfo } from '@carrot/shared/api/errors'
 import type { HouseholdOut, RecipeOut } from '@carrot/shared/types'
 import { getFullDeleteLabel } from '@carrot/shared/utils/recipeDeleteLabels'
-import { menuIcons, useContextMenu, type ContextMenuAnchor, type ContextMenuItem } from '../../components/ContextMenu'
+import { menuIcons, ROW_MENU, useContextMenu, type ContextMenuAnchor, type ContextMenuItem } from '../../components/ContextMenu'
 import { showRecipeLockedAlert } from '../RecipeDetailScreen/useRecipeEditLock'
 
 export const useMyRecipeActions = (activeHousehold: HouseholdOut | null) => {
@@ -85,7 +85,7 @@ export const useMyRecipeActions = (activeHousehold: HouseholdOut | null) => {
         onPress: () => confirmChoice(recipe, fullLabel, () => api.deleteRecipe(recipe.id)),
       })
 
-      openMenu({ anchor, anchorGap: 0, title: recipe.title, items })
+      openMenu({ anchor, ...ROW_MENU, title: recipe.title, items })
     },
     [t, activeHousehold, api, confirmChoice, openMenu],
   )

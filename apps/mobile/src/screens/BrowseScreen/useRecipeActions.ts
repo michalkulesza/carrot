@@ -8,7 +8,7 @@ import { useApiClient } from '@carrot/shared/api/context'
 import { getConflictInfo } from '@carrot/shared/api/errors'
 import type { RecipeOut } from '@carrot/shared/types'
 import { getFullDeleteLabel } from '@carrot/shared/utils/recipeDeleteLabels'
-import { menuIcons, useContextMenu, type ContextMenuAnchor, type ContextMenuItem } from '../../components/ContextMenu'
+import { menuIcons, ROW_MENU, useContextMenu, type ContextMenuAnchor, type ContextMenuItem } from '../../components/ContextMenu'
 import { useAuth } from '../../context/AuthContext'
 import { useHousehold } from '../../context/HouseholdContext'
 import { showRecipeLockedAlert } from '../RecipeDetailScreen/useRecipeEditLock'
@@ -167,7 +167,7 @@ export const useRecipeActions = (
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
       openMenu({
         anchor,
-        anchorGap: 0,
+        ...ROW_MENU,
         title: item.title,
         items: [
           {

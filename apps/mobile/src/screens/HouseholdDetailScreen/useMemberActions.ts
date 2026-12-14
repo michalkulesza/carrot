@@ -3,7 +3,7 @@ import { Alert } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useMembers } from '@carrot/shared/hooks/useMembers'
 import type { MemberOut } from '@carrot/shared/types'
-import { menuIcons, useContextMenu, type ContextMenuAnchor, type ContextMenuItem } from '../../components/ContextMenu'
+import { menuIcons, ROW_MENU, useContextMenu, type ContextMenuAnchor, type ContextMenuItem } from '../../components/ContextMenu'
 
 export const useMemberActions = (householdId: string) => {
   const { t } = useTranslation()
@@ -66,7 +66,7 @@ export const useMemberActions = (householdId: string) => {
         onPress: () => confirmRemove(member),
       })
 
-      openMenu({ anchor, anchorGap: 0, title: member.nickname || member.email, items })
+      openMenu({ anchor, ...ROW_MENU, title: member.nickname || member.email, items })
     },
     [t, openMenu, confirmRemove, runExclusive, promote],
   )

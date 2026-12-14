@@ -7,7 +7,7 @@ import { useTranslation } from 'react-i18next'
 import type { MealPlanEntry } from '@carrot/shared/types'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
 import { toISODate, toYYYYMM, parseISODateLocal } from '@carrot/shared/utils/dateUtils'
-import { menuIcons, useContextMenu, type ContextMenuAnchor, type ContextMenuItem } from '../../components/ContextMenu'
+import { menuIcons, ROW_MENU, useContextMenu, type ContextMenuAnchor, type ContextMenuItem } from '../../components/ContextMenu'
 import { palette } from '../../theme'
 import { useScreenLoading } from '../../hooks/useScreenLoading'
 import DayCard from './DayCard'
@@ -82,7 +82,7 @@ const MealPlanScreen = () => {
       ]
 
       setMenuEntryId(entry.id)
-      openMenu({ anchor, anchorGap: 0, items, accessibilityLabel: getEntryTitle(entry), onClose: clearMenuEntry })
+      openMenu({ anchor, ...ROW_MENU, items, accessibilityLabel: getEntryTitle(entry), onClose: clearMenuEntry })
     },
     [drag.dragActiveRef, t, viewRecipe, buildMoveItem, remove, openMenu, clearMenuEntry],
   )
