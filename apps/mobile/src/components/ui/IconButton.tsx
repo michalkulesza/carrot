@@ -1,5 +1,5 @@
 import { useCallback, useMemo } from 'react'
-import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native'
+import { ActivityIndicator, GestureResponderEvent, Pressable, StyleSheet, Text } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { SymbolView, SFSymbol } from 'expo-symbols'
 import FrostedSurface from './FrostedSurface'
@@ -13,6 +13,8 @@ interface IconButtonProps {
   icon?: SFSymbol
   label?: string
   onPress?: () => void | Promise<unknown>
+  /** Like `onPress` but receives the press event; makes the button itself the touch target so `locationX/Y` are relative to it (see `measureAnchorFromPress`). */
+  onPressEvent?: (event: GestureResponderEvent) => void
   accessibilityLabel: string
   variant?: IconButtonVariant
   size?: IconButtonSize
@@ -41,6 +43,7 @@ const IconButton = ({
   icon,
   label,
   onPress,
+  onPressEvent,
   accessibilityLabel,
   variant = 'control',
   size = ICON_BUTTON_DEFAULT_SIZE,
@@ -52,10 +55,14 @@ const IconButton = ({
   const { animatedStyle: pressStyle, onPressIn, onPressOut } = usePressScale()
   const hitSlopInset = (44 - size) / 2
 
-  const handlePress = useCallback(() => {
-    lightHaptic()
-    onPress?.()
-  }, [onPress])
+  const handlePress = useCallback(
+    (event: GestureResponderEvent) => {
+      lightHaptic()
+      onPress?.()
+      onPressEvent?.(event)
+    },
+    [onPress, onPressEvent],
+  )
 
   const hitSlop = useMemo(
     () => ({ top: hitSlopInset, bottom: hitSlopInset, left: hitSlopInset, right: hitSlopInset }),
@@ -89,7 +96,7 @@ const IconButton = ({
     </Animated.View>
   )
 
-  if (!onPress) {
+  if (!onPress && !onPressEvent) {
     return (
       <Animated.View accessible accessibilityRole="button" accessibilityLabel={accessibilityLabel}>
         {circle}
@@ -100,6 +107,7 @@ const IconButton = ({
   return (
     <Pressable
       onPress={handlePress}
+      pointerEvents={onPressEvent ? 'box-only' : undefined}
       onPressIn={onPressIn}
       onPressOut={onPressOut}
       disabled={isInert}

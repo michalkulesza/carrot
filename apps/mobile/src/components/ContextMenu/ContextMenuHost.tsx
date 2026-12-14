@@ -11,7 +11,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import { palette } from '../../theme'
 import { lightHaptic } from '../ui/haptics'
-import { MENU_ENTER_MS, MENU_ENTER_SCALE, MENU_EXIT_MS, MENU_PAGE_MS, MENU_PAGE_SHIFT } from './constants'
+import { MENU_ENTER_MS, MENU_ENTER_SCALE, MENU_EXIT_MS, MENU_PAGE_MS, MENU_PAGE_SHIFT, MENU_WIDTH, MENU_WIDTH_WIDE } from './constants'
 import MenuPage from './MenuPage'
 import type { ContextMenuItem, ContextMenuRequest } from './types'
 import { useMenuPages } from './useMenuPages'
@@ -113,7 +113,7 @@ const ContextMenuHost = ({ request, open, visible, onSelect, onRequestClose, onE
           <Animated.View style={[StyleSheet.absoluteFill, styles.scrim, scrimStyle]} pointerEvents="none" />
           <Pressable style={StyleSheet.absoluteFill} onPress={onRequestClose} accessible={false} />
           <Animated.View
-            style={[styles.menu, placement?.style, placement && { transformOrigin: placement.origin }, menuStyle]}
+            style={[styles.menu, placement?.style, !placement && { width: request.wide ? MENU_WIDTH_WIDE : MENU_WIDTH }, placement && { transformOrigin: placement.origin }, menuStyle]}
             pointerEvents={placed ? 'auto' : 'none'}
             accessibilityLabel={request.accessibilityLabel}
           >

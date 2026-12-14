@@ -1,5 +1,5 @@
 import { useCallback, useLayoutEffect, useRef } from 'react'
-import { View } from 'react-native'
+import { View, type GestureResponderEvent } from 'react-native'
 import type { NativeStackHeaderItemCustom } from '@react-navigation/native-stack'
 import { useNavigation } from 'expo-router'
 import { useTranslation } from 'react-i18next'
@@ -8,6 +8,7 @@ import { useHousehold } from '../../context/HouseholdContext'
 import { useHouseholdMenu } from '../../hooks/useHouseholdMenu'
 import type { ContextMenuAnchor } from '../../components/ContextMenu'
 import { IconButton } from '../../components/ui'
+import { measureAnchorFromPress } from '../../hooks/useMeasuredAnchor'
 
 interface UseHomeHeaderParams {
   isFetching: boolean
@@ -24,9 +25,10 @@ export const useHomeHeader = ({ isFetching, onAddPress }: UseHomeHeaderParams) =
   const homeTitle = t('nav.home')
   const addLabel = t('addMenu.label')
 
-  const handleAddPress = useCallback(() => {
-    addButtonRef.current?.measureInWindow((x, y, width, height) => onAddPress({ x, y, width, height }))
-  }, [onAddPress])
+  const handleAddPress = useCallback(
+    (event: GestureResponderEvent) => measureAnchorFromPress(addButtonRef.current, event, onAddPress),
+    [onAddPress],
+  )
 
   const renderHeaderTitle = useCallback(
     () => (
@@ -52,7 +54,7 @@ export const useHomeHeader = ({ isFetching, onAddPress }: UseHomeHeaderParams) =
       hidesSharedBackground: true,
       element: (
         <View ref={addButtonRef} collapsable={false}>
-          <IconButton variant="primary" icon="plus" accessibilityLabel={addLabel} onPress={handleAddPress} />
+          <IconButton variant="primary" icon="plus" accessibilityLabel={addLabel} onPressEvent={handleAddPress} />
         </View>
       ),
     }

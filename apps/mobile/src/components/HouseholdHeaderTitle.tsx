@@ -1,5 +1,5 @@
 import { useCallback, useRef } from 'react'
-import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
+import { ActivityIndicator, GestureResponderEvent, Pressable, StyleSheet, Text, View } from 'react-native'
 import type { HouseholdOut } from '@carrot/shared/types'
 import { SymbolView } from 'expo-symbols'
 import { paletteTones } from '../theme/colors'
@@ -7,6 +7,7 @@ import { typography } from '../theme'
 import { useResolvedColorScheme } from '../context/ColorSchemeContext'
 import type { ContextMenuAnchor } from './ContextMenu'
 import Avatar from './Avatar'
+import { measureAnchorFromPress } from '../hooks/useMeasuredAnchor'
 
 const HIT_SLOP = { top: 8, bottom: 8, left: 8, right: 8 }
 
@@ -24,9 +25,10 @@ const HouseholdHeaderTitle = ({
   prominent?: boolean
 }) => {
   const chipRef = useRef<View>(null)
-  const handlePress = useCallback(() => {
-    chipRef.current?.measureInWindow((x, y, width, height) => onOpenHouseholdMenu({ x, y, width, height }))
-  }, [onOpenHouseholdMenu])
+  const handlePress = useCallback(
+    (event: GestureResponderEvent) => measureAnchorFromPress(chipRef.current, event, onOpenHouseholdMenu),
+    [onOpenHouseholdMenu],
+  )
   const colorScheme = useResolvedColorScheme()
   const toneIndex = colorScheme === 'dark' ? 1 : 0
   const plainTitleColor = colorScheme === 'dark' ? '#ffffff' : '#000000'
@@ -47,6 +49,7 @@ const HouseholdHeaderTitle = ({
           ref={chipRef}
           collapsable={false}
           onPress={handlePress}
+          pointerEvents="box-only"
           hitSlop={HIT_SLOP}
           accessibilityRole="button"
           accessibilityLabel={activeHousehold?.name ?? title}

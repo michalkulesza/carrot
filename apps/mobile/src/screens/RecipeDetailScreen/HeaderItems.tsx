@@ -1,8 +1,9 @@
 import { memo, useCallback, useRef } from 'react'
-import { View } from 'react-native'
+import { View, type GestureResponderEvent } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { menuIcons, useContextMenu, type ContextMenuItem } from '../../components/ContextMenu'
 import { IconButton } from '../../components/ui'
+import { measureAnchorFromPress } from '../../hooks/useMeasuredAnchor'
 import { EditHeaderTitle } from './EditHeader'
 import HeaderTextButton from './HeaderTextButton'
 import { useHeaderState, type HeaderStore } from './headerStore'
@@ -76,18 +77,21 @@ export const ShareHeaderItem = memo(({ store }: StoreProps) => {
     return items
   }, [households, recipeHouseholdIds, showOriginalUnits, unitSetting, store, t])
 
-  const handlePress = useCallback(() => {
-    anchorRef.current?.measureInWindow((x, y, width, height) => {
-      openMenu({ anchor: { x, y, width, height }, title: t('recipes.recipeActions'), items: buildItems() })
-    })
-  }, [buildItems, openMenu, t])
+  const handlePress = useCallback(
+    (event: GestureResponderEvent) => {
+      measureAnchorFromPress(anchorRef.current, event, (anchor) => {
+        openMenu({ anchor, title: t('recipes.recipeActions'), items: buildItems() })
+      })
+    },
+    [buildItems, openMenu, t],
+  )
 
   return (
     <View ref={anchorRef} collapsable={false}>
       <IconButton
         variant="frosted"
         icon="square.and.arrow.up"
-        onPress={handlePress}
+        onPressEvent={handlePress}
         accessibilityLabel={t('recipes.recipeActions')}
       />
     </View>
