@@ -59,12 +59,11 @@ export const placeMenu = ({
     }
   }
 
-  // Corner mode: no gap and no side margin, so the menu's corner sits exactly on the trigger's corner.
-  const gap = cornerAnchored ? 0 : MENU_ANCHOR_GAP
+  // Corner mode: no side margin, so the menu's outer edge is flush with the trigger's; it still opens below (or above) with the usual gap.
+  const gap = MENU_ANCHOR_GAP
   const sideMargin = cornerAnchored ? 0 : MENU_MARGIN
-  const belowEdge = cornerAnchored ? anchor.y : anchor.y + anchor.height
-  const aboveEdge = cornerAnchored ? anchor.y + anchor.height : anchor.y
-  const cornerTopMin = insetTop
+  const belowEdge = anchor.y + anchor.height
+  const aboveEdge = anchor.y
   const spaceBelow = bottomLimit - (belowEdge + gap)
   const spaceAbove = aboveEdge - gap - topLimit
   const below = firstHeight <= spaceBelow || (firstHeight > spaceAbove && spaceBelow >= spaceAbove)
@@ -74,16 +73,12 @@ export const placeMenu = ({
   const origin = `${below ? 'top' : 'bottom'} ${alignRight ? 'right' : 'left'}`
 
   if (below) {
-    // Corner mode may start inside the top inset (header); never above the safe area or past the bottom.
-    const top = cornerAnchored
-      ? clamp(belowEdge, cornerTopMin, Math.max(cornerTopMin, bottomLimit - Math.min(firstHeight, available)))
-      : belowEdge + gap
     return {
       style: {
         left,
-        top,
+        top: belowEdge + gap,
         width: menuWidth,
-        maxHeight: cornerAnchored ? Math.max(bottomLimit - top, 0) : Math.max(spaceBelow, 0),
+        maxHeight: Math.max(spaceBelow, 0),
       },
       origin,
     }
