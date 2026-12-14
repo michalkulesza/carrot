@@ -98,11 +98,11 @@ export const useMotion = () => {
   )
 }
 
-export const usePressDim = () => {
+export const usePressDim = (baseOpacity = 1) => {
   const pressed = useSharedValue(0)
 
   const animatedStyle = useAnimatedStyle(() => ({
-    opacity: 1 - pressed.value * (1 - PRESS_OPACITY),
+    opacity: baseOpacity * (1 - pressed.value * (1 - PRESS_OPACITY)),
   }))
 
   const onPressIn = useCallback(() => {

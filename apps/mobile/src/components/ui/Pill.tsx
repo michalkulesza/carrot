@@ -128,7 +128,7 @@ const SelectablePill = ({
   accessibilityLabel,
 }: PillProps) => {
   const reduceMotion = useReducedMotion()
-  const { animatedStyle: pressStyle, onPressIn, onPressOut } = usePressDim()
+  const { animatedStyle: pressStyle, onPressIn, onPressOut } = usePressDim(disabled ? DISABLED_OPACITY : 1)
   const progress = useSharedValue(selected ? 1 : 0)
   const restingBorder = useResolvedTone('dividerStrong')
   const restingText = useResolvedTone('ink')
@@ -161,10 +161,9 @@ const SelectablePill = ({
       styles.selectableBox,
       SIZE_BOXES[size],
       { borderColor: restingBorder },
-      disabled && styles.disabled,
       pressStyle,
     ],
-    [size, restingBorder, disabled, pressStyle],
+    [size, restingBorder, pressStyle],
   )
   const overlay = useMemo(
     () => [styles.selectedOverlay, { borderRadius: SIZE_BOXES[size].borderRadius }, overlayStyle],
@@ -206,7 +205,6 @@ const styles = StyleSheet.create({
     borderWidth: SELECTED_BORDER,
   },
   selectableContent: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  disabled: { opacity: DISABLED_OPACITY },
   count: { opacity: COUNT_OPACITY },
   selectedOverlay: {
     position: 'absolute',

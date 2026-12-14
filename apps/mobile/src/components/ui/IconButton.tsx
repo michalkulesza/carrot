@@ -24,6 +24,7 @@ interface IconButtonProps {
   selected?: boolean
 }
 
+const DIMMED_OPACITY = 0.4
 const ICON_SIZE = 18
 
 export const ICON_BUTTON_DEFAULT_SIZE = 40
@@ -52,7 +53,7 @@ const IconButton = ({
   iconTone,
   selected,
 }: IconButtonProps) => {
-  const { animatedStyle: pressStyle, onPressIn, onPressOut } = usePressDim()
+  const { animatedStyle: pressStyle, onPressIn, onPressOut } = usePressDim(disabled && !loading ? DIMMED_OPACITY : 1)
   const hitSlopInset = (44 - size) / 2
 
   const handlePress = useCallback(
@@ -75,16 +76,15 @@ const IconButton = ({
   const hasSurface = flatBackground === null
   const isPill = Boolean(label) && !icon
   const isInert = disabled || loading
-  const dimmed = disabled && !loading
+
   const circleStyle = useMemo(
     () => [
       styles.circle,
       isPill ? { minWidth: size, height: size, paddingHorizontal: PILL_PADDING } : { width: size, height: size },
       flatBackground !== null && { backgroundColor: flatBackground },
-      dimmed && styles.dimmed,
       pressStyle,
     ],
-    [size, isPill, flatBackground, dimmed, pressStyle],
+    [size, isPill, flatBackground, pressStyle],
   )
 
   const circle = (
@@ -122,7 +122,6 @@ const IconButton = ({
 }
 
 const styles = StyleSheet.create({
-  dimmed: { opacity: 0.4 },
   circle: { borderRadius: radius.round, alignItems: 'center', justifyContent: 'center' },
 })
 
