@@ -11,7 +11,12 @@ import type {
 import { compareShoppingItems, toggleShoppingItem } from '../utils/shoppingListOrder'
 
 const QUERY_KEY = ['shopping-list'] as const
+const BUY_AGAIN_KEY = [...QUERY_KEY, 'buy-again'] as const
 const KEEPALIVE_INTERVAL_MS = 8_000
+const BUY_AGAIN_REFRESH_DEBOUNCE_MS = 1_000
+
+const listSignature = (items: ShoppingListItem[] | undefined) =>
+  (items ?? []).map((i) => `${i.id}|${i.text}|${i.completed ? 1 : 0}`).sort().join('\n')
 
 export const useShoppingList = () => {
   const api = useApiClient()
@@ -43,15 +48,30 @@ export const useShoppingList = () => {
   )
 
   useEffect(() => {
+    let refreshTimer: ReturnType<typeof setTimeout> | null = null
     const cancel = api.subscribeShoppingList(
       (items) => {
         if (pendingWriteCountRef.current === 0) {
+          const changed =
+            listSignature(qc.getQueryData<ShoppingListItem[]>(QUERY_KEY)) !== listSignature(items)
           qc.setQueryData<ShoppingListItem[]>(QUERY_KEY, items)
+          // Live snapshots (other household members) bypass invalidation, so refresh Buy again
+          // once the list settles. Debounced to avoid refetch storms.
+          if (changed) {
+            if (refreshTimer) clearTimeout(refreshTimer)
+            refreshTimer = setTimeout(() => {
+              refreshTimer = null
+              void qc.invalidateQueries({ queryKey: BUY_AGAIN_KEY })
+            }, BUY_AGAIN_REFRESH_DEBOUNCE_MS)
+          }
         }
       },
       (users) => setPresence(users)
     )
-    return cancel
+    return () => {
+      if (refreshTimer) clearTimeout(refreshTimer)
+      cancel()
+    }
   }, [api, qc])
 
   const setEditing = useCallback(
