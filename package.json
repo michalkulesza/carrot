@@ -12,6 +12,7 @@
     "be+android": "pnpm docker:up && concurrently --names api,mobile --prefix-colors cyan,yellow \"uv run --directory services/api uvicorn src.api.main:app --reload --timeout-graceful-shutdown 3 --port 8088 --host 0.0.0.0\" \"pnpm --filter mobile android\"",
     "web": "pnpm --filter web dev --host",
     "ios": "pnpm --filter mobile ios",
+    "ios-clean": "pnpm --filter mobile ios-clean",
     "android": "pnpm --filter mobile android",
     "test:extractionv2": "uv run --project services/api pytest services/api/tests/test_extraction_v2_captured_payloads.py -q"
   },

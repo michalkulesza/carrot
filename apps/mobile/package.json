@@ -77,6 +77,7 @@
     "start": "expo start",
     "android": "expo run:android",
     "ios": "APP_VARIANT=development expo run:ios --device",
+    "ios-clean": "APP_VARIANT=development expo prebuild -p ios --clean && APP_VARIANT=development expo run:ios --device",
     "web": "expo start --web",
     "build:android": "node scripts/eas-build-local.mjs android",
     "build:ios": "node scripts/eas-build-local.mjs ios",
