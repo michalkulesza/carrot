@@ -1,6 +1,5 @@
-import { memo, useCallback, useMemo, type ReactNode } from 'react'
+import { memo, useCallback, useMemo, type ReactNode, type Ref } from 'react'
 import { Pressable, StyleSheet, Text, View, type AccessibilityActionEvent, type AccessibilityActionInfo } from 'react-native'
-import { MenuView } from '@react-native-menu/menu'
 import { LinearGradient } from 'expo-linear-gradient'
 import { SymbolView, type SFSymbol } from 'expo-symbols'
 import { useTranslation } from 'react-i18next'
@@ -40,6 +39,8 @@ interface DishTileFrameProps {
   labelColor: string
   countColor: string
   onPress: () => void
+  onLongPress?: () => void
+  anchorRef?: Ref<View>
   accessibilityActions?: AccessibilityActionInfo[]
   onAccessibilityAction?: (event: AccessibilityActionEvent) => void
   children?: ReactNode
@@ -69,6 +70,8 @@ const DishTileFrame = ({
   labelColor,
   countColor,
   onPress,
+  onLongPress,
+  anchorRef,
   accessibilityActions,
   onAccessibilityAction,
   children,
@@ -91,7 +94,10 @@ const DishTileFrame = ({
 
   return (
     <Pressable
+      ref={anchorRef}
+      collapsable={false}
       onPress={handlePress}
+      onLongPress={onLongPress}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       accessibilityState={accessibilityState}
@@ -150,8 +156,10 @@ const SingleDishTypeTile = ({
   onChangeThumbnail,
 }: Omit<SingleDishTypeTileProps, 'variant'>) => {
   const { t } = useTranslation()
-  const { actions, accessibilityActions, handlePressAction, handleAccessibilityAction, handleOpenMenu } =
-    useDishTypeThumbnailMenu({ dishType, onChangeThumbnail })
+  const { anchorRef, accessibilityActions, handleLongPress, handleAccessibilityAction } = useDishTypeThumbnailMenu({
+    dishType,
+    onChangeThumbnail,
+  })
 
   const label = taxonomyLabel(t, 'dishType', dishType)
   const hasImage = imageUrl !== null
@@ -162,36 +170,36 @@ const SingleDishTypeTile = ({
   const handlePress = useCallback(() => onPress(dishType), [onPress, dishType])
 
   return (
-    <MenuView actions={actions} shouldOpenOnLongPress onOpenMenu={handleOpenMenu} onPressAction={handlePressAction}>
-      <DishTileFrame
-        label={label}
-        count={count}
-        selected={selected}
-        dimmed={dimmed}
-        backgroundColor={palette.tint}
-        labelColor={labelColor}
-        countColor={countColor}
-        onPress={handlePress}
-        accessibilityActions={accessibilityActions}
-        onAccessibilityAction={handleAccessibilityAction}
-      >
-        {hasImage ? (
-          <>
-            <ThumbnailImage url={imageUrl} size="small" style={IMAGE_STYLE} />
-            <LinearGradient
-              colors={tileScrim.colors}
-              locations={tileScrim.locations}
-              style={StyleSheet.absoluteFill}
-              pointerEvents="none"
-            />
-          </>
-        ) : (
-          <View style={styles.fallback}>
-            <SymbolView name={symbol} size={FALLBACK_SYMBOL_SIZE} weight="semibold" tintColor={palette.actionText} />
-          </View>
-        )}
-      </DishTileFrame>
-    </MenuView>
+    <DishTileFrame
+      label={label}
+      count={count}
+      selected={selected}
+      dimmed={dimmed}
+      backgroundColor={palette.tint}
+      labelColor={labelColor}
+      countColor={countColor}
+      onPress={handlePress}
+      onLongPress={handleLongPress}
+      anchorRef={anchorRef}
+      accessibilityActions={accessibilityActions}
+      onAccessibilityAction={handleAccessibilityAction}
+    >
+      {hasImage ? (
+        <>
+          <ThumbnailImage url={imageUrl} size="small" style={IMAGE_STYLE} />
+          <LinearGradient
+            colors={tileScrim.colors}
+            locations={tileScrim.locations}
+            style={StyleSheet.absoluteFill}
+            pointerEvents="none"
+          />
+        </>
+      ) : (
+        <View style={styles.fallback}>
+          <SymbolView name={symbol} size={FALLBACK_SYMBOL_SIZE} weight="semibold" tintColor={palette.actionText} />
+        </View>
+      )}
+    </DishTileFrame>
   )
 }
 

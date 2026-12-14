@@ -6,12 +6,14 @@ import { useApiClient } from '@carrot/shared/api/context'
 import { getConflictInfo } from '@carrot/shared/api/errors'
 import type { HouseholdOut, RecipeOut } from '@carrot/shared/types'
 import { getFullDeleteLabel } from '@carrot/shared/utils/recipeDeleteLabels'
+import { menuIcons, useContextMenu, type ContextMenuAnchor, type ContextMenuItem } from '../../components/ContextMenu'
 import { showRecipeLockedAlert } from '../RecipeDetailScreen/useRecipeEditLock'
 
 export const useMyRecipeActions = (activeHousehold: HouseholdOut | null) => {
   const { t } = useTranslation()
   const api = useApiClient()
   const qc = useQueryClient()
+  const { openMenu } = useContextMenu()
   const [busyIds, setBusyIds] = useState<ReadonlySet<string>>(new Set())
   const inFlightRef = useRef(new Set<string>())
 
@@ -48,28 +50,44 @@ export const useMyRecipeActions = (activeHousehold: HouseholdOut | null) => {
     [qc, removeFromCache, t],
   )
 
+  const confirmChoice = useCallback(
+    (recipe: RecipeOut, label: string, action: () => Promise<unknown>) => {
+      Alert.alert(t('recipes.deleteTitle'), t('recipes.deleteConfirm', { title: recipe.title }), [
+        { text: t('common.cancel'), style: 'cancel' },
+        { text: label, style: 'destructive', onPress: () => void runExclusive(recipe, action) },
+      ])
+    },
+    [t, runExclusive],
+  )
+
   const confirmDelete = useCallback(
-    (recipe: RecipeOut) => {
+    (recipe: RecipeOut, anchor: ContextMenuAnchor) => {
       const activeId = activeHousehold?.id
       const linkedToActiveHousehold = !!activeId && recipe.household_ids.includes(activeId)
-      const buttons: Parameters<typeof Alert.alert>[2] = [{ text: t('common.cancel'), style: 'cancel' }]
+      const items: ContextMenuItem[] = []
 
       if (linkedToActiveHousehold && activeHousehold) {
-        buttons.push({
-          text: t('recipes.deleteFromHousehold', { name: activeHousehold.name }),
-          style: 'destructive',
-          onPress: () => void runExclusive(recipe, () => api.removeRecipeFromHousehold(recipe.id, activeHousehold.id)),
+        const label = t('recipes.deleteFromHousehold', { name: activeHousehold.name })
+        items.push({
+          key: 'remove-from-household',
+          label,
+          icon: menuIcons.removePerson,
+          destructive: true,
+          onPress: () => confirmChoice(recipe, label, () => api.removeRecipeFromHousehold(recipe.id, activeHousehold.id)),
         })
       }
-      buttons.push({
-        text: getFullDeleteLabel(t, linkedToActiveHousehold ? activeHousehold?.name : null),
-        style: 'destructive',
-        onPress: () => void runExclusive(recipe, () => api.deleteRecipe(recipe.id)),
+      const fullLabel = getFullDeleteLabel(t, linkedToActiveHousehold ? activeHousehold?.name : null)
+      items.push({
+        key: 'delete',
+        label: fullLabel,
+        icon: menuIcons.trash,
+        destructive: true,
+        onPress: () => confirmChoice(recipe, fullLabel, () => api.deleteRecipe(recipe.id)),
       })
 
-      Alert.alert(t('recipes.deleteTitle'), t('recipes.deleteConfirm', { title: recipe.title }), buttons)
+      openMenu({ anchor, title: recipe.title, items })
     },
-    [t, activeHousehold, api, runExclusive],
+    [t, activeHousehold, api, confirmChoice, openMenu],
   )
 
   return { busyIds, confirmDelete }

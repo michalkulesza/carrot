@@ -12,18 +12,4 @@ export interface PromptOptions {
   textContentType?: TextInputProps['textContentType']
 }
 
-export interface ActionMenuOption {
-  label: string
-  destructive?: boolean
-  selected?: boolean
-  onPress: () => void
-}
-
-export interface ActionMenuOptions {
-  title?: string
-  message?: string
-  options: ActionMenuOption[]
-}
-
 export type PromptFn = (options: PromptOptions) => Promise<string | null>
-export type ShowActionMenuFn = (options: ActionMenuOptions) => void

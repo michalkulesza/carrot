@@ -1,6 +1,6 @@
 # Context menu everywhere (mobile)
 
-Status: pending — waiting on the user's design of the context menu. No implementation until that design lands; then all places below are migrated in one go.
+Status: implemented, awaiting on-device check (iOS + Android) — design landed (Claude Design canvas "Carrot Mobile Design", page *Mobile - Menu*, "Carrot menu v2"). All places below are migrated in one go.
 
 ## Context
 
@@ -44,14 +44,47 @@ All paths below are relative to `apps/mobile/src`.
 - Bottom sheets: AddRecipeDrawer, AddToMealPlanSheet, QuantityUnitPickerModal, Browse GroupSheet, TaxonomyEditorSheet, PromptSheet.
 - Tooltips: nutrition disclaimer (`components/NutritionBoxGrid.tsx`), `screens/RecipeDetailScreen/AiEstimatePopover.tsx`.
 
-## Open design decisions
+## Design (menu v2, from the Mobile - Menu page)
 
-- Home "+": drop subtitles, clipboard banner and tip, or support a richer row type?
-- Share menu and "Move to": submenus/nested pages inside the menu, or a second menu after the first closes?
-- Visual treatment of selected state, title/message header and colored icons.
-- Fallback presentation for menus opened without an anchor.
+One shared component grown from the meal plan "M1 Glass list". Same glass, type and spacing; every new slot is optional.
 
-## Implementation notes (for later)
+- **Frame:** width 270 (opt-in `wide` = 300 for long rows, e.g. Home "+"), radius 20, glass tint/ring/shadow as today. Blocks are separate glass cards 8 apart; destructive items always sit in their own last block. Inside a block a *section break* is a 6 px band (`palette.menuSectionBand`).
+- **Row:** padding 14 × 16, gap 12. **Icon on the left** (20 px, ink; optional per-item colour) or a **colour dot** (12 px circle, 2 px faint ring, centred in a 20 px box). Label 16 / 500 (line height 20); optional **subtitle** 13 secondary under it. Right side, in this order: optional **trailing value** (15, secondary), **checkmark** (18 px, accent `palette.actionText`-like orange: light `#CF6528`, dark `#F3A673`), or **chevron** (16 px, secondary) for a submenu. Disabled = opacity 0.38. Destructive = `palette.menuDestructive` for label and icon.
+- **Header** (optional): title 13 / 650 secondary + message 13 tertiary (max 2 lines), padding 13/16/11, hairline under it.
+- **Footer tip** (optional): lightbulb 16 + 13 secondary text, hairline above.
+- **Banner slot** (optional, top of the first block): tinted rounded card (margin 8, radius 14, padding 10 × 12): icon + title 14 / 600 + one-line subtitle + small accent pill button. Used by the Home "+" clipboard "Import".
+- **Submenus: push** (the design's recommended S1). The menu keeps its frame and swaps to the child page (slide in from +24 px, 260 ms); the child page starts with a back row (accent `chevron.left` 18 + page title 15 / 600). Child rows use 13 px vertical padding. No cascade menus.
+- **Opens from anywhere:** mounted once at the app root and opened through a hook with an anchor (header button, chip, long-pressed row). It covers native headers. Grows from the nearest corner, opens below the anchor and flips above when there is no room. A dim scrim sits behind it (light `rgba(40,30,20,0.22)`, dark `rgba(0,0,0,0.45)`).
+- Icons are `expo-symbols` with an Android Material Symbol for each (`{ ios, android }`), so Android shows icons too.
+
+## Decisions
+
+- Icon side: left (design's new default). Submenus: push. All v2 slots are implemented.
+- Home "+": keep subtitles, the clipboard banner and the tip (design: "behaviour kept"), `wide` width.
+- Share menu, Browse "Households" and meal plan "Move to": push submenus. "Move to" shows the current weekday as trailing value; the day list shows the current day with a checkmark (selecting it just closes); "Next week…" pushes a second page.
+- Selected state: orange checkmark on the right. Household rows: colour dot on the left.
+- Fallback without an anchor: centred on screen. In practice every caller passes an anchor (settings rows, member rows and the invite card anchor to the pressed row).
+- Only existing actions are migrated. Mock-only items in the design (e.g. "View profile", "Share invite", "Try again", "Rename", "Move to other household", "Copy link") are not added by this work.
+- Not in this pass: lifting the pressed source above the scrim with an orange ring, and blurring the scrim (needs a per-caller snapshot of the source; left as a follow-up).
+
+## Component API (`components/ContextMenu/`)
+
+- `ContextMenuProvider` (rendered once at the root, inside `DialogProvider`) hosts the menu in a transparent `Modal` so it sits above native headers and native modals. `useContextMenu()` returns `openMenu(request)`.
+- `request`: `{ anchor?, title?, message?, items, tip?, banner?, wide?, accessibilityLabel?, onClose? }`.
+- Item: `{ key, label, subtitle?, icon?, iconColor?, dotColor?, value?, checked?, destructive?, disabled?, sectionStart?, submenu?: { title, items }, onPress? }`.
+- Repeated taps: opening while a menu is open or closing is ignored; one selection per opening (`handledRef`); the chosen action runs after the menu has fully closed (after `Modal` dismiss), so it can safely open alerts, sheets or navigate.
+- Accessibility: menu is modal (`accessibilityViewIsModal`, escape / back closes), rows are buttons with `selected` state for checked rows, the back row is labelled "Back".
+
+## Implementation status
+
+All 15 places are migrated; `useActionMenu` / `ActionMenuSheet` are removed; typecheck passes. Not yet run on a device.
+
+- Household switcher has no member-count subtitles (`HouseholdOut` has no count). Settings Units has no subtitles (the "original" option has no short hint).
+- My Recipes: the menu's delete items still ask for a final Alert confirmation (the old alert was the confirmation).
+- `@react-native-menu/menu` is no longer imported; removing the dependency needs a native rebuild (left for a separate change).
+- `addMenu.close` locale key is now unused.
+
+## Implementation notes
 
 - Keep repeated-tap safety: the menu already guards double selection (`handledRef`); keep existing per-action guards (`runExclusive`, `busyRef`, etc.).
 - Keep accessibility actions that mirror long-press menus (DishRow, dish-type tiles, CompactRecipeRow).

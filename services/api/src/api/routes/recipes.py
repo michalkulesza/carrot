@@ -9,7 +9,7 @@ from datetime import datetime, timedelta
 from decimal import Decimal
 import secrets
 
-from fastapi import APIRouter, Depends, File, Header, HTTPException, Query, Request, UploadFile
+from fastapi import APIRouter, BackgroundTasks, Depends, File, Header, HTTPException, Query, Request, UploadFile
 from fastapi.responses import StreamingResponse
 from pydantic import BaseModel, Field
 from sqlalchemy import and_, delete, exists, insert, or_, select, text
@@ -44,6 +44,7 @@ from api.models import (
     user_recipe_favourites_table,
 )
 from api.routes.context import get_active_household_id, get_scope_key
+from api.services import push as push_svc
 from api.services.ingredient_conversions import US_CUP_ML, CupConversion, cup_ml_for_source
 from api.services.stated_equivalents import extract_stated_equivalent, valid_equivalent
 from api.services.embeddings import _vector_literal, generate_embedding, queue_recipe_embedding
@@ -836,6 +837,7 @@ async def unit_preview(
 @router.post("", response_model=RecipeOut, status_code=201)
 async def save_recipe(
     body: RecipeSaveRequest,
+    background_tasks: BackgroundTasks,
     user: User = Depends(current_active_user),
     session: AsyncSession = Depends(get_async_session),
     household_id: uuid.UUID = Depends(get_active_household_id),
@@ -866,6 +868,14 @@ async def save_recipe(
     await queue_recipe_embedding(session, recipe)
     await session.commit()
     await session.refresh(recipe)
+
+    background_tasks.add_task(
+        push_svc.notify_household_recipe_added_in_background,
+        actor_id=user.id,
+        household_ids=[household_id],
+        recipe_id=recipe.id,
+        recipe_title=recipe.title,
+    )
 
     scope = get_scope_key("recipes", user.id, household_id)
     await broadcaster.publish(scope, {"type": "recipe_changed", "id": str(recipe.id)})
@@ -1162,6 +1172,7 @@ async def _user_household_ids(session: AsyncSession, user_id: uuid.UUID) -> set[
 async def set_recipe_households(
     recipe_id: uuid.UUID,
     body: RecipeHouseholdsRequest,
+    background_tasks: BackgroundTasks,
     user: User = Depends(current_active_user),
     session: AsyncSession = Depends(get_async_session),
 ) -> RecipeOut:
@@ -1191,6 +1202,15 @@ async def set_recipe_households(
     await session.flush()
     await ensure_allergen_checks(session, [recipe_id])
     await session.commit()
+
+    newly_added = target_ids - current_household_ids
+    if newly_added:
+        background_tasks.add_task(
+            push_svc.notify_household_recipe_added_in_background,
+            actor_id=user.id,
+            household_ids=sorted(newly_added),
+            recipe_id=recipe_id,
+        )
 
     # Households the recipe left need the removal too, not just the ones it joined.
     for affected_household_id in current_household_ids | target_ids:

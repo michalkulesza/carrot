@@ -1,11 +1,12 @@
-import { memo, useCallback, useMemo } from 'react'
+import { memo, useCallback } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import Animated from 'react-native-reanimated'
-import { MenuView, type MenuAction, type NativeActionEvent } from '@react-native-menu/menu'
 import { SymbolView } from 'expo-symbols'
 import { useTranslation } from 'react-i18next'
+import { useContextMenu, type ContextMenuAnchor } from '../../components/ContextMenu'
 import { AppText } from '../../components/ui'
 import { lightHaptic, mediumHaptic } from '../../components/ui/haptics'
+import { useMeasuredAnchor } from '../../hooks/useMeasuredAnchor'
 import { palette, radius, screenGutter, useMotion } from '../../theme'
 import {
   COUNT_LINE_PAD_BOTTOM,
@@ -32,27 +33,34 @@ const HIT_SLOP = { top: 8, bottom: 8, left: 8, right: 8 }
 const CountLine = ({ count, sort, hasActiveFilters, onSortChange, onClearAll }: CountLineProps) => {
   const { t } = useTranslation()
   const motion = useMotion()
+  const { openMenu } = useContextMenu()
 
   const sortByLabel = t('recipes.sortBy')
   const sortLabel = t(SORT_OPTIONS.find((option) => option.key === sort)?.labelKey ?? SORT_OPTIONS[0].labelKey)
 
-  const sortActions = useMemo<MenuAction[]>(
-    () =>
-      SORT_OPTIONS.map((option) => ({
-        id: option.key,
-        title: t(option.labelKey),
-        state: sort === option.key ? ('on' as const) : ('off' as const),
-      })),
-    [sort, t],
-  )
-
-  const handlePressSortAction = useCallback(
-    ({ nativeEvent }: NativeActionEvent) => {
-      mediumHaptic()
-      onSortChange(nativeEvent.event as SortMode)
+  const handleOpenSortMenu = useCallback(
+    (anchor: ContextMenuAnchor) => {
+      lightHaptic()
+      openMenu({
+        anchor,
+        title: sortByLabel,
+        items: SORT_OPTIONS.map((option) => ({
+          key: option.key,
+          label: t(option.labelKey),
+          checked: sort === option.key,
+          onPress:
+            sort === option.key
+              ? undefined
+              : () => {
+                  mediumHaptic()
+                  onSortChange(option.key)
+                },
+        })),
+      })
     },
-    [onSortChange],
+    [openMenu, sortByLabel, sort, t, onSortChange],
   )
+  const { ref: sortButtonRef, measure: handleSortPress } = useMeasuredAnchor(handleOpenSortMenu)
 
   const handleClearAll = useCallback(() => {
     lightHaptic()
@@ -81,14 +89,19 @@ const CountLine = ({ count, sort, hasActiveFilters, onSortChange, onClearAll }: 
             </Pressable>
           </Animated.View>
         ) : null}
-        <MenuView title={sortByLabel} actions={sortActions} onPressAction={handlePressSortAction}>
-          <View style={styles.sortButton} accessible accessibilityRole="button" accessibilityLabel={`${sortByLabel}: ${sortLabel}`}>
-            <SymbolView name="arrow.up.arrow.down" size={SORT_ICON_SIZE} weight="semibold" tintColor={palette.ink} />
-            <AppText variant="linkChip" numberOfLines={1}>
-              {sortLabel}
-            </AppText>
-          </View>
-        </MenuView>
+        <Pressable
+          ref={sortButtonRef}
+          collapsable={false}
+          onPress={handleSortPress}
+          style={styles.sortButton}
+          accessibilityRole="button"
+          accessibilityLabel={`${sortByLabel}: ${sortLabel}`}
+        >
+          <SymbolView name="arrow.up.arrow.down" size={SORT_ICON_SIZE} weight="semibold" tintColor={palette.ink} />
+          <AppText variant="linkChip" numberOfLines={1}>
+            {sortLabel}
+          </AppText>
+        </Pressable>
       </View>
     </View>
   )

@@ -3,6 +3,8 @@ import { Pressable, StyleSheet, View } from 'react-native'
 import Animated, { type EntryOrExitLayoutType } from 'react-native-reanimated'
 import { Link } from 'expo-router'
 import { useTranslation } from 'react-i18next'
+import type { ContextMenuAnchor } from '../ContextMenu'
+import { useMeasuredAnchor } from '../../hooks/useMeasuredAnchor'
 import type { RecipeOut } from '@carrot/shared/types'
 import { taxonomyEntries, taxonomyLabel } from '@carrot/shared/taxonomy'
 import AppText from './AppText'
@@ -19,7 +21,7 @@ interface RecipeRowProps {
   showDivider?: boolean
   showTags?: boolean
   popFavourite?: boolean
-  onLongPress: (recipeId: string) => void
+  onLongPress: (recipeId: string, anchor: ContextMenuAnchor) => void
   onToggleFavourite: (recipeId: string) => void
 }
 
@@ -61,7 +63,8 @@ const RecipeRow = ({
   const favouriteLabel = favourite ? t('recipes.removeFromFavourites') : t('recipes.addToFavourites')
 
   const href = useMemo(() => ({ pathname: '/recipe/[id]' as const, params: { id, title } }), [id, title])
-  const handleLongPress = useCallback(() => onLongPress(id), [onLongPress, id])
+  const reportLongPress = useCallback((anchor: ContextMenuAnchor) => onLongPress(id, anchor), [onLongPress, id])
+  const { ref, measure: handleLongPress } = useMeasuredAnchor(reportLongPress)
   const handleToggleFavourite = useCallback(() => onToggleFavourite(id), [onToggleFavourite, id])
   const containerStyle = useMemo(
     () => [styles.container, showTags ? styles.fullHeight : styles.compact, animatedStyle],
@@ -78,31 +81,33 @@ const RecipeRow = ({
           accessibilityRole="button"
           accessibilityLabel={title}
         >
-          <Animated.View style={containerStyle}>
-            <Thumbnail
-              url={recipe.thumbnail_url}
-              size={showTags ? 'row' : COMPACT_THUMBNAIL_SIZE}
-              radiusKey="control"
-            />
-            <View style={showTags ? styles.body : styles.compactBody}>
-              <AppText variant={showTags ? 'cardTitle' : 'rowTitle'} numberOfLines={2}>
-                {title}
-              </AppText>
-              {meta ? (
-                <AppText variant={showTags ? 'meta' : 'tileMeta'} tone="textSecondary" numberOfLines={1}>
-                  {meta}
+          <View ref={ref} collapsable={false}>
+            <Animated.View style={containerStyle}>
+              <Thumbnail
+                url={recipe.thumbnail_url}
+                size={showTags ? 'row' : COMPACT_THUMBNAIL_SIZE}
+                radiusKey="control"
+              />
+              <View style={showTags ? styles.body : styles.compactBody}>
+                <AppText variant={showTags ? 'cardTitle' : 'rowTitle'} numberOfLines={2}>
+                  {title}
                 </AppText>
-              ) : null}
-              {tagItems.length > 0 ? <PillRow key={tagItemsKey} items={tagItems} /> : null}
-            </View>
-            <FavouriteButton
-              favourite={favourite}
-              onToggle={handleToggleFavourite}
-              accessibilityLabel={favouriteLabel}
-              pop={popFavourite}
-            />
-            {showDivider ? <View style={styles.divider} /> : null}
-          </Animated.View>
+                {meta ? (
+                  <AppText variant={showTags ? 'meta' : 'tileMeta'} tone="textSecondary" numberOfLines={1}>
+                    {meta}
+                  </AppText>
+                ) : null}
+                {tagItems.length > 0 ? <PillRow key={tagItemsKey} items={tagItems} /> : null}
+              </View>
+              <FavouriteButton
+                favourite={favourite}
+                onToggle={handleToggleFavourite}
+                accessibilityLabel={favouriteLabel}
+                pop={popFavourite}
+              />
+              {showDivider ? <View style={styles.divider} /> : null}
+            </Animated.View>
+          </View>
         </Pressable>
       </Link>
     </Animated.View>

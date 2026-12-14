@@ -1,2 +1,10 @@
-export { default as ContextMenu } from './ContextMenu'
-export type { ContextMenuAnchor, ContextMenuItem } from './types'
+export { ContextMenuProvider, useContextMenu } from './ContextMenuContext'
+export { menuIcons } from './menuIcons'
+export type {
+  ContextMenuAnchor,
+  ContextMenuBanner,
+  ContextMenuIcon,
+  ContextMenuItem,
+  ContextMenuRequest,
+  ContextMenuSubmenu,
+} from './types'

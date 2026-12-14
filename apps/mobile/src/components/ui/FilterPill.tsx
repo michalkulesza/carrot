@@ -34,6 +34,7 @@ interface FilterPillProps {
   variant?: FilterPillVariant
   trailing?: FilterPillTrailing
   onPress?: () => void
+  onLongPress?: () => void
   accessibilityLabel: string
   accessibilityActions?: AccessibilityActionInfo[]
   onAccessibilityAction?: (event: AccessibilityActionEvent) => void
@@ -94,6 +95,7 @@ const FilterPill = ({
   variant = 'filter',
   trailing = 'none',
   onPress,
+  onLongPress,
   accessibilityLabel,
   accessibilityActions,
   onAccessibilityAction,
@@ -159,6 +161,7 @@ const FilterPill = ({
     <Animated.View layout={motion.layout} entering={entering} exiting={exiting} style={containerStyle}>
       <Pressable
         onPress={handlePress}
+        onLongPress={onLongPress}
         onPressIn={onPressIn}
         onPressOut={onPressOut}
         hitSlop={HIT_SLOP}

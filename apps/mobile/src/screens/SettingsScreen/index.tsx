@@ -13,6 +13,7 @@ import InvitationsSection from './InvitationsSection'
 import KeepAwakeSection from './KeepAwakeSection'
 import KitchenSection from './KitchenSection'
 import PreferencesSection from './PreferencesSection'
+import NotificationsSection from './NotificationsSection'
 import PrivacySection from './PrivacySection'
 import ProfileCard from './ProfileCard'
 import { styles } from './styles'
@@ -55,6 +56,7 @@ const SettingsScreen = () => {
         <KeepAwakeSection />
       </EnterSection>
       <EnterSection index={6}>
+        <NotificationsSection />
         <PrivacySection />
       </EnterSection>
       <EnterSection index={7}>

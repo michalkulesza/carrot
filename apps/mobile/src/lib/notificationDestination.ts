@@ -22,6 +22,7 @@ const getTimerNotificationDestination = (data: NotificationData): string | null 
 export const getNotificationDestination = (data: NotificationData | undefined): string | null => {
   switch (data?.type) {
     case 'recipe_imported':
+    case 'household_recipe_added':
       return typeof data.recipe_id === 'string' ? `/recipe/${data.recipe_id}` : null
     case 'recipe_failed':
       return '/(tabs)/home'

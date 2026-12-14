@@ -1,17 +1,46 @@
-import { useCallback, type ReactNode } from 'react'
+import { useCallback, useRef, type ReactNode } from 'react'
 import { ActivityIndicator, Alert, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
+import type { SFSymbol } from 'expo-symbols'
 import type { UnitSystem, UserPreferences } from '@carrot/shared/types'
+import { menuIcons, useContextMenu, type ContextMenuAnchor, type ContextMenuItem } from '../../components/ContextMenu'
 import { AppText, Button, SectionHeader, SettingsGroup, SettingsRow } from '../../components/ui'
 import { useAppearanceMode } from '../../context/ColorSchemeContext'
-import { useActionMenu } from '../../context/DialogContext'
 import { useScreenLoading } from '../../hooks/useScreenLoading'
 import { persistLanguage } from '../../i18n'
 import { APPEARANCE_OPTIONS, LANGUAGES, UNIT_OPTIONS, WEEK_START_OPTIONS } from './helpers'
 import { styles } from './styles'
 
 const DEFAULT_WEEK_START = 1
+const LIGHT_ICON_COLOR = '#E0A21B'
+const DARK_ICON_COLOR = '#7C6FE0'
+
+const APPEARANCE_ICONS = {
+  light: { icon: menuIcons.sun, iconColor: LIGHT_ICON_COLOR },
+  dark: { icon: menuIcons.moon, iconColor: DARK_ICON_COLOR },
+  system: { icon: menuIcons.gear, iconColor: undefined },
+} as const
+
+interface PickerRowProps {
+  icon: SFSymbol
+  title: string
+  value: string
+  onPick: (anchor: ContextMenuAnchor) => void
+}
+
+const PickerRow = ({ icon, title, value, onPick }: PickerRowProps) => {
+  const rowRef = useRef<View>(null)
+  const handlePress = useCallback(() => {
+    rowRef.current?.measureInWindow((x, y, width, height) => onPick({ x, y, width, height }))
+  }, [onPick])
+
+  return (
+    <View ref={rowRef} collapsable={false}>
+      <SettingsRow icon={icon} title={title} value={value} accessory="chevron" onPress={handlePress} />
+    </View>
+  )
+}
 
 interface PreferencesBodyProps {
   loading: boolean
@@ -48,10 +77,9 @@ const PreferencesBody = ({ loading, error, onRetry, children }: PreferencesBodyP
 const PreferencesSection = () => {
   const { t, i18n } = useTranslation()
   const { preferences, isLoading, error, refetch, update } = usePreferences()
-  const showActionMenu = useActionMenu()
+  const { openMenu } = useContextMenu()
   const { showSpinner } = useScreenLoading(isLoading)
   const { mode: appearanceMode, setMode: setAppearanceMode } = useAppearanceMode()
-
 
   const languageCode = preferences?.language ?? i18n.language
   const languageLabel = t(LANGUAGES.find((language) => language.code === languageCode)?.labelKey ?? 'languages.en')
@@ -72,29 +100,38 @@ const PreferencesSection = () => {
     [update, t],
   )
 
-  const handleUnitPicker = useCallback(() => {
-    const options = UNIT_OPTIONS.map(({ value, labelKey }) => ({
-      label: t(labelKey),
-      selected: value === unitSystem,
-      onPress: () => {
-        if (value !== unitSystem) savePreferences({ unit_system: value })
-      },
-    }))
+  const handleUnitPicker = useCallback(
+    (anchor: ContextMenuAnchor) => {
+      const items: ContextMenuItem[] = UNIT_OPTIONS.map(({ value, labelKey }) => ({
+        key: value,
+        label: t(labelKey),
+        checked: value === unitSystem,
+        onPress: () => {
+          if (value !== unitSystem) savePreferences({ unit_system: value })
+        },
+      }))
 
-    showActionMenu({ options })
-  }, [t, showActionMenu, unitSystem, savePreferences])
+      openMenu({ anchor, title: t('settings.units'), items })
+    },
+    [t, openMenu, unitSystem, savePreferences],
+  )
 
-  const handleAppearancePicker = useCallback(() => {
-    const options = APPEARANCE_OPTIONS.map(({ value, labelKey }) => ({
-      label: t(labelKey),
-      selected: value === appearanceMode,
-      onPress: () => {
-        if (value !== appearanceMode) setAppearanceMode(value)
-      },
-    }))
+  const handleAppearancePicker = useCallback(
+    (anchor: ContextMenuAnchor) => {
+      const items: ContextMenuItem[] = APPEARANCE_OPTIONS.map(({ value, labelKey }) => ({
+        key: value,
+        label: t(labelKey),
+        ...APPEARANCE_ICONS[value],
+        checked: value === appearanceMode,
+        onPress: () => {
+          if (value !== appearanceMode) setAppearanceMode(value)
+        },
+      }))
 
-    showActionMenu({ options })
-  }, [t, showActionMenu, appearanceMode, setAppearanceMode])
+      openMenu({ anchor, title: t('settings.look'), items })
+    },
+    [t, openMenu, appearanceMode, setAppearanceMode],
+  )
 
   const handleRetry = useCallback(() => void refetch(), [refetch])
 
@@ -107,59 +144,47 @@ const PreferencesSection = () => {
     [i18n, savePreferences],
   )
 
-  const handleLanguagePicker = useCallback(() => {
-    const options = LANGUAGES.map(({ code, labelKey }) => ({
-      label: t(labelKey),
-      selected: code === languageCode,
-      onPress: () => handleLanguageChange(code),
-    }))
+  const handleLanguagePicker = useCallback(
+    (anchor: ContextMenuAnchor) => {
+      const items: ContextMenuItem[] = LANGUAGES.map(({ code, labelKey }) => ({
+        key: code,
+        label: t(labelKey),
+        checked: code === languageCode,
+        onPress: () => {
+          if (code !== languageCode) handleLanguageChange(code)
+        },
+      }))
 
-    showActionMenu({ options })
-  }, [t, showActionMenu, languageCode, handleLanguageChange])
+      openMenu({ anchor, title: t('settings.language'), items })
+    },
+    [t, openMenu, languageCode, handleLanguageChange],
+  )
 
-  const handleWeekStartPicker = useCallback(() => {
-    const options = WEEK_START_OPTIONS.map(({ value, labelKey }) => ({
-      label: t(labelKey),
-      selected: value === weekStartDay,
-      onPress: () => savePreferences({ week_start_day: value }),
-    }))
+  const handleWeekStartPicker = useCallback(
+    (anchor: ContextMenuAnchor) => {
+      const items: ContextMenuItem[] = WEEK_START_OPTIONS.map(({ value, labelKey }) => ({
+        key: String(value),
+        label: t(labelKey),
+        checked: value === weekStartDay,
+        onPress: () => {
+          if (value !== weekStartDay) savePreferences({ week_start_day: value })
+        },
+      }))
 
-    showActionMenu({ options })
-  }, [t, showActionMenu, weekStartDay, savePreferences])
+      openMenu({ anchor, title: t('settings.weekStartsOn'), items })
+    },
+    [t, openMenu, weekStartDay, savePreferences],
+  )
 
   return (
     <>
       <SectionHeader variant="caption" title={t('settings.preferences')} />
       <PreferencesBody loading={showSpinner} error={error} onRetry={handleRetry}>
         <SettingsGroup>
-          <SettingsRow
-            icon="scalemass"
-            title={t('settings.units')}
-            value={unitLabel}
-            accessory="chevron"
-            onPress={handleUnitPicker}
-          />
-          <SettingsRow
-            icon="globe"
-            title={t('settings.language')}
-            value={languageLabel}
-            accessory="chevron"
-            onPress={handleLanguagePicker}
-          />
-          <SettingsRow
-            icon="calendar"
-            title={t('settings.weekStartsOn')}
-            value={weekStartLabel}
-            accessory="chevron"
-            onPress={handleWeekStartPicker}
-          />
-          <SettingsRow
-            icon="circle.lefthalf.filled"
-            title={t('settings.look')}
-            value={appearanceLabel}
-            accessory="chevron"
-            onPress={handleAppearancePicker}
-          />
+          <PickerRow icon="scalemass" title={t('settings.units')} value={unitLabel} onPick={handleUnitPicker} />
+          <PickerRow icon="globe" title={t('settings.language')} value={languageLabel} onPick={handleLanguagePicker} />
+          <PickerRow icon="calendar" title={t('settings.weekStartsOn')} value={weekStartLabel} onPick={handleWeekStartPicker} />
+          <PickerRow icon="circle.lefthalf.filled" title={t('settings.look')} value={appearanceLabel} onPick={handleAppearancePicker} />
         </SettingsGroup>
       </PreferencesBody>
     </>

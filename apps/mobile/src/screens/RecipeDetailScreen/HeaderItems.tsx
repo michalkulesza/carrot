@@ -1,6 +1,7 @@
-import { memo, useCallback, useMemo, useRef } from 'react'
+import { memo, useCallback, useRef } from 'react'
+import { View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import { MenuView, type MenuAction } from '@react-native-menu/menu'
+import { menuIcons, useContextMenu, type ContextMenuItem } from '../../components/ContextMenu'
 import { IconButton } from '../../components/ui'
 import { EditHeaderTitle } from './EditHeader'
 import HeaderTextButton from './HeaderTextButton'
@@ -32,53 +33,64 @@ export const CalendarHeaderItem = memo(({ store }: StoreProps) => {
 
 export const ShareHeaderItem = memo(({ store }: StoreProps) => {
   const { t } = useTranslation()
+  const { openMenu } = useContextMenu()
   const { households, recipeHouseholdIds, unitSetting, showOriginalUnits } = useHeaderState(store)
-  const publicShareSelectedRef = useRef(false)
+  const anchorRef = useRef<View>(null)
 
-  const actions = useMemo<MenuAction[]>(() => {
-    const publicAction: MenuAction = { id: SHARE_PUBLICLY, title: t('publicShare.sharePublicly') }
-    const unitsTitle = t(showOriginalUnits ? 'conversion.showConverted' : 'conversion.showOriginal')
-    const unitsActions: MenuAction[] =
-      unitSetting === 'original' ? [] : [{ id: TOGGLE_ORIGINAL_UNITS, title: unitsTitle }]
-    if (households.length === 0) return [publicAction, ...unitsActions]
-
-    return [
-      publicAction,
+  const buildItems = useCallback((): ContextMenuItem[] => {
+    const items: ContextMenuItem[] = [
       {
-        id: 'in-households',
-        title: t('recipes.inHouseholds'),
-        subactions: households.map((h) => ({
-          id: `${TOGGLE_HOUSEHOLD_PREFIX}${h.id}`,
-          title: h.name,
-          state: recipeHouseholdIds.includes(h.id) ? 'on' : 'off',
-        })),
+        key: SHARE_PUBLICLY,
+        label: t('publicShare.sharePublicly'),
+        icon: menuIcons.share,
+        onPress: () => store.handlers.onSharePublicly(),
       },
-      ...unitsActions,
     ]
-  }, [households, recipeHouseholdIds, showOriginalUnits, unitSetting, t])
+    if (households.length > 0) {
+      items.push({
+        key: 'in-households',
+        label: t('recipes.inHouseholds'),
+        icon: menuIcons.group,
+        submenu: {
+          title: t('recipes.inHouseholds'),
+          items: households.map((h) => ({
+            key: `${TOGGLE_HOUSEHOLD_PREFIX}${h.id}`,
+            label: h.name,
+            dotColor: h.color,
+            checked: recipeHouseholdIds.includes(h.id),
+            onPress: () =>
+              store.handlers.onPressRecipeAction({ nativeEvent: { event: `${TOGGLE_HOUSEHOLD_PREFIX}${h.id}` } }),
+          })),
+        },
+      })
+    }
+    if (unitSetting !== 'original') {
+      items.push({
+        key: TOGGLE_ORIGINAL_UNITS,
+        label: t(showOriginalUnits ? 'conversion.showConverted' : 'conversion.showOriginal'),
+        icon: menuIcons.units,
+        onPress: () => store.handlers.onPressRecipeAction({ nativeEvent: { event: TOGGLE_ORIGINAL_UNITS } }),
+      })
+    }
 
-  const handleAction = useCallback(
-    ({ nativeEvent }: { nativeEvent: { event: string } }) => {
-      if (nativeEvent.event === SHARE_PUBLICLY) {
-        publicShareSelectedRef.current = true
+    return items
+  }, [households, recipeHouseholdIds, showOriginalUnits, unitSetting, store, t])
 
-        return
-      }
-      store.handlers.onPressRecipeAction({ nativeEvent })
-    },
-    [store],
-  )
-
-  const handleClose = useCallback(() => {
-    if (!publicShareSelectedRef.current) return
-    publicShareSelectedRef.current = false
-    setTimeout(() => store.handlers.onSharePublicly(), 0)
-  }, [store])
+  const handlePress = useCallback(() => {
+    anchorRef.current?.measureInWindow((x, y, width, height) => {
+      openMenu({ anchor: { x, y, width, height }, title: t('recipes.recipeActions'), items: buildItems() })
+    })
+  }, [buildItems, openMenu, t])
 
   return (
-    <MenuView title={t('recipes.recipeActions')} actions={actions} onPressAction={handleAction} onCloseMenu={handleClose}>
-      <IconButton variant="frosted" icon="square.and.arrow.up" accessibilityLabel={t('recipes.recipeActions')} />
-    </MenuView>
+    <View ref={anchorRef} collapsable={false}>
+      <IconButton
+        variant="frosted"
+        icon="square.and.arrow.up"
+        onPress={handlePress}
+        accessibilityLabel={t('recipes.recipeActions')}
+      />
+    </View>
   )
 })
 

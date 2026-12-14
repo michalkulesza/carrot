@@ -1,4 +1,4 @@
-import { memo } from 'react'
+import { memo, type ReactNode } from 'react'
 import { StyleSheet, View } from 'react-native'
 import { BlurView } from 'expo-blur'
 import { useResolvedColorScheme } from '../../context/ColorSchemeContext'
@@ -9,10 +9,13 @@ import type { ContextMenuItem } from './types'
 
 interface MenuBlockProps {
   items: ContextMenuItem[]
-  onSelect: (item: ContextMenuItem) => void
+  compact: boolean
+  onPress: (item: ContextMenuItem) => void
+  top?: ReactNode
+  bottom?: ReactNode
 }
 
-const MenuBlock = ({ items, onSelect }: MenuBlockProps) => {
+const MenuBlock = ({ items, compact, onPress, top, bottom }: MenuBlockProps) => {
   const colorScheme = useResolvedColorScheme()
 
   return (
@@ -25,9 +28,11 @@ const MenuBlock = ({ items, onSelect }: MenuBlockProps) => {
           blurMethod="dimezisBlurViewSdk31Plus"
         />
         <View style={[StyleSheet.absoluteFill, styles.tint]} pointerEvents="none" />
+        {top}
         {items.map((item, index) => (
-          <MenuRow key={item.key} item={item} first={index === 0} onSelect={onSelect} />
+          <MenuRow key={item.key} item={item} first={index === 0} compact={compact} onPress={onPress} />
         ))}
+        {bottom}
         <View style={[StyleSheet.absoluteFill, styles.ring]} pointerEvents="none" />
       </View>
     </View>

@@ -1,3 +1,4 @@
+from fastapi import BackgroundTasks
 import uuid
 from datetime import datetime
 from types import SimpleNamespace
@@ -123,7 +124,10 @@ async def test_post_creates_recipe_with_taxonomy(patched_routes) -> None:
 
     session.refresh = _refresh_new_recipe
 
-    await recipes.save_recipe(_body(taxonomy=RecipeTaxonomy(dish_type="soup")), user, session, uuid.uuid4())
+    background = BackgroundTasks()
+    await recipes.save_recipe(_body(taxonomy=RecipeTaxonomy(dish_type="soup")), background, user, session, uuid.uuid4())
+    assert len(background.tasks) == 1
+    assert background.tasks[0].func is recipes.push_svc.notify_household_recipe_added_in_background
 
     assert session.added[0].dish_type == "soup"
     assert session.added[0].taxonomy_user_edited is True

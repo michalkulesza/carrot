@@ -314,6 +314,10 @@
     "notesEmptyHint": "Only your household sees them",
     "notePlaceholderOpen": "Tweaks, swaps, what the kids thought…"
   },
+  "quickActions": {
+    "shoppingList": "Shopping list",
+    "mealPlan": "Meal plan"
+  },
   "nav": {
     "recipes": "Recipes",
     "home": "Home",
@@ -576,6 +580,7 @@
     "inviteCode": "Invite code",
     "codeCopied": "Code copied",
     "regenerate": "Regenerate",
+    "regenerateHint": "The old code stops working",
     "recipesLabel": "Recipes",
     "ingredientsLabel": "Ingredients",
     "avgKcal": "Avg kcal",
@@ -676,7 +681,10 @@
     "categoryPosition": "Position {{position}} of {{total}}",
     "privacy": "Privacy",
     "shareUsageData": "Share anonymous usage data",
-    "shareUsageDataDesc": "Helps improve Carrot. No email, name or recipe content is sent."
+    "shareUsageDataDesc": "Helps improve Carrot. No email, name or recipe content is sent.",
+    "notifications": "Notifications",
+    "householdNotifications": "Notifications from household members",
+    "householdNotificationsDesc": "When someone adds a recipe to a shared household"
   },
   "allergens": {
     "gluten": "Gluten-containing cereals",
@@ -1012,6 +1020,7 @@
     "clearedAnnouncement_other": "Cleared {{count}} items",
     "clearDoneConfirm_one": "Remove {{count}} done item?",
     "clearDoneConfirm_other": "Remove {{count}} done items?",
+    "clearDoneMessage": "Ticked items leave the list for everyone.",
     "changeNotSaved": "Your change couldn't be saved. Check your connection and try again.",
     "editItemHint": "Edits the item"
   },
@@ -1405,5 +1414,8 @@
       "start": "Start cooking",
       "notifications": "Turn on notifications for the meal plan"
     }
+  },
+  "offline": {
+    "indicator": "Working offline"
   }
 }

@@ -1,4 +1,6 @@
-import type { SFSymbol } from 'expo-symbols'
+import type { SymbolViewProps } from 'expo-symbols'
+
+export type ContextMenuIcon = SymbolViewProps['name']
 
 export interface ContextMenuAnchor {
   x: number
@@ -7,11 +9,44 @@ export interface ContextMenuAnchor {
   height: number
 }
 
+export interface ContextMenuSubmenu {
+  title: string
+  items: ContextMenuItem[]
+}
+
 export interface ContextMenuItem {
   key: string
   label: string
-  icon?: SFSymbol
+  subtitle?: string
+  icon?: ContextMenuIcon
+  iconColor?: string
+  dotColor?: string
+  value?: string
+  checked?: boolean
   destructive?: boolean
   disabled?: boolean
+  sectionStart?: boolean
+  submenu?: ContextMenuSubmenu
+  onPress?: () => void
+}
+
+export interface ContextMenuBanner {
+  icon: ContextMenuIcon
+  title: string
+  subtitle?: string
+  actionLabel: string
   onPress: () => void
+}
+
+export interface ContextMenuRequest {
+  anchor?: ContextMenuAnchor
+  title?: string
+  message?: string
+  items: ContextMenuItem[]
+  tip?: string
+  banner?: ContextMenuBanner
+  wide?: boolean
+  accessibilityLabel?: string
+  /** Called once after the menu has fully closed, whether or not an item was chosen, before the chosen item's `onPress`. */
+  onClose?: () => void
 }

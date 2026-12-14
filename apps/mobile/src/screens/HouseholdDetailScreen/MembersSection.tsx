@@ -1,6 +1,7 @@
-import { memo, useCallback, useMemo } from 'react'
+import { memo, useCallback, useMemo, useRef } from 'react'
 import { ActivityIndicator, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
+import type { ContextMenuAnchor } from '../../components/ContextMenu'
 import type { MemberOut } from '@carrot/shared/types'
 import Avatar from '../../components/Avatar'
 import { Button, SectionHeader, SettingsGroup, SettingsRow } from '../../components/ui'
@@ -15,7 +16,7 @@ interface MemberRowProps {
   isSelf: boolean
   canEdit: boolean
   busy: boolean
-  onEdit: (member: MemberOut) => void
+  onEdit: (member: MemberOut, anchor: ContextMenuAnchor) => void
 }
 
 const MemberRow = memo(({ member, isSelf, canEdit, busy, onEdit }: MemberRowProps) => {
@@ -24,7 +25,10 @@ const MemberRow = memo(({ member, isSelf, canEdit, busy, onEdit }: MemberRowProp
   const title = isSelf ? `${name} ${t('settings.memberYou')}` : name
   const subtitle = member.role === 'admin' ? t('settings.roleAdmin') : t('settings.roleMember')
   const color = isSelf ? palette.action : memberColorFor(member.user_id)
-  const handleEdit = useCallback(() => onEdit(member), [onEdit, member])
+  const rowRef = useRef<View>(null)
+  const handleEdit = useCallback(() => {
+    rowRef.current?.measureInWindow((x, y, width, height) => onEdit(member, { x, y, width, height }))
+  }, [onEdit, member])
 
   const avatar = useMemo(() => <Avatar name={name} color={color} size={AVATAR_SIZE} />, [name, color])
   const editButton = useMemo(
@@ -32,7 +36,11 @@ const MemberRow = memo(({ member, isSelf, canEdit, busy, onEdit }: MemberRowProp
     [canEdit, t, handleEdit],
   )
 
-  return <SettingsRow leading={avatar} title={title} subtitle={subtitle} accessory={editButton} loading={busy} />
+  return (
+    <View ref={rowRef} collapsable={false}>
+      <SettingsRow leading={avatar} title={title} subtitle={subtitle} accessory={editButton} loading={busy} />
+    </View>
+  )
 })
 
 interface MembersSectionProps {
@@ -41,7 +49,7 @@ interface MembersSectionProps {
   isAdmin: boolean
   currentUserId: string | undefined
   busyUserId: string | null
-  onEdit: (member: MemberOut) => void
+  onEdit: (member: MemberOut, anchor: ContextMenuAnchor) => void
 }
 
 const MembersSection = ({ loading, members, isAdmin, currentUserId, busyUserId, onEdit }: MembersSectionProps) => {

@@ -316,6 +316,10 @@
     "notesEmptyHint": "Solo tu hogar las ve",
     "notePlaceholderOpen": "Ajustes, cambios, lo que opinaron los niños…"
   },
+  "quickActions": {
+    "shoppingList": "Lista de la compra",
+    "mealPlan": "Plan de comidas"
+  },
   "nav": {
     "recipes": "Recetas",
     "home": "Inicio",
@@ -578,6 +582,7 @@
     "inviteCode": "Código de invitación",
     "codeCopied": "Código copiado",
     "regenerate": "Regenerar",
+    "regenerateHint": "El código anterior dejará de funcionar",
     "recipesLabel": "Recetas",
     "ingredientsLabel": "Ingredientes",
     "avgKcal": "Kcal prom.",
@@ -678,7 +683,10 @@
     "categoryPosition": "Posición {{position}} de {{total}}",
     "privacy": "Privacidad",
     "shareUsageData": "Compartir datos de uso anónimos",
-    "shareUsageDataDesc": "Ayuda a mejorar Carrot. No se envía correo, nombre ni contenido de recetas."
+    "shareUsageDataDesc": "Ayuda a mejorar Carrot. No se envía correo, nombre ni contenido de recetas.",
+    "notifications": "Notificaciones",
+    "householdNotifications": "Notificaciones de miembros del hogar",
+    "householdNotificationsDesc": "Cuando alguien añade una receta a un hogar compartido"
   },
   "allergens": {
     "gluten": "Cereales con gluten",
@@ -964,6 +972,7 @@
     "clearDoneConfirm_one": "¿Borrar {{count}} artículo hecho?",
     "clearDoneConfirm_many": "¿Borrar {{count}} artículos hechos?",
     "clearDoneConfirm_other": "¿Borrar {{count}} artículos hechos?",
+    "clearDoneMessage": "Los artículos marcados salen de la lista para todos.",
     "changeNotSaved": "No se pudo guardar el cambio. Revisa tu conexión e inténtalo de nuevo.",
     "editItemHint": "Edita el artículo"
   },
@@ -1411,5 +1420,8 @@
       "start": "Empezar a cocinar",
       "notifications": "Activar notificaciones del plan de comidas"
     }
+  },
+  "offline": {
+    "indicator": "Sin conexión"
   }
 }

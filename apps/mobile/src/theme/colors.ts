@@ -109,6 +109,10 @@ export const paletteTones = {
   menuPressed: ['rgba(28,28,30,0.07)', 'rgba(255,255,255,0.11)'],
   menuDestructive: ['#C8372D', '#FF8A7A'],
   menuShadow: ['rgba(40,30,20,0.35)', 'rgba(0,0,0,0.7)'],
+  menuScrim: ['rgba(40,30,20,0.22)', 'rgba(0,0,0,0.45)'],
+  menuSectionBand: ['rgba(28,28,30,0.06)', 'rgba(255,255,255,0.06)'],
+  menuCheck: ['#CF6528', '#F3A673'],
+  menuBannerTint: ['rgba(207,101,40,0.12)', 'rgba(243,166,115,0.14)'],
 } satisfies Record<string, readonly [string, string]>
 
 type ToneKey = keyof typeof paletteTones

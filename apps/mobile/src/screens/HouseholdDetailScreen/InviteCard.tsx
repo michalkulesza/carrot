@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo, useState } from 'react'
+import { memo, useCallback, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, Pressable, TextInput, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { useTranslation } from 'react-i18next'
@@ -20,6 +20,7 @@ const InviteCard = ({ household, isAdmin }: InviteCardProps) => {
   const { fade, exiting, layout } = useMotion()
   const [tab, setTab] = useState<InviteTab>('link')
   const [email, setEmail] = useState('')
+  const codeRef = useRef<View>(null)
   const { inviting, rotating, emailMessage, shareCode, openCodeMenu, sendInvite, clearEmailMessage } = useInviteActions(
     household,
     isAdmin,
@@ -43,6 +44,10 @@ const InviteCard = ({ household, isAdmin }: InviteCardProps) => {
     [emailMessage, clearEmailMessage],
   )
 
+  const handleCodePress = useCallback(() => {
+    codeRef.current?.measureInWindow((x, y, width, height) => openCodeMenu({ x, y, width, height }))
+  }, [openCodeMenu])
+
   const handleSend = useCallback(async () => {
     if (await sendInvite(email)) setEmail('')
   }, [sendInvite, email])
@@ -61,8 +66,10 @@ const InviteCard = ({ household, isAdmin }: InviteCardProps) => {
       {tab === 'link' ? (
         <Animated.View key="link" entering={fade} exiting={exiting} style={styles.inviteRow}>
           <Pressable
+            ref={codeRef}
+            collapsable={false}
             style={styles.field}
-            onPress={openCodeMenu}
+            onPress={handleCodePress}
             accessibilityRole="button"
             accessibilityLabel={t('settings.inviteCode')}
             accessibilityValue={{ text: household.invite_code }}

@@ -3,6 +3,8 @@ import { AccessibilityActionEvent, ActivityIndicator, Pressable, StyleSheet, Vie
 import Animated from 'react-native-reanimated'
 import { SymbolView } from 'expo-symbols'
 import { useTranslation } from 'react-i18next'
+import type { ContextMenuAnchor } from '../ContextMenu'
+import { useMeasuredAnchor } from '../../hooks/useMeasuredAnchor'
 import type { RecipeOut } from '@carrot/shared/types'
 import { taxonomyLabel } from '@carrot/shared/taxonomy'
 import AppText from './AppText'
@@ -16,7 +18,7 @@ interface CompactRecipeRowProps {
   busy?: boolean
   showDivider?: boolean
   onPress: (recipe: RecipeOut) => void
-  onLongPress?: (recipe: RecipeOut) => void
+  onLongPress?: (recipe: RecipeOut, anchor: ContextMenuAnchor) => void
 }
 
 const THUMBNAIL_SIZE = 52
@@ -49,7 +51,11 @@ const CompactRecipeRow = ({ recipe, busy, showDivider = true, onPress, onLongPre
     lightHaptic()
     onPress(recipe)
   }, [onPress, recipe])
-  const handleLongPress = useCallback(() => onLongPress?.(recipe), [onLongPress, recipe])
+  const reportLongPress = useCallback(
+    (anchor: ContextMenuAnchor) => onLongPress?.(recipe, anchor),
+    [onLongPress, recipe],
+  )
+  const { ref, measure: handleLongPress } = useMeasuredAnchor(reportLongPress)
   const accessibilityLabel = meta ? `${title}, ${meta}` : title
   const accessibilityActions = useMemo(
     () => (onLongPress ? [{ name: DELETE_ACTION, label: t('common.delete') }] : undefined),
@@ -66,6 +72,8 @@ const CompactRecipeRow = ({ recipe, busy, showDivider = true, onPress, onLongPre
 
   return (
     <Pressable
+      ref={ref}
+      collapsable={false}
       onPress={handlePress}
       onLongPress={busy ? undefined : handleLongPress}
       disabled={busy}

@@ -114,6 +114,21 @@
       "expo-image",
       "expo-task-manager",
       [
+        "expo-quick-actions",
+        {
+          "androidIcons": {
+            "shortcut_shopping": {
+              "foregroundImage": "./assets/shortcuts/shopping.png",
+              "backgroundColor": "#cb6134"
+            },
+            "shortcut_meal_plan": {
+              "foregroundImage": "./assets/shortcuts/meal-plan.png",
+              "backgroundColor": "#cb6134"
+            }
+          }
+        }
+      ],
+      [
         "expo-splash-screen",
         {
           "image": "./assets/splash.png",

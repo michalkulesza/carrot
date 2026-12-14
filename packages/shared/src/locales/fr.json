@@ -316,6 +316,10 @@
     "notesEmptyHint": "Seul ton foyer les voit",
     "notePlaceholderOpen": "Ajustements, substitutions, l'avis des enfants…"
   },
+  "quickActions": {
+    "shoppingList": "Liste de courses",
+    "mealPlan": "Plan de repas"
+  },
   "nav": {
     "recipes": "Recettes",
     "home": "Accueil",
@@ -578,6 +582,7 @@
     "inviteCode": "Code d'invitation",
     "codeCopied": "Code copié",
     "regenerate": "Régénérer",
+    "regenerateHint": "L’ancien code cessera de fonctionner",
     "recipesLabel": "Recettes",
     "ingredientsLabel": "Ingrédients",
     "avgKcal": "Kcal moy.",
@@ -678,7 +683,10 @@
     "categoryPosition": "Position {{position}} sur {{total}}",
     "privacy": "Confidentialité",
     "shareUsageData": "Partager des données d'usage anonymes",
-    "shareUsageDataDesc": "Aide à améliorer Carrot. Aucun e-mail, nom ni contenu de recette n'est envoyé."
+    "shareUsageDataDesc": "Aide à améliorer Carrot. Aucun e-mail, nom ni contenu de recette n'est envoyé.",
+    "notifications": "Notifications",
+    "householdNotifications": "Notifications des membres du foyer",
+    "householdNotificationsDesc": "Quand quelqu'un ajoute une recette à un foyer partagé"
   },
   "allergens": {
     "gluten": "Céréales contenant du gluten",
@@ -964,6 +972,7 @@
     "clearDoneConfirm_one": "Supprimer {{count}} article terminé ?",
     "clearDoneConfirm_many": "Supprimer {{count}} articles terminés ?",
     "clearDoneConfirm_other": "Supprimer {{count}} articles terminés ?",
+    "clearDoneMessage": "Les articles cochés quittent la liste pour tout le monde.",
     "changeNotSaved": "Votre modification n'a pas pu être enregistrée. Vérifiez votre connexion et réessayez.",
     "editItemHint": "Modifie l'article"
   },
@@ -1411,5 +1420,8 @@
       "start": "Commencer à cuisiner",
       "notifications": "Activer les notifications pour le planning des repas"
     }
+  },
+  "offline": {
+    "indicator": "Mode hors ligne"
   }
 }

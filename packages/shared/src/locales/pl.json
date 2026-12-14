@@ -330,6 +330,10 @@
     "notesEmptyHint": "Widzi je tylko Twoje gospodarstwo",
     "notePlaceholderOpen": "Poprawki, zamienniki, co powiedziały dzieci…"
   },
+  "quickActions": {
+    "shoppingList": "Lista zakupów",
+    "mealPlan": "Plan posiłków"
+  },
   "nav": {
     "recipes": "Przepisy",
     "home": "Start",
@@ -598,6 +602,7 @@
     "inviteCode": "Kod zaproszenia",
     "codeCopied": "Kod skopiowany",
     "regenerate": "Wygeneruj ponownie",
+    "regenerateHint": "Stary kod przestanie działać",
     "recipesLabel": "Przepisy",
     "ingredientsLabel": "Składniki",
     "avgKcal": "Śr. kcal",
@@ -708,7 +713,10 @@
     "categoryPosition": "Pozycja {{position}} z {{total}}",
     "privacy": "Prywatność",
     "shareUsageData": "Udostępniaj anonimowe dane o użyciu",
-    "shareUsageDataDesc": "Pomaga ulepszać Carrot. Nie wysyłamy e-maila, imienia ani treści przepisów."
+    "shareUsageDataDesc": "Pomaga ulepszać Carrot. Nie wysyłamy e-maila, imienia ani treści przepisów.",
+    "notifications": "Powiadomienia",
+    "householdNotifications": "Powiadomienia od członków gospodarstwa",
+    "householdNotificationsDesc": "Gdy ktoś doda przepis do wspólnego gospodarstwa"
   },
   "allergens": {
     "gluten": "Zboża zawierające gluten",
@@ -996,6 +1004,7 @@
     "clearDoneConfirm_few": "Usunąć {{count}} gotowe pozycje?",
     "clearDoneConfirm_many": "Usunąć {{count}} gotowych pozycji?",
     "clearDoneConfirm_other": "Usunąć {{count}} gotowych pozycji?",
+    "clearDoneMessage": "Odhaczone pozycje znikną z listy dla wszystkich.",
     "changeNotSaved": "Nie udało się zapisać zmiany. Sprawdź połączenie i spróbuj ponownie.",
     "editItemHint": "Edytuje pozycję"
   },
@@ -1463,5 +1472,8 @@
       "start": "Zaczynam gotować",
       "notifications": "Włącz powiadomienia o planie posiłków"
     }
+  },
+  "offline": {
+    "indicator": "Tryb offline"
   }
 }

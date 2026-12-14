@@ -316,6 +316,10 @@
     "notesEmptyHint": "Solo la tua famiglia le vede",
     "notePlaceholderOpen": "Modifiche, sostituzioni, cosa ne hanno pensato i bambini…"
   },
+  "quickActions": {
+    "shoppingList": "Lista della spesa",
+    "mealPlan": "Piano pasti"
+  },
   "nav": {
     "recipes": "Ricette",
     "home": "Home",
@@ -578,6 +582,7 @@
     "inviteCode": "Codice invito",
     "codeCopied": "Codice copiato",
     "regenerate": "Rigenera",
+    "regenerateHint": "Il vecchio codice smette di funzionare",
     "recipesLabel": "Ricette",
     "ingredientsLabel": "Ingredienti",
     "avgKcal": "Kcal medie",
@@ -678,7 +683,10 @@
     "categoryPosition": "Posizione {{position}} di {{total}}",
     "privacy": "Privacy",
     "shareUsageData": "Condividi dati di utilizzo anonimi",
-    "shareUsageDataDesc": "Aiuta a migliorare Carrot. Non vengono inviati e-mail, nome o contenuti delle ricette."
+    "shareUsageDataDesc": "Aiuta a migliorare Carrot. Non vengono inviati e-mail, nome o contenuti delle ricette.",
+    "notifications": "Notifiche",
+    "householdNotifications": "Notifiche dai membri della famiglia",
+    "householdNotificationsDesc": "Quando qualcuno aggiunge una ricetta a una famiglia condivisa"
   },
   "allergens": {
     "gluten": "Cereali contenenti glutine",
@@ -1018,6 +1026,7 @@
     "clearDoneConfirm_one": "Rimuovere {{count}} elemento completato?",
     "clearDoneConfirm_many": "Rimuovere {{count}} elementi completati?",
     "clearDoneConfirm_other": "Rimuovere {{count}} elementi completati?",
+    "clearDoneMessage": "Gli elementi spuntati escono dalla lista per tutti.",
     "changeNotSaved": "Non è stato possibile salvare la modifica. Controlla la connessione e riprova.",
     "editItemHint": "Modifica l'elemento"
   },
@@ -1411,5 +1420,8 @@
       "start": "Inizia a cucinare",
       "notifications": "Attiva le notifiche per il piano pasti"
     }
+  },
+  "offline": {
+    "indicator": "Modalità offline"
   }
 }

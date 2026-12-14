@@ -1,6 +1,5 @@
 import { memo, useCallback } from 'react'
 import { StyleSheet, View } from 'react-native'
-import { MenuView } from '@react-native-menu/menu'
 import { SymbolView, type SFSymbol } from 'expo-symbols'
 import { useTranslation } from 'react-i18next'
 import { DISH_TYPE_SF_SYMBOLS, taxonomyLabel, type DishType } from '@carrot/shared/taxonomy'
@@ -38,8 +37,7 @@ const SingleDishTypeSlimPill = ({
   onChangeThumbnail,
 }: Omit<SingleDishTypeSlimPillProps, 'variant'>) => {
   const { t } = useTranslation()
-  const { actions, accessibilityActions, handlePressAction, handleAccessibilityAction, handleOpenMenu } =
-    useDishTypeThumbnailMenu({ dishType, onChangeThumbnail })
+  const { anchorRef, accessibilityActions, handleLongPress, handleAccessibilityAction } = useDishTypeThumbnailMenu({ dishType, onChangeThumbnail })
 
   const label = taxonomyLabel(t, 'dishType', dishType)
   const symbol = DISH_TYPE_SF_SYMBOLS[dishType] as SFSymbol
@@ -57,23 +55,19 @@ const SingleDishTypeSlimPill = ({
   )
 
   return (
-    <MenuView
-      actions={actions}
-      shouldOpenOnLongPress
-      onOpenMenu={handleOpenMenu}
-      onPressAction={handlePressAction}
-    >
+    <View ref={anchorRef} collapsable={false}>
       <FilterPill
         variant="dish"
         leading={thumbnail}
         label={label}
         active={selected}
         onPress={handlePress}
+        onLongPress={handleLongPress}
         accessibilityLabel={label}
         accessibilityActions={accessibilityActions}
         onAccessibilityAction={handleAccessibilityAction}
       />
-    </MenuView>
+    </View>
   )
 }
 

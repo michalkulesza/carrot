@@ -1,19 +1,11 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
-import { ActionSheetIOS, Alert, Platform } from 'react-native'
+import { Alert, Platform } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import ActionMenuSheet from '../components/dialogs/ActionMenuSheet'
 import PromptSheet from '../components/dialogs/PromptSheet'
-import type {
-  ActionMenuOption,
-  ActionMenuOptions,
-  PromptFn,
-  PromptOptions,
-  ShowActionMenuFn,
-} from '../components/dialogs/types'
+import type { PromptFn, PromptOptions } from '../components/dialogs/types'
 
 interface DialogContextValue {
   prompt: PromptFn
-  showActionMenu: ShowActionMenuFn
 }
 
 const DialogContext = createContext<DialogContextValue | null>(null)
@@ -26,15 +18,12 @@ const useDialogContext = () => {
 }
 
 export const usePrompt = () => useDialogContext().prompt
-export const useActionMenu = () => useDialogContext().showActionMenu
 
 export const DialogProvider = ({ children }: { children: ReactNode }) => {
   const { t } = useTranslation()
   const [promptRequest, setPromptRequest] = useState<PromptOptions | null>(null)
-  const [menuRequest, setMenuRequest] = useState<ActionMenuOptions | null>(null)
   const promptResolverRef = useRef<((value: string | null) => void) | null>(null)
   const promptOpenRef = useRef(false)
-  const menuOpenRef = useRef(false)
 
   const promptIOS = useCallback(
     (options: PromptOptions) =>
@@ -89,53 +78,12 @@ export const DialogProvider = ({ children }: { children: ReactNode }) => {
     resolve?.(value)
   }, [])
 
-  const showActionMenuIOS = useCallback(
-    ({ title, message, options }: ActionMenuOptions) => {
-      const labels = [...options.map((option) => option.label), t('common.cancel')]
-      const destructiveButtonIndex = options.flatMap((option, index) => (option.destructive ? [index] : []))
-
-      ActionSheetIOS.showActionSheetWithOptions(
-        {
-          title,
-          message,
-          options: labels,
-          cancelButtonIndex: options.length,
-          destructiveButtonIndex: destructiveButtonIndex.length > 0 ? destructiveButtonIndex : undefined,
-        },
-        (index) => {
-          if (index < options.length) options[index].onPress()
-        },
-      )
-    },
-    [t],
-  )
-
-  const showActionMenu = useCallback<ShowActionMenuFn>(
-    (options) => {
-      if (Platform.OS === 'ios') {
-        showActionMenuIOS(options)
-        return
-      }
-      if (menuOpenRef.current) return
-      menuOpenRef.current = true
-      setMenuRequest(options)
-    },
-    [showActionMenuIOS],
-  )
-
-  const handleMenuSettled = useCallback((selected: ActionMenuOption | null) => {
-    menuOpenRef.current = false
-    setMenuRequest(null)
-    selected?.onPress()
-  }, [])
-
-  const value = useMemo(() => ({ prompt, showActionMenu }), [prompt, showActionMenu])
+  const value = useMemo(() => ({ prompt }), [prompt])
 
   return (
     <DialogContext.Provider value={value}>
       {children}
       {promptRequest ? <PromptSheet request={promptRequest} onSettled={handlePromptSettled} /> : null}
-      {menuRequest ? <ActionMenuSheet request={menuRequest} onSettled={handleMenuSettled} /> : null}
     </DialogContext.Provider>
   )
 }

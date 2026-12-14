@@ -1,32 +1,32 @@
-import { ActivityIndicator, StyleSheet, Text, View } from 'react-native'
-import { MenuView } from '@react-native-menu/menu'
-import type { MenuAction, NativeActionEvent } from '@react-native-menu/menu'
+import { useCallback, useRef } from 'react'
+import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
 import type { HouseholdOut } from '@carrot/shared/types'
 import { SymbolView } from 'expo-symbols'
 import { paletteTones } from '../theme/colors'
 import { typography } from '../theme'
 import { useResolvedColorScheme } from '../context/ColorSchemeContext'
+import type { ContextMenuAnchor } from './ContextMenu'
 import Avatar from './Avatar'
+
+const HIT_SLOP = { top: 8, bottom: 8, left: 8, right: 8 }
 
 const HouseholdHeaderTitle = ({
   title,
-  householdMenuActions,
-  onHouseholdAction,
-  onHouseholdMenuOpen,
+  onOpenHouseholdMenu,
   activeHousehold,
-  switchContextLabel,
   isLoadingHouseholds,
   prominent = false,
 }: {
   title: string
-  householdMenuActions: MenuAction[]
-  onHouseholdAction: ({ nativeEvent }: NativeActionEvent) => void
-  onHouseholdMenuOpen: () => void
+  onOpenHouseholdMenu: (anchor: ContextMenuAnchor) => void
   activeHousehold: HouseholdOut | null
-  switchContextLabel: string
   isLoadingHouseholds: boolean
   prominent?: boolean
 }) => {
+  const chipRef = useRef<View>(null)
+  const handlePress = useCallback(() => {
+    chipRef.current?.measureInWindow((x, y, width, height) => onOpenHouseholdMenu({ x, y, width, height }))
+  }, [onOpenHouseholdMenu])
   const colorScheme = useResolvedColorScheme()
   const toneIndex = colorScheme === 'dark' ? 1 : 0
   const plainTitleColor = colorScheme === 'dark' ? '#ffffff' : '#000000'
@@ -43,12 +43,13 @@ const HouseholdHeaderTitle = ({
           <ActivityIndicator size="small" />
         </View>
       ) : (
-        <MenuView
-          title={switchContextLabel}
-          actions={householdMenuActions}
-          onPressAction={onHouseholdAction}
-          onOpenMenu={onHouseholdMenuOpen}
-          hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+        <Pressable
+          ref={chipRef}
+          collapsable={false}
+          onPress={handlePress}
+          hitSlop={HIT_SLOP}
+          accessibilityRole="button"
+          accessibilityLabel={activeHousehold?.name ?? title}
         >
           <View style={styles.avatarRow}>
             <Avatar name={activeHousehold?.name ?? ''} color={activeHousehold?.color} size={prominent ? 40 : 28} />
@@ -56,7 +57,7 @@ const HouseholdHeaderTitle = ({
               <SymbolView name="chevron.down" size={CARET_SIZE} weight="semibold" tintColor={caretColor} />
             ) : null}
           </View>
-        </MenuView>
+        </Pressable>
       )}
       <Text style={titleStyle} numberOfLines={1}>
         {title}

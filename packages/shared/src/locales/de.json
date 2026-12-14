@@ -314,6 +314,10 @@
     "notesEmptyHint": "Nur dein Haushalt sieht sie",
     "notePlaceholderOpen": "Anpassungen, Austausch, was die Kinder meinten…"
   },
+  "quickActions": {
+    "shoppingList": "Einkaufsliste",
+    "mealPlan": "Mahlzeitenplan"
+  },
   "nav": {
     "recipes": "Rezepte",
     "home": "Start",
@@ -576,6 +580,7 @@
     "inviteCode": "Einladungscode",
     "codeCopied": "Code kopiert",
     "regenerate": "Neu generieren",
+    "regenerateHint": "Der alte Code funktioniert nicht mehr",
     "recipesLabel": "Rezepte",
     "ingredientsLabel": "Zutaten",
     "avgKcal": "Ø kcal",
@@ -676,7 +681,10 @@
     "categoryPosition": "Position {{position}} von {{total}}",
     "privacy": "Datenschutz",
     "shareUsageData": "Anonyme Nutzungsdaten teilen",
-    "shareUsageDataDesc": "Hilft, Carrot zu verbessern. Es werden keine E-Mail-Adresse, Namen oder Rezeptinhalte gesendet."
+    "shareUsageDataDesc": "Hilft, Carrot zu verbessern. Es werden keine E-Mail-Adresse, Namen oder Rezeptinhalte gesendet.",
+    "notifications": "Benachrichtigungen",
+    "householdNotifications": "Benachrichtigungen von Haushaltsmitgliedern",
+    "householdNotificationsDesc": "Wenn jemand ein Rezept zu einem gemeinsamen Haushalt hinzufügt"
   },
   "allergens": {
     "gluten": "Glutenhaltige Getreide",
@@ -958,6 +966,7 @@
     "clearedAnnouncement_other": "{{count}} Artikel entfernt",
     "clearDoneConfirm_one": "{{count}} erledigten Artikel entfernen?",
     "clearDoneConfirm_other": "{{count}} erledigte Artikel entfernen?",
+    "clearDoneMessage": "Abgehakte Artikel verschwinden für alle von der Liste.",
     "changeNotSaved": "Deine Änderung konnte nicht gespeichert werden. Prüfe deine Verbindung und versuche es erneut.",
     "editItemHint": "Bearbeitet den Artikel"
   },
@@ -1405,5 +1414,8 @@
       "start": "Los kochen",
       "notifications": "Benachrichtigungen für den Essensplan aktivieren"
     }
+  },
+  "offline": {
+    "indicator": "Offline-Modus"
   }
 }
