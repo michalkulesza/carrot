@@ -22,7 +22,6 @@ import { useScreenLoading } from '../../hooks/useScreenLoading'
 import { useScreenReaderEnabled } from '../../hooks/useScreenReaderEnabled'
 import { useAuth } from '../../context/AuthContext'
 import { createShoppingListItemInput } from '../../utils/uuid'
-import DragRootSync from './DragRootSync'
 import BuyAgainCard from './BuyAgainCard'
 import AisleCard, { type AisleCardHandlers } from './AisleCard'
 import PresenceBar from './PresenceBar'
@@ -413,7 +412,6 @@ const ShoppingListScreen = () => {
     <FocusedInputContext.Provider value={focusedInputTracker}>
     <View style={styles.screen}>
       <DraxProvider onDragStart={handleDragStart} onDragEnd={handleDragEnd} dragLockedSV={dragLockedSV}>
-        <DragRootSync>
         <SortableBoardContainer board={board} style={styles.flex} draxViewProps={boardViewProps}>
           <ScrollView
             ref={scrollRef}
@@ -458,7 +456,6 @@ const ShoppingListScreen = () => {
             ))}
           </ScrollView>
         </SortableBoardContainer>
-        </DragRootSync>
       </DraxProvider>
     </View>
     </FocusedInputContext.Provider>

@@ -1,3 +1,16 @@
+diff --git a/lib/module/DebugOverlay.js b/lib/module/DebugOverlay.js
+index e2eaa95da0ddd965046ca991baa93fec364979ed..d3ea0e990acd3d8c5363a19f8cfdec38ab52a5dd 100644
+--- a/lib/module/DebugOverlay.js
++++ b/lib/module/DebugOverlay.js
+@@ -96,7 +96,7 @@ export const DebugOverlay = ({
+ };
+ const styles = StyleSheet.create({
+   container: {
+-    ...StyleSheet.absoluteFillObject,
++    ...StyleSheet.absoluteFill,
+     zIndex: 99999
+   },
+   overlay: {
 diff --git a/lib/module/DraxProvider.js b/lib/module/DraxProvider.js
 index cb61f438e6d3b6a1b9ff684e117a6e572a6b5d7a..91204d10ecc847948e97467080375f2b88fa062e 100644
 --- a/lib/module/DraxProvider.js
@@ -116,6 +129,19 @@ index c4bdb68df0410fb4d112d5e2eb9f4901139b6367..9d27e15c8374ef21a1ffc7119fcad593
        children: renderedContent
      });
    }
+diff --git a/lib/module/HoverLayer.js b/lib/module/HoverLayer.js
+index ba0b0517bb6983e83342326ad31abc1bbbeeb8d0..84c7193dc63dd2c28a31aa41a8e85d045670fe07 100644
+--- a/lib/module/HoverLayer.js
++++ b/lib/module/HoverLayer.js
+@@ -136,7 +136,7 @@ export const HoverLayer = /*#__PURE__*/memo(({
+ });
+ const styles = StyleSheet.create({
+   container: {
+-    ...StyleSheet.absoluteFillObject,
++    ...StyleSheet.absoluteFill,
+     // Default hidden — useAnimatedStyle overrides to opacity:1 when dragging.
+     // Prevents a one-frame flash on first mount before the animated style evaluates.
+     opacity: 0,
 diff --git a/lib/module/SortableItem.js b/lib/module/SortableItem.js
 index 0fc6c22b7ee2147a407e7ad7afe7a40ad85e0acc..d47eb2556b0462c34d5772260077aa20c4f04c87 100644
 --- a/lib/module/SortableItem.js
@@ -314,6 +340,19 @@ index 24f77dbb72aa6fb9ff4ecc5c5222ef9f1f6647c8..e5b30ed1e97a086703579f12da3b129f
      children?: ReactNode;
  }
  /** Props that are passed to a DraxSubprovider */
+diff --git a/src/DebugOverlay.tsx b/src/DebugOverlay.tsx
+index d93750fec7bc3ec02292024d3049055dde40cfb1..86e8e05a6bfeed47f628f1f49246b4c755f1fe47 100644
+--- a/src/DebugOverlay.tsx
++++ b/src/DebugOverlay.tsx
+@@ -116,7 +116,7 @@ export const DebugOverlay = ({
+ 
+ const styles = StyleSheet.create({
+   container: {
+-    ...StyleSheet.absoluteFillObject,
++    ...StyleSheet.absoluteFill,
+     zIndex: 99999,
+   },
+   overlay: {
 diff --git a/src/DraxProvider.tsx b/src/DraxProvider.tsx
 index 75580b2c49cf522a11e7394196eae745d93a843b..c6d5855a79a15be6ce38444ecb3d44865d63648b 100644
 --- a/src/DraxProvider.tsx
@@ -441,6 +480,19 @@ index 31a0c65795743e1accc6a11f91e728c710478b19..6f4412ea4b789138ea471ea1efe54ee2
          {renderedContent}
        </DraxHandleContext.Provider>
      );
+diff --git a/src/HoverLayer.tsx b/src/HoverLayer.tsx
+index 41031b38b156c885562c6a94b3dc45f7d38cd58c..2fb5526122dd82fcfa881a30909e1b29f295102a 100644
+--- a/src/HoverLayer.tsx
++++ b/src/HoverLayer.tsx
+@@ -152,7 +152,7 @@ export const HoverLayer = memo(
+ 
+ const styles = StyleSheet.create({
+   container: {
+-    ...StyleSheet.absoluteFillObject,
++    ...StyleSheet.absoluteFill,
+     // Default hidden — useAnimatedStyle overrides to opacity:1 when dragging.
+     // Prevents a one-frame flash on first mount before the animated style evaluates.
+     opacity: 0,
 diff --git a/src/SortableItem.tsx b/src/SortableItem.tsx
 index c5504c865d9edf3def798fc29a44e1084e26f36a..fcae8cc85c9aceba779c22ced57622554177838f 100644
 --- a/src/SortableItem.tsx
