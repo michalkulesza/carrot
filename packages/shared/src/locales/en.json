@@ -1416,6 +1416,10 @@
     }
   },
   "offline": {
-    "indicator": "Working offline"
+    "indicator": "Working offline",
+    "syncing_one": "Back online · Syncing {{count}} change",
+    "syncing_other": "Back online · Syncing {{count}} changes",
+    "syncingUnknown": "Back online · Syncing…",
+    "synced": "All synced"
   }
 }

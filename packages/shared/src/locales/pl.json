@@ -1474,6 +1474,12 @@
     }
   },
   "offline": {
-    "indicator": "Tryb offline"
+    "indicator": "Tryb offline",
+    "syncing_one": "Znów online · Synchronizuję {{count}} zmianę",
+    "syncing_few": "Znów online · Synchronizuję {{count}} zmiany",
+    "syncing_many": "Znów online · Synchronizuję {{count}} zmian",
+    "syncing_other": "Znów online · Synchronizuję {{count}} zmiany",
+    "syncingUnknown": "Znów online · Synchronizuję…",
+    "synced": "Wszystko zsynchronizowane"
   }
 }

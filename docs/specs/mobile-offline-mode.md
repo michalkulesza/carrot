@@ -1,6 +1,6 @@
 # Mobile offline mode
 
-Status: **plan, waiting for decisions.** Look for every `DECISION NEEDED` (D1–D25). They are all
+Status: **plan, waiting for decisions.** Look for every `DECISION NEEDED` (D1–D25, except D25 which is decided). They are all
 listed again, with a recommended answer each, in [Open decisions](#open-decisions) at the end.
 
 This spec includes [mobile-offline-indicator.md](mobile-offline-indicator.md), the "Working offline"
@@ -525,12 +525,31 @@ Rapid repeated taps: enqueueing is synchronous and the reducer coalesces, so 10 
 leave at most one op. Import entry points keep their existing `inFlight` guard, plus the queue
 de-duplication above. Online-only buttons keep their current loading/guard states.
 
-> **DECISION NEEDED (D25): sync while the app is in the background.**
-> - v1: drain on foreground and on reconnect only.
-> - Also register an `expo-background-task` (iOS BGTask) to drain on its own.
->
-> **Recommendation: v1 foreground only.** Revisit if imports scheduled offline feel slow to
-> appear.
+**D25 (decided): no background sync.** The queue drains when the app opens or returns to the
+foreground, and on reconnect. When the app goes to the background, it uses the short OS grace
+period (iOS `beginBackgroundTask`-style, about 30 s; the Android equivalent) to finish sending what
+is already queued. Background sync is explicitly **out of scope**: no `expo-background-task`, no
+background `URLSession`. Queued changes that don't finish in the grace period wait for the next
+app open.
+
+### Status pill
+
+The existing "Working offline" pill becomes a connection/sync status pill (see
+`mobile-offline-indicator.md`). It is one pill that morphs between states, and it never shows if
+the device was offline for less than 1 s:
+
+1. **Offline**: red, `wifi.slash`, "Working offline" (after 1 s offline).
+2. **Back online, syncing**: neutral surface with a small spinner, "Back online · Syncing N
+   changes" (plural per locale), or "Back online · Syncing…" when the count is unknown.
+3. **All synced**: green check, "All synced", held about 1.5 s, then it slides away.
+
+If the connection drops again mid-sync, it goes back to state 1.
+
+`useSyncStatus()` (`apps/mobile/src/hooks/useSyncStatus.ts`) returns `{ pendingCount, isSyncing }`.
+Today it only watches React Query fetches/mutations, and the count is unknown. Once the queue
+exists, `pendingCount` is the number of queued ops not yet acknowledged, and `isSyncing` is the
+queue drain state (including the background grace-period flush), so the pill shows the real count.
+It also feeds D21 (the pending count in the pill).
 
 ## Backend changes
 
@@ -682,5 +701,6 @@ Each one has a recommended answer. Reply with the numbers you disagree with.
 23. **D23 Stable client id**: persist `X-Carrot-Client-Id` per installation. *Rec: yes.*
 24. **D24 Server unreachable while online**: a "Can't reach Carrot" pill variant after 3
     consecutive network failures. *Rec: yes.*
-25. **D25 Background sync**: foreground only in v1. *Rec: foreground only.*
+25. **D25 Background sync**: DECIDED. No background sync; flush on open/foreground and use the short
+    background grace period to finish the queue. Out of scope: background tasks.
 

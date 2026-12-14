@@ -1422,6 +1422,11 @@
     }
   },
   "offline": {
-    "indicator": "Mode hors ligne"
+    "indicator": "Mode hors ligne",
+    "syncing_one": "De retour en ligne · Synchronisation de {{count}} modification",
+    "syncing_many": "De retour en ligne · Synchronisation de {{count}} modifications",
+    "syncing_other": "De retour en ligne · Synchronisation de {{count}} modifications",
+    "syncingUnknown": "De retour en ligne · Synchronisation…",
+    "synced": "Tout est synchronisé"
   }
 }

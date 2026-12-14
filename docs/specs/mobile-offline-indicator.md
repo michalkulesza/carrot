@@ -55,3 +55,19 @@ on `web-redesign`, so this spec covers mobile only.
 - `pnpm --filter mobile exec tsc --noEmit` (or the repo's mobile typecheck script) passes.
 - Manual check, which needs a dev build: turn on Airplane mode, and after about 1 s the pill
   appears at the top; turn it off and the pill disappears.
+
+## Update: connection/sync status pill
+
+The pill now morphs through three states instead of just disappearing on reconnect:
+
+1. **Offline**: red, `wifi.slash`, `offline.indicator` (after 1 s offline, as before).
+2. **Syncing**: when the connection returns, the same pill animates (colour, icon, text, width)
+   to a neutral surface with a spinner: `offline.syncing` (plural, "Back online · Syncing N
+   changes") or `offline.syncingUnknown` when the count is unknown. It stays at least 0.9 s and at
+   most 8 s, and ends when `useSyncStatus().isSyncing` is false.
+3. **All synced**: green `checkmark.circle.fill`, `offline.synced`, held 1.5 s, then it exits.
+
+It never shows states 2 and 3 if the offline state was never shown. A new drop goes back to state
+1. The colours come from `paletteTones` (light and dark). Reduce Motion makes swaps instant.
+Screen readers get one announcement per state change, not per count tick.
+Code: `useConnectionPill` (state machine), `useSyncStatus` (queue hook, TODO), `OfflineIndicator`.
