@@ -46,6 +46,7 @@ const ContextMenuHost = ({ request, open, visible, onSelect, onRequestClose, onE
     !!request?.wide,
     !!request?.cornerAnchored,
     request?.anchorGap,
+    request?.align,
     request,
   )
   const placed = placement !== null

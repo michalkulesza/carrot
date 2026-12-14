@@ -111,7 +111,7 @@ const PreferencesSection = () => {
         },
       }))
 
-      openMenu({ anchor, title: t('settings.units'), items })
+      openMenu({ anchor, anchorGap: 0, align: 'end', title: t('settings.units'), items })
     },
     [t, openMenu, unitSystem, savePreferences],
   )
@@ -128,7 +128,7 @@ const PreferencesSection = () => {
         },
       }))
 
-      openMenu({ anchor, title: t('settings.look'), items })
+      openMenu({ anchor, anchorGap: 0, align: 'end', title: t('settings.look'), items })
     },
     [t, openMenu, appearanceMode, setAppearanceMode],
   )
@@ -155,7 +155,7 @@ const PreferencesSection = () => {
         },
       }))
 
-      openMenu({ anchor, title: t('settings.language'), items })
+      openMenu({ anchor, anchorGap: 0, align: 'end', title: t('settings.language'), items })
     },
     [t, openMenu, languageCode, handleLanguageChange],
   )
@@ -171,7 +171,7 @@ const PreferencesSection = () => {
         },
       }))
 
-      openMenu({ anchor, title: t('settings.weekStartsOn'), items })
+      openMenu({ anchor, anchorGap: 0, align: 'end', title: t('settings.weekStartsOn'), items })
     },
     [t, openMenu, weekStartDay, savePreferences],
   )

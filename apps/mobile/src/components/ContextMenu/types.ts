@@ -50,6 +50,8 @@ export interface ContextMenuRequest {
   cornerAnchored?: boolean
   /** Distance between the anchor and the menu (default `MENU_ANCHOR_GAP`); row menus use 0 so the menu touches the row. */
   anchorGap?: number
+  /** Which edge of the anchor the menu lines up with; defaults to the side of the screen the anchor's centre is on. */
+  align?: 'start' | 'end'
   accessibilityLabel?: string
   /** Called once after the menu has fully closed, whether or not an item was chosen, before the chosen item's `onPress`. */
   onClose?: () => void

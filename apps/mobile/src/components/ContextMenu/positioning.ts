@@ -10,6 +10,7 @@ interface PlaceMenuArgs {
   anchor?: ContextMenuAnchor
   cornerAnchored?: boolean
   anchorGap?: number
+  align?: 'start' | 'end'
   width: number
   /** Natural height of the first page; decides the side of the anchor so later pages never flip it. */
   firstHeight: number
@@ -25,6 +26,7 @@ export const placeMenu = ({
   anchor,
   cornerAnchored = false,
   anchorGap = MENU_ANCHOR_GAP,
+  align,
   width,
   firstHeight,
   height,
@@ -69,7 +71,7 @@ export const placeMenu = ({
   const spaceBelow = bottomLimit - (belowEdge + gap)
   const spaceAbove = aboveEdge - gap - topLimit
   const below = firstHeight <= spaceBelow || (firstHeight > spaceAbove && spaceBelow >= spaceAbove)
-  const alignRight = anchor.x + anchor.width / 2 > viewport.width / 2
+  const alignRight = align ? align === 'end' : anchor.x + anchor.width / 2 > viewport.width / 2
   const preferredLeft = alignRight ? anchor.x + anchor.width - menuWidth : anchor.x
   const left = clamp(preferredLeft, sideMargin, Math.max(sideMargin, viewport.width - sideMargin - menuWidth))
   const origin = `${below ? 'top' : 'bottom'} ${alignRight ? 'right' : 'left'}`
