@@ -82,7 +82,7 @@ const MealPlanScreen = () => {
       ]
 
       setMenuEntryId(entry.id)
-      openMenu({ anchor, items, accessibilityLabel: getEntryTitle(entry), onClose: clearMenuEntry })
+      openMenu({ anchor, anchorGap: 0, items, accessibilityLabel: getEntryTitle(entry), onClose: clearMenuEntry })
     },
     [drag.dragActiveRef, t, viewRecipe, buildMoveItem, remove, openMenu, clearMenuEntry],
   )

@@ -45,6 +45,7 @@ const ContextMenuHost = ({ request, open, visible, onSelect, onRequestClose, onE
     request?.anchor,
     !!request?.wide,
     !!request?.cornerAnchored,
+    request?.anchorGap,
     request,
   )
   const placed = placement !== null
@@ -148,7 +149,7 @@ const ContextMenuHost = ({ request, open, visible, onSelect, onRequestClose, onE
 
 const styles = StyleSheet.create({
   scrim: { backgroundColor: palette.menuScrim },
-  menu: { position: 'absolute', left: 0, top: 0 },
+  menu: { position: 'absolute', left: 0 },
   visible: { overflow: 'visible' },
 })
 

@@ -48,6 +48,8 @@ export interface ContextMenuRequest {
   wide?: boolean
   /** Align the menu's outer edge flush with the anchor's (no screen-margin clamp) while still opening just below it, or above when there is no room. */
   cornerAnchored?: boolean
+  /** Distance between the anchor and the menu (default `MENU_ANCHOR_GAP`); row menus use 0 so the menu touches the row. */
+  anchorGap?: number
   accessibilityLabel?: string
   /** Called once after the menu has fully closed, whether or not an item was chosen, before the chosen item's `onPress`. */
   onClose?: () => void

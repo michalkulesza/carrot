@@ -31,6 +31,7 @@ const MemberChip = memo(({ member, onDeleteRecipe }: MemberChipProps) => {
     anchorRef.current?.measureInWindow((x, y, width, height) => {
       openMenu({
         anchor: { x, y, width, height },
+        anchorGap: 0,
         title: member.name,
         items: [
           { key: 'delete', label: t('common.delete'), icon: menuIcons.trash, destructive: true, onPress: onDeleteRecipe },

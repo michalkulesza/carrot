@@ -167,6 +167,7 @@ export const useRecipeActions = (
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
       openMenu({
         anchor,
+        anchorGap: 0,
         title: item.title,
         items: [
           {

@@ -85,7 +85,7 @@ export const useMyRecipeActions = (activeHousehold: HouseholdOut | null) => {
         onPress: () => confirmChoice(recipe, fullLabel, () => api.deleteRecipe(recipe.id)),
       })
 
-      openMenu({ anchor, title: recipe.title, items })
+      openMenu({ anchor, anchorGap: 0, title: recipe.title, items })
     },
     [t, activeHousehold, api, confirmChoice, openMenu],
   )

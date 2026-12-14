@@ -107,7 +107,7 @@ export const useImportJobActions = (job: ImportJob, actions: ImportJobActions) =
 
   const showMenu = useCallback(
     (anchor: ContextMenuAnchor, items: ContextMenuItem[], message?: string) => {
-      openMenu({ anchor, title, message, items })
+      openMenu({ anchor, anchorGap: 0, title, message, items })
     },
     [openMenu, title],
   )

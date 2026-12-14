@@ -9,6 +9,7 @@ export interface MenuPlacement {
 interface PlaceMenuArgs {
   anchor?: ContextMenuAnchor
   cornerAnchored?: boolean
+  anchorGap?: number
   width: number
   /** Natural height of the first page; decides the side of the anchor so later pages never flip it. */
   firstHeight: number
@@ -23,6 +24,7 @@ const clamp = (value: number, min: number, max: number) => Math.max(min, Math.mi
 export const placeMenu = ({
   anchor,
   cornerAnchored = false,
+  anchorGap = MENU_ANCHOR_GAP,
   width,
   firstHeight,
   height,
@@ -60,7 +62,7 @@ export const placeMenu = ({
   }
 
   // Corner mode: no side margin, so the menu's outer edge is flush with the trigger's; it still opens below (or above) with the usual gap.
-  const gap = MENU_ANCHOR_GAP
+  const gap = anchorGap
   const sideMargin = cornerAnchored ? 0 : MENU_MARGIN
   const belowEdge = anchor.y + anchor.height
   const aboveEdge = anchor.y

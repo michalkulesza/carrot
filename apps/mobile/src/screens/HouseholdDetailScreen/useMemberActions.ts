@@ -66,7 +66,7 @@ export const useMemberActions = (householdId: string) => {
         onPress: () => confirmRemove(member),
       })
 
-      openMenu({ anchor, title: member.nickname || member.email, items })
+      openMenu({ anchor, anchorGap: 0, title: member.nickname || member.email, items })
     },
     [t, openMenu, confirmRemove, runExclusive, promote],
   )
