@@ -18,7 +18,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import { SymbolView, SFSymbol } from 'expo-symbols'
 import { useResolvedColorScheme } from '../../context/ColorSchemeContext'
-import { palette, paletteTones, typography, useMotion, usePressScale } from '../../theme'
+import { palette, paletteTones, typography, useMotion, usePressDim } from '../../theme'
 import { lightHaptic } from './haptics'
 
 export type FilterPillTrailing = 'chevron' | 'none'
@@ -131,7 +131,7 @@ const FilterPill = ({
     backgroundColor: interpolateColor(progress.value, [0, 1], [restingFill, activeFill]),
   }))
 
-  const { animatedStyle: pressStyle, onPressIn, onPressOut } = usePressScale()
+  const { animatedStyle: pressStyle, onPressIn, onPressOut } = usePressDim()
 
   const handlePress = useCallback(() => {
     lightHaptic()

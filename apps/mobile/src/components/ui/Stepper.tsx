@@ -4,7 +4,7 @@ import Animated from 'react-native-reanimated'
 import { SymbolView } from 'expo-symbols'
 import AppText from './AppText'
 import RollingNumber from './RollingNumber'
-import { palette, radius, space, typography, usePressScale } from '../../theme'
+import { palette, radius, space, typography, usePressDim } from '../../theme'
 import { selectionHaptic } from './haptics'
 
 interface StepperProps {
@@ -32,7 +32,7 @@ interface StepperButtonProps {
 }
 
 const StepperButton = ({ icon, onPress, disabled, accessibilityLabel }: StepperButtonProps) => {
-  const { animatedStyle, onPressIn, onPressOut } = usePressScale()
+  const { animatedStyle, onPressIn, onPressOut } = usePressDim()
 
   const handlePress = useCallback(() => {
     selectionHaptic()

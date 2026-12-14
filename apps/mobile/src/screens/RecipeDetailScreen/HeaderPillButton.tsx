@@ -2,7 +2,7 @@ import { memo } from 'react'
 import { Pressable, Text } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { SymbolView, type SFSymbol } from 'expo-symbols'
-import { palette, usePressScale } from '../../theme'
+import { palette, usePressDim } from '../../theme'
 import { PILL_HIT_SLOP } from './groceryLayout'
 import { styles } from './styles'
 
@@ -14,7 +14,7 @@ interface HeaderPillButtonProps {
 }
 
 const HeaderPillButton = ({ label, tone, icon, onPress }: HeaderPillButtonProps) => {
-  const { animatedStyle, onPressIn, onPressOut } = usePressScale()
+  const { animatedStyle, onPressIn, onPressOut } = usePressDim()
 
   const isTint = tone === 'tint'
   const foreground = isTint ? palette.actionText : palette.ink

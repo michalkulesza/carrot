@@ -2,7 +2,7 @@ import { memo, useCallback, useEffect, useMemo } from 'react'
 import { Pressable, StyleSheet, Text, View } from 'react-native'
 import { SymbolView } from 'expo-symbols'
 import Animated, { interpolateColor, useAnimatedStyle, useReducedMotion, useSharedValue, withSpring } from 'react-native-reanimated'
-import { palette, radius, settleSpring, typography, usePressScale } from '../../theme'
+import { palette, radius, settleSpring, typography, usePressDim } from '../../theme'
 import { useResolvedTone } from '../../hooks/useResolvedTone'
 import { lightHaptic, selectionHaptic } from './haptics'
 
@@ -47,7 +47,7 @@ const REMOVE_HIT_SLOP = { top: 12, bottom: 12, left: 8, right: 10 }
 const REMOVE_ICON_SIZE = 10
 
 const StaticPill = ({ label, tone = 'tint', size = 'sm', onPress, onRemove, removeAccessibilityLabel, accessibilityLabel }: PillProps) => {
-  const { animatedStyle, onPressIn, onPressOut } = usePressScale()
+  const { animatedStyle, onPressIn, onPressOut } = usePressDim()
 
   const containerStyle = useMemo(
     () => [styles.container, SIZE_BOXES[size], { backgroundColor: BACKGROUNDS[tone] }],
@@ -128,7 +128,7 @@ const SelectablePill = ({
   accessibilityLabel,
 }: PillProps) => {
   const reduceMotion = useReducedMotion()
-  const { animatedStyle: pressStyle, onPressIn, onPressOut } = usePressScale()
+  const { animatedStyle: pressStyle, onPressIn, onPressOut } = usePressDim()
   const progress = useSharedValue(selected ? 1 : 0)
   const restingBorder = useResolvedTone('dividerStrong')
   const restingText = useResolvedTone('ink')

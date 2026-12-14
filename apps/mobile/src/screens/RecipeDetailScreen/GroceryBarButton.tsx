@@ -3,7 +3,7 @@ import { Pressable, Text } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { SymbolView, type SFSymbol } from 'expo-symbols'
 import { lightHaptic } from '../../components/ui/haptics'
-import { palette, usePressScale } from '../../theme'
+import { palette, usePressDim } from '../../theme'
 import { styles } from './styles'
 
 type GroceryBarTone = 'surface' | 'action'
@@ -27,7 +27,7 @@ const VARIANT_APPEARANCE = {
 }
 
 const GroceryBarButton = ({ label, tone, onPress, icon, disabled, haptic }: GroceryBarButtonProps) => {
-  const { animatedStyle, onPressIn, onPressOut } = usePressScale()
+  const { animatedStyle, onPressIn, onPressOut } = usePressDim()
 
   const variant: GroceryBarVariant = disabled ? 'disabled' : tone
   const { container, foreground } = VARIANT_APPEARANCE[variant]

@@ -3,7 +3,7 @@ import { ActivityIndicator, GestureResponderEvent, Pressable, StyleSheet, Text }
 import Animated from 'react-native-reanimated'
 import { SymbolView, SFSymbol } from 'expo-symbols'
 import FrostedSurface from './FrostedSurface'
-import { palette, PaletteKey, radius, typography, usePressScale } from '../../theme'
+import { palette, PaletteKey, radius, typography, usePressDim } from '../../theme'
 import { lightHaptic } from './haptics'
 
 export type IconButtonVariant = 'primary' | 'control' | 'frosted'
@@ -52,7 +52,7 @@ const IconButton = ({
   iconTone,
   selected,
 }: IconButtonProps) => {
-  const { animatedStyle: pressStyle, onPressIn, onPressOut } = usePressScale()
+  const { animatedStyle: pressStyle, onPressIn, onPressOut } = usePressDim()
   const hitSlopInset = (44 - size) / 2
 
   const handlePress = useCallback(

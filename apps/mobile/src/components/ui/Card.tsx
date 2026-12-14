@@ -1,7 +1,7 @@
 import { ReactNode, useMemo } from 'react'
 import { Pressable, StyleProp, StyleSheet, View, ViewStyle } from 'react-native'
 import Animated from 'react-native-reanimated'
-import { palette, PaletteKey, radius, space, SpaceKey, usePressScale } from '../../theme'
+import { palette, PaletteKey, radius, space, SpaceKey, usePressDim } from '../../theme'
 import { lightHaptic } from './haptics'
 
 export type CardTone = 'default' | 'error' | 'attention' | 'plain'
@@ -23,7 +23,7 @@ const TONE_BACKGROUNDS: Record<CardTone, PaletteKey | null> = {
 }
 
 const Card = ({ tone = 'default', padding = 'lg', onPress, accessibilityLabel, style, children }: CardProps) => {
-  const { animatedStyle, onPressIn, onPressOut } = usePressScale()
+  const { animatedStyle, onPressIn, onPressOut } = usePressDim()
   const backgroundKey = TONE_BACKGROUNDS[tone]
 
   const cardStyle = useMemo(

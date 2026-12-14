@@ -1,7 +1,7 @@
 import { memo, useCallback } from 'react'
 import { Pressable, type ViewStyle } from 'react-native'
 import Animated, { type AnimatedStyle } from 'react-native-reanimated'
-import { usePressScale } from '../../theme'
+import { usePressDim } from '../../theme'
 import { lightHaptic } from '../../components/ui/haptics'
 import LinkIcon from './LinkIcon'
 import { styles } from './styles'
@@ -21,7 +21,7 @@ const LinkSideButton = ({
   animatedStyle,
   onPress,
 }: LinkSideButtonProps) => {
-  const press = usePressScale()
+  const press = usePressDim()
 
   const handlePress = useCallback(() => {
     lightHaptic()

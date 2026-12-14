@@ -6,7 +6,7 @@ import { SymbolView } from 'expo-symbols'
 import type { ShoppingCategory } from '@carrot/shared/types'
 import { AppText } from '../../components/ui'
 import { lightHaptic } from '../../components/ui/haptics'
-import { palette, usePressScale } from '../../theme'
+import { palette, usePressDim } from '../../theme'
 import { useResolvedTone } from '../../hooks/useResolvedTone'
 import { useFocusedInputTracker } from './FocusedInputContext'
 import { itemInputProps } from './itemInputProps'
@@ -27,7 +27,7 @@ const EMPTY_RETURN_GRACE_MS = 400
 const AddItemRow = ({ category, open, onOpen, onClose, onAdd }: AddItemRowProps) => {
   const { t } = useTranslation()
   const reduceMotion = useReducedMotion()
-  const { animatedStyle, onPressIn, onPressOut, resetPress } = usePressScale()
+  const { animatedStyle, onPressIn, onPressOut, resetPress } = usePressDim()
   const [text, setText] = useState('')
   const textRef = useRef('')
   const submittingRef = useRef(false)

@@ -4,7 +4,7 @@ import Animated from 'react-native-reanimated'
 import { SymbolView } from 'expo-symbols'
 import { useTranslation } from 'react-i18next'
 import { parseDurationMatch } from '../../context/TimerContext'
-import { palette, useMotion, usePressScale } from '../../theme'
+import { palette, useMotion, usePressDim } from '../../theme'
 import { lightHaptic } from '../../components/ui/haptics'
 import type { ReadingMetrics } from './helpers'
 import type { AnchorRef } from './useScrollAnchor'
@@ -50,7 +50,7 @@ const StepRow = ({
 }: StepRowProps) => {
   const { t } = useTranslation()
   const { fade, exiting, layout } = useMotion()
-  const { animatedStyle, onPressIn, onPressOut } = usePressScale()
+  const { animatedStyle, onPressIn, onPressOut } = usePressDim()
 
   const rootRef = useRef<View | null>(null)
   const setRoot = useCallback(

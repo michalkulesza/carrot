@@ -12,7 +12,7 @@ import FavouriteButton from './FavouriteButton'
 import PillRow from './PillRow'
 import Thumbnail from './Thumbnail'
 import { lightHaptic } from './haptics'
-import { palette, space, screenGutter, usePressScale } from '../../theme'
+import { palette, space, screenGutter, usePressDim } from '../../theme'
 
 interface RecipeRowProps {
   recipe: RecipeOut
@@ -46,7 +46,7 @@ const RecipeRow = ({
   onToggleFavourite,
 }: RecipeRowProps) => {
   const { t } = useTranslation()
-  const { animatedStyle, onPressIn, onPressOut } = usePressScale()
+  const { animatedStyle, onPressIn, onPressOut } = usePressDim()
   const { id, title, taxonomy, total_time_minutes: minutes, kcal_per_serving: kcal, is_favourite: favourite } = recipe
 
   const meta = [minutes ? t('browse.minutes', { count: minutes }) : null, kcal ? t('browse.kcal', { count: kcal }) : null]

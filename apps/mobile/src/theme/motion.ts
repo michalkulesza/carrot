@@ -12,7 +12,6 @@ import {
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
-  withSpring,
   withTiming,
   type EntryExitAnimationFunction,
 } from 'react-native-reanimated'
@@ -57,9 +56,9 @@ export const sheetTiming = { duration: 280, easing: CALM_EASING }
 // Fast exit when another sheet replaces this one, so the old card is gone before the new one is mostly up.
 export const sheetSwitchTiming = { duration: 140, easing: Easing.in(Easing.quad) }
 
-export const PRESS_SCALE = 0.97
+export const PRESS_OPACITY = 0.65
 
-const PRESS_SPRING = { damping: 18, stiffness: 320 }
+const PRESS_TIMING = { duration: 90, easing: Easing.out(Easing.quad) }
 
 export const useMotion = () => {
   const reduceMotion = useReducedMotion()
@@ -99,19 +98,19 @@ export const useMotion = () => {
   )
 }
 
-export const usePressScale = (scale = PRESS_SCALE) => {
+export const usePressDim = () => {
   const pressed = useSharedValue(0)
 
   const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: 1 - pressed.value * (1 - scale) }],
+    opacity: 1 - pressed.value * (1 - PRESS_OPACITY),
   }))
 
   const onPressIn = useCallback(() => {
-    pressed.value = withSpring(1, PRESS_SPRING)
+    pressed.value = withTiming(1, PRESS_TIMING)
   }, [pressed])
 
   const onPressOut = useCallback(() => {
-    pressed.value = withSpring(0, PRESS_SPRING)
+    pressed.value = withTiming(0, PRESS_TIMING)
   }, [pressed])
 
   const resetPress = useCallback(() => {

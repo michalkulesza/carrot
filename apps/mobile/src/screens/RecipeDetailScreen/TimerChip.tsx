@@ -4,7 +4,7 @@ import Animated from 'react-native-reanimated'
 import { SymbolView } from 'expo-symbols'
 import { useTranslation } from 'react-i18next'
 import { formatCountdown, formatDurationLabel, getRemainingSeconds, useTimers } from '../../context/TimerContext'
-import { palette, usePressScale } from '../../theme'
+import { palette, usePressDim } from '../../theme'
 import { lightHaptic } from '../../components/ui/haptics'
 import { styles } from './styles'
 
@@ -39,7 +39,7 @@ const FOREGROUNDS: Record<ChipState, string> = {
 const TimerChip = ({ timerId, recipeId, recipeTitle, componentIndex, stepIndex, stepText, seconds }: TimerChipProps) => {
   const { t } = useTranslation()
   const { timers, startTimer, pauseTimer, resumeTimer } = useTimers()
-  const { animatedStyle, onPressIn, onPressOut } = usePressScale()
+  const { animatedStyle, onPressIn, onPressOut } = usePressDim()
   const timer = timers.get(timerId)
   const [, setTick] = useState(0)
 

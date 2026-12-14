@@ -11,7 +11,7 @@ import AppText from './AppText'
 import Thumbnail from './Thumbnail'
 import { lightHaptic } from './haptics'
 import { getInitials } from '../Avatar'
-import { palette, PaletteKey, radius, space, usePressScale } from '../../theme'
+import { palette, PaletteKey, radius, space, usePressDim } from '../../theme'
 
 interface CompactRecipeRowProps {
   recipe: RecipeOut
@@ -36,7 +36,7 @@ const toneIndexFor = (title: string) => {
 
 const CompactRecipeRow = ({ recipe, busy, showDivider = true, onPress, onLongPress }: CompactRecipeRowProps) => {
   const { t } = useTranslation()
-  const { animatedStyle, onPressIn, onPressOut } = usePressScale()
+  const { animatedStyle, onPressIn, onPressOut } = usePressDim()
   const { title, thumbnail_url: thumbnailUrl, total_time_minutes: minutes, taxonomy } = recipe
 
   const category = taxonomy.dish_type ? taxonomyLabel(t, 'dishType', taxonomy.dish_type) : null

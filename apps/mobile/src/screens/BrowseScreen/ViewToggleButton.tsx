@@ -3,7 +3,7 @@ import { Pressable, StyleSheet } from 'react-native'
 import Animated, { useAnimatedStyle, useReducedMotion, useSharedValue, withTiming } from 'react-native-reanimated'
 import { SymbolView } from 'expo-symbols'
 import FrostedSurface from '../../components/ui/FrostedSurface'
-import { calmTiming, palette, radius, usePressScale } from '../../theme'
+import { calmTiming, palette, radius, usePressDim } from '../../theme'
 import type { BrowseView } from '../../storage/browseView'
 
 interface ViewToggleButtonProps {
@@ -18,7 +18,7 @@ const HIT_SLOP = { top: 2, bottom: 2, left: 2, right: 2 }
 
 const ViewToggleButton = ({ view, onPress, accessibilityLabel }: ViewToggleButtonProps) => {
   const reduceMotion = useReducedMotion()
-  const { animatedStyle: pressStyle, onPressIn, onPressOut } = usePressScale()
+  const { animatedStyle: pressStyle, onPressIn, onPressOut } = usePressDim()
   const iconScale = useSharedValue(1)
 
   useEffect(() => {

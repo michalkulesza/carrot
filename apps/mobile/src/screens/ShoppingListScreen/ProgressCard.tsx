@@ -4,7 +4,7 @@ import Animated from 'react-native-reanimated'
 import { useTranslation } from 'react-i18next'
 import type { ContextMenuAnchor } from '../../components/ContextMenu'
 import { AppText, ProgressBar } from '../../components/ui'
-import { usePressScale } from '../../theme'
+import { usePressDim } from '../../theme'
 import { styles } from './styles'
 
 interface ProgressCardProps {
@@ -20,7 +20,7 @@ const CLEAR_HIT_SLOP = { top: 6, bottom: 6, left: 8, right: 8 }
 
 const ProgressCard = ({ done, total, value, canClear, onClear }: ProgressCardProps) => {
   const { t } = useTranslation()
-  const { animatedStyle, onPressIn, onPressOut } = usePressScale()
+  const { animatedStyle, onPressIn, onPressOut } = usePressDim()
 
   const anchorRef = useRef<View>(null)
   const handleClearPress = useCallback(() => {

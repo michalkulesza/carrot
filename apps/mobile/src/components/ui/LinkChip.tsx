@@ -3,7 +3,7 @@ import { Pressable, StyleSheet, Text, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { SymbolView } from 'expo-symbols'
 import Thumbnail from './Thumbnail'
-import { palette, radius, typography, usePressScale } from '../../theme'
+import { palette, radius, typography, usePressDim } from '../../theme'
 import { lightHaptic } from './haptics'
 
 export type LinkChipVariant = 'recipe' | 'web'
@@ -23,7 +23,7 @@ const TRAILING_ICON_SIZE = 11
 const LEADING_ICON_SIZE = 12
 
 const LinkChip = ({ variant, label, imageUrl = null, onPress, disabled, accessibilityLabel }: LinkChipProps) => {
-  const { animatedStyle, onPressIn, onPressOut } = usePressScale()
+  const { animatedStyle, onPressIn, onPressOut } = usePressDim()
 
   const handlePress = useCallback(() => {
     lightHaptic()
