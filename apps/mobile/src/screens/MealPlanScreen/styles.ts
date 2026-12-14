@@ -1,7 +1,6 @@
 import { StyleSheet } from 'react-native'
 import { palette, radius, typography } from '../../theme'
 import { DISH_THUMB_SIZE } from '../../components/DishThumb'
-import { PREVIEW_HEIGHT } from './useDragToMove'
 
 export const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: palette.background },
@@ -72,18 +71,11 @@ export const styles = StyleSheet.create({
   addMoreLabel: { ...typography.button, color: palette.actionText },
 
   dragPreview: {
-    position: 'absolute',
-    top: 0,
-    left: 20,
-    right: 20,
-    height: PREVIEW_HEIGHT,
     flexDirection: 'row',
     alignItems: 'center',
     gap: 12,
-    paddingHorizontal: 12,
-    borderRadius: radius.card,
-    backgroundColor: palette.popoverSurface,
-    borderWidth: 1,
-    borderColor: palette.outlineSubtle,
+    paddingHorizontal: 8,
+    paddingVertical: 6,
   },
+  dragPreviewTitle: { flex: 1 },
 })

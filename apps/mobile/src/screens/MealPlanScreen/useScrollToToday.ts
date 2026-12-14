@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 import type { LayoutChangeEvent } from 'react-native'
-import type Animated from 'react-native-reanimated'
-import type { AnimatedRef } from 'react-native-reanimated'
+import type { RefObject } from 'react'
+import type { ScrollView } from 'react-native'
 
 interface DayLayout {
   top: number
@@ -15,17 +15,15 @@ export const useScrollToToday = ({
   todayIso,
   coveredTop,
   coveredBottom,
-  onDaysLayout,
-  onDayLayout,
+  onViewportLayout,
   onContentSizeChange,
 }: {
-  scrollRef: AnimatedRef<Animated.ScrollView>
+  scrollRef: RefObject<ScrollView | null>
   ready: boolean
   todayIso: string
   coveredTop: number
   coveredBottom: number
-  onDaysLayout: (e: LayoutChangeEvent) => void
-  onDayLayout: (iso: string, top: number, height: number) => void
+  onViewportLayout: (height: number) => void
   onContentSizeChange: (width: number, height: number) => void
 }) => {
   const daysTopRef = useRef<number | null>(null)
@@ -53,28 +51,27 @@ export const useScrollToToday = ({
 
   const handleDaysLayout = useCallback(
     (e: LayoutChangeEvent) => {
-      onDaysLayout(e)
       daysTopRef.current = e.nativeEvent.layout.y
       flush()
     },
-    [onDaysLayout, flush],
+    [flush],
   )
 
   const handleDayLayout = useCallback(
     (iso: string, top: number, height: number) => {
-      onDayLayout(iso, top, height)
       dayLayoutsRef.current.set(iso, { top, height })
       if (iso === todayIso) flush()
     },
-    [onDayLayout, todayIso, flush],
+    [todayIso, flush],
   )
 
   const handleScrollLayout = useCallback(
     (e: LayoutChangeEvent) => {
       viewportHeightRef.current = e.nativeEvent.layout.height
+      onViewportLayout(e.nativeEvent.layout.height)
       flush()
     },
-    [flush],
+    [onViewportLayout, flush],
   )
 
   const handleContentSizeChange = useCallback(
