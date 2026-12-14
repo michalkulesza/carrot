@@ -31,11 +31,21 @@ export const placeMenu = ({
   insetBottom,
 }: PlaceMenuArgs): MenuPlacement => {
   const menuWidth = Math.min(width, viewport.width - MENU_MARGIN * 2)
+  const anchorUsable =
+    !!anchor &&
+    [anchor.x, anchor.y, anchor.width, anchor.height].every(Number.isFinite) &&
+    anchor.width > 0 &&
+    anchor.height > 0 &&
+    anchor.x + anchor.width / 2 > 0 &&
+    anchor.x + anchor.width / 2 < viewport.width &&
+    anchor.y + anchor.height / 2 > 0 &&
+    anchor.y + anchor.height / 2 < viewport.height
   const topLimit = insetTop + MENU_MARGIN
   const bottomLimit = viewport.height - insetBottom - MENU_MARGIN
   const available = bottomLimit - topLimit
 
-  if (!anchor) {
+  // A bad measurement (e.g. a header view reporting coordinates outside the window) falls back to a centred menu.
+  if (!anchor || !anchorUsable) {
     const shown = Math.min(height, available)
 
     return {
@@ -54,6 +64,7 @@ export const placeMenu = ({
   const sideMargin = cornerAnchored ? 0 : MENU_MARGIN
   const belowEdge = cornerAnchored ? anchor.y : anchor.y + anchor.height
   const aboveEdge = cornerAnchored ? anchor.y + anchor.height : anchor.y
+  const cornerTopMin = insetTop
   const spaceBelow = bottomLimit - (belowEdge + gap)
   const spaceAbove = aboveEdge - gap - topLimit
   const below = firstHeight <= spaceBelow || (firstHeight > spaceAbove && spaceBelow >= spaceAbove)
@@ -63,12 +74,16 @@ export const placeMenu = ({
   const origin = `${below ? 'top' : 'bottom'} ${alignRight ? 'right' : 'left'}`
 
   if (below) {
+    // Corner mode may start inside the top inset (header); never above the safe area or past the bottom.
+    const top = cornerAnchored
+      ? clamp(belowEdge, cornerTopMin, Math.max(cornerTopMin, bottomLimit - Math.min(firstHeight, available)))
+      : belowEdge + gap
     return {
       style: {
         left,
-        top: belowEdge + gap,
+        top,
         width: menuWidth,
-        maxHeight: Math.max(spaceBelow, 0),
+        maxHeight: cornerAnchored ? Math.max(bottomLimit - top, 0) : Math.max(spaceBelow, 0),
       },
       origin,
     }

@@ -40,7 +40,7 @@ export const useMenuPlacement = (anchor: ContextMenuAnchor | undefined, wide: bo
   const placement = useMemo(() => {
     if (!overlay || !heights) return null
 
-    return placeMenu({
+    const result = placeMenu({
       anchor: anchor ? { ...anchor, x: anchor.x - overlay.x, y: anchor.y - overlay.y } : undefined,
       width: wide ? MENU_WIDTH_WIDE : MENU_WIDTH,
       cornerAnchored,
@@ -50,6 +50,10 @@ export const useMenuPlacement = (anchor: ContextMenuAnchor | undefined, wide: bo
       insetTop: insets.top,
       insetBottom: insets.bottom,
     })
+    // TEMPORARY: remove once header-anchored menus are confirmed aligned on device.
+    if (__DEV__) console.log('[ContextMenu] anchor', JSON.stringify({ anchor, overlay, insets, menuHeight: heights.first, cornerAnchored, placement: result }))
+
+    return result
   }, [overlay, heights, anchor, wide, cornerAnchored, insets.top, insets.bottom])
 
   return { overlayRef, handleOverlayLayout, handleContentLayout, placement, contentHeight: heights?.current ?? 0 }
