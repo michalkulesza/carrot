@@ -8,7 +8,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import type { ApiClient } from '@carrot/shared/api/client'
 import type { RecipeOut } from '@carrot/shared/types'
 import { makeTempRecipeId } from '../../api/uploadThumbnail'
-import { buildEmptyDraft, buildNewRecipeSaveRequest, type EditDraft } from '../RecipeDetailScreen/helpers'
+import { buildEmptyDraft, buildNewRecipeSaveRequest, hasInvalidQuantity, type EditDraft } from '../RecipeDetailScreen/helpers'
 import { useDraftMutators } from '../RecipeDetailScreen/useDraftMutators'
 import { useThumbnailPicker } from '../RecipeDetailScreen/useThumbnailPicker'
 
@@ -43,7 +43,7 @@ export const useNewRecipeDraft = ({ api, t }: { api: ApiClient; t: TFunction }) 
       }) !== EMPTY_SNAPSHOT,
     [draft, notes, related],
   )
-  const canSave = !!draft && draft.title.trim() !== '' && !saving
+  const canSave = !!draft && draft.title.trim() !== '' && !saving && !hasInvalidQuantity(draft)
 
   const handleNotesInput = useCallback((value: string) => {
     notesRef.current = value
@@ -89,7 +89,7 @@ export const useNewRecipeDraft = ({ api, t }: { api: ApiClient; t: TFunction }) 
   )
 
   const handleSave = useCallback(async () => {
-    if (savingRef.current || !draft || draft.title.trim() === '') return
+    if (savingRef.current || !draft || draft.title.trim() === '' || hasInvalidQuantity(draft)) return
 
     savingRef.current = true
     setSaving(true)

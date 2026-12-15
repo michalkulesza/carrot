@@ -16,6 +16,10 @@ export const mediumHaptic = () => {
   Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium).catch(() => {})
 }
 
+export const heavyHaptic = () => {
+  Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy).catch(() => {})
+}
+
 export const successHaptic = () => {
   Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success).catch(() => {})
 }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { selectBuyAgainVisible } from '../../src/hooks/useBuyAgain'
+import { releaseSettledKeys, selectBuyAgainVisible } from '../../src/hooks/useBuyAgain'
 import { shoppingItemDisplayName, shoppingItemNameKey } from '../../src/utils/shoppingItemName'
 import type { BuyAgainSuggestion, ShoppingListItem } from '../../src/types'
 
@@ -42,5 +42,16 @@ describe('selectBuyAgainVisible', () => {
 
   it('handles missing data', () => {
     expect(selectBuyAgainVisible(undefined, undefined, new Set())).toEqual([])
+  })
+})
+
+describe('releaseSettledKeys', () => {
+  it('keeps in-flight and not-yet-refetched keys, releases ones a later refetch covers', () => {
+    const pending = new Map<string, number | null>([['inflight', null], ['fresh', 100], ['old', 50]])
+    expect(releaseSettledKeys(pending, 80)).toBe(true)
+    expect([...pending.keys()]).toEqual(['inflight', 'fresh'])
+    expect(releaseSettledKeys(pending, 80)).toBe(false)
+    expect(releaseSettledKeys(pending, 200)).toBe(true)
+    expect([...pending.keys()]).toEqual(['inflight'])
   })
 })

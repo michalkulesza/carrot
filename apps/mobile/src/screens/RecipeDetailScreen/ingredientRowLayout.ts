@@ -7,3 +7,4 @@ export const LINK_BUTTON_OFFSET = -9
 export const SWAP_MARK_HEIGHT = 9
 export const SWAP_STRIKE_HEIGHT = 2
 export const LINK_LEGEND_ICON_SIZE = 20
+export const HEADER_PILL_HEIGHT = 36

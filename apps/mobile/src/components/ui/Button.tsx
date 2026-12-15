@@ -2,7 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
 import { SymbolView, SFSymbol } from 'expo-symbols'
-import { calmTiming, palette, PaletteKey, radius, RadiusKey, space, typography, usePressScale } from '../../theme'
+import { calmTiming, palette, PaletteKey, radius, RadiusKey, space, typography, usePressDim } from '../../theme'
 import { lightHaptic } from './haptics'
 
 export type ButtonVariant = 'primary' | 'secondary' | 'surface' | 'destructive' | 'danger' | 'text' | 'onImage' | 'dark' | 'outline'
@@ -75,7 +75,7 @@ const Button = ({
   accessibilityLabel,
 }: ButtonProps) => {
   const pending = useRef(false)
-  const { animatedStyle, onPressIn, onPressOut } = usePressScale()
+  const { animatedStyle, onPressIn, onPressOut } = usePressDim()
 
   const height = HEIGHTS[size]
   const inactive = Boolean(disabled || loading)

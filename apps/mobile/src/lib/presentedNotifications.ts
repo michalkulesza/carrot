@@ -1,8 +1,7 @@
 import * as Notifications from 'expo-notifications'
 import type { ImportJob, InvitationOut } from '@carrot/shared/types'
 import { isExpoGo } from '../context/TimerContext/helpers'
-
-type NotificationData = Record<string, unknown>
+import { getNotificationData, type NotificationData } from './notificationData'
 
 const IMPORT_COLLAPSE_PREFIX = 'import:'
 const INVITE_COLLAPSE_PREFIX = 'invite:'
@@ -13,7 +12,7 @@ export const dismissPresentedWhere = async (predicate: (data: NotificationData) 
   try {
     const presented = await Notifications.getPresentedNotificationsAsync()
     const matching = presented.filter((notification) =>
-      predicate((notification.request.content.data ?? {}) as NotificationData),
+      predicate(getNotificationData(notification.request) ?? {}),
     )
     await Promise.all(
       matching.map((notification) => Notifications.dismissNotificationAsync(notification.request.identifier)),

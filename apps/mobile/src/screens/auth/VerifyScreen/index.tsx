@@ -4,12 +4,14 @@ import { Redirect, useRouter } from 'expo-router'
 import { Trans, useTranslation } from 'react-i18next'
 import { AppText, Button, CodeInput } from '../../../components/ui'
 import { successHaptic } from '../../../components/ui/haptics'
+import { getRateLimitMessage } from '@carrot/shared/api/errors'
 import { useAuth } from '../../../context/AuthContext'
 import { palette, space, typography } from '../../../theme'
 import AuthStep from '../AuthStep'
 import AuthLink from '../AuthLink'
 import InlineError from '../InlineError'
 import StepHeader from '../StepHeader'
+import { authErrorMessage } from '../helpers'
 import { CODE_LENGTH, ERROR_SHAKE_CLEAR_MS, formatCooldown, verifyErrorKey } from './helpers'
 import { useResendCooldown } from './useResendCooldown'
 
@@ -47,7 +49,8 @@ const VerifyScreen = () => {
         successHaptic()
         if (result === 'signup_required') router.replace('/(auth)/name')
       } catch (e) {
-        setError(t(verifyErrorKey(e instanceof Error ? e.message : '')))
+        const rateLimit = getRateLimitMessage(e)
+        setError(rateLimit ? t(rateLimit.key, rateLimit.params) : t(verifyErrorKey(e instanceof Error ? e.message : '')))
         clearTimer.current = setTimeout(() => setCode(''), ERROR_SHAKE_CLEAR_MS)
       } finally {
         verifyPending.current = false
@@ -73,7 +76,7 @@ const VerifyScreen = () => {
       await requestEmailCode(signupEmail, { resend: true })
       startCooldown()
     } catch (e) {
-      setError(e instanceof Error && e.message ? e.message : t('onboarding.email.sendError'))
+      setError(authErrorMessage(e, t, 'onboarding.email.sendError'))
     } finally {
       resendPending.current = false
     }

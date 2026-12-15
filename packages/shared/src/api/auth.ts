@@ -2,6 +2,7 @@ import type {
   AuthUser,
 } from "../types";
 import type { ApiCore } from "./core";
+import { rateLimitErrorFromResponse } from "./errors";
 
 export type VerifyEmailCodeResult =
   | { status: "signed_in"; accessToken: string }
@@ -28,10 +29,7 @@ export const createAuthApi = (
       },
       "requestSignupCode",
     );
-    if (!res.ok) {
-      const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
-      throw new Error(parseAuthError(err.detail));
-    }
+    if (!res.ok) await throwCodeFlowError(res);
     const data = (await res.json()) as { code_pending?: boolean };
     return { codePending: data.code_pending === true };
   };
@@ -39,7 +37,7 @@ export const createAuthApi = (
   const verifySignupCode = async (
     email: string,
     code: string,
-  ): Promise<{ token: string }> => {
+  ): Promise<VerifyEmailCodeResult> => {
     const res = await rawFetch(
       `${baseUrl}/api/auth/verify-signup-code`,
       {
@@ -50,17 +48,23 @@ export const createAuthApi = (
       },
       "verifySignupCode",
     );
-    if (!res.ok) {
-      const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
-      throw new Error(parseAuthError(err.detail));
+    if (!res.ok) await throwCodeFlowError(res);
+    // An email that already has an account is signed straight in once the code checks out.
+    const data = (await res.json()) as {
+      status?: "signed_in" | "signup_required";
+      access_token?: string;
+      token?: string;
+    };
+    if (data.status === "signed_in") {
+      return { status: "signed_in", accessToken: data.access_token ?? "" };
     }
-    return res.json() as Promise<{ token: string }>;
+    return { status: "signup_required", token: data.token ?? "" };
   };
 
   const requestEmailCode = async (
     email: string,
     options?: { resend?: boolean; locale?: string },
-  ): Promise<{ codePending: boolean; accountExists: boolean }> => {
+  ): Promise<{ codePending: boolean }> => {
     const res = await rawFetch(
       `${baseUrl}/api/auth/request-email-code`,
       {
@@ -75,18 +79,9 @@ export const createAuthApi = (
       },
       "requestEmailCode",
     );
-    if (!res.ok) {
-      const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
-      throw new Error(parseAuthError(err.detail));
-    }
-    const data = (await res.json()) as {
-      code_pending?: boolean;
-      account_exists?: boolean;
-    };
-    return {
-      codePending: data.code_pending === true,
-      accountExists: data.account_exists === true,
-    };
+    if (!res.ok) await throwCodeFlowError(res);
+    const data = (await res.json()) as { code_pending?: boolean };
+    return { codePending: data.code_pending === true };
   };
 
   const verifyEmailCode = async (
@@ -103,10 +98,7 @@ export const createAuthApi = (
       },
       "verifyEmailCode",
     );
-    if (!res.ok) {
-      const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
-      throw new Error(parseAuthError(err.detail));
-    }
+    if (!res.ok) await throwCodeFlowError(res);
     const data = (await res.json()) as {
       status: "signed_in" | "signup_required";
       access_token?: string;
@@ -198,6 +190,14 @@ export const createAuthApi = (
     return "Something went wrong.";
   };
 
+  // Emailed-code endpoints are rate limited per IP/email: a 429 becomes a RateLimitError
+  // carrying Retry-After so screens can say "try again in N".
+  const throwCodeFlowError = async (res: Response): Promise<never> => {
+    if (res.status === 429) throw rateLimitErrorFromResponse(res);
+    const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
+    throw new Error(parseAuthError(err.detail));
+  };
+
   const login = async (
     email: string,
     password: string,
@@ -213,6 +213,7 @@ export const createAuthApi = (
       },
       "login",
     );
+    if (res.status === 429) throw rateLimitErrorFromResponse(res);
     if (!res.ok) {
       const data = (await res.json().catch(() => ({}))) as { detail?: unknown };
       throw new Error(parseAuthError(data.detail));

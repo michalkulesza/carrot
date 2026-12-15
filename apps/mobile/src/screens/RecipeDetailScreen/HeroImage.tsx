@@ -1,6 +1,5 @@
 import { memo, useCallback } from 'react'
 import { View } from 'react-native'
-import { Link } from 'expo-router'
 import NetworkImage from '../../components/NetworkImage'
 import { proxyThumbnailUrl, smallThumbnailUrl, PLACEHOLDER_URL } from '../../api/thumbnailUrl'
 import { styles } from './styles'
@@ -30,16 +29,14 @@ const HeroImage = ({ title, thumbnailUrl, topInset, errored, onError }: HeroImag
   }
 
   return (
-    <Link.AppleZoomTarget>
-      <NetworkImage
-        uri={heroUrl}
-        style={styles.readHero}
-        accessibilityLabel={title}
-        recyclingKey={heroUrl}
-        placeholderUri={heroPlaceholderUrl}
-        onError={handleError}
-      />
-    </Link.AppleZoomTarget>
+    <NetworkImage
+      uri={heroUrl}
+      style={styles.readHero}
+      accessibilityLabel={title}
+      recyclingKey={heroUrl}
+      placeholderUri={heroPlaceholderUrl}
+      onError={handleError}
+    />
   )
 }
 

@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.database import get_async_session
 from api.models import CapturedHtmlSubmit, ImportJobOut, ImportJobStatus
+from api.showcase_limits import IMPORT_BUCKET, showcase_quota
 from api.users import User, current_active_user
 from api.services.import_jobs import _creator_name, _event_for_job, _job_out, is_device_capture_eligible
 from api.routes.imports.common import _action_job
@@ -26,7 +27,7 @@ def _hosts_are_related(first: str, second: str) -> bool:
     return first_host == second_host or first_host.endswith(f".{second_host}") or second_host.endswith(f".{first_host}")
 
 
-@router.post("/jobs/{job_id}/captured-html", response_model=ImportJobOut)
+@router.post("/jobs/{job_id}/captured-html", response_model=ImportJobOut, dependencies=[Depends(showcase_quota(IMPORT_BUCKET))])
 async def submit_captured_html(
     job_id: uuid.UUID,
     body: CapturedHtmlSubmit,

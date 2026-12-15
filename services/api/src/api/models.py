@@ -13,6 +13,7 @@ from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID as PG_UUID
 
 from api.database import Base
 from api.taxonomy import LLMTaxonomy, RecipeTaxonomy
+from api.services.stated_equivalents import valid_equivalent
 from api.services.recipe_payloads import slim_components, slim_nutrition_provenance, slim_total_time_provenance
 
 
@@ -385,6 +386,8 @@ class RecipeComponent(BaseModel):
     imperial_ingredients: list[str] = []
     metric_ingredient_conversions: list[dict[str, Any] | None] = []
     imperial_ingredient_conversions: list[dict[str, Any] | None] = []
+    stated_equivalents: list[dict[str, Any] | None] = []
+    original_ingredient_conversions: list[dict[str, Any] | None] = []
     metric_steps: list[str] = []
     imperial_steps: list[str] = []
     shopping_list_categories: list[ShoppingCategory] = []
@@ -524,6 +527,10 @@ class SaveComponent(BaseModel):
     imperial_ingredients: list[str] | None = None
     metric_ingredient_conversions: list[dict[str, Any] | None] | None = None
     imperial_ingredient_conversions: list[dict[str, Any] | None] | None = None
+    # Parallel to `ingredients`: the source's own metric amount per unit, or null. Missing from old clients.
+    stated_equivalents: list[dict[str, Any] | None] | None = None
+    # Server-owned: the "recipe" conversion of each line that has a stated equivalent, for original-unit readers.
+    original_ingredient_conversions: list[dict[str, Any] | None] | None = None
     metric_steps: list[str] | None = None
     imperial_steps: list[str] | None = None
     ingredient_flags: list[AllergenFlag] | None = None
@@ -535,6 +542,22 @@ class SaveComponent(BaseModel):
     ingredient_evidence: list[dict[str, Any]] = []
     step_evidence: list[dict[str, Any]] = []
     name_evidence: list[dict[str, Any]] = []
+
+    @model_validator(mode="after")
+    def clean_stated_equivalents(self) -> "SaveComponent":
+        # Junk entries count as "none"; an array that does not align with the lines is treated as missing.
+        if self.stated_equivalents is not None:
+            cleaned = [valid_equivalent(value) for value in self.stated_equivalents]
+            self.stated_equivalents = cleaned if len(cleaned) == len(self.ingredients) else None
+        return self
+
+
+class StatedEquivalent(BaseModel):
+    """The metric amount a recipe's source gave for ONE `per_unit` of an ingredient."""
+
+    per_unit: str
+    amount: float
+    unit: Literal["ml", "g"]
 
 
 class RecipeSaveRequest(BaseModel):
@@ -616,6 +639,8 @@ class PublicRecipeOut(BaseModel):
     overview: str | None = None
     source_notes: str | None = None
     thumbnail_url: str | None
+    # Signed /api/proxy/image path for viewers without a session; None when the thumbnail needs no proxy.
+    thumbnail_proxy_url: str | None = None
     source_url: str | None
     components: list[Any]
     taxonomy: RecipeTaxonomy = Field(default_factory=RecipeTaxonomy)
@@ -769,6 +794,7 @@ class UserPreferences(Base):
     )
     show_completed_shopping_items: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     analytics_consent: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    notify_household_activity: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true", nullable=False)
 
 
 class UserPreferencesOut(BaseModel):
@@ -786,6 +812,7 @@ class UserPreferencesOut(BaseModel):
     )
     show_completed_shopping_items: bool = False
     analytics_consent: bool | None = None
+    notify_household_activity: bool = True
     checks_queued: int = 0
 
 
@@ -798,6 +825,7 @@ class UserPreferencesUpdate(BaseModel):
     shopping_categories: list[ShoppingCategory] | None = None
     show_completed_shopping_items: bool | None = None
     analytics_consent: bool | None = None
+    notify_household_activity: bool | None = None
 
     @field_validator("language")
     @classmethod
@@ -890,6 +918,38 @@ class ShoppingListItemUpdate(BaseModel):
 
 class ShoppingListReorderRequest(BaseModel):
     category_orders: dict[ShoppingCategory, list[uuid.UUID]]
+
+
+class ShoppingItemEvent(Base):
+    """Append-only log of items added to / bought from the shopping list (powers "Buy again")."""
+
+    __tablename__ = "shopping_item_events"
+    __table_args__ = (
+        UniqueConstraint("item_id", "kind", name="uq_shopping_item_events_item_kind"),
+        Index("ix_shopping_item_events_household_created", "household_id", "created_at"),
+    )
+
+    id: Mapped[uuid.UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    household_id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("households.id", ondelete="CASCADE"), nullable=False
+    )
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    item_id: Mapped[uuid.UUID] = mapped_column(PG_UUID(as_uuid=True), nullable=False)
+    name_key: Mapped[str] = mapped_column(String(200), nullable=False)
+    display_name: Mapped[str] = mapped_column(String(200), nullable=False)
+    category: Mapped[str] = mapped_column(String(32), nullable=False)
+    kind: Mapped[str] = mapped_column(String(16), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(
+        DateTime(timezone=True), nullable=False, server_default=func.now()
+    )
+
+
+class BuyAgainSuggestionOut(BaseModel):
+    name: str
+    category: ShoppingCategory
+    count: int
 
 
 # ── Background Import Jobs ─────────────────────────────────────────────────────

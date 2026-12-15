@@ -181,7 +181,7 @@ Phase 1 also has to change the mobile and web call sites just enough that both s
 
 ## Phase 2: mobile Browse
 
-Work in `apps/mobile/src/screens/BrowseScreen/`. Keep the native tab bar (`NativeTabs`, Browse = `role="search"` with the system search field), the native stack header, and the existing semantic search behaviour.
+Work in `apps/mobile/src/screens/BrowseScreen/`. Keep the native tab bar (`NativeTabs`, Browse is a regular tab with the search field stacked in its navigation bar), the native stack header, and the existing semantic search behaviour.
 
 ### Layout (top to bottom)
 

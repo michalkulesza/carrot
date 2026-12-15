@@ -1,28 +1,23 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException
-from sqlalchemy import select
+from fastapi import APIRouter, Depends
 
+from api.code_flow_limits import limit_code_request
 from api.database import async_session_maker
 from api.routes.signup.common import RequestSignupCodeRequest, _issue_code
 from api.services.email import send_verification_code
-from api.users import User
 
 router = APIRouter()
 
 
-@router.post("/request-signup-code", status_code=200)
+# The request-*-code endpoints answer identically whether or not an account exists for the
+# email (no enumeration); account-specific outcomes are only revealed once the caller has
+# proven control of the inbox by entering the emailed code.
+@router.post("/request-signup-code", status_code=200, dependencies=[Depends(limit_code_request)])
 async def request_signup_code(body: RequestSignupCodeRequest) -> dict:
     email = body.email.lower().strip()
 
     async with async_session_maker() as session:
-        existing_user_result = await session.execute(select(User).where(User.email == email))
-        existing_user = existing_user_result.scalar_one_or_none()
-        if existing_user is not None:
-            if existing_user.google_account:
-                raise HTTPException(status_code=400, detail="ACCOUNT_EXISTS_GOOGLE")
-            raise HTTPException(status_code=400, detail="ACCOUNT_EXISTS")
-
         code = await _issue_code(session, email, body.resend)
 
     if code is None:

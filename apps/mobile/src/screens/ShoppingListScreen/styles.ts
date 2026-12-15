@@ -6,19 +6,23 @@ const ROW_MIN_HEIGHT = 50
 const HEADER_MIN_HEIGHT = 48
 const ADD_ROW_HEIGHT = 48
 const CIRCLE_SIZE = 26
-const SUBMIT_SIZE = 36
 const DASHED_RING_WIDTH = 1.5
 const ROW_PADDING = 6
 const STRIKE_THICKNESS = 1.5
 const PROGRESS_GAP = 10
 const PROGRESS_PADDING_Y = 14
 const FIELD_HEIGHT = 44
+const FIELD_BORDER = 1
+// Outer field edge to submit button, border included, so the button sits evenly in the box.
+const SUBMIT_INSET = 4
+const SUBMIT_SIZE = FIELD_HEIGHT - 2 * SUBMIT_INSET
 const FIELD_PADDING_LEFT = 14
-const FIELD_PADDING_RIGHT = 6
+const FIELD_PADDING_RIGHT = SUBMIT_INSET - FIELD_BORDER
 const EDIT_HEIGHT = 36
 const UNDERLINE_HEIGHT = 1.5
-const LIFT_SHADOW_OPACITY = 0.12
-const LIFT_SHADOW_RADIUS = 8
+// Same dark shadow token as the context menus (opacity is baked into the colour), scaled down for a row-sized card.
+const LIFT_SHADOW_OFFSET_Y = 8
+const LIFT_SHADOW_RADIUS = 16
 
 const CHECKBOX_SLOP_Y = (ROW_MIN_HEIGHT - CIRCLE_SIZE) / 2
 
@@ -82,9 +86,9 @@ export const styles = StyleSheet.create({
     backgroundColor: palette.card,
     paddingHorizontal: space.lg,
     justifyContent: 'center',
-    shadowColor: palette.ink,
-    shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: LIFT_SHADOW_OPACITY,
+    shadowColor: palette.menuShadow,
+    shadowOffset: { width: 0, height: LIFT_SHADOW_OFFSET_Y },
+    shadowOpacity: 1,
     shadowRadius: LIFT_SHADOW_RADIUS,
   },
   liftedRowContent: { flexDirection: 'row', alignItems: 'center', gap: space.md },
@@ -113,12 +117,6 @@ export const styles = StyleSheet.create({
     height: UNDERLINE_HEIGHT,
     backgroundColor: palette.action,
   },
-  deleteAction: {
-    width: 72,
-    alignItems: 'center',
-    justifyContent: 'center',
-    backgroundColor: palette.error,
-  },
 
   addRow: { paddingHorizontal: space.lg, paddingBottom: space.sm },
   addButton: {
@@ -145,7 +143,7 @@ export const styles = StyleSheet.create({
     paddingLeft: FIELD_PADDING_LEFT,
     paddingRight: FIELD_PADDING_RIGHT,
     borderRadius: radius.control,
-    borderWidth: 1,
+    borderWidth: FIELD_BORDER,
     borderColor: palette.dividerCard,
     backgroundColor: palette.background,
   },
@@ -153,7 +151,7 @@ export const styles = StyleSheet.create({
   submitButton: {
     width: SUBMIT_SIZE,
     height: SUBMIT_SIZE,
-    borderRadius: radius.input,
+    borderRadius: radius.control - SUBMIT_INSET,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: palette.action,

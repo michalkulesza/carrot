@@ -4,7 +4,7 @@ import Animated from 'react-native-reanimated'
 import { SymbolView, type SFSymbol } from 'expo-symbols'
 import AppText from './AppText'
 import { lightHaptic, selectionHaptic } from './haptics'
-import { palette, space, usePressScale } from '../../theme'
+import { palette, space, usePressDim } from '../../theme'
 
 export type SettingsRowTone = 'default' | 'destructive'
 export type SettingsRowAccessory = 'chevron' | 'switch' | 'none' | ReactNode
@@ -35,7 +35,6 @@ const MIN_HEIGHT = 52
 const ICON_COLUMN = 28
 const ICON_SIZE = 20
 const CHEVRON_SIZE = 13
-const ROW_PRESS_SCALE = 0.98
 
 const SettingsRow = ({
   title,
@@ -186,7 +185,7 @@ const PressableRow = ({
   accessibilityActions,
   onAccessibilityAction,
 }: PressableRowProps) => {
-  const { animatedStyle, onPressIn, onPressOut } = usePressScale(ROW_PRESS_SCALE)
+  const { animatedStyle, onPressIn, onPressOut } = usePressDim()
   const rowStyle = useMemo(() => [baseStyle, animatedStyle], [baseStyle, animatedStyle])
   const inactive = Boolean(disabled || loading)
   const accessibilityState = useMemo(

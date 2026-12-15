@@ -10,6 +10,7 @@ from api.database import get_async_session
 from api.models import ShoppingListItem, ShoppingListItemOut, ShoppingListItemUpdate
 from api.routes.context import get_active_household_id
 from api.shopping_list_order import tick_item, untick_item
+from api.services.shopping_item_events import record_shopping_events
 from api.users import User, current_active_user
 from api.services.shopping_list import _scope_filter, shopping_list_scope, shopping_list_snapshot
 
@@ -36,8 +37,10 @@ async def update_item(
 
     scope = shopping_list_scope(user.id, household_id)
 
-    # 409 backstop: reject text edits while another user holds the edit lock
-    if body.text is not None and broadcaster.is_locked_by_other(scope, item_id, user.id):
+    # 409 backstop: reject text edits and completion toggles while another user holds the edit lock
+    if (body.text is not None or body.completed is not None) and broadcaster.is_locked_by_other(
+        scope, item_id, user.id
+    ):
         raise HTTPException(status_code=409, detail="Item is being edited by another user")
 
     if body.completed is not None:
@@ -56,6 +59,9 @@ async def update_item(
         if body.completed != item.completed:
             if body.completed:
                 tick_item(item, category_items)
+                await record_shopping_events(
+                    session, household_id=household_id, user_id=user.id, items=[item], kind="bought"
+                )
             else:
                 untick_item(item, category_items)
 

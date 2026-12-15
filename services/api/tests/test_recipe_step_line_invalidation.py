@@ -52,7 +52,7 @@ def test_unit_variants_survive_an_unrelated_recipe_edit() -> None:
     assert result[0].imperial_steps == ["Bake at 400°F."]
 
 
-def test_only_variants_with_changed_source_content_are_invalidated() -> None:
+def test_only_variants_with_changed_source_content_are_regenerated() -> None:
     stored = [{
         "ingredients": ["1 lb chicken"],
         "steps": ["Bake at 400°F."],
@@ -70,8 +70,8 @@ def test_only_variants_with_changed_source_content_are_invalidated() -> None:
 
     result = _reconcile_component_derivatives(stored, [component])
 
-    assert result[0].metric_ingredients is None
-    assert result[0].imperial_ingredients is None
+    assert result[0].metric_ingredients == ["907.2 g chicken"]
+    assert result[0].imperial_ingredients == ["2 lb chicken"]
     assert result[0].metric_steps == ["Bake at 200°C."]
     assert result[0].imperial_steps == ["Bake at 400°F."]
 

@@ -15,14 +15,14 @@ import {
 } from '@carrot/shared/taxonomy'
 import TaxonomyOptions from '../../components/taxonomy/TaxonomyOptions'
 import { AppText } from '../../components/ui'
-import { AppSheet } from '../../components/ui/sheet'
-import { usePresentableSheet } from '../../components/ui/usePresentableSheet'
+import { PersistentSheet } from '../../components/ui/sheet'
+import { usePresentableSheet, type HideOptions } from '../../components/ui/usePresentableSheet'
 import { screenGutter, space } from '../../theme'
 import GroupSheetFooter from './GroupSheetFooter'
 
 export interface GroupSheetControls {
   present: () => void
-  hide: () => void
+  hide: (options?: HideOptions) => void
 }
 
 type SheetPhase = 'hidden' | 'sliding' | 'open'
@@ -137,10 +137,13 @@ const GroupSheet = ({
     presentSheet()
   }, [presentSheet])
 
-  const hide = useCallback(() => {
-    setPhase((current) => (current === 'sliding' ? 'hidden' : current))
-    hideSheet()
-  }, [hideSheet])
+  const hide = useCallback(
+    (options?: HideOptions) => {
+      setPhase((current) => (current === 'sliding' ? 'hidden' : current))
+      hideSheet(options)
+    },
+    [hideSheet],
+  )
 
   const title = group === 'method' ? t('taxonomy.methodSheetTitle') : groupLabel(t, group)
   const hint = t(`taxonomy.hint.${group}`, { defaultValue: '' })
@@ -165,7 +168,7 @@ const GroupSheet = ({
   useEffect(() => () => syncToScreenRef.current(), [])
 
   return (
-    <AppSheet ref={sheet.ref} stackBehavior="push" {...sheet.sheetProps}>
+    <PersistentSheet sheet={sheet}>
       <BottomSheetScrollView contentContainerStyle={styles.content}>
         <View style={styles.header}>
           <AppText variant="sectionHeading" accessibilityRole="header">
@@ -185,7 +188,7 @@ const GroupSheet = ({
           onShow={sheet.close}
         />
       </BottomSheetScrollView>
-    </AppSheet>
+    </PersistentSheet>
   )
 }
 

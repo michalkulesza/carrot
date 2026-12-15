@@ -24,6 +24,7 @@ class JoinRequest(BaseModel):
 
 # Single-worker design, mirrors api/broadcaster.py's in-memory approach — swap
 # for a shared store (Redis/Postgres) if this ever runs multi-worker.
+# Hard requirement: see docs/api-single-worker.md.
 _join_attempts: dict[uuid.UUID, list[datetime]] = {}
 
 

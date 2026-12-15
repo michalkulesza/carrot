@@ -1,10 +1,10 @@
 import { memo, useCallback, useEffect, useMemo, useState } from 'react'
-import { Pressable, Text } from 'react-native'
+import { Pressable, Text, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { SymbolView } from 'expo-symbols'
 import { useTranslation } from 'react-i18next'
 import { formatCountdown, formatDurationLabel, getRemainingSeconds, useTimers } from '../../context/TimerContext'
-import { palette, usePressScale } from '../../theme'
+import { palette, usePressDim } from '../../theme'
 import { lightHaptic } from '../../components/ui/haptics'
 import { styles } from './styles'
 
@@ -39,7 +39,7 @@ const FOREGROUNDS: Record<ChipState, string> = {
 const TimerChip = ({ timerId, recipeId, recipeTitle, componentIndex, stepIndex, stepText, seconds }: TimerChipProps) => {
   const { t } = useTranslation()
   const { timers, startTimer, pauseTimer, resumeTimer } = useTimers()
-  const { animatedStyle, onPressIn, onPressOut } = usePressScale()
+  const { animatedStyle, onPressIn, onPressOut } = usePressDim()
   const timer = timers.get(timerId)
   const [, setTick] = useState(0)
 
@@ -98,5 +98,15 @@ const TimerChip = ({ timerId, recipeId, recipeTitle, componentIndex, stepIndex, 
     </Pressable>
   )
 }
+
+// Non-interactive, dimmed preview of the chip, shown under steps while editing.
+export const GhostTimerChip = memo(({ seconds }: { seconds: number }) => (
+  <View style={styles.editStepGhostTimer} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+    <View style={[styles.timerChip, { backgroundColor: BACKGROUNDS.idle }]}>
+      <SymbolView name="timer" size={ICON_SIZE} weight="semibold" tintColor={FOREGROUNDS.idle} />
+      <Text style={[styles.timerChipText, { color: FOREGROUNDS.idle }]}>{formatDurationLabel(seconds)}</Text>
+    </View>
+  </View>
+))
 
 export default memo(TimerChip)

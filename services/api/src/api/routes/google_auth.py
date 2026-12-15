@@ -14,13 +14,11 @@ from api.config import settings
 from api.database import get_async_session
 from api.services.invitations import claim_email_invitations
 from api.users import (
-    COOKIE_MAX_AGE,
-    COOKIE_NAME,
     User,
     UserCreate,
     UserManager,
-    get_jwt_strategy,
     get_user_manager,
+    issue_auth_response,
 )
 
 router = APIRouter()
@@ -44,11 +42,16 @@ async def google_login(
         raise HTTPException(status_code=400, detail="GOOGLE_TOKEN_INVALID")
 
     valid_client_ids = {
-        settings.google_ios_client_id,
-        settings.google_android_client_id,
-        settings.google_web_client_id,
+        client_id
+        for client_id in (
+            settings.google_ios_client_id,
+            settings.google_ios_dev_client_id,
+            settings.google_android_client_id,
+            settings.google_web_client_id,
+        )
+        if client_id
     }
-    if idinfo.get("aud") not in valid_client_ids:
+    if not idinfo.get("aud") or idinfo["aud"] not in valid_client_ids:
         raise HTTPException(status_code=400, detail="GOOGLE_TOKEN_INVALID")
     if idinfo.get("iss") not in _VALID_ISSUERS:
         raise HTTPException(status_code=400, detail="GOOGLE_TOKEN_INVALID")
@@ -74,14 +77,4 @@ async def google_login(
         await claim_email_invitations(session, user)
         await session.commit()
 
-    access_token = await get_jwt_strategy().write_token(user)
-    response = JSONResponse({"access_token": access_token, "token_type": "bearer", "is_new_user": is_new_user})
-    response.set_cookie(
-        key=COOKIE_NAME,
-        value=access_token,
-        max_age=COOKIE_MAX_AGE,
-        secure=False,
-        httponly=True,
-        samesite="lax",
-    )
-    return response
+    return await issue_auth_response(user, {"is_new_user": is_new_user})

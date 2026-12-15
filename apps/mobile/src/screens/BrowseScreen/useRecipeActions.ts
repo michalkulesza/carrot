@@ -1,14 +1,17 @@
 import { useCallback, useRef } from 'react'
-import { ActionSheetIOS, Alert } from 'react-native'
+import { Alert } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import * as Haptics from 'expo-haptics'
 import { useRouter } from 'expo-router'
 import { useQueryClient } from '@tanstack/react-query'
 import { useApiClient } from '@carrot/shared/api/context'
+import { getConflictInfo } from '@carrot/shared/api/errors'
 import type { RecipeOut } from '@carrot/shared/types'
 import { getFullDeleteLabel } from '@carrot/shared/utils/recipeDeleteLabels'
+import { menuIcons, ROW_MENU, useContextMenu, type ContextMenuAnchor, type ContextMenuItem } from '../../components/ContextMenu'
 import { useAuth } from '../../context/AuthContext'
 import { useHousehold } from '../../context/HouseholdContext'
+import { showRecipeLockedAlert } from '../RecipeDetailScreen/useRecipeEditLock'
 import { TOGGLE_HOUSEHOLD_PREFIX } from '../RecipeDetailScreen/useRecipeDetailHeader'
 
 export const useRecipeActions = (
@@ -20,6 +23,7 @@ export const useRecipeActions = (
   const api = useApiClient()
   const qc = useQueryClient()
   const { user } = useAuth()
+  const { openMenu } = useContextMenu()
   const { households, activeHouseholdId, activeHousehold } = useHousehold()
   const pendingFavourites = useRef(new Set<string>())
 
@@ -36,7 +40,12 @@ export const useRecipeActions = (
       try {
         await api.deleteRecipe(recipe.id)
         await removeFromCache(recipe.id)
-      } catch {
+      } catch (error) {
+        const conflict = getConflictInfo(error)
+        if (conflict?.code === 'recipe_locked') {
+          showRecipeLockedAlert(t, conflict)
+          return
+        }
         Alert.alert(t('recipes.failedToDelete'))
       }
     },
@@ -117,46 +126,74 @@ export const useRecipeActions = (
   )
 
   const handleRecipeLongPress = useCallback(
-    (recipeId: string) => {
+    (recipeId: string, anchor: ContextMenuAnchor) => {
       const item = getRecipe(recipeId)
       if (!item) return
 
-      const shareActions = households.map((h) => ({
-        id: `${TOGGLE_HOUSEHOLD_PREFIX}${h.id}`,
-        label: item.household_ids.includes(h.id)
-          ? t('recipes.deleteFromHousehold', { name: h.name })
-          : `${t('recipes.addToHousehold')}: ${h.name}`,
-      }))
-      const favouriteLabel = item.is_favourite ? t('recipes.removeFromFavourites') : t('recipes.addToFavourites')
-      const labels = [favouriteLabel, t('common.edit'), ...shareActions.map((a) => a.label), t('common.delete')]
-      const deleteIndex = labels.length - 1
+      const toggleHousehold = (householdId: string) => () =>
+        void handleShareAction(item, `${TOGGLE_HOUSEHOLD_PREFIX}${householdId}`)
+      const householdItems: ContextMenuItem[] = []
+      if (households.length === 1) {
+        const [household] = households
+        const linked = item.household_ids.includes(household.id)
+        householdItems.push({
+          key: 'household',
+          label: linked
+            ? t('recipes.deleteFromHousehold', { name: household.name })
+            : `${t('recipes.addToHousehold')}: ${household.name}`,
+          icon: menuIcons.group,
+          onPress: toggleHousehold(household.id),
+        })
+      } else if (households.length > 1) {
+        const linkedCount = households.filter((h) => item.household_ids.includes(h.id)).length
+        householdItems.push({
+          key: 'households',
+          label: t('settings.households'),
+          icon: menuIcons.group,
+          value: String(linkedCount),
+          submenu: {
+            title: t('settings.households'),
+            items: households.map((h) => ({
+              key: h.id,
+              label: h.name,
+              dotColor: h.color,
+              checked: item.household_ids.includes(h.id),
+              onPress: toggleHousehold(h.id),
+            })),
+          },
+        })
+      }
 
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
-      ActionSheetIOS.showActionSheetWithOptions(
-        {
-          options: [...labels, t('common.cancel')],
-          destructiveButtonIndex: deleteIndex,
-          cancelButtonIndex: labels.length,
-        },
-        (index) => {
-          if (index === 0) {
-            void handleToggleFavourite(item.id)
-            return
-          }
-          if (index === 1) {
-            router.push({ pathname: '/recipe/[id]', params: { id: item.id, edit: '1' } })
-            return
-          }
-          if (index === deleteIndex) {
-            handleDelete(item)
-            return
-          }
-          const share = shareActions[index - 2]
-          if (share) void handleShareAction(item, share.id)
-        },
-      )
+      openMenu({
+        anchor,
+        ...ROW_MENU,
+        title: item.title,
+        items: [
+          {
+            key: 'favourite',
+            label: item.is_favourite ? t('recipes.removeFromFavourites') : t('recipes.addToFavourites'),
+            icon: item.is_favourite ? menuIcons.starFilled : menuIcons.star,
+            onPress: () => void handleToggleFavourite(item.id),
+          },
+          {
+            key: 'edit',
+            label: t('common.edit'),
+            icon: menuIcons.edit,
+            onPress: () => router.push({ pathname: '/recipe/[id]', params: { id: item.id, edit: '1' } }),
+          },
+          ...householdItems,
+          {
+            key: 'delete',
+            label: t('common.delete'),
+            icon: menuIcons.trash,
+            destructive: true,
+            onPress: () => handleDelete(item),
+          },
+        ],
+      })
     },
-    [getRecipe, households, handleToggleFavourite, router, handleDelete, handleShareAction, t],
+    [getRecipe, households, handleToggleFavourite, router, handleDelete, handleShareAction, openMenu, t],
   )
 
   return { handleRecipeLongPress, handleToggleFavourite }

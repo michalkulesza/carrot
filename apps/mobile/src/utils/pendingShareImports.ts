@@ -1,8 +1,8 @@
 import { Platform } from 'react-native'
 import { ExtensionStorage } from '@bacons/apple-targets'
 import { Directory, File, Paths } from 'expo-file-system'
+import { APP_GROUP_ID } from './appIdentity'
 
-const APP_GROUP = 'group.com.kulesza.carrot'
 const PENDING_KEY = 'pendingShareImports'
 const OWNER_KEY = 'pendingShareImportsOwner'
 const IMAGES_DIR = 'PendingShareImages'
@@ -16,10 +16,10 @@ export interface PendingShareImport {
   createdAt: string
 }
 
-const storage = Platform.OS === 'ios' ? new ExtensionStorage(APP_GROUP) : null
+const storage = Platform.OS === 'ios' ? new ExtensionStorage(APP_GROUP_ID) : null
 
 const getImagesDirectory = (): Directory | null => {
-  const container = Paths.appleSharedContainers?.[APP_GROUP]
+  const container = Paths.appleSharedContainers?.[APP_GROUP_ID]
   return container ? new Directory(container, IMAGES_DIR) : null
 }
 

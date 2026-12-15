@@ -4,7 +4,16 @@ import Foundation
 import Security
 import UserNotifications
 
-let timerAppGroupId = "group.com.kulesza.carrot"
+private let appTeamId = "Q8L6CUF7BC"
+private let productionBundleId = "com.kulesza.carrot"
+
+// Extensions (widget) have the host's bundle ID plus a suffix; dropping it gives the host (prod or dev).
+private let hostBundleId: String = {
+  guard let id = Bundle.main.bundleIdentifier else { return productionBundleId }
+  return Bundle.main.bundleURL.pathExtension == "appex" ? id.split(separator: ".").dropLast().joined(separator: ".") : id
+}()
+
+let timerAppGroupId = "group.\(hostBundleId)"
 let timerPendingChangesKey = "timer-state"
 
 struct TimerItem: Codable, Hashable, Identifiable {
@@ -95,7 +104,7 @@ let liveActivityPushTokenKey = "live-activity-push-token"
 
 private let sharedKeychainService = "app:no-auth"
 private let sharedKeychainKey = "pk_shared_auth_token"
-private let sharedKeychainAccessGroup = "Q8L6CUF7BC.com.kulesza.carrot.shared"
+private let sharedKeychainAccessGroup = "\(appTeamId).\(hostBundleId).shared"
 
 private func readSharedAuthToken() -> String? {
   let encodedKey = Data(sharedKeychainKey.utf8)

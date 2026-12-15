@@ -12,7 +12,7 @@ import {
   type TaxonomyGroup,
 } from '@carrot/shared/taxonomy'
 import { AppText } from '../ui'
-import { AppSheet } from '../ui/sheet'
+import { PersistentSheet } from '../ui/sheet'
 import type { PresentableSheet } from '../ui/usePresentableSheet'
 import { screenGutter, space } from '../../theme'
 import TaxonomyChipGroup from './TaxonomyChipGroup'
@@ -44,8 +44,8 @@ const TaxonomyEditorSheet = ({ sheet, taxonomy, onChange }: TaxonomyEditorSheetP
   )
 
   return (
-    <AppSheet ref={sheet.ref} snapPoints={SNAP_POINTS} enableDynamicSizing={false} {...sheet.sheetProps}>
-      <BottomSheetScrollView contentContainerStyle={contentStyle}>
+    <PersistentSheet sheet={sheet} snapPoints={SNAP_POINTS} enableDynamicSizing={false}>
+      <BottomSheetScrollView scrollsToTop={false} contentContainerStyle={contentStyle}>
         <AppText variant="sheetTitle" accessibilityRole="header">
           {t('taxonomy.editTags')}
         </AppText>
@@ -61,7 +61,7 @@ const TaxonomyEditorSheet = ({ sheet, taxonomy, onChange }: TaxonomyEditorSheetP
           />
         ))}
       </BottomSheetScrollView>
-    </AppSheet>
+    </PersistentSheet>
   )
 }
 

@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo } from 'react'
+import { memo, useCallback, useMemo, type ReactNode } from 'react'
 import { LayoutChangeEvent, Pressable, StyleSheet, View } from 'react-native'
 import { SymbolView } from 'expo-symbols'
 import AppText from './AppText'
@@ -9,6 +9,8 @@ export interface MacroStripItem {
   label: string
   value: string | null
   estimated?: boolean
+  // Replaces the value text (e.g. an input in edit mode); the cell keeps the same box, gaps and label.
+  valueNode?: ReactNode
 }
 
 interface MacroStripProps {
@@ -39,23 +41,31 @@ const MacroCell = memo(({ item, index, missingValue, estimateAccessibilityLabel,
 
   const handlePress = useCallback(() => onEstimatePress?.(index), [index, onEstimatePress])
 
+  const valueContent = item.valueNode ? (
+    <View style={styles.valueNodeWrap}>{item.valueNode}</View>
+  ) : (
+    <View style={styles.valueWrap}>
+      <AppText variant="cardTitle" tabular numberOfLines={1}>
+        {display}
+      </AppText>
+      {isEstimate ? (
+        <View style={styles.marker}>
+          <SymbolView name="sparkle" size={MARKER_SIZE} tintColor={palette.action} />
+        </View>
+      ) : null}
+    </View>
+  )
+
   const content = (
     <>
-      <View style={styles.valueWrap}>
-        <AppText variant="cardTitle" tabular numberOfLines={1}>
-          {display}
-        </AppText>
-        {isEstimate ? (
-          <View style={styles.marker}>
-            <SymbolView name="sparkle" size={MARKER_SIZE} tintColor={palette.action} />
-          </View>
-        ) : null}
-      </View>
+      {valueContent}
       <AppText variant="tileMeta" tone="textSecondary" numberOfLines={1}>
         {item.label}
       </AppText>
     </>
   )
+
+  if (item.valueNode) return <View style={cellStyle}>{content}</View>
 
   if (!isEstimate || !onEstimatePress) {
     return (
@@ -100,6 +110,7 @@ const styles = StyleSheet.create({
   cell: { flex: 1, alignItems: 'center', gap: 2, paddingHorizontal: 2 },
   divider: { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: palette.dividerStrong },
   valueWrap: { position: 'relative' },
+  valueNodeWrap: { alignSelf: 'stretch' },
   marker: { position: 'absolute', right: -(MARKER_SIZE + MARKER_GAP), top: 1 },
 })
 

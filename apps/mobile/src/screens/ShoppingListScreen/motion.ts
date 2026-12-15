@@ -78,10 +78,7 @@ export const freshEntering: EntryExitAnimationFunction = () => {
 export const fieldEntering: EntryExitAnimationFunction = () => {
   'worklet'
   return {
-    initialValues: { opacity: 0, transform: [{ translateY: -6 }] },
-    animations: {
-      opacity: withTiming(1, { duration: 280, easing: ENTER_EASING }),
-      transform: [{ translateY: withTiming(0, { duration: 280, easing: ENTER_EASING }) }],
-    },
+    initialValues: { opacity: 0 },
+    animations: { opacity: withTiming(1, { duration: 280, easing: ENTER_EASING }) },
   }
 }

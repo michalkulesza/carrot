@@ -1,9 +1,10 @@
 import { Platform } from 'react-native'
 import * as SecureStore from 'expo-secure-store'
 import * as Sentry from '@sentry/react-native'
+import { SHARED_KEYCHAIN_ACCESS_GROUP } from './appIdentity'
 
 const SHARED_TOKEN_KEY = 'pk_shared_auth_token'
-const SHARED_KEYCHAIN_OPTIONS = { accessGroup: 'Q8L6CUF7BC.com.kulesza.carrot.shared' }
+const SHARED_KEYCHAIN_OPTIONS = { accessGroup: SHARED_KEYCHAIN_ACCESS_GROUP }
 const SHARED_KEYCHAIN_WRITE_OPTIONS = {
   ...SHARED_KEYCHAIN_OPTIONS,
   keychainAccessible: SecureStore.AFTER_FIRST_UNLOCK,

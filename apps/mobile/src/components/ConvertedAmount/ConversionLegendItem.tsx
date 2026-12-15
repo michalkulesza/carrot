@@ -1,10 +1,11 @@
 import { memo } from 'react'
 import { Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
+import type { ConversionLegendMode } from '@carrot/shared/utils/unitConversions'
 import { styles } from './styles'
 
 interface ConversionLegendItemProps {
-  unitSetting: 'metric' | 'imperial'
+  unitSetting: ConversionLegendMode
 }
 
 const ConversionLegendItem = ({ unitSetting }: ConversionLegendItemProps) => {
@@ -12,7 +13,12 @@ const ConversionLegendItem = ({ unitSetting }: ConversionLegendItemProps) => {
 
   const toUs = unitSetting === 'imperial'
   const sample = toUs ? 'oz' : 'g'
-  const label = t(toUs ? 'conversion.legendUs' : 'conversion.legendMetric')
+  const labelKey = {
+    metric: 'conversion.legendMetric',
+    imperial: 'conversion.legendUs',
+    recipe: 'conversion.fromRecipe',
+  }[unitSetting]
+  const label = t(labelKey)
 
   return (
     <View style={styles.legendItem}>

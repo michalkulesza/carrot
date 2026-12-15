@@ -3,7 +3,7 @@ import binascii
 import uuid
 from datetime import datetime
 
-from fastapi import APIRouter, Depends, HTTPException, Response
+from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from sqlalchemy import func, select
 from sqlalchemy.exc import IntegrityError
 from sqlalchemy.ext.asyncio import AsyncSession
@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from api.database import get_async_session
 from api.models import ImportJob, ImportJobCreate, ImportJobOut, ImportJobStatus
 from api.routes.context import get_active_household_id
+from api.showcase_limits import IMPORT_BUCKET, enforce_for_user
 from api.users import User, current_active_user
 from api.services.import_jobs import _ACTIVE_STATUSES, _creator_name, _event_for_job, _job_out
 
@@ -50,6 +51,7 @@ async def enqueue_import_job(
     user: User = Depends(current_active_user),
     session: AsyncSession = Depends(get_async_session),
     household_id: uuid.UUID = Depends(get_active_household_id),
+    request: Request = None,  # type: ignore[assignment]  # injected by FastAPI; optional for direct calls
 ) -> ImportJobOut:
     _validate_input(body)
     existing = await session.scalar(
@@ -70,6 +72,9 @@ async def enqueue_import_job(
     )
     if (active_count or 0) >= 20:
         raise HTTPException(status_code=429, detail="import_queue_full")
+    # After the idempotency replay above, so a repeated tap never consumes showcase quota twice.
+    if request is not None:
+        enforce_for_user(IMPORT_BUCKET, request, user)
 
     job = ImportJob(
         user_id=user.id,

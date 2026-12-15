@@ -1,6 +1,6 @@
 import uuid
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, BackgroundTasks, Depends, HTTPException
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -8,6 +8,7 @@ from api.broadcaster import broadcaster
 from api.database import get_async_session
 from api.models import Recipe, RecipeHouseholdsRequest, RecipeOut, recipe_households_table
 from api.routes.context import get_scope_key
+from api.services import push as push_svc
 from api.services.orphan_cleanup import delete_orphan_recipes
 from api.services.allergen_rechecks import ensure_allergen_checks
 from api.users import User, current_active_user
@@ -21,6 +22,7 @@ router = APIRouter()
 async def set_recipe_households(
     recipe_id: uuid.UUID,
     body: RecipeHouseholdsRequest,
+    background_tasks: BackgroundTasks,
     user: User = Depends(current_active_user),
     session: AsyncSession = Depends(get_async_session),
 ) -> RecipeOut:
@@ -50,6 +52,15 @@ async def set_recipe_households(
     await session.flush()
     await ensure_allergen_checks(session, [recipe_id])
     await session.commit()
+
+    newly_added = target_ids - current_household_ids
+    if newly_added:
+        background_tasks.add_task(
+            push_svc.notify_household_recipe_added_in_background,
+            actor_id=user.id,
+            household_ids=sorted(newly_added),
+            recipe_id=recipe_id,
+        )
 
     # Households the recipe left need the removal too, not just the ones it joined.
     for affected_household_id in current_household_ids | target_ids:

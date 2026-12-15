@@ -16,6 +16,7 @@ services:
       retries: 5
 
   api:
+    profiles: ["full"]
     build: ./services/api
     env_file: services/api/.env
     environment:
@@ -39,6 +40,8 @@ services:
       RENDERER_NAVIGATION_TIMEOUT_MS: ${RENDERER_NAVIGATION_TIMEOUT_MS:-15000}
       RENDERER_TOTAL_TIMEOUT_MS: ${RENDERER_TOTAL_TIMEOUT_MS:-25000}
       RENDERER_IDLE_MS: ${RENDERER_IDLE_MS:-1200}
+    ports:
+      - "127.0.0.1:8080:8080"
     mem_limit: 1200m
     cpus: 2
     pids_limit: 256
@@ -53,11 +56,16 @@ services:
 
   worker:
     build: ./services/api
-    command: ["uv", "run", "--no-sync", "python", "-m", "api.worker"]
+    command: ["uv", "run", "--no-sync", "watchfiles", "--filter", "python", "python -m api.worker", "src"]
     env_file: services/api/.env
     environment:
       DATABASE_URL: postgresql+asyncpg://platekeeper:platekeeper@db:5432/platekeeper
       RENDERER_URL: http://renderer:8080
+      WATCHFILES_FORCE_POLLING: "true"
+    volumes:
+      - ./services/api/src:/app/src
+      - ./services/api/scripts:/app/scripts
+    restart: unless-stopped
     depends_on:
       db:
         condition: service_healthy

@@ -13,6 +13,7 @@ from api.services.monitoring import report_service_failure
 from api.constants import ALLERGENS
 from api.services import allergen_substitutes
 from api.services.allergen_keys import analysis_text, flag_at
+from api.showcase_limits import AI_BUCKET, showcase_quota
 from api.users import User, current_active_user
 from api.services.recipe_queries import _recipe_filter
 
@@ -30,7 +31,7 @@ class SubstituteResponse(BaseModel):
     substitute: str
 
 
-@router.post("/{recipe_id}/substitutes", response_model=SubstituteResponse)
+@router.post("/{recipe_id}/substitutes", response_model=SubstituteResponse, dependencies=[Depends(showcase_quota(AI_BUCKET))])
 async def suggest_substitute(
     recipe_id: uuid.UUID,
     body: SubstituteRequest,

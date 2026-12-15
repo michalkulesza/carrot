@@ -1,9 +1,9 @@
-import { memo, useCallback, useMemo } from 'react'
-import { View } from 'react-native'
-import { MenuView, type MenuAction } from '@react-native-menu/menu'
+import { memo, useCallback, useRef } from 'react'
+import { Pressable, View } from 'react-native'
 import * as Haptics from 'expo-haptics'
 import { useTranslation } from 'react-i18next'
 import Avatar from '../../components/Avatar'
+import { menuIcons, ROW_MENU, useContextMenu } from '../../components/ContextMenu'
 import { AppText } from '../../components/ui'
 import { styles } from './styles'
 
@@ -16,43 +16,50 @@ export type RecipeMember = {
 
 const AVATAR_SIZE = 20
 
-const RecipeMemberRow = ({ members, onDeleteRecipe }: { members: RecipeMember[]; onDeleteRecipe: () => void }) => {
+interface MemberChipProps {
+  member: RecipeMember
+  onDeleteRecipe: () => void
+}
+
+const MemberChip = memo(({ member, onDeleteRecipe }: MemberChipProps) => {
   const { t } = useTranslation()
-  const actions = useMemo<MenuAction[]>(
-    () => [{ id: 'delete', title: t('common.delete'), image: 'trash', attributes: { destructive: true } }],
-    [t],
-  )
+  const { openMenu } = useContextMenu()
+  const anchorRef = useRef<View>(null)
 
-  const handleMenuAction = useCallback(
-    ({ nativeEvent }: { nativeEvent: { event: string } }) => {
-      if (nativeEvent.event === 'delete') onDeleteRecipe()
-    },
-    [onDeleteRecipe],
-  )
-
-  const handleOpenMenu = useCallback(() => void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light), [])
+  const handleLongPress = useCallback(() => {
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+    anchorRef.current?.measureInWindow((x, y, width, height) => {
+      openMenu({
+        anchor: { x, y, width, height },
+        ...ROW_MENU,
+        title: member.name,
+        items: [
+          { key: 'delete', label: t('common.delete'), icon: menuIcons.trash, destructive: true, onPress: onDeleteRecipe },
+        ],
+      })
+    })
+  }, [member.name, onDeleteRecipe, openMenu, t])
 
   return (
-    <>
-      {members.map((member) => (
-        <MenuView
-          key={member.id}
-          title={t('recipes.recipeActions')}
-          actions={actions}
-          shouldOpenOnLongPress
-          onOpenMenu={handleOpenMenu}
-          onPressAction={handleMenuAction}
-        >
-          <View style={styles.memberChip} accessible accessibilityLabel={member.name}>
-            <Avatar name={member.name} label={member.label} color={member.color} size={AVATAR_SIZE} />
-            <AppText variant="subtitle" tone="textSecondary" numberOfLines={1}>
-              {member.name}
-            </AppText>
-          </View>
-        </MenuView>
-      ))}
-    </>
+    <View ref={anchorRef} collapsable={false}>
+      <Pressable onLongPress={handleLongPress} accessibilityLabel={member.name}>
+        <View style={styles.memberChip}>
+          <Avatar name={member.name} label={member.label} color={member.color} size={AVATAR_SIZE} />
+          <AppText variant="subtitle" tone="textSecondary" numberOfLines={1}>
+            {member.name}
+          </AppText>
+        </View>
+      </Pressable>
+    </View>
   )
-}
+})
+
+const RecipeMemberRow = ({ members, onDeleteRecipe }: { members: RecipeMember[]; onDeleteRecipe: () => void }) => (
+  <>
+    {members.map((member) => (
+      <MemberChip key={member.id} member={member} onDeleteRecipe={onDeleteRecipe} />
+    ))}
+  </>
+)
 
 export default memo(RecipeMemberRow)

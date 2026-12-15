@@ -1,9 +1,12 @@
 import { Dimensions, StyleSheet } from "react-native";
 import { colors } from "../../theme/colors";
+import { EXPANDABLE_TRAILING_WIDTH } from "../../components/ui/Expandable";
+import { ICON_BUTTON_DEFAULT_SIZE } from "../../components/ui/IconButton";
 import { palette, paletteTones, radius, typography } from "../../theme";
 import {
   LINK_BUTTON_OFFSET,
   LINK_BUTTON_SIZE,
+  HEADER_PILL_HEIGHT,
   LINK_LEGEND_ICON_SIZE,
   READ_QUANTITY_WIDTH,
   SWAP_MARK_HEIGHT,
@@ -12,16 +15,12 @@ import {
 
 const { width: SCREEN_WIDTH } = Dimensions.get("window");
 
-const HERO_HEIGHT = Math.round(SCREEN_WIDTH * (3 / 4));
+export const HERO_HEIGHT = Math.round(SCREEN_WIDTH * (3 / 4));
 
 const SHEET_FIELD_HEIGHT = 50;
 
 export const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: colors.background },
-  heroImage: {
-    width: "100%",
-    height: HERO_HEIGHT,
-  },
   scroll: { flex: 1 },
   center: {
     flex: 1,
@@ -48,36 +47,31 @@ export const styles = StyleSheet.create({
   },
   changePhotoText: { fontSize: 14, lineHeight: 19, fontWeight: "600", color: palette.ink },
   editStatusPill: {
-    height: 30,
-    paddingHorizontal: 12,
-    borderRadius: 15,
+    paddingVertical: 4,
+    paddingHorizontal: 14,
+    borderRadius: radius.round,
     alignItems: "center",
     justifyContent: "center",
+    backgroundColor: palette.action,
   },
-  editStatusText: { fontSize: 13, lineHeight: 18, fontWeight: "600" },
+  editStatusTitle: { fontSize: 13, lineHeight: 16, fontWeight: "700", color: palette.onAction },
+  editStatusSubtitle: { fontSize: 11, lineHeight: 14, fontWeight: "600", color: palette.onAction, opacity: 0.85 },
   editInput: { padding: 0, color: palette.ink },
-  editTitleColumn: { gap: 6 },
   editTitleInput: { ...typography.recipeTitle },
   editGroupNameInput: { ...typography.groupTitle, flex: 1 },
-  editStatsCard: {
-    flexDirection: "row",
-    paddingVertical: 12,
-    paddingHorizontal: 4,
-    borderRadius: radius.card,
-    backgroundColor: palette.card,
-  },
-  editStatsCell: { flex: 1, alignItems: "center", paddingHorizontal: 4 },
-  editStatsCellDivider: { borderLeftWidth: StyleSheet.hairlineWidth, borderLeftColor: palette.dividerStrong },
-  editStatsInput: { alignSelf: "stretch", textAlign: "center", ...typography.cardTitle },
-  editStatsLabel: { marginTop: 2 },
-  editIngredientCol: { width: 18, paddingTop: 4, alignItems: "flex-end" },
+  editStatInput: { alignSelf: "stretch", textAlign: "center", ...typography.cardTitle, ...typography.tabularNums },
+  // Edit rows reuse the read row styles (readIngredient*, ingredientName, stepText...) so both modes lay out identically.
+  ingredientQuantityInvalid: { color: palette.error },
+  // The row chevron is pinned to the row's right edge (its divider end). Edit row bodies reserve space for it.
+  editRowChevron: { position: "absolute", right: 0, top: 0, bottom: 0, width: 12, alignItems: "center", justifyContent: "center" },
+  editGroupHeaderInset: { paddingRight: EXPANDABLE_TRAILING_WIDTH },
+  // Same footprint as the favourite button, so the title wraps at the read-mode width.
+  favouriteSpacer: { width: ICON_BUTTON_DEFAULT_SIZE },
   editIngredientPlaceholder: { color: palette.textTertiary },
   editAddRow: { paddingTop: 12, paddingBottom: 8, alignSelf: "flex-start" },
   editAddRowText: { ...typography.button, color: palette.actionText },
   editStepCircle: { backgroundColor: palette.ink },
-  editStepBody: { flex: 1, minWidth: 0, flexDirection: "row", alignItems: "flex-start", columnGap: 12, minHeight: 34 },
-  editStepText: { flex: 1, ...typography.bodyLarge, lineHeight: 25, color: palette.ink, paddingTop: 4 },
-  editStepPencil: { marginTop: 9 },
+  editStepGhostTimer: { opacity: 0.4 },
   addStepRow: { flexDirection: "row", alignItems: "center", columnGap: 14, paddingBottom: 8 },
   addStepCircle: {
     width: 34,
@@ -133,6 +127,10 @@ export const styles = StyleSheet.create({
     ...typography.bodyLarge,
   },
   editSheetInputFocused: { borderColor: palette.action },
+  editSheetInputInvalid: { borderColor: palette.error },
+  editSheetQtyHint: { ...typography.caption, color: palette.error },
+  // No leading slot (that is for the ≈ / spinner), so the ? sits centred with the same margin on both sides.
+  displaysAsInvalidChip: { opacity: 0.6, gap: 0, paddingHorizontal: 9 },
   editSheetQtyInput: { width: 96, textAlign: "center", fontWeight: "700" },
   editSheetNameInput: { flex: 1, height: undefined, minHeight: SHEET_FIELD_HEIGHT, paddingTop: 13, paddingBottom: 13 },
   editSheetStepInput: {
@@ -145,8 +143,33 @@ export const styles = StyleSheet.create({
   editSheetRow: { flexDirection: "row", alignItems: "flex-start", gap: 10 },
   unitChipScroll: { flexGrow: 0 },
   unitChipRow: { gap: 6 },
+  fractionChipRow: { flexDirection: "row", gap: 6 },
   unitChip: { height: 38, justifyContent: "center", paddingHorizontal: 14, borderRadius: radius.control },
   unitChipText: { fontSize: 15, lineHeight: 20, fontWeight: "600" },
+  displaysAsBlock: { gap: 6 },
+  displaysAsLine: { flexDirection: "row", alignItems: "center", gap: 8, minHeight: 26 },
+  displaysAsChip: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 3,
+    minHeight: 26,
+    paddingVertical: 2,
+    paddingHorizontal: 7,
+    borderRadius: radius.chipThumb,
+    borderWidth: 1,
+    borderColor: palette.actionTrack,
+    backgroundColor: palette.control,
+  },
+  displaysAsChipText: { ...typography.cardTitle, ...typography.tabularNums, color: palette.ink },
+  displaysAsSpinner: { width: 12, height: 12, alignItems: "center", justifyContent: "center" },
+  displaysAsSpinnerIndicator: { transform: [{ scale: 0.6 }] },
+  displaysAsApprox: { ...typography.cardTitle, fontWeight: "700", color: palette.approxMark },
+  displaysAsText: { ...typography.cardTitle, ...typography.tabularNums, color: palette.ink },
+  displaysAsName: { ...typography.cardTitle, flexShrink: 1, color: palette.ink },
+  recipeConversionRow: { flexDirection: "row", alignItems: "center", gap: 6, minHeight: 32 },
+  recipeConversionText: { ...typography.meta, ...typography.tabularNums, flexShrink: 1, color: palette.textTertiary },
+  recipeConversionRemove: { width: 32, height: 32, alignItems: "center", justifyContent: "center" },
+  displaysAsStatus: { ...typography.cardTitle, color: palette.textTertiary },
   aisleLabel: { ...typography.caption, color: palette.textTertiary, letterSpacing: 0.5 },
   aisleChips: { flexDirection: "row", flexWrap: "wrap", gap: 6 },
   aisleChip: { height: 34, justifyContent: "center", paddingHorizontal: 12, borderRadius: 12 },
@@ -169,6 +192,7 @@ export const styles = StyleSheet.create({
   issueText: { flex: 1 },
   raised: { zIndex: 1 },
   servesBlock: { gap: 8 },
+  servesCookFill: { flex: 1 },
   servesRow: { flexDirection: "row", alignItems: "center", gap: 10 },
   prefsRow: {
     flexDirection: "row",
@@ -231,15 +255,12 @@ export const styles = StyleSheet.create({
   aiLegend: { flexDirection: "row", alignItems: "center", gap: 6 },
   aiLegendText: { flexShrink: 1, fontSize: 13, lineHeight: 18, color: palette.textSecondary },
   groupCard: { marginTop: 16, marginHorizontal: 16, paddingTop: 16, paddingHorizontal: 16, paddingBottom: 6, overflow: "visible" },
-  groupCardEdit: { marginHorizontal: 20 },
   groupCardCollapsed: { paddingBottom: 10 },
   groupHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "baseline", gap: 12, paddingBottom: 6 },
   groupBody: { borderTopWidth: 1, borderTopColor: palette.dividerCard },
   groupTitle: { flexShrink: 1 },
   readIngredientRow: { flexDirection: "row", alignItems: "flex-start", minHeight: 46 },
-  ingredientRow: { flexDirection: "row", alignItems: "flex-start", minHeight: 48, paddingVertical: 11 },
   ingredientRowDivider: { borderBottomWidth: StyleSheet.hairlineWidth, borderBottomColor: palette.dividerCard },
-  ingredientQuantity: { ...typography.cardTitle, ...typography.tabularNums, width: 86, color: palette.ink },
   readIngredientLeading: { alignSelf: "stretch", paddingTop: 12 },
   readIngredientCheckbox: { position: "absolute", left: 0, top: 11, opacity: 0, transform: [{ scale: 0.6 }] },
   readIngredientQuantity: { ...typography.cardTitle, ...typography.tabularNums, width: READ_QUANTITY_WIDTH, color: palette.ink },
@@ -256,14 +277,13 @@ export const styles = StyleSheet.create({
   grocerySelectionCountText: { ...typography.tileMeta, ...typography.tabularNums, color: palette.textSecondary },
   linkLegendItem: { flexShrink: 1, flexDirection: "row", alignItems: "center", gap: 6 },
   linkLegendLabel: { ...typography.tileMeta, flexShrink: 1, color: palette.textSecondary },
-  ingredientBody: { flex: 1, minWidth: 0, minHeight: 26, justifyContent: "center", gap: 3 },
   ingredientName: { ...typography.bodyLarge, color: palette.ink },
   headerPill: {
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: 6,
-    height: 36,
+    height: HEADER_PILL_HEIGHT,
     paddingHorizontal: 12,
     borderRadius: 12,
   },

@@ -1,16 +1,27 @@
-import { useCallback, useMemo, type ReactNode, type Ref } from 'react'
-import {
+import { useCallback, useId, useMemo, type ReactNode, type Ref } from 'react'
+import BottomSheet, {
   BottomSheetBackdrop,
   BottomSheetModal,
+  useBottomSheetModalInternal,
   useBottomSheetTimingConfigs,
   type BottomSheetBackdropProps,
   type BottomSheetBackgroundProps,
   type BottomSheetModalProps,
+  type BottomSheetProps,
 } from '@gorhom/bottom-sheet'
-import { StyleSheet, View } from 'react-native'
-import Animated, { Extrapolation, interpolate, useAnimatedStyle } from 'react-native-reanimated'
+import { Portal } from '@gorhom/portal'
+import { useTranslation } from 'react-i18next'
+import { Pressable, StyleSheet, View, type StyleProp, type ViewProps, type ViewStyle } from 'react-native'
+import Animated, {
+  Extrapolation,
+  interpolate,
+  useAnimatedProps,
+  useAnimatedStyle,
+  type SharedValue,
+} from 'react-native-reanimated'
 import { palette, sheetInset, sheetTiming } from '../../theme'
 import { useSheetCornerRadius } from './useSheetCornerRadius'
+import type { PresentableSheet } from './usePresentableSheet'
 
 const HANDLE_WIDTH = 40
 const HANDLE_HEIGHT = 5
@@ -55,12 +66,10 @@ const renderSheetBackdrop = (props: BottomSheetBackdropProps) => (
   />
 )
 
-type AppSheetProps = Omit<BottomSheetModalProps, 'children'> & { children: ReactNode; ref?: Ref<BottomSheetModal> }
-
-export const AppSheet = ({ ref, style, children, ...props }: AppSheetProps) => {
-  const mergedStyle = useMemo(() => [sheetStyles.inset, style], [style])
+const useSheetChrome = (style: BottomSheetProps['style']) => {
   const cornerRadius = useSheetCornerRadius()
   const animationConfigs = useBottomSheetTimingConfigs(sheetTiming)
+  const mergedStyle = useMemo(() => [sheetStyles.inset, style], [style])
   const contentClipStyle = useMemo(
     () => [sheetStyles.contentClip, { borderBottomLeftRadius: cornerRadius, borderBottomRightRadius: cornerRadius }],
     [cornerRadius],
@@ -70,20 +79,95 @@ export const AppSheet = ({ ref, style, children, ...props }: AppSheetProps) => {
     [cornerRadius],
   )
 
+  const chrome = {
+    animationConfigs,
+    detached: true,
+    bottomInset: sheetInset,
+    style: mergedStyle,
+    enablePanDownToClose: true,
+    backgroundComponent: renderBackground,
+    handleIndicatorStyle: sheetStyles.handle,
+  }
+
+  return { chrome, contentClipStyle }
+}
+
+type AppSheetProps = Omit<BottomSheetModalProps, 'children'> & { children: ReactNode; ref?: Ref<BottomSheetModal> }
+
+export const AppSheet = ({ ref, style, children, ...props }: AppSheetProps) => {
+  const { chrome, contentClipStyle } = useSheetChrome(style)
+
   return (
-    <BottomSheetModal
-      animationConfigs={animationConfigs}
-      {...props}
-      ref={ref}
-      detached
-      bottomInset={sheetInset}
-      style={mergedStyle}
-      enablePanDownToClose
-      backdropComponent={renderSheetBackdrop}
-      backgroundComponent={renderBackground}
-      handleIndicatorStyle={sheetStyles.handle}
-    >
+    <BottomSheetModal {...chrome} {...props} ref={ref} backdropComponent={renderSheetBackdrop}>
       <View style={contentClipStyle}>{children}</View>
     </BottomSheetModal>
+  )
+}
+
+type PersistentSheetBackdropProps = BottomSheetBackdropProps & { targetIndex: SharedValue<number>; onPress: () => void }
+
+// Touchable only while the sheet is meant to be open, so a tap during its slide-out reaches whatever is behind.
+// pointerEvents follows targetIndex on the UI thread (no JS round trip), and a tap that still slips through after the
+// target closed is ignored rather than turned into a second close.
+const PersistentSheetBackdrop = ({ style, animatedIndex, targetIndex, onPress }: PersistentSheetBackdropProps) => {
+  const { t } = useTranslation()
+  const opacityStyle = useAnimatedStyle(() => ({
+    opacity: interpolate(animatedIndex.value, [-1, 0], [0, 1], Extrapolation.CLAMP),
+  }))
+  const touchableProps = useAnimatedProps<ViewProps>(() => ({
+    pointerEvents: targetIndex.value >= 0 ? 'auto' : 'none',
+  }))
+  const containerStyle = useMemo(() => [style, sheetStyles.backdrop, opacityStyle], [style, opacityStyle])
+  const handlePress = useCallback(() => {
+    if (targetIndex.value >= 0) onPress()
+  }, [targetIndex, onPress])
+
+  return (
+    <Animated.View animatedProps={touchableProps} style={containerStyle}>
+      <Pressable
+        style={StyleSheet.absoluteFill}
+        onPress={handlePress}
+        accessibilityRole="button"
+        accessibilityLabel={t('common.close')}
+      />
+    </Animated.View>
+  )
+}
+
+type PersistentSheetProps = Omit<
+  BottomSheetProps,
+  'ref' | 'index' | 'animatedIndex' | 'animateOnMount' | 'onAnimate' | 'backdropComponent' | 'children' | 'style'
+> & { sheet: PresentableSheet; children: ReactNode; style?: StyleProp<ViewStyle> }
+
+// A plain BottomSheet teleported into the modal provider's host, so it looks like an AppSheet but isn't in gorhom's
+// modal queue (see usePresentableSheet).
+export const PersistentSheet = ({ sheet, style, children, ...props }: PersistentSheetProps) => {
+  const { hostName, containerLayoutState } = useBottomSheetModalInternal()
+  const portalName = useId()
+  const { chrome, contentClipStyle } = useSheetChrome(style)
+  const { targetIndex, close } = sheet
+  const renderBackdrop = useCallback(
+    (backdropProps: BottomSheetBackdropProps) => (
+      <PersistentSheetBackdrop {...backdropProps} targetIndex={targetIndex} onPress={close} />
+    ),
+    [targetIndex, close],
+  )
+
+  if (!sheet.mounted) return null
+
+  return (
+    <Portal name={portalName} hostName={hostName}>
+      <BottomSheet
+        ref={sheet.ref}
+        {...chrome}
+        {...props}
+        {...sheet.sheetProps}
+        containerLayoutState={containerLayoutState}
+        $modal
+        backdropComponent={renderBackdrop}
+      >
+        <View style={contentClipStyle}>{children}</View>
+      </BottomSheet>
+    </Portal>
   )
 }

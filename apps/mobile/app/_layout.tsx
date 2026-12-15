@@ -15,6 +15,7 @@ import HeaderTitle from '../src/components/HeaderTitle'
 import { colors } from '../src/theme/colors'
 import { resolveSheetCornerRadius } from '../src/components/ui/useSheetCornerRadius'
 import { DialogProvider } from '../src/context/DialogContext'
+import { ContextMenuProvider } from '../src/components/ContextMenu'
 import { useResolvedColorScheme } from '../src/context/ColorSchemeContext'
 
 const sentryEnvironment = __DEV__ ? 'development' : 'production'
@@ -38,9 +39,11 @@ import type { ImportJob } from '@carrot/shared/types'
 import { AuthProvider, useAuth } from '../src/context/AuthContext'
 import { usePushRegistration } from '../src/hooks/usePushRegistration'
 import { useDrainPendingShareImports } from '../src/hooks/useDrainPendingShareImports'
+import { useAppQuickActions } from '../src/hooks/useAppQuickActions'
 import { useNotificationReconcile } from '../src/hooks/useNotificationReconcile'
 import { dismissPresentedByCollapseId } from '../src/lib/presentedNotifications'
 import { getNotificationDestination } from '../src/lib/notificationDestination'
+import { getNotificationData } from '../src/lib/notificationData'
 import { TimerProvider } from '../src/context/TimerContext'
 import { HouseholdProvider } from '../src/context/HouseholdContext'
 import { ColorSchemeProvider, useAppLaunch } from '../src/context/ColorSchemeContext'
@@ -49,6 +52,7 @@ import { mobileClient } from '../src/api/client'
 import { configureGoogleSignin } from '../src/utils/googleAuth'
 import { initAnalytics } from '../src/lib/analytics'
 import AnalyticsConsentPrompt from '../src/components/AnalyticsConsentPrompt'
+import OfflineIndicator from '../src/components/OfflineIndicator'
 
 configureGoogleSignin()
 initAnalytics()
@@ -225,13 +229,15 @@ function RootLayoutNav() {
   )
   usePushRegistration(user?.id)
   useDrainPendingShareImports()
+  useAppQuickActions()
 
   useEffect(() => {
     const handleResponse = (response: Notifications.NotificationResponse) => {
-      const { identifier, content } = response.notification.request
+      const { request } = response.notification
+      const { identifier } = request
       if (handledNotificationResponseIdsRef.current.has(identifier)) return
 
-      const destination = getNotificationDestination(content.data as Record<string, unknown> | undefined)
+      const destination = getNotificationDestination(getNotificationData(request))
       if (!destination) return
 
       handledNotificationResponseIdsRef.current.add(identifier)
@@ -239,8 +245,8 @@ function RootLayoutNav() {
     }
 
     const receivedSub = Notifications.addNotificationReceivedListener((notification) => {
-      const data = notification.request.content.data as Record<string, unknown> | undefined
-      if (data?.type === 'recipe_imported') void qc.invalidateQueries()
+      const data = getNotificationData(notification.request)
+      if (data?.type === 'recipe_imported' || data?.type === 'household_recipe_added') void qc.invalidateQueries()
     })
     const responseSub = Notifications.addNotificationResponseReceivedListener(handleResponse)
 
@@ -327,6 +333,7 @@ function RootLayoutNav() {
         <Stack.Screen name="household/[id]" options={detailScreenOptions} />
         <Stack.Screen name="bug-report" options={bugReportScreenOptions} />
       </Stack>
+      <OfflineIndicator />
       {loading && (
         <View style={styles.loadingOverlay}>
           <ActivityIndicator size="large" />
@@ -383,9 +390,11 @@ const RootLayout = () => {
                 <ApiClientProvider client={mobileClient}>
                   <AuthProvider>
                     <DialogProvider>
-                      <AppStartupGate>
-                        <AuthenticatedApp />
-                      </AppStartupGate>
+                      <ContextMenuProvider>
+                        <AppStartupGate>
+                          <AuthenticatedApp />
+                        </AppStartupGate>
+                      </ContextMenuProvider>
                     </DialogProvider>
                   </AuthProvider>
                 </ApiClientProvider>

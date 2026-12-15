@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import type { MutableRefObject } from 'react'
-import { AccessibilityInfo, ActionSheetIOS, Alert } from 'react-native'
+import { AccessibilityInfo, Alert } from 'react-native'
 import { useTranslation } from 'react-i18next'
+import { menuIcons, useContextMenu, type ContextMenuAnchor } from '../../components/ContextMenu'
 import { mediumHaptic, successHaptic } from '../../components/ui/haptics'
 import { CLEAR_MUTATION_DELAY_MS } from './motion'
 
@@ -21,6 +22,7 @@ export const useClearDone = ({
   clearCompleted,
 }: UseClearDoneParams) => {
   const { t } = useTranslation()
+  const { openMenu } = useContextMenu()
   const [clearing, setClearing] = useState(false)
   const clearPendingRef = useRef(false)
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
@@ -43,8 +45,8 @@ export const useClearDone = ({
     clearCompleted(undefined, { onSuccess: handleSuccess, onError: handleError, onSettled: handleSettled })
   }, [clearCompleted, t])
 
-  const handleConfirm = useCallback((index: number) => {
-    if (index !== 0 || clearPendingRef.current) return
+  const handleConfirm = useCallback(() => {
+    if (clearPendingRef.current) return
 
     clearPendingRef.current = true
     mediumHaptic()
@@ -58,19 +60,24 @@ export const useClearDone = ({
     timerRef.current = setTimeout(() => runClear(completedCount), CLEAR_MUTATION_DELAY_MS)
   }, [completedCount, hasVisibleCompleted, instant, runClear])
 
-  const handleClear = useCallback(() => {
+  const handleClear = useCallback((anchor?: ContextMenuAnchor) => {
     if (dragActiveRef.current || clearPendingRef.current) return
 
-    ActionSheetIOS.showActionSheetWithOptions(
-      {
-        title: t('shoppingList.clearDoneConfirm', { count: completedCount }),
-        options: [t('shoppingList.clearCompleted'), t('common.cancel')],
-        destructiveButtonIndex: 0,
-        cancelButtonIndex: 1,
-      },
-      handleConfirm,
-    )
-  }, [completedCount, dragActiveRef, handleConfirm, t])
+    openMenu({
+      anchor,
+      title: t('shoppingList.clearDoneConfirm', { count: completedCount }),
+      message: t('shoppingList.clearDoneMessage'),
+      items: [
+        {
+          key: 'clear-done',
+          label: t('shoppingList.clearCompleted'),
+          icon: menuIcons.trash,
+          destructive: true,
+          onPress: handleConfirm,
+        },
+      ],
+    })
+  }, [completedCount, dragActiveRef, handleConfirm, openMenu, t])
 
   return { clearing, handleClear }
 }

@@ -11,12 +11,14 @@ from PIL import Image
 from api.config import settings
 from api.routes import proxy
 from api.services import r2
+from api.services.extraction_v2.sources import is_safe_http_url
 from api.services.image_fetch import ImageProbe
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 import backfill_small_thumbnails  # noqa: E402
 
 URL = "https://cdn.example/photo.jpg"
+NAME = "0b6f4f5e-8c1a-4d2b-9e3f-1a2b3c4d5e6f"
 
 
 def _jpeg(width: int, height: int = 100) -> bytes:
@@ -60,10 +62,10 @@ def test_upload_image_never_upscales(s3) -> None:
 def test_delete_image_removes_small_variant_even_if_missing(s3) -> None:
     s3.delete_object.side_effect = [None, Exception("NoSuchKey")]
 
-    r2.delete_image("https://images.example/thumbnails/r/a.jpg")
+    r2.delete_image(f"https://images.example/thumbnails/r/{NAME}.jpg")
 
     keys = [c.kwargs["Key"] for c in s3.delete_object.call_args_list]
-    assert keys == ["thumbnails/r/a.jpg", "thumbnails/r/a_sm.jpg"]
+    assert keys == [f"thumbnails/r/{NAME}.jpg", f"thumbnails/r/{NAME}_sm.jpg"]
 
 
 @pytest.fixture
@@ -77,7 +79,11 @@ def source(monkeypatch):
         state["stream_fetches"] += 1
         return httpx.Response(200, content=state["body"], headers={"content-type": "image/jpeg"})
 
+    async def resolves_public(url):
+        return is_safe_http_url(url)
+
     real = httpx.AsyncClient
+    monkeypatch.setattr(proxy, "is_safe_public_destination", resolves_public)
     monkeypatch.setattr(proxy, "probe_image", probe)
     monkeypatch.setattr(proxy.httpx, "AsyncClient", lambda **kw: real(transport=httpx.MockTransport(handler), **{**kw, "proxy": None}))
     return state

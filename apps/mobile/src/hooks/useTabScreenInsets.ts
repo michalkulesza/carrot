@@ -5,7 +5,7 @@ import { initialWindowMetrics, useSafeAreaInsets } from 'react-native-safe-area-
 
 // The tab is mounted off-screen at launch: useHeaderHeight is still an estimate there (97.7pt vs 113pt on iOS 26) and the
 // screen's safe area only gains the tab bar once shown, so both edges come from the window's fixed insets instead.
-const NAV_BAR_HEIGHT = Number.parseInt(String(Platform.Version), 10) >= 26 ? 54 : 44
+export const NAV_BAR_HEIGHT = Number.parseInt(String(Platform.Version), 10) >= 26 ? 54 : 44
 const TAB_BAR_HEIGHT = 49
 
 export const useTabScreenInsets = () => {

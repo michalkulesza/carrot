@@ -82,6 +82,8 @@
     "recipeChangedTitle": "La receta ha cambiado",
     "recipeChangedMessage": "Otra persona cambió esta receta mientras la editabas. Recarga para ver la última versión o conserva tu borrador.",
     "reload": "Recargar",
+    "unsavedChangesDiscardedTitle": "Cambios sin guardar descartados",
+    "unsavedChangesDiscardedMessage": "La receta fue modificada por otra persona, así que no se pudieron restaurar tus cambios sin guardar.",
     "recipeRemovedTitle": "Receta no disponible",
     "recipeRemovedMessage": "Esta receta fue eliminada o quitada de tu hogar.",
     "searchPlaceholder": "Buscar recetas…",
@@ -229,6 +231,7 @@
     "byCreator": "por @{{handle}}",
     "addedByName": "añadida por {{name}}",
     "favouriteShort": "Favorito",
+    "editing": "Editando",
     "editingBadge": "Editando",
     "editRecipe": "Editar receta",
     "noChangesYet": "Sin cambios todavía",
@@ -302,6 +305,16 @@
     "editStep": "Editar paso",
     "qtyPlaceholder": "Cant.",
     "shoppingAisle": "Pasillo",
+    "edit": {
+      "originalUnits": "Unidades originales",
+      "displaysAs": "Se muestra como",
+      "converting": "Convirtiendo…",
+      "cantConvert": "No se puede convertir",
+      "invalidQuantity": "Usa un número como 1, 0,5, 1/2 o 1 1/2",
+      "addFraction": "Añadir fracción {{fraction}}",
+      "fromRecipe": "De la receta",
+      "removeRecipeConversion": "Quitar la conversión de la receta"
+    },
     "notesEmptyTitle": "Aún no hay notas",
     "notesEmptyHint": "Solo tu hogar las ve",
     "notePlaceholderOpen": "Ajustes, cambios, lo que opinaron los niños…",
@@ -378,6 +391,10 @@
     "moveToHeading": "Mover a",
     "bulkMoveButton": "Mover"
   },
+  "quickActions": {
+    "shoppingList": "Lista de la compra",
+    "mealPlan": "Plan de comidas"
+  },
   "nav": {
     "recipes": "Recetas",
     "home": "Inicio",
@@ -440,6 +457,10 @@
     "codeInvalid": "Código no válido. Inténtalo de nuevo.",
     "codeExpired": "Este código ha caducado. Solicita uno nuevo.",
     "codeTooManyAttempts": "Demasiados intentos. Solicita un nuevo código.",
+    "rateLimited": "Demasiados intentos. Inténtalo de nuevo más tarde.",
+    "rateLimitedSeconds": "Demasiados intentos. Inténtalo de nuevo en {{count}} s.",
+    "rateLimitedMinutes": "Demasiados intentos. Inténtalo de nuevo en {{count}} min.",
+    "rateLimitedHours": "Demasiados intentos. Inténtalo de nuevo en {{count}} h.",
     "notVerifiedError": "Por favor verifica tu correo antes de iniciar sesión.",
     "loginFailed": "Error al iniciar sesión.",
     "emailRequired": "El correo electrónico es obligatorio",
@@ -636,6 +657,7 @@
     "inviteCode": "Código de invitación",
     "codeCopied": "Código copiado",
     "regenerate": "Regenerar",
+    "regenerateHint": "El código anterior dejará de funcionar",
     "recipesLabel": "Recetas",
     "ingredientsLabel": "Ingredientes",
     "avgKcal": "Kcal prom.",
@@ -736,7 +758,10 @@
     "categoryPosition": "Posición {{position}} de {{total}}",
     "privacy": "Privacidad",
     "shareUsageData": "Compartir datos de uso anónimos",
-    "shareUsageDataDesc": "Ayuda a mejorar Carrot. No se envía correo, nombre ni contenido de recetas."
+    "shareUsageDataDesc": "Ayuda a mejorar Carrot. No se envía correo, nombre ni contenido de recetas.",
+    "notifications": "Notificaciones",
+    "householdNotifications": "Notificaciones de miembros del hogar",
+    "householdNotificationsDesc": "Cuando alguien añade una receta a un hogar compartido"
   },
   "allergens": {
     "gluten": "Cereales con gluten",
@@ -823,7 +848,8 @@
     "prevMonth": "Mes anterior",
     "moveTo": "Mover a…",
     "moveFailed": "No se pudo mover el plato. Inténtalo de nuevo.",
-    "dragHint": "Toca dos veces y mantén presionado, luego arrastra para mover este plato a otro día.",
+    "dragHint": "Toca para abrir la receta. Mantén presionado para ver las opciones. Mantén presionado y arrastra para mover este plato a otro día.",
+    "dishOptions": "Opciones",
     "addToDay": "Añadir a {{day}}",
     "dishSearchPlaceholder": "Busca recetas o escribe una comida rápida",
     "addQuickMeal": "Añadir «{{text}}»",
@@ -1080,6 +1106,7 @@
     "clearDoneConfirm_one": "¿Borrar {{count}} artículo hecho?",
     "clearDoneConfirm_many": "¿Borrar {{count}} artículos hechos?",
     "clearDoneConfirm_other": "¿Borrar {{count}} artículos hechos?",
+    "clearDoneMessage": "Los artículos marcados salen de la lista para todos.",
     "changeNotSaved": "No se pudo guardar el cambio. Revisa tu conexión e inténtalo de nuevo.",
     "editItemHint": "Edita el artículo"
   },
@@ -1249,6 +1276,7 @@
     "yesterday": "Ayer",
     "minutesShort": "{{count}} min",
     "jumpBackIn": "Retomar",
+    "hideJumpBack": "Ocultar",
     "cookModeKicker": "Modo cocina",
     "lastViewed": "Visto por última vez",
     "resume": "Reanudar",
@@ -1464,7 +1492,8 @@
     "a11yOriginal": "Cantidad original {{original}}, toca para ver detalles",
     "showOriginal": "Mostrar unidades originales",
     "showConverted": "Mostrar unidades convertidas",
-    "sheetLabel": "Cantidad convertida"
+    "sheetLabel": "Cantidad convertida",
+    "fromRecipe": "De la receta"
   },
   "search": {
     "placeholder": "Busca o describe un plato… «rápido, sin lácteos»",
@@ -1492,9 +1521,7 @@
         "cocinar.",
         "compartir."
       ],
-      "getStarted": "Empezar",
-      "haveAccount": "¿Ya tienes una cuenta?",
-      "signIn": "Iniciar sesión"
+      "getStarted": "Empezar"
     },
     "welcome": {
       "title": "Todas las recetas que te gustan, en un solo lugar",
@@ -1543,6 +1570,14 @@
       "start": "Empezar a cocinar",
       "notifications": "Activar notificaciones del plan de comidas"
     }
+  },
+  "offline": {
+    "indicator": "Sin conexión",
+    "syncing_one": "De nuevo en línea · Sincronizando {{count}} cambio",
+    "syncing_many": "De nuevo en línea · Sincronizando {{count}} cambios",
+    "syncing_other": "De nuevo en línea · Sincronizando {{count}} cambios",
+    "syncingUnknown": "De nuevo en línea · Sincronizando…",
+    "synced": "Todo sincronizado"
   },
   "account": {
     "units": "Unidades",

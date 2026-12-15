@@ -28,7 +28,7 @@ def test_milk_converts_to_ml_with_volume_entry():
     assert line == "235 ml milk"
     assert entry == {
         "original_qty": 1.0, "original_unit": "cup", "converted_qty": 235.0,
-        "converted_unit": "ml", "kind": "volume", "cup_ml": 236.6,
+        "converted_unit": "ml", "kind": "volume", "cup_ml": 236.6, "source": "converter",
     }
 
 
@@ -118,6 +118,47 @@ def test_stated_metric_equivalent_is_used_without_a_table_lookup():
     assert line == "125 g flour" and entry["kind"] == "density" and entry["converted_unit"] == "g"
 
 
+def test_consistent_stated_ml_is_kept_and_bracket_dropped():
+    line, entry = metric("1/4 cup (60ml) mirin", conversions={})
+    assert line == "60 ml mirin"
+    assert (entry["converted_qty"], entry["converted_unit"], entry["kind"]) == (60.0, "ml", "volume")
+    assert metric("1 cup (250 ml) milk", conversions={})[0] == "250 ml milk"
+    assert metric("1 cup (240 ml) milk", cup_ml=AU, conversions={})[0] == "240 ml milk"
+
+
+@pytest.mark.parametrize("line,cup_ml,expected,qty", [
+    ("1/3 cup (60ml) mirin", Decimal("236.6"), "80 ml mirin", 80.0),
+    ("1/20 cup (60ml) mirin", Decimal("236.6"), "12 ml mirin", 12.0),
+    ("1 cup (60ml) mirin", AU, "250 ml mirin", 250.0),
+    ("1 1/4 cups (240 ml) mirin", Decimal("236.6"), "295 ml mirin", 295.0),
+])
+def test_stale_stated_ml_is_recomputed_from_cups(line, cup_ml, expected, qty):
+    result, entry = metric(line, cup_ml=cup_ml, conversions={})
+    assert result == expected
+    assert (entry["converted_qty"], entry["converted_unit"], entry["kind"]) == (qty, "ml", "volume")
+
+
+def test_stated_grams_validated_only_with_a_density():
+    assert metric("1 cup (200 g) sugar")[0] == "200 g sugar"
+    assert metric("1 cup (190 g) sugar")[0] == "190 g sugar"
+    line, entry = metric("1 cup (125 g) sugar")
+    assert line == "200 g sugar" and entry["kind"] == "density" and entry["converted_unit"] == "g"
+    assert metric("2 cups (125 g) sugar")[0] == "400 g sugar"
+    assert metric("2 cups (125 g) quinoa")[0] == "125 g quinoa"
+    assert metric("2 cups (125 g) milk")[0] == "125 g milk"
+
+
+def test_converted_line_keeps_prefix_and_suffix_and_drops_bracket():
+    assert metric("about 1/3 cup (60 ml) mirin, divided", conversions={})[0] == "about 80 ml mirin, divided"
+
+
+def test_imperial_drops_only_a_stale_ml_bracket():
+    imperial = lambda line: convert_ingredient_with_metadata(line, "imperial", CONVERSIONS)
+    assert imperial("1/3 cup (60ml) mirin") == ("1/3 cup mirin", None)
+    assert imperial("1/4 cup (60ml) mirin") == ("1/4 cup (60ml) mirin", None)
+    assert imperial("1/3 cup (60 g) mirin") == ("1/3 cup (60 g) mirin", None)
+
+
 def test_unknown_ingredient_and_ranges_stay_as_written():
     assert metric("1 cup quinoa") == ("1 cup quinoa", None)
     assert metric("1-2 cups milk") == ("1-2 cups milk", None)
@@ -137,7 +178,7 @@ def test_existing_conversions_carry_metadata_matching_the_line():
     assert line == "226.8 g butter"
     assert entry == {
         "original_qty": 8.0, "original_unit": "oz", "converted_qty": 226.8,
-        "converted_unit": "g", "kind": "weight", "cup_ml": None,
+        "converted_unit": "g", "kind": "weight", "cup_ml": None, "source": "converter",
     }
 
     line, entry = convert_ingredient_with_metadata("100 g sugar", "imperial")
@@ -277,7 +318,7 @@ def save_component(ingredients, **extra):
     return SaveComponent(name="", yield_note="", ingredients=ingredients, steps=[], **extra)
 
 
-def test_save_keeps_stored_metadata_only_while_ingredients_are_unchanged():
+def test_save_keeps_stored_metadata_for_unchanged_lines_and_reconverts_edited_ones():
     entry = {"original_qty": 1.0, "original_unit": "cup", "converted_qty": 235.0,
              "converted_unit": "ml", "kind": "volume", "cup_ml": 236.6}
     stored = [{
@@ -293,12 +334,14 @@ def test_save_keeps_stored_metadata_only_while_ingredients_are_unchanged():
     incoming = _reconcile_component_derivatives(
         stored, [save_component(["1 cup milk"], metric_ingredient_conversions=[{**entry, "converted_qty": 1.0}])],
     )[0]
-    assert incoming.metric_ingredient_conversions == [{**entry, "converted_qty": 1.0}]
+    assert incoming.metric_ingredient_conversions == [entry]
 
-    edited = _reconcile_component_derivatives(stored, [save_component(["2 cups milk"])])[0]
-    assert edited.metric_ingredients is None
-    assert edited.metric_ingredient_conversions is None
-    assert edited.imperial_ingredient_conversions is None
+    edited = _reconcile_component_derivatives(
+        stored, [save_component(["2 cups milk"])], cup_conversions=CONVERSIONS, cup_ml=Decimal("236.6"),
+    )[0]
+    assert edited.metric_ingredients == ["475 ml milk"]
+    assert edited.metric_ingredient_conversions[0]["original_qty"] == 2.0
+    assert edited.imperial_ingredient_conversions == [None]
 
 
 def test_save_keeps_client_variants_and_metadata_for_a_substitution_toggle():
@@ -326,8 +369,9 @@ def test_save_keeps_client_variants_and_metadata_for_a_substitution_toggle():
 
     edited_without_toggle = _reconcile_component_derivatives(stored, [save_component(
         ["2 cups milk", "1 cup flour"], ingredient_flags=stored[0]["ingredient_flags"],
-    )])[0]
-    assert edited_without_toggle.metric_ingredient_conversions is None
+    )], cup_conversions=CONVERSIONS)[0]
+    assert edited_without_toggle.metric_ingredient_conversions[0]["original_qty"] == 2.0
+    assert edited_without_toggle.metric_ingredient_conversions[1] == entry
 
 
 def test_name_normalisation_folds_punctuation_variants():

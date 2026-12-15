@@ -6,18 +6,7 @@ import httpx
 import pytest
 
 from api.models import ImportMetadata, ImportResult, ImportStage, RecipeComponent, RecipeExtraction
-from api.services import import_worker
-
-
-class FakeClient:
-    def __init__(self, get: AsyncMock) -> None:
-        self.get = get
-
-    async def __aenter__(self):
-        return self
-
-    async def __aexit__(self, *_args) -> None:
-        return None
+from api.services import image_fetch, import_worker
 
 
 def _configure_r2(monkeypatch) -> None:
@@ -32,19 +21,29 @@ async def test_archive_thumbnail_copies_external_image_to_r2(monkeypatch) -> Non
     _configure_r2(monkeypatch)
     recipe_id = uuid4()
     recipe = SimpleNamespace(id=recipe_id, thumbnail_url="https://cdn.instagram.com/signed.jpg")
-    get = AsyncMock(return_value=httpx.Response(200, headers={"content-type": "image/jpeg"}, content=b"thumbnail-bytes", request=httpx.Request("GET", "https://cdn.instagram.com/signed.jpg")))
-    client = FakeClient(get)
+    requests: list[httpx.Request] = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        requests.append(request)
+        return httpx.Response(200, headers={"content-type": "image/jpeg"}, content=b"thumbnail-bytes")
+
+    async def resolves_public(_url):
+        return True
+
+    real = httpx.AsyncClient
     upload_image = Mock(return_value=f"https://images.example/thumbnails/{recipe_id}/stable.jpg")
-    monkeypatch.setattr(import_worker.httpx, "AsyncClient", lambda **_kwargs: client)
+    monkeypatch.setattr(image_fetch, "is_safe_public_destination", resolves_public)
+    monkeypatch.setattr(
+        import_worker.httpx, "AsyncClient",
+        lambda **kwargs: real(transport=httpx.MockTransport(handler), **{**kwargs, "proxy": None}),
+    )
     monkeypatch.setattr(import_worker.r2_svc, "upload_image", upload_image)
 
     await import_worker._archive_thumbnail(recipe)
 
     assert recipe.thumbnail_url == f"https://images.example/thumbnails/{recipe_id}/stable.jpg"
-    get.assert_awaited_once_with(
-        "https://cdn.instagram.com/signed.jpg",
-        headers={"User-Agent": "Mozilla/5.0"},
-    )
+    assert [str(request.url) for request in requests] == ["https://cdn.instagram.com/signed.jpg"]
+    assert requests[0].headers["user-agent"] == "Mozilla/5.0"
     upload_image.assert_called_once_with(b"thumbnail-bytes", str(recipe_id))
 
 
@@ -66,10 +65,19 @@ async def test_archive_thumbnail_skips_missing_and_r2_images(monkeypatch, thumbn
 async def test_archive_thumbnail_clears_external_url_when_download_fails(monkeypatch) -> None:
     _configure_r2(monkeypatch)
     recipe = SimpleNamespace(id=uuid4(), thumbnail_url="https://cdn.instagram.com/expired.jpg")
-    get = AsyncMock(side_effect=httpx.HTTPError("download failed"))
-    client = FakeClient(get)
+    def handler(_request: httpx.Request) -> httpx.Response:
+        raise httpx.ConnectError("download failed")
+
+    async def resolves_public(_url):
+        return True
+
+    real = httpx.AsyncClient
     upload_image = Mock()
-    monkeypatch.setattr(import_worker.httpx, "AsyncClient", lambda **_kwargs: client)
+    monkeypatch.setattr(image_fetch, "is_safe_public_destination", resolves_public)
+    monkeypatch.setattr(
+        import_worker.httpx, "AsyncClient",
+        lambda **kwargs: real(transport=httpx.MockTransport(handler), **{**kwargs, "proxy": None}),
+    )
     monkeypatch.setattr(import_worker.r2_svc, "upload_image", upload_image)
 
     await import_worker._archive_thumbnail(recipe)

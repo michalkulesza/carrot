@@ -4,14 +4,14 @@ import * as Clipboard from 'expo-clipboard'
 import { useTranslation } from 'react-i18next'
 import { useHouseholds } from '@carrot/shared/hooks/useHouseholds'
 import type { HouseholdOut } from '@carrot/shared/types'
-import { useActionMenu } from '../../context/DialogContext'
+import { menuIcons, useContextMenu, type ContextMenuAnchor } from '../../components/ContextMenu'
 import { successHaptic } from '../../components/ui/haptics'
 import { isValidEmail } from './helpers'
 
 export const useInviteActions = (household: HouseholdOut, isAdmin: boolean) => {
   const { t } = useTranslation()
   const { invite, rotateCode } = useHouseholds()
-  const showActionMenu = useActionMenu()
+  const { openMenu } = useContextMenu()
   const [inviting, setInviting] = useState(false)
   const [rotating, setRotating] = useState(false)
   const [emailMessage, setEmailMessage] = useState<{ text: string; success: boolean } | null>(null)
@@ -51,12 +51,31 @@ export const useInviteActions = (household: HouseholdOut, isAdmin: boolean) => {
     }
   }, [household.id, rotateCode, t])
 
-  const openCodeMenu = useCallback(() => {
-    const copyOption = { label: t('common.copy'), onPress: () => void copyCode() }
-    const regenerateOption = { label: t('settings.regenerate'), onPress: () => void regenerateCode() }
-
-    showActionMenu({ options: isAdmin ? [copyOption, regenerateOption] : [copyOption] })
-  }, [t, isAdmin, showActionMenu, copyCode, regenerateCode])
+  const openCodeMenu = useCallback(
+    (anchor: ContextMenuAnchor) => {
+      openMenu({
+        anchor,
+        title: t('settings.inviteCode'),
+        message: household.invite_code,
+        items: [
+          { key: 'copy', label: t('common.copy'), icon: menuIcons.copy, onPress: () => void copyCode() },
+          ...(isAdmin
+            ? [
+                {
+                  key: 'regenerate',
+                  label: t('settings.regenerate'),
+                  subtitle: t('settings.regenerateHint'),
+                  icon: menuIcons.refresh,
+                  destructive: true,
+                  onPress: () => void regenerateCode(),
+                },
+              ]
+            : []),
+        ],
+      })
+    },
+    [t, isAdmin, openMenu, household.invite_code, copyCode, regenerateCode],
+  )
 
   const sendInvite = useCallback(
     async (rawEmail: string): Promise<boolean> => {

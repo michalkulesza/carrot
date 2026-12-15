@@ -1,18 +1,22 @@
-import { useCallback } from 'react'
-import { ActionSheetIOS, Alert } from 'react-native'
+import { useCallback, useRef } from 'react'
+import { Alert } from 'react-native'
 import { useRouter } from 'expo-router'
 import * as Haptics from 'expo-haptics'
 import { useTranslation } from 'react-i18next'
 import { getWeekDates } from '@carrot/shared/hooks/useMealPlanDays'
 import { useMealPlanMutations } from '@carrot/shared/hooks/useMealPlanMutations'
 import type { MealPlanEntry } from '@carrot/shared/types'
-import { parseISODateLocal } from '@carrot/shared/utils/dateUtils'
-import { formatWeekdayDayMonth, getEntryTitle, getWeekStartIso, shiftWeek } from '../../features/mealPlan/weeks'
+import { formatWeekdayShort, parseISODateLocal } from '@carrot/shared/utils/dateUtils'
+import { menuIcons, type ContextMenuItem } from '../../components/ContextMenu'
+import { formatWeekdayDayMonth, getWeekStartIso, shiftWeek } from '../../features/mealPlan/weeks'
+
+const NAVIGATION_GUARD_MS = 600
 
 export const useDishActions = ({ weekStartDay, locale }: { weekStartDay: number; locale: string }) => {
   const { t } = useTranslation()
   const router = useRouter()
   const { removeEntry, moveEntry } = useMealPlanMutations()
+  const lastNavigationRef = useRef(0)
 
   const { mutate: removeMutate } = removeEntry
   const { mutate: moveMutate } = moveEntry
@@ -37,61 +41,56 @@ export const useDishActions = ({ weekStartDay, locale }: { weekStartDay: number;
     [removeMutate, t],
   )
 
-  const showDayPicker = useCallback(
-    (entry: MealPlanEntry, pickerWeekStartIso: string, allowNextWeek: boolean) => {
-      const dates = getWeekDates(pickerWeekStartIso).filter((iso) => iso !== entry.date)
-      const dayLabels = dates.map((iso) => formatWeekdayDayMonth(iso, locale))
-      const nextWeekIndex = allowNextWeek ? dayLabels.length : -1
-      const options = [...dayLabels, ...(allowNextWeek ? [t('mealPlan.nextWeekEllipsis')] : []), t('common.cancel')]
+  const buildDayItems = useCallback(
+    (entry: MealPlanEntry, weekStartIso: string): ContextMenuItem[] =>
+      getWeekDates(weekStartIso).map((iso) => {
+        const current = iso === entry.date
 
-      ActionSheetIOS.showActionSheetWithOptions(
-        { title: getEntryTitle(entry), options, cancelButtonIndex: options.length - 1 },
-        (index) => {
-          if (index === options.length - 1) return
-          if (index === nextWeekIndex) {
-            showDayPicker(entry, shiftWeek(pickerWeekStartIso, 1), false)
-            return
-          }
-
-          handleMove(entry.id, dates[index])
-        },
-      )
-    },
-    [handleMove, locale, t],
+        return {
+          key: iso,
+          label: formatWeekdayDayMonth(iso, locale),
+          checked: current,
+          onPress: current ? undefined : () => handleMove(entry.id, iso),
+        }
+      }),
+    [handleMove, locale],
   )
 
-  const handleDishPress = useCallback(
+  const viewRecipe = useCallback(
     (entry: MealPlanEntry) => {
       const { recipe } = entry
-      const actions: { label: string; run: () => void; destructive?: boolean }[] = [
-        ...(recipe
-          ? [
-              {
-                label: t('mealPlan.viewRecipe'),
-                run: () =>
-                  router.push({ pathname: '/recipe/[id]', params: { id: recipe.id, title: recipe.title } }),
-              },
-            ]
-          : []),
-        { label: t('mealPlan.moveTo'), run: () => showDayPicker(entry, getWeekStartIso(parseISODateLocal(entry.date), weekStartDay), true) },
-        { label: t('common.remove'), run: () => handleRemove(entry.id), destructive: true },
-      ]
-      const options = [...actions.map((action) => action.label), t('common.cancel')]
-      const destructiveIndex = actions.findIndex((action) => action.destructive)
+      if (!recipe) return
 
-      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
-      ActionSheetIOS.showActionSheetWithOptions(
-        {
-          title: getEntryTitle(entry),
-          options,
-          cancelButtonIndex: options.length - 1,
-          destructiveButtonIndex: destructiveIndex,
-        },
-        (index) => actions[index]?.run(),
-      )
+      const now = Date.now()
+      if (now - lastNavigationRef.current < NAVIGATION_GUARD_MS) return
+
+      lastNavigationRef.current = now
+      router.push({ pathname: '/recipe/[id]', params: { id: recipe.id, title: recipe.title } })
     },
-    [t, router, showDayPicker, weekStartDay, handleRemove],
+    [router],
   )
 
-  return { handleDishPress, handleMove }
+  const buildMoveItem = useCallback(
+    (entry: MealPlanEntry): ContextMenuItem => {
+      const weekStartIso = getWeekStartIso(parseISODateLocal(entry.date), weekStartDay)
+      const nextWeek = {
+        key: 'next-week',
+        label: t('mealPlan.nextWeekEllipsis'),
+        submenu: { title: t('mealPlan.nextWeek'), items: buildDayItems(entry, shiftWeek(weekStartIso, 1)) },
+      }
+
+      return {
+        key: 'move',
+        label: t('mealPlan.moveTo'),
+        icon: menuIcons.calendar,
+        value: formatWeekdayShort(parseISODateLocal(entry.date), locale),
+        submenu: { title: t('mealPlan.moveTo'), items: [...buildDayItems(entry, weekStartIso), nextWeek] },
+      }
+    },
+    [buildDayItems, locale, t, weekStartDay],
+  )
+
+  const remove = useCallback((entry: MealPlanEntry) => handleRemove(entry.id), [handleRemove])
+
+  return { viewRecipe, buildMoveItem, remove, handleMove }
 }

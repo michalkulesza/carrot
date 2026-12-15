@@ -114,6 +114,51 @@ export const serializeQtyParts = (
   return whole > 0 ? `${whole} ${remainder}` : remainder
 }
 
+// Grammar (whitespace trimmed; empty is valid):
+//   quantity := part ( ( "-" | "–" | "—" | " to " ) part )*
+//   part     := mixed | fraction | decimal | integer | integer? unicode-fraction
+//   mixed    := integer " " fraction | integer " " unicode-fraction
+//   fraction := integer "/" integer   (denominator > 0; "⁄" also accepted as the slash)
+//   decimal  := integer? ("." | ",") integer
+const QTY_RANGE_SEPARATOR = /\s*[–—-]\s*|\s+to\s+/i
+const QTY_UNICODE_FRACTION = '[¼½¾⅓⅔⅛⅜⅝⅞]'
+const QTY_PART = new RegExp(
+  String.raw`^(?:\d*[.,]\d+|\d+(?:\s+(?:(\d+)[/⁄](\d+)|${QTY_UNICODE_FRACTION}))?|(\d+)[/⁄](\d+)|\d*${QTY_UNICODE_FRACTION})$`,
+)
+
+const isValidQuantityPart = (part: string): boolean => {
+  const match = QTY_PART.exec(part)
+  if (!match) return false
+  const denominator = match[2] ?? match[4]
+
+  return denominator === undefined || Number(denominator) > 0
+}
+
+export const isValidQuantity = (qty: string): boolean => {
+  const trimmed = (qty ?? '').trim()
+  if (!trimmed) return true
+
+  return trimmed.split(QTY_RANGE_SEPARATOR).every(isValidQuantityPart)
+}
+
+// The numeric value of a valid quantity (first number of a range); null when empty, invalid or not > 0.
+export const parseQuantityNumber = (qty: string): number | null => {
+  if (!qty.trim() || !isValidQuantity(qty)) return null
+  const first = qty.trim().split(QTY_RANGE_SEPARATOR)[0].replace(',', '.')
+  let total = 0
+  for (const part of first.split(/\s+/)) {
+    const unicode = UNICODE_FRACTIONS[part.slice(-1)]
+    const text = unicode ? part.slice(0, -1) : part
+    if (text) {
+      const fraction = text.match(/^(\d+)[/⁄](\d+)$/)
+      total += fraction ? Number(fraction[1]) / Number(fraction[2]) : Number(text)
+    }
+    if (unicode) total += fractionValue(unicode)
+  }
+
+  return total > 0 && Number.isFinite(total) ? total : null
+}
+
 export const displayIngredient = (s: string): string => {
   const parsed = parseIngredient(s)
   if (!parsed.unit) return s
@@ -216,4 +261,29 @@ export const aggregateIngredients = (entries: MealPlanEntry[]): AggregatedIngred
       name,
       qtySummary: qty.join(', '),
     }))
+}
+
+export const QUANTITY_FRACTION_CHIPS = [
+  { glyph: '¼', value: '1/4' },
+  { glyph: '⅓', value: '1/3' },
+  { glyph: '½', value: '1/2' },
+  { glyph: '⅔', value: '2/3' },
+  { glyph: '¾', value: '3/4' },
+] as const
+
+const CHIP_FRACTION = /(?:\d+[/⁄]\d+|[¼½¾⅓⅔⅛⅜⅝⅞])/.source
+const CHIP_WHOLE_ONLY = /^(\d+)(?:[.,]\d+)?$/
+const CHIP_MIXED = new RegExp(`^(\\d+)\\s*${CHIP_FRACTION}$`)
+const CHIP_FRACTION_ONLY = new RegExp(`^${CHIP_FRACTION}$`)
+
+// Sets the fractional part of a quantity ("" + 1/2 -> "1/2", "1" -> "1 1/2", "1 1/4" -> "1 1/2", "1.5" -> "1 1/2").
+// A pure function of its inputs, so repeated taps give the same result. Ranges and invalid text are returned unchanged.
+export const applyFractionChip = (qty: string, fraction: string): string => {
+  const trimmed = (qty ?? '').trim()
+  if (!trimmed || CHIP_FRACTION_ONLY.test(trimmed)) return fraction
+
+  const whole = (CHIP_WHOLE_ONLY.exec(trimmed) ?? CHIP_MIXED.exec(trimmed))?.[1]
+  if (whole === undefined) return qty
+
+  return Number(whole) === 0 ? fraction : `${Number(whole)} ${fraction}`
 }

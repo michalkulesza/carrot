@@ -29,6 +29,7 @@ from api.routes.recipes import (
     stats,
     stream,
     substitutes,
+    unit_preview,
     update,
 )
 
@@ -47,6 +48,7 @@ _ENDPOINT_MODULES = (
     search,
     edit_lock,
     stream,
+    unit_preview,
     save,
     get,
     duplicate,

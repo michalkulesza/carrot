@@ -41,6 +41,8 @@ async def update_preferences(
             prefs.show_completed_shopping_items = body.show_completed_shopping_items
         if body.analytics_consent is not None:
             prefs.analytics_consent = body.analytics_consent
+        if body.notify_household_activity is not None:
+            prefs.notify_household_activity = body.notify_household_activity
         session.add(prefs)
     else:
         if body.week_start_day is not None:
@@ -60,6 +62,8 @@ async def update_preferences(
             prefs.show_completed_shopping_items = body.show_completed_shopping_items
         if body.analytics_consent is not None:
             prefs.analytics_consent = body.analytics_consent
+        if body.notify_household_activity is not None:
+            prefs.notify_household_activity = body.notify_household_activity
 
     checks_queued = 0
     if started_avoiding:

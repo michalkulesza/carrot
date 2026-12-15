@@ -35,7 +35,7 @@ Name ──> All set ──Start cooking──> app
 
 ## Backend contract (additive, `services/api/src/api/routes/signup.py`, prefix `/api/auth`)
 
-- `POST /request-email-code` `{ email, resend=false, locale? }` → `{ detail: "ok", code_pending: bool, account_exists: bool }`.
+- `POST /request-email-code` `{ email, resend=false, locale? }` → `{ detail: "ok", code_pending: bool }` (identical whether or not an account exists — no email enumeration; rate limited per IP and per email, 429 + Retry-After).
   Same cooldown / reuse / 15-min expiry / 5-attempt rules as `request-signup-code`, same `PendingSignup` table.
   Works for existing users (incl. Google-created accounts) and new emails. Inactive users → 400 `LOGIN_BAD_CREDENTIALS`.
 - `POST /verify-email-code` `{ email, code }` → existing active user: `{ status: "signed_in", access_token, token_type }`
@@ -43,7 +43,7 @@ Name ──> All set ──Start cooking──> app
   (signup token, pending row kept like today). Errors: `SIGNUP_CODE_INVALID | SIGNUP_CODE_EXPIRED | SIGNUP_CODE_TOO_MANY_ATTEMPTS`.
 - `POST /complete-signup`: `password` becomes optional; when absent, create the user with a random unguessable password
   (`secrets.token_urlsafe(32)`).
-- Shared client (`packages/shared/src/api/client.ts`): `requestEmailCode(email, { resend?, locale? }) → { codePending, accountExists }`,
+- Shared client (`packages/shared/src/api/client.ts`): `requestEmailCode(email, { resend?, locale? }) → { codePending }`,
   `verifyEmailCode(email, code) → { status: 'signed_in', accessToken } | { status: 'signup_required', token }`,
   `completeSignup(token, password?: string, nickname?: string)` (password optional; send `null` when absent).
   Keep the old methods (web uses them).

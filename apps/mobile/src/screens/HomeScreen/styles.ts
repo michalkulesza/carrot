@@ -47,8 +47,15 @@ export const styles = StyleSheet.create({
   timerRowHeader: { flexDirection: 'row', alignItems: 'baseline', gap: space.md },
 
   jumpSection: { paddingHorizontal: screenGutter },
-  jumpCard: { padding: 0, paddingHorizontal: space.md },
-  jumpRow: { flexDirection: 'row', alignItems: 'center', gap: space.md, paddingVertical: space.md },
+  jumpList: { gap: space.sm },
+  jumpRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: space.md,
+    padding: space.md,
+    borderRadius: radius.card,
+    backgroundColor: palette.card,
+  },
   jumpRowText: { flex: 1, minWidth: 0, gap: space.xs },
 
   shelfContent: { paddingHorizontal: screenGutter },

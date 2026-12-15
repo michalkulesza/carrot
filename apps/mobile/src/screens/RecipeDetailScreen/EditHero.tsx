@@ -21,7 +21,7 @@ const EditHero = ({ title, thumbnailUrl, topInset, errored, uploading, onError, 
   const { t } = useTranslation()
 
   const getPlaceholderStyle = useCallback(
-    ({ pressed }: { pressed: boolean }) => [styles.heroImage, styles.heroPlaceholder, pressed && { opacity: 0.7 }],
+    ({ pressed }: { pressed: boolean }) => [styles.readHero, styles.heroPlaceholder, pressed && { opacity: 0.7 }],
     [],
   )
 

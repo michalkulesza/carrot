@@ -39,3 +39,31 @@ export const getConflictInfo = (error: unknown): ConflictInfo | null => {
   if (error.code === "recipe_changed") return { code: "recipe_changed" };
   return null;
 };
+
+/** 429 from a rate-limited endpoint; `retryAfterSeconds` comes from the Retry-After header. */
+export class RateLimitError extends ApiError {
+  retryAfterSeconds: number | null;
+
+  constructor(retryAfterSeconds: number | null) {
+    super("TOO_MANY_REQUESTS", 429, "TOO_MANY_REQUESTS");
+    this.name = "RateLimitError";
+    this.retryAfterSeconds = retryAfterSeconds;
+  }
+}
+
+export const rateLimitErrorFromResponse = (res: Response): RateLimitError => {
+  const seconds = Number(res.headers.get("Retry-After"));
+  return new RateLimitError(Number.isFinite(seconds) && seconds > 0 ? Math.ceil(seconds) : null);
+};
+
+/** i18n key + params for a friendly "too many attempts, try again in N" message, or null if `error` isn't a 429. */
+export const getRateLimitMessage = (
+  error: unknown,
+): { key: string; params?: Record<string, number> } | null => {
+  if (!(error instanceof RateLimitError)) return null;
+  const seconds = error.retryAfterSeconds;
+  if (seconds === null) return { key: "auth.rateLimited" };
+  if (seconds < 60) return { key: "auth.rateLimitedSeconds", params: { count: seconds } };
+  if (seconds < 60 * 60) return { key: "auth.rateLimitedMinutes", params: { count: Math.ceil(seconds / 60) } };
+  return { key: "auth.rateLimitedHours", params: { count: Math.ceil(seconds / 3600) } };
+};

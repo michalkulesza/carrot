@@ -5,6 +5,8 @@ from __future__ import annotations
 import asyncio
 import logging
 import re
+import time
+from collections import OrderedDict
 from dataclasses import dataclass
 from datetime import timedelta
 from decimal import Decimal
@@ -25,7 +27,11 @@ from api.services.monitoring import report_ingredient_conversion
 log = logging.getLogger(__name__)
 
 _RESOLVE_TIMEOUT_SECONDS = 10
-_MAX_CONCURRENT_RESOLUTIONS = 4
+_MAX_CONCURRENT_RESOLUTIONS = 3
+_CACHE_MAX_NAMES = 4000
+_CACHE_HIT_TTL_SECONDS = 60 * 60
+_CACHE_MISS_TTL_SECONDS = 60
+_now = time.monotonic
 _MAX_CANDIDATES = 15
 _MAX_RELATED_ROWS = 15
 _MIN_GRAMS_PER_CUP = 10.0
@@ -133,19 +139,72 @@ async def _select_conversions(session: AsyncSession, names: list[str]) -> dict[s
     return {row.normalized_name: _to_conversion(row.unit, row.grams_per_cup) for row in result}
 
 
+class _ConversionCache:
+    """Bounded in-process LRU of cup-table lookups by name. Prod is a single process, so no invalidation fan-out is
+    needed: a hit lives long, a miss only briefly so an entry resolved by AI shows up quickly."""
+
+    def __init__(self) -> None:
+        self._entries: OrderedDict[str, tuple[float, CupConversion | None]] = OrderedDict()
+
+    def get(self, name: str) -> tuple[bool, CupConversion | None]:
+        entry = self._entries.get(name)
+        if entry is None:
+            return False, None
+        if entry[0] <= _now():
+            del self._entries[name]
+            return False, None
+        self._entries.move_to_end(name)
+        return True, entry[1]
+
+    def put(self, name: str, conversion: CupConversion | None) -> None:
+        ttl = _CACHE_HIT_TTL_SECONDS if conversion is not None else _CACHE_MISS_TTL_SECONDS
+        self._entries[name] = (_now() + ttl, conversion)
+        self._entries.move_to_end(name)
+        while len(self._entries) > _CACHE_MAX_NAMES:
+            self._entries.popitem(last=False)
+
+    def clear(self) -> None:
+        self._entries.clear()
+
+
+_conversion_cache = _ConversionCache()
+_resolution_slots = asyncio.Semaphore(_MAX_CONCURRENT_RESOLUTIONS)
+_inflight: dict[str, asyncio.Task[CupConversion | None]] = {}
+
+
+def reset_cup_state() -> None:
+    """Forget the cache, in-flight resolutions and AI slots (tests; also lets a new event loop start clean)."""
+    global _resolution_slots
+    _conversion_cache.clear()
+    _inflight.clear()
+    _resolution_slots = asyncio.Semaphore(_MAX_CONCURRENT_RESOLUTIONS)
+
+
 async def load_cup_conversions(names: list[str]) -> dict[str, CupConversion]:
-    """Conversions keyed by the given names; a name misses only when none of its lookup keys is in the table."""
+    """Conversions keyed by the given names; a name misses only when none of its lookup keys is in the table.
+    Answered from the in-process cache where possible; the rest costs one batched query."""
     unique = sorted({name for name in names if name})
     if not unique:
         return {}
 
-    keys_by_name = {name: lookup_keys(name) for name in unique}
+    found: dict[str, CupConversion] = {}
+    uncached: list[str] = []
+    for name in unique:
+        known, conversion = _conversion_cache.get(name)
+        if not known:
+            uncached.append(name)
+        elif conversion is not None:
+            found[name] = conversion
+    if not uncached:
+        return found
+
+    keys_by_name = {name: lookup_keys(name) for name in uncached}
     async with async_session_maker() as session:
         rows = await _select_conversions(session, sorted({key for keys in keys_by_name.values() for key in keys}))
 
-    found = {}
     for name, keys in keys_by_name.items():
         match = next((rows[key] for key in keys if key in rows), None)
+        _conversion_cache.put(name, match)
         if match is not None:
             found[name] = match
     return found
@@ -411,7 +470,23 @@ async def _resolve_one(name: str, line: str) -> CupConversion | None:
             fdc_description=choice.fdc_description, portion_measure=choice.portion_measure,
             unit=choice.unit, grams_per_cup=choice.grams_per_cup,
         )
+    _conversion_cache.put(name, outcome.conversion)
     return outcome.conversion
+
+
+async def _resolve_gated(name: str, line: str) -> CupConversion | None:
+    async with _resolution_slots:
+        return await _resolve_one(name, line)
+
+
+async def resolve_with_ai(name: str, line: str) -> CupConversion | None:
+    """One AI resolution per name at a time across every caller (single-flight), within the global concurrency bound."""
+    task = _inflight.get(name)
+    if task is None:
+        task = asyncio.create_task(_resolve_gated(name, line))
+        _inflight[name] = task
+        task.add_done_callback(lambda done: _inflight.pop(name, None) if _inflight.get(name) is done else None)
+    return await asyncio.shield(task)
 
 
 async def resolve_cup_conversions(lines: list[str], *, allow_llm: bool) -> dict[str, CupConversion]:
@@ -436,13 +511,10 @@ async def resolve_cup_conversions(lines: list[str], *, allow_llm: bool) -> dict[
         if not misses:
             return found
 
-        semaphore = asyncio.Semaphore(_MAX_CONCURRENT_RESOLUTIONS)
+        async def resolve_named(name: str) -> tuple[str, CupConversion | None]:
+            return name, await resolve_with_ai(name, line_by_name[name])
 
-        async def resolve_bounded(name: str) -> tuple[str, CupConversion | None]:
-            async with semaphore:
-                return name, await _resolve_one(name, line_by_name[name])
-
-        for name, conversion in await asyncio.gather(*(resolve_bounded(name) for name in misses)):
+        for name, conversion in await asyncio.gather(*(resolve_named(name) for name in misses)):
             if conversion is not None:
                 found[name] = conversion
         return found

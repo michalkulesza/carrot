@@ -3,6 +3,7 @@ import Animated, { type EntryOrExitLayoutType } from 'react-native-reanimated'
 import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import type { RecipeOut } from '@carrot/shared/types'
+import type { ContextMenuAnchor } from '../../components/ContextMenu'
 import { RecipeTile } from '../../components/ui'
 
 interface BrowseGridTileProps {
@@ -11,7 +12,7 @@ interface BrowseGridTileProps {
   entering?: EntryOrExitLayoutType
   exiting?: EntryOrExitLayoutType
   layout?: ComponentProps<typeof Animated.View>['layout']
-  onLongPress: (recipeId: string) => void
+  onLongPress: (recipeId: string, anchor: ContextMenuAnchor) => void
   onToggleFavourite: (recipeId: string) => void
 }
 
@@ -27,7 +28,7 @@ const BrowseGridTile = ({ recipe, size, entering, exiting, layout, onLongPress, 
   const wrapperStyle = useMemo(() => ({ width: size }), [size])
 
   const handlePress = useCallback(() => router.push({ pathname: '/recipe/[id]', params: { id, title } }), [router, id, title])
-  const handleLongPress = useCallback(() => onLongPress(id), [onLongPress, id])
+  const handleLongPress = useCallback((anchor: ContextMenuAnchor) => onLongPress(id, anchor), [onLongPress, id])
   const handleToggleFavourite = useCallback(() => onToggleFavourite(id), [onToggleFavourite, id])
 
   return (

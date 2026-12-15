@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react'
-import { Alert } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useAnalyticsConsent } from '@carrot/shared/hooks/useAnalyticsConsent'
+import { showAnalyticsConsentAlert } from '../lib/analyticsConsentAlert'
 
 const AnalyticsConsentPrompt = () => {
   const { t } = useTranslation()
@@ -15,10 +15,7 @@ const AnalyticsConsentPrompt = () => {
     if (!isLoaded || consent !== null || hasPromptedRef.current) return
 
     hasPromptedRef.current = true
-    Alert.alert(t('analyticsConsent.title'), t('analyticsConsent.message'), [
-      { text: t('analyticsConsent.notNow'), style: 'cancel', onPress: handleDecline },
-      { text: t('analyticsConsent.allow'), onPress: handleAllow },
-    ])
+    showAnalyticsConsentAlert(t, { onAllow: handleAllow, onDecline: handleDecline })
   }, [isLoaded, consent, t, handleAllow, handleDecline])
 
   return null

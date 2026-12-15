@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { useTranslation } from 'react-i18next'
@@ -12,7 +12,6 @@ import { useScreenLoading } from '../../hooks/useScreenLoading'
 import { useHousehold } from '../../context/HouseholdContext'
 import { useAuth } from '../../context/AuthContext'
 import { useMotion } from '../../theme'
-import AddMenuPopover from './AddMenuPopover'
 import ImportsCard from './ImportsCard'
 import JumpBackInCard from './JumpBackInCard'
 import RecipeShelf from './RecipeShelf'
@@ -20,6 +19,7 @@ import TimersCard from './TimersCard'
 import TonightCard from './TonightCard'
 import { getFavourites, getRecentlyAdded } from './helpers'
 import { styles } from './styles'
+import { useAddMenuRequest } from './useAddMenuRequest'
 import { useHomeHeader } from './useHomeHeader'
 import type { ImportJobActions } from './useImportJobActions'
 import { useOpenAndPaste } from './useOpenAndPaste'
@@ -58,9 +58,7 @@ const HomeScreen = () => {
   const addRecipeSheetRef = useRef<AddRecipeDrawerHandle>(null)
 
   const handleOpenSheet = useCallback((sheet: AddRecipeSheet) => addRecipeSheetRef.current?.present(sheet), [])
-  const [addMenuVisible, setAddMenuVisible] = useState(false)
-  const openAddMenu = useCallback(() => setAddMenuVisible(true), [])
-  const closeAddMenu = useCallback(() => setAddMenuVisible(false), [])
+  const { openAddMenu } = useAddMenuRequest(handleOpenSheet)
   const handleOpenLinkSheet = useCallback(() => handleOpenSheet('link'), [handleOpenSheet])
   const presentTextSheet = useCallback(() => handleOpenSheet('text'), [handleOpenSheet])
   const openAndPaste = useOpenAndPaste(presentTextSheet)
@@ -163,7 +161,6 @@ const HomeScreen = () => {
         ) : null}
         {isLibraryEmpty ? <EmptyLibraryCard onAdd={handleOpenLinkSheet} /> : null}
       </ScrollView>
-      <AddMenuPopover visible={addMenuVisible} onClose={closeAddMenu} onOpenSheet={handleOpenSheet} />
       <AddRecipeDrawer ref={addRecipeSheetRef} />
     </View>
   )

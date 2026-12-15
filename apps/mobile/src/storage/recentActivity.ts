@@ -74,29 +74,70 @@ const persist = async (activity: RecentActivity): Promise<void> => {
   } catch {}
 }
 
-export const writeCookSession = async (session: CookSession): Promise<RecentActivity> => {
-  const activity = { ...(await readRecentActivity()), cook: session }
-  await persist(activity)
+export type DismissKind = 'cook' | 'viewed'
 
-  return activity
+// Dismissing a cook row also hides the same recipe's last-viewed row so it does not pop up in its place.
+export const withoutDismissed = (
+  activity: RecentActivity,
+  kind: DismissKind,
+  recipeId: string,
+): RecentActivity => {
+  const clearCook = kind === 'cook' && activity.cook?.recipeId === recipeId
+  const clearViewed = activity.lastViewed?.recipeId === recipeId
+  if (!clearCook && !clearViewed) return activity
+
+  const next = { ...activity }
+  if (clearCook) delete next.cook
+  if (clearViewed) delete next.lastViewed
+
+  return next
 }
 
-export const clearCookSession = async (recipeId: string): Promise<RecentActivity> => {
-  const current = await readRecentActivity()
-  if (current.cook?.recipeId !== recipeId) return current
+// Serialises read-modify-write cycles so concurrent writers cannot overwrite each other.
+let queue: Promise<unknown> = Promise.resolve()
 
-  const { cook: _cook, ...activity } = current
-  await persist(activity)
+const enqueue = <T>(task: () => Promise<T>): Promise<T> => {
+  const result = queue.then(task, task)
+  queue = result.catch(() => {})
 
-  return activity
+  return result
 }
 
-export const writeLastViewed = async (recipeId: string): Promise<RecentActivity> => {
-  const activity = {
-    ...(await readRecentActivity()),
-    lastViewed: { recipeId, viewedAt: Date.now() },
-  }
-  await persist(activity)
+export const writeCookSession = (session: CookSession): Promise<RecentActivity> =>
+  enqueue(async () => {
+    const activity = { ...(await readRecentActivity()), cook: session }
+    await persist(activity)
 
-  return activity
-}
+    return activity
+  })
+
+export const clearCookSession = (recipeId: string): Promise<RecentActivity> =>
+  enqueue(async () => {
+    const current = await readRecentActivity()
+    if (current.cook?.recipeId !== recipeId) return current
+
+    const { cook: _cook, ...activity } = current
+    await persist(activity)
+
+    return activity
+  })
+
+export const writeLastViewed = (recipeId: string): Promise<RecentActivity> =>
+  enqueue(async () => {
+    const activity = {
+      ...(await readRecentActivity()),
+      lastViewed: { recipeId, viewedAt: Date.now() },
+    }
+    await persist(activity)
+
+    return activity
+  })
+
+export const dismissRecentActivity = (kind: DismissKind, recipeId: string): Promise<RecentActivity> =>
+  enqueue(async () => {
+    const current = await readRecentActivity()
+    const next = withoutDismissed(current, kind, recipeId)
+    if (next !== current) await persist(next)
+
+    return next
+  })

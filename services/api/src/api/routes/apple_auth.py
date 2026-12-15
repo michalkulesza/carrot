@@ -19,13 +19,11 @@ from api.database import get_async_session
 from api.services.apple import APPLE_ISSUER, exchange_authorization_code
 from api.services.invitations import claim_email_invitations
 from api.users import (
-    COOKIE_MAX_AGE,
-    COOKIE_NAME,
     User,
     UserCreate,
     UserManager,
-    get_jwt_strategy,
     get_user_manager,
+    issue_auth_response,
 )
 
 router = APIRouter()
@@ -53,7 +51,7 @@ async def _verify_identity_token(identity_token: str, raw_nonce: str) -> dict[st
             identity_token,
             signing_key.key,
             algorithms=["RS256"],
-            audience=settings.apple_bundle_id,
+            audience=[b for b in (settings.apple_bundle_id, settings.apple_dev_bundle_id) if b],
             issuer=APPLE_ISSUER,
             options={"require": ["exp", "iss", "aud", "sub"]},
         )
@@ -138,19 +136,9 @@ async def apple_login(
         raise HTTPException(status_code=400, detail="LOGIN_BAD_CREDENTIALS")
 
     if body.authorization_code:
-        refresh_token = await exchange_authorization_code(body.authorization_code)
+        refresh_token = await exchange_authorization_code(body.authorization_code, claims["aud"])
         if refresh_token:
             user.apple_refresh_token = refresh_token
             await session.commit()
 
-    access_token = await get_jwt_strategy().write_token(user)
-    response = JSONResponse({"access_token": access_token, "token_type": "bearer", "is_new_user": is_new_user})
-    response.set_cookie(
-        key=COOKIE_NAME,
-        value=access_token,
-        max_age=COOKIE_MAX_AGE,
-        secure=False,
-        httponly=True,
-        samesite="lax",
-    )
-    return response
+    return await issue_auth_response(user, {"is_new_user": is_new_user})

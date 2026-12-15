@@ -6,6 +6,7 @@ import * as Haptics from "expo-haptics";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useLocalSearchParams, useRouter } from "expo-router";
 import { useApiClient } from "@carrot/shared/api/context";
+import { getConflictInfo } from "@carrot/shared/api/errors";
 import { useRecipes } from "@carrot/shared/hooks/useRecipes";
 import { usePreferences, useRecipeServingPreference } from "@carrot/shared/hooks/usePreferences";
 import type { RecipeIssueCode, RecipeOut } from "@carrot/shared/types";
@@ -19,14 +20,15 @@ import type { AddToMealPlanSheetHandle } from "../../components/AddToMealPlanShe
 import { styles } from "./styles";
 import { useDisplayPrefs } from "./useDisplayPrefs";
 import { useEditDraft } from "./useEditDraft";
+import { showRecipeLockedAlert } from "./useRecipeEditLock";
 import {
   useRecipeDetailHeader,
   TOGGLE_HOUSEHOLD_PREFIX,
   TOGGLE_ORIGINAL_UNITS,
 } from "./useRecipeDetailHeader";
 import { RECIPES_STALE_TIME_MS } from "./helpers";
-import EditView from "./EditView";
-import ReadView from "./ReadView";
+import RecipePage from "./RecipePage";
+import { useRecipePageScroll } from "./useRecipePageScroll";
 import { parseIndexParam } from "../../lib/parseIndexParam";
 import { clearShowOriginalUnits, toggleShowOriginalUnits, useShowOriginalUnits } from "../../lib/originalUnitsOverride";
 import type { StepFocusTarget } from "./useScrollToStep";
@@ -72,6 +74,8 @@ const RecipeDetailScreen = () => {
   const {
     recipes,
     isLoading,
+    isFetching,
+    refetch,
     error,
     toggleFavourite,
     dismissIssue,
@@ -93,6 +97,7 @@ const RecipeDetailScreen = () => {
   const deletedByMeRef = useRef(false);
   const recipeSeenRef = useRef(false);
   const recipeRemovedAlertShownRef = useRef(false);
+  const [missingRefetched, setMissingRefetched] = useState(false);
 
   const { setLastViewed } = useRecentActivityWriters();
 
@@ -148,10 +153,21 @@ const RecipeDetailScreen = () => {
     }
     if (isLoading || error) return
 
+    // Never seen on this screen (e.g. opened from a notification for a just-imported recipe): the cache may be stale.
+    // Refetch once and only redirect once that settles with the recipe still missing.
+    if (!recipeSeenRef.current) {
+      if (isFetching) return
+      if (!missingRefetched) {
+        setMissingRefetched(true)
+        void refetch()
+        return
+      }
+    }
+
     const removedByOthers = recipeSeenRef.current && !deletedByMeRef.current
     if (removedByOthers) handleRecipeRemoved()
     else router.replace('/(tabs)/home')
-  }, [error, isLoading, recipe, router, handleRecipeRemoved])
+  }, [error, isLoading, isFetching, missingRefetched, refetch, recipe, router, handleRecipeRemoved])
   const { selectedServings, setServings } = useRecipeServingPreference(
     recipe?.id,
     recipe?.servings ?? null,
@@ -161,6 +177,8 @@ const RecipeDetailScreen = () => {
     if (updated.servings !== null) setServings(updated.servings);
   }, [setServings]);
 
+  const pageScroll = useRecipePageScroll(insets.top);
+
   const editDraft = useEditDraft({
     recipe,
     recipeId,
@@ -169,6 +187,7 @@ const RecipeDetailScreen = () => {
     t,
     onSaveSuccess: handleEditSaveSuccess,
     onRecipeRemoved: handleRecipeRemoved,
+    runTransition: pageScroll.transition.switchMode,
   });
 
   useEffect(() => () => clearShowOriginalUnits(recipeId), [recipeId]);
@@ -190,8 +209,13 @@ const RecipeDetailScreen = () => {
     deletedByMeRef.current = true
     void remove.mutateAsync(recipe.id)
       .then(() => navigation.goBack())
-      .catch(() => {
+      .catch((error: unknown) => {
         deletedByMeRef.current = false
+        const conflict = getConflictInfo(error)
+        if (conflict?.code === 'recipe_locked') {
+          showRecipeLockedAlert(t, conflict)
+          return
+        }
         Alert.alert(t('common.somethingWentWrong'), t('recipes.failedToDelete'))
       })
       .finally(() => {
@@ -341,7 +365,9 @@ const RecipeDetailScreen = () => {
     handleCancelEdit: editDraft.handleCancelEdit,
     handleSaveEdit: editDraft.handleSaveEdit,
     editDirty: editDraft.isDirty,
+    editHasInvalidQty: editDraft.hasInvalidQty,
     editSaving: editDraft.saving,
+    transitioning: pageScroll.transition.transitioning,
     handleOpenMealPlanSheet,
     households,
     handlePressRecipeAction,
@@ -350,7 +376,9 @@ const RecipeDetailScreen = () => {
     showOriginalUnits,
   });
 
-  if (isLoading) {
+  const awaitingMissingRecipe = !recipe && !recipeSeenRef.current && !error && (isFetching || !missingRefetched);
+
+  if (isLoading || awaitingMissingRecipe) {
     return (
       <View style={styles.center}>
         <ActivityIndicator
@@ -377,37 +405,14 @@ const RecipeDetailScreen = () => {
     );
   }
 
-  if (editDraft.editing && editDraft.draft) {
-    const editSource = { mode: 'edit' as const, recipe, onDeleteRecipe: handleDeleteRecipe }
-
-    return (
-      <EditView
-        source={editSource}
-        draft={editDraft.draft}
-        saving={editDraft.saving}
-        insets={insets}
-        handlePickThumbnail={editDraft.handlePickThumbnail}
-        handleNutritionChange={editDraft.handleNutritionChange}
-        handleServingsChange={editDraft.handleServingsChange}
-        updateComp={editDraft.updateComp}
-        setIngredient={editDraft.setIngredient}
-        setIngredientCategory={editDraft.setIngredientCategory}
-        addIngredient={editDraft.addIngredient}
-        removeIngredient={editDraft.removeIngredient}
-        setStep={editDraft.setStep}
-        addStep={editDraft.addStep}
-        removeStep={editDraft.removeStep}
-        setDraft={editDraft.setDraft}
-        setThumbErrored={editDraft.setThumbErrored}
-        uploadingThumb={editDraft.uploadingThumb}
-        thumbErrored={editDraft.thumbErrored}
-      />
-    );
-  }
+  const canDeleteRecipe =
+    recipe.author_id === user?.id || (!!activeHouseholdId && recipe.household_ids.includes(activeHouseholdId))
 
   return (
-    <ReadView
+    <RecipePage
       recipe={recipe}
+      editDraft={editDraft}
+      scroll={pageScroll}
       activeAllergens={activeAllergens}
       selectedServings={selectedServings}
       unitSetting={unitSetting}
@@ -425,6 +430,7 @@ const RecipeDetailScreen = () => {
       onOpenCookMode={handleOpenCookMode}
       onDismissIssue={handleDismissIssue}
       onDeleteRecipe={handleDeleteRecipe}
+      canDeleteRecipe={canDeleteRecipe}
       mealPlanSheetRef={mealPlanSheetRef}
       onRecipeRemoved={handleRecipeRemoved}
       contentReady={contentReady}

@@ -8,6 +8,8 @@ import type {
   PublicRecipeOut,
   RecipeSourceEvidence,
   RecipePublicShare,
+  UnitPreviewRequest,
+  UnitPreviewResponse,
 } from "../types";
 import type { ApiCore } from "./core";
 import { IMPORT_TIMEOUT_MS } from "./core";
@@ -38,6 +40,21 @@ export const createRecipesApi = (
     });
     await throwOnError(res, "Failed to update recipe");
     return res.json() as Promise<RecipeOut>;
+  };
+
+  // Previews how an ingredient line converts to metric and imperial, with the same converter the save uses.
+  const unitPreview = async (
+    data: UnitPreviewRequest,
+    signal?: AbortSignal,
+  ): Promise<UnitPreviewResponse> => {
+    const res = await apiFetch("/api/recipes/unit-preview", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(data),
+      signal,
+    });
+    await throwOnError(res, "Failed to preview unit conversion");
+    return res.json() as Promise<UnitPreviewResponse>;
   };
 
   const setRecipeEditLock = async (
@@ -338,6 +355,7 @@ export const createRecipesApi = (
   return {
     saveRecipe,
     updateRecipe,
+    unitPreview,
     setRecipeEditLock,
     dismissRecipeIssue,
     fetchRecipeSourceEvidence,

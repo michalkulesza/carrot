@@ -4,10 +4,11 @@ import hashlib
 import secrets
 from datetime import datetime, timedelta
 
-from fastapi import APIRouter
+from fastapi import APIRouter, Depends
 from pydantic import BaseModel
 from sqlalchemy import delete, select
 
+from api.code_flow_limits import limit_code_request
 from api.database import async_session_maker
 from api.models import UserPreferences, VerificationCode
 from api.services.email import send_verification_code
@@ -20,7 +21,7 @@ class RequestVerifyCodeRequest(BaseModel):
     email: str
 
 
-@router.post("/request-verify-code", status_code=200)
+@router.post("/request-verify-code", status_code=200, dependencies=[Depends(limit_code_request)])
 async def request_verify_code(body: RequestVerifyCodeRequest) -> dict:
     async with async_session_maker() as session:
         user_result = await session.execute(

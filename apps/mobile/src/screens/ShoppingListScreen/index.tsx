@@ -14,12 +14,15 @@ import { useReducedMotion, useSharedValue } from 'react-native-reanimated'
 import { DraxProvider, SortableBoardContainer } from 'react-native-drax'
 import { useShoppingList } from '@carrot/shared/hooks/useShoppingList'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
-import type { ShoppingCategory } from '@carrot/shared/types'
-import { lightHaptic, selectionHaptic } from '../../components/ui/haptics'
+import type { BuyAgainSuggestion, ShoppingCategory } from '@carrot/shared/types'
+import { SwipeRowCoordinatorContext, useCreateSwipeRowCoordinator } from '../../components/swipeRow'
+import { heavyHaptic, lightHaptic, selectionHaptic } from '../../components/ui/haptics'
 import { useTabScreenInsets } from '../../hooks/useTabScreenInsets'
 import { useScreenLoading } from '../../hooks/useScreenLoading'
 import { useScreenReaderEnabled } from '../../hooks/useScreenReaderEnabled'
+import { useAuth } from '../../context/AuthContext'
 import { createShoppingListItemInput } from '../../utils/uuid'
+import BuyAgainCard from './BuyAgainCard'
 import AisleCard, { type AisleCardHandlers } from './AisleCard'
 import PresenceBar from './PresenceBar'
 import ProgressCard from './ProgressCard'
@@ -39,8 +42,10 @@ import { FRESH_WINDOW_MS } from './motion'
 import { styles } from './styles'
 import { useAisleCollapse } from './useAisleCollapse'
 import { useClearDone } from './useClearDone'
-import { useDragAutoScroll } from './useDragAutoScroll'
+import { useDragAutoScroll } from '../../hooks/useDragAutoScroll'
 import { useDragGeometry } from './useDragGeometry'
+import { FocusedInputContext } from './FocusedInputContext'
+import { useKeepFocusedInputVisible } from './useKeepFocusedInputVisible'
 import { useItemEditing } from './useItemEditing'
 import { useKeepScreenOn } from './useKeepScreenOn'
 import { useShoppingDrag } from './useShoppingDrag'
@@ -77,6 +82,9 @@ const ShoppingListScreen = () => {
   const addingCategoryRef = useRef<ShoppingCategory | null>(null)
   const toggleActionRef = useRef(new Map<string, number>())
 
+  const swipeCoordinator = useCreateSwipeRowCoordinator()
+  const { closeAll: closeSwipeRows } = swipeCoordinator
+
   useShoppingListHeader()
   useKeepScreenOn()
 
@@ -93,6 +101,8 @@ const ShoppingListScreen = () => {
     remove,
     clearCompleted,
   } = useShoppingList()
+  const { user } = useAuth()
+  const currentUserId = user?.id
   const { mutateAsync: addItemsAsync } = addItems
   const { mutateAsync: toggleAsync } = toggle
   const { mutateAsync: removeAsync } = remove
@@ -113,8 +123,10 @@ const ShoppingListScreen = () => {
   addingCategoryRef.current = addingCategory
   const progress = useMemo(() => progressOf(items), [items])
   const lockByItem = useMemo(
-    () => new Map(presence.flatMap((user) => (user.item_id ? [[user.item_id, user] as const] : []))),
-    [presence]
+    () => new Map(
+      presence.flatMap((entry) => (entry.item_id && entry.user_id !== currentUserId ? [[entry.item_id, entry] as const] : []))
+    ),
+    [presence, currentUserId]
   )
 
   const { geometry, emit: emitGeometry } = useDragGeometry()
@@ -124,10 +136,14 @@ const ShoppingListScreen = () => {
     measurePausedRef: geometry.pausedRef,
     onSettled: handleAislesSettled,
   })
-  const { editingId, editingIdRef, handleEditStart, handleEditEnd: endEdit } = useItemEditing({
+  const { editingId, editingIdRef, handleEditStart: startEdit, handleEditEnd: endEdit } = useItemEditing({
     commitEdit: editText.mutate,
     setEditing,
   })
+  const handleEditStart = useCallback((id: string) => {
+    closeSwipeRows()
+    startEdit(id)
+  }, [closeSwipeRows, startEdit])
   const tick = useTickSequence({ items, showCompleted, instant, dragActiveRef, editingIdRef })
   const {
     startTick,
@@ -242,6 +258,8 @@ const ShoppingListScreen = () => {
     const item = itemsByIdRef.current.get(id)
     if (!item) return
 
+    closeSwipeRows()
+
     const translate = translateRef.current
     const completed = intendedRef.current.get(id) ?? item.completed
     const displayText = displayItemText(item.text, translate)
@@ -269,13 +287,13 @@ const ShoppingListScreen = () => {
       resetRow(id)
     }
     toggleAsync({ id, completed }).catch(handleError)
-  }, [markLocalFlip, startUntick, startTick, announce, resetRow, toggleAsync, alertSaveFailed])
+  }, [closeSwipeRows, markLocalFlip, startUntick, startTick, announce, resetRow, toggleAsync, alertSaveFailed])
 
   const handleDelete = useCallback((id: string) => {
     if (deletingRef.current.has(id)) return
 
     deletingRef.current.add(id)
-    lightHaptic()
+    heavyHaptic()
 
     const handleError = () => {
       restoreRow(id)
@@ -296,10 +314,21 @@ const ShoppingListScreen = () => {
     announce(t('shoppingList.itemAddedAnnouncement', { item: text, aisle: aisleNameOf(category) }))
   }, [addItemsAsync, alertSaveFailed, announce, t, aisleNameOf])
 
+  const handleBuyAgainAdd = useCallback((suggestion: BuyAgainSuggestion) => {
+    const input = createShoppingListItemInput(suggestion.name, suggestion.category)
+    freshIdsRef.current.set(input.id, Date.now())
+    return addItemsAsync([input]).catch((error: unknown) => {
+      alertSaveFailed()
+      throw error
+    })
+  }, [addItemsAsync, alertSaveFailed])
+
   const handleEditEnd = useCallback((id: string, initialText: string, nextText: string) => {
     endEdit(id, initialText, nextText)
     resumeEdited(id)
-  }, [endEdit, resumeEdited])
+    // Emptying an item deletes it through the swipe/trash path. ItemTextEditor ends once; handleDelete also dedupes per id.
+    if (!nextText.trim() && itemsByIdRef.current.has(id)) handleDelete(id)
+  }, [endEdit, resumeEdited, handleDelete])
 
   const handleOpenAdd = useCallback((category: ShoppingCategory) => setAddingCategory(category), [])
 
@@ -354,7 +383,16 @@ const ShoppingListScreen = () => {
 
   const handleTouchStart = useCallback(() => emitGeometry('measure'), [emitGeometry])
 
-  const { handleViewportLayout, handleContentSizeChange } = autoScroll
+  const { handleViewportLayout, handleContentSizeChange: handleAutoScrollContentSize } = autoScroll
+  const { tracker: focusedInputTracker, handleContentSizeChange: keepInputVisible } = useKeepFocusedInputVisible({
+    scrollRef,
+    scrollYRef: geometry.scrollYRef,
+    reduceMotion,
+  })
+  const handleContentSizeChange = useCallback((width: number, height: number) => {
+    handleAutoScrollContentSize(width, height)
+    keepInputVisible()
+  }, [handleAutoScrollContentSize, keepInputVisible])
   const handleScrollLayout = useCallback(
     (event: LayoutChangeEvent) => handleViewportLayout(event.nativeEvent.layout.height),
     [handleViewportLayout]
@@ -370,12 +408,15 @@ const ShoppingListScreen = () => {
   }
 
   return (
+    <SwipeRowCoordinatorContext.Provider value={swipeCoordinator}>
+    <FocusedInputContext.Provider value={focusedInputTracker}>
     <View style={styles.screen}>
       <DraxProvider onDragStart={handleDragStart} onDragEnd={handleDragEnd} dragLockedSV={dragLockedSV}>
         <SortableBoardContainer board={board} style={styles.flex} draxViewProps={boardViewProps}>
           <ScrollView
             ref={scrollRef}
             scrollEnabled={!scrollLocked}
+            onScrollBeginDrag={closeSwipeRows}
             onScroll={handleScroll}
             scrollEventThrottle={16}
             onTouchStart={handleTouchStart}
@@ -386,7 +427,7 @@ const ShoppingListScreen = () => {
             contentInsetAdjustmentBehavior="never"
             contentContainerStyle={contentContainerStyle}
           >
-            <PresenceBar users={presence} />
+            <PresenceBar users={presence} currentUserId={currentUserId} />
             <ProgressCard
               done={progress.done}
               total={progress.total}
@@ -394,6 +435,7 @@ const ShoppingListScreen = () => {
               canClear={progress.done > 0 && !clearing}
               onClear={handleClear}
             />
+            <BuyAgainCard items={items} instant={instant} onAdd={handleBuyAgainAdd} />
             {displayedAisles.map((aisle) => (
               <AisleCard
                 key={aisle.category}
@@ -416,6 +458,8 @@ const ShoppingListScreen = () => {
         </SortableBoardContainer>
       </DraxProvider>
     </View>
+    </FocusedInputContext.Provider>
+    </SwipeRowCoordinatorContext.Provider>
   )
 }
 

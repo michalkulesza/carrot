@@ -27,7 +27,7 @@ Read the exact versioned docs at https://docs.expo.dev/versions/v56.0.0/ before 
 ## Buttons
 
 - All buttons (in-app and header bar) use the custom `FrostedSurface` from `src/components/ui` (medium frost: BlurView intensity 45 + 70% `frostFill` tint), via `IconButton`/`FilterPill`. Do not use native Liquid Glass (`expo-glass-effect`) or native header bar button items; header items are `type: 'custom'` with `hidesSharedBackground`. The native tab bar stays native.
-- Header buttons are frosted `IconButton` circles everywhere (`type: 'custom'` header items with `hidesSharedBackground`); Cancel is a frosted pill and Save an orange `primary` pill. The frosted header BAR (iOS 26 scroll-edge blur via `ScrollEdgeEffectAnchor`/`useEdgeEffectHeader`) is only for Home, Meal Plan, Shopping, Settings (+ its sub-screens) and Browse; the root stack's `screenOptions` set `scrollEdgeEffects: { top: 'hidden' }` so every pushed screen (Recipe Detail, New Recipe, WebView import, household, …) never draws it, and each tab stack layout sets `{ top: 'automatic' }`. Don't set it per screen via `setOptions` — it applies too late. react-native-screens only applies stack-level `scrollEdgeEffects` to a scroll view that already exists in the screen's first-subview chain, so a scroll view that mounts after loading (e.g. Recipe Detail's `ReadView`/`EditView`) must be wrapped in `HiddenTopEdgeEffect` (`src/components/HiddenTopEdgeEffect.tsx`, a `ScrollViewMarker` from `react-native-screens/experimental`).
+- Header buttons are frosted `IconButton` circles everywhere (`type: 'custom'` header items with `hidesSharedBackground`); Cancel is a frosted pill and Save an orange `primary` pill. The frosted header BAR (iOS 26 scroll-edge blur via `ScrollEdgeEffectAnchor`/`useEdgeEffectHeader`) is only for Home, Meal Plan, Shopping, Settings (+ its sub-screens) and Browse; the root stack's `screenOptions` set `scrollEdgeEffects: { top: 'hidden' }` so every pushed screen (Recipe Detail, New Recipe, WebView import, household, …) never draws it, and each tab stack layout sets `{ top: 'automatic' }`. Don't set it per screen via `setOptions` — it applies too late. react-native-screens only applies stack-level `scrollEdgeEffects` to a scroll view that already exists in the screen's first-subview chain, so a scroll view that mounts after loading (e.g. Recipe Detail's `RecipePage`, and New Recipe's `EditView`) must be wrapped in `HiddenTopEdgeEffect` (`src/components/HiddenTopEdgeEffect.tsx`, a `ScrollViewMarker` from `react-native-screens/experimental`).
 
 ## Navigation
 
@@ -39,4 +39,13 @@ The iOS Share Extension is a native SwiftUI target in `targets/share/`, generate
 `@bacons/apple-targets` on every prebuild (not `expo-sharing`, which is kept only for
 `Sharing.shareAsync`). Keep its bundle ID `com.kulesza.carrot.ShareExtension`, App Group
 `group.com.kulesza.carrot` and keychain group `com.kulesza.carrot.shared` aligned with the
-identifiers registered in Apple Developer. Spec: `docs/specs/completed/share-extension-card.md`.
+identifiers registered in Apple Developer. The dev app variant uses `com.kulesza.carrot.dev.ShareExtension`,
+`group.com.kulesza.carrot.dev` and `com.kulesza.carrot.dev.shared`; Swift and JS derive these from the host
+bundle ID at runtime. Spec: `docs/specs/completed/share-extension-card.md`.
+
+## Dev app variant
+
+`APP_VARIANT=development` (set by the `development` EAS profile and the `ios` script) makes
+`app.config.js` produce the separate "Carrot Dev" app (`com.kulesza.carrot.dev`, scheme `carrot-dev`).
+Read the bundle ID at runtime via `src/utils/appIdentity.ts`, not `Constants.expoConfig`.
+Spec: `docs/specs/completed/ios-dev-app-variant.md`.

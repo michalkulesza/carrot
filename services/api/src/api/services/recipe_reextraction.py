@@ -39,6 +39,6 @@ def apply_extraction(recipe: Recipe, result: ImportResult, auto_substitute: bool
     if result.metadata.source_url:
         recipe.source_url = result.metadata.source_url
 
-    components = serialize_components(extraction, auto_substitute)
+    components = serialize_components(extraction, auto_substitute, recipe.source_url)
     recipe.components = with_link_kinds(without_self_links(components, recipe.source_url), recipe.source_url, previous_external)
     sanitize_recipe(recipe)

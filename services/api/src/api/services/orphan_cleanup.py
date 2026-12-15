@@ -1,12 +1,11 @@
-import asyncio
 import uuid
 from typing import Iterable
 
 from sqlalchemy import exists, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from api.config import settings
 from api.models import Recipe, recipe_households_table
+from api.services.thumbnail_cleanup import delete_unreferenced_thumbnail
 
 
 async def delete_orphan_recipes(session: AsyncSession, recipe_ids: Iterable[uuid.UUID]) -> None:
@@ -26,10 +25,10 @@ async def delete_orphan_recipes(session: AsyncSession, recipe_ids: Iterable[uuid
         )
     )
     orphans = result.scalars().all()
+    thumbnail_urls = {recipe.thumbnail_url for recipe in orphans if recipe.thumbnail_url}
     for recipe in orphans:
-        thumbnail_url = recipe.thumbnail_url
         await session.delete(recipe)
-        if thumbnail_url and settings.r2_configured:
-            from api.services import r2
-
-            asyncio.create_task(asyncio.to_thread(r2.delete_image, thumbnail_url))
+    if thumbnail_urls:
+        await session.flush()
+    for thumbnail_url in thumbnail_urls:
+        await delete_unreferenced_thumbnail(session, thumbnail_url)

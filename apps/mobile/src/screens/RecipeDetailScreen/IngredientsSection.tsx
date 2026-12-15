@@ -1,3 +1,4 @@
+import type { ConversionLegendMode } from '@carrot/shared/utils/unitConversions'
 import { memo, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useRecipes } from '@carrot/shared/hooks/useRecipes'
@@ -9,6 +10,7 @@ import type { IngredientSwapState } from './IngredientSwapContext'
 import LinkLegend from './LinkLegend'
 import { capitalizeFirst, getReadingMetrics, type IngredientEntry, type IngredientGroup, type UnitView } from './helpers'
 import { useGroceryModeTransition } from './useGroceryRowAnimation'
+import type { AnchorRef } from './useScrollAnchor'
 import { useGroupSelections } from './useGroupSelections'
 
 interface IngredientsSectionProps {
@@ -27,7 +29,11 @@ interface IngredientsSectionProps {
   contentReady: boolean
   stagedMount: boolean
   unitView: UnitView
-  conversionSetting: 'metric' | 'imperial' | null
+  conversionSetting: ConversionLegendMode | null
+  // Keys of groups whose expanded state is flipped from its default; owned by the persistent page.
+  toggledGroups?: ReadonlySet<string>
+  onToggleGroup?: (key: string) => void
+  registerAnchor?: (key: string) => AnchorRef
 }
 
 const SECTION_TOP_GAP = 32
@@ -51,6 +57,9 @@ const IngredientsSection = ({
   stagedMount,
   unitView,
   conversionSetting,
+  toggledGroups,
+  onToggleGroup,
+  registerAnchor,
 }: IngredientsSectionProps) => {
   const { t } = useTranslation()
 
@@ -78,24 +87,31 @@ const IngredientsSection = ({
     return group.name ? capitalizeFirst(group.name) : fallbackTitle
   }
 
-  const renderGroup = (group: IngredientGroup) => (
-    <IngredientGroupCard
-      key={group.key}
-      recipesById={recipesById}
-      group={group}
-      title={getGroupTitle(group)}
-      defaultExpanded={group.key !== ALL_GROUP_KEY}
-      lazyBody={group.key === ALL_GROUP_KEY}
-      groceryMode={groceryMode}
-      modeTransition={transition}
-      selectedKeys={groupSelections.get(group.key) ?? EMPTY_SELECTION}
-      onToggleSelected={onToggleSelected}
-      activeAllergens={activeAllergens}
-      metrics={metrics}
-      unitView={unitView}
-      swapState={swapState}
-    />
-  )
+  const renderGroup = (group: IngredientGroup) => {
+    const defaultExpanded = group.key !== ALL_GROUP_KEY
+
+    return (
+      <IngredientGroupCard
+        key={group.key}
+        recipesById={recipesById}
+        group={group}
+        title={getGroupTitle(group)}
+        defaultExpanded={defaultExpanded}
+        expanded={toggledGroups ? defaultExpanded !== toggledGroups.has(group.key) : undefined}
+        onToggleGroup={toggledGroups ? onToggleGroup : undefined}
+        lazyBody={group.key === ALL_GROUP_KEY}
+        groceryMode={groceryMode}
+        modeTransition={transition}
+        selectedKeys={groupSelections.get(group.key) ?? EMPTY_SELECTION}
+        onToggleSelected={onToggleSelected}
+        activeAllergens={activeAllergens}
+        metrics={metrics}
+        unitView={unitView}
+        swapState={swapState}
+        registerAnchor={group.key === ALL_GROUP_KEY ? undefined : registerAnchor}
+      />
+    )
+  }
 
   const firstFrameGroupCards = displayGroups.slice(0, firstFrameGroupCount).map(renderGroup)
   const deferredGroupCards = contentReady ? displayGroups.slice(firstFrameGroupCount).map(renderGroup) : null

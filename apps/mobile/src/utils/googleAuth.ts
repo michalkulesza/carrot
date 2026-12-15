@@ -1,8 +1,9 @@
 import { GoogleSignin } from '@react-native-google-signin/google-signin'
+import { GOOGLE_IOS_CLIENT_ID } from './appIdentity'
 
 export const configureGoogleSignin = (): void => {
   GoogleSignin.configure({
-    iosClientId: process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID,
+    iosClientId: GOOGLE_IOS_CLIENT_ID,
     webClientId: process.env.EXPO_PUBLIC_GOOGLE_WEB_CLIENT_ID,
   })
 }

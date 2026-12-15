@@ -1,28 +1,18 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import type { NativeActionEvent } from '@react-native-menu/menu'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import * as Haptics from 'expo-haptics'
+import { useContextMenu, type ContextMenuAnchor } from '../components/ContextMenu'
 import { useHousehold } from '../context/HouseholdContext'
 
 export const useHouseholdMenu = (isFetching: boolean) => {
+  const { t } = useTranslation()
+  const { openMenu } = useContextMenu()
   const { households, activeHouseholdId, switchHousehold } = useHousehold()
   const [switchingHousehold, setSwitchingHousehold] = useState(false)
   const householdFetchStartedRef = useRef(false)
 
-  const householdMenuActions = useMemo(
-    () =>
-      households.map((h) => ({
-        id: h.id,
-        title: h.name,
-        state: 'off' as const,
-        image: h.id === activeHouseholdId ? 'checkmark.circle.fill' : 'circle.fill',
-        imageColor: h.color,
-      })),
-    [households, activeHouseholdId],
-  )
-
-  const handleHouseholdAction = useCallback(
-    ({ nativeEvent }: NativeActionEvent) => {
-      const id = nativeEvent.event
+  const handleSwitch = useCallback(
+    (id: string) => {
       if (id === activeHouseholdId) return
 
       void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium)
@@ -33,9 +23,24 @@ export const useHouseholdMenu = (isFetching: boolean) => {
     [activeHouseholdId, switchHousehold],
   )
 
-  const handleHouseholdMenuOpen = useCallback(() => {
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
-  }, [])
+  const openHouseholdMenu = useCallback(
+    (anchor: ContextMenuAnchor) => {
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+      openMenu({
+        anchor,
+        cornerAnchored: true,
+        title: t('households.switchContext'),
+        items: households.map((h) => ({
+          key: h.id,
+          label: h.name,
+          dotColor: h.color,
+          checked: h.id === activeHouseholdId,
+          onPress: () => handleSwitch(h.id),
+        })),
+      })
+    },
+    [activeHouseholdId, handleSwitch, households, openMenu, t],
+  )
 
   // switchHousehold only awaits the API call; the recipes refetch starts later, so keep the spinner until it starts and finishes.
   useEffect(() => {
@@ -50,5 +55,5 @@ export const useHouseholdMenu = (isFetching: boolean) => {
     }
   }, [isFetching, switchingHousehold])
 
-  return { householdMenuActions, handleHouseholdAction, handleHouseholdMenuOpen, switchingHousehold }
+  return { openHouseholdMenu, switchingHousehold }
 }

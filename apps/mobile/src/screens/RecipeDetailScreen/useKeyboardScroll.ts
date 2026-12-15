@@ -20,7 +20,9 @@ export const useKeyboardScroll = () => {
       if (targetRef.current !== target) return
 
       const overflow = y + height + KEYBOARD_BREATHING_ROOM - keyboard.screenY
-      if (overflow > 0) scrollRef.current?.scrollTo({ y: offsetRef.current + overflow, animated: true })
+      if (overflow > 0) {
+        scrollRef.current?.scrollTo({ y: offsetRef.current + overflow, animated: true })
+      }
     })
   }, [])
 
@@ -52,5 +54,11 @@ export const useKeyboardScroll = () => {
 
   const actions = useMemo<ScrollIntoViewActions>(() => ({ scrollIntoView, release }), [scrollIntoView, release])
 
-  return { scrollRef, offsetRef, handleScroll, handleTouchStart, actions }
+  return {
+    scrollRef,
+    offsetRef,
+    handleScroll,
+    handleTouchStart,
+    actions,
+  }
 }

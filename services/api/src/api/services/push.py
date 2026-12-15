@@ -5,11 +5,11 @@ import uuid
 from dataclasses import dataclass
 from typing import Any
 
-from sqlalchemy import delete, select
+from sqlalchemy import delete, func, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.database import async_session_maker
-from api.models import DeviceSubscription, UserPreferences
+from api.models import DeviceSubscription, Household, HouseholdMember, Recipe, UserPreferences
 from api.services import apns as apns_svc
 from api.services.apns import PushResult
 
@@ -19,14 +19,32 @@ DEFAULT_LANGUAGE = "en"
 
 PUSH_STRINGS: dict[str, dict[str, str]] = {
     "import_succeeded_title": {
-        "en": "Recipe added", "pl": "Przepis dodany", "de": "Rezept hinzugefügt",
-        "fr": "Recette ajoutée", "es": "Receta añadida", "it": "Ricetta aggiunta", "pt": "Receita adicionada",
+        "en": "Your recipe has been added", "pl": "Twój przepis został dodany", "de": "Dein Rezept wurde hinzugefügt",
+        "fr": "Votre recette a été ajoutée", "es": "Tu receta ha sido añadida", "it": "La tua ricetta è stata aggiunta",
+        "pt": "A sua receita foi adicionada",
     },
     "import_succeeded_body": {
         "en": "Tap to view your new recipe.", "pl": "Dotknij, aby zobaczyć nowy przepis.",
         "de": "Tippe, um dein neues Rezept anzusehen.", "fr": "Touchez pour voir votre nouvelle recette.",
         "es": "Toca para ver tu nueva receta.", "it": "Tocca per vedere la tua nuova ricetta.",
         "pt": "Toque para ver a sua nova receita.",
+    },
+    "import_succeeded_body_titled": {
+        "en": "Tap to view “{title}”", "pl": "Dotknij, aby zobaczyć „{title}”",
+        "de": "Tippe, um „{title}“ anzusehen", "fr": "Touchez pour voir « {title} »",
+        "es": "Toca para ver «{title}»", "it": "Tocca per vedere «{title}»",
+        "pt": "Toque para ver «{title}»",
+    },
+    "household_recipe_added_title": {
+        "en": "{name} added a recipe", "pl": "{name} dodał(a) przepis", "de": "{name} hat ein Rezept hinzugefügt",
+        "fr": "{name} a ajouté une recette", "es": "{name} añadió una receta", "it": "{name} ha aggiunto una ricetta",
+        "pt": "{name} adicionou uma receita",
+    },
+    "household_recipe_added_title_in": {
+        "en": "{name} added a recipe to {household}", "pl": "{name} dodał(a) przepis do {household}",
+        "de": "{name} hat ein Rezept zu {household} hinzugefügt", "fr": "{name} a ajouté une recette à {household}",
+        "es": "{name} añadió una receta a {household}", "it": "{name} ha aggiunto una ricetta a {household}",
+        "pt": "{name} adicionou uma receita a {household}",
     },
     "import_duplicate_title": {
         "en": "Already in your library", "pl": "Już w Twojej bibliotece", "de": "Bereits in deiner Bibliothek",
@@ -172,6 +190,94 @@ async def notify_user_in_background(user_id: uuid.UUID, **kwargs: Any) -> None:
             await db.commit()
     except Exception as error:
         log.warning("Background push failed: %s", type(error).__name__)
+
+
+MAX_TITLE_LENGTH = 60
+
+
+def shorten_title(title: str) -> str:
+    title = " ".join(title.split())
+    return title if len(title) <= MAX_TITLE_LENGTH else title[: MAX_TITLE_LENGTH - 1].rstrip() + "…"
+
+
+async def _actor_name(db: AsyncSession, actor_id: uuid.UUID) -> str:
+    from api.users import User
+
+    row = (await db.execute(select(User.nickname, User.email).where(User.id == actor_id))).first()
+    if row is None:
+        return ""
+    nickname, email = row
+    return (nickname or "").strip() or (email or "").split("@")[0]
+
+
+async def notify_household_recipe_added(
+    db: AsyncSession,
+    *,
+    actor_id: uuid.UUID,
+    household_ids: list[uuid.UUID],
+    recipe_id: uuid.UUID,
+    recipe_title: str | None = None,
+) -> int:
+    """Push every other member of the given households (who allows it) that a recipe landed there."""
+    if not household_ids:
+        return 0
+    if recipe_title is None:
+        recipe_title = await db.scalar(select(Recipe.title).where(Recipe.id == recipe_id))
+    if not recipe_title:
+        return 0
+
+    memberships = (await db.execute(
+        select(HouseholdMember.household_id, HouseholdMember.user_id).where(
+            HouseholdMember.household_id.in_(household_ids), HouseholdMember.user_id != actor_id
+        )
+    )).all()
+    if not memberships:
+        return 0
+    recipient_ids = {user_id for _, user_id in memberships}
+
+    muted = set((await db.scalars(
+        select(UserPreferences.user_id).where(
+            UserPreferences.user_id.in_(recipient_ids), UserPreferences.notify_household_activity.is_(False)
+        )
+    )).all())
+    household_counts = dict((await db.execute(
+        select(HouseholdMember.user_id, func.count(HouseholdMember.household_id))
+        .where(HouseholdMember.user_id.in_(recipient_ids))
+        .group_by(HouseholdMember.user_id)
+    )).all())
+    household_names = dict((await db.execute(
+        select(Household.id, Household.name).where(Household.id.in_(household_ids))
+    )).all())
+    name = await _actor_name(db, actor_id)
+    title = shorten_title(recipe_title)
+
+    sent = 0
+    for household_id, user_id in memberships:
+        if user_id in muted:
+            continue
+        multi = household_counts.get(user_id, 1) > 1
+        outcome = await notify_user(
+            db,
+            user_id,
+            kind="household_recipe_added",
+            title_key="household_recipe_added_title_in" if multi else "household_recipe_added_title",
+            body_key="import_succeeded_body_titled",
+            params={"name": name, "household": household_names.get(household_id, ""), "title": title},
+            data={"recipe_id": str(recipe_id), "household_id": str(household_id)},
+            collapse_id=f"hrecipe:{recipe_id}:{household_id}",
+            thread_id="household",
+        )
+        sent += outcome.sent
+    return sent
+
+
+async def notify_household_recipe_added_in_background(**kwargs: Any) -> None:
+    try:
+        async with async_session_maker() as db:
+            await notify_household_recipe_added(db, **kwargs)
+            await db.commit()
+    except Exception as error:
+        log.warning("Household recipe push failed: %s", type(error).__name__)
 
 
 async def retract_in_background(user_id: uuid.UUID, *, collapse_id: str) -> None:

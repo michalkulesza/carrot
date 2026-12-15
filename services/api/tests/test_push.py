@@ -10,9 +10,12 @@ from api.config import settings
 from api.models import ImportFailureCode, ImportJobStatus
 from api.services import apns, import_worker, push
 
+R1 = str(uuid.uuid4())
+
 
 class FakeSession:
-    def __init__(self, subscriptions=(), language="en", prior_failed=False):
+    def __init__(self, subscriptions=(), language="en", prior_failed=False, recipe_title="Chia"):
+        self.recipe_title = recipe_title
         self.subscriptions = list(subscriptions)
         self.language = language
         self.prior_failed = prior_failed
@@ -24,6 +27,8 @@ class FakeSession:
     async def scalar(self, query):
         if "user_preferences" in str(query):
             return self.language
+        if "recipes.title" in str(query):
+            return self.recipe_title
         return 1 if self.prior_failed else None
 
     async def execute(self, statement):
@@ -60,6 +65,7 @@ async def test_alert_sets_collapse_and_thread_headers(capture_apns):
     assert capture_apns[0]["headers"]["apns-push-type"] == "alert"
     assert capture_apns[0]["payload"]["aps"]["thread-id"] == "imports"
     assert capture_apns[0]["payload"]["type"] == "x"
+    assert capture_apns[0]["payload"]["body"] == {"type": "x"}
 
 
 @pytest.mark.asyncio
@@ -174,7 +180,7 @@ def _event(event_type, payload=None):
 
 
 def _job(status=ImportJobStatus.FAILED, parent=None, dismissed_at=None):
-    return types.SimpleNamespace(status=status, parent_recipe_id=parent, dismissed_at=dismissed_at)
+    return types.SimpleNamespace(status=status, parent_recipe_id=parent, dismissed_at=dismissed_at, household_id=None)
 
 
 @pytest.fixture
@@ -210,13 +216,13 @@ async def test_retract_only_after_prior_failed_push(recorded_push, event_type):
 async def test_success_and_failure_alerts_share_collapse_id(recorded_push):
     failed = _event("import_job.failed", {"failure_code": ImportFailureCode.SOURCE_BLOCKED})
     await import_worker._push_for_event(FakeSession(), failed, _job())
-    succeeded = _event("import_job.succeeded", {"result_recipe_id": "r1"})
+    succeeded = _event("import_job.succeeded", {"result_recipe_id": R1})
     succeeded.job_id = failed.job_id
     await import_worker._push_for_event(FakeSession(), succeeded, _job(ImportJobStatus.SUCCEEDED))
 
     first, second = recorded_push["alert"]
     assert first["kind"] == "recipe_failed" and first["title_key"] == "import_user_action_title"
-    assert second["kind"] == "recipe_imported" and second["data"]["recipe_id"] == "r1"
+    assert second["kind"] == "recipe_imported" and second["data"]["recipe_id"] == R1
     assert first["collapse_id"] == second["collapse_id"] == f"import:{failed.job_id}"
     assert first["thread_id"] == "imports"
 
@@ -228,3 +234,138 @@ async def test_child_jobs_and_stale_failures_are_not_pushed(recorded_push):
     await import_worker._push_for_event(FakeSession(), _event("import_job.failed"), _job(dismissed_at=datetime.utcnow()))
 
     assert recorded_push == {"alert": [], "retract": []}
+
+
+def test_titled_body_uses_each_languages_quotes():
+    assert push.localize("import_succeeded_body_titled", "pl", {"title": "X"}) == "Dotknij, aby zobaczy\u0107 \u201eX\u201d"
+    assert push.localize("import_succeeded_body_titled", "fr", {"title": "X"}) == "Touchez pour voir \u00ab\u00a0X\u00a0\u00bb"
+    assert push.localize("import_succeeded_body_titled", "es", {"title": "X"}).endswith("\u00abX\u00bb")
+    assert push.localize("import_succeeded_title", "en") == "Your recipe has been added"
+    assert push.localize("import_succeeded_title", "pl") == "Tw\u00f3j przepis zosta\u0142 dodany"
+
+
+def test_import_titled_body_and_truncation():
+    assert push.localize("import_succeeded_body_titled", "en", {"title": "Chia"}) == "Tap to view “Chia”"
+    assert push.localize("import_succeeded_body_titled", "de", {"title": "X"}) == "Tippe, um „X“ anzusehen"
+    long = push.shorten_title("A" * 200)
+    assert len(long) == push.MAX_TITLE_LENGTH and long.endswith("…")
+    assert push.shorten_title("  Overnight \n chia  ") == "Overnight chia"
+
+
+@pytest.mark.asyncio
+async def test_own_import_push_includes_recipe_title(recorded_push):
+    event = _event("import_job.succeeded", {"result_recipe_id": str(uuid.uuid4())})
+
+    await import_worker._push_for_event(FakeSession(recipe_title="Overnight chia pudding"), event, _job(ImportJobStatus.SUCCEEDED))
+
+    call = recorded_push["alert"][0]
+    assert call["title_key"] == "import_succeeded_title"
+    assert call["body_key"] == "import_succeeded_body_titled"
+    assert call["params"] == {"title": "Overnight chia pudding"}
+
+
+class HouseholdFakeDb:
+    def __init__(self, memberships, muted=(), counts=None, names=None, actor=("Michal", "m@x.io")):
+        self.memberships, self.muted = memberships, list(muted)
+        self.counts, self.names, self.actor = counts or {}, names or {}, actor
+
+    async def execute(self, query):
+        text = str(query)
+        if "FROM household_members" in text and "GROUP BY" in text:
+            rows = list(self.counts.items())
+        elif "FROM household_members" in text:
+            rows = self.memberships
+        elif "FROM households" in text:
+            rows = list(self.names.items())
+        else:
+            return types.SimpleNamespace(first=lambda: self.actor)
+        return types.SimpleNamespace(all=lambda: rows)
+
+    async def scalars(self, query):
+        return types.SimpleNamespace(all=lambda: self.muted)
+
+    async def scalar(self, query):
+        return "Overnight chia pudding"
+
+
+@pytest.fixture
+def pushed(monkeypatch):
+    calls = []
+
+    async def notify_user(db, user_id, **kwargs):
+        calls.append((user_id, kwargs))
+        return push.DeliveryOutcome(sent=1)
+
+    monkeypatch.setattr(push, "notify_user", notify_user)
+    return calls
+
+
+@pytest.mark.asyncio
+async def test_household_push_titles_with_and_without_household_suffix(pushed):
+    household, solo, multi, actor, recipe = (uuid.uuid4() for _ in range(5))
+    db = HouseholdFakeDb(
+        [(household, solo), (household, multi)], counts={solo: 1, multi: 2}, names={household: "Limburger"},
+    )
+
+    sent = await push.notify_household_recipe_added(db, actor_id=actor, household_ids=[household], recipe_id=recipe)
+
+    assert sent == 2
+    by_user = {user_id: kwargs for user_id, kwargs in pushed}
+    assert by_user[solo]["title_key"] == "household_recipe_added_title"
+    assert by_user[multi]["title_key"] == "household_recipe_added_title_in"
+    assert by_user[multi]["params"] == {"name": "Michal", "household": "Limburger", "title": "Overnight chia pudding"}
+    assert push.localize(by_user[multi]["title_key"], "en", by_user[multi]["params"]) == "Michal added a recipe to Limburger"
+    assert push.localize(by_user[solo]["title_key"], "en", by_user[solo]["params"]) == "Michal added a recipe"
+    assert by_user[solo]["collapse_id"] == f"hrecipe:{recipe}:{household}"
+    assert by_user[solo]["kind"] == "household_recipe_added"
+    assert by_user[solo]["data"] == {"recipe_id": str(recipe), "household_id": str(household)}
+
+
+@pytest.mark.asyncio
+async def test_household_push_skips_muted_recipients(pushed):
+    household, on, off = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
+    db = HouseholdFakeDb([(household, on), (household, off)], muted=[off], counts={on: 1, off: 1})
+
+    await push.notify_household_recipe_added(db, actor_id=uuid.uuid4(), household_ids=[household], recipe_id=uuid.uuid4())
+
+    assert [user_id for user_id, _ in pushed] == [on]
+
+
+@pytest.mark.asyncio
+async def test_household_push_with_no_other_members_sends_nothing(pushed):
+    household = uuid.uuid4()
+
+    sent = await push.notify_household_recipe_added(
+        HouseholdFakeDb([]), actor_id=uuid.uuid4(), household_ids=[household], recipe_id=uuid.uuid4(),
+    )
+
+    assert sent == 0 and pushed == []
+
+
+@pytest.mark.asyncio
+async def test_household_push_falls_back_to_email_local_part(pushed):
+    household, other = uuid.uuid4(), uuid.uuid4()
+    db = HouseholdFakeDb([(household, other)], counts={other: 1}, actor=(None, "ann@example.com"))
+
+    await push.notify_household_recipe_added(db, actor_id=uuid.uuid4(), household_ids=[household], recipe_id=uuid.uuid4())
+
+    assert pushed[0][1]["params"]["name"] == "ann"
+
+
+@pytest.mark.asyncio
+async def test_import_into_household_notifies_members(recorded_push, monkeypatch):
+    calls = []
+
+    async def household_push(session, **kwargs):
+        calls.append(kwargs)
+        return 1
+
+    monkeypatch.setattr(import_worker.push_svc, "notify_household_recipe_added", household_push)
+    recipe_id = uuid.uuid4()
+    event = _event("import_job.succeeded", {"result_recipe_id": str(recipe_id)})
+    job = _job(ImportJobStatus.SUCCEEDED)
+    job.household_id = uuid.uuid4()
+
+    await import_worker._push_for_event(FakeSession(recipe_title="Soup"), event, job)
+
+    assert calls == [{"actor_id": event.user_id, "household_ids": [job.household_id], "recipe_id": recipe_id, "recipe_title": "Soup"}]

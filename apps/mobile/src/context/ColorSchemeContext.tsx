@@ -2,6 +2,7 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState } f
 import { Appearance, StyleSheet, View, useColorScheme } from 'react-native'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import * as SplashScreen from 'expo-splash-screen'
+import * as SystemUI from 'expo-system-ui'
 import PostSplashAnimation from '../components/PostSplashAnimation'
 
 // Keep the native splash up until the persisted appearance preference (if any) is
@@ -23,6 +24,11 @@ const ColorSchemeContext = createContext<ColorSchemeContextValue | null>(null)
 
 const STORAGE_KEY = 'color-scheme-preference'
 const STARTUP_BACKGROUND = '#ff8a3d'
+
+// Concrete values of colors.background (iOS systemBackground) per scheme. setBackgroundColorAsync
+// needs a real colour, not a PlatformColor. It paints the native root/window behind the React
+// tree, so it matches the theme and no mismatched edge flashes during native transitions.
+const NATIVE_ROOT_BACKGROUND = { light: '#FFFFFF', dark: '#000000' } as const
 
 const isAppearanceMode = (value: string | null): value is AppearanceMode =>
   value === 'light' || value === 'dark' || value === 'system'
@@ -101,6 +107,10 @@ export const ColorSchemeProvider = ({ children }: { children: React.ReactNode })
   const resolvedColorScheme: ResolvedColorScheme = effectiveMode === 'system'
     ? (systemColorScheme === 'dark' ? 'dark' : 'light')
     : effectiveMode
+
+  useEffect(() => {
+    void SystemUI.setBackgroundColorAsync(NATIVE_ROOT_BACKGROUND[resolvedColorScheme]).catch(() => undefined)
+  }, [resolvedColorScheme])
 
   return (
     <ColorSchemeContext.Provider

@@ -1,11 +1,14 @@
-import { memo, useCallback, useMemo, useRef } from 'react'
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Pressable, View } from 'react-native'
-import Animated, { useReducedMotion } from 'react-native-reanimated'
+import Animated, { useReducedMotion, type SharedValue } from 'react-native-reanimated'
 import { useTranslation } from 'react-i18next'
 import { SymbolView } from 'expo-symbols'
-import { Swipeable } from 'react-native-gesture-handler'
+import { GestureDetector } from 'react-native-gesture-handler'
+import ReanimatedSwipeable from 'react-native-gesture-handler/ReanimatedSwipeable'
 import { DraxHandle } from 'react-native-drax'
 import { AppText, Checkbox } from '../../components/ui'
+import { SwipeAction, useSwipeAction } from '../../components/swipeRow'
+import { lightHaptic } from '../../components/ui/haptics'
 import { palette } from '../../theme'
 import { displayItemText, isMovePhase, type RowPhase } from './helpers'
 import ItemTextEditor from './ItemTextEditor'
@@ -30,16 +33,6 @@ interface ShoppingItemRowProps {
   onEditEnd: (id: string, initialText: string, nextText: string) => void
 }
 
-const DeleteAction = memo(({ id, label, onDelete }: { id: string; label: string; onDelete: (id: string) => void }) => {
-  const handlePress = useCallback(() => onDelete(id), [id, onDelete])
-
-  return (
-    <Pressable style={styles.deleteAction} onPress={handlePress} accessibilityRole="button" accessibilityLabel={label}>
-      <SymbolView name="trash" size={18} weight="semibold" tintColor={palette.onImage} />
-    </Pressable>
-  )
-})
-
 const ShoppingItemRow = ({
   id,
   text,
@@ -58,11 +51,28 @@ const ShoppingItemRow = ({
   const reduceMotion = useReducedMotion()
   const { handleLayout, wrapperStyle, contentStyle } = useRowCollapse({ phase, ticked: completed && !editing })
   const { layout: strikeLayout, progress: strikeProgress, handleTextLayout } = useStrike({ completed, phase })
-  const swipeActiveRef = useRef(false)
 
   const displayText = useMemo(() => displayItemText(text, t), [text, t])
+  const collapsing = phase === 'collapsing' || phase === 'removing'
+  // Emptying the text deletes the row; stay blank while it collapses instead of flashing the saved text.
+  const [blanked, setBlanked] = useState(false)
+  const previousCollapsingRef = useRef(collapsing)
   const locked = lockName !== undefined && !editing
   const interactive = !locked
+  const {
+    swipeableRef,
+    swipeActiveRef,
+    armed,
+    fullSwipeGesture,
+    requestAction,
+    handleRowLayout,
+    handleBindTranslation,
+    handleOpenStartDrag,
+    handleCloseStartDrag,
+    handleWillOpen,
+    handleWillClose,
+    handleClose,
+  } = useSwipeAction({ id, enabled: interactive, collapsing, onAction: onDelete, onReveal: lightHaptic })
   const lockLabel = lockName === undefined ? undefined : t('shoppingList.presenceEditing', { name: lockName })
   const checkboxLabel = t('shoppingList.gotItLabel', { item: displayText })
   const textLabel = lockLabel ?? displayText
@@ -76,75 +86,105 @@ const ShoppingItemRow = ({
 
   const handleToggle = useCallback(() => onToggle(id), [id, onToggle])
 
+  const handleEditEnd = useCallback((itemId: string, initialText: string, nextText: string) => {
+    if (!nextText.trim()) setBlanked(true)
+    onEditEnd(itemId, initialText, nextText)
+  }, [onEditEnd])
+
+  // A failed delete restores the row (collapsing -> not collapsing); show its text again.
+  useEffect(() => {
+    const previous = previousCollapsingRef.current
+    previousCollapsingRef.current = collapsing
+    if (previous && !collapsing) setBlanked(false)
+  }, [collapsing])
+
   const handleTextPress = useCallback(() => {
     if (swipeActiveRef.current) return
     onEditStart(id)
-  }, [id, onEditStart])
+  }, [id, onEditStart, swipeActiveRef])
 
-  const handleAccessibilityAction = useCallback(() => onDelete(id), [id, onDelete])
-  const handleSwipeStart = useCallback(() => { swipeActiveRef.current = true }, [])
-  const handleSwipeClose = useCallback(() => { swipeActiveRef.current = false }, [])
 
   const renderRightActions = useCallback(
-    () => (locked ? null : <DeleteAction id={id} label={t('common.delete')} onDelete={onDelete} />),
-    [locked, id, onDelete, t],
+    (_progress: SharedValue<number>, translation: SharedValue<number>) => (locked ? null : (
+      <SwipeAction
+        label={t('common.delete')}
+        icon="trash"
+        tint={palette.error}
+        fill={palette.errorBg}
+        translation={translation}
+        armed={armed}
+        onBindTranslation={handleBindTranslation}
+        onPress={requestAction}
+      />
+    )),
+    [locked, t, armed, handleBindTranslation, requestAction],
   )
 
   return (
-    <Swipeable
-      renderRightActions={renderRightActions}
-      overshootRight={false}
-      onSwipeableOpenStartDrag={handleSwipeStart}
-      onSwipeableCloseStartDrag={handleSwipeStart}
-      onSwipeableClose={handleSwipeClose}
-    >
-      <Animated.View style={clipStyle} pointerEvents={rowPointerEvents}>
-        <Animated.View entering={entering}>
-          <View style={styles.rowSurface} onLayout={handleLayout}>
-            <Animated.View style={itemRowStyle}>
-              <Checkbox
-                checked={completed}
-                onToggle={handleToggle}
-                accessibilityLabel={checkboxLabel}
-                celebrate
-                haptic="none"
-                hitSlop={checkboxHitSlop}
-              />
-              <DraxHandle style={styles.textArea}>
-                {editing ? (
-                  <ItemTextEditor
-                    id={id}
-                    initialText={text}
-                    accessibilityLabel={t('shoppingList.itemField')}
-                    onEnd={onEditEnd}
+    <GestureDetector gesture={fullSwipeGesture}>
+      <View onLayout={handleRowLayout} collapsable={false}>
+        <ReanimatedSwipeable
+          ref={swipeableRef}
+          enabled={interactive}
+          renderRightActions={renderRightActions}
+          overshootRight
+          simultaneousWithExternalGesture={fullSwipeGesture}
+          onSwipeableOpenStartDrag={handleOpenStartDrag}
+          onSwipeableCloseStartDrag={handleCloseStartDrag}
+          onSwipeableWillOpen={handleWillOpen}
+          onSwipeableWillClose={handleWillClose}
+          onSwipeableClose={handleClose}
+        >
+          <Animated.View style={clipStyle} pointerEvents={rowPointerEvents}>
+            <Animated.View entering={entering}>
+              <View style={styles.rowSurface} onLayout={handleLayout}>
+                <Animated.View style={itemRowStyle}>
+                  <Checkbox
+                    checked={completed}
+                    onToggle={handleToggle}
+                    accessibilityLabel={checkboxLabel}
+                    celebrate
+                    haptic="none"
+                    hitSlop={checkboxHitSlop}
+                    disabled={locked}
                   />
-                ) : (
-                  <Pressable
-                    onPress={handleTextPress}
-                    disabled={!interactive}
-                    accessibilityRole="button"
-                    accessibilityLabel={textLabel}
-                    accessibilityHint={editHint}
-                    accessibilityActions={accessibilityActions}
-                    onAccessibilityAction={handleAccessibilityAction}
-                  >
-                    <AppText variant="bodyLarge" onTextLayout={handleTextLayout}>{displayText}</AppText>
-                    {strikeLayout ? <StrikeLines layout={strikeLayout} progress={strikeProgress} /> : null}
-                    {locked ? (
-                      <View style={styles.lockBadge}>
-                        <View style={lockDotStyle} />
-                        <AppText variant="badge" tone="textSecondary">{lockLabel}</AppText>
-                      </View>
-                    ) : null}
-                  </Pressable>
-                )}
-              </DraxHandle>
-              {locked ? <SymbolView name="lock" size={14} tintColor={palette.textTertiary} /> : null}
+                  <DraxHandle style={styles.textArea}>
+                    {editing ? (
+                      <ItemTextEditor
+                        id={id}
+                        initialText={text}
+                        accessibilityLabel={t('shoppingList.itemField')}
+                        onEnd={handleEditEnd}
+                      />
+                    ) : (
+                      <Pressable
+                        onPress={handleTextPress}
+                        disabled={!interactive}
+                        accessibilityRole="button"
+                        accessibilityLabel={textLabel}
+                        accessibilityHint={editHint}
+                        accessibilityActions={accessibilityActions}
+                        onAccessibilityAction={requestAction}
+                      >
+                        <AppText variant="bodyLarge" onTextLayout={handleTextLayout}>{blanked ? '' : displayText}</AppText>
+                        {strikeLayout ? <StrikeLines layout={strikeLayout} progress={strikeProgress} /> : null}
+                        {locked ? (
+                          <View style={styles.lockBadge}>
+                            <View style={lockDotStyle} />
+                            <AppText variant="badge" tone="textSecondary">{lockLabel}</AppText>
+                          </View>
+                        ) : null}
+                      </Pressable>
+                    )}
+                  </DraxHandle>
+                  {locked ? <SymbolView name="lock" size={14} tintColor={palette.textTertiary} /> : null}
+                </Animated.View>
+              </View>
             </Animated.View>
-          </View>
-        </Animated.View>
-      </Animated.View>
-    </Swipeable>
+          </Animated.View>
+        </ReanimatedSwipeable>
+      </View>
+    </GestureDetector>
   )
 }
 

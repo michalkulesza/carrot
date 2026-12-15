@@ -212,7 +212,7 @@ async def _save_recipe(session, job: ImportJob, result: ImportResult) -> Recipe:
     metadata = result.metadata
     await apply_cup_conversions(recipe_data, metadata.source_url)
     components = with_link_kinds(
-        without_self_links(serialize_components(recipe_data, auto_substitute), metadata.source_url), metadata.source_url,
+        without_self_links(serialize_components(recipe_data, auto_substitute, metadata.source_url), metadata.source_url), metadata.source_url,
     )
     for component in components:
         for field in ("ingredients", "shopping_list_ingredients", "metric_ingredients", "imperial_ingredients"):
@@ -849,16 +849,34 @@ async def _push_for_event(session: AsyncSession, event: ImportJobEvent, job: Imp
         return push_svc.DeliveryOutcome()
 
     title_key, body_key = _import_alert_keys(event)
-    return await push_svc.notify_user(
+    params: dict[str, str] = {}
+    recipe_id = event.payload.get("result_recipe_id")
+    recipe_title: str | None = None
+    if success and recipe_id:
+        recipe_title = await session.scalar(select(Recipe.title).where(Recipe.id == uuid.UUID(str(recipe_id))))
+        if recipe_title:
+            body_key = "import_succeeded_body_titled"
+            params["title"] = push_svc.shorten_title(recipe_title)
+    outcome = await push_svc.notify_user(
         session,
         event.user_id,
         kind="recipe_imported" if success else "recipe_failed",
         title_key=title_key,
         body_key=body_key,
-        data={"job_id": str(event.job_id), "recipe_id": event.payload.get("result_recipe_id")},
+        params=params,
+        data={"job_id": str(event.job_id), "recipe_id": recipe_id},
         collapse_id=collapse_id,
         thread_id="imports",
     )
+    if success and recipe_title and job.household_id is not None:
+        try:
+            await push_svc.notify_household_recipe_added(
+                session, actor_id=event.user_id, household_ids=[job.household_id],
+                recipe_id=uuid.UUID(str(recipe_id)), recipe_title=recipe_title,
+            )
+        except Exception as error:
+            log.warning("Household recipe push failed: %s", type(error).__name__)
+    return outcome
 
 
 async def _deliver_pushes() -> None:

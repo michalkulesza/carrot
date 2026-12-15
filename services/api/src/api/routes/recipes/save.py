@@ -1,12 +1,13 @@
 import uuid
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, BackgroundTasks, Depends
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.broadcaster import broadcaster
 from api.database import get_async_session
 from api.models import Recipe, RecipeOut, RecipeSaveRequest
 from api.routes.context import get_active_household_id, get_scope_key
+from api.services import push as push_svc
 from api.services.embeddings import queue_recipe_embedding
 from api.services.allergen_keys import components_fully_checked
 from api.services.allergen_rechecks import ensure_allergen_checks
@@ -22,6 +23,7 @@ router = APIRouter()
 @router.post("", response_model=RecipeOut, status_code=201)
 async def save_recipe(
     body: RecipeSaveRequest,
+    background_tasks: BackgroundTasks,
     user: User = Depends(current_active_user),
     session: AsyncSession = Depends(get_async_session),
     household_id: uuid.UUID = Depends(get_active_household_id),
@@ -52,6 +54,14 @@ async def save_recipe(
     await queue_recipe_embedding(session, recipe)
     await session.commit()
     await session.refresh(recipe)
+
+    background_tasks.add_task(
+        push_svc.notify_household_recipe_added_in_background,
+        actor_id=user.id,
+        household_ids=[household_id],
+        recipe_id=recipe.id,
+        recipe_title=recipe.title,
+    )
 
     scope = get_scope_key("recipes", user.id, household_id)
     await broadcaster.publish(scope, {"type": "recipe_changed", "id": str(recipe.id)})

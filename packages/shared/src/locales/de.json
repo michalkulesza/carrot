@@ -82,6 +82,8 @@
     "recipeChangedTitle": "Rezept wurde geändert",
     "recipeChangedMessage": "Jemand anderes hat dieses Rezept während deiner Bearbeitung geändert. Lade neu, um die aktuelle Version zu sehen, oder behalte deinen Entwurf.",
     "reload": "Neu laden",
+    "unsavedChangesDiscardedTitle": "Nicht gespeicherte Änderungen verworfen",
+    "unsavedChangesDiscardedMessage": "Das Rezept wurde von jemand anderem geändert, deshalb konnten deine nicht gespeicherten Änderungen nicht wiederhergestellt werden.",
     "recipeRemovedTitle": "Rezept nicht mehr verfügbar",
     "recipeRemovedMessage": "Dieses Rezept wurde gelöscht oder aus deinem Haushalt entfernt.",
     "searchPlaceholder": "Rezepte suchen…",
@@ -227,6 +229,7 @@
     "byCreator": "von @{{handle}}",
     "addedByName": "hinzugefügt von {{name}}",
     "favouriteShort": "Favorit",
+    "editing": "Bearbeiten",
     "editingBadge": "Bearbeiten",
     "editRecipe": "Rezept bearbeiten",
     "noChangesYet": "Noch keine Änderungen",
@@ -300,6 +303,16 @@
     "editStep": "Schritt bearbeiten",
     "qtyPlaceholder": "Menge",
     "shoppingAisle": "Supermarktabteilung",
+    "edit": {
+      "originalUnits": "Originaleinheiten",
+      "displaysAs": "Wird angezeigt als",
+      "converting": "Wird umgerechnet…",
+      "cantConvert": "Kann nicht umgerechnet werden",
+      "invalidQuantity": "Gib eine Zahl ein, z. B. 1, 0,5, 1/2 oder 1 1/2",
+      "addFraction": "Bruch {{fraction}} hinzufügen",
+      "fromRecipe": "Aus dem Rezept",
+      "removeRecipeConversion": "Umrechnung aus dem Rezept entfernen"
+    },
     "notesEmptyTitle": "Noch keine Notizen",
     "notesEmptyHint": "Nur dein Haushalt sieht sie",
     "notePlaceholderOpen": "Anpassungen, Austausch, was die Kinder meinten…",
@@ -375,6 +388,10 @@
     "moveToHeading": "Verschieben nach",
     "bulkMoveButton": "Verschieben"
   },
+  "quickActions": {
+    "shoppingList": "Einkaufsliste",
+    "mealPlan": "Mahlzeitenplan"
+  },
   "nav": {
     "recipes": "Rezepte",
     "home": "Start",
@@ -437,6 +454,10 @@
     "codeInvalid": "Ungültiger Code. Bitte versuche es erneut.",
     "codeExpired": "Dieser Code ist abgelaufen. Fordere einen neuen an.",
     "codeTooManyAttempts": "Zu viele Versuche. Fordere einen neuen Code an.",
+    "rateLimited": "Zu viele Versuche. Bitte versuche es später erneut.",
+    "rateLimitedSeconds": "Zu viele Versuche. Versuche es in {{count}} s erneut.",
+    "rateLimitedMinutes": "Zu viele Versuche. Versuche es in {{count}} Min. erneut.",
+    "rateLimitedHours": "Zu viele Versuche. Versuche es in {{count}} Std. erneut.",
     "notVerifiedError": "Bitte bestätige deine E-Mail-Adresse, bevor du dich anmeldest.",
     "loginFailed": "Anmeldung fehlgeschlagen.",
     "emailRequired": "E-Mail-Adresse ist erforderlich",
@@ -633,6 +654,7 @@
     "inviteCode": "Einladungscode",
     "codeCopied": "Code kopiert",
     "regenerate": "Neu generieren",
+    "regenerateHint": "Der alte Code funktioniert nicht mehr",
     "recipesLabel": "Rezepte",
     "ingredientsLabel": "Zutaten",
     "avgKcal": "Ø kcal",
@@ -733,7 +755,10 @@
     "categoryPosition": "Position {{position}} von {{total}}",
     "privacy": "Datenschutz",
     "shareUsageData": "Anonyme Nutzungsdaten teilen",
-    "shareUsageDataDesc": "Hilft, Carrot zu verbessern. Es werden keine E-Mail-Adresse, Namen oder Rezeptinhalte gesendet."
+    "shareUsageDataDesc": "Hilft, Carrot zu verbessern. Es werden keine E-Mail-Adresse, Namen oder Rezeptinhalte gesendet.",
+    "notifications": "Benachrichtigungen",
+    "householdNotifications": "Benachrichtigungen von Haushaltsmitgliedern",
+    "householdNotificationsDesc": "Wenn jemand ein Rezept zu einem gemeinsamen Haushalt hinzufügt"
   },
   "allergens": {
     "gluten": "Glutenhaltige Getreide",
@@ -820,7 +845,8 @@
     "prevMonth": "Vorheriger Monat",
     "moveTo": "Verschieben nach…",
     "moveFailed": "Das Gericht konnte nicht verschoben werden. Bitte versuche es erneut.",
-    "dragHint": "Doppeltippen und halten, dann ziehen, um dieses Gericht auf einen anderen Tag zu verschieben.",
+    "dragHint": "Tippen, um das Rezept zu öffnen. Halten für Optionen. Halten und ziehen, um dieses Gericht auf einen anderen Tag zu verschieben.",
+    "dishOptions": "Optionen",
     "addToDay": "Zu {{day}} hinzufügen",
     "dishSearchPlaceholder": "Rezepte suchen oder schnelle Mahlzeit eingeben",
     "addQuickMeal": "„{{text}}“ hinzufügen",
@@ -1071,6 +1097,7 @@
     "clearedAnnouncement_other": "{{count}} Artikel entfernt",
     "clearDoneConfirm_one": "{{count}} erledigten Artikel entfernen?",
     "clearDoneConfirm_other": "{{count}} erledigte Artikel entfernen?",
+    "clearDoneMessage": "Abgehakte Artikel verschwinden für alle von der Liste.",
     "changeNotSaved": "Deine Änderung konnte nicht gespeichert werden. Prüfe deine Verbindung und versuche es erneut.",
     "editItemHint": "Bearbeitet den Artikel"
   },
@@ -1240,6 +1267,7 @@
     "yesterday": "Gestern",
     "minutesShort": "{{count}} Min.",
     "jumpBackIn": "Weitermachen",
+    "hideJumpBack": "Ausblenden",
     "cookModeKicker": "Kochmodus",
     "lastViewed": "Zuletzt angesehen",
     "resume": "Fortsetzen",
@@ -1455,7 +1483,8 @@
     "a11yOriginal": "Originalmenge {{original}}, für Details tippen",
     "showOriginal": "Originaleinheiten anzeigen",
     "showConverted": "Umgerechnete Einheiten anzeigen",
-    "sheetLabel": "Umgerechnete Menge"
+    "sheetLabel": "Umgerechnete Menge",
+    "fromRecipe": "Aus dem Rezept"
   },
   "search": {
     "placeholder": "Suche oder beschreibe ein Gericht… „schnell, ohne Milch“",
@@ -1482,9 +1511,7 @@
         "Kochen.",
         "Teilen."
       ],
-      "getStarted": "Los geht's",
-      "haveAccount": "Schon ein Konto?",
-      "signIn": "Anmelden"
+      "getStarted": "Los geht's"
     },
     "welcome": {
       "title": "Alle Lieblingsrezepte an einem Ort",
@@ -1533,6 +1560,13 @@
       "start": "Los kochen",
       "notifications": "Benachrichtigungen für den Essensplan aktivieren"
     }
+  },
+  "offline": {
+    "indicator": "Offline-Modus",
+    "syncing_one": "Wieder online · {{count}} Änderung wird synchronisiert",
+    "syncing_other": "Wieder online · {{count}} Änderungen werden synchronisiert",
+    "syncingUnknown": "Wieder online · Synchronisiere…",
+    "synced": "Alles synchronisiert"
   },
   "account": {
     "units": "Einheiten",

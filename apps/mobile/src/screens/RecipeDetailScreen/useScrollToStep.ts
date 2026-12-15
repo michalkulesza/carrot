@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, type RefObject } from 'react'
 import type { ScrollView, View } from 'react-native'
 
 const SETTLE_DELAY_MS = 350
-const HEADER_HEIGHT = 56
+export const HEADER_HEIGHT = 56
 const TOP_BREATHING_ROOM = 12
 
 export interface StepFocusTarget {

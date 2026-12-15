@@ -82,6 +82,8 @@
     "recipeChangedTitle": "Przepis został zmieniony",
     "recipeChangedMessage": "Ktoś inny zmienił ten przepis w trakcie edycji. Wczytaj ponownie, aby zobaczyć najnowszą wersję, lub zachowaj swoją wersję roboczą.",
     "reload": "Wczytaj ponownie",
+    "unsavedChangesDiscardedTitle": "Niezapisane zmiany odrzucono",
+    "unsavedChangesDiscardedMessage": "Przepis został zmieniony przez kogoś innego, więc nie można przywrócić Twoich niezapisanych zmian.",
     "recipeRemovedTitle": "Przepis jest niedostępny",
     "recipeRemovedMessage": "Ten przepis został usunięty lub usunięty z Twojego gospodarstwa.",
     "searchPlaceholder": "Wyszukaj",
@@ -233,6 +235,7 @@
     "byCreator": "autor: @{{handle}}",
     "addedByName": "dodał(a): {{name}}",
     "favouriteShort": "Ulubione",
+    "editing": "Edycja",
     "editingBadge": "Edycja",
     "editRecipe": "Edytuj przepis",
     "noChangesYet": "Brak zmian",
@@ -316,6 +319,16 @@
     "editStep": "Edytuj krok",
     "qtyPlaceholder": "Ilość",
     "shoppingAisle": "Dział w sklepie",
+    "edit": {
+      "originalUnits": "Oryginalne jednostki",
+      "displaysAs": "Wyświetla się jako",
+      "converting": "Przeliczanie…",
+      "cantConvert": "Nie można przeliczyć",
+      "invalidQuantity": "Użyj liczby, np. 1, 0,5, 1/2 lub 1 1/2",
+      "addFraction": "Dodaj ułamek {{fraction}}",
+      "fromRecipe": "Z przepisu",
+      "removeRecipeConversion": "Usuń przeliczenie z przepisu"
+    },
     "notesEmptyTitle": "Brak notatek",
     "notesEmptyHint": "Widzi je tylko Twoje gospodarstwo",
     "notePlaceholderOpen": "Poprawki, zamienniki, co powiedziały dzieci…",
@@ -408,6 +421,10 @@
     "moveToHeading": "Przenieś do",
     "bulkMoveButton": "Przenieś"
   },
+  "quickActions": {
+    "shoppingList": "Lista zakupów",
+    "mealPlan": "Plan posiłków"
+  },
   "nav": {
     "recipes": "Przepisy",
     "home": "Start",
@@ -470,6 +487,10 @@
     "codeInvalid": "Nieprawidłowy kod. Spróbuj ponownie.",
     "codeExpired": "Kod wygasł. Poproś o nowy.",
     "codeTooManyAttempts": "Zbyt wiele prób. Poproś o nowy kod.",
+    "rateLimited": "Zbyt wiele prób. Spróbuj ponownie później.",
+    "rateLimitedSeconds": "Zbyt wiele prób. Spróbuj ponownie za {{count}} s.",
+    "rateLimitedMinutes": "Zbyt wiele prób. Spróbuj ponownie za {{count}} min.",
+    "rateLimitedHours": "Zbyt wiele prób. Spróbuj ponownie za {{count}} godz.",
     "notVerifiedError": "Najpierw zweryfikuj swój adres e-mail.",
     "loginFailed": "Logowanie nie powiodło się.",
     "emailRequired": "Adres e-mail jest wymagany",
@@ -672,6 +693,7 @@
     "inviteCode": "Kod zaproszenia",
     "codeCopied": "Kod skopiowany",
     "regenerate": "Wygeneruj ponownie",
+    "regenerateHint": "Stary kod przestanie działać",
     "recipesLabel": "Przepisy",
     "ingredientsLabel": "Składniki",
     "avgKcal": "Śr. kcal",
@@ -782,7 +804,10 @@
     "categoryPosition": "Pozycja {{position}} z {{total}}",
     "privacy": "Prywatność",
     "shareUsageData": "Udostępniaj anonimowe dane o użyciu",
-    "shareUsageDataDesc": "Pomaga ulepszać Carrot. Nie wysyłamy e-maila, imienia ani treści przepisów."
+    "shareUsageDataDesc": "Pomaga ulepszać Carrot. Nie wysyłamy e-maila, imienia ani treści przepisów.",
+    "notifications": "Powiadomienia",
+    "householdNotifications": "Powiadomienia od członków gospodarstwa",
+    "householdNotificationsDesc": "Gdy ktoś doda przepis do wspólnego gospodarstwa"
   },
   "allergens": {
     "gluten": "Zboża zawierające gluten",
@@ -869,7 +894,8 @@
     "prevMonth": "Poprzedni miesiąc",
     "moveTo": "Przenieś do…",
     "moveFailed": "Nie udało się przenieść dania. Spróbuj ponownie.",
-    "dragHint": "Naciśnij i przytrzymaj, a następnie przeciągnij, aby przenieść to danie na inny dzień.",
+    "dragHint": "Stuknij, aby otworzyć przepis. Przytrzymaj, aby zobaczyć opcje. Przytrzymaj i przeciągnij, aby przenieść to danie na inny dzień.",
+    "dishOptions": "Opcje",
     "addToDay": "Dodaj do: {{day}}",
     "dishSearchPlaceholder": "Szukaj przepisów lub wpisz szybki posiłek",
     "addQuickMeal": "Dodaj „{{text}}”",
@@ -1130,6 +1156,7 @@
     "clearDoneConfirm_few": "Usunąć {{count}} gotowe pozycje?",
     "clearDoneConfirm_many": "Usunąć {{count}} gotowych pozycji?",
     "clearDoneConfirm_other": "Usunąć {{count}} gotowych pozycji?",
+    "clearDoneMessage": "Odhaczone pozycje znikną z listy dla wszystkich.",
     "changeNotSaved": "Nie udało się zapisać zmiany. Sprawdź połączenie i spróbuj ponownie.",
     "editItemHint": "Edytuje pozycję"
   },
@@ -1311,6 +1338,7 @@
     "yesterday": "Wczoraj",
     "minutesShort": "{{count}} min",
     "jumpBackIn": "Wróć do przepisów",
+    "hideJumpBack": "Ukryj",
     "cookModeKicker": "Tryb gotowania",
     "lastViewed": "Ostatnio oglądane",
     "resume": "Wznów",
@@ -1534,7 +1562,8 @@
     "a11yOriginal": "Oryginalna ilość {{original}}, dotknij, aby zobaczyć szczegóły",
     "showOriginal": "Pokaż oryginalne jednostki",
     "showConverted": "Pokaż przeliczone jednostki",
-    "sheetLabel": "Przeliczona ilość"
+    "sheetLabel": "Przeliczona ilość",
+    "fromRecipe": "Z przepisu"
   },
   "search": {
     "placeholder": "Szukaj lub opisz danie… „szybko, bez nabiału”",
@@ -1563,9 +1592,7 @@
         "gotować.",
         "dzielić się."
       ],
-      "getStarted": "Zaczynamy",
-      "haveAccount": "Masz już konto?",
-      "signIn": "Zaloguj się"
+      "getStarted": "Zaczynamy"
     },
     "welcome": {
       "title": "Wszystkie ulubione przepisy w jednym miejscu",
@@ -1614,6 +1641,15 @@
       "start": "Zaczynam gotować",
       "notifications": "Włącz powiadomienia o planie posiłków"
     }
+  },
+  "offline": {
+    "indicator": "Tryb offline",
+    "syncing_one": "Znów online · Synchronizuję {{count}} zmianę",
+    "syncing_few": "Znów online · Synchronizuję {{count}} zmiany",
+    "syncing_many": "Znów online · Synchronizuję {{count}} zmian",
+    "syncing_other": "Znów online · Synchronizuję {{count}} zmiany",
+    "syncingUnknown": "Znów online · Synchronizuję…",
+    "synced": "Wszystko zsynchronizowane"
   },
   "account": {
     "units": "Jednostki",

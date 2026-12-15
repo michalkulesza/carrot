@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
-import { Alert, AppState } from 'react-native'
+import { Alert } from 'react-native'
 import * as Sentry from '@sentry/react-native'
 import type { TFunction } from 'i18next'
 import type { ApiClient } from '@carrot/shared/api/client'
@@ -44,20 +44,28 @@ export const useRecipeEditLock = ({
 }) => {
   const expectedVersionRef = useRef<number | null>(null)
   const lockAlertShownRef = useRef(false)
+  // While paused (app backgrounded) keepalives are skipped so the server lock can lapse on its TTL.
+  const pausedRef = useRef(false)
   const editingRef = useRef(editing)
   editingRef.current = editing
+  const mountedRef = useRef(true)
 
   const showLockedAlert = useCallback(
     (conflict: { editor: string; sameUser: boolean }) => showRecipeLockedAlert(t, conflict),
     [t],
   )
 
+  // Edit was cancelled (or the screen unmounted) while a lock request was in flight; don't hold the lock until its TTL.
+  const releaseIfEditEnded = useCallback(() => {
+    if (editingRef.current && mountedRef.current) return
+    void api.setRecipeEditLock(recipeId, 'stop').catch(() => undefined)
+  }, [api, recipeId])
+
   const sendLockAction = useCallback(async (action: 'start' | 'keepalive'): Promise<boolean> => {
     try {
       await api.setRecipeEditLock(recipeId, action)
 
-      // Edit was cancelled while the request was in flight; don't hold the lock until its TTL.
-      if (!editingRef.current) void api.setRecipeEditLock(recipeId, 'stop').catch(() => undefined)
+      releaseIfEditEnded()
 
       return true
     } catch (error) {
@@ -72,7 +80,7 @@ export const useRecipeEditLock = ({
       reportUnexpectedError(error, 'recipeEditLock')
       return true
     }
-  }, [api, recipeId, showLockedAlert])
+  }, [api, recipeId, showLockedAlert, releaseIfEditEnded])
 
   const acquire = useCallback(async (editVersion: number): Promise<boolean> => {
     expectedVersionRef.current = editVersion
@@ -95,26 +103,60 @@ export const useRecipeEditLock = ({
     void api.setRecipeEditLock(recipeId, 'stop').catch(() => undefined)
   }, [api, recipeId])
 
+  const pauseKeepalives = useCallback(() => {
+    pausedRef.current = true
+  }, [])
+
+  const resumeKeepalives = useCallback(() => {
+    pausedRef.current = false
+  }, [])
+
+  // Silently re-takes the lock after a background pause; the caller decides what a conflict means.
+  const reacquire = useCallback(async (): Promise<
+    { status: 'acquired' } | { status: 'locked'; conflict: { editor: string; sameUser: boolean } } | { status: 'failed' }
+  > => {
+    try {
+      await api.setRecipeEditLock(recipeId, 'start')
+      releaseIfEditEnded()
+      return { status: 'acquired' }
+    } catch (error) {
+      const conflict = getConflictInfo(error)
+      if (conflict?.code === 'recipe_locked') return { status: 'locked', conflict }
+      reportUnexpectedError(error, 'recipeEditLock')
+      return { status: 'failed' }
+    }
+  }, [api, recipeId, releaseIfEditEnded])
+
   useEffect(() => {
     if (!editing) return
 
-    const interval = setInterval(() => void sendLockAction('keepalive'), KEEPALIVE_INTERVAL_MS)
-    const subscription = AppState.addEventListener('change', (state) => {
-      if (state === 'active') void sendLockAction('start')
-    })
+    pausedRef.current = false
+    const interval = setInterval(() => {
+      if (!pausedRef.current) void sendLockAction('keepalive')
+    }, KEEPALIVE_INTERVAL_MS)
 
-    return () => {
-      clearInterval(interval)
-      subscription.remove()
-    }
+    return () => clearInterval(interval)
   }, [editing, sendLockAction])
 
-  useEffect(() => () => {
-    if (editingRef.current) release()
+  useEffect(() => {
+    mountedRef.current = true
+    return () => {
+      mountedRef.current = false
+      if (editingRef.current) release()
+    }
   }, [release])
 
   return useMemo(
-    () => ({ expectedVersionRef, acquire, release, showLockedAlert, reportUnexpectedError }),
-    [acquire, release, showLockedAlert],
+    () => ({
+      expectedVersionRef,
+      acquire,
+      release,
+      pauseKeepalives,
+      resumeKeepalives,
+      reacquire,
+      showLockedAlert,
+      reportUnexpectedError,
+    }),
+    [acquire, release, pauseKeepalives, resumeKeepalives, reacquire, showLockedAlert],
   )
 }

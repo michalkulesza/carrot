@@ -40,6 +40,13 @@ export default function TabsLayout() {
       )}
 
       {!gated && (
+        <NativeTabs.Trigger name="browse">
+          <NativeTabs.Trigger.Icon sf="book" md="menu_book" />
+          <NativeTabs.Trigger.Label>{t('nav.browse')}</NativeTabs.Trigger.Label>
+        </NativeTabs.Trigger>
+      )}
+
+      {!gated && (
         <NativeTabs.Trigger name="meal-plan" disableAutomaticContentInsets disableScrollToTop>
           <NativeTabs.Trigger.Icon sf="calendar" md="calendar_today" />
           <NativeTabs.Trigger.Label>{t('nav.mealPlan')}</NativeTabs.Trigger.Label>
@@ -58,12 +65,6 @@ export default function TabsLayout() {
         <NativeTabs.Trigger.Label>{t('nav.settings')}</NativeTabs.Trigger.Label>
         {invitationCount > 0 && <NativeTabs.Trigger.Badge>{String(invitationCount)}</NativeTabs.Trigger.Badge>}
       </NativeTabs.Trigger>
-
-      {!gated && (
-        <NativeTabs.Trigger name="browse" role="search">
-          <NativeTabs.Trigger.Label>{t('nav.browse')}</NativeTabs.Trigger.Label>
-        </NativeTabs.Trigger>
-      )}
     </NativeTabs>
   )
 }

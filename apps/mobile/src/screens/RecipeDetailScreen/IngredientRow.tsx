@@ -17,6 +17,7 @@ import { styles } from './styles'
 import { isAppliedEntry, isSwappableEntry } from './swapHelpers'
 import { useGroceryRowAnimation, type GroceryModeTransition } from './useGroceryRowAnimation'
 import { useIngredientAllergenLabels, useLinkedAllergenText } from './useIngredientAllergenLabels'
+import type { AnchorRef } from './useScrollAnchor'
 import type { SwapRewrite } from './useSwapRewriteAnimation'
 
 const ROW_CHECKBOX_SIZE = 26
@@ -35,6 +36,7 @@ interface IngredientRowProps {
   highlighted: boolean
   rewrite: SwapRewrite | undefined
   swapBusy: boolean
+  anchorRef?: AnchorRef
 }
 
 const IngredientRow = ({
@@ -51,6 +53,7 @@ const IngredientRow = ({
   highlighted,
   rewrite,
   swapBusy,
+  anchorRef,
 }: IngredientRowProps) => {
   const { t } = useTranslation()
   const swapActions = useIngredientSwapActions()
@@ -165,6 +168,8 @@ const IngredientRow = ({
 
   return (
     <Pressable
+      ref={anchorRef}
+      collapsable={false}
       style={rowStyle}
       disabled={!groceryMode}
       onPress={handleToggleSelected}

@@ -131,7 +131,14 @@ In production, Caddy terminates TLS and routes `/api/*` to the API container and
 
 2. Copy `services/api/.env.example` to `services/api/.env` and fill in the required values. The local API and the Docker Compose containers both read it. Copy `apps/mobile/.env.example` to `apps/mobile/.env` for the mobile app.
 
-3. Start the backend together with a client:
+3. Start the stack. The main flow uses two terminals:
+
+   ```bash
+   pnpm be    # terminal 1: Docker services (db, renderer, worker) + local API on :8088
+   pnpm web   # terminal 2: web app on :5173
+   ```
+
+   Or start the backend together with a client in one command:
 
    ```bash
    pnpm be+web       # API + web app
@@ -139,7 +146,17 @@ In production, Caddy terminates TLS and routes `/api/*` to the API container and
    pnpm be+android   # API + Android app
    ```
 
-   Each command starts the Docker Compose services (the database and the import worker) and the local API, then launches the client.
+   Each command runs `pnpm docker:up` (builds if needed and starts the database, renderer and import worker), then the local API, then the client. The worker hot-reloads inside Docker: it mounts `services/api/src` and restarts when a Python file changes, so no image rebuild is needed.
+
+   Other Docker helpers:
+
+   ```bash
+   pnpm docker:up      # build and start the Compose services
+   pnpm docker:down    # stop them
+   pnpm docker:reset   # stop them and wipe the database volume
+   ```
+
+   The containerized API is behind the `full` profile and does not start by default. Run `docker compose --profile full up -d` to start it on :8000.
 
 Web app: http://localhost:5173. Local API: http://localhost:8088
 

@@ -1,7 +1,8 @@
 import { memo, useCallback, useEffect, useRef, useState } from 'react'
-import { TextInput, View } from 'react-native'
+import { AppState, TextInput, View } from 'react-native'
 import Animated, { useAnimatedStyle, useSharedValue, withTiming } from 'react-native-reanimated'
-import { palette } from '../../theme'
+import { useFocusedInputTracker } from './FocusedInputContext'
+import { itemInputProps } from './itemInputProps'
 import { FOCUS_UNDERLINE_MS } from './motion'
 import { styles } from './styles'
 
@@ -16,12 +17,18 @@ const ItemTextEditor = ({ id, initialText, accessibilityLabel, onEnd }: ItemText
   const [value, setValue] = useState(initialText)
   const endedRef = useRef(false)
   const focus = useSharedValue(0)
+  const inputRef = useRef<TextInput>(null)
+  const wrapRef = useRef<View>(null)
+  const tracker = useFocusedInputTracker()
 
   const underlineStyle = useAnimatedStyle(() => ({ opacity: focus.value }))
 
   const handleFocus = useCallback(() => {
     focus.value = withTiming(1, { duration: FOCUS_UNDERLINE_MS })
-  }, [focus])
+    tracker.onFocus(wrapRef)
+  }, [focus, tracker])
+
+  const handleLayout = useCallback(() => tracker.onLayout(wrapRef), [tracker])
 
   const commit = useCallback(() => {
     if (endedRef.current) return
@@ -32,8 +39,9 @@ const ItemTextEditor = ({ id, initialText, accessibilityLabel, onEnd }: ItemText
 
   const handleEnd = useCallback(() => {
     focus.value = withTiming(0, { duration: FOCUS_UNDERLINE_MS })
+    tracker.onBlur(wrapRef)
     commit()
-  }, [focus, commit])
+  }, [focus, commit, tracker])
 
   const commitRef = useRef(commit)
   commitRef.current = commit
@@ -41,25 +49,31 @@ const ItemTextEditor = ({ id, initialText, accessibilityLabel, onEnd }: ItemText
   // Unmounting while focused (row removed, editor swapped) may skip onBlur; commit so text and the edit lock are never lost.
   useEffect(() => () => commitRef.current(), [])
 
+  // Backgrounding (not 'inactive': Control Center / notification shade) saves the text and releases the edit lock.
+  useEffect(() => {
+    const subscription = AppState.addEventListener('change', (state) => {
+      if (state !== 'background') return
+
+      inputRef.current?.blur()
+      tracker.onBlur(wrapRef)
+      commitRef.current()
+    })
+
+    return () => subscription.remove()
+  }, [tracker])
+
   return (
-    <View style={styles.editWrap}>
+    <View ref={wrapRef} style={styles.editWrap} onLayout={handleLayout}>
       <TextInput
+        {...itemInputProps}
+        ref={inputRef}
         style={styles.editInput}
         value={value}
+        submitBehavior="blurAndSubmit"
         onChangeText={setValue}
         onFocus={handleFocus}
         onSubmitEditing={handleEnd}
         onBlur={handleEnd}
-        selectionColor={palette.action}
-        returnKeyType="done"
-        multiline
-        scrollEnabled={false}
-        submitBehavior="blurAndSubmit"
-        keyboardType="default"
-        textContentType="none"
-        autoFocus
-        autoCapitalize="sentences"
-        autoCorrect
         accessibilityLabel={accessibilityLabel}
       />
       <Animated.View pointerEvents="none" style={[styles.editUnderline, underlineStyle]} />

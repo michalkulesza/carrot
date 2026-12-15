@@ -4,19 +4,22 @@ import {
   Easing,
   FadeIn,
   FadeInDown,
+  FadeInUp,
   FadeOut,
+  FadeOutUp,
   LinearTransition,
   ZoomIn,
   useAnimatedStyle,
   useReducedMotion,
   useSharedValue,
-  withSpring,
   withTiming,
   type EntryExitAnimationFunction,
 } from 'react-native-reanimated'
 
 export const enterFade = FadeInDown.duration(250)
 export const exitFade = FadeOut.duration(160)
+export const cardEnterFromTop = FadeInUp.duration(250)
+export const cardExitToTop = FadeOutUp.duration(200)
 export const fadeIn = FadeIn.duration(220)
 export const layout = LinearTransition.duration(200)
 
@@ -50,9 +53,12 @@ export const calmTiming = { duration: 200, easing: CALM_EASING }
 // A fixed-duration ease-out: gorhom's default spring (and an over-damped one) crawls for ~1s before settling.
 export const sheetTiming = { duration: 280, easing: CALM_EASING }
 
-export const PRESS_SCALE = 0.97
+// Fast exit when another sheet replaces this one, so the old card is gone before the new one is mostly up.
+export const sheetSwitchTiming = { duration: 140, easing: Easing.in(Easing.quad) }
 
-const PRESS_SPRING = { damping: 18, stiffness: 320 }
+export const PRESS_OPACITY = 0.65
+
+const PRESS_TIMING = { duration: 90, easing: Easing.out(Easing.quad) }
 
 export const useMotion = () => {
   const reduceMotion = useReducedMotion()
@@ -64,6 +70,8 @@ export const useMotion = () => {
             entering: undefined,
             fade: undefined,
             exiting: undefined,
+            cardEntering: undefined,
+            cardExiting: undefined,
             layout: undefined,
             rowEntering: undefined,
             rowExiting: undefined,
@@ -76,6 +84,8 @@ export const useMotion = () => {
             entering: enterFade,
             fade: fadeIn,
             exiting: exitFade,
+            cardEntering: cardEnterFromTop,
+            cardExiting: cardExitToTop,
             layout,
             rowEntering: rowEnter,
             rowExiting: rowExit,
@@ -88,19 +98,19 @@ export const useMotion = () => {
   )
 }
 
-export const usePressScale = (scale = PRESS_SCALE) => {
+export const usePressDim = (baseOpacity = 1) => {
   const pressed = useSharedValue(0)
 
   const animatedStyle = useAnimatedStyle(() => ({
-    transform: [{ scale: 1 - pressed.value * (1 - scale) }],
+    opacity: baseOpacity * (1 - pressed.value * (1 - PRESS_OPACITY)),
   }))
 
   const onPressIn = useCallback(() => {
-    pressed.value = withSpring(1, PRESS_SPRING)
+    pressed.value = withTiming(1, PRESS_TIMING)
   }, [pressed])
 
   const onPressOut = useCallback(() => {
-    pressed.value = withSpring(0, PRESS_SPRING)
+    pressed.value = withTiming(0, PRESS_TIMING)
   }, [pressed])
 
   const resetPress = useCallback(() => {

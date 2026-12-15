@@ -82,6 +82,8 @@
     "recipeChangedTitle": "Recipe was changed",
     "recipeChangedMessage": "Someone else changed this recipe while you were editing. Reload to see the latest version, or keep your draft.",
     "reload": "Reload",
+    "unsavedChangesDiscardedTitle": "Unsaved changes discarded",
+    "unsavedChangesDiscardedMessage": "The recipe was changed by someone else, so your unsaved edits could not be restored.",
     "recipeRemovedTitle": "Recipe no longer available",
     "recipeRemovedMessage": "This recipe was deleted or removed from your household.",
     "searchPlaceholder": "Search recipes…",
@@ -227,6 +229,7 @@
     "byCreator": "by @{{handle}}",
     "addedByName": "added by {{name}}",
     "favouriteShort": "Favourite",
+    "editing": "Editing",
     "editingBadge": "Editing",
     "editRecipe": "Edit recipe",
     "noChangesYet": "No changes yet",
@@ -300,6 +303,16 @@
     "editStep": "Edit step",
     "qtyPlaceholder": "Qty",
     "shoppingAisle": "Shopping aisle",
+    "edit": {
+      "originalUnits": "Original units",
+      "displaysAs": "Displays as",
+      "converting": "Converting…",
+      "cantConvert": "Can't convert this",
+      "invalidQuantity": "Use a number like 1, 0.5, 1/2 or 1 1/2",
+      "addFraction": "Add fraction {{fraction}}",
+      "fromRecipe": "From recipe",
+      "removeRecipeConversion": "Remove recipe conversion"
+    },
     "notesEmptyTitle": "No notes yet",
     "notesEmptyHint": "Only your household sees them",
     "notePlaceholderOpen": "Tweaks, swaps, what the kids thought…",
@@ -375,6 +388,10 @@
     "moveToHeading": "Move to",
     "bulkMoveButton": "Move"
   },
+  "quickActions": {
+    "shoppingList": "Shopping list",
+    "mealPlan": "Meal plan"
+  },
   "nav": {
     "recipes": "Recipes",
     "home": "Home",
@@ -437,6 +454,10 @@
     "codeInvalid": "Invalid code. Please try again.",
     "codeExpired": "This code has expired. Request a new one.",
     "codeTooManyAttempts": "Too many attempts. Request a new code.",
+    "rateLimited": "Too many attempts. Please try again later.",
+    "rateLimitedSeconds": "Too many attempts. Try again in {{count}} s.",
+    "rateLimitedMinutes": "Too many attempts. Try again in {{count}} min.",
+    "rateLimitedHours": "Too many attempts. Try again in {{count}} h.",
     "notVerifiedError": "Please verify your email before signing in.",
     "loginFailed": "Login failed.",
     "emailRequired": "Email is required",
@@ -633,6 +654,7 @@
     "inviteCode": "Invite code",
     "codeCopied": "Code copied",
     "regenerate": "Regenerate",
+    "regenerateHint": "The old code stops working",
     "recipesLabel": "Recipes",
     "ingredientsLabel": "Ingredients",
     "avgKcal": "Avg kcal",
@@ -733,7 +755,10 @@
     "categoryPosition": "Position {{position}} of {{total}}",
     "privacy": "Privacy",
     "shareUsageData": "Share anonymous usage data",
-    "shareUsageDataDesc": "Helps improve Carrot. No email, name or recipe content is sent."
+    "shareUsageDataDesc": "Helps improve Carrot. No email, name or recipe content is sent.",
+    "notifications": "Notifications",
+    "householdNotifications": "Notifications from household members",
+    "householdNotificationsDesc": "When someone adds a recipe to a shared household"
   },
   "allergens": {
     "gluten": "Gluten-containing cereals",
@@ -820,7 +845,8 @@
     "nextMonth": "Next month",
     "moveTo": "Move to…",
     "moveFailed": "Couldn't move the dish. Please try again.",
-    "dragHint": "Double tap and hold, then drag to move this dish to another day.",
+    "dragHint": "Tap to open the recipe. Hold for options. Hold and drag to move this dish to another day.",
+    "dishOptions": "Options",
     "addToDay": "Add to {{day}}",
     "dishSearchPlaceholder": "Search recipes or type a quick meal",
     "addQuickMeal": "Add “{{text}}”",
@@ -1126,6 +1152,7 @@
     "clearedAnnouncement_other": "Cleared {{count}} items",
     "clearDoneConfirm_one": "Remove {{count}} done item?",
     "clearDoneConfirm_other": "Remove {{count}} done items?",
+    "clearDoneMessage": "Ticked items leave the list for everyone.",
     "changeNotSaved": "Your change couldn't be saved. Check your connection and try again.",
     "editItemHint": "Edits the item"
   },
@@ -1240,6 +1267,7 @@
     "yesterday": "Yesterday",
     "minutesShort": "{{count}} min",
     "jumpBackIn": "Jump back in",
+    "hideJumpBack": "Hide",
     "cookModeKicker": "Cook mode",
     "lastViewed": "Last viewed",
     "resume": "Resume",
@@ -1455,7 +1483,8 @@
     "a11yOriginal": "Original amount {{original}}, tap for details",
     "showOriginal": "Show original units",
     "showConverted": "Show converted units",
-    "sheetLabel": "Converted amount"
+    "sheetLabel": "Converted amount",
+    "fromRecipe": "From the recipe"
   },
   "search": {
     "placeholder": "Search or describe a dish… “quick, no dairy”",
@@ -1482,9 +1511,7 @@
         "cook.",
         "share."
       ],
-      "getStarted": "Get started",
-      "haveAccount": "Already have an account?",
-      "signIn": "Sign in"
+      "getStarted": "Get started"
     },
     "welcome": {
       "title": "Every recipe you love, in one place",
@@ -1533,6 +1560,13 @@
       "start": "Start cooking",
       "notifications": "Turn on notifications for the meal plan"
     }
+  },
+  "offline": {
+    "indicator": "Working offline",
+    "syncing_one": "Back online · Syncing {{count}} change",
+    "syncing_other": "Back online · Syncing {{count}} changes",
+    "syncingUnknown": "Back online · Syncing…",
+    "synced": "All synced"
   },
   "account": {
     "units": "Units",

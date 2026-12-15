@@ -3,12 +3,12 @@ import { Alert } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { useMembers } from '@carrot/shared/hooks/useMembers'
 import type { MemberOut } from '@carrot/shared/types'
-import { useActionMenu } from '../../context/DialogContext'
+import { menuIcons, ROW_MENU, useContextMenu, type ContextMenuAnchor, type ContextMenuItem } from '../../components/ContextMenu'
 
 export const useMemberActions = (householdId: string) => {
   const { t } = useTranslation()
   const { members, isLoading, remove, promote } = useMembers(householdId)
-  const showActionMenu = useActionMenu()
+  const { openMenu } = useContextMenu()
   const [busyUserId, setBusyUserId] = useState<string | null>(null)
   const busyRef = useRef(false)
 
@@ -47,21 +47,28 @@ export const useMemberActions = (householdId: string) => {
   )
 
   const openMemberMenu = useCallback(
-    (member: MemberOut) => {
-      const canPromote = member.role !== 'admin'
-      const promoteOption = {
-        label: t('settings.makeAdmin'),
-        onPress: () => void runExclusive(member.user_id, () => promote.mutateAsync(member.user_id)),
+    (member: MemberOut, anchor: ContextMenuAnchor) => {
+      const items: ContextMenuItem[] = []
+
+      if (member.role !== 'admin') {
+        items.push({
+          key: 'promote',
+          label: t('settings.makeAdmin'),
+          icon: menuIcons.admin,
+          onPress: () => void runExclusive(member.user_id, () => promote.mutateAsync(member.user_id)),
+        })
       }
-      const removeOption = {
+      items.push({
+        key: 'remove',
         label: t('settings.removeFromHousehold'),
+        icon: menuIcons.removePerson,
         destructive: true,
         onPress: () => confirmRemove(member),
-      }
+      })
 
-      showActionMenu({ options: canPromote ? [promoteOption, removeOption] : [removeOption] })
+      openMenu({ anchor, ...ROW_MENU, title: member.nickname || member.email, items })
     },
-    [t, showActionMenu, confirmRemove, runExclusive, promote],
+    [t, openMenu, confirmRemove, runExclusive, promote],
   )
 
   return { members, isLoading, busyUserId, openMemberMenu }

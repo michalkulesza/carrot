@@ -3,20 +3,22 @@ import { AccessibilityActionEvent, ActivityIndicator, Pressable, StyleSheet, Vie
 import Animated from 'react-native-reanimated'
 import { SymbolView } from 'expo-symbols'
 import { useTranslation } from 'react-i18next'
+import type { ContextMenuAnchor } from '../ContextMenu'
+import { useMeasuredAnchor } from '../../hooks/useMeasuredAnchor'
 import type { RecipeOut } from '@carrot/shared/types'
 import { taxonomyLabel } from '@carrot/shared/taxonomy'
 import AppText from './AppText'
 import Thumbnail from './Thumbnail'
 import { lightHaptic } from './haptics'
 import { getInitials } from '@carrot/shared/utils/initials'
-import { palette, PaletteKey, radius, space, usePressScale } from '../../theme'
+import { palette, PaletteKey, radius, space, usePressDim } from '../../theme'
 
 interface CompactRecipeRowProps {
   recipe: RecipeOut
   busy?: boolean
   showDivider?: boolean
   onPress: (recipe: RecipeOut) => void
-  onLongPress?: (recipe: RecipeOut) => void
+  onLongPress?: (recipe: RecipeOut, anchor: ContextMenuAnchor) => void
 }
 
 const THUMBNAIL_SIZE = 52
@@ -34,7 +36,7 @@ const toneIndexFor = (title: string) => {
 
 const CompactRecipeRow = ({ recipe, busy, showDivider = true, onPress, onLongPress }: CompactRecipeRowProps) => {
   const { t } = useTranslation()
-  const { animatedStyle, onPressIn, onPressOut } = usePressScale()
+  const { animatedStyle, onPressIn, onPressOut } = usePressDim()
   const { title, thumbnail_url: thumbnailUrl, total_time_minutes: minutes, taxonomy } = recipe
 
   const category = taxonomy.dish_type ? taxonomyLabel(t, 'dishType', taxonomy.dish_type) : null
@@ -49,7 +51,11 @@ const CompactRecipeRow = ({ recipe, busy, showDivider = true, onPress, onLongPre
     lightHaptic()
     onPress(recipe)
   }, [onPress, recipe])
-  const handleLongPress = useCallback(() => onLongPress?.(recipe), [onLongPress, recipe])
+  const reportLongPress = useCallback(
+    (anchor: ContextMenuAnchor) => onLongPress?.(recipe, anchor),
+    [onLongPress, recipe],
+  )
+  const { ref, measure: handleLongPress } = useMeasuredAnchor(reportLongPress)
   const accessibilityLabel = meta ? `${title}, ${meta}` : title
   const accessibilityActions = useMemo(
     () => (onLongPress ? [{ name: DELETE_ACTION, label: t('common.delete') }] : undefined),
@@ -66,6 +72,8 @@ const CompactRecipeRow = ({ recipe, busy, showDivider = true, onPress, onLongPre
 
   return (
     <Pressable
+      ref={ref}
+      collapsable={false}
       onPress={handlePress}
       onLongPress={busy ? undefined : handleLongPress}
       disabled={busy}

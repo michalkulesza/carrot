@@ -1,3 +1,4 @@
+import type { ConversionLegendMode } from '@carrot/shared/utils/unitConversions'
 import { memo, useCallback, useEffect, useMemo, useRef } from 'react'
 import { LayoutChangeEvent, PixelRatio, ScrollView, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
@@ -15,7 +16,7 @@ interface IngredientsTabProps {
   stepNumber: number
   active: boolean
   fallbackGroupTitle: string
-  conversionSetting: 'metric' | 'imperial' | null
+  conversionSetting: ConversionLegendMode | null
   onToggle: (key: string) => void
 }
 

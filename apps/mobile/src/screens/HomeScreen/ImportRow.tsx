@@ -1,4 +1,4 @@
-import { memo, useMemo } from 'react'
+import { memo, useCallback, useMemo, useRef } from 'react'
 import { Pressable, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { useTranslation } from 'react-i18next'
@@ -30,6 +30,11 @@ const ImportRow = ({ job, actions, duplicateThumbnailUrl }: ImportRowProps) => {
   const { t } = useTranslation()
   const { title, isFailedCard, isDuplicate, handleMenu } = useImportJobActions(job, actions)
   const { fade, exiting } = useMotion()
+  const rowRef = useRef<View>(null)
+  const openMenu = useCallback(() => {
+    if (!handleMenu) return
+    rowRef.current?.measureInWindow((x, y, width, height) => handleMenu({ x, y, width, height }))
+  }, [handleMenu])
 
   const { glyph, tone } = getThumbnailGlyph(job, isFailedCard)
   const knownSource = job.source_url ? getKnownImportSource(job.source_url) : null
@@ -49,9 +54,11 @@ const ImportRow = ({ job, actions, duplicateThumbnailUrl }: ImportRowProps) => {
 
   return (
     <Pressable
+      ref={rowRef}
+      collapsable={false}
       style={styles.importRow}
-      onPress={isTappable ? handleMenu : undefined}
-      onLongPress={handleMenu}
+      onPress={isTappable ? openMenu : undefined}
+      onLongPress={openMenu}
       delayLongPress={500}
       accessibilityRole="button"
       accessibilityLabel={rowLabel}

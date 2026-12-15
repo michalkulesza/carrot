@@ -115,6 +115,8 @@ export type IngredientConversionField = 'metric_ingredient_conversions' | 'imper
 
 export type IngredientConversionKind = 'weight' | 'volume' | 'density' | 'length';
 
+export type IngredientConversionSource = 'recipe' | 'converter';
+
 export interface IngredientConversion {
   original_qty: number;
   original_unit: string;
@@ -122,6 +124,38 @@ export interface IngredientConversion {
   converted_unit: string;
   kind: IngredientConversionKind;
   cup_ml: number | null;
+  // 'recipe': the amount came from the author's own bracket ("1/2 cup (60ml)"); 'converter': computed by Carrot.
+  // Missing on conversions stored before stated equivalents existed (treated as 'converter').
+  source?: IngredientConversionSource;
+}
+
+// The metric amount a recipe states for ONE source unit of an ingredient, e.g. { per_unit: 'cup', amount: 120, unit: 'ml' }.
+export interface StatedEquivalent {
+  per_unit: string;
+  amount: number;
+  unit: 'ml' | 'g';
+}
+
+export interface UnitPreviewRequest {
+  line: string;
+  source_url?: string | null;
+  resolve?: boolean;
+  stated_equivalent?: StatedEquivalent | null;
+}
+
+export type UnitPreviewStatus = 'converted' | 'unchanged' | 'pending' | 'failed';
+
+export interface UnitPreviewVariant {
+  line: string;
+  conversion: IngredientConversion | null;
+}
+
+export interface UnitPreviewResponse {
+  status: UnitPreviewStatus;
+  metric: UnitPreviewVariant | null;
+  imperial: UnitPreviewVariant | null;
+  // The line as the original-units reader sees it, with the "≈" chip for a stated equivalent.
+  original?: UnitPreviewVariant | null;
 }
 
 export interface RecipeComponent {
@@ -136,6 +170,8 @@ export interface RecipeComponent {
   imperial_steps: string[];
   metric_ingredient_conversions?: (IngredientConversion | null)[] | null;
   imperial_ingredient_conversions?: (IngredientConversion | null)[] | null;
+  original_ingredient_conversions?: (IngredientConversion | null)[] | null;
+  stated_equivalents?: (StatedEquivalent | null)[] | null;
   shopping_list_categories?: ShoppingCategory[] | null;
   step_ingredient_line?: (number | null)[] | null;
   step_ingredient_component?: (number | null)[] | null;
@@ -308,6 +344,8 @@ export interface SaveComponent {
   imperial_steps?: string[] | null;
   metric_ingredient_conversions?: (IngredientConversion | null)[] | null;
   imperial_ingredient_conversions?: (IngredientConversion | null)[] | null;
+  original_ingredient_conversions?: (IngredientConversion | null)[] | null;
+  stated_equivalents?: (StatedEquivalent | null)[] | null;
   ingredient_flags?: AllergenFlag[];
   step_ingredient_line?: (number | null)[] | null;
   step_ingredient_component?: (number | null)[] | null;
@@ -410,6 +448,8 @@ export interface PublicRecipeOut {
   overview: string | null;
   source_notes?: string | null;
   thumbnail_url: string | null;
+  /** Signed /api/proxy/image path that works without a session; null when the thumbnail needs no proxy. */
+  thumbnail_proxy_url?: string | null;
   source_url: string | null;
   components: SaveComponent[];
   taxonomy: RecipeTaxonomy;
@@ -488,6 +528,7 @@ export interface UserPreferences {
   shopping_categories: ShoppingCategory[];
   show_completed_shopping_items: boolean;
   analytics_consent: boolean | null;
+  notify_household_activity: boolean;
   checks_queued?: number;
 }
 

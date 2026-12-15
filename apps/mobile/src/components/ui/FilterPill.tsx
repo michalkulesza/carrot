@@ -18,7 +18,7 @@ import Animated, {
 } from 'react-native-reanimated'
 import { SymbolView, SFSymbol } from 'expo-symbols'
 import { useResolvedColorScheme } from '../../context/ColorSchemeContext'
-import { palette, paletteTones, typography, useMotion, usePressScale } from '../../theme'
+import { palette, paletteTones, typography, useMotion, usePressDim } from '../../theme'
 import { lightHaptic } from './haptics'
 
 export type FilterPillTrailing = 'chevron' | 'none'
@@ -34,6 +34,7 @@ interface FilterPillProps {
   variant?: FilterPillVariant
   trailing?: FilterPillTrailing
   onPress?: () => void
+  onLongPress?: () => void
   accessibilityLabel: string
   accessibilityActions?: AccessibilityActionInfo[]
   onAccessibilityAction?: (event: AccessibilityActionEvent) => void
@@ -94,6 +95,7 @@ const FilterPill = ({
   variant = 'filter',
   trailing = 'none',
   onPress,
+  onLongPress,
   accessibilityLabel,
   accessibilityActions,
   onAccessibilityAction,
@@ -129,7 +131,7 @@ const FilterPill = ({
     backgroundColor: interpolateColor(progress.value, [0, 1], [restingFill, activeFill]),
   }))
 
-  const { animatedStyle: pressStyle, onPressIn, onPressOut } = usePressScale()
+  const { animatedStyle: pressStyle, onPressIn, onPressOut } = usePressDim()
 
   const handlePress = useCallback(() => {
     lightHaptic()
@@ -159,6 +161,7 @@ const FilterPill = ({
     <Animated.View layout={motion.layout} entering={entering} exiting={exiting} style={containerStyle}>
       <Pressable
         onPress={handlePress}
+        onLongPress={onLongPress}
         onPressIn={onPressIn}
         onPressOut={onPressOut}
         hitSlop={HIT_SLOP}

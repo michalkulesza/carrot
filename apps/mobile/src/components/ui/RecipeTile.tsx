@@ -1,11 +1,13 @@
 import { memo, useCallback, useMemo } from 'react'
 import { Pressable, StyleSheet, View } from 'react-native'
 import Animated from 'react-native-reanimated'
+import type { ContextMenuAnchor } from '../ContextMenu'
+import { useMeasuredAnchor } from '../../hooks/useMeasuredAnchor'
 import AppText from './AppText'
 import FavouriteButton from './FavouriteButton'
 import Thumbnail from './Thumbnail'
 import FrostedSurface from './FrostedSurface'
-import { radius, space, usePressScale } from '../../theme'
+import { radius, space, usePressDim } from '../../theme'
 import { lightHaptic } from './haptics'
 
 interface RecipeTileProps {
@@ -17,7 +19,7 @@ interface RecipeTileProps {
   favouriteLabel?: string
   onToggleFavourite?: () => void
   onPress?: () => void
-  onLongPress?: () => void
+  onLongPress?: (anchor: ContextMenuAnchor) => void
   uniformHeight?: boolean
   spacious?: boolean
   popFavourite?: boolean
@@ -46,7 +48,8 @@ const RecipeTile = ({
   popFavourite = true,
   accessibilityLabel,
 }: RecipeTileProps) => {
-  const { animatedStyle, onPressIn, onPressOut } = usePressScale()
+  const { animatedStyle, onPressIn, onPressOut } = usePressDim()
+  const { ref, measure: handleLongPress } = useMeasuredAnchor((anchor) => onLongPress?.(anchor))
 
   const containerStyle = useMemo(() => [{ width: size }, spacious ? styles.spaciousContainer : styles.container, animatedStyle],
     [size, spacious, animatedStyle],)
@@ -97,8 +100,10 @@ const RecipeTile = ({
 
   return (
     <Pressable
+      ref={ref}
+      collapsable={false}
       onPress={handlePress}
-      onLongPress={onLongPress}
+      onLongPress={onLongPress ? handleLongPress : undefined}
       onPressIn={onPressIn}
       onPressOut={onPressOut}
       accessibilityRole="button"

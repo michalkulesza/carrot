@@ -1,3 +1,4 @@
+from fastapi import BackgroundTasks
 from datetime import datetime, timedelta
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock, Mock
@@ -454,7 +455,7 @@ async def test_sharing_a_recipe_into_a_household_evaluates_that_recipe(monkeypat
     monkeypatch.setattr(set_households_route, "_build_recipe_out", Mock())
 
     await set_households_route.set_recipe_households(
-        recipe.id, RecipeHouseholdsRequest(household_ids=[household_id]), user, session,
+        recipe.id, RecipeHouseholdsRequest(household_ids=[household_id]), BackgroundTasks(), user, session,
     )
 
     ensure.assert_awaited_once_with(session, [recipe.id])

@@ -317,7 +317,7 @@ const BrowseScreen = () => {
       const target = groupSheetsRef.current.get(group)
       if (!target) return
 
-      for (const [other, controls] of groupSheetsRef.current) if (other !== group) controls.hide()
+      for (const [other, controls] of groupSheetsRef.current) if (other !== group) controls.hide({ fast: true })
       target.present()
       startTransition(() => setOpenGroup(group))
     },

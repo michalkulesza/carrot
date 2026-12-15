@@ -1,9 +1,9 @@
 import { useCallback, useMemo } from 'react'
-import { ActivityIndicator, Pressable, StyleSheet, Text } from 'react-native'
+import { ActivityIndicator, GestureResponderEvent, Pressable, StyleSheet, Text } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { SymbolView, SFSymbol } from 'expo-symbols'
 import FrostedSurface from './FrostedSurface'
-import { palette, PaletteKey, radius, typography, usePressScale } from '../../theme'
+import { palette, PaletteKey, radius, typography, usePressDim } from '../../theme'
 import { lightHaptic } from './haptics'
 
 export type IconButtonVariant = 'primary' | 'control' | 'frosted'
@@ -13,6 +13,8 @@ interface IconButtonProps {
   icon?: SFSymbol
   label?: string
   onPress?: () => void | Promise<unknown>
+  /** Like `onPress` but receives the press event; makes the button itself the touch target so `locationX/Y` are relative to it (see `measureAnchorFromPress`). */
+  onPressEvent?: (event: GestureResponderEvent) => void
   accessibilityLabel: string
   variant?: IconButtonVariant
   size?: IconButtonSize
@@ -22,7 +24,10 @@ interface IconButtonProps {
   selected?: boolean
 }
 
+const DIMMED_OPACITY = 0.4
 const ICON_SIZE = 18
+
+export const ICON_BUTTON_DEFAULT_SIZE = 40
 const PILL_PADDING = 16
 
 const FLAT_BACKGROUNDS = {
@@ -39,21 +44,26 @@ const IconButton = ({
   icon,
   label,
   onPress,
+  onPressEvent,
   accessibilityLabel,
   variant = 'control',
-  size = 40,
+  size = ICON_BUTTON_DEFAULT_SIZE,
   disabled,
   loading,
   iconTone,
   selected,
 }: IconButtonProps) => {
-  const { animatedStyle: pressStyle, onPressIn, onPressOut } = usePressScale()
+  const { animatedStyle: pressStyle, onPressIn, onPressOut } = usePressDim(disabled && !loading ? DIMMED_OPACITY : 1)
   const hitSlopInset = (44 - size) / 2
 
-  const handlePress = useCallback(() => {
-    lightHaptic()
-    onPress?.()
-  }, [onPress])
+  const handlePress = useCallback(
+    (event: GestureResponderEvent) => {
+      lightHaptic()
+      onPress?.()
+      onPressEvent?.(event)
+    },
+    [onPress, onPressEvent],
+  )
 
   const hitSlop = useMemo(
     () => ({ top: hitSlopInset, bottom: hitSlopInset, left: hitSlopInset, right: hitSlopInset }),
@@ -66,16 +76,15 @@ const IconButton = ({
   const hasSurface = flatBackground === null
   const isPill = Boolean(label) && !icon
   const isInert = disabled || loading
-  const dimmed = disabled && !loading
+
   const circleStyle = useMemo(
     () => [
       styles.circle,
       isPill ? { minWidth: size, height: size, paddingHorizontal: PILL_PADDING } : { width: size, height: size },
       flatBackground !== null && { backgroundColor: flatBackground },
-      dimmed && styles.dimmed,
       pressStyle,
     ],
-    [size, isPill, flatBackground, dimmed, pressStyle],
+    [size, isPill, flatBackground, pressStyle],
   )
 
   const circle = (
@@ -87,7 +96,7 @@ const IconButton = ({
     </Animated.View>
   )
 
-  if (!onPress) {
+  if (!onPress && !onPressEvent) {
     return (
       <Animated.View accessible accessibilityRole="button" accessibilityLabel={accessibilityLabel}>
         {circle}
@@ -98,6 +107,7 @@ const IconButton = ({
   return (
     <Pressable
       onPress={handlePress}
+      pointerEvents={onPressEvent ? 'box-only' : undefined}
       onPressIn={onPressIn}
       onPressOut={onPressOut}
       disabled={isInert}
@@ -112,7 +122,6 @@ const IconButton = ({
 }
 
 const styles = StyleSheet.create({
-  dimmed: { opacity: 0.4 },
   circle: { borderRadius: radius.round, alignItems: 'center', justifyContent: 'center' },
 })
 

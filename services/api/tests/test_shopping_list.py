@@ -207,6 +207,7 @@ def _item_session(item, category_items, before_lock=None):
 
 def _patch_side_effects(monkeypatch) -> None:
     monkeypatch.setattr(broadcaster, "publish", AsyncMock())
+    monkeypatch.setattr(update_item_module, "record_shopping_events", AsyncMock())
     monkeypatch.setattr(update_item_module, "shopping_list_snapshot", AsyncMock(return_value=[]))
     monkeypatch.setattr(broadcaster, "is_locked_by_other", lambda *_: False)
     monkeypatch.setattr(
@@ -255,6 +256,32 @@ async def test_concurrent_identical_toggles_compare_after_the_lock(monkeypatch) 
     assert rows["b"].completed is True
     assert rows["b"].restore_before_id == rows["c"].id
     assert _unticked(rows) == ["a", "c"]
+
+
+@pytest.mark.asyncio
+async def test_toggle_is_rejected_for_locked_item_unless_caller_holds_the_lock(monkeypatch) -> None:
+    rows = _list("a", "b")
+    _patch_side_effects(monkeypatch)
+    owner = SimpleNamespace(id=uuid.uuid4())
+    other = SimpleNamespace(id=uuid.uuid4())
+    monkeypatch.setattr(
+        broadcaster,
+        "is_locked_by_other",
+        lambda _scope, _item_id, user_id: user_id != owner.id,
+    )
+    body = ShoppingListItemUpdate(completed=True)
+
+    with pytest.raises(HTTPException) as error:
+        await update_item(
+            rows["b"].id, body, other, _item_session(rows["b"], list(rows.values())), uuid.uuid4()
+        )
+    assert error.value.status_code == 409
+    assert rows["b"].completed is False
+
+    await update_item(
+        rows["b"].id, body, owner, _item_session(rows["b"], list(rows.values())), uuid.uuid4()
+    )
+    assert rows["b"].completed is True
 
 
 @pytest.mark.asyncio

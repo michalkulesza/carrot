@@ -8,6 +8,7 @@ import IngredientRow from './IngredientRow'
 import type { IngredientGroup, ReadingMetrics, UnitView } from './helpers'
 import { styles } from './styles'
 import type { GroceryModeTransition } from './useGroceryRowAnimation'
+import type { AnchorRef } from './useScrollAnchor'
 
 interface IngredientGroupCardProps {
   group: IngredientGroup
@@ -20,9 +21,13 @@ interface IngredientGroupCardProps {
   metrics: ReadingMetrics
   unitView: UnitView
   defaultExpanded: boolean
+  // When provided, the parent owns the expanded state (survives remounts); otherwise it is local.
+  expanded?: boolean
+  onToggleGroup?: (key: string) => void
   lazyBody: boolean
   recipesById: Map<string, RecipeOut>
   swapState: IngredientSwapState
+  registerAnchor?: (key: string) => AnchorRef
 }
 
 const IngredientGroupCard = ({
@@ -36,12 +41,16 @@ const IngredientGroupCard = ({
   metrics,
   unitView,
   defaultExpanded,
+  expanded: controlledExpanded,
+  onToggleGroup,
   lazyBody,
   recipesById,
   swapState,
+  registerAnchor,
 }: IngredientGroupCardProps) => {
   const { t } = useTranslation()
-  const [expanded, setExpanded] = useState(defaultExpanded)
+  const [localExpanded, setLocalExpanded] = useState(defaultExpanded)
+  const expanded = controlledExpanded ?? localExpanded
 
   const cardStyle = useMemo(
     () => [styles.groupCard, !expanded && styles.groupCardCollapsed],
@@ -56,7 +65,11 @@ const IngredientGroupCard = ({
     : t('recipes.ingredientsCount', { count: total })
   const toggleLabel = `${title}. ${countLabel}`
 
-  const handleToggle = useCallback(() => setExpanded((value) => !value), [])
+  const groupKey = group.key
+  const handleToggle = useCallback(() => {
+    if (onToggleGroup) onToggleGroup(groupKey)
+    else setLocalExpanded((value) => !value)
+  }, [onToggleGroup, groupKey])
 
   const header = (
     <View style={styles.groupHeader}>
@@ -96,6 +109,9 @@ const IngredientGroupCard = ({
               activeAllergens={activeAllergens}
               metrics={metrics}
               unitView={unitView}
+              anchorRef={
+                expanded ? registerAnchor?.(`ing:${entry.componentIndex}:${entry.ingredientIndex}`) : undefined
+              }
             />
           ))}
         </View>

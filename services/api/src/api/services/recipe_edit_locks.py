@@ -30,6 +30,15 @@ class RecipeEditLocks:
             return None
         return lock
 
+    def is_locked(self, recipe_id: uuid.UUID) -> bool:
+        lock = self._locks.get(recipe_id)
+        if lock is None:
+            return False
+        if lock.expires_at < time.monotonic():
+            del self._locks[recipe_id]
+            return False
+        return True
+
     def acquire(
         self, recipe_id: uuid.UUID, user_id: uuid.UUID, client_id: str | None, nickname: str
     ) -> None:

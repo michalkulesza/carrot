@@ -1,10 +1,11 @@
 import { useCallback, useRef } from 'react'
-import { ActionSheetIOS, Alert, Linking } from 'react-native'
+import { Alert, Linking } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import * as Haptics from 'expo-haptics'
 import type { ImportJob } from '@carrot/shared/types'
 import { isOptimisticJobId } from '@carrot/shared/utils/optimisticImportJob'
+import { menuIcons, ROW_MENU, useContextMenu, type ContextMenuAnchor, type ContextMenuItem } from '../../components/ContextMenu'
 import { deviceCaptureStore, useDeviceCaptureState } from '../../components/DeviceHtmlCapture/store'
 import { dismissPresentedByCollapseId } from '../../lib/presentedNotifications'
 import { isDuplicateJob } from './helpers'
@@ -34,6 +35,7 @@ const clearAfter = async (action: Promise<unknown>, jobId: string) => {
 
 export const useImportJobActions = (job: ImportJob, actions: ImportJobActions) => {
   const { t } = useTranslation()
+  const { openMenu } = useContextMenu()
   const { capturingJobId } = useDeviceCaptureState()
   const actionInProgress = useRef(false)
   const sourceUrlOpening = useRef(false)
@@ -103,60 +105,114 @@ export const useImportJobActions = (job: ImportJob, actions: ImportJobActions) =
     }
   }, [job.source_url, t])
 
-  const showActionSheet = useCallback(
-    (actionList: { label: string; run: () => void }[], message?: string, hasDestructive = true) => {
-      const options = [...actionList.map((action) => action.label), t('common.cancel')]
-      ActionSheetIOS.showActionSheetWithOptions(
-        {
-          title,
-          message,
-          options,
-          destructiveButtonIndex: hasDestructive ? actionList.length - 1 : undefined,
-          cancelButtonIndex: actionList.length,
-        },
-        (index) => actionList[index]?.run(),
-      )
+  const showMenu = useCallback(
+    (anchor: ContextMenuAnchor, items: ContextMenuItem[], message?: string) => {
+      openMenu({ anchor, ...ROW_MENU, title, message, items })
     },
-    [t, title],
+    [openMenu, title],
   )
 
-  const handleDuplicateMenu = useCallback(() => {
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
-    showActionSheet(
-      [
-        { label: t('importJobs.duplicate.importAnyway'), run: () => void handleImportAnyway() },
-        ...(job.duplicate_recipe_id
-          ? [{ label: t('importJobs.duplicate.goToRecipe'), run: handleGoToRecipe }]
+  const handleDuplicateMenu = useCallback(
+    (anchor: ContextMenuAnchor) => {
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+      showMenu(
+        anchor,
+        [
+          {
+            key: 'importAnyway',
+            label: t('importJobs.duplicate.importAnyway'),
+            icon: menuIcons.plus,
+            onPress: () => void handleImportAnyway(),
+          },
+          ...(job.duplicate_recipe_id
+            ? [
+                {
+                  key: 'goToRecipe',
+                  label: t('importJobs.duplicate.goToRecipe'),
+                  icon: menuIcons.book,
+                  onPress: handleGoToRecipe,
+                },
+              ]
+            : []),
+          {
+            key: 'dontImport',
+            label: t('importJobs.duplicate.dontImport'),
+            icon: menuIcons.trash,
+            destructive: true,
+            onPress: () => void handleDismiss(),
+          },
+        ],
+        t('importJobs.duplicate.message'),
+      )
+    },
+    [handleDismiss, handleGoToRecipe, handleImportAnyway, job.duplicate_recipe_id, showMenu, t],
+  )
+
+  const handleFailedMenu = useCallback(
+    (anchor: ContextMenuAnchor) => {
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+      showMenu(
+        anchor,
+        [
+          ...(canOpenSourceUrl
+            ? [
+                {
+                  key: 'openAndPaste',
+                  label: t('importJobs.openAndPaste'),
+                  icon: menuIcons.clipboard,
+                  onPress: handleContinueManually,
+                },
+              ]
+            : []),
+          {
+            key: 'retry',
+            label: t('importJobs.retry'),
+            icon: menuIcons.refresh,
+            onPress: () => void handleRetry(),
+          },
+          {
+            key: 'cancelImport',
+            label: t('importJobs.cancelImport'),
+            icon: menuIcons.trash,
+            destructive: true,
+            onPress: () => void handleDismiss(),
+          },
+        ],
+        canOpenSourceUrl ? t('importJobs.userActionRequired.body') : undefined,
+      )
+    },
+    [canOpenSourceUrl, handleContinueManually, handleDismiss, handleRetry, showMenu, t],
+  )
+
+  const handlePendingMenu = useCallback(
+    (anchor: ContextMenuAnchor) => {
+      void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+      showMenu(anchor, [
+        ...(canOpenSourceUrl
+          ? [
+              {
+                key: 'openLink',
+                label: t('importJobs.openLink'),
+                icon: menuIcons.link,
+                onPress: () => void handleOpenSourceUrl(),
+              },
+            ]
           : []),
-        { label: t('importJobs.duplicate.dontImport'), run: () => void handleDismiss() },
-      ],
-      t('importJobs.duplicate.message'),
-    )
-  }, [handleDismiss, handleGoToRecipe, handleImportAnyway, job.duplicate_recipe_id, showActionSheet, t])
-
-  const handleFailedMenu = useCallback(() => {
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
-    showActionSheet(
-      [
-        ...(canOpenSourceUrl ? [{ label: t('importJobs.openAndPaste'), run: handleContinueManually }] : []),
-        { label: t('importJobs.retry'), run: () => void handleRetry() },
-        { label: t('importJobs.cancelImport'), run: () => void handleDismiss() },
-      ],
-      canOpenSourceUrl ? t('importJobs.userActionRequired.body') : undefined,
-    )
-  }, [canOpenSourceUrl, handleContinueManually, handleDismiss, handleRetry, showActionSheet, t])
-
-  const handlePendingMenu = useCallback(() => {
-    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
-    showActionSheet(
-      [
-        ...(canOpenSourceUrl ? [{ label: t('importJobs.openLink'), run: () => void handleOpenSourceUrl() }] : []),
-        ...(isOptimistic ? [] : [{ label: t('importJobs.cancelImport'), run: () => void handleCancel() }]),
-      ],
-      undefined,
-      !isOptimistic,
-    )
-  }, [canOpenSourceUrl, handleCancel, handleOpenSourceUrl, isOptimistic, showActionSheet, t])
+        ...(isOptimistic
+          ? []
+          : [
+              {
+                key: 'cancelImport',
+                label: t('importJobs.cancelImport'),
+                icon: menuIcons.trash,
+                destructive: true,
+                onPress: () => void handleCancel(),
+              },
+            ]),
+      ])
+    },
+    [canOpenSourceUrl, handleCancel, handleOpenSourceUrl, isOptimistic, showMenu, t],
+  )
 
   const handleMenu = isFailedCard ? (isDuplicate ? handleDuplicateMenu : handleFailedMenu) : handlePendingMenu
   const hasMenu = isFailedCard || canOpenSourceUrl || !isOptimistic

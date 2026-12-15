@@ -13,16 +13,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.config import settings
 from api.models import PendingSignup
-from api.users import (
-    COOKIE_MAX_AGE,
-    COOKIE_NAME,
-    User,
-    get_jwt_strategy,
-)
+from api.services.code_attempts import MAX_CODE_ATTEMPTS, consume_code, record_failed_attempt
+from api.users import User, issue_auth_response
 
 SIGNUP_TOKEN_PURPOSE = "signup"
 SIGNUP_TOKEN_LIFETIME = timedelta(hours=24)
-MAX_CODE_ATTEMPTS = 5
 RESEND_COOLDOWN = timedelta(seconds=60)
 
 
@@ -97,23 +92,18 @@ async def _check_code(session: AsyncSession, email: str, code: str) -> None:
 
     provided_hash = hashlib.sha256(code.strip().encode()).hexdigest()
     if provided_hash != pending.code_hash:
-        pending.attempts += 1
-        session.add(pending)
+        attempts = await record_failed_attempt(session, PendingSignup, pending.id)
         await session.commit()
-        if pending.attempts >= MAX_CODE_ATTEMPTS:
+        if attempts is None or attempts >= MAX_CODE_ATTEMPTS:
             raise HTTPException(status_code=400, detail="SIGNUP_CODE_TOO_MANY_ATTEMPTS")
         raise HTTPException(status_code=400, detail="SIGNUP_CODE_INVALID")
 
+    # Single use: only one concurrent correct submission gets to redeem the code.
+    if not await consume_code(session, PendingSignup, pending.id):
+        await session.rollback()
+        raise HTTPException(status_code=400, detail="SIGNUP_CODE_INVALID")
+    await session.commit()
+
 
 async def _issue_token_response(user: User, extra: dict | None = None) -> JSONResponse:
-    access_token = await get_jwt_strategy().write_token(user)
-    response = JSONResponse({**(extra or {}), "access_token": access_token, "token_type": "bearer"})
-    response.set_cookie(
-        key=COOKIE_NAME,
-        value=access_token,
-        max_age=COOKIE_MAX_AGE,
-        secure=False,
-        httponly=True,
-        samesite="lax",
-    )
-    return response
+    return await issue_auth_response(user, extra)

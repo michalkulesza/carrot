@@ -1,3 +1,5 @@
+import { getToken } from './client'
+
 const API_BASE = process.env.EXPO_PUBLIC_API_URL ?? ''
 const R2_PUBLIC_URL = process.env.EXPO_PUBLIC_R2_PUBLIC_URL ?? ''
 
@@ -7,6 +9,14 @@ export const PLACEHOLDER_URL = R2_PUBLIC_URL
 
 export const isR2Url = (url: string): boolean =>
   R2_PUBLIC_URL !== '' && url.startsWith(R2_PUBLIC_URL)
+
+const PROXY_PREFIX = `${API_BASE}/api/proxy/image`
+
+// The image proxy requires a signed-in user, and expo-image doesn't attach the API token on its own.
+export const imageRequestHeaders = (uri: string): Record<string, string> | undefined => {
+  const token = getToken()
+  return token && uri.startsWith(PROXY_PREFIX) ? { Authorization: `Bearer ${token}` } : undefined
+}
 
 export const proxyThumbnailUrl = (url: string | null | undefined): string | null => {
   // Keep recipes imported before thumbnail storage was added visually complete

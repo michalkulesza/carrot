@@ -15,16 +15,24 @@ interface DragPreviewRowProps {
 const DragPreviewRow = ({ text, width, height }: DragPreviewRowProps) => {
   const { t } = useTranslation()
 
+  // The hover mounts outside the list's view tree, so colours are resolved to the app scheme instead of left as dynamic system colours.
   const outlineColor = useResolvedTone('outlineSubtle')
+  const surfaceColor = useResolvedTone('card')
+  const inkColor = useResolvedTone('ink')
+  const shadowColor = useResolvedTone('menuShadow')
 
   const displayText = useMemo(() => displayItemText(text, t), [text, t])
-  const liftedStyle = useMemo(() => [styles.liftedRow, { width, height, borderColor: outlineColor }], [width, height, outlineColor])
+  const liftedStyle = useMemo(
+    () => [styles.liftedRow, { width, height, borderColor: outlineColor, backgroundColor: surfaceColor, shadowColor }],
+    [width, height, outlineColor, surfaceColor, shadowColor],
+  )
+  const textStyle = useMemo(() => [styles.flex, { color: inkColor }], [inkColor])
 
   return (
-    <View style={liftedStyle}>
+    <View style={liftedStyle} collapsable={false}>
       <View style={styles.liftedRowContent}>
         <CheckboxCircle checked={false} />
-        <AppText variant="bodyLarge" style={styles.flex}>{displayText}</AppText>
+        <AppText variant="bodyLarge" style={textStyle}>{displayText}</AppText>
       </View>
     </View>
   )

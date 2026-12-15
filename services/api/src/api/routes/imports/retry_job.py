@@ -6,6 +6,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.database import get_async_session
 from api.models import ImportJobOut, ImportJobStatus
+from api.showcase_limits import IMPORT_BUCKET, showcase_quota
 from api.users import User, current_active_user
 from api.services.import_jobs import _creator_name, _event_for_job, _job_out
 from api.routes.imports.common import _action_job
@@ -14,7 +15,7 @@ from api.routes.imports.common import _action_job
 router = APIRouter()
 
 
-@router.post("/jobs/{job_id}/retry", response_model=ImportJobOut)
+@router.post("/jobs/{job_id}/retry", response_model=ImportJobOut, dependencies=[Depends(showcase_quota(IMPORT_BUCKET))])
 async def retry_import_job(job_id: uuid.UUID, user: User = Depends(current_active_user), session: AsyncSession = Depends(get_async_session)) -> ImportJobOut:
     job = await _action_job(job_id, user, session)
     if job.status != ImportJobStatus.FAILED or not job.input:

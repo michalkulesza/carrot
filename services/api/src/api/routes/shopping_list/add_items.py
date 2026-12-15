@@ -8,6 +8,7 @@ from api.broadcaster import broadcaster
 from api.database import get_async_session
 from api.models import ShoppingListItem, ShoppingListItemOut, ShoppingListItemsCreate, ShoppingCategory
 from api.routes.context import get_active_household_id
+from api.services.shopping_item_events import record_shopping_events
 from api.users import User, current_active_user
 from api.services.shopping_list import _scope_filter, shopping_list_scope, shopping_list_snapshot
 
@@ -79,6 +80,9 @@ async def add_items(
         new_items.append(item)
         returned_items.append(item)
 
+    await record_shopping_events(
+        session, household_id=household_id, user_id=user.id, items=new_items, kind="added"
+    )
     await session.commit()
     for item in new_items:
         await session.refresh(item)

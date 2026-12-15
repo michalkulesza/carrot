@@ -1,9 +1,10 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import JSONResponse
 from sqlalchemy import delete, select
 
+from api.code_flow_limits import limit_code_verify
 from api.database import async_session_maker
 from api.models import PendingSignup
 from api.routes.signup.common import (
@@ -17,7 +18,7 @@ from api.users import User
 router = APIRouter()
 
 
-@router.post("/verify-email-code", status_code=200)
+@router.post("/verify-email-code", status_code=200, dependencies=[Depends(limit_code_verify)])
 async def verify_email_code(body: VerifySignupCodeRequest) -> JSONResponse:
     email = body.email.lower().strip()
 

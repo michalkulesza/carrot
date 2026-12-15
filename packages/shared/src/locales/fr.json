@@ -82,6 +82,8 @@
     "recipeChangedTitle": "La recette a été modifiée",
     "recipeChangedMessage": "Quelqu'un d'autre a modifié cette recette pendant que tu la modifiais. Recharge pour voir la dernière version, ou garde ton brouillon.",
     "reload": "Recharger",
+    "unsavedChangesDiscardedTitle": "Modifications non enregistrées abandonnées",
+    "unsavedChangesDiscardedMessage": "La recette a été modifiée par quelqu'un d'autre, vos modifications non enregistrées n'ont donc pas pu être restaurées.",
     "recipeRemovedTitle": "Recette indisponible",
     "recipeRemovedMessage": "Cette recette a été supprimée ou retirée de ton foyer.",
     "searchPlaceholder": "Chercher des recettes…",
@@ -229,6 +231,7 @@
     "byCreator": "par @{{handle}}",
     "addedByName": "ajoutée par {{name}}",
     "favouriteShort": "Favori",
+    "editing": "Modification",
     "editingBadge": "Modification",
     "editRecipe": "Modifier la recette",
     "noChangesYet": "Aucune modification",
@@ -302,6 +305,16 @@
     "editStep": "Modifier l’étape",
     "qtyPlaceholder": "Qté",
     "shoppingAisle": "Rayon",
+    "edit": {
+      "originalUnits": "Unités d'origine",
+      "displaysAs": "S'affiche comme",
+      "converting": "Conversion…",
+      "cantConvert": "Conversion impossible",
+      "invalidQuantity": "Utilisez un nombre, par ex. 1, 0,5, 1/2 ou 1 1/2",
+      "addFraction": "Ajouter la fraction {{fraction}}",
+      "fromRecipe": "Selon la recette",
+      "removeRecipeConversion": "Supprimer la conversion de la recette"
+    },
     "notesEmptyTitle": "Aucune note",
     "notesEmptyHint": "Seul ton foyer les voit",
     "notePlaceholderOpen": "Ajustements, substitutions, l'avis des enfants…",
@@ -378,6 +391,10 @@
     "moveToHeading": "Déplacer vers",
     "bulkMoveButton": "Déplacer"
   },
+  "quickActions": {
+    "shoppingList": "Liste de courses",
+    "mealPlan": "Plan de repas"
+  },
   "nav": {
     "recipes": "Recettes",
     "home": "Accueil",
@@ -440,6 +457,10 @@
     "codeInvalid": "Code invalide. Veuillez réessayer.",
     "codeExpired": "Ce code a expiré. Demandez-en un nouveau.",
     "codeTooManyAttempts": "Trop de tentatives. Demandez un nouveau code.",
+    "rateLimited": "Trop de tentatives. Réessayez plus tard.",
+    "rateLimitedSeconds": "Trop de tentatives. Réessayez dans {{count}} s.",
+    "rateLimitedMinutes": "Trop de tentatives. Réessayez dans {{count}} min.",
+    "rateLimitedHours": "Trop de tentatives. Réessayez dans {{count}} h.",
     "notVerifiedError": "Veuillez vérifier votre email avant de vous connecter.",
     "loginFailed": "Échec de la connexion.",
     "emailRequired": "L'adresse email est requise",
@@ -636,6 +657,7 @@
     "inviteCode": "Code d'invitation",
     "codeCopied": "Code copié",
     "regenerate": "Régénérer",
+    "regenerateHint": "L’ancien code cessera de fonctionner",
     "recipesLabel": "Recettes",
     "ingredientsLabel": "Ingrédients",
     "avgKcal": "Kcal moy.",
@@ -736,7 +758,10 @@
     "categoryPosition": "Position {{position}} sur {{total}}",
     "privacy": "Confidentialité",
     "shareUsageData": "Partager des données d'usage anonymes",
-    "shareUsageDataDesc": "Aide à améliorer Carrot. Aucun e-mail, nom ni contenu de recette n'est envoyé."
+    "shareUsageDataDesc": "Aide à améliorer Carrot. Aucun e-mail, nom ni contenu de recette n'est envoyé.",
+    "notifications": "Notifications",
+    "householdNotifications": "Notifications des membres du foyer",
+    "householdNotificationsDesc": "Quand quelqu'un ajoute une recette à un foyer partagé"
   },
   "allergens": {
     "gluten": "Céréales contenant du gluten",
@@ -823,7 +848,8 @@
     "prevMonth": "Mois précédent",
     "moveTo": "Déplacer vers…",
     "moveFailed": "Impossible de déplacer le plat. Veuillez réessayer.",
-    "dragHint": "Appuyez deux fois et maintenez, puis faites glisser pour déplacer ce plat vers un autre jour.",
+    "dragHint": "Touchez pour ouvrir la recette. Maintenez pour afficher les options. Maintenez et faites glisser pour déplacer ce plat vers un autre jour.",
+    "dishOptions": "Options",
     "addToDay": "Ajouter à {{day}}",
     "dishSearchPlaceholder": "Rechercher une recette ou saisir un repas rapide",
     "addQuickMeal": "Ajouter « {{text}} »",
@@ -1080,6 +1106,7 @@
     "clearDoneConfirm_one": "Supprimer {{count}} article terminé ?",
     "clearDoneConfirm_many": "Supprimer {{count}} articles terminés ?",
     "clearDoneConfirm_other": "Supprimer {{count}} articles terminés ?",
+    "clearDoneMessage": "Les articles cochés quittent la liste pour tout le monde.",
     "changeNotSaved": "Votre modification n'a pas pu être enregistrée. Vérifiez votre connexion et réessayez.",
     "editItemHint": "Modifie l'article"
   },
@@ -1249,6 +1276,7 @@
     "yesterday": "Hier",
     "minutesShort": "{{count}} min",
     "jumpBackIn": "Reprendre",
+    "hideJumpBack": "Masquer",
     "cookModeKicker": "Mode cuisine",
     "lastViewed": "Consulté récemment",
     "resume": "Reprendre",
@@ -1464,7 +1492,8 @@
     "a11yOriginal": "Quantité d'origine {{original}}, appuyez pour les détails",
     "showOriginal": "Afficher les unités d'origine",
     "showConverted": "Afficher les unités converties",
-    "sheetLabel": "Quantité convertie"
+    "sheetLabel": "Quantité convertie",
+    "fromRecipe": "Tiré de la recette"
   },
   "search": {
     "placeholder": "Cherchez ou décrivez un plat… « rapide, sans lactose »",
@@ -1492,9 +1521,7 @@
         "cuisiner.",
         "partager."
       ],
-      "getStarted": "Commencer",
-      "haveAccount": "Vous avez déjà un compte ?",
-      "signIn": "Se connecter"
+      "getStarted": "Commencer"
     },
     "welcome": {
       "title": "Toutes vos recettes préférées au même endroit",
@@ -1543,6 +1570,14 @@
       "start": "Commencer à cuisiner",
       "notifications": "Activer les notifications pour le planning des repas"
     }
+  },
+  "offline": {
+    "indicator": "Mode hors ligne",
+    "syncing_one": "De retour en ligne · Synchronisation de {{count}} modification",
+    "syncing_many": "De retour en ligne · Synchronisation de {{count}} modifications",
+    "syncing_other": "De retour en ligne · Synchronisation de {{count}} modifications",
+    "syncingUnknown": "De retour en ligne · Synchronisation…",
+    "synced": "Tout est synchronisé"
   },
   "account": {
     "units": "Unités",

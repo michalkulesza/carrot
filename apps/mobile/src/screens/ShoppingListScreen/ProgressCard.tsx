@@ -1,9 +1,10 @@
-import { memo, useMemo } from 'react'
+import { memo, useCallback, useMemo, useRef } from 'react'
 import { Pressable, View } from 'react-native'
 import Animated from 'react-native-reanimated'
 import { useTranslation } from 'react-i18next'
+import type { ContextMenuAnchor } from '../../components/ContextMenu'
 import { AppText, ProgressBar } from '../../components/ui'
-import { usePressScale } from '../../theme'
+import { usePressDim } from '../../theme'
 import { styles } from './styles'
 
 interface ProgressCardProps {
@@ -11,7 +12,7 @@ interface ProgressCardProps {
   total: number
   value: number
   canClear: boolean
-  onClear: () => void
+  onClear: (anchor: ContextMenuAnchor) => void
 }
 
 const HIDDEN_STYLE = { opacity: 0 }
@@ -19,7 +20,12 @@ const CLEAR_HIT_SLOP = { top: 6, bottom: 6, left: 8, right: 8 }
 
 const ProgressCard = ({ done, total, value, canClear, onClear }: ProgressCardProps) => {
   const { t } = useTranslation()
-  const { animatedStyle, onPressIn, onPressOut } = usePressScale()
+  const { animatedStyle, onPressIn, onPressOut } = usePressDim()
+
+  const anchorRef = useRef<View>(null)
+  const handleClearPress = useCallback(() => {
+    anchorRef.current?.measureInWindow((x, y, width, height) => onClear({ x, y, width, height }))
+  }, [onClear])
 
   const label = t('shoppingList.progressInCart', { done, total })
   const clearStyle = useMemo(() => [styles.clearButton, animatedStyle], [animatedStyle])
@@ -35,8 +41,10 @@ const ProgressCard = ({ done, total, value, canClear, onClear }: ProgressCardPro
           importantForAccessibility={canClear ? 'auto' : 'no-hide-descendants'}
         >
           <Pressable
+            ref={anchorRef}
+            collapsable={false}
             disabled={!canClear}
-            onPress={onClear}
+            onPress={handleClearPress}
             onPressIn={onPressIn}
             onPressOut={onPressOut}
             hitSlop={CLEAR_HIT_SLOP}
