@@ -16,6 +16,7 @@ interface WeekListProps {
   today: string
   loading: boolean
   selectedDate: string | null
+  focus: { date: string; id: number } | null
   entriesByDate: ReadonlyMap<string, MealPlanEntry[]>
   actions: DishActions
   onOpenPicker: (date: string) => void

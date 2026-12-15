@@ -910,6 +910,8 @@
         "quick": "Pasto veloce",
         "nothing": "Niente"
       },
+      "stripLabel": "Pasti giorno per giorno. Seleziona un giorno per aprirlo nel tuo piano.",
+      "stripCell": "{{date}} — {{state}}",
       "mainProtein": "Proteina principale",
       "baseLabel": "Base",
       "switchDayHint": "Clicca su un altro giorno per cambiare",

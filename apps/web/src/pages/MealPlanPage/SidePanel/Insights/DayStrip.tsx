@@ -1,13 +1,15 @@
 import { useTranslation } from 'react-i18next'
-import type { StripCell } from './insightsView'
+import { formatStripDate, type StripCell, type StripDay } from './insightsView'
 
 interface DayStripProps {
-  cells: readonly StripCell[]
+  days: readonly StripDay[]
+  locale: string
+  onSelectDay: (date: string) => void
 }
 
 const CELL_CLASS: Record<StripCell, string> = {
   r: 'bg-action',
-  q: 'bg-action-tint',
+  q: 'bg-fat',
   n: 'bg-control',
 }
 
@@ -18,24 +20,36 @@ const LEGEND_KEY: Record<StripCell, string> = {
   n: 'mealPlan.panel.legend.nothing',
 }
 
-const DayStrip = ({ cells }: DayStripProps) => {
+const DayStrip = ({ days, locale, onSelectDay }: DayStripProps) => {
   const { t } = useTranslation()
 
   return (
     <div>
       <div
+        role="group"
+        aria-label={t('mealPlan.panel.stripLabel')}
         className="grid gap-[3px]"
         style={{
-          gridTemplateColumns: `repeat(${cells.length}, minmax(0, 1fr))`,
+          gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))`,
         }}
-        aria-hidden="true"
       >
-        {cells.map((cell, index) => (
-          <span
-            key={index}
-            className={`h-6 rounded-[3px] ${CELL_CLASS[cell]}`}
-          />
-        ))}
+        {days.map(({ kind, date }) => {
+          const label = t('mealPlan.panel.stripCell', {
+            date: formatStripDate(date, locale),
+            state: t(LEGEND_KEY[kind]),
+          })
+
+          return (
+            <button
+              key={date}
+              type="button"
+              aria-label={label}
+              title={label}
+              onClick={() => onSelectDay(date)}
+              className={`h-6 min-w-0 cursor-pointer rounded-[3px] transition-[filter] hover:brightness-90 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action motion-reduce:transition-none ${CELL_CLASS[kind]}`}
+            />
+          )
+        })}
       </div>
       <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11.5px] text-ink-secondary">
         {LEGEND.map((cell) => (

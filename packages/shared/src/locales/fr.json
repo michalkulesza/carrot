@@ -910,6 +910,8 @@
         "quick": "Repas express",
         "nothing": "Rien"
       },
+      "stripLabel": "Repas par jour. Sélectionnez un jour pour l'ouvrir dans votre planning.",
+      "stripCell": "{{date}} — {{state}}",
       "mainProtein": "Protéine principale",
       "baseLabel": "Base",
       "switchDayHint": "Cliquez sur un autre jour pour changer",

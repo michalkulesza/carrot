@@ -18,6 +18,7 @@ export interface MealPlanSidePanelProps {
   onAddRecipe: (recipe: RecipeOut) => void
   onAddText: (text: string) => void
   onClose: () => void
+  onSelectDay: (date: string) => void
 }
 
 export function MealPlanSidePanel({
@@ -28,11 +29,15 @@ export function MealPlanSidePanel({
   onAddRecipe,
   onAddText,
   onClose,
+  onSelectDay,
 }: MealPlanSidePanelProps) {
   return (
     <div className="h-full overflow-y-auto p-5">
       {mode.kind === 'insights' ? (
-        <InsightsPanel householdName={householdName} />
+        <InsightsPanel
+          householdName={householdName}
+          onSelectDay={onSelectDay}
+        />
       ) : (
         <PickerPanel
           date={mode.date}

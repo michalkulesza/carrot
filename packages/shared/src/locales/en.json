@@ -907,6 +907,8 @@
         "quick": "Quick meal",
         "nothing": "Nothing"
       },
+      "stripLabel": "Daily meals. Select a day to open it in your plan.",
+      "stripCell": "{{date}} — {{state}}",
       "mainProtein": "Main protein",
       "baseLabel": "Base",
       "switchDayHint": "Click another day to switch",

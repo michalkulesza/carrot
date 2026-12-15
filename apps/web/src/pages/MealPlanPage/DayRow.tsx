@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { MealPlanEntry } from '@carrot/shared/types'
 import ContextMenuIcon from '../../components/ContextMenu/ContextMenuIcon'
@@ -14,13 +14,23 @@ interface DayRowProps {
   entries: MealPlanEntry[]
   isToday: boolean
   isSelected: boolean
+  /** Changes each time something asks for this day to be shown; null when nothing does. */
+  focusId: number | null
   actions: DishActions
   onOpenPicker: (date: string) => void
   onDropEntry: (entryId: string, date: string) => void
   onDropRecipe: (recipeId: string, date: string) => void
 }
 
-const rowTone = (isSelected: boolean, isToday: boolean, isOver: boolean) => {
+const FLASH_MS = 1600
+
+const rowTone = (
+  isSelected: boolean,
+  isToday: boolean,
+  isOver: boolean,
+  isFlashing: boolean
+) => {
+  if (isFlashing) return 'bg-action-tint ring-2 ring-inset ring-action'
   if (isOver) return 'bg-action-tint'
   if (isSelected) return 'bg-action-tint/60 shadow-sm'
   if (isToday) return 'bg-action-tint/30'
@@ -35,6 +45,7 @@ const DayRow = ({
   entries,
   isToday,
   isSelected,
+  focusId,
   actions,
   onOpenPicker,
   onDropEntry,
@@ -42,6 +53,28 @@ const DayRow = ({
 }: DayRowProps) => {
   const { t } = useTranslation()
   const [isOver, setIsOver] = useState(false)
+  const [isFlashing, setIsFlashing] = useState(false)
+  const rowRef = useRef<HTMLDivElement>(null)
+
+  // Scroll the row into view and flash it; a repeated request restarts the flash.
+  useEffect(() => {
+    if (focusId === null) return
+
+    const reduceMotion = window.matchMedia(
+      '(prefers-reduced-motion: reduce)'
+    ).matches
+    rowRef.current?.scrollIntoView({
+      block: 'center',
+      behavior: reduceMotion ? 'auto' : 'smooth',
+    })
+    setIsFlashing(true)
+    const timer = setTimeout(() => setIsFlashing(false), FLASH_MS)
+
+    return () => {
+      clearTimeout(timer)
+      setIsFlashing(false)
+    }
+  }, [focusId])
 
   const handleOpen = () => onOpenPicker(date)
   const handleDragOver = (event: React.DragEvent) => {
@@ -68,11 +101,12 @@ const DayRow = ({
 
   return (
     <div
+      ref={rowRef}
       onClick={handleOpen}
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      className={`flex min-h-[52px] cursor-pointer items-center gap-2 rounded-2xl border-b border-divider py-2 pl-1.5 pr-3 transition-colors last:border-b-0 motion-reduce:transition-none ${rowTone(isSelected, isToday, isOver)}`}
+      className={`flex min-h-[52px] cursor-pointer items-center gap-2 rounded-2xl border-b border-divider py-2 pl-1.5 pr-3 transition-colors last:border-b-0 motion-reduce:transition-none ${rowTone(isSelected, isToday, isOver, isFlashing)}`}
     >
       <div className="flex w-[58px] shrink-0 flex-col items-center">
         <span

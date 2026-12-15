@@ -484,12 +484,6 @@ export interface InsightCount {
   count: number
 }
 
-export interface InsightTip {
-  key: string
-  values: Record<string, string | number>
-  recipes: { id: string; title: string }[]
-}
-
 export interface InsightPeriodStats {
   days_total: number
   days_planned: number
@@ -499,7 +493,6 @@ export interface InsightPeriodStats {
   strip: string | null
   protein: InsightCount[]
   carb: InsightCount[]
-  tip: InsightTip | null
 }
 
 export interface MealPlanInsights {

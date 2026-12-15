@@ -12,6 +12,7 @@ interface WeekSectionProps {
   locale: string
   today: string
   selectedDate: string | null
+  focus: { date: string; id: number } | null
   entriesByDate: ReadonlyMap<string, MealPlanEntry[]>
   actions: DishActions
   onOpenPicker: (date: string) => void
@@ -27,6 +28,7 @@ const WeekSection = ({
   locale,
   today,
   selectedDate,
+  focus,
   entriesByDate,
   actions,
   onOpenPicker,
@@ -55,6 +57,7 @@ const WeekSection = ({
           entries={entriesByDate.get(date) ?? NO_ENTRIES}
           isToday={date === today}
           isSelected={date === selectedDate}
+          focusId={focus?.date === date ? focus.id : null}
           actions={actions}
           onOpenPicker={onOpenPicker}
           onDropEntry={onDropEntry}

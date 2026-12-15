@@ -907,6 +907,8 @@
         "quick": "Schnelles Gericht",
         "nothing": "Nichts"
       },
+      "stripLabel": "Mahlzeiten pro Tag. Wähle einen Tag, um ihn im Plan zu öffnen.",
+      "stripCell": "{{date}} — {{state}}",
       "mainProtein": "Haupteiweiß",
       "baseLabel": "Basis",
       "switchDayHint": "Klicke auf einen anderen Tag, um zu wechseln",

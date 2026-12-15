@@ -23,7 +23,13 @@ import { useDishActions } from './useDishActions'
 import { useMealPlanActions } from './useMealPlanActions'
 import { useWeekEntries } from './useWeekEntries'
 import { resolveWeek, weekPath } from './weekRoute'
-import { DAYS_PER_WEEK, addDays, startOfWeek, weeksBetween } from './weekUtils'
+import {
+  DAYS_PER_WEEK,
+  VISIBLE_WEEKS,
+  addDays,
+  startOfWeek,
+  weeksBetween,
+} from './weekUtils'
 
 interface MealPlanPageProps {
   recipes: RecipeOut[]
@@ -31,6 +37,12 @@ interface MealPlanPageProps {
 }
 
 const INSIGHTS: SidePanelMode = { kind: 'insights' }
+
+/** A request to bring a day into view; a new `id` re-triggers it even for the same date. */
+interface DayFocus {
+  date: string
+  id: number
+}
 
 const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
   const { t, i18n } = useTranslation()
@@ -57,6 +69,7 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
   const { entries, isLoading } = useWeekEntries(start)
   const { addDish, moveDish, removeDish, removeWithUndo } = useMealPlanActions()
   const [mode, setMode] = useState<SidePanelMode>(INSIGHTS)
+  const [focus, setFocus] = useState<DayFocus | null>(null)
 
   const entriesByDate = useMemo(() => {
     const byDate = new Map<string, MealPlanEntry[]>()
@@ -171,6 +184,15 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
     () => goToWeek(currentWeek),
     [goToWeek, currentWeek]
   )
+  const handleSelectDay = useCallback(
+    (date: string) => {
+      const lastVisible = addDays(start, DAYS_PER_WEEK * VISIBLE_WEEKS - 1)
+      if (date < start || date > lastVisible)
+        goToWeek(startOfWeek(date, weekStartDay))
+      setFocus((previous) => ({ date, id: (previous?.id ?? 0) + 1 }))
+    },
+    [start, weekStartDay, goToWeek]
+  )
   const handlePrint = useCallback(
     () => printMealPlan(entries, start),
     [entries, start]
@@ -189,6 +211,7 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
       onAddRecipe={handleAddRecipe}
       onAddText={handleAddText}
       onClose={closePanel}
+      onSelectDay={handleSelectDay}
     />
   )
 
@@ -214,6 +237,7 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
           today={todayIso}
           loading={isLoading}
           selectedDate={selectedDate}
+          focus={focus}
           entriesByDate={entriesByDate}
           actions={dishActions}
           onOpenPicker={openPicker}

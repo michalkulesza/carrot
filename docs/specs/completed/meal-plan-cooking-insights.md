@@ -3,6 +3,18 @@
 Status: in progress. All open questions were answered with the recommended option (see
 "Decisions" at the end); **(Q#)** markers point to them.
 
+> **Update: tips dropped.** The tip card was removed from the web panel and the feature was cut
+> everywhere: no `tip` field in `GET /meal-plan/insights`, no `InsightTip` type, no rare-protein
+> suggestion query, no `mealPlan.panel.tip.*` strings. Every mention of tips below (design
+> reference, query plan step 3, response `tip`, "Tip rules", `TipCard`, tip strings and tests)
+> is historical and no longer applies.
+>
+> **Update: day strip.** Each strip cell is a button for its calendar day (the last cell is the
+> client "today", cell `i` is `today - (length - 1 - i)` days). Clicking it shows that day in the
+> meal plan (navigates to its week if it is not among the two visible weeks) and flashes the row.
+> Quick meals use the amber `bg-fat` token so they differ from recipes (`bg-action`) and nothing
+> (`bg-control`).
+
 ## Goal
 
 Replace the placeholder data in the web Meal Plan side panel ("Your cooking",

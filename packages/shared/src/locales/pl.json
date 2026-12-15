@@ -956,6 +956,8 @@
         "quick": "Szybkie danie",
         "nothing": "Nic"
       },
+      "stripLabel": "Posiłki dzień po dniu. Wybierz dzień, aby otworzyć go w planie.",
+      "stripCell": "{{date}} — {{state}}",
       "mainProtein": "Główne białko",
       "baseLabel": "Baza",
       "switchDayHint": "Kliknij inny dzień, aby przełączyć",

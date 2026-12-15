@@ -13,21 +13,22 @@ import InsightsSkeleton from './InsightsSkeleton'
 import PeriodControl from './PeriodControl'
 import SectionLabel from './SectionLabel'
 import StatTile from './StatTile'
-import { parseStrip, toBarItems } from './insightsView'
+import { toBarItems, toStripDays } from './insightsView'
 
 interface InsightsPanelProps {
   householdName: string
+  onSelectDay: (date: string) => void
 }
 
-const InsightsPanel = ({ householdName }: InsightsPanelProps) => {
-  const { t } = useTranslation()
+const InsightsPanel = ({ householdName, onSelectDay }: InsightsPanelProps) => {
+  const { t, i18n } = useTranslation()
   const { activeHouseholdId } = useHousehold()
   const [period, setPeriod] = useState<InsightPeriod>(DEFAULT_INSIGHT_PERIOD)
-  const { insights, isPending, error, refetch } = useMealPlanInsights(
+  const { insights, todayIso, isPending, error, refetch } = useMealPlanInsights(
     activeHouseholdId ?? null
   )
   const data = insights?.periods[period]
-  const strip = data ? parseStrip(data.strip) : null
+  const strip = data ? toStripDays(data.strip, todayIso) : null
   const isEmpty = data?.days_planned === 0
   const proteinItems = toBarItems(data?.protein ?? [], (slug) =>
     t(`taxonomy.protein.${slug}`, { defaultValue: slug })
@@ -77,7 +78,13 @@ const InsightsPanel = ({ householdName }: InsightsPanelProps) => {
             </p>
           ) : (
             <>
-              {strip && <DayStrip cells={strip} />}
+              {strip && (
+                <DayStrip
+                  days={strip}
+                  locale={i18n.language}
+                  onSelectDay={onSelectDay}
+                />
+              )}
 
               {proteinItems.length > 0 && (
                 <section>

@@ -21,6 +21,8 @@ export const useMealPlanInsights = (
 
   return {
     insights: query.data ?? null,
+    /** The client "today" the insights were requested for; the last strip cell is this date. */
+    todayIso,
     isPending: query.isPending,
     error: query.error,
     refetch: query.refetch,

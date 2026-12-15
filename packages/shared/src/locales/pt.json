@@ -910,6 +910,8 @@
         "quick": "Refeição rápida",
         "nothing": "Nada"
       },
+      "stripLabel": "Refeições por dia. Selecione um dia para abri-lo no seu plano.",
+      "stripCell": "{{date}} — {{state}}",
       "mainProtein": "Proteína principal",
       "baseLabel": "Base",
       "switchDayHint": "Clica noutro dia para mudar",
