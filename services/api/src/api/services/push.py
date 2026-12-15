@@ -46,6 +46,23 @@ PUSH_STRINGS: dict[str, dict[str, str]] = {
         "es": "{name} añadió una receta a {household}", "it": "{name} ha aggiunto una ricetta a {household}",
         "pt": "{name} adicionou uma receita a {household}",
     },
+    "household_recipes_added_title": {
+        "en": "{name} added recipes", "pl": "{name} dodał(a) przepisy", "de": "{name} hat Rezepte hinzugefügt",
+        "fr": "{name} a ajouté des recettes", "es": "{name} añadió recetas", "it": "{name} ha aggiunto delle ricette",
+        "pt": "{name} adicionou receitas",
+    },
+    "household_recipes_added_title_in": {
+        "en": "{name} added recipes to {household}", "pl": "{name} dodał(a) przepisy do {household}",
+        "de": "{name} hat Rezepte zu {household} hinzugefügt", "fr": "{name} a ajouté des recettes à {household}",
+        "es": "{name} añadió recetas a {household}", "it": "{name} ha aggiunto delle ricette a {household}",
+        "pt": "{name} adicionou receitas a {household}",
+    },
+    "household_recipes_added_body": {
+        "en": "Tap to view the new recipes.", "pl": "Dotknij, aby zobaczyć nowe przepisy.",
+        "de": "Tippe, um die neuen Rezepte anzusehen.", "fr": "Touchez pour voir les nouvelles recettes.",
+        "es": "Toca para ver las nuevas recetas.", "it": "Tocca per vedere le nuove ricette.",
+        "pt": "Toque para ver as novas receitas.",
+    },
     "import_duplicate_title": {
         "en": "Already in your library", "pl": "Już w Twojej bibliotece", "de": "Bereits in deiner Bibliothek",
         "fr": "Déjà dans votre bibliothèque", "es": "Ya está en tu biblioteca", "it": "Già nella tua libreria",
@@ -210,6 +227,45 @@ async def _actor_name(db: AsyncSession, actor_id: uuid.UUID) -> str:
     return (nickname or "").strip() or (email or "").split("@")[0]
 
 
+@dataclass(frozen=True)
+class _HouseholdAudience:
+    memberships: list[tuple[uuid.UUID, uuid.UUID]]
+    muted: set[uuid.UUID]
+    household_counts: dict[uuid.UUID, int]
+    household_names: dict[uuid.UUID, str]
+    actor_name: str
+
+
+async def _household_audience(
+    db: AsyncSession, actor_id: uuid.UUID, household_ids: list[uuid.UUID]
+) -> _HouseholdAudience | None:
+    memberships = (await db.execute(
+        select(HouseholdMember.household_id, HouseholdMember.user_id).where(
+            HouseholdMember.household_id.in_(household_ids), HouseholdMember.user_id != actor_id
+        )
+    )).all()
+    if not memberships:
+        return None
+    recipient_ids = {user_id for _, user_id in memberships}
+
+    muted = set((await db.scalars(
+        select(UserPreferences.user_id).where(
+            UserPreferences.user_id.in_(recipient_ids), UserPreferences.notify_household_activity.is_(False)
+        )
+    )).all())
+    household_counts = dict((await db.execute(
+        select(HouseholdMember.user_id, func.count(HouseholdMember.household_id))
+        .where(HouseholdMember.user_id.in_(recipient_ids))
+        .group_by(HouseholdMember.user_id)
+    )).all())
+    household_names = dict((await db.execute(
+        select(Household.id, Household.name).where(Household.id.in_(household_ids))
+    )).all())
+    return _HouseholdAudience(
+        memberships, muted, household_counts, household_names, await _actor_name(db, actor_id)
+    )
+
+
 async def notify_household_recipe_added(
     db: AsyncSession,
     *,
@@ -226,49 +282,77 @@ async def notify_household_recipe_added(
     if not recipe_title:
         return 0
 
-    memberships = (await db.execute(
-        select(HouseholdMember.household_id, HouseholdMember.user_id).where(
-            HouseholdMember.household_id.in_(household_ids), HouseholdMember.user_id != actor_id
-        )
-    )).all()
-    if not memberships:
+    audience = await _household_audience(db, actor_id, household_ids)
+    if audience is None:
         return 0
-    recipient_ids = {user_id for _, user_id in memberships}
-
-    muted = set((await db.scalars(
-        select(UserPreferences.user_id).where(
-            UserPreferences.user_id.in_(recipient_ids), UserPreferences.notify_household_activity.is_(False)
-        )
-    )).all())
-    household_counts = dict((await db.execute(
-        select(HouseholdMember.user_id, func.count(HouseholdMember.household_id))
-        .where(HouseholdMember.user_id.in_(recipient_ids))
-        .group_by(HouseholdMember.user_id)
-    )).all())
-    household_names = dict((await db.execute(
-        select(Household.id, Household.name).where(Household.id.in_(household_ids))
-    )).all())
-    name = await _actor_name(db, actor_id)
     title = shorten_title(recipe_title)
 
     sent = 0
-    for household_id, user_id in memberships:
-        if user_id in muted:
+    for household_id, user_id in audience.memberships:
+        if user_id in audience.muted:
             continue
-        multi = household_counts.get(user_id, 1) > 1
+        multi = audience.household_counts.get(user_id, 1) > 1
         outcome = await notify_user(
             db,
             user_id,
             kind="household_recipe_added",
             title_key="household_recipe_added_title_in" if multi else "household_recipe_added_title",
             body_key="import_succeeded_body_titled",
-            params={"name": name, "household": household_names.get(household_id, ""), "title": title},
+            params={"name": audience.actor_name, "household": audience.household_names.get(household_id, ""), "title": title},
             data={"recipe_id": str(recipe_id), "household_id": str(household_id)},
             collapse_id=f"hrecipe:{recipe_id}:{household_id}",
             thread_id="household",
         )
         sent += outcome.sent
     return sent
+
+
+async def notify_household_recipes_added(
+    db: AsyncSession,
+    *,
+    actor_id: uuid.UUID,
+    household_ids: list[uuid.UUID],
+    recipe_ids: list[uuid.UUID],
+) -> int:
+    """Bulk variant: one push per recipient and household, however many recipes landed there."""
+    if not household_ids or not recipe_ids:
+        return 0
+    if len(recipe_ids) == 1:
+        return await notify_household_recipe_added(
+            db, actor_id=actor_id, household_ids=household_ids, recipe_id=recipe_ids[0]
+        )
+
+    audience = await _household_audience(db, actor_id, household_ids)
+    if audience is None:
+        return 0
+
+    sent = 0
+    for household_id, user_id in audience.memberships:
+        if user_id in audience.muted:
+            continue
+        multi = audience.household_counts.get(user_id, 1) > 1
+        outcome = await notify_user(
+            db,
+            user_id,
+            kind="household_recipes_added",
+            title_key="household_recipes_added_title_in" if multi else "household_recipes_added_title",
+            body_key="household_recipes_added_body",
+            params={"name": audience.actor_name, "household": audience.household_names.get(household_id, "")},
+            data={"household_id": str(household_id)},
+            collapse_id=f"hrecipes:{household_id}:{recipe_ids[0]}",
+            thread_id="household",
+        )
+        sent += outcome.sent
+    return sent
+
+
+async def notify_household_recipes_added_in_background(**kwargs: Any) -> None:
+    try:
+        async with async_session_maker() as db:
+            await notify_household_recipes_added(db, **kwargs)
+            await db.commit()
+    except Exception as error:
+        log.warning("Household recipes push failed: %s", type(error).__name__)
 
 
 async def notify_household_recipe_added_in_background(**kwargs: Any) -> None:

@@ -25,6 +25,7 @@ export const getNotificationDestination = (data: NotificationData | undefined): 
     case 'household_recipe_added':
       return typeof data.recipe_id === 'string' ? `/recipe/${data.recipe_id}` : null
     case 'recipe_failed':
+    case 'household_recipes_added':
       return '/(tabs)/home'
     case 'household_invitation':
     case 'member_left':

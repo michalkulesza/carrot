@@ -1,4 +1,4 @@
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -6,7 +6,8 @@ from api.database import get_async_session
 from api.models import Recipe, RecipesDeleteRequest
 from api.users import User, current_active_user
 from api.services.recipe_queries import _get_household_ids_map
-from api.routes.recipes.common import _publish_recipes_changed, _schedule_thumbnail_deletion
+from api.routes.recipes.common import _publish_recipes_changed, _raise_if_locked_by_other
+from api.services.thumbnail_cleanup import delete_unreferenced_thumbnail
 
 router = APIRouter()
 
@@ -14,6 +15,7 @@ router = APIRouter()
 @router.post("/delete", status_code=204)
 async def delete_recipes(
     body: RecipesDeleteRequest,
+    client_id: str | None = Header(default=None, alias="X-Carrot-Client-Id"),
     user: User = Depends(current_active_user),
     session: AsyncSession = Depends(get_async_session),
 ) -> None:
@@ -24,6 +26,8 @@ async def delete_recipes(
         return
     if any(recipe.author_id != user.id for recipe in recipes_to_delete):
         raise HTTPException(status_code=403, detail="Only the author can delete this recipe everywhere")
+    for recipe in recipes_to_delete:
+        _raise_if_locked_by_other(recipe.id, user, client_id)
 
     household_ids_map = await _get_household_ids_map(session, [recipe.id for recipe in recipes_to_delete])
     deleted = [
@@ -36,4 +40,7 @@ async def delete_recipes(
 
     for recipe_id, household_ids, thumbnail_url in deleted:
         await _publish_recipes_changed(user.id, set(household_ids), [recipe_id])
-        _schedule_thumbnail_deletion(thumbnail_url)
+
+    # Recipes in one batch can share a thumbnail; check each URL once, after every row is gone.
+    for thumbnail_url in dict.fromkeys(url for _, _, url in deleted if url):
+        await delete_unreferenced_thumbnail(session, thumbnail_url)

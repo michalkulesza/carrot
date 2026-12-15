@@ -322,6 +322,39 @@ async def test_household_push_titles_with_and_without_household_suffix(pushed):
 
 
 @pytest.mark.asyncio
+async def test_bulk_household_push_sends_one_summary_per_recipient(pushed):
+    household, solo, multi, actor = (uuid.uuid4() for _ in range(4))
+    db = HouseholdFakeDb(
+        [(household, solo), (household, multi)], counts={solo: 1, multi: 2}, names={household: "Limburger"},
+    )
+    recipes = [uuid.uuid4(), uuid.uuid4(), uuid.uuid4()]
+
+    sent = await push.notify_household_recipes_added(db, actor_id=actor, household_ids=[household], recipe_ids=recipes)
+
+    assert sent == 2
+    by_user = {user_id: kwargs for user_id, kwargs in pushed}
+    assert by_user[solo]["title_key"] == "household_recipes_added_title"
+    assert by_user[multi]["title_key"] == "household_recipes_added_title_in"
+    assert push.localize(by_user[multi]["title_key"], "en", by_user[multi]["params"]) == "Michal added recipes to Limburger"
+    assert by_user[solo]["body_key"] == "household_recipes_added_body"
+
+
+@pytest.mark.asyncio
+async def test_bulk_household_push_with_one_recipe_uses_single_recipe_push(pushed):
+    household, other, recipe = (uuid.uuid4() for _ in range(3))
+    db = HouseholdFakeDb([(household, other)], counts={other: 1})
+
+    await push.notify_household_recipes_added(db, actor_id=uuid.uuid4(), household_ids=[household], recipe_ids=[recipe])
+
+    assert pushed[0][1]["kind"] == "household_recipe_added"
+
+
+@pytest.mark.parametrize("key", ["household_recipes_added_title", "household_recipes_added_title_in", "household_recipes_added_body"])
+def test_bulk_household_push_strings_cover_all_locales(key):
+    assert set(push.PUSH_STRINGS[key]) == {"en", "pl", "de", "fr", "es", "it", "pt"}
+
+
+@pytest.mark.asyncio
 async def test_household_push_skips_muted_recipients(pushed):
     household, on, off = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
     db = HouseholdFakeDb([(household, on), (household, off)], muted=[off], counts={on: 1, off: 1})

@@ -5,6 +5,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 from fastapi import HTTPException
+from fastapi import BackgroundTasks
 from pydantic import ValidationError
 from sqlalchemy.dialects import postgresql
 
@@ -72,7 +73,7 @@ async def test_add_links_recipes_idempotently_and_notifies_target(deps) -> None:
     session = RecordingSession()
 
     await add_to_household.add_recipes_to_household(
-        body=RecipeHouseholdsAddRequest(recipe_ids=recipe_ids, household_id=target), user=_user(), session=session,
+        body=RecipeHouseholdsAddRequest(recipe_ids=recipe_ids, household_id=target), user=_user(), background_tasks=BackgroundTasks(), session=session,
     )
 
     [insert_sql] = session.sql()
@@ -92,7 +93,7 @@ async def test_add_notifies_households_the_recipes_already_belong_to(deps) -> No
 
     await add_to_household.add_recipes_to_household(
         body=RecipeHouseholdsAddRequest(recipe_ids=[recipe_id], household_id=target),
-        user=_user(),
+        user=_user(), background_tasks=BackgroundTasks(),
         session=RecordingSession(),
     )
 
@@ -109,7 +110,7 @@ async def test_add_rejects_non_member_household(deps) -> None:
     with pytest.raises(HTTPException) as exc_info:
         await add_to_household.add_recipes_to_household(
             body=RecipeHouseholdsAddRequest(recipe_ids=[uuid.uuid4()], household_id=uuid.uuid4()),
-            user=_user(),
+            user=_user(), background_tasks=BackgroundTasks(),
             session=session,
         )
 
@@ -127,7 +128,7 @@ async def test_add_rejects_inaccessible_recipes(deps) -> None:
     with pytest.raises(HTTPException) as exc_info:
         await add_to_household.add_recipes_to_household(
             body=RecipeHouseholdsAddRequest(recipe_ids=[uuid.uuid4()], household_id=target),
-            user=_user(),
+            user=_user(), background_tasks=BackgroundTasks(),
             session=session,
         )
 
@@ -143,7 +144,7 @@ async def test_add_deduplicates_recipe_ids(deps) -> None:
 
     await add_to_household.add_recipes_to_household(
         body=RecipeHouseholdsAddRequest(recipe_ids=[recipe_id, recipe_id], household_id=target),
-        user=_user(),
+        user=_user(), background_tasks=BackgroundTasks(),
         session=session,
     )
 
@@ -158,7 +159,7 @@ async def test_move_links_to_target_removes_from_source_and_notifies_both(deps) 
 
     await move_to_household.move_recipes_to_household(
         body=RecipeHouseholdsMoveRequest(recipe_ids=recipe_ids, from_household_id=source, to_household_id=target),
-        user=_user(),
+        user=_user(), background_tasks=BackgroundTasks(),
         session=session,
     )
 
@@ -181,8 +182,8 @@ async def test_move_retry_is_a_no_op_not_an_error(deps) -> None:
     deps.linked.return_value = {recipe_ids[0]: [target]}
     body = RecipeHouseholdsMoveRequest(recipe_ids=recipe_ids, from_household_id=source, to_household_id=target)
 
-    await move_to_household.move_recipes_to_household(body=body, user=_user(), session=RecordingSession())
-    await move_to_household.move_recipes_to_household(body=body, user=_user(), session=RecordingSession())
+    await move_to_household.move_recipes_to_household(body=body, user=_user(), background_tasks=BackgroundTasks(), session=RecordingSession())
+    await move_to_household.move_recipes_to_household(body=body, user=_user(), background_tasks=BackgroundTasks(), session=RecordingSession())
 
     assert deps.allergens.await_count == 2
 
@@ -198,7 +199,7 @@ async def test_move_requires_membership_of_both_households(deps, non_member: str
     with pytest.raises(HTTPException) as exc_info:
         await move_to_household.move_recipes_to_household(
             body=RecipeHouseholdsMoveRequest(recipe_ids=[uuid.uuid4()], from_household_id=source, to_household_id=target),
-            user=_user(),
+            user=_user(), background_tasks=BackgroundTasks(),
             session=session,
         )
 
@@ -215,7 +216,7 @@ async def test_move_rejects_same_source_and_target(deps) -> None:
             body=RecipeHouseholdsMoveRequest(
                 recipe_ids=[uuid.uuid4()], from_household_id=household, to_household_id=household,
             ),
-            user=_user(),
+            user=_user(), background_tasks=BackgroundTasks(),
             session=RecordingSession(),
         )
 
@@ -326,3 +327,73 @@ def test_new_routes_are_not_shadowed_by_recipe_id_routes() -> None:
 
     assert get_paths.index("/recipes/planned-days") < get_paths.index("/recipes/{recipe_id}")
     assert {"/recipes/households/add", "/recipes/households/move"} <= post_paths
+
+
+def _push_tasks(background: BackgroundTasks):
+    return [(task.func, task.kwargs) for task in background.tasks]
+
+
+@pytest.mark.asyncio
+async def test_add_notifies_target_only_for_recipes_new_to_it_and_excludes_actor(deps) -> None:
+    target, other, _ = deps.members
+    already_there, fresh = uuid.uuid4(), uuid.uuid4()
+    deps.linked.return_value = {already_there: [target], fresh: [other]}
+    user, background = _user(), BackgroundTasks()
+
+    await add_to_household.add_recipes_to_household(
+        body=RecipeHouseholdsAddRequest(recipe_ids=[already_there, fresh], household_id=target),
+        background_tasks=background, user=user, session=RecordingSession(),
+    )
+
+    assert _push_tasks(background) == [(
+        add_to_household.push_svc.notify_household_recipes_added_in_background,
+        {"actor_id": user.id, "household_ids": [target], "recipe_ids": [fresh]},
+    )]
+
+
+@pytest.mark.asyncio
+async def test_add_does_not_notify_when_every_recipe_is_already_in_target(deps) -> None:
+    target, *_ = deps.members
+    recipe_id = uuid.uuid4()
+    deps.linked.return_value = {recipe_id: [target]}
+    background = BackgroundTasks()
+
+    await add_to_household.add_recipes_to_household(
+        body=RecipeHouseholdsAddRequest(recipe_ids=[recipe_id], household_id=target),
+        background_tasks=background, user=_user(), session=RecordingSession(),
+    )
+
+    assert background.tasks == []
+
+
+@pytest.mark.asyncio
+async def test_move_notifies_only_the_target_household(deps) -> None:
+    source, target, _ = deps.members
+    recipe_ids = [uuid.uuid4(), uuid.uuid4()]
+    deps.linked.return_value = {recipe_ids[0]: [source], recipe_ids[1]: [source, target]}
+    user, background = _user(), BackgroundTasks()
+
+    await move_to_household.move_recipes_to_household(
+        body=RecipeHouseholdsMoveRequest(recipe_ids=recipe_ids, from_household_id=source, to_household_id=target),
+        background_tasks=background, user=user, session=RecordingSession(),
+    )
+
+    assert _push_tasks(background) == [(
+        move_to_household.push_svc.notify_household_recipes_added_in_background,
+        {"actor_id": user.id, "household_ids": [target], "recipe_ids": [recipe_ids[0]]},
+    )]
+
+
+@pytest.mark.asyncio
+async def test_move_retry_does_not_notify_again(deps) -> None:
+    source, target, _ = deps.members
+    recipe_id = uuid.uuid4()
+    deps.linked.return_value = {recipe_id: [target]}
+    background = BackgroundTasks()
+
+    await move_to_household.move_recipes_to_household(
+        body=RecipeHouseholdsMoveRequest(recipe_ids=[recipe_id], from_household_id=source, to_household_id=target),
+        background_tasks=background, user=_user(), session=RecordingSession(),
+    )
+
+    assert background.tasks == []

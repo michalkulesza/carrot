@@ -1,4 +1,3 @@
-import asyncio
 import uuid
 from datetime import datetime
 
@@ -8,7 +7,6 @@ from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.broadcaster import broadcaster
-from api.config import settings
 from api.models import HouseholdMember, Recipe, recipe_households_table, user_recipe_favourites_table
 from api.routes.context import get_scope_key
 from api.services.recipe_edit_locks import recipe_edit_locks
@@ -99,10 +97,11 @@ async def _publish_recipes_changed(
             await broadcaster.publish(scope, {"type": "recipe_changed", "id": str(recipe_id)})
 
 
-def _schedule_thumbnail_deletion(thumbnail_url: str | None) -> None:
-    if thumbnail_url and settings.r2_configured:
-        from api.services import r2
-        asyncio.create_task(asyncio.to_thread(r2.delete_image, thumbnail_url))
+async def _recipe_ids_new_to_household(
+    session: AsyncSession, recipe_ids: list[uuid.UUID], household_id: uuid.UUID
+) -> list[uuid.UUID]:
+    household_ids_map = await _get_household_ids_map(session, recipe_ids)
+    return [recipe_id for recipe_id in recipe_ids if household_id not in household_ids_map.get(recipe_id, [])]
 
 
 async def _affected_household_ids(

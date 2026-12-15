@@ -246,7 +246,7 @@ function RootLayoutNav() {
 
     const receivedSub = Notifications.addNotificationReceivedListener((notification) => {
       const data = getNotificationData(notification.request)
-      if (data?.type === 'recipe_imported' || data?.type === 'household_recipe_added') void qc.invalidateQueries()
+      if (data?.type === 'recipe_imported' || data?.type === 'household_recipe_added' || data?.type === 'household_recipes_added') void qc.invalidateQueries()
     })
     const responseSub = Notifications.addNotificationResponseReceivedListener(handleResponse)
 

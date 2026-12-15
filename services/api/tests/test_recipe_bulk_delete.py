@@ -1,6 +1,6 @@
 import uuid
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import AsyncMock
 
 import pytest
 from fastapi import HTTPException
@@ -51,16 +51,16 @@ def deps(monkeypatch):
     deps = SimpleNamespace(
         linked=AsyncMock(return_value={}),
         publish=AsyncMock(),
-        thumbnails=Mock(),
+        thumbnails=AsyncMock(),
     )
     monkeypatch.setattr(delete_many, "_get_household_ids_map", deps.linked)
     monkeypatch.setattr(common.broadcaster, "publish", deps.publish)
-    monkeypatch.setattr(delete_many, "_schedule_thumbnail_deletion", deps.thumbnails)
+    monkeypatch.setattr(delete_many, "delete_unreferenced_thumbnail", deps.thumbnails)
     return deps
 
 
-async def _delete(user, session, recipe_ids):
-    await delete_many.delete_recipes(RecipesDeleteRequest(recipe_ids=recipe_ids), user, session)
+async def _delete(user, session, recipe_ids, client_id=None):
+    await delete_many.delete_recipes(RecipesDeleteRequest(recipe_ids=recipe_ids), client_id, user, session)
 
 
 @pytest.mark.asyncio
@@ -142,17 +142,42 @@ async def test_broadcasts_each_recipe_to_its_households(deps):
 
 
 @pytest.mark.asyncio
-async def test_schedules_thumbnail_deletion_per_recipe(monkeypatch, deps):
+async def test_thumbnail_shared_by_batch_is_checked_once_after_commit(deps):
     user = _user()
-    with_thumbnail = _recipe(user.id, "https://img/1.jpg")
+    first = _recipe(user.id, "https://img/shared.jpg")
+    second = _recipe(user.id, "https://img/shared.jpg")
+    third = _recipe(user.id, "https://img/other.jpg")
     without_thumbnail = _recipe(user.id)
-    scheduled = []
-    monkeypatch.setattr(delete_many, "_schedule_thumbnail_deletion", scheduled.append)
-    session = FakeSession([with_thumbnail, without_thumbnail])
+    session = FakeSession([first, second, third, without_thumbnail])
 
-    await _delete(user, session, [with_thumbnail.id, without_thumbnail.id])
+    await _delete(user, session, [recipe.id for recipe in session.existing])
 
-    assert scheduled == ["https://img/1.jpg", None]
+    assert [call.args for call in deps.thumbnails.await_args_list] == [
+        (session, "https://img/shared.jpg"),
+        (session, "https://img/other.jpg"),
+    ]
+
+
+@pytest.mark.asyncio
+async def test_recipe_locked_by_another_client_rejects_whole_batch(monkeypatch, deps):
+    user = _user()
+    existing = [_recipe(user.id), _recipe(user.id)]
+    session = FakeSession(existing)
+    locked_id = existing[1].id
+
+    def fake_lock_check(recipe_id, _user, _client_id):
+        if recipe_id == locked_id:
+            raise HTTPException(status_code=409, detail={"code": "recipe_locked"})
+
+    monkeypatch.setattr(delete_many, "_raise_if_locked_by_other", fake_lock_check)
+
+    with pytest.raises(HTTPException) as error:
+        await _delete(user, session, [recipe.id for recipe in existing], client_id="client-a")
+
+    assert error.value.status_code == 409
+    assert session.deleted == []
+    assert not session.committed
+    deps.thumbnails.assert_not_awaited()
 
 
 def test_empty_list_is_rejected():
