@@ -5,6 +5,7 @@ import { createMealPlanApi } from "./mealPlan";
 import { createPreferencesApi } from "./preferences";
 import { createHouseholdsApi } from "./households";
 import { createAuthApi } from "./auth";
+import { createAccountApi } from "./account";
 import { createShoppingListApi } from "./shoppingList";
 import { createImportsApi } from "./imports";
 
@@ -21,6 +22,7 @@ export const createApiClient = (config: ApiClientConfig) => {
     ...createPreferencesApi(core),
     ...createHouseholdsApi(core),
     ...createAuthApi(core),
+    ...createAccountApi(core),
     ...createImportsApi(core, liveEvents),
     ...createShoppingListApi(core, liveEvents),
   };

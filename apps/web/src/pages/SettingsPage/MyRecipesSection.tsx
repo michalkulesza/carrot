@@ -9,6 +9,8 @@ import { useRouteNavigation } from '../../routing/RouteNavigationContext'
 interface MyRecipesSectionProps {
   households: HouseholdOut[]
   activeHouseholdId: string | null
+  /** List every recipe without the heading or the show-more toggle (the My recipes sub-page). */
+  showAll?: boolean
 }
 
 const DEFAULT_VISIBLE_COUNT = 2
@@ -16,6 +18,7 @@ const DEFAULT_VISIBLE_COUNT = 2
 const MyRecipesSection = ({
   households,
   activeHouseholdId,
+  showAll = false,
 }: MyRecipesSectionProps) => {
   const { t } = useTranslation()
   const qc = useQueryClient()
@@ -41,16 +44,18 @@ const MyRecipesSection = ({
   )
 
   const handleToggleExpanded = useCallback(() => setExpanded((v) => !v), [])
-  const hasMoreThanDefault = myRecipes.length > DEFAULT_VISIBLE_COUNT
-  const visibleRecipes = expanded
-    ? myRecipes
-    : myRecipes.slice(0, DEFAULT_VISIBLE_COUNT)
+  const hasMoreThanDefault =
+    !showAll && myRecipes.length > DEFAULT_VISIBLE_COUNT
+  const visibleRecipes =
+    expanded || showAll ? myRecipes : myRecipes.slice(0, DEFAULT_VISIBLE_COUNT)
 
   return (
     <section className="flex flex-col gap-3">
-      <h2 className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary">
-        {t('settings.myRecipes')}
-      </h2>
+      {!showAll && (
+        <h2 className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary">
+          {t('settings.myRecipes')}
+        </h2>
+      )}
 
       {myRecipes.length === 0 ? (
         <p className="text-sm text-ink-tertiary">
@@ -59,7 +64,7 @@ const MyRecipesSection = ({
       ) : (
         <>
           <ul
-            className={`flex flex-col gap-2 ${expanded ? 'max-h-96 overflow-y-auto pr-1' : ''}`}
+            className={`flex flex-col gap-2 ${expanded && !showAll ? 'max-h-96 overflow-y-auto pr-1' : ''}`}
           >
             {visibleRecipes.map((recipe: RecipeOut) => (
               <MyRecipeRow

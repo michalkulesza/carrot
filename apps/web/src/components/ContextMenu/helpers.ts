@@ -9,6 +9,9 @@ import {
 } from '../../utils/anchoredPlacement'
 import type { ContextMenuAnchor, ContextMenuPlacement } from './types'
 
+/** Clicking a menu's own trigger keeps it open so the trigger can toggle it; other menus' triggers count as outside. */
+export const CONTEXT_MENU_TRIGGER_ATTRIBUTE = 'data-context-menu-trigger'
+
 export const MENU_WIDTH = 240
 const ANCHOR_GAP = 4
 const SUBMENU_OVERLAP = 4

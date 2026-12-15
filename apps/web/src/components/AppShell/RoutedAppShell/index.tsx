@@ -242,7 +242,7 @@ const RoutedAppShell = ({
                     }
                   />
                   <Route
-                    path="/settings"
+                    path="/settings/*"
                     element={
                       <SettingsPage
                         stats={stats}

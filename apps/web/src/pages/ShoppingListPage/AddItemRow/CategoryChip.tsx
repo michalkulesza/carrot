@@ -1,15 +1,10 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ShoppingCategory } from '@carrot/shared/types'
 import { AISLE_STYLES } from '../aisles'
-import ContextMenu, {
-  CONTEXT_MENU_TRIGGER_ATTRIBUTE,
-} from '../../../components/ContextMenu'
-import { toAnchor } from '../../../components/ContextMenu/helpers'
-import type {
-  ContextMenuAnchor,
-  ContextMenuEntry,
-} from '../../../components/ContextMenu/types'
+import ContextMenu from '../../../components/ContextMenu'
+import type { ContextMenuEntry } from '../../../components/ContextMenu/types'
+import { useMenuTrigger } from '../../../components/ContextMenu/useMenuTrigger'
 
 interface CategoryChipProps {
   category: ShoppingCategory
@@ -19,10 +14,8 @@ interface CategoryChipProps {
 
 const CategoryChip = ({ category, categories, onPick }: CategoryChipProps) => {
   const { t } = useTranslation()
-  const [anchor, setAnchor] = useState<ContextMenuAnchor | null>(null)
-  const open = anchor !== null
+  const { anchor, isOpen: open, close, triggerProps } = useMenuTrigger()
   const style = AISLE_STYLES[category]
-  const close = useCallback(() => setAnchor(null), [])
 
   const items = useMemo<ContextMenuEntry[]>(
     () =>
@@ -42,20 +35,12 @@ const CategoryChip = ({ category, categories, onPick }: CategoryChipProps) => {
     [categories, category, onPick, t]
   )
 
-  const handleToggle = (event: React.MouseEvent<HTMLButtonElement>) => {
-    const next = toAnchor(event.currentTarget.getBoundingClientRect())
-    setAnchor((current) => (current ? null : next))
-  }
-
   return (
     <>
       <button
         type="button"
-        {...{ [CONTEXT_MENU_TRIGGER_ATTRIBUTE]: '' }}
-        aria-haspopup="menu"
-        aria-expanded={open}
+        {...triggerProps}
         aria-label={t('shoppingList.category')}
-        onClick={handleToggle}
         className="flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-[9px] py-1 text-xs font-extrabold transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action motion-reduce:transition-none"
         style={{ background: style.bg, color: style.fg }}
       >

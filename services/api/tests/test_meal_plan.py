@@ -15,6 +15,7 @@ from api.routes.meal_plan import (
     move_entry_by_id,
     router,
     set_entry,
+    set_shopped,
 )
 from api.routes.meal_plan.add_entries import add_meal_plan_entries
 from api.routes.meal_plan.common import _dish_key, _move_entries, _parse_date
@@ -25,7 +26,8 @@ from api.routes.meal_plan.move_entry_by_id import move_meal_plan_entry_by_id
 from api.routes.meal_plan.next_day import _next_day_statement, get_next_meal_plan_day
 from api.routes.meal_plan.next_entry import _next_entry_statement, get_next_meal_plan_entry
 from api.routes.meal_plan.set_entry import set_meal_plan_entry
-from api.models import MealPlanAddRequest, MealPlanMoveRequest, MealPlanSetRequest
+from api.routes.meal_plan.set_shopped import set_meal_plan_entry_shopped
+from api.models import MealPlanAddRequest, MealPlanMoveRequest, MealPlanSetRequest, MealPlanShoppedRequest
 
 
 @pytest.mark.parametrize(
@@ -355,3 +357,70 @@ def test_entry_routes_are_not_shadowed_by_date_routes() -> None:
 
     assert paths.index(("/meal-plan/entries/{entry_id}", ("DELETE",))) < paths.index(("/meal-plan/{date_str}", ("DELETE",)))
     assert paths.index(("/meal-plan/entries/{entry_id}/move", ("POST",))) < paths.index(("/meal-plan/{date_str}/move", ("POST",)))
+
+
+@pytest.mark.asyncio
+async def test_set_shopped_sets_clears_and_is_idempotent(fake_env, monkeypatch) -> None:
+    monkeypatch.setattr(set_shopped, "MealPlanEntryOut", SimpleNamespace(model_validate=lambda entry: entry))
+    entry = _entry(date(2026, 7, 14), text="Pizza")
+    entry.shopped_at = None
+    session = FakeSession([entry])
+
+    await set_meal_plan_entry_shopped(entry.id, MealPlanShoppedRequest(shopped=True), fake_env.user, session, HOUSEHOLD_ID)
+    first_stamp = entry.shopped_at
+
+    assert first_stamp is not None
+    assert fake_env.publish.await_count == 1
+
+    await set_meal_plan_entry_shopped(entry.id, MealPlanShoppedRequest(shopped=True), fake_env.user, session, HOUSEHOLD_ID)
+
+    assert entry.shopped_at == first_stamp
+    assert session.commits == 1
+    assert fake_env.publish.await_count == 1
+
+    await set_meal_plan_entry_shopped(entry.id, MealPlanShoppedRequest(shopped=False), fake_env.user, session, HOUSEHOLD_ID)
+
+    assert entry.shopped_at is None
+    assert fake_env.publish.await_count == 2
+    assert fake_env.publish.await_args.args[1] == {"type": "meal_plan_changed", "date": "2026-07-14"}
+
+    await set_meal_plan_entry_shopped(entry.id, MealPlanShoppedRequest(shopped=False), fake_env.user, session, HOUSEHOLD_ID)
+
+    assert session.commits == 2
+
+
+@pytest.mark.asyncio
+async def test_set_shopped_missing_or_foreign_entry_is_404(fake_env) -> None:
+    with pytest.raises(HTTPException) as exc_info:
+        await set_meal_plan_entry_shopped(
+            uuid.uuid4(), MealPlanShoppedRequest(shopped=True), fake_env.user, FakeSession([]), HOUSEHOLD_ID
+        )
+
+    assert exc_info.value.status_code == 404
+    fake_env.publish.assert_not_awaited()
+
+
+def test_set_shopped_route_is_put() -> None:
+    route = next(route for route in router.routes if route.path == "/meal-plan/entries/{entry_id}/shopped")
+
+    assert route.methods == {"PUT"}
+
+
+@pytest.mark.asyncio
+async def test_set_shopped_lookup_filters_by_household(fake_env) -> None:
+    captured = []
+    result = Mock()
+    result.scalar_one_or_none.return_value = None
+
+    async def execute(statement):
+        captured.append(str(statement.compile(dialect=postgresql.dialect())))
+        return result
+
+    session = SimpleNamespace(execute=execute)
+
+    with pytest.raises(HTTPException):
+        await set_meal_plan_entry_shopped(
+            uuid.uuid4(), MealPlanShoppedRequest(shopped=True), fake_env.user, session, HOUSEHOLD_ID
+        )
+
+    assert "meal_plan_entries.household_id =" in captured[0]

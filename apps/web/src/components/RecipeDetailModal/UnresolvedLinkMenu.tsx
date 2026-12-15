@@ -2,9 +2,9 @@ import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLinkedRecipeImport } from '@carrot/shared/hooks/useLinkedRecipeImport'
 import type { LinkedRecipeImportResult } from '@carrot/shared/types'
-import ContextMenu, { CONTEXT_MENU_TRIGGER_ATTRIBUTE } from '../ContextMenu'
-import { toAnchor } from '../ContextMenu/helpers'
-import type { ContextMenuAnchor, ContextMenuEntry } from '../ContextMenu/types'
+import ContextMenu from '../ContextMenu'
+import type { ContextMenuEntry } from '../ContextMenu/types'
+import { useMenuTrigger } from '../ContextMenu/useMenuTrigger'
 
 const IMPORT_ICON_PATH = 'M12 4v11m-5-5 5 5 5-5M5 20h14'
 const OPEN_ICON_PATH =
@@ -26,19 +26,10 @@ const UnresolvedLinkMenu = ({
   children,
 }: UnresolvedLinkMenuProps) => {
   const { t } = useTranslation()
-  const [anchor, setAnchor] = useState<ContextMenuAnchor | null>(null)
+  const { anchor, close, triggerProps } = useMenuTrigger()
   const [queued, setQueued] = useState(false)
   const linkedImport = useLinkedRecipeImport(parentRecipeId)
   const busy = linkedImport.isPending || queued
-
-  const handleToggle = useCallback(
-    (event: React.MouseEvent<HTMLButtonElement>) => {
-      const next = toAnchor(event.currentTarget.getBoundingClientRect())
-      setAnchor((current) => (current ? null : next))
-    },
-    []
-  )
-  const handleClose = useCallback(() => setAnchor(null), [])
 
   const handleImportSuccess = useCallback(
     (result: LinkedRecipeImportResult) => {
@@ -84,11 +75,8 @@ const UnresolvedLinkMenu = ({
     <span className="relative inline-block">
       <button
         type="button"
-        {...{ [CONTEXT_MENU_TRIGGER_ATTRIBUTE]: '' }}
-        onClick={handleToggle}
+        {...triggerProps}
         disabled={linkedImport.isPending}
-        aria-haspopup="menu"
-        aria-expanded={anchor !== null}
         className={className}
       >
         {children}
@@ -103,7 +91,7 @@ const UnresolvedLinkMenu = ({
           items={items}
           anchor={anchor}
           ariaLabel={t('recipes.linkedRecipeMenu')}
-          onClose={handleClose}
+          onClose={close}
         />
       )}
     </span>

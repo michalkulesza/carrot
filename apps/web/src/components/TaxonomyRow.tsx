@@ -1,5 +1,4 @@
-import { AnimatePresence } from 'framer-motion'
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   GROUP_SLUGS,
@@ -13,7 +12,9 @@ import {
   type TaxonomyEntry,
   type TaxonomyGroup,
 } from '@carrot/shared/taxonomy'
-import PopupSurface from './PopupSurface'
+import ContextMenu from './ContextMenu'
+import type { ContextMenuEntry } from './ContextMenu/types'
+import { useMenuTrigger } from './ContextMenu/useMenuTrigger'
 
 type EditableGroup = Exclude<TaxonomyGroup, 'time'>
 
@@ -25,11 +26,6 @@ interface TaxonomyRowProps {
 interface TaxonomyPillProps {
   entry: TaxonomyEntry
   onRemove?: (group: EditableGroup, slug: string) => void
-}
-
-interface TaxonomyEditorProps {
-  taxonomy: RecipeTaxonomy
-  onToggle: (group: EditableGroup, slug: string) => void
 }
 
 const EDITABLE_GROUPS = SHEET_GROUP_ORDER.filter(
@@ -61,77 +57,48 @@ const TaxonomyPill = ({ entry, onRemove }: TaxonomyPillProps) => {
   )
 }
 
-const TaxonomyEditor = ({ taxonomy, onToggle }: TaxonomyEditorProps) => {
-  const { t } = useTranslation()
-
-  return (
-    <PopupSurface className="absolute left-0 top-6 z-50 w-72 max-h-80 overflow-y-auto bg-surface-raised rounded-xl shadow-xl border border-line p-3">
-      {EDITABLE_GROUPS.map((group) => {
-        const selected = taxonomySlugsFor(taxonomy, group)
-
-        return (
-          <div key={group} className="mb-3 last:mb-0">
-            <p className="pb-1 text-[10px] font-semibold uppercase tracking-wide text-ink-tertiary">
-              {groupLabel(t, group)}
-            </p>
-            <div className="flex flex-wrap gap-1.5">
-              {GROUP_SLUGS[group].map((slug) => {
-                const isSelected = selected.includes(slug)
-                const stateClass = isSelected
-                  ? 'bg-ink text-ink-inverse border-ink'
-                  : 'bg-surface-raised text-ink-body border-line hover:border-line-strong'
-
-                return (
-                  <button
-                    key={slug}
-                    type="button"
-                    aria-pressed={isSelected}
-                    onClick={() => onToggle(group, slug)}
-                    className={`rounded-full border px-2.5 py-1 text-xs font-bold transition-colors ${stateClass}`}
-                  >
-                    {taxonomyLabel(t, group, slug)}
-                  </button>
-                )
-              })}
-            </div>
-            {group === 'diet' && (
-              <p className="pt-1 text-[11px] text-ink-tertiary">
-                {t('taxonomy.allergyHint')}
-              </p>
-            )}
-          </div>
-        )
-      })}
-    </PopupSurface>
-  )
-}
+const MENU_WIDTH = 260
 
 const TaxonomyRow = ({ taxonomy, onChange }: TaxonomyRowProps) => {
   const { t } = useTranslation()
-  const [editorOpen, setEditorOpen] = useState(false)
-  const containerRef = useRef<HTMLDivElement>(null)
+  const { anchor, isOpen: editorOpen, close, triggerProps } = useMenuTrigger()
   const entries = taxonomyEntries(taxonomy)
-
-  useEffect(() => {
-    const handlePointerDown = (event: MouseEvent) => {
-      if (!containerRef.current?.contains(event.target as Node)) {
-        setEditorOpen(false)
-      }
-    }
-    document.addEventListener('mousedown', handlePointerDown)
-
-    return () => document.removeEventListener('mousedown', handlePointerDown)
-  }, [])
 
   const handleToggle = useCallback(
     (group: EditableGroup, slug: string) =>
       onChange?.(toggleTaxonomySlug(taxonomy, group, slug)),
     [onChange, taxonomy]
   )
-  const toggleEditor = useCallback(() => setEditorOpen((open) => !open), [])
+
+  // Every group is a titled section of tick rows that stay open, so several tags can be picked.
+  const menuItems = useMemo<ContextMenuEntry[]>(
+    () =>
+      EDITABLE_GROUPS.flatMap((group, index) => {
+        const selected = taxonomySlugsFor(taxonomy, group)
+
+        return [
+          ...(index > 0
+            ? [{ id: `${group}-separator`, separator: true as const }]
+            : []),
+          {
+            id: `${group}-title`,
+            sectionTitle: groupLabel(t, group),
+            message: group === 'diet' ? t('taxonomy.allergyHint') : undefined,
+          },
+          ...GROUP_SLUGS[group].map((slug) => ({
+            id: `${group}:${slug}`,
+            label: taxonomyLabel(t, group, slug),
+            checked: selected.includes(slug),
+            keepOpen: true,
+            onSelect: () => handleToggle(group, slug),
+          })),
+        ]
+      }),
+    [taxonomy, t, handleToggle]
+  )
 
   return (
-    <div className="flex flex-wrap gap-1.5 items-center" ref={containerRef}>
+    <div className="flex flex-wrap gap-1.5 items-center">
       {entries.length === 0 && (
         <span className="text-xs text-ink-tertiary italic">
           {t('taxonomy.noTags')}
@@ -146,23 +113,26 @@ const TaxonomyRow = ({ taxonomy, onChange }: TaxonomyRowProps) => {
       ))}
 
       {onChange && (
-        <div className="relative">
+        <>
           <button
             type="button"
-            onClick={toggleEditor}
-            aria-expanded={editorOpen}
-            className="inline-flex items-center justify-center w-5 h-5 rounded-full bg-control-hover hover:bg-control-hover text-ink-secondary text-xs font-bold transition-colors"
+            {...triggerProps}
+            className="inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full bg-control-hover text-xs font-bold text-ink-secondary transition-colors hover:bg-control hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action motion-reduce:transition-none"
             aria-label={t('taxonomy.editTags')}
           >
             +
           </button>
-
-          <AnimatePresence>
-            {editorOpen && (
-              <TaxonomyEditor taxonomy={taxonomy} onToggle={handleToggle} />
-            )}
-          </AnimatePresence>
-        </div>
+          {editorOpen && anchor && (
+            <ContextMenu
+              items={menuItems}
+              anchor={anchor}
+              ariaLabel={t('taxonomy.editTags')}
+              width={MENU_WIDTH}
+              placement="below-start"
+              onClose={close}
+            />
+          )}
+        </>
       )}
     </div>
   )

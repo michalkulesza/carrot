@@ -2,24 +2,20 @@ import asyncio
 import logging
 from contextlib import asynccontextmanager
 
-from fastapi import APIRouter, Depends, FastAPI
+from fastapi import Depends, FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZipMiddleware
 from sqlalchemy import text
 from fastapi_users.exceptions import UserAlreadyExists
-from sqlalchemy import select
-from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.config import settings
-from api.database import Base, async_session_maker, engine, get_async_session, initialize_vector_schema
+from api.database import Base, async_session_maker, engine, initialize_vector_schema
 from api.import_event_notifier import import_event_notifier
-from api.models import Recipe
 from api.single_worker import warn_if_multi_worker
 from api.services.monitoring import init_sentry
 from api.services.shopping_event_backfill import run_automatic_backfill as run_shopping_events_backfill
 from api.services.stated_equivalent_backfill import run_automatic_backfill
 from api.services.taxonomy_migration import add_taxonomy_columns, run_taxonomy_migration
-from api.services.orphan_cleanup import delete_orphan_recipes
 from api.routes.auth import router as auth_verify_router
 from api.routes.events import router as events_router
 from api.routes.export import router as export_router
@@ -38,6 +34,7 @@ from api.routes.shopping_list import router as shopping_list_router
 from api.routes.shopping_list_buy_again import router as shopping_list_buy_again_router
 from api.routes.signup import router as signup_router
 from api.routes.tags import router as tags_router
+from api.routes.users import router as users_router
 from api import showcase
 from api.auth_cookie import AuthCookieRenewalMiddleware
 from api.login_limits import login_guard
@@ -48,9 +45,7 @@ from api.users import (
     UserRead,
     UserUpdate,
     auth_backend,
-    current_active_user,
     fastapi_users_instance,
-    get_user_manager,
     jwt_backend,
 )
 from fastapi_users.db import SQLAlchemyUserDatabase
@@ -107,6 +102,7 @@ async def lifespan(app: FastAPI):
         await conn.execute(text("ALTER TABLE import_jobs ADD COLUMN IF NOT EXISTS failure_stage VARCHAR(32)"))
         await conn.execute(text("ALTER TABLE import_jobs ADD COLUMN IF NOT EXISTS outcome VARCHAR(20)"))
         await conn.execute(text("ALTER TABLE import_jobs ADD COLUMN IF NOT EXISTS entry_point VARCHAR(20)"))
+        await conn.execute(text("ALTER TABLE meal_plan_entries ADD COLUMN IF NOT EXISTS shopped_at TIMESTAMPTZ"))
         await conn.execute(text("ALTER TABLE import_jobs ADD COLUMN IF NOT EXISTS residential_step VARCHAR(16)"))
         await conn.execute(text("ALTER TABLE import_jobs ADD COLUMN IF NOT EXISTS residential_outcome VARCHAR(32)"))
         await conn.execute(text("ALTER TABLE import_jobs ADD COLUMN IF NOT EXISTS progress_step VARCHAR(32)"))
@@ -126,6 +122,8 @@ async def lifespan(app: FastAPI):
         await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS google_account BOOLEAN NOT NULL DEFAULT FALSE"))
         await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS apple_sub VARCHAR(255)"))
         await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS apple_refresh_token TEXT"))
+        await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS has_password BOOLEAN NOT NULL DEFAULT FALSE"))
+        await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS password_changed_at TIMESTAMP"))
         await conn.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_users_apple_sub ON users (apple_sub)"))
         await conn.execute(text("ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS share_imports_to_personal BOOLEAN NOT NULL DEFAULT FALSE"))
         await conn.execute(text("ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS recipe_serving_overrides JSONB NOT NULL DEFAULT '{}'::jsonb"))
@@ -366,41 +364,7 @@ app.include_router(
     tags=["auth"],
     dependencies=[Depends(login_guard), Depends(showcase_login_guard)],
 )
-me_router = APIRouter()
-
-
-@me_router.get("/me", response_model=UserRead)
-async def get_me(user: User = Depends(current_active_user)) -> User:
-    return user
-
-
-@me_router.patch("/me", response_model=UserRead)
-async def update_me(
-    user_update: UserUpdate,
-    user: User = Depends(current_active_user),
-    user_manager: UserManager = Depends(get_user_manager),
-) -> User:
-    return await user_manager.update(user_update, user, safe=True)
-
-
-@me_router.delete("/me", status_code=204)
-async def delete_me(
-    user: User = Depends(current_active_user),
-    session: AsyncSession = Depends(get_async_session),
-    user_manager: UserManager = Depends(get_user_manager),
-) -> None:
-    authored_result = await session.execute(select(Recipe.id).where(Recipe.author_id == user.id))
-    authored_recipe_ids = [row[0] for row in authored_result.all()]
-
-    await user_manager.delete(user)
-
-    # author_id is ON DELETE SET NULL, so household recipes survive for other
-    # members — only sweep the ones that are now author-less with no household link.
-    await delete_orphan_recipes(session, authored_recipe_ids)
-    await session.commit()
-
-
-app.include_router(me_router, prefix="/api/users", tags=["users"])
+app.include_router(users_router, prefix="/api/users", tags=["users"])
 app.include_router(
     fastapi_users_instance.get_users_router(UserRead, UserUpdate),
     prefix="/api/users",

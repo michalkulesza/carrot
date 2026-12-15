@@ -1,5 +1,4 @@
-import { AnimatePresence } from 'framer-motion'
-import { useEffect, useRef, useState } from 'react'
+import { useMemo } from 'react'
 import { ChevronDown } from 'react-feather'
 import { useTranslation } from 'react-i18next'
 import {
@@ -8,7 +7,9 @@ import {
   taxonomyLabel,
   type TaxonomyGroup,
 } from '@carrot/shared/taxonomy'
-import PopupSurface from '../../../../components/PopupSurface'
+import ContextMenu from '../../../../components/ContextMenu'
+import type { ContextMenuEntry } from '../../../../components/ContextMenu/types'
+import { useMenuTrigger } from '../../../../components/ContextMenu/useMenuTrigger'
 
 interface CategoryFilterDropdownProps {
   group: TaxonomyGroup
@@ -16,29 +17,15 @@ interface CategoryFilterDropdownProps {
   onToggle: (group: TaxonomyGroup, slug: string) => void
 }
 
+const MIN_MENU_WIDTH = 192
+
 const CategoryFilterDropdown = ({
   group,
   selected,
   onToggle,
 }: CategoryFilterDropdownProps) => {
   const { t } = useTranslation()
-  const [open, setOpen] = useState(false)
-  const containerRef = useRef<HTMLDivElement>(null)
-
-  useEffect(() => {
-    const handlePointerDown = (event: MouseEvent) => {
-      if (
-        containerRef.current &&
-        !containerRef.current.contains(event.target as Node)
-      ) {
-        setOpen(false)
-      }
-    }
-
-    document.addEventListener('mousedown', handlePointerDown)
-
-    return () => document.removeEventListener('mousedown', handlePointerDown)
-  }, [])
+  const { anchor, isOpen: open, close, triggerProps } = useMenuTrigger()
 
   const isActive = selected.length > 0
   const value = isActive
@@ -48,17 +35,29 @@ const CategoryFilterDropdown = ({
     : null
   const categoryName = groupLabel(t, group)
 
+  // Multi-select: rows stay open so several values can be ticked in one go.
+  const items = useMemo<ContextMenuEntry[]>(
+    () =>
+      GROUP_SLUGS[group].map((slug) => ({
+        id: slug,
+        label: taxonomyLabel(t, group, slug),
+        checked: selected.includes(slug),
+        keepOpen: true,
+        onSelect: () => onToggle(group, slug),
+      })),
+    [group, selected, onToggle, t]
+  )
+
   const buttonClass = isActive
     ? 'border-action'
     : 'border-line hover:border-line-strong'
 
   return (
-    <div className="relative min-w-0 md:flex-none" ref={containerRef}>
+    <div className="relative min-w-0 md:flex-none">
       <button
         type="button"
-        onClick={() => setOpen((isOpen) => !isOpen)}
-        aria-expanded={open}
-        className={`flex w-full min-w-0 items-center justify-between gap-1 rounded-[10px] border bg-surface-raised px-2 py-1.5 text-xs font-bold transition-colors md:justify-start md:gap-2 md:px-3 md:py-2 md:text-sm ${buttonClass}`}
+        {...triggerProps}
+        className={`flex w-full min-w-0 cursor-pointer items-center justify-between gap-1 rounded-[10px] border bg-surface-raised px-2 py-1.5 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action motion-reduce:transition-none md:justify-start md:gap-2 md:px-3 md:py-2 md:text-sm ${buttonClass}`}
       >
         <span className="hidden text-ink-tertiary md:inline">
           {categoryName}
@@ -73,30 +72,23 @@ const CategoryFilterDropdown = ({
         )}
         <ChevronDown
           size={14}
-          className="shrink-0 text-ink-tertiary"
+          className={`shrink-0 text-ink-tertiary transition-transform motion-reduce:transition-none ${open ? 'rotate-180' : ''}`}
           aria-hidden={true}
         />
       </button>
-      <AnimatePresence>
-        {open && (
-          <PopupSurface className="absolute left-0 top-full mt-1 z-50 w-48 max-h-56 overflow-y-auto overflow-hidden bg-surface-raised border border-line rounded-xl shadow-xl ">
-            {GROUP_SLUGS[group].map((slug) => (
-              <button
-                key={slug}
-                type="button"
-                onClick={() => onToggle(group, slug)}
-                aria-pressed={selected.includes(slug)}
-                className="flex items-center justify-between w-full px-3 py-2 text-sm font-semibold text-ink-body text-left transition-colors hover:bg-surface-card"
-              >
-                {taxonomyLabel(t, group, slug)}
-                {selected.includes(slug) && (
-                  <span className="text-action-ink">✓</span>
-                )}
-              </button>
-            ))}
-          </PopupSurface>
-        )}
-      </AnimatePresence>
+      {anchor && (
+        <ContextMenu
+          items={items}
+          anchor={anchor}
+          ariaLabel={categoryName}
+          width={Math.max(
+            Math.round(anchor.right - anchor.left),
+            MIN_MENU_WIDTH
+          )}
+          placement="below-start"
+          onClose={close}
+        />
+      )}
     </div>
   )
 }

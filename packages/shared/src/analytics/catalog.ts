@@ -42,7 +42,7 @@ export interface AnalyticsEvents {
   allergen_checking_seen: { scope: 'recipe' | 'line' }
   theme_changed: { theme: 'light' | 'dark' | 'auto' }
   units_changed: { units: 'metric' | 'us' }
-  household_switched: { source: 'sidebar' }
+  household_switched: { source: 'sidebar' | 'settings' }
   sidebar_timer_opened: { origin: 'view' | 'cook' }
   recipe_preview_opened: { view: AnalyticsView }
   recipe_preview_action: { action: 'plan' | 'add_to_list' | 'cook' | 'open_full' }

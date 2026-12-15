@@ -19,6 +19,11 @@ interface MoveEntryVariables {
   to: string
 }
 
+interface SetShoppedVariables {
+  id: string
+  shopped: boolean
+}
+
 const OPTIMISTIC_PREFIX = 'optimistic-'
 
 const monthKey = (date: string) => date.slice(0, 7)
@@ -182,5 +187,24 @@ export const useMealPlanMutations = () => {
     onSettled: settle,
   })
 
-  return { addEntries, removeEntry, moveEntry }
+  const setShopped = useMutation({
+    mutationKey: MEAL_PLAN_MUTATION_KEY,
+    mutationFn: ({ id, shopped }: SetShoppedVariables) => api.setMealPlanEntryShopped(id, shopped),
+    onMutate: async ({ id, shopped }) => {
+      const context = await prepare()
+      const shoppedAt = shopped ? new Date().toISOString() : null
+
+      for (const [key] of context.snapshot) {
+        updateMonth(qc, key[1] as string, (entries) =>
+          entries.map((entry) => (entry.id === id ? { ...entry, shopped_at: shoppedAt } : entry)),
+        )
+      }
+
+      return context
+    },
+    onError: rollback,
+    onSettled: settle,
+  })
+
+  return { addEntries, removeEntry, moveEntry, setShopped }
 }

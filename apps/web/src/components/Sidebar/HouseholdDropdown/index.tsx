@@ -18,7 +18,7 @@ import {
   INVITE_ICON_PATH,
   SETTINGS_ICON_PATH,
 } from '../Icons'
-import { useMenuAnchor } from '../useMenuAnchor'
+import { useMenuAnchor } from '../../ContextMenu/useMenuAnchor'
 
 interface HouseholdDropdownProps {
   open: boolean

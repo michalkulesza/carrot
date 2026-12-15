@@ -1,7 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import ContextMenuPanel from './ContextMenuPanel'
-import { MENU_WIDTH, isOwnTrigger } from './helpers'
+import {
+  CONTEXT_MENU_TRIGGER_ATTRIBUTE,
+  MENU_WIDTH,
+  isOwnTrigger,
+} from './helpers'
 import { registerOpenMenu } from './openMenuRegistry'
 import type {
   ContextMenuAction,
@@ -23,8 +27,7 @@ interface ContextMenuProps {
   onClose: () => void
 }
 
-/** Clicking a menu's own trigger keeps it open so the trigger can toggle it; other menus' triggers count as outside. */
-export const CONTEXT_MENU_TRIGGER_ATTRIBUTE = 'data-context-menu-trigger'
+export { CONTEXT_MENU_TRIGGER_ATTRIBUTE }
 
 const isInsideMenu = (
   target: EventTarget | null,

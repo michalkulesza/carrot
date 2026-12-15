@@ -11,6 +11,7 @@ from api.routes.meal_plan import (
     next_day,
     next_entry,
     set_entry,
+    set_shopped,
     stream,
 )
 
@@ -26,6 +27,7 @@ _ENDPOINT_MODULES = (
     add_entries,
     delete_entry_by_id,
     move_entry_by_id,
+    set_shopped,
     set_entry,
     delete_entry,
     move_entry,

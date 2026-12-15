@@ -19,22 +19,23 @@ const BuyAgainCard = ({ suggestions, onAdd }: BuyAgainCardProps) => {
       </p>
       <ul className="flex flex-wrap gap-1.5">
         {suggestions.map((suggestion) => (
-          <li key={suggestion.name}>
+          <li key={suggestion.name} className="max-w-full min-w-0">
             <button
               type="button"
               onClick={() => onAdd(suggestion)}
+              title={suggestion.name}
               aria-label={t('shoppingList.buyAgain.addChip', {
                 name: suggestion.name,
               })}
-              className="inline-flex h-[30px] items-center gap-1.5 rounded-full bg-control px-[11px] text-[13px] font-semibold text-ink transition-colors hover:bg-control-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+              className="inline-flex h-[30px] max-w-full min-w-0 cursor-pointer items-center gap-1.5 rounded-full bg-control px-[11px] text-[13px] font-semibold text-ink transition-colors hover:bg-control-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
             >
               <span
                 aria-hidden="true"
-                className="font-extrabold text-action-ink"
+                className="shrink-0 font-extrabold text-action-ink"
               >
                 +
               </span>
-              {suggestion.name}
+              <span className="truncate">{suggestion.name}</span>
             </button>
           </li>
         ))}

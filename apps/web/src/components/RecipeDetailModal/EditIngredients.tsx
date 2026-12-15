@@ -9,6 +9,7 @@ import {
   serializeIngredient,
   type StructuredIngredient,
 } from './helpers'
+import MenuSelect, { type MenuSelectOption } from '../ContextMenu/MenuSelect'
 import AllergenCheckingSpinner from './AllergenCheckingSpinner'
 import { AddRowButton, CloseGlyph, GripIcon } from './EditControls'
 
@@ -25,6 +26,11 @@ interface EditIngredientsProps {
 
 const CELL =
   'h-11 min-w-0 rounded-[10px] border border-line bg-surface-raised text-ink outline-none focus:border-action focus:ring-[3px] focus:ring-action-tint lg:h-[38px] lg:rounded-lg'
+
+const UNIT_OPTIONS: MenuSelectOption[] = [
+  { id: '', label: '—' },
+  ...UNITS.map((unit) => ({ id: unit, label: unit })),
+]
 
 const IngredientRow = ({
   value,
@@ -64,21 +70,17 @@ const IngredientRow = ({
         aria-label={t('units.qtyLabel')}
         className={`${CELL} px-1.5 text-center text-base font-extrabold lg:px-2.5 lg:text-[15px]`}
       />
-      <select
+      <MenuSelect
+        label={t('units.unitLabel')}
         value={parts.unit}
-        onChange={(event) => update('unit', event.target.value)}
-        aria-label={t('units.unitLabel')}
-        className={`${CELL} cursor-pointer px-1 text-[15px] font-bold lg:px-2 lg:text-sm ${
+        options={UNIT_OPTIONS}
+        variant="bare"
+        minMenuWidth={96}
+        className={`${CELL} flex cursor-pointer items-center justify-between gap-0.5 px-1.5 text-left text-[15px] font-bold transition-colors hover:bg-control focus-visible:border-action focus-visible:ring-[3px] focus-visible:ring-action-tint motion-reduce:transition-none lg:px-2 lg:text-sm ${
           parts.unit ? '' : 'text-ink-placeholder'
         }`}
-      >
-        <option value="">—</option>
-        {UNITS.map((unit) => (
-          <option key={unit} value={unit}>
-            {unit}
-          </option>
-        ))}
-      </select>
+        onChange={(unit) => update('unit', unit)}
+      />
       <div className="relative min-w-0">
         <input
           value={parts.name}

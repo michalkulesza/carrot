@@ -102,6 +102,19 @@ export const createMealPlanApi = (
     return res.json() as Promise<MealPlanEntry>;
   };
 
+  const setMealPlanEntryShopped = async (
+    id: string,
+    shopped: boolean,
+  ): Promise<MealPlanEntry> => {
+    const res = await apiFetch(`/api/meal-plan/entries/${id}/shopped`, {
+      method: "PUT",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ shopped }),
+    });
+    if (!res.ok) throw new Error("Failed to update meal plan entry");
+    return res.json() as Promise<MealPlanEntry>;
+  };
+
   const subscribeMealPlan = (onChange: () => void): (() => void) =>
     liveEvents.subscribe(
       "mealPlan",
@@ -121,6 +134,7 @@ export const createMealPlanApi = (
     addMealPlanEntries,
     deleteMealPlanEntryById,
     moveMealPlanEntryById,
+    setMealPlanEntryShopped,
     subscribeMealPlan,
   };
 };

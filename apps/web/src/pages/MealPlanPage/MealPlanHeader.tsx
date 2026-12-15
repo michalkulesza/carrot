@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { RecipeOut } from '@carrot/shared/types'
 import AddWeekButton from './AddWeekButton'
-import HeaderIconButton from './HeaderIconButton'
+import HeaderIconButton from '../../components/HeaderIconButton'
 import HeaderMenuButton from './HeaderMenuButton'
 import WeekStepper from './WeekStepper'
 import { formatWeekRange } from './weekUtils'

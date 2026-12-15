@@ -7,6 +7,7 @@ import type { HouseholdOut, RecipeOut } from '@carrot/shared/types'
 import { addPublicRecipeToLibrary, fetchPublicRecipe } from '../api/client'
 import PublicRecipeDetailContent from '../components/RecipeDetailModal/PublicRecipeDetailContent'
 import Modal from '../components/AnimatedModal'
+import MenuSelect from '../components/ContextMenu/MenuSelect'
 
 interface PublicRecipePageProps {
   token?: string
@@ -96,19 +97,20 @@ const PublicRecipePage = ({
             disabled: false,
           }
         : undefined
+  const householdOptions = households.map((household) => ({
+    id: household.id,
+    label: household.name,
+  }))
   const householdAction = needsHouseholdChoice ? (
     <div className="my-4 flex gap-3">
-      <select
+      <MenuSelect
+        label={t('recipes.duplicateDialog.household')}
         value={householdId ?? ''}
-        onChange={(event) => setHouseholdId(event.target.value || null)}
-        className="min-w-0 flex-1 rounded-lg border border-line-strong px-3 py-2 text-sm"
-      >
-        {households.map((household) => (
-          <option key={household.id} value={household.id}>
-            {household.name}
-          </option>
-        ))}
-      </select>
+        options={householdOptions}
+        placement="below-start"
+        className="min-w-0 flex-1"
+        onChange={setHouseholdId}
+      />
       <button
         type="button"
         disabled={adding || !householdId}

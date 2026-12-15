@@ -506,6 +506,8 @@ export interface MealPlanEntry {
   date: string; // "YYYY-MM-DD"
   recipe: RecipeOut | null;
   text: string | null;
+  /** ISO timestamp set when the household ticked "got everything for this dish"; null/absent otherwise. */
+  shopped_at?: string | null;
 }
 
 export type MealPlanItemInput = { recipeId: string; recipe?: RecipeOut } | { text: string };
@@ -564,6 +566,9 @@ export interface AuthUser {
   is_verified: boolean;
   is_superuser: boolean;
   active_household_id: string | null;
+  google_account: boolean;
+  has_password: boolean;
+  password_changed_at: string | null;
 }
 
 export interface ShoppingListItem {

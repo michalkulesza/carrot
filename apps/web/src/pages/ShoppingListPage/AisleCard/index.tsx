@@ -9,7 +9,7 @@ import type {
 import { AISLE_STYLES } from '../aisles'
 import SortableItemRow from '../SortableItemRow'
 
-export const AISLE_DROP_PREFIX = 'aisle:'
+import { AISLE_DROP_PREFIX } from '../aisleDrop'
 
 interface AisleCardProps {
   category: ShoppingCategory

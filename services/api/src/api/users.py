@@ -33,6 +33,11 @@ class User(SQLAlchemyBaseUserTableUUID, Base):
     google_account: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
     apple_sub: Mapped[str | None] = mapped_column(String(255), unique=True, index=True, nullable=True)
     apple_refresh_token: Mapped[str | None] = mapped_column(Text, nullable=True)
+    # Google/Apple/email-code accounts get a random password nobody knows, so hashed_password alone
+    # can't say whether the user can sign in with one. True once they chose a password (signup,
+    # change-password) or logged in with it.
+    has_password: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false")
+    password_changed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
 
 
 def presence_nickname(user: User) -> str:
@@ -42,11 +47,15 @@ def presence_nickname(user: User) -> str:
 class UserRead(schemas.BaseUser[uuid.UUID]):
     nickname: str | None = None
     active_household_id: uuid.UUID | None = None
+    google_account: bool = False
+    has_password: bool = False
+    password_changed_at: datetime | None = None
 
 
 class UserCreate(schemas.BaseUserCreate):
     nickname: str | None = None
     google_account: bool = False
+    has_password: bool = False
 
 
 class UserUpdate(schemas.BaseUserUpdate):
@@ -72,6 +81,9 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
         user = await super().authenticate(credentials)
         if user is None:
             record_login_failure(credentials.username)
+        elif not user.has_password:
+            # A correct password proves it is a real one (the random placeholders can't be guessed).
+            await self.user_db.update(user, {"has_password": True})
         return user
 
     async def update(self, user_update, user, safe: bool = False, request=None):

@@ -1,0 +1,70 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { useTranslation } from 'react-i18next'
+import type { UserPreferences } from '@carrot/shared/types'
+import { updateHouseholdAllergens, updatePreferences } from '../../api/client'
+import { useHousehold } from '../../context/HouseholdContext'
+
+/** Saving and scope of the allergen list: the active household's, or the personal one without a household. */
+export const useAllergenSettings = (
+  preferences: UserPreferences | null,
+  onPreferencesChange: (prefs: UserPreferences) => void
+) => {
+  const { t } = useTranslation()
+  const qc = useQueryClient()
+  const { activeHouseholdId, activeHousehold, refetchHouseholds } =
+    useHousehold()
+  const [checksQueued, setChecksQueued] = useState(false)
+  const saveQueueRef = useRef<Promise<void>>(Promise.resolve())
+
+  const saveHouseholdAllergens = useCallback(
+    async (householdId: string, data: string[]) => {
+      const household = await updateHouseholdAllergens(householdId, data)
+      refetchHouseholds()
+
+      return household.checks_queued ?? 0
+    },
+    [refetchHouseholds]
+  )
+
+  const savePersonalAllergens = useCallback(
+    async (data: string[]) => {
+      const updated = await updatePreferences({ personal_allergens: data })
+      onPreferencesChange(updated)
+
+      return updated.checks_queued ?? 0
+    },
+    [onPreferencesChange]
+  )
+
+  const saveAllergens = useCallback(
+    (data: string[]) => {
+      const save = saveQueueRef.current
+        .catch(() => {})
+        .then(async () => {
+          const queued = activeHousehold
+            ? await saveHouseholdAllergens(activeHousehold.id, data)
+            : await savePersonalAllergens(data)
+          if (queued > 0) setChecksQueued(true)
+          void qc.invalidateQueries({ queryKey: ['allergen-recheck-status'] })
+        })
+      saveQueueRef.current = save
+
+      return save
+    },
+    [activeHousehold, saveHouseholdAllergens, savePersonalAllergens, qc]
+  )
+
+  useEffect(() => {
+    setChecksQueued(false)
+  }, [activeHouseholdId])
+
+  const scopeLabel = activeHousehold
+    ? t('settings.householdScope', { name: activeHousehold.name })
+    : t('settings.myAllergensLabel')
+
+  const allergens =
+    activeHousehold?.allergens ?? preferences?.personal_allergens ?? []
+
+  return { allergens, scopeLabel, checksQueued, saveAllergens }
+}

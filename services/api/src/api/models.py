@@ -180,6 +180,26 @@ class PendingSignup(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 
+class AccountActionCode(Base):
+    """Emailed 6-digit code that re-authenticates a sensitive account action (change email, set
+    password, delete account). One live code per (user, purpose); target_email pins an email-change
+    code to the address it was sent to."""
+
+    __tablename__ = "account_action_codes"
+    __table_args__ = (UniqueConstraint("user_id", "purpose", name="uq_account_action_codes_user_purpose"),)
+
+    id: Mapped[uuid.UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        PG_UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False
+    )
+    purpose: Mapped[str] = mapped_column(String(32), nullable=False)
+    target_email: Mapped[str | None] = mapped_column(String(320), nullable=True)
+    code_hash: Mapped[str] = mapped_column(String(64), nullable=False)
+    expires_at: Mapped[datetime] = mapped_column(DateTime, nullable=False)
+    attempts: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
+
+
 class Recipe(Base):
     __tablename__ = "recipes"
 
@@ -720,6 +740,7 @@ class MealPlanEntry(Base):
     created_at: Mapped[datetime] = mapped_column(
         DateTime(timezone=True), nullable=False, default=lambda: datetime.now(timezone.utc), server_default=func.now()
     )
+    shopped_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)
     recipe: Mapped[Recipe | None] = relationship("Recipe", lazy="selectin")
 
 
@@ -730,6 +751,11 @@ class MealPlanEntryOut(BaseModel):
     date: DateType
     recipe: RecipeOut | None
     text: str | None
+    shopped_at: datetime | None = None
+
+
+class MealPlanShoppedRequest(BaseModel):
+    shopped: bool
 
 
 class MealPlanSetRequest(BaseModel):

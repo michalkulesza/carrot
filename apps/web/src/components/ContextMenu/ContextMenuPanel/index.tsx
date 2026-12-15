@@ -167,6 +167,25 @@ const ContextMenuPanel = ({
         return
       }
 
+      // Type-ahead: a letter jumps to the next row starting with it (long lists, e.g. units).
+      if (e.key.length === 1 && /\S/.test(e.key) && !e.ctrlKey && !e.metaKey) {
+        const letter = e.key.toLowerCase()
+        const ordered = [
+          ...items.slice(current + 1),
+          ...items.slice(0, current + 1),
+        ]
+        const match = ordered.find((item) =>
+          item.textContent?.trim().toLowerCase().startsWith(letter)
+        )
+        if (match) {
+          e.preventDefault()
+          e.stopPropagation()
+          match.focus()
+        }
+
+        return
+      }
+
       if (e.key === 'ArrowRight') {
         const id = items[current]?.dataset.itemId
         const action = entries.find(

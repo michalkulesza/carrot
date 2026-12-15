@@ -63,7 +63,7 @@ interface AuthContextValue {
     options?: { resend?: boolean }
   ) => Promise<{ codePending: boolean }>
   verifySignupCode: (email: string, code: string) => Promise<'signed_in' | 'signup_required'>
-  completeSignup: (password: string, nickname?: string) => Promise<void>
+  completeSignup: (nickname?: string) => Promise<void>
   clearPendingSignup: () => void
   logout: () => Promise<void>
   refreshUser: () => Promise<void>
@@ -201,9 +201,9 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [])
 
   const completeSignup = useCallback(
-    async (password: string, nickname?: string) => {
+    async (nickname?: string) => {
       if (!signupToken) throw new Error('No pending signup')
-      await apiCompleteSignup(signupToken, password, nickname)
+      await apiCompleteSignup(signupToken, undefined, nickname)
       localStorage.removeItem(PENDING_SIGNUP_KEY)
       setSignupEmail(null)
       setSignupToken(null)

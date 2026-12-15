@@ -1,5 +1,5 @@
 import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react'
-import { useNavigate } from 'react-router-dom'
+import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { getRateLimitMessage } from '@carrot/shared/api/errors'
 import { useAuth } from '../context/AuthContext'
@@ -10,6 +10,7 @@ import AuthHeading from '../components/Auth/AuthHeading'
 import OtpInput from '../components/Auth/OtpInput'
 import AuthError from '../components/Auth/AuthError'
 import AuthSubmitButton from '../components/Auth/AuthSubmitButton'
+import { isSafeReturnPath } from '../routing/routeState'
 
 const CODE_LENGTH = 6
 const RESEND_COOLDOWN_MS = 60_000
@@ -18,6 +19,11 @@ const ERROR_KEYS: Record<string, string> = {
   SIGNUP_CODE_INVALID: 'auth.codeInvalid',
   SIGNUP_CODE_EXPIRED: 'auth.codeExpired',
   SIGNUP_CODE_TOO_MANY_ATTEMPTS: 'auth.codeTooManyAttempts',
+}
+
+interface VerifyRouteState {
+  origin?: 'login'
+  next?: string
 }
 
 const VerifyPage = () => {
@@ -30,6 +36,12 @@ const VerifyPage = () => {
   } = useAuth()
   const { t } = useTranslation()
   const navigate = useNavigate()
+  const routeState = useLocation().state as VerifyRouteState | null
+  const fromLogin = routeState?.origin === 'login'
+  const entryPath = fromLogin ? '/login' : '/register'
+  const nextPath = isSafeReturnPath(routeState?.next ?? null)
+    ? (routeState?.next ?? '/')
+    : '/'
 
   const [code, setCode] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -49,9 +61,9 @@ const VerifyPage = () => {
 
   useEffect(() => {
     if (!signupEmail && !leavingRef.current) {
-      navigate('/register', { replace: true })
+      navigate(entryPath, { replace: true })
     }
-  }, [signupEmail, navigate])
+  }, [signupEmail, entryPath, navigate])
 
   useEffect(() => {
     const intervalId = setInterval(() => {
@@ -81,18 +93,32 @@ const VerifyPage = () => {
       leavingRef.current = true
       const result = await verifySignupCode(signupEmail, code)
       setIsVerified(true)
-      navigate(result === 'signed_in' ? '/' : '/complete-profile', { replace: true })
+      navigate(result === 'signed_in' ? nextPath : '/complete-profile', {
+        replace: true,
+      })
     } catch (err) {
       leavingRef.current = false
       const msg = err instanceof Error ? err.message : ''
       const rateLimit = getRateLimitMessage(err)
-      setError(rateLimit ? t(rateLimit.key, rateLimit.params) : t(ERROR_KEYS[msg] ?? 'auth.invalidCode'))
+      setError(
+        rateLimit
+          ? t(rateLimit.key, rateLimit.params)
+          : t(ERROR_KEYS[msg] ?? 'auth.invalidCode')
+      )
       setCode('')
     } finally {
       setLoading(false)
       verifyInProgressRef.current = false
     }
-  }, [signupEmail, isCodeComplete, code, verifySignupCode, navigate, t])
+  }, [
+    signupEmail,
+    isCodeComplete,
+    code,
+    verifySignupCode,
+    navigate,
+    nextPath,
+    t,
+  ])
 
   const handleSubmit = useCallback(
     (e: FormEvent) => {
@@ -120,8 +146,8 @@ const VerifyPage = () => {
         rateLimit
           ? t(rateLimit.key, rateLimit.params)
           : err instanceof Error && err.message
-          ? err.message
-          : t('auth.registrationError')
+            ? err.message
+            : t('auth.registrationError')
       )
     } finally {
       setResending(false)
@@ -134,8 +160,8 @@ const VerifyPage = () => {
 
     leavingRef.current = true
     clearPendingSignup()
-    navigate('/register', { replace: true })
-  }, [clearPendingSignup, navigate])
+    navigate(entryPath, { replace: true })
+  }, [clearPendingSignup, entryPath, navigate])
 
   const canResend = secondsLeft === 0 && !resending
   const otpState = isVerified ? 'verified' : error ? 'error' : 'default'
@@ -146,7 +172,7 @@ const VerifyPage = () => {
 
   return (
     <AuthLayout>
-      <SignupProgress step={2} />
+      {!fromLogin && <SignupProgress step={2} />}
 
       <MailTile />
 

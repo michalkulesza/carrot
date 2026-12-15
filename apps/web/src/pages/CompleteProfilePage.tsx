@@ -6,8 +6,6 @@ import AuthLayout from '../components/Auth/AuthLayout'
 import SignupProgress from '../components/Auth/SignupProgress'
 import AuthHeading from '../components/Auth/AuthHeading'
 import AuthTextField from '../components/Auth/AuthTextField'
-import PasswordStrength from '../components/Auth/PasswordStrength'
-import { MIN_PASSWORD_LENGTH } from '../components/Auth/PasswordStrength/passwordStrength'
 import AuthError from '../components/Auth/AuthError'
 import AuthSubmitButton from '../components/Auth/AuthSubmitButton'
 
@@ -19,15 +17,12 @@ const CompleteProfilePage = () => {
   const navigate = useNavigate()
 
   const [nickname, setNickname] = useState('')
-  const [password, setPassword] = useState('')
-  const [showPassword, setShowPassword] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const submitInProgressRef = useRef(false)
 
   const trimmedNickname = nickname.trim()
   const shownName = trimmedNickname || getEmailLocalPart(signupEmail)
-  const canSubmit = password.length >= MIN_PASSWORD_LENGTH
 
   useEffect(() => {
     if (!signupToken) navigate('/register', { replace: true })
@@ -36,14 +31,14 @@ const CompleteProfilePage = () => {
   const handleSubmit = useCallback(
     async (e: FormEvent) => {
       e.preventDefault()
-      if (!canSubmit || submitInProgressRef.current) return
+      if (submitInProgressRef.current) return
 
       submitInProgressRef.current = true
       setError(null)
       setLoading(true)
 
       try {
-        await completeSignup(password, trimmedNickname || undefined)
+        await completeSignup(trimmedNickname || undefined)
         navigate('/', { replace: true })
       } catch (err) {
         setError(
@@ -54,23 +49,7 @@ const CompleteProfilePage = () => {
         submitInProgressRef.current = false
       }
     },
-    [canSubmit, completeSignup, password, trimmedNickname, navigate, t]
-  )
-
-  const togglePassword = useCallback(
-    () => setShowPassword((shown) => !shown),
-    []
-  )
-
-  const passwordToggle = (
-    <button
-      type="button"
-      onClick={togglePassword}
-      aria-pressed={showPassword}
-      className="text-[13px] font-extrabold text-action-ink"
-    >
-      {showPassword ? t('auth.hidePassword') : t('auth.showPassword')}
-    </button>
+    [completeSignup, trimmedNickname, navigate, t]
   )
 
   return (
@@ -111,30 +90,11 @@ const CompleteProfilePage = () => {
               </span>
             </div>
           </AuthTextField>
-
-          <AuthTextField
-            id="password"
-            type={showPassword ? 'text' : 'password'}
-            label={t('auth.password')}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="new-password"
-            placeholder={t('auth.passwordPlaceholder')}
-            required
-            disabled={loading}
-            trailing={passwordToggle}
-            trailingSize="text"
-          >
-            <PasswordStrength password={password} />
-          </AuthTextField>
         </div>
 
         <AuthError message={error} />
 
-        <AuthSubmitButton
-          variant={canSubmit ? 'ready' : 'muted'}
-          isBusy={loading}
-        >
+        <AuthSubmitButton variant="ready" isBusy={loading}>
           {loading ? t('auth.creating') : t('auth.createAccount')}
         </AuthSubmitButton>
       </form>

@@ -13,7 +13,7 @@ import {
   SETTINGS_ICON_PATH,
   SIGN_OUT_ICON_PATH,
 } from '../Icons'
-import { useMenuAnchor } from '../useMenuAnchor'
+import { useMenuAnchor } from '../../ContextMenu/useMenuAnchor'
 import { useAccountChoices } from './useAccountChoices'
 
 interface AccountMenuProps {

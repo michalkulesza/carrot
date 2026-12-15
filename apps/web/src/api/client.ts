@@ -89,6 +89,13 @@ export const {
   retryImportJob,
   cancelImportJob,
   dismissImportJob,
+  updateNickname,
+  requestEmailChange,
+  confirmEmailChange,
+  requestAccountCode,
+  changePassword,
+  disconnectGoogle,
+  deleteAccount,
 } = webClient
 
 export async function exportRecipes(): Promise<void> {

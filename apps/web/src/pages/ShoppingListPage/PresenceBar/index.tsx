@@ -3,15 +3,25 @@ import type { PresenceUser } from '@carrot/shared/types'
 interface PresenceBarProps {
   users: PresenceUser[]
   currentUserId?: string
+  /** Header variant: no padding or divider. */
+  compact?: boolean
 }
 
-const PresenceBar = ({ users, currentUserId }: PresenceBarProps) => {
+const PresenceBar = ({
+  users,
+  currentUserId,
+  compact = false,
+}: PresenceBarProps) => {
   const otherUsers = users.filter((user) => user.user_id !== currentUserId)
 
   if (otherUsers.length === 0) return null
 
   return (
-    <div className="flex items-center gap-1.5 px-4 md:px-6 py-2 border-b border-divider">
+    <div
+      className={`flex items-center gap-1.5 ${
+        compact ? '' : 'border-b border-divider px-4 py-2 md:px-6'
+      }`}
+    >
       {otherUsers.map((user) => (
         <div
           key={user.user_id}

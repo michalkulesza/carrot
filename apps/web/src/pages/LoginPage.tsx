@@ -13,13 +13,18 @@ import GoogleSection from '../components/Auth/GoogleSection'
 import AuthSwitchPrompt from '../components/Auth/AuthSwitchPrompt'
 import { isSafeReturnPath } from '../routing/routeState'
 
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
+
+type SignInMode = 'code' | 'password'
+
 const LoginPage = () => {
-  const { login, loginWithGoogle } = useAuth()
+  const { login, loginWithGoogle, requestSignupCode } = useAuth()
   const { t } = useTranslation()
   const navigate = useNavigate()
   const [searchParams] = useSearchParams()
   const nextCandidate = searchParams.get('next')
   const nextPath = isSafeReturnPath(nextCandidate) ? nextCandidate : '/'
+  const [mode, setMode] = useState<SignInMode>('code')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
@@ -28,9 +33,42 @@ const LoginPage = () => {
   const signInInProgressRef = useRef(false)
   const isSigningIn = loading || googleLoading
 
+  const isCodeMode = mode === 'code'
+
+  const handleCodeRequest = useCallback(async () => {
+    const trimmedEmail = email.trim()
+    if (!EMAIL_PATTERN.test(trimmedEmail) || signInInProgressRef.current) return
+
+    signInInProgressRef.current = true
+    setError(null)
+    setLoading(true)
+
+    try {
+      await requestSignupCode(trimmedEmail)
+      navigate('/verify', { state: { origin: 'login', next: nextPath } })
+    } catch (err) {
+      const rateLimit = getRateLimitMessage(err)
+      setError(
+        rateLimit
+          ? t(rateLimit.key, rateLimit.params)
+          : err instanceof Error && err.message
+            ? err.message
+            : t('auth.loginFailed')
+      )
+    } finally {
+      setLoading(false)
+      signInInProgressRef.current = false
+    }
+  }, [email, requestSignupCode, navigate, nextPath, t])
+
   const handleSubmit = useCallback(
     async (e: FormEvent) => {
       e.preventDefault()
+      if (isCodeMode) {
+        await handleCodeRequest()
+
+        return
+      }
       if (!email || !password || signInInProgressRef.current) return
 
       signInInProgressRef.current = true
@@ -44,6 +82,7 @@ const LoginPage = () => {
         const rateLimit = getRateLimitMessage(err)
         if (rateLimit) {
           setError(t(rateLimit.key, rateLimit.params))
+
           return
         }
         const fallbackMessage =
@@ -58,7 +97,16 @@ const LoginPage = () => {
         signInInProgressRef.current = false
       }
     },
-    [email, password, login, navigate, nextPath, t]
+    [
+      isCodeMode,
+      handleCodeRequest,
+      email,
+      password,
+      login,
+      navigate,
+      nextPath,
+      t,
+    ]
   )
 
   const handleGoogleCredential = useCallback(
@@ -86,9 +134,17 @@ const LoginPage = () => {
     setError(t('auth.googleSignInError'))
   }, [t])
 
+  const toggleMode = useCallback(() => {
+    setError(null)
+    setMode((current) => (current === 'code' ? 'password' : 'code'))
+  }, [])
+
   return (
     <AuthLayout>
-      <AuthHeading title={t('auth.welcomeBack')} subtitle={t('auth.tagline')} />
+      <AuthHeading
+        title={t('auth.welcomeBack')}
+        subtitle={isCodeMode ? t('auth.codeLoginHint') : t('auth.tagline')}
+      />
 
       <form onSubmit={handleSubmit} className="flex flex-col gap-[18px]">
         <div className="flex flex-col gap-3.5">
@@ -102,22 +158,39 @@ const LoginPage = () => {
             placeholder="you@example.com"
             disabled={isSigningIn}
           />
-          <AuthTextField
-            id="password"
-            type="password"
-            label={t('auth.password')}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete="current-password"
-            disabled={isSigningIn}
-          />
+          {!isCodeMode && (
+            <AuthTextField
+              id="password"
+              type="password"
+              label={t('auth.password')}
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete="current-password"
+              disabled={isSigningIn}
+            />
+          )}
         </div>
 
         <AuthError message={error} />
 
         <AuthSubmitButton variant="ready" isBusy={isSigningIn}>
-          {isSigningIn ? t('auth.signingIn') : t('auth.signIn')}
+          {isCodeMode
+            ? loading
+              ? t('auth.sendingCode')
+              : t('auth.emailMeCode')
+            : isSigningIn
+              ? t('auth.signingIn')
+              : t('auth.signIn')}
         </AuthSubmitButton>
+
+        <button
+          type="button"
+          onClick={toggleMode}
+          disabled={isSigningIn}
+          className="cursor-pointer self-center rounded-md text-sm font-extrabold text-action-ink transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action disabled:cursor-default disabled:no-underline motion-reduce:transition-none"
+        >
+          {isCodeMode ? t('auth.usePasswordInstead') : t('auth.useCodeInstead')}
+        </button>
       </form>
 
       <OrDivider />

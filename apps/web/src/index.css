@@ -55,6 +55,11 @@
   --tw-duration: 0.18s;
 }
 
+/* HeroUI toasts default to items-start, which leaves the icon above the centred text/action. */
+.toast {
+  align-items: center;
+}
+
 html {
   overflow-y: scroll;
 }

@@ -1,0 +1,205 @@
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useNavigate } from 'react-router-dom'
+import {
+  Button,
+  ModalBody,
+  ModalContainer,
+  ModalDialog,
+  ModalFooter,
+  ModalHeader,
+} from '@heroui/react'
+import { deleteAccount, requestAccountCode } from '../../../api/client'
+import Modal from '../../../components/AnimatedModal'
+import OtpInput from '../../../components/Auth/OtpInput'
+import { useAuth } from '../../../context/AuthContext'
+import { accountErrorMessage } from './accountErrors'
+import ModalTextField from './ModalTextField'
+import { useDeletionImpact } from './useDeletionImpact'
+
+const CODE_LENGTH = 6
+
+interface DeleteAccountModalProps {
+  isOpen: boolean
+  onClose: () => void
+}
+
+interface HouseholdNamesProps {
+  label: string
+  names: string[]
+}
+
+const HouseholdNames = ({ label, names }: HouseholdNamesProps) =>
+  names.length > 0 ? (
+    <p className="text-sm text-ink-secondary">
+      <span className="font-semibold text-ink">{label}</span> {names.join(', ')}
+    </p>
+  ) : null
+
+const DeleteAccountModal = ({ isOpen, onClose }: DeleteAccountModalProps) => {
+  const { t } = useTranslation()
+  const navigate = useNavigate()
+  const { user, logout } = useAuth()
+  const impact = useDeletionImpact()
+  const [password, setPassword] = useState('')
+  const [code, setCode] = useState('')
+  const [codeSent, setCodeSent] = useState(false)
+  const [typedEmail, setTypedEmail] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string | null>(null)
+  const busyRef = useRef(false)
+  const hasPassword = user?.has_password ?? false
+  const emailMatches =
+    typedEmail.trim().toLowerCase() === (user?.email ?? '').toLowerCase()
+  const reauthReady = hasPassword
+    ? password.length > 0
+    : code.length === CODE_LENGTH
+  const canDelete = emailMatches && reauthReady
+
+  useEffect(() => {
+    if (!isOpen) return
+    setPassword('')
+    setCode('')
+    setCodeSent(false)
+    setTypedEmail('')
+    setError(null)
+  }, [isOpen])
+
+  const run = useCallback(
+    async (action: () => Promise<void>) => {
+      if (busyRef.current) return
+
+      busyRef.current = true
+      setBusy(true)
+      setError(null)
+      try {
+        await action()
+      } catch (e) {
+        setError(accountErrorMessage(e, t))
+        busyRef.current = false
+        setBusy(false)
+      }
+    },
+    [t]
+  )
+
+  const handleSendCode = useCallback(
+    () =>
+      run(async () => {
+        await requestAccountCode('account_delete')
+        setCodeSent(true)
+        busyRef.current = false
+        setBusy(false)
+      }),
+    [run]
+  )
+
+  const handleDelete = useCallback(
+    () =>
+      run(async () => {
+        await deleteAccount(
+          hasPassword ? { currentPassword: password } : { code }
+        )
+        // The session is gone with the account; sign out locally and leave.
+        // The busy guard stays on so a second click can't fire while we navigate.
+        await logout()
+        navigate('/', { replace: true })
+      }),
+    [run, hasPassword, password, code, logout, navigate]
+  )
+
+  const handleOpenChange = useCallback(
+    (open: boolean) => {
+      if (!open && !busyRef.current) onClose()
+    },
+    [onClose]
+  )
+
+  return (
+    <Modal isOpen={isOpen} onOpenChange={handleOpenChange}>
+      <ModalContainer size="sm" className="!rounded-xl overflow-hidden">
+        <ModalDialog>
+          <ModalHeader>
+            {t('settingsPage.account.deleteAccountTitle')}
+          </ModalHeader>
+          <ModalBody className="flex flex-col gap-4">
+            <div className="flex flex-col gap-2">
+              <p className="text-sm text-ink-secondary">
+                {t('settingsPage.account.deleteAccountBody')}
+              </p>
+              <HouseholdNames
+                label={t('settingsPage.account.deleteHouseholdsDeleted')}
+                names={impact.deleted.map((household) => household.name)}
+              />
+              <HouseholdNames
+                label={t('settingsPage.account.deleteHouseholdsHandedOver')}
+                names={impact.handedOver.map((household) => household.name)}
+              />
+            </div>
+
+            {hasPassword ? (
+              <ModalTextField
+                id="delete-account-password"
+                type="password"
+                label={t('settingsPage.account.currentPassword')}
+                value={password}
+                autoComplete="current-password"
+                onChange={(e) => setPassword(e.target.value)}
+              />
+            ) : codeSent ? (
+              <div className="flex flex-col gap-2">
+                <p className="text-sm text-ink-secondary">
+                  {t('settingsPage.account.codeSentTo', { email: user?.email })}
+                </p>
+                <OtpInput
+                  value={code}
+                  onChange={setCode}
+                  disabled={busy}
+                  state={error ? 'error' : 'default'}
+                />
+              </div>
+            ) : (
+              <Button
+                variant="secondary"
+                onPress={handleSendCode}
+                isDisabled={busy}
+              >
+                {t('settingsPage.account.emailMeCode')}
+              </Button>
+            )}
+
+            <ModalTextField
+              id="delete-account-email"
+              type="email"
+              label={t('settingsPage.account.deleteTypeEmail', {
+                email: user?.email,
+              })}
+              value={typedEmail}
+              autoComplete="off"
+              onChange={(e) => setTypedEmail(e.target.value)}
+            />
+            {error && (
+              <p className="text-sm text-danger-ink" role="alert">
+                {error}
+              </p>
+            )}
+          </ModalBody>
+          <ModalFooter>
+            <Button variant="tertiary" onPress={onClose} isDisabled={busy}>
+              {t('common.cancel')}
+            </Button>
+            <Button
+              variant="danger"
+              onPress={handleDelete}
+              isDisabled={busy || !canDelete}
+            >
+              {t('settingsPage.account.deleteAccountConfirm')}
+            </Button>
+          </ModalFooter>
+        </ModalDialog>
+      </ModalContainer>
+    </Modal>
+  )
+}
+
+export default DeleteAccountModal

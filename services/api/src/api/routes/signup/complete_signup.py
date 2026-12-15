@@ -40,7 +40,13 @@ async def complete_signup(
 
     try:
         user = await user_manager.create(
-            UserCreate(email=email, password=password, nickname=body.nickname, is_verified=True)
+            UserCreate(
+                email=email,
+                password=password,
+                nickname=body.nickname,
+                is_verified=True,
+                has_password=bool(body.password),
+            )
         )
     except InvalidPasswordException as exc:
         raise HTTPException(status_code=400, detail=exc.reason)

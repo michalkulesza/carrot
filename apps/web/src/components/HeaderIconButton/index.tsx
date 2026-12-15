@@ -1,4 +1,4 @@
-import ContextMenuIcon from '../../components/ContextMenu/ContextMenuIcon'
+import ContextMenuIcon from '../ContextMenu/ContextMenuIcon'
 
 interface HeaderIconButtonProps {
   iconPath: string

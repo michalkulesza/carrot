@@ -241,11 +241,6 @@ export const createAuthApi = (
     return res.json() as Promise<AuthUser>;
   };
 
-  const deleteAccount = async (): Promise<void> => {
-    const res = await apiFetch("/api/users/me", { method: "DELETE" });
-    await throwOnError(res, "Failed to delete account");
-  };
-
   return {
     requestSignupCode,
     verifySignupCode,
@@ -257,6 +252,5 @@ export const createAuthApi = (
     login,
     logout,
     getMe,
-    deleteAccount,
   };
 };
