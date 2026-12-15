@@ -46,6 +46,9 @@ const PageTransition = ({ location, children }: PageTransitionProps) => {
             y: 0,
             duration: 0.2,
             ease: 'power2.out',
+            // A lingering transform would become the containing block for
+            // `position: fixed` descendants (docked bars), detaching them from the viewport.
+            clearProps: 'transform',
             immediateRender: false,
           }
         )

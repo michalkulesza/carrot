@@ -76,6 +76,9 @@ html {
 [data-theme='light'] {
   color-scheme: light;
 
+  /* Phone bottom nav height (content + 1px top border), excluding the safe-area inset. Shared by BottomNav and everything docked above it. */
+  --bottom-nav-height: 3.8125rem;
+
   --background: var(--color-surface-page);
   --foreground: var(--color-ink);
   --surface: #ffffff;

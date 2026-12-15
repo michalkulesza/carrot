@@ -203,7 +203,7 @@ const RoutedAppShell = ({
             }}
           />
         </RegionErrorBoundary>
-        <div className="flex-1 min-w-0 pb-[calc(4.5rem+env(safe-area-inset-bottom))] md:pb-0">
+        <div className="flex-1 min-w-0 pb-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom))] md:pb-0">
           <PageTransition location={contentLocation}>
             {(displayLocation) =>
               displayLocation.pathname.startsWith('/r/') ? (

@@ -81,7 +81,7 @@ const BottomNav = ({ onAddRecipe }: BottomNavProps) => {
 
   return (
     <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-surface-raised/95 backdrop-blur-md border-t border-divider pb-[env(safe-area-inset-bottom)]">
-      <div className="flex items-end max-w-lg mx-auto">
+      <div className="flex h-[calc(var(--bottom-nav-height)-1px)] items-end max-w-lg mx-auto">
         {!gated && (
           <>
             <NavItem

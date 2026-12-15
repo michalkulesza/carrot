@@ -1,6 +1,6 @@
 # Web: email-code sign-in (password optional)
 
-Status: ☑ implemented (browser check pending) · Branch: `web-redesign`
+Status: ☑ done
 
 ## Context
 

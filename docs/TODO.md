@@ -8,7 +8,7 @@ Open work only. When an item is completed, move it to the matching category in [
 
 ## Core product features
 
-- [ ] **Web redesign: app shell and Recipes page** — Stone sidebar, search with Carrot AI, Sort & filter card, list ↔ preview, grid view, row menu and multi-select, Add recipe, dark mode, and a "get the app" screen on phones. Plan: [Web recipes redesign](specs/web-recipes-redesign.md).
+- [ ] **Web redesign: app shell and Recipes page** — Stone sidebar, search with Carrot AI, Sort & filter card, list ↔ preview, grid view, row menu and multi-select, Add recipe, dark mode, and a "get the app" screen on phones. Plan: [Web recipes redesign](specs/completed/web-recipes-redesign.md).
 - [ ] **Mobile Home "Most cooked" section** — Show recipes whose cook count (past meal-plan days, see [GLOSSARY.md](../GLOSSARY.md)) is above zero, most cooked first. Uses the cook-count endpoint from the web recipes redesign.
 - [ ] **Web Home** — No web home page exists yet; design it (App – Home canvas) and show cook counts there.
 - [ ] **Copy photos when copying recipes** — "Add to library" from a shared recipe (`public_recipes.py`) and the copies made when a member leaves a household (`households.py` `_detach_member`) reuse the original's photo URL, so deleting one recipe deletes the other's photo. Copy the image with `r2.copy_image` (added for Duplicate in the web recipes redesign), as Duplicate does.
@@ -17,7 +17,7 @@ Open work only. When an item is completed, move it to the matching category in [
 - [ ] **Multiple meals per day** — Support breakfast, lunch, dinner, and leftovers instead of a single recipe for each date.
 - [ ] **Round up fractional shopping-list quantities** — Display purchasable whole-item amounts while retaining the precise underlying quantity to prevent over-buying.
 - [ ] **Cook from what I have / pantry** — Track pantry staples, rank recipes by missing ingredients, and subtract pantry items from the shopping list.
-  - [ ] Pantry-staple concept for ingredients (salt, oil…), so the Add to shopping list popover can mark staples (see the L1 popover in [Web recipes redesign](specs/web-recipes-redesign.md)).
+  - [ ] Pantry-staple concept for ingredients (salt, oil…), so the Add to shopping list popover can mark staples (see the L1 popover in [Web recipes redesign](specs/completed/web-recipes-redesign.md)).
 - [ ] **Web recipe import source icons** — Add icons for supported sources beneath the import method buttons.
 - [ ] **Threads, YouTube, Facebook, and Pinterest recipe imports** — Support recipe URLs from these platforms through source-specific acquisition adapters feeding extractor v2. Preserve source provenance and apply the existing safe-fetch and fallback rules. Keep this work separate from the extractor-v2 release.
 - [ ] Support Threads posts, including post text, media, and linked recipe pages where available.
@@ -44,7 +44,7 @@ Open work only. When an item is completed, move it to the matching category in [
 - [ ] **iOS Universal Links for recipe URLs** — Configure the Associated Domains entitlement and `apple-app-site-association` hosting so supported Carrot web recipe links can open the native app, with authenticated scope handling and browser fallback.
 - [ ] **Step titles** — Recipe steps have no title in the data model, so Cook Mode shows "Step N" in the title slot. Add an optional title per step to the extractor, API and editors, then show it in Cook Mode and the recipe step list. Plan: [Cook Mode redesign](specs/completed/mobile-cook-mode-redesign.md).
 - [ ] **Android fallback for SF Symbols** — `SymbolView` (expo-symbols) renders nothing on Android; add `md`/Material fallbacks across the app (checkmarks, taxonomy tile icons, headers).
-- [ ] **Web redesign polish** — Follow-ups from the [Web recipes redesign](specs/web-recipes-redesign.md).
+- [ ] **Web redesign polish** — Follow-ups from the [Web recipes redesign](specs/completed/web-recipes-redesign.md).
   - [ ] Show the Imports activity card at phone widths; it lives in the sidebar, which phones don't have.
   - [ ] Dark mode primary buttons use dark text on orange for AA contrast; revisit with design.
   - [ ] Grid card selection checkbox and ··· placement were invented; confirm with design.

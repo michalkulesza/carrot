@@ -239,7 +239,7 @@ picks taxonomy slugs). Plural forms via i18next `_one/_other` where counts appea
 - All new strings in all 7 locales; light and dark mode correct.
 - Adding/removing a past or today's entry updates the panel without reload.
 
-## Consistency with "Buy again" (`docs/specs/shopping-buy-again.md`)
+## Consistency with "Buy again" (`docs/specs/completed/shopping-buy-again.md`)
 
 That spec adds an append-only `shopping_item_events` log. This spec deliberately adds **no**
 table: everything derives from `meal_plan_entries`, which is already a dated, household-scoped

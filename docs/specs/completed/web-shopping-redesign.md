@@ -1,6 +1,6 @@
 # Web redesign: Shopping list page
 
-Status: ◐ implemented, browser check pending · Branch: `web-redesign` · Status legend: ☐ todo · ◐ in progress · ☑ done
+Status: ☑ done
 
 ## Context
 

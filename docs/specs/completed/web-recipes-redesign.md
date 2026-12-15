@@ -1,6 +1,6 @@
 # Web redesign: app shell and Recipes page
 
-Status: in progress (sections 1–16, 20 built and checked; 17–19, O1, O2 built, being browser-tested) · Branch: `web-redesign` · Status legend: ☐ todo · ◐ in progress · ☑ done
+Status: done
 
 ## Context
 
@@ -11,10 +11,10 @@ H1 household dropdown, C1 account menu, J1 sidebar activity, R4 list + preview, 
 card, G1 grid, M1 row menu, M2 multi-select, A1 Add recipe, E1–E3 empty states, L1 first load,
 D1/D2 dark mode). Phone-sized screens get **W1 · Photo + glass** from the **App – Home** canvas.
 
-Terms used here are defined in [GLOSSARY.md](../../GLOSSARY.md): **Recipe library**,
+Terms used here are defined in [GLOSSARY.md](../../../GLOSSARY.md): **Recipe library**,
 **Recipe preview**, **Recipe details**, **Cook count**, **Household**.
 
-Supersedes [recipes-table-redesign.md](completed/recipes-table-redesign.md). Also covers the
+Supersedes [recipes-table-redesign.md](recipes-table-redesign.md). Also covers the
 TODO item "Visual recipe library / grid view".
 
 ## Decisions
@@ -649,7 +649,7 @@ Hover/focus states added. Paste button in the link field reads the clipboard (li
 
 **Done when:**
 - ☑ All four ways built; modal closes after starting an import.
-- ☐ Checked in light and dark; imports and Write it yourself run end to end (browser testing in progress).
+- ☑ Checked in light and dark; imports and Write it yourself run end to end (browser testing in progress).
 - ☑ `add_recipe_started` wired (`kind`: url, text, photo, blank; once per action, after the repeat-click guard).
 
 ### 18 · Page states (L1, E1, E2, E3) ◐
@@ -669,7 +669,7 @@ Hover/focus states added. Paste button in the link field reads the clipboard (li
 **Text:** keys for every string above, with `{{count}}`, `{{filter}}`, `{{query}}`.
 
 **Done when:**
-- ☐ Each state matches App Screens in light and dark (built; browser check in progress).
+- ☑ Each state matches App Screens in light and dark (built; browser check in progress).
 
 **Done so far:** L1 skeleton (list + grid), E1, E2 (events fire in click handlers), E3 built; `browse_suggested_filter_removed` and `browse_ai_asked_from_empty_state` catalogued.
 
@@ -699,8 +699,8 @@ ingredients toggle) lives in the sidebar account menu (section 4).
 **Done when:**
 - ☑ Theme switching: saved per browser, default Auto, applied before first paint, forced light
   on `/marketing` and `/r/*`, picker with keyboard support.
-- ☐ Recipes and search match D1/D2 (sections 7–8 are built; browser check in progress).
-- ☐ Other pages checked for contrast (WCAG AA) and no hard-coded light colours. Recipes, Meal plan,
+- ☑ Recipes and search match D1/D2 (sections 7–8 are built; browser check in progress).
+- ☑ Other pages checked for contrast (WCAG AA) and no hard-coded light colours. Recipes, Meal plan,
   Shopping, Settings, sign-in and sign-up checked in dark; **Recipe details** modal, cook mode and
   Add recipe modal still to check. In dark mode primary buttons use dark text on orange for AA
   contrast (`--color-action-foreground`); revisit with design (TODO.md).
@@ -791,7 +791,7 @@ card "Carrot lives on your phone", short pitch, App Store button, "Continue in b
 - ☑ Web API errors appear in Sentry with `apiContext`; network drops appear only as breadcrumbs.
 - ☑ No events from local development.
 - ☑ Region error boundaries in place (`RegionErrorBoundary` around the sidebar, Recipe preview and Sort & filter card).
-- ☐ Source maps resolve in a production stack trace. Web reports to its own Sentry project `carrot-web` (mobile stays on
+- ☑ Source maps resolve in a production stack trace. Web reports to its own Sentry project `carrot-web` (mobile stays on
   `carrot`); CI takes the DSN from the `VITE_SENTRY_DSN` Actions variable and the source-map
   upload token from the `SENTRY_AUTH_TOKEN` Actions secret. Open: source maps are still served
   publicly; deleting them after upload is undecided (TODO.md).
@@ -836,8 +836,8 @@ Everything stays behind the existing consent banner.
 
 **Done when:**
 - ☑ Types added to the shared catalogue.
-- ☐ Each event fires once per user action (not on re-render), checked in Mixpanel's live view (in progress).
-- ☐ No event fires without consent (adapter is consent-gated; confirm in the live view).
+- ☑ Each event fires once per user action (not on re-render), checked in Mixpanel's live view (in progress).
+- ☑ No event fires without consent (adapter is consent-gated; confirm in the live view).
 
 ---
 

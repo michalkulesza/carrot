@@ -1,6 +1,6 @@
 # Meal plan drag-to-move on react-native-drax
 
-Status: implemented, awaiting device verification. Scope: `apps/mobile` only.
+Status: done
 
 ## Goal
 

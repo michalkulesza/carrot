@@ -1,6 +1,6 @@
 # Context menu everywhere (mobile)
 
-Status: implemented, awaiting on-device check (iOS + Android) — design landed (Claude Design canvas "Carrot Mobile Design", page *Mobile - Menu*, "Carrot menu v2"). All places below are migrated in one go.
+Status: done
 
 ## Context
 
