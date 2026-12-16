@@ -682,7 +682,7 @@
     "moveDown": "Sposta giù",
     "categoryPosition": "Posizione {{position}} di {{total}}",
     "privacy": "Privacy",
-    "shareUsageData": "Condividi dati di utilizzo anonimi",
+    "shareUsageData": "Condividi analisi di utilizzo",
     "shareUsageDataDesc": "Aiuta a migliorare Carrot. Non vengono inviati e-mail, nome o contenuti delle ricette.",
     "notifications": "Notifiche",
     "householdNotifications": "Notifiche dai membri della famiglia",
@@ -1330,7 +1330,7 @@
   },
   "analyticsConsent": {
     "title": "Aiutare a migliorare Carrot?",
-    "message": "Condividi dati di utilizzo anonimi, ad esempio quali funzioni usi. Non raccogliamo mai la tua e-mail, il tuo nome o il contenuto delle ricette. Puoi cambiarlo in qualsiasi momento in Impostazioni.",
+    "message": "Condividi analisi di utilizzo, ad esempio quali funzioni usi. Sono collegate all'ID del tuo account, ma non includono mai la tua e-mail, il tuo nome o il contenuto delle ricette. Puoi cambiarlo in qualsiasi momento in Impostazioni.",
     "allow": "Consenti",
     "notNow": "Non ora"
   },

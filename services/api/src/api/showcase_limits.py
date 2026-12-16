@@ -25,6 +25,7 @@ class BucketLimits:
 
 HOUR = 60 * 60
 DAY = 24 * HOUR
+WEEK = 7 * DAY
 
 LOGIN_BUCKET = "login"
 IMPORT_BUCKET = "import"
@@ -35,7 +36,7 @@ UPLOAD_BUCKET = "upload"
 # enough for real recruiters yet bounds the worst-case daily spend.
 BUCKETS: dict[str, BucketLimits] = {
     LOGIN_BUCKET: BucketLimits(per_ip=(Limit(10, 15 * 60),), per_account=(Limit(200, HOUR),)),
-    IMPORT_BUCKET: BucketLimits(per_ip=(Limit(5, HOUR), Limit(10, DAY)), per_account=(Limit(30, DAY),)),
+    IMPORT_BUCKET: BucketLimits(per_ip=(Limit(50, WEEK),), per_account=(Limit(30, DAY),)),
     AI_BUCKET: BucketLimits(per_ip=(Limit(30, 10 * 60),), per_account=(Limit(500, DAY),)),
     UPLOAD_BUCKET: BucketLimits(per_ip=(Limit(10, HOUR),), per_account=(Limit(50, DAY),)),
 }

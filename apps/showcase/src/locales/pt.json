@@ -53,24 +53,24 @@
   "privacyPolicy": {
     "back": "← Voltar ao início",
     "title": "Política de Privacidade",
-    "updated": "Última atualização: julho de 2026",
+    "updated": "Última atualização: dezembro de 2026",
     "intro": "O Carrot (\"nós\", \"nosso\") é uma biblioteca pessoal de receitas. Esta página explica quais informações coletamos quando você usa o app, como as usamos e como você pode excluí-las.",
     "sections": [
       {
         "heading": "Informações que coletamos",
-        "body": "Quando você cria uma conta, coletamos seu endereço de e-mail e uma senha com hash seguro — ou, se você entrar com o Google, o e-mail da sua conta Google. Você também pode adicionar um nome de exibição. Conforme você usa o app, armazenamos as receitas que você salva ou importa (incluindo qualquer texto ou foto que você fornecer), sua participação em casas, planos de refeições, listas de compras e quaisquer informações sobre alérgenos ou dieta que você inserir, incluindo tags personalizadas e resultados da análise de alérgenos assistida por IA. Também armazenamos suas preferências de unidades, idioma e aparência, além de dados básicos de falhas e diagnóstico caso o app encontre um erro."
+        "body": "Quando você cria uma conta, coletamos seu endereço de e-mail e uma senha com hash seguro — ou, se você entrar com o Google ou a Apple, o e-mail que eles compartilham conosco. Com a Apple, você pode optar por ocultar seu e-mail real. Você também pode adicionar um nome de exibição. Conforme você usa o app, armazenamos as receitas que você salva ou importa (incluindo qualquer texto ou foto que você fornecer), sua participação em casas, planos de refeições, listas de compras e quaisquer informações sobre alérgenos ou dieta que você inserir, incluindo tags personalizadas e resultados da análise de alérgenos assistida por IA. Também armazenamos suas preferências de unidades, idioma e aparência, um token do dispositivo se você ativar as notificações e dados de falhas e diagnóstico caso o app encontre um erro. Se você permitir, também coletamos análises de uso, como quais recursos você usa."
       },
       {
         "heading": "Como usamos suas informações",
-        "body": "Usamos estas informações apenas para oferecer os recursos do app: armazenar e organizar suas receitas, criar planos de refeições e listas de compras, sinalizar os alérgenos que você nos informou e sincronizar seus dados entre os dispositivos conectados à sua conta. Não vendemos seus dados nem os usamos para publicidade. Os alertas de alérgenos são estimativas assistidas por IA e não substituem a leitura completa dos rótulos dos ingredientes."
+        "body": "Usamos estas informações para oferecer os recursos do app: armazenar e organizar suas receitas, criar planos de refeições e listas de compras, sinalizar os alérgenos que você nos informou e sincronizar seus dados entre os dispositivos conectados à sua conta. Se você permitir as análises de uso, nós as usamos para melhorar o Carrot; você pode desativá-las a qualquer momento em Ajustes. Não vendemos seus dados nem os usamos para publicidade. Os alertas de alérgenos são estimativas assistidas por IA e não substituem a leitura completa dos rótulos dos ingredientes."
       },
       {
         "heading": "Serviços de terceiros",
-        "body": "Contamos com alguns terceiros para operar o app: o Google, para o login com o Google (verificamos seu token de identidade — nunca vemos sua senha do Google); o Sentry, para relatórios de falhas e erros, que podem incluir informações de diagnóstico do dispositivo e do app, mas não o conteúdo das suas receitas; e o Cloudflare R2, um provedor de armazenamento de objetos usado para hospedar as fotos que você envia. Cada um desses provedores recebe apenas o mínimo de dados necessário para cumprir sua função."
+        "body": "Contamos com alguns terceiros para operar o app. O Google e a Apple, para o login (verificamos seu token de identidade — nunca vemos sua senha) e, no caso da Apple, para a entrega de notificações. O Google Gemini, um serviço de IA que lê as receitas, textos, fotos, conteúdo de links e áudio que você importa, e processa ingredientes, anotações de receitas, buscas de receitas e os alérgenos a evitar quando você pede um substituto; não enviamos a ele seu nome, e-mail nem ID de conta. O ScrapeCreators, que busca publicações públicas de redes sociais a partir dos links que você importa. O Resend, que envia nossos e-mails, como códigos de login, para o seu endereço. O Sentry, para relatórios de falhas e erros, que podem incluir o ID da sua conta, seu e-mail e diagnósticos do dispositivo. O Mixpanel, para análises de uso, somente se você permitir; os eventos são vinculados ao ID da sua conta, não ao seu nome nem ao seu e-mail. O Cloudflare R2, um provedor de armazenamento de objetos usado para hospedar as fotos das receitas. Cada um desses provedores recebe apenas os dados necessários para cumprir sua função."
       },
       {
         "heading": "Retenção e exclusão de dados",
-        "body": "Seus dados são mantidos enquanto sua conta existir. Você pode excluir permanentemente sua conta e tudo o que está associado a ela — receitas, planos de refeições, listas de compras, preferências e fotos enviadas — a qualquer momento em Ajustes → Excluir conta no app. A exclusão é imediata e não pode ser desfeita. Se você entrou com o Google, excluir sua conta também revoga o acesso do app à sua conta Google."
+        "body": "Seus dados são mantidos enquanto sua conta existir. Você pode excluir permanentemente sua conta e tudo o que está associado a ela — receitas, planos de refeições, listas de compras, preferências e fotos enviadas — a qualquer momento em Ajustes → Excluir conta no app. A exclusão é imediata e não pode ser desfeita. Se você entrou com o Google ou a Apple, excluir sua conta no app para celular também revoga o acesso do Carrot a essa conta."
       },
       {
         "heading": "Contato",

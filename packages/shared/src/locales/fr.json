@@ -682,7 +682,7 @@
     "moveDown": "Descendre",
     "categoryPosition": "Position {{position}} sur {{total}}",
     "privacy": "Confidentialité",
-    "shareUsageData": "Partager des données d'usage anonymes",
+    "shareUsageData": "Partager des statistiques d'utilisation",
     "shareUsageDataDesc": "Aide à améliorer Carrot. Aucun e-mail, nom ni contenu de recette n'est envoyé.",
     "notifications": "Notifications",
     "householdNotifications": "Notifications des membres du foyer",
@@ -1330,7 +1330,7 @@
   },
   "analyticsConsent": {
     "title": "Aider à améliorer Carrot ?",
-    "message": "Partagez des données d'usage anonymes, comme les fonctionnalités que vous utilisez. Nous ne collectons jamais votre e-mail, votre nom ni le contenu de vos recettes. Vous pouvez modifier ce choix à tout moment dans les Réglages.",
+    "message": "Partagez des statistiques d'utilisation, comme les fonctionnalités que vous utilisez. Elles sont liées à l'identifiant de votre compte, mais n'incluent jamais votre e-mail, votre nom ni le contenu de vos recettes. Vous pouvez modifier ce choix à tout moment dans les Réglages.",
     "allow": "Autoriser",
     "notNow": "Pas maintenant"
   },
