@@ -82,7 +82,7 @@ const CreateHouseholdModal = ({
                 placeholder={t('settings.householdNamePlaceholder')}
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="px-3 py-2 text-sm rounded-lg border border-line focus:outline-none focus:ring-2 focus:ring-action/30"
+                className="px-3 py-2 text-sm rounded-lg border border-input-border focus:outline-none focus:ring-2 focus:ring-action/30"
               />
             </div>
             <div>

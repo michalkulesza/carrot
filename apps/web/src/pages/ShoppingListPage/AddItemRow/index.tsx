@@ -51,11 +51,11 @@ const AddItemRow = ({ categories, onAdd }: AddItemRowProps) => {
   return (
     <form
       onSubmit={handleSubmit}
-      className="fixed inset-x-0 bottom-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom))] z-30 flex flex-col gap-2 border-t border-line bg-surface-raised px-3.5 pb-3 pt-3 md:static md:z-auto md:flex-row md:items-center md:gap-2.5 md:rounded-control md:border md:border-t md:border-[1.5px] md:py-0 md:pl-4 md:pr-1.5 md:h-13"
+      className="fixed inset-x-0 bottom-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom))] z-30 flex flex-col gap-2 border-t border-line bg-surface-raised md:border-input-border px-3.5 pb-3 pt-3 md:static md:z-auto md:flex-row md:items-center md:gap-2.5 md:rounded-control md:border md:border-t md:border-[1.5px] md:py-0 md:pl-4 md:pr-1.5 md:h-13"
     >
       <div className="flex min-h-0 gap-1.5 md:hidden">{renderChips()}</div>
       <div className="flex items-center gap-2 md:contents">
-        <div className="flex h-13 flex-1 items-center rounded-full bg-control px-4.5 md:h-auto md:bg-transparent md:p-0">
+        <div className="flex h-13 flex-1 items-center rounded-full bg-control px-4.5 ring-1 ring-inset ring-input-border md:h-auto md:bg-transparent md:p-0 md:ring-0">
           <input
             type="text"
             value={text}

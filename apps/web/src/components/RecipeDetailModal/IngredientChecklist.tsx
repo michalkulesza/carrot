@@ -116,7 +116,7 @@ const IngredientChecklist = ({
                       ? shoppingMode
                         ? 'border-success-check/50 bg-success-check'
                         : 'border-action bg-action'
-                      : 'border-line-strong bg-surface-raised'
+                      : 'border-input-border bg-surface-raised'
                 }`}
               >
                 {showPlus ? (

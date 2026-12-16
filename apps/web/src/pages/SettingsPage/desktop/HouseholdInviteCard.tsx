@@ -177,7 +177,7 @@ const HouseholdInviteCard = ({
               onKeyDown={(e) => {
                 if (e.key === 'Enter') void handleSend()
               }}
-              className="h-10 min-w-0 flex-1 rounded-field border border-line bg-surface-raised px-3 text-sm text-ink placeholder:text-ink-placeholder focus:outline-none focus:ring-2 focus:ring-action/30"
+              className="h-10 min-w-0 flex-1 rounded-field border border-input-border bg-surface-raised px-3 text-sm text-ink placeholder:text-ink-placeholder focus:outline-none focus:ring-2 focus:ring-action/30"
             />
             <RowButton
               tone="accent"

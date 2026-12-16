@@ -265,7 +265,7 @@ const HouseholdGate = ({ children }: { children: ReactNode }) => {
                 setCode(e.target.value)
                 setJoinError(null)
               }}
-              className="flex-1 px-3 py-2 text-sm rounded-lg border border-line bg-surface-raised text-ink focus:outline-none focus:ring-2 focus:ring-action/30 font-mono tracking-widest uppercase"
+              className="flex-1 px-3 py-2 text-sm rounded-lg border border-input-border bg-surface-raised text-ink focus:outline-none focus:ring-2 focus:ring-action/30 font-mono tracking-widest uppercase"
             />
             <Button
               type="submit"

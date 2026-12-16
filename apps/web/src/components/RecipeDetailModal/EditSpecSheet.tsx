@@ -70,7 +70,7 @@ const UnitField = ({
 }) => (
   <div className="flex items-center gap-2">
     <div
-      className={`flex h-11 w-[76px] items-center rounded-[10px] border border-line px-3 lg:h-9 lg:w-16 lg:rounded-lg lg:px-2.5 ${FIELD_FOCUS}`}
+      className={`flex h-11 w-[76px] items-center rounded-[10px] border border-input-border px-3 lg:h-9 lg:w-16 lg:rounded-lg lg:px-2.5 ${FIELD_FOCUS}`}
     >
       <NumberInput
         value={value}
@@ -173,7 +173,7 @@ const EditSpecSheet = ({ draft, onField }: EditSpecSheetProps) => {
                 {t(labelKey)}
               </span>
               <div
-                className={`flex h-11 items-center rounded-[10px] border border-line px-3 lg:h-9 lg:rounded-lg lg:px-2.5 ${FIELD_FOCUS}`}
+                className={`flex h-11 items-center rounded-[10px] border border-input-border px-3 lg:h-9 lg:rounded-lg lg:px-2.5 ${FIELD_FOCUS}`}
               >
                 <NumberInput
                   value={draft[field]}

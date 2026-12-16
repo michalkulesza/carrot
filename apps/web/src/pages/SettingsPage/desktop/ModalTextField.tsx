@@ -20,7 +20,7 @@ const ModalTextField = ({
     </label>
     <input
       id={id}
-      className={`rounded-lg border border-line bg-surface-raised px-3 py-2 text-sm text-ink placeholder:text-ink-placeholder focus:outline-none focus:ring-2 focus:ring-action/30 disabled:opacity-60 ${className}`}
+      className={`rounded-lg border border-input-border bg-surface-raised px-3 py-2 text-sm text-ink placeholder:text-ink-placeholder focus:outline-none focus:ring-2 focus:ring-action/30 disabled:opacity-60 ${className}`}
       {...inputProps}
     />
     {hint && <p className="text-xs text-ink-tertiary">{hint}</p>}

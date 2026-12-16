@@ -87,7 +87,7 @@ const ImportPhotoPanel = ({
             }}
             className="hidden cursor-pointer flex-col items-center gap-3.5 rounded-popup border-2 border-dashed border-source-image-border-strong bg-source-image-surface px-5 py-7 text-center hover:border-source-image-solid hover:bg-source-image-surface-hover sm:flex"
           >
-            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-source-image-tile text-source-image-solid">
+            <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-source-image-tile text-source-image-solid dark:text-source-image-hint">
               <UploadIcon />
             </span>
             <span className="flex flex-col gap-1">

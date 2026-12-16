@@ -7,7 +7,11 @@ interface HouseholdMemberAvatarsProps {
 }
 
 const MAX_VISIBLE = 3
-const MEMBER_COLORS = ['bg-member-a', 'bg-member-b', 'bg-member-c']
+const MEMBER_COLORS = [
+  'bg-member-a text-member-ink',
+  'bg-member-b text-member-ink',
+  'bg-member-c text-member-ink',
+]
 const AVATAR_CLASS = 'border-2 border-sidebar-ring'
 
 const getMemberName = (member: MemberOut) => member.nickname ?? member.email
@@ -38,7 +42,7 @@ const HouseholdMemberAvatars = ({
         <Avatar
           name={hiddenNames}
           label={`+${hidden.length}`}
-          colorClassName="bg-sidebar-icon"
+          colorClassName="bg-sidebar-icon text-member-ink"
           size="xs"
           className={AVATAR_CLASS}
           decorative

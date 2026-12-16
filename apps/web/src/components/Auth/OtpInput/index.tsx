@@ -28,7 +28,7 @@ const getBoxClasses = (hasDigit: boolean, state: OtpState) => {
 
   return hasDigit
     ? 'border-action bg-action-tint'
-    : 'border-line bg-surface-raised'
+    : 'border-input-border bg-surface-raised'
 }
 
 const OtpInput = ({

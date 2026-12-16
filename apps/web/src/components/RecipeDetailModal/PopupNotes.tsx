@@ -27,7 +27,7 @@ const PopupNotes = ({ value, onChange, onBlur, desktop }: PopupNotesProps) => {
         }
         onBlur={onBlur}
         placeholder={t('recipes.notesPlaceholder')}
-        className={`w-full rounded-xl border border-line bg-surface-card text-ink outline-none placeholder:text-ink-tertiary focus:border-action ${
+        className={`w-full rounded-xl border border-input-border bg-surface-card text-ink outline-none placeholder:text-ink-tertiary focus:border-action ${
           desktop
             ? 'min-h-[76px] resize-y px-3 py-2.5 text-sm'
             : 'min-h-[84px] resize-none p-3 text-base'

@@ -41,10 +41,9 @@ const Avatar = ({
   title = name,
   decorative = false,
 }: AvatarProps) => {
-  const hasColor = !!color || !!colorClassName
-  const colorClasses = hasColor
-    ? `text-white ${colorClassName ?? ''}`
-    : FALLBACK_COLOR_CLASS
+  // colorClassName supplies both background and text classes; the inline color path keeps white text.
+  const colorClasses =
+    colorClassName ?? (color ? 'text-white' : FALLBACK_COLOR_CLASS)
   const style = useMemo(
     () => (color ? { backgroundColor: color } : undefined),
     [color]

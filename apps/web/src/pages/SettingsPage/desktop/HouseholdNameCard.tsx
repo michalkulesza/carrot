@@ -65,7 +65,7 @@ const HouseholdNameCard = ({ household }: HouseholdNameCardProps) => {
           onKeyDown={(e) => {
             if (e.key === 'Enter') void handleSave()
           }}
-          className="h-10 rounded-field border border-line bg-surface-raised px-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-action/30"
+          className="h-10 rounded-field border border-input-border bg-surface-raised px-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-action/30"
         />
         <div
           role="radiogroup"

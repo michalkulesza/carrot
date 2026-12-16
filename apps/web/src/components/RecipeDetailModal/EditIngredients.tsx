@@ -25,7 +25,7 @@ interface EditIngredientsProps {
 }
 
 const CELL =
-  'h-11 min-w-0 rounded-[10px] border border-line bg-surface-raised text-ink outline-none focus:border-action focus:ring-[3px] focus:ring-action-tint lg:h-[38px] lg:rounded-lg'
+  'h-11 min-w-0 rounded-[10px] border border-input-border bg-surface-raised text-ink outline-none focus:border-action focus:ring-[3px] focus:ring-action-tint lg:h-[38px] lg:rounded-lg'
 
 const UNIT_OPTIONS: MenuSelectOption[] = [
   { id: '', label: '—' },
@@ -131,7 +131,7 @@ const PasteArea = ({
               .map((line) => serializeIngredient(parseIngredient(line)))
           )
         }}
-        className="min-h-[360px] w-full resize-none rounded-xl border border-line px-3.5 py-3 text-base leading-[1.65] text-ink outline-none focus:border-action focus:ring-[3px] focus:ring-action-tint lg:min-h-[340px] lg:resize-y lg:px-4 lg:py-3.5 lg:text-[15px] lg:leading-[1.7]"
+        className="min-h-[360px] w-full resize-none rounded-xl border border-input-border px-3.5 py-3 text-base leading-[1.65] text-ink outline-none focus:border-action focus:ring-[3px] focus:ring-action-tint lg:min-h-[340px] lg:resize-y lg:px-4 lg:py-3.5 lg:text-[15px] lg:leading-[1.7]"
       />
       <span className="text-[13px] font-semibold text-ink-tertiary">
         {t('recipes.pasteTextHint')}

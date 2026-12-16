@@ -69,7 +69,7 @@ const RecipeNotesSection = ({
           onBlur={handleBlur}
           placeholder={t('common.tapToAddNotes')}
           rows={3}
-          className={`w-full ${TEXT_SIZE_CLASSES[fontSizeIndex]} bg-surface-card border border-line rounded-lg px-3 py-2 focus:outline-none focus:border-action resize-none leading-relaxed placeholder:text-ink-tertiary`}
+          className={`w-full ${TEXT_SIZE_CLASSES[fontSizeIndex]} bg-surface-card border border-input-border rounded-lg px-3 py-2 focus:outline-none focus:border-action resize-none leading-relaxed placeholder:text-ink-tertiary`}
           style={textareaStyle}
         />
       ) : (

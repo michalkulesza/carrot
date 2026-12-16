@@ -17,7 +17,7 @@ const RegionErrorFallback = ({
       <p className="text-sm text-ink">{t('common.somethingWentWrong')}</p>
       <button
         type="button"
-        className="rounded-lg px-3 py-1.5 text-sm text-action hover:bg-control focus-visible:outline-2 focus-visible:outline-action"
+        className="rounded-lg px-3 py-1.5 text-sm text-action-ink hover:bg-control focus-visible:outline-2 focus-visible:outline-action"
         onClick={onRetry}
       >
         {t('common.tryAgain')}

@@ -128,7 +128,7 @@ const ShoppingItemRow = ({
           locked ? 'cursor-not-allowed opacity-40' : ''
         }`}
         style={{
-          borderColor: style.dot,
+          borderColor: done ? style.dot : 'var(--color-input-border)',
           background: done ? style.dot : 'var(--color-surface-raised)',
         }}
       >

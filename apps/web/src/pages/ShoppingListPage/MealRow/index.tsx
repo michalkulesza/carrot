@@ -53,7 +53,7 @@ const MealRow = ({ entry, isToday, locale, onToggleShopped }: MealRowProps) => {
         className={`flex h-5.5 w-5.5 shrink-0 cursor-pointer items-center justify-center rounded-md border-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action disabled:cursor-default disabled:opacity-50 motion-reduce:transition-none ${
           isShopped
             ? 'border-success-check bg-success-check text-white'
-            : 'border-line-strong bg-surface-raised hover:border-success-check'
+            : 'border-input-border bg-surface-raised hover:border-success-check'
         }`}
       >
         {isShopped && (

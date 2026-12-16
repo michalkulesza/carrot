@@ -72,7 +72,7 @@ const PhoneLayout = () => {
                     type="button"
                     onClick={() => setShowCompletedOverride(!showCompleted)}
                     aria-pressed={showCompleted}
-                    className="text-meta font-bold text-action hover:underline"
+                    className="text-meta font-bold text-action-ink hover:underline"
                   >
                     {showCompleted
                       ? t('shoppingList.hideCompleted')
@@ -84,7 +84,7 @@ const PhoneLayout = () => {
                     type="button"
                     onClick={() => clearCompleted.mutate()}
                     disabled={clearCompleted.isPending}
-                    className="text-meta font-bold text-action hover:underline disabled:opacity-50"
+                    className="text-meta font-bold text-action-ink hover:underline disabled:opacity-50"
                   >
                     {t('shoppingList.clearCompleted')}
                   </button>

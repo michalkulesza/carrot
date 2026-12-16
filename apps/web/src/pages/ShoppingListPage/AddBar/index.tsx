@@ -28,7 +28,7 @@ const AddBar = ({ onAdd }: AddBarProps) => {
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex h-12.5 items-center gap-2.5 rounded-2xl bg-surface-raised pl-4 pr-1.5 ring-1 ring-inset ring-line transition-shadow focus-within:ring-2 focus-within:ring-action motion-reduce:transition-none"
+      className="flex h-12.5 items-center gap-2.5 rounded-2xl bg-surface-raised pl-4 pr-1.5 ring-1 ring-inset ring-input-border transition-shadow focus-within:ring-2 focus-within:ring-action motion-reduce:transition-none"
     >
       <svg
         aria-hidden="true"

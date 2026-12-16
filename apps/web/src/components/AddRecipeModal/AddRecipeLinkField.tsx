@@ -56,7 +56,7 @@ const AddRecipeLinkField = ({
   }
 
   return (
-    <div className="flex h-[52px] items-center gap-2.5 rounded-[15px] bg-surface-raised px-3.5 shadow-[inset_0_0_0_1px_var(--color-line)] transition-shadow focus-within:shadow-[inset_0_0_0_1.5px_var(--color-fill-strong),0_0_0_3px_color-mix(in_srgb,var(--color-fill-strong)_10%,transparent)]">
+    <div className="flex h-[52px] items-center gap-2.5 rounded-[15px] bg-surface-raised px-3.5 shadow-[inset_0_0_0_1px_var(--color-input-border)] transition-shadow focus-within:shadow-[inset_0_0_0_1.5px_var(--color-fill-strong),0_0_0_3px_color-mix(in_srgb,var(--color-fill-strong)_10%,transparent)]">
       <span className="shrink-0 text-ink-body">
         <LinkIcon />
       </span>

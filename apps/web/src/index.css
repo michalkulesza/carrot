@@ -93,6 +93,8 @@ html {
   --field-background: #ffffff;
   --field-foreground: var(--color-ink);
   --field-placeholder: var(--color-ink-placeholder);
+  --field-border: var(--color-input-border);
+  --field-border-width: 1px;
   --segment: #ffffff;
   --segment-foreground: var(--color-ink);
   --border: var(--color-line);
@@ -114,7 +116,7 @@ html {
   --elevation-sidebar-active: 0 10px 22px -12px rgba(28, 21, 17, 0.7);
   --elevation-sidebar-card: 0 1px 2px rgba(40, 30, 20, 0.08);
   --elevation-search-field:
-    inset 0 0 0 1px rgba(28, 28, 30, 0.08),
+    inset 0 0 0 1px var(--color-input-border),
     0 6px 16px -12px rgba(40, 20, 5, 0.3);
   --elevation-search-panel:
     inset 0 0 0 1px rgba(255, 255, 255, 0.8),
@@ -153,6 +155,7 @@ html {
   --color-divider: rgba(255, 255, 255, 0.08);
   --color-line: rgba(255, 255, 255, 0.1);
   --color-line-strong: rgba(255, 255, 255, 0.16);
+  --color-input-border: #7a716a;
 
   --color-action: #cf6528;
   --color-action-hover: #e3773c;
@@ -223,6 +226,7 @@ html {
   --color-member-a: #6a93ea;
   --color-member-b: #4fb878;
   --color-member-c: #e3773c;
+  --color-member-ink: #1c1511;
 
   --color-protein: #9b83f0;
   --color-protein-ink: #b9a8f7;
@@ -285,7 +289,7 @@ html {
   --elevation-sidebar-active: 0 10px 22px -12px rgba(0, 0, 0, 0.7);
   --elevation-sidebar-card: 0 1px 2px rgba(0, 0, 0, 0.3);
   --elevation-search-field:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.08),
+    inset 0 0 0 1px var(--color-input-border),
     0 6px 16px -12px rgba(0, 0, 0, 0.6);
   --elevation-search-panel:
     inset 0 0 0 1px rgba(255, 255, 255, 0.06),
@@ -317,6 +321,8 @@ html {
   --field-background: var(--color-surface-raised);
   --field-foreground: var(--color-ink);
   --field-placeholder: var(--color-ink-placeholder);
+  --field-border: var(--color-input-border);
+  --field-border-width: 1px;
   --segment: #3a312b;
   --segment-foreground: var(--color-ink);
   --border: var(--color-line);
@@ -404,13 +410,15 @@ html {
   --color-ink: #1c1c1e;
   --color-ink-body: #3a332e;
   --color-ink-secondary: #6b625b;
-  --color-ink-tertiary: #7d746d;
-  --color-ink-placeholder: #a39a92;
+  --color-ink-tertiary: #6f665f;
+  --color-ink-placeholder: var(--color-ink-tertiary);
   --color-ink-inverse: #ffffff;
 
   --color-divider: #e6dfd6;
   --color-line: #e8e2db;
   --color-line-strong: #d6cec5;
+  /* Resting border of text inputs and checkboxes (>= 3:1 on page and raised); HeroUI already owns --color-field-border. */
+  --color-input-border: #8f857c;
 
   --color-action: #bb5b24;
   --color-action-hover: #a75120;
@@ -460,7 +468,7 @@ html {
   --color-menu-from: #f4f2ef;
   --color-menu-to: #ece9e5;
   --color-menu-ink: #26201c;
-  --color-menu-muted: #8a817a;
+  --color-menu-muted: #6f665f;
   --color-menu-hover: rgba(28, 21, 17, 0.07);
   --color-menu-separator: rgba(28, 28, 30, 0.08);
   --color-menu-segment: #ffffff;
@@ -470,7 +478,7 @@ html {
   --color-bar-track: #f1ece6;
   --color-row-active: #f1eeea;
   --color-row-active-ring: #1c1511;
-  --color-toggle-off: #d6cec5;
+  --color-toggle-off: #8f857c;
   --color-scrollbar-thumb: rgba(28, 21, 17, 0.2);
   --color-scrollbar-thumb-hover: rgba(28, 21, 17, 0.38);
   --color-tonight-danger: #ff8a80;
@@ -479,15 +487,16 @@ html {
   --color-fill-strong: #1c1511;
   --color-fill-strong-ink: #f7f2ec;
   --color-fill-strong-icon: #f3a673;
-  --color-member-a: #4a7be0;
-  --color-member-b: #3f9b62;
-  --color-member-c: #e8894a;
+  --color-member-a: #3866c8;
+  --color-member-b: #2f7e4d;
+  --color-member-c: #b8571a;
+  --color-member-ink: #ffffff;
 
   --color-protein: #7c5ce0;
   --color-protein-ink: #5b3fc4;
   --color-protein-track: #eeebfa;
   --color-fat: #f2a93b;
-  --color-fat-ink: #b97a12;
+  --color-fat-ink: #8f5f0d;
   --color-fat-track: #fcf0dc;
   --color-carbs: #e8894a;
   --color-carbs-ink: #a9521d;
@@ -526,7 +535,7 @@ html {
   --color-source-url-title: #7a3a12;
   --color-source-text-title: #1e5634;
   --color-source-image-tile: #eeeafe;
-  --color-source-image-solid: #7c6ae0;
+  --color-source-image-solid: #6a58d0;
   --color-source-image-title: #3b2f8c;
   --color-source-image-hint: #5b4bc4;
   --color-source-image-surface: #fbfafe;

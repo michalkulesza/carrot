@@ -14,7 +14,7 @@ interface AuthTextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
 }
 
 const TONE_CLASSES: Record<FieldTone, string> = {
-  default: 'border-line',
+  default: 'border-input-border',
   valid: 'border-success-check/50',
 }
 

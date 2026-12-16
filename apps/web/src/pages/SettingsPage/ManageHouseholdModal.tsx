@@ -254,7 +254,7 @@ const ManageHouseholdModal = ({
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="px-3 py-1.5 text-sm rounded-lg border border-line focus:outline-none focus:ring-2 focus:ring-action/30"
+                className="px-3 py-1.5 text-sm rounded-lg border border-input-border focus:outline-none focus:ring-2 focus:ring-action/30"
               />
             </div>
 
@@ -333,7 +333,7 @@ const ManageHouseholdModal = ({
                   placeholder={t('settings.inviteEmailPlaceholder')}
                   value={inviteEmail}
                   onChange={(e) => setInviteEmail(e.target.value)}
-                  className="flex-1 px-3 py-1.5 text-sm rounded-lg border border-line focus:outline-none focus:ring-2 focus:ring-action/30"
+                  className="flex-1 px-3 py-1.5 text-sm rounded-lg border border-input-border focus:outline-none focus:ring-2 focus:ring-action/30"
                 />
                 <Button
                   size="sm"

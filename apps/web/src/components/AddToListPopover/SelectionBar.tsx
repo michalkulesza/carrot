@@ -9,7 +9,7 @@ interface SelectionBarProps {
 }
 
 const LINK =
-  'cursor-pointer rounded text-[13px] font-[650] text-action-ink transition-colors hover:text-action focus-visible:outline-2 focus-visible:outline-action motion-reduce:transition-none'
+  'cursor-pointer rounded text-[13px] font-[650] text-action-ink transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-action motion-reduce:transition-none'
 
 const SelectionBar = ({
   selected,

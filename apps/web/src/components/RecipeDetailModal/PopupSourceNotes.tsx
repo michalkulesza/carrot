@@ -55,7 +55,7 @@ const PopupSourceNotes = ({ notes, desktop }: PopupSourceNotesProps) => {
           aria-expanded={expanded}
           aria-controls={bodyId}
           onClick={() => setExpanded((prev) => !prev)}
-          className="self-start rounded text-sm font-bold text-action hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action/40"
+          className="self-start rounded text-sm font-bold text-action-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action/40"
         >
           {toggleLabel}
         </button>

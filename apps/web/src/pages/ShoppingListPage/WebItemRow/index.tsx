@@ -126,7 +126,7 @@ const WebItemRow = ({ item, aisle, editor, actions }: WebItemRowProps) => {
       className={`flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-full border-2 transition-colors motion-reduce:transition-none ${
         done
           ? 'border-action bg-action text-white'
-          : 'border-line-strong bg-surface-raised'
+          : 'border-input-border bg-surface-raised'
       }`}
     >
       {done && (
