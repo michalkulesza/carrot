@@ -12,19 +12,16 @@ from collections.abc import Mapping
 from decimal import Decimal
 from typing import Any
 
-from api.services.ingredient_conversions import SOURCE_UNITS, US_CUP_ML, find_restated_measure, normalize_ingredient_name
+from api.services.ingredient_conversions import (
+    METRIC_BRACKET, SOURCE_UNITS, US_CUP_ML, find_restated_measure, normalize_ingredient_name,
+)
 from api.services.ingredient_parser_v2 import IngredientParse, parse_ingredient
 from api.services.unit_variants import VOLUME_ML, _is_consistent, _source_amount, volume_unit_ml
 
 StatedEquivalent = dict[str, Any]
 
 _MAX_AMOUNT = 1_000_000
-_NUM = r"\d+(?:[.,]\d+)?"
-_BRACKET = re.compile(
-    rf"\(\s*(?:(?:about|approx(?:imately)?\.?|around|roughly|ca\.?|~)\s*)?(?P<amount>{_NUM})(?:\s*[-–]\s*{_NUM})?\s*"
-    r"(?P<unit>ml|g|grams?|millilit(?:er|re)s?)\s*\)",
-    re.I,
-)
+_BRACKET = re.compile(METRIC_BRACKET, re.I)
 _RANGE = re.compile(r"\s*(?:-|–|—|\bto\b)\s*")
 _DESCRIPTOR_WORDS = frozenset(
     "unsalted salted sweet fresh freshly melted softened chopped diced minced sliced grated shredded crumbled "
@@ -96,7 +93,7 @@ def extract_stated_equivalent(line: str, cup_ml: Decimal = US_CUP_ML) -> tuple[s
             return line, None
         clean = _clean(text[:match.start()])
 
-    return clean, _equivalent(parsed, match.group("amount"), match.group("unit"), cup_ml)
+    return clean, _equivalent(parsed, match.group("amount"), match.group("metric"), cup_ml)
 
 
 def _equivalent(parsed: IngredientParse, amount: str, metric_unit: str, cup_ml: Decimal) -> StatedEquivalent | None:

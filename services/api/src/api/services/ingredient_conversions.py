@@ -34,9 +34,15 @@ _SLASH_MEASURE = re.compile(
     rf"(?:\s*/\s*{_AMOUNT}\s*(?:{METRIC_UNIT}|{_OTHER_UNIT})\b\.?)*)",
     re.I,
 )
-_METRIC_BRACKET = rf"\(\s*(?:(?:about|approx(?:imately)?\.?|around|roughly|ca\.?|~)\s*)?(?P<amount>{_AMOUNT})\s*(?P<metric>{METRIC_UNIT})\s*\)"
-_BRACKET_AFTER_UNIT = re.compile(rf"{_LEADING_MEASURE}(?P<restated>\s*{_METRIC_BRACKET})(?=\s*\S)", re.I)
-_BRACKET_AT_END = re.compile(rf"(?P<restated>\s*{_METRIC_BRACKET})\s*$", re.I)
+_OTHER_AMOUNT = rf"(?:{_NUM}\s*{_OTHER_UNIT}\b\.?)"
+_BRACKET_SEP = r"\s*(?:/|\bor\b)\s*"
+# "(120 ml)", or the metric amount with one non-metric weight/volume beside it: "(3 ounces/85 grams)", "(113g or 4oz)".
+METRIC_BRACKET = (
+    rf"\(\s*(?:(?:about|approx(?:imately)?\.?|around|roughly|ca\.?|~)\s*)?(?:(?P<before>{_OTHER_AMOUNT}){_BRACKET_SEP})?"
+    rf"(?P<amount>{_AMOUNT})\s*(?P<metric>{METRIC_UNIT})\b\.?(?(before)|(?:{_BRACKET_SEP}{_OTHER_AMOUNT})?)\s*\)"
+)
+_BRACKET_AFTER_UNIT = re.compile(rf"{_LEADING_MEASURE}(?P<restated>\s*{METRIC_BRACKET})(?=\s*\S)", re.I)
+_BRACKET_AT_END = re.compile(rf"(?P<restated>\s*{METRIC_BRACKET})\s*$", re.I)
 
 
 @dataclass(frozen=True)

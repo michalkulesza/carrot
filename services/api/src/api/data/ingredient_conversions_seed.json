@@ -618,6 +618,10 @@
         "oil",
         "neutral oil",
         "salad oil",
+        "frying oil",
+        "oil for frying",
+        "high-heat oil",
+        "high-heat oil for frying",
         "olej",
         "oleju",
         "olej roślinny",
@@ -1366,6 +1370,16 @@
         "riso a grana corta",
         "riso per sushi",
         "arroz de grão curto"
+      ]
+    },
+    {
+      "name": "cooked short-grain rice",
+      "unit": "g",
+      "fdc_id": 168882,
+      "fdc_portion_id": 83932,
+      "grams_per_cup": 186.0,
+      "aliases": [
+        "cooked sushi rice"
       ]
     },
     {
@@ -3488,8 +3502,6 @@
         "bread crumbs",
         "dry breadcrumbs",
         "dried breadcrumbs",
-        "panko",
-        "panko breadcrumbs",
         "breadcrumb",
         "bułka tarta",
         "bułki tartej",
@@ -3506,10 +3518,22 @@
         "farinha de rosca",
         "pão ralado",
         "pan rayado",
-        "panko bread crumbs",
         "plain breadcrumbs",
         "dry bread crumbs",
         "plain bread crumbs"
+      ]
+    },
+    {
+      "name": "panko",
+      "unit": "g",
+      "fdc_id": null,
+      "fdc_portion_id": null,
+      "grams_per_cup": 50.0,
+      "aliases": [
+        "panko breadcrumbs",
+        "panko bread crumbs",
+        "plain panko",
+        "japanese panko"
       ]
     },
     {

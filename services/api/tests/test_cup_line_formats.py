@@ -24,6 +24,8 @@ TABLE = {
     "chicken stock": ML, "chicken broth": ML, "heavy cream": ML, "lemon juice": ML, "sour cream": grams("230"),
     "powdered sugar": grams("120"), "cornflour": grams("128"), "almond": grams("140"), "almond milk": ML,
     "rice": grams("185"), "almond flour": grams("95"), "scallions": grams("100"),
+    "parmesan cheese": grams("100"), "unsalted butter melted and cooled": grams("227"),
+    "flaked sweetened coconut": grams("90"), "cream cheese": grams("240"), "coleslaw": grams("90"),
 }
 
 
@@ -83,6 +85,36 @@ def test_an_amount_the_recipe_states_wins_over_the_table(line, expected):
     result, entry = metric(line)
     assert result == expected
     assert entry["source"] == "recipe"
+
+
+@pytest.mark.parametrize("line, expected", [
+    ("1 cup finely grated Parmesan cheese (3 ounces/85 grams)", "85 g finely grated Parmesan cheese"),
+    ("½ cup unsalted butter melted and cooled (113g or 4oz)", "115 g unsalted butter melted and cooled"),
+    ("1 cup flaked sweetened coconut (127g or 4 1/2oz)", "125 g flaked sweetened coconut"),
+    ("1 cup (8 oz/227 g) cream cheese", "225 g cream cheese"),
+    ("1 cup (227 g / 8 oz) cream cheese", "225 g cream cheese"),
+])
+def test_a_bracket_with_a_metric_and_a_non_metric_amount_is_read_as_the_metric_amount(line, expected):
+    result, entry = metric(line)
+    assert result == expected
+    assert entry["source"] == "recipe"
+
+
+@pytest.mark.parametrize("line", [
+    "2 cups packed basil leaves (2 ½ ounces/75 grams, from 1 big bunch or 2 small bunches)",
+    "3 large eggs (55-60g/2oz each)", "1 can (400g/16oz) black beans, drained",
+    "1 large egg (55g / 2 oz in shell), at room temp",
+    "50g / 1.5 oz dried rice sticks (or 120g/4oz fresh) (Note 3)",
+    "1 cup cream cheese (8 oz/6 oz)", "1 cup cream cheese (100 g/85 g)",
+])
+def test_other_brackets_with_two_amounts_are_left_alone(line):
+    assert extract_stated_equivalent(line, CUP_ML) == (line, None)
+
+
+def test_a_bracket_of_a_single_non_metric_amount_is_unchanged():
+    line = "4 cup (8 oz) coleslaw*"
+    assert extract_stated_equivalent(line, CUP_ML) == (line, None)
+    assert metric(line) == (line, None)
 
 
 def test_a_repeated_non_metric_amount_is_dropped_and_the_table_is_used():
@@ -152,3 +184,17 @@ def test_backfill_converts_saved_lines_without_touching_the_recipe_text():
         "200 g (1 cup) couscous",
     ]
     assert not _needs_backfill(updated, force=False)
+
+
+def test_backfill_uses_the_amount_a_two_amount_bracket_states():
+    line = "1 cup finely grated Parmesan cheese (3 ounces/85 grams)"
+    entry = {"source": "table", "original_qty": 1.0, "converted_qty": 100.0}
+    component = {
+        "ingredients": [line], "steps": [], "metric_ingredients": ["100 g finely grated Parmesan cheese (3 ounces/85 grams)"],
+        "imperial_ingredients": [line], "metric_ingredient_conversions": [entry], "imperial_ingredient_conversions": [None],
+    }
+
+    updated = _regenerate_component(component, conversions_for(line), CUP_ML)
+
+    assert updated["metric_ingredients"] == ["85 g finely grated Parmesan cheese"]
+    assert updated["metric_ingredient_conversions"][0]["source"] == "recipe"

@@ -15,6 +15,8 @@ PORTION_CSV = (
     '"14","999","1","1","1000","","","10","","",""\n'
 )
 SEED_PATH = seed_fdc.SEED_PATH
+# USDA SR Legacy has no panko; its 50 g per cup is from King Arthur Baking's ingredient weight chart.
+NO_FDC_ENTRIES = {"panko"}
 
 
 def test_parse_foods_resolves_category():
@@ -74,7 +76,8 @@ def test_seed_file_is_valid():
     seen: dict[str, str] = {}
     for entry in seed:
         assert entry["unit"] in {"ml", "g"}, entry["name"]
-        assert entry["fdc_id"] and entry["fdc_portion_id"], entry["name"]
+        if entry["name"] not in NO_FDC_ENTRIES:
+            assert entry["fdc_id"] and entry["fdc_portion_id"], entry["name"]
         if entry["unit"] == "ml":
             assert entry["grams_per_cup"] is None, entry["name"]
         else:
@@ -103,3 +106,15 @@ def test_curated_flour_matches_us_abbreviations():
         assert rows[name]["grams_per_cup"] == 125, line
     for line in ("1 cup EVOO", "1 cup confectioners’ sugar", "1 cup brown sugar, packed", "1 cup self rising flour"):
         assert normalize_ingredient_name(line) in rows, line
+
+
+def test_curated_panko_rice_and_frying_oil_rows():
+    rows = {row["normalized_name"]: row for row in seed_fdc.curated_seed_rows()}
+
+    for line in ("1 cup panko", "1 cup panko breadcrumbs", "1 cup panko bread crumbs", "1 cup plain panko"):
+        assert rows[normalize_ingredient_name(line)]["grams_per_cup"] == 50, line
+    assert rows[normalize_ingredient_name("1 cup breadcrumbs")]["grams_per_cup"] == 108
+    assert rows[normalize_ingredient_name("5 cup cooked short-grain rice")]["grams_per_cup"] == 186
+    assert rows[normalize_ingredient_name("1 cup short-grain rice")]["grams_per_cup"] == 200
+    oil = rows[normalize_ingredient_name("4 cup high-heat oil for frying (canola, safflower, or sunflower)")]
+    assert oil["unit"] == "ml"
