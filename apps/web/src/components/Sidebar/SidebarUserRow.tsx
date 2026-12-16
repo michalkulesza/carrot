@@ -28,6 +28,8 @@ const SidebarUserRow = ({ folded }: SidebarUserRowProps) => {
   if (!user) return null
 
   const displayName = user.nickname ?? user.email.split('@')[0]
+  // Not "Settings": that is already the name of the sidebar link. Name the menu and its owner.
+  const menuLabel = t('a11y.accountMenu', { name: displayName })
 
   return (
     <div className="flex items-center gap-2.5 overflow-hidden px-1">
@@ -36,11 +38,12 @@ const SidebarUserRow = ({ folded }: SidebarUserRowProps) => {
         ref={avatarRef}
         type="button"
         onClick={toggleMenu}
-        aria-label={t('nav.settings')}
+        aria-label={menuLabel}
         {...TRIGGER_PROPS}
         aria-haspopup="menu"
         aria-expanded={folded && menuOpen}
-        tabIndex={folded ? undefined : -1}
+        // Only one of the two triggers is live at a time; inert drops the other from the a11y tree.
+        inert={!folded}
         title={folded ? displayName : undefined}
         className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-action text-[13px] font-bold text-action-foreground cursor-pointer transition-[filter] motion-reduce:transition-none hover:brightness-110 ${folded ? '' : 'pointer-events-none'} ${FOCUS_RING}`}
       >
@@ -59,11 +62,11 @@ const SidebarUserRow = ({ folded }: SidebarUserRowProps) => {
         {...TRIGGER_PROPS}
         aria-haspopup="menu"
         aria-expanded={!folded && menuOpen}
-        aria-label={t('nav.settings')}
-        tabIndex={folded ? -1 : undefined}
+        aria-label={menuLabel}
+        inert={folded}
         className={`flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[9px] text-sidebar-icon ${HOVER_WASH} hover:text-sidebar-ink ${getFadeClass(folded)} ${folded ? 'pointer-events-none' : ''} ${FOCUS_RING}`}
       >
-        <Settings size={17} />
+        <Settings aria-hidden="true" size={17} />
       </button>
       <AccountMenu
         open={menuOpen}

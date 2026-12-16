@@ -1,10 +1,12 @@
 import {
   useCallback,
   useEffect,
+  useId,
   useLayoutEffect,
   useRef,
   useState,
   type KeyboardEvent,
+  type ReactNode,
 } from 'react'
 import PopupSurface from '../../PopupSurface'
 import { anchoredStyle } from '../../../utils/anchoredPlacement'
@@ -55,7 +57,9 @@ const PANEL_CLASS =
   'fixed z-popup box-border max-h-[calc(100dvh-16px)] overflow-y-auto rounded-[14px] bg-linear-to-b from-menu-from to-menu-to p-1.5 text-left font-sans shadow-menu-panel backdrop-blur-xl backdrop-saturate-150 outline-none'
 
 // One focus stop per inline choice (its selected option), so Up/Down skip the other options.
-const ENABLED_ITEMS = '[role="menuitem"]:not(:disabled), [data-choice-stop]'
+// Inline-choice options are menuitemradio buttons too (`data-option-id`) but stay out of the list.
+const ENABLED_ITEMS =
+  '[role="menuitem"]:not(:disabled), [role="menuitemradio"]:not(:disabled):not([data-option-id]), [role="menuitemcheckbox"]:not(:disabled), [data-choice-stop]'
 
 const ContextMenuPanel = ({
   entries,
@@ -69,6 +73,7 @@ const ContextMenuPanel = ({
   onCloseSelf,
 }: ContextMenuPanelProps) => {
   const panelRef = useRef<HTMLDivElement>(null)
+  const panelId = useId()
   const [position, setPosition] = useState<PanelPosition | null>(null)
   const [openSubmenu, setOpenSubmenu] = useState<OpenSubmenu | null>(null)
 
@@ -223,6 +228,82 @@ const ContextMenuPanel = ({
       )
     : undefined
 
+  // Each section title and the rows after it (up to the next separator or title) form a
+  // labelled group, so assistive tech announces "Sort by, group".
+  const groupedNodes: ReactNode[] = []
+  let group: { key: string; titleId: string; children: ReactNode[] } | null =
+    null
+  const flushGroup = () => {
+    if (!group) return
+    groupedNodes.push(
+      <div
+        key={`group-${group.key}`}
+        role="group"
+        aria-labelledby={group.titleId}
+      >
+        {group.children}
+      </div>
+    )
+    group = null
+  }
+  for (const entry of entries) {
+    if (isSectionTitle(entry)) {
+      flushGroup()
+      const titleId = `${panelId}-${entry.id}`
+      group = {
+        key: entry.id,
+        titleId,
+        children: [
+          <div
+            key={entry.id}
+            role="presentation"
+            className="flex flex-col gap-0.5 px-2.5 py-1.5"
+          >
+            <span
+              id={titleId}
+              className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-menu-muted"
+            >
+              {entry.sectionTitle}
+            </span>
+            {entry.message && (
+              <span className="text-[12.5px] leading-[1.35] text-menu-muted">
+                {entry.message}
+              </span>
+            )}
+          </div>,
+        ],
+      }
+      continue
+    }
+
+    let node: ReactNode
+    if (isSeparator(entry)) {
+      flushGroup()
+      node = (
+        <div
+          key={entry.id}
+          role="separator"
+          className="mx-2 my-[5px] h-px bg-menu-separator"
+        />
+      )
+    } else if (isInlineChoice(entry)) {
+      node = <ContextMenuChoiceRow key={entry.id} choice={entry} />
+    } else {
+      node = (
+        <ContextMenuItemRow
+          key={entry.id}
+          action={entry}
+          expanded={openSubmenu?.id === entry.id}
+          onActivate={handleActivate}
+          onHover={handleHover}
+        />
+      )
+    }
+    if (group) group.children.push(node)
+    else groupedNodes.push(node)
+  }
+  flushGroup()
+
   return (
     <>
       <PopupSurface
@@ -241,47 +322,7 @@ const ContextMenuPanel = ({
         onDoubleClick={stop}
         onContextMenu={handleContextMenu}
       >
-        {entries.map((entry) => {
-          if (isSeparator(entry))
-            return (
-              <div
-                key={entry.id}
-                role="separator"
-                className="mx-2 my-[5px] h-px bg-menu-separator"
-              />
-            )
-
-          if (isSectionTitle(entry))
-            return (
-              <div
-                key={entry.id}
-                role="presentation"
-                className="flex flex-col gap-0.5 px-2.5 py-1.5"
-              >
-                <span className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-menu-muted">
-                  {entry.sectionTitle}
-                </span>
-                {entry.message && (
-                  <span className="text-[12.5px] leading-[1.35] text-menu-muted">
-                    {entry.message}
-                  </span>
-                )}
-              </div>
-            )
-
-          if (isInlineChoice(entry))
-            return <ContextMenuChoiceRow key={entry.id} choice={entry} />
-
-          return (
-            <ContextMenuItemRow
-              key={entry.id}
-              action={entry}
-              expanded={openSubmenu?.id === entry.id}
-              onActivate={handleActivate}
-              onHover={handleHover}
-            />
-          )
-        })}
+        {groupedNodes}
       </PopupSurface>
       {openSubmenu && submenuAction?.items && (
         // Sibling, not child: backdrop-filter would make the parent the containing block for `fixed`.

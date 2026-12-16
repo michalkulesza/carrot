@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { analytics } from '@carrot/shared/analytics'
+import { useDialogFocus } from '../../hooks/useDialogFocus'
 import { useMediaQuery } from '../../hooks/useMediaQuery'
 import {
   APP_STORE_URL,
@@ -98,6 +99,7 @@ const GetAppScreen = () => {
   const isPhone = useMediaQuery(PHONE_MEDIA_QUERY)
   const visible = isPhone && shouldShowGetApp(pathname, dismissed)
   const shownRef = useRef(false)
+  const dialogRef = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
     if (!visible) {
@@ -121,10 +123,14 @@ const GetAppScreen = () => {
     analytics.track('get_app_store_clicked', {})
   }
 
+  // Escape means "continue in the browser", the same as the button.
+  useDialogFocus(dialogRef, { isOpen: visible, onClose: handleContinue })
+
   if (!visible) return null
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-labelledby="get-app-title"

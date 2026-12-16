@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap } from 'gsap'
 import type { Location } from 'react-router-dom'
@@ -8,12 +8,34 @@ gsap.registerPlugin(useGSAP)
 interface PageTransitionProps {
   location: Location
   children: (displayLocation: Location) => ReactNode
+  /**
+   * Runs after the displayed page changed to a different pathname (never on first render), once
+   * the outgoing page is gone. This is the moment to move focus: the wrapper that holds this
+   * component (the `<main>`) stays mounted throughout, so landmarks never double up mid-fade.
+   */
+  onDisplayedPathnameChange?: (displayed: Location) => void
 }
 
-const PageTransition = ({ location, children }: PageTransitionProps) => {
+const PageTransition = ({
+  location,
+  children,
+  onDisplayedPathnameChange,
+}: PageTransitionProps) => {
   const contentRef = useRef<HTMLDivElement>(null)
   const previousPathnameRef = useRef(location.pathname)
   const [displayLocation, setDisplayLocation] = useState(location)
+  const displayedPathnameRef = useRef(displayLocation.pathname)
+  const onChangeRef = useRef(onDisplayedPathnameChange)
+  useEffect(() => {
+    onChangeRef.current = onDisplayedPathnameChange
+  })
+
+  useEffect(() => {
+    if (displayedPathnameRef.current === displayLocation.pathname) return
+
+    displayedPathnameRef.current = displayLocation.pathname
+    onChangeRef.current?.(displayLocation)
+  }, [displayLocation])
 
   useGSAP(
     () => {

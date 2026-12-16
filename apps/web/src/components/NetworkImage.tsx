@@ -1,4 +1,5 @@
 import { useCallback, useState, type SyntheticEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { PLACEHOLDER_URL } from '../utils/imageUtils'
 
 type ImageState = 'loading' | 'loaded' | 'failed'
@@ -15,6 +16,7 @@ const initialState = (src: string | null | undefined): ImageState => {
 
 interface NetworkImageProps {
   src: string | null | undefined
+  /** Pass `""` when the image only repeats visible text nearby: its failed state is then hidden from assistive tech. */
   alt: string
   className?: string
   imgClassName?: string
@@ -28,6 +30,7 @@ const NetworkImage = ({
   imgClassName = '',
   onError,
 }: NetworkImageProps) => {
+  const { t } = useTranslation()
   const [imageState, setImageState] = useState<ImageState>(() =>
     initialState(src)
   )
@@ -65,13 +68,17 @@ const NetworkImage = ({
   return (
     <div className={`relative overflow-hidden bg-control ${className}`}>
       {imageState === 'loading' && (
-        <div className="absolute inset-0 animate-pulse bg-control-hover" />
+        <div className="absolute inset-0 animate-pulse bg-control-hover motion-reduce:animate-none" />
       )}
       {imageState === 'failed' ? (
         <div
           className="absolute inset-0"
-          role="img"
-          aria-label={`Image unavailable for ${alt}`}
+          {...(alt === ''
+            ? { 'aria-hidden': true }
+            : {
+                role: 'img',
+                'aria-label': t('a11y.imageUnavailableFor', { name: alt }),
+              })}
         >
           {PLACEHOLDER_URL ? (
             <img
@@ -90,7 +97,7 @@ const NetworkImage = ({
           alt={alt}
           onLoad={markLoaded}
           onError={handleError}
-          className={`w-full h-full object-cover transition-opacity duration-300 ${imageState === 'loaded' ? 'opacity-100' : 'opacity-0'} ${imgClassName}`}
+          className={`w-full h-full object-cover transition-opacity duration-300 motion-reduce:transition-none ${imageState === 'loaded' ? 'opacity-100' : 'opacity-0'} ${imgClassName}`}
         />
       )}
     </div>

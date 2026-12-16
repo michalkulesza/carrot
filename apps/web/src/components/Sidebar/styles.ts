@@ -8,5 +8,4 @@ export const getFadeClass = (folded: boolean) =>
 export const HOVER_WASH =
   'cursor-pointer transition-colors motion-reduce:transition-none hover:bg-sidebar-hover aria-disabled:cursor-default aria-disabled:hover:bg-transparent disabled:cursor-default disabled:hover:bg-transparent'
 
-export const FOCUS_RING =
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action'
+export { FOCUS_RING } from '../../utils/focusRing'

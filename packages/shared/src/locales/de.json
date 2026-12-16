@@ -392,6 +392,14 @@
     "shoppingList": "Einkaufsliste",
     "mealPlan": "Mahlzeitenplan"
   },
+  "a11y": {
+    "skipToContent": "Zum Hauptinhalt springen",
+    "sharedRecipePage": "Geteiltes Rezept",
+    "imageUnavailableFor": "Bild nicht verfügbar: {{name}}",
+    "alreadyPlanned": "Bereits geplant",
+    "opensInNewTab": "öffnet in einem neuen Tab",
+    "accountMenu": "Kontomenü für {{name}}"
+  },
   "nav": {
     "recipes": "Rezepte",
     "home": "Start",

@@ -12,6 +12,7 @@ import {
 } from '../../RecipeDetailModal/cookStart'
 import RouteMessage from '../RouteMessage'
 import { useHousehold } from '../../../context/HouseholdContext'
+import { usePageTitle } from '../../../hooks/usePageTitle'
 import { useRouteNavigation } from '../../../routing/RouteNavigationContext'
 import { isRecipeId, parseStep } from '../../../routing/routeState'
 import { getActiveAllergens } from '../../../pages/RecipesPage/helpers'
@@ -44,6 +45,8 @@ const RecipeRouteOverlay = ({
     isError,
     refetch,
   } = useRecipe(validId, activeHouseholdId ?? 'personal', initialRecipe)
+  // Name the page after the recipe while the overlay is open; the page title returns on close.
+  usePageTitle(isPresent ? recipe?.title : null)
   const rawStep = new URLSearchParams(location.search).get('step')
   const consumedStep = useRef<string | null>(null)
   const [stepRequest, setStepRequest] = useState<StepRequest | null>(null)

@@ -425,6 +425,14 @@
     "shoppingList": "Lista zakupów",
     "mealPlan": "Plan posiłków"
   },
+  "a11y": {
+    "skipToContent": "Przejdź do głównej treści",
+    "sharedRecipePage": "Udostępniony przepis",
+    "imageUnavailableFor": "Obraz niedostępny: {{name}}",
+    "alreadyPlanned": "Już zaplanowane",
+    "opensInNewTab": "otwiera się w nowej karcie",
+    "accountMenu": "Menu konta: {{name}}"
+  },
   "nav": {
     "recipes": "Przepisy",
     "home": "Start",

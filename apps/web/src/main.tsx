@@ -6,9 +6,11 @@ import App from './App'
 import ErrorBoundary from './components/ErrorBoundary'
 import { initAnalytics } from './lib/analytics'
 import { initSentry } from './lib/sentry'
+import { enforceAccessibleToastTiming } from './lib/toastTiming'
 
 initSentry()
 initAnalytics()
+enforceAccessibleToastTiming()
 
 if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {})

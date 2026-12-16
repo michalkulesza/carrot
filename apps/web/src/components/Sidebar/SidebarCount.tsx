@@ -13,7 +13,7 @@ const SidebarCount = ({
     return (
       <span
         aria-hidden="true"
-        className="ml-auto h-3 w-5 animate-pulse rounded bg-sidebar-hover"
+        className="ml-auto h-3 w-5 animate-pulse rounded bg-sidebar-hover motion-reduce:animate-none"
       />
     )
   }

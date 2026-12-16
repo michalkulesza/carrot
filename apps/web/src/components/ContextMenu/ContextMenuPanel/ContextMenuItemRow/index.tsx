@@ -37,6 +37,12 @@ const ContextMenuItemRow = ({
   )
 
   const hasSubmenu = !!action.items
+  const isCheckable = action.checked !== undefined
+  const role = !isCheckable
+    ? 'menuitem'
+    : action.selection === 'checkbox'
+      ? 'menuitemcheckbox'
+      : 'menuitemradio'
   const rich = !!action.subtitle || !!action.icon
   const tone = action.destructive ? 'text-menu-danger' : 'text-menu-ink'
   const iconTone = action.destructive ? 'text-menu-danger' : 'text-menu-muted'
@@ -101,7 +107,8 @@ const ContextMenuItemRow = ({
   return (
     <button
       type="button"
-      role="menuitem"
+      role={role}
+      aria-checked={isCheckable ? action.checked : undefined}
       data-item-id={action.id}
       data-checked={action.checked ? '' : undefined}
       disabled={action.disabled}

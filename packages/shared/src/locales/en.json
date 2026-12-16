@@ -392,6 +392,14 @@
     "shoppingList": "Shopping list",
     "mealPlan": "Meal plan"
   },
+  "a11y": {
+    "skipToContent": "Skip to main content",
+    "sharedRecipePage": "Shared recipe",
+    "imageUnavailableFor": "Image unavailable for {{name}}",
+    "alreadyPlanned": "Already planned",
+    "opensInNewTab": "opens in a new tab",
+    "accountMenu": "Account menu for {{name}}"
+  },
   "nav": {
     "recipes": "Recipes",
     "home": "Home",

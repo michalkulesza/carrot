@@ -14,6 +14,7 @@ import {
   type TimerEntry,
 } from '../context/TimerContext'
 import Modal from './AnimatedModal'
+import ModalTitle from './ModalTitle'
 
 interface InterruptedTimersListProps {
   timers: TimerEntry[]
@@ -87,7 +88,9 @@ const ResumeTimersModal = () => {
     <Modal isOpen={!!resumeInfo} onOpenChange={handleOpenChange}>
       <ModalContainer size="sm" className="!rounded-xl overflow-hidden">
         <ModalDialog>
-          <ModalHeader>{t('timers.running')}</ModalHeader>
+          <ModalHeader>
+            <ModalTitle>{t('timers.running')}</ModalTitle>
+          </ModalHeader>
           <ModalBody className="flex flex-col gap-4">
             {interrupted.length > 0 && (
               <InterruptedTimersList timers={interrupted} />

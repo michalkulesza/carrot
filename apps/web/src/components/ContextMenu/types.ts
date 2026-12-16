@@ -26,8 +26,16 @@ export interface ContextMenuAction {
   loading?: boolean
   destructive?: boolean
   disabled?: boolean
-  /** Shows the orange check on the right. */
+  /**
+   * Shows the orange check on the right. Any boolean (even `false`) makes the row a checkable
+   * menu item exposed with `aria-checked`: a radio by default, see `selection`.
+   */
   checked?: boolean
+  /**
+   * With `checked`: `'radio'` (default) for one-of-many menus (language, sort, units), `'checkbox'`
+   * for independent toggles (tags, filters). Sets `menuitemradio` or `menuitemcheckbox`.
+   */
+  selection?: 'radio' | 'checkbox'
   /** Muted value text on the right, e.g. "Metric". */
   trailing?: string
   /** Makes the row open a cascading submenu instead of running `onSelect`. */

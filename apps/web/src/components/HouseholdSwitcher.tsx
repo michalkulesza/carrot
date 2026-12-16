@@ -9,6 +9,8 @@ import { Check } from 'react-feather'
 import { useTranslation } from 'react-i18next'
 import { useHousehold } from '../context/HouseholdContext'
 import Modal from './AnimatedModal'
+import ModalTitle from './ModalTitle'
+import { FOCUS_RING } from '../utils/focusRing'
 
 interface HouseholdOption {
   id: string
@@ -31,20 +33,27 @@ const HouseholdOptionRow = ({
     onSelect(option.id)
   }, [onSelect, option.id])
 
-  const buttonClassName = `w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors ${
+  const buttonClassName = `w-full flex cursor-pointer items-center gap-3 px-3 py-2.5 rounded-xl text-left transition-colors motion-reduce:transition-none ${FOCUS_RING} ${
     active ? 'bg-control font-semibold' : 'hover:bg-surface-card'
   }`
 
   return (
     <li>
-      <button type="button" className={buttonClassName} onClick={handleClick}>
+      <button
+        type="button"
+        className={buttonClassName}
+        aria-current={active ? 'true' : undefined}
+        onClick={handleClick}
+      >
         <span
+          aria-hidden="true"
           className="w-4 h-4 rounded-full shrink-0 border border-line"
           style={{ backgroundColor: option.color ?? 'transparent' }}
         />
         <span className="text-sm">{option.name}</span>
         {active && (
           <Check
+            aria-hidden="true"
             size={16}
             strokeWidth={2.5}
             className="ml-auto text-action-ink shrink-0"
@@ -92,7 +101,7 @@ const HouseholdSwitcher = ({ isOpen, onClose }: HouseholdSwitcherProps) => {
       <ModalContainer size="sm" className="!rounded-xl overflow-hidden">
         <ModalDialog>
           <ModalHeader className="pb-2">
-            {t('households.switchContext')}
+            <ModalTitle>{t('households.switchContext')}</ModalTitle>
           </ModalHeader>
           <ModalBody className="px-2 pb-4">
             <ul className="flex flex-col gap-1">

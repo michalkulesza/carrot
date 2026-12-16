@@ -10,10 +10,9 @@ import NextMealCardSkeleton from './NextMealCardSkeleton'
 import NextMealCardLabel from './NextMealCardLabel'
 import { proxyUrl } from '../utils/imageUtils'
 import { useRouteNavigation } from '../routing/RouteNavigationContext'
+import { FOCUS_RING } from '../utils/focusRing'
 
 const REPEAT_GUARD_MS = 1000
-const FOCUS_RING =
-  'focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action'
 
 interface NextMealCardProps {
   compact?: boolean

@@ -47,7 +47,7 @@ const NavItem = ({
     className={getNavLinkClassName}
     aria-label={ariaLabel}
   >
-    <span className="relative">
+    <span aria-hidden="true" className="relative">
       {icon}
       <InvitationCountBadge
         count={badgeCount}
@@ -70,7 +70,7 @@ const AddRecipeButton = ({ onAddRecipe, label }: AddRecipeButtonProps) => (
       className="w-14 h-14 rounded-full bg-action text-action-foreground shadow-lg flex items-center justify-center text-2xl active:scale-95 transition-transform"
       aria-label={label}
     >
-      <Plus size={20} strokeWidth={2.5} />
+      <Plus aria-hidden="true" size={20} strokeWidth={2.5} />
     </button>
     <span className="text-xs text-ink-tertiary mt-1">{label}</span>
   </div>
@@ -87,7 +87,10 @@ const BottomNav = ({ onAddRecipe }: BottomNavProps) => {
       : undefined
 
   return (
-    <nav className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-surface-raised/95 backdrop-blur-md border-t border-divider pb-[env(safe-area-inset-bottom)]">
+    <nav
+      aria-label={t('nav.mainNavigation')}
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 bg-surface-raised/95 backdrop-blur-md border-t border-divider pb-[env(safe-area-inset-bottom)]"
+    >
       <div className="flex h-[calc(var(--bottom-nav-height)-1px)] items-end max-w-lg mx-auto">
         {!gated && (
           <>

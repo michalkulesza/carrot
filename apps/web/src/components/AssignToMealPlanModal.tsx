@@ -18,6 +18,8 @@ import {
   weekdayShortByIndex,
 } from '@carrot/shared/utils/dateUtils'
 import Modal from './AnimatedModal'
+import ModalTitle from './ModalTitle'
+import { FOCUS_RING } from '../utils/focusRing'
 
 interface AssignToMealPlanModalProps {
   isOpen: boolean
@@ -59,7 +61,7 @@ const chunk = <T,>(arr: T[], size: number): T[][] => {
 }
 
 const dayCellBaseClassName =
-  'w-9 h-9 rounded-full flex items-center justify-center text-sm transition-colors'
+  'relative w-9 h-9 rounded-full flex items-center justify-center text-sm transition-colors motion-reduce:transition-none'
 
 const getDayCellClassName = (
   isJustAssigned: boolean,
@@ -91,12 +93,12 @@ const MonthNavButton = ({
     type="button"
     onClick={onClick}
     aria-label={ariaLabel}
-    className="p-1.5 rounded-lg text-ink-secondary hover:bg-control transition-colors"
+    className={`cursor-pointer p-1.5 rounded-lg text-ink-secondary hover:bg-control transition-colors motion-reduce:transition-none ${FOCUS_RING}`}
   >
     {direction === 'prev' ? (
-      <ChevronLeft size={18} />
+      <ChevronLeft aria-hidden="true" size={18} />
     ) : (
-      <ChevronRight size={18} />
+      <ChevronRight aria-hidden="true" size={18} />
     )}
   </button>
 )
@@ -128,7 +130,8 @@ const CalendarDayCell = ({
       onClick={handlePress}
       disabled={disabled}
       aria-label={ariaLabel}
-      className="aspect-square flex items-center justify-center disabled:opacity-60"
+      aria-current={isToday ? 'date' : undefined}
+      className={`aspect-square flex cursor-pointer items-center justify-center rounded-full disabled:cursor-default disabled:opacity-60 ${FOCUS_RING}`}
     >
       <span
         className={getDayCellClassName(
@@ -137,7 +140,26 @@ const CalendarDayCell = ({
           isToday
         )}
       >
-        {isJustAssigned ? <Check size={16} /> : date.getDate()}
+        {isJustAssigned ? (
+          <Check aria-hidden="true" size={16} />
+        ) : (
+          date.getDate()
+        )}
+        {/* Glyphs beside the border colours, so the states are not colour-only. */}
+        {isAlreadyAssigned && (
+          <Check
+            aria-hidden="true"
+            size={10}
+            strokeWidth={3}
+            className="absolute -right-0.5 -top-0.5 rounded-full bg-surface-raised"
+          />
+        )}
+        {isToday && !isAlreadyAssigned && !isJustAssigned && (
+          <span
+            aria-hidden="true"
+            className="absolute bottom-1 size-1 rounded-full bg-action"
+          />
+        )}
       </span>
     </button>
   )
@@ -254,7 +276,11 @@ const AssignToMealPlanModal = ({
                 onClick={handlePrevMonth}
                 ariaLabel={t('mealPlan.prevMonth')}
               />
-              <span className="text-base font-semibold">
+              {/* The dialog is named by the action; the month is a live label so paging is heard. */}
+              <ModalTitle className="sr-only">
+                {t('mealPlan.addToMealPlan')}
+              </ModalTitle>
+              <span aria-live="polite" className="text-base font-semibold">
                 {formatMonthYear(visibleMonth, i18n.language)}
               </span>
               <MonthNavButton
@@ -286,7 +312,14 @@ const AssignToMealPlanModal = ({
                     const isJustAssigned = justAssigned === isoDate
                     const isAlreadyAssigned =
                       !isJustAssigned && assignedDates.has(isoDate)
-                    const ariaLabel = `${date.getDate()} ${formatMonthYear(date, i18n.language)}`
+                    // The label starts with the visible day number (WCAG 2.5.3).
+                    const ariaLabel = [
+                      `${date.getDate()} ${formatMonthYear(date, i18n.language)}`,
+                      isToday ? t('mealPlan.today') : null,
+                      isAlreadyAssigned ? t('a11y.alreadyPlanned') : null,
+                    ]
+                      .filter(Boolean)
+                      .join(', ')
 
                     return (
                       <CalendarDayCell

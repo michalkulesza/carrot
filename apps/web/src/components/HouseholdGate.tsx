@@ -15,6 +15,7 @@ import { acceptInvitation } from '../api/client'
 import { useAuth } from '../context/AuthContext'
 import { useHousehold } from '../context/HouseholdContext'
 import CreateHouseholdModal from '../pages/SettingsPage/CreateHouseholdModal'
+import { FIELD_FOCUS_RING } from '../utils/focusRing'
 
 gsap.registerPlugin(useGSAP)
 
@@ -31,6 +32,12 @@ const CODE_LABEL_IDLE_COLOR = { color: 'var(--color-ink-placeholder)' }
 const FLUID_GRADIENT =
   'radial-gradient(circle 200px at var(--gx1, 15%) var(--gy1, 25%), #f0a869 0%, transparent 70%),' +
   'radial-gradient(circle 220px at var(--gx2, 85%) var(--gy2, 75%), #d97a3a 0%, transparent 70%)'
+
+// The ambient highlight drift is decoration: it runs for a few seconds, then holds still
+// (WCAG 2.2.2), and not at all when the user prefers reduced motion.
+const DRIFT_SECONDS = 5
+const prefersReducedMotion = () =>
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // Builds (and returns) a timeline that morphs a box + its label between idle
 // and "active" (orange) states, with two slow, independently-drifting radial
@@ -54,34 +61,32 @@ const buildGlowTimeline = (
     })
     tl.to(box, { borderColor: 'var(--color-action)' }, 0)
     if (label) tl.to(label, CODE_LABEL_VALID_COLOR, 0)
-    tl.fromTo(
-      box,
-      { scale: 1 },
-      {
-        scale: 1.02,
-        duration: 0.18,
-        ease: 'power2.out',
-        yoyo: true,
-        repeat: 1,
-      },
-      0
-    )
-    gsap.to(box, {
-      '--gx1': '80%',
-      '--gy1': '70%',
-      duration: 7,
-      ease: 'sine.inOut',
-      yoyo: true,
-      repeat: -1,
-    })
-    gsap.to(box, {
-      '--gx2': '20%',
-      '--gy2': '20%',
-      duration: 9,
-      ease: 'sine.inOut',
-      yoyo: true,
-      repeat: -1,
-    })
+    if (!prefersReducedMotion()) {
+      tl.fromTo(
+        box,
+        { scale: 1 },
+        {
+          scale: 1.02,
+          duration: 0.18,
+          ease: 'power2.out',
+          yoyo: true,
+          repeat: 1,
+        },
+        0
+      )
+      gsap.to(box, {
+        '--gx1': '80%',
+        '--gy1': '70%',
+        duration: DRIFT_SECONDS,
+        ease: 'sine.inOut',
+      })
+      gsap.to(box, {
+        '--gx2': '20%',
+        '--gy2': '20%',
+        duration: DRIFT_SECONDS,
+        ease: 'sine.inOut',
+      })
+    }
   } else {
     tl.to(box, CODE_BOX_IDLE_COLORS, 0)
     if (label) tl.to(label, CODE_LABEL_IDLE_COLOR, 0)
@@ -265,7 +270,11 @@ const HouseholdGate = ({ children }: { children: ReactNode }) => {
                 setCode(e.target.value)
                 setJoinError(null)
               }}
-              className="flex-1 px-3 py-2 text-sm rounded-lg border border-input-border bg-surface-raised text-ink focus:outline-none focus:ring-2 focus:ring-action/30 font-mono tracking-widest uppercase"
+              aria-invalid={joinError ? true : undefined}
+              aria-describedby={
+                joinError ? 'gate-invite-code-error' : undefined
+              }
+              className={`flex-1 px-3 py-2 text-sm rounded-lg border border-input-border bg-surface-raised text-ink ${FIELD_FOCUS_RING} font-mono tracking-widest uppercase`}
             />
             <Button
               type="submit"
@@ -275,7 +284,15 @@ const HouseholdGate = ({ children }: { children: ReactNode }) => {
               {t('households.join')}
             </Button>
           </div>
-          {joinError && <p className="text-sm text-danger">{joinError}</p>}
+          {joinError && (
+            <p
+              id="gate-invite-code-error"
+              role="alert"
+              className="text-sm text-danger"
+            >
+              {joinError}
+            </p>
+          )}
         </form>
 
         <div className="flex items-center gap-2 text-xs text-ink-tertiary">

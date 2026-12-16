@@ -15,6 +15,7 @@ import {
 import ContextMenu from './ContextMenu'
 import type { ContextMenuEntry } from './ContextMenu/types'
 import { useMenuTrigger } from './ContextMenu/useMenuTrigger'
+import { FOCUS_RING } from '../utils/focusRing'
 
 type EditableGroup = Exclude<TaxonomyGroup, 'time'>
 
@@ -47,10 +48,11 @@ const TaxonomyPill = ({ entry, onRemove }: TaxonomyPillProps) => {
         <button
           type="button"
           onClick={handleRemove}
-          className="ml-0.5 leading-none text-action-ink hover:text-action-tint-ink transition-colors"
+          // The ::before widens the hit area to 24px (WCAG 2.5.8) without changing the pill's size.
+          className={`relative ml-0.5 cursor-pointer rounded-sm leading-none text-action-ink hover:text-action-tint-ink transition-colors motion-reduce:transition-none before:absolute before:-inset-x-2 before:-inset-y-1 before:content-[''] ${FOCUS_RING}`}
           aria-label={t('tags.removeTag', { name: label })}
         >
-          ×
+          <span aria-hidden="true">×</span>
         </button>
       )}
     </span>
@@ -89,6 +91,7 @@ const TaxonomyRow = ({ taxonomy, onChange }: TaxonomyRowProps) => {
             id: `${group}:${slug}`,
             label: taxonomyLabel(t, group, slug),
             checked: selected.includes(slug),
+            selection: 'checkbox' as const,
             keepOpen: true,
             onSelect: () => handleToggle(group, slug),
           })),
@@ -117,10 +120,10 @@ const TaxonomyRow = ({ taxonomy, onChange }: TaxonomyRowProps) => {
           <button
             type="button"
             {...triggerProps}
-            className="inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full bg-control-hover text-xs font-bold text-ink-secondary transition-colors hover:bg-control hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action motion-reduce:transition-none"
+            className="relative inline-flex h-5 w-5 cursor-pointer items-center justify-center rounded-full bg-control-hover text-xs font-bold text-ink-secondary transition-colors before:absolute before:-inset-0.5 before:content-[''] hover:bg-control hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action motion-reduce:transition-none"
             aria-label={t('taxonomy.editTags')}
           >
-            +
+            <span aria-hidden="true">+</span>
           </button>
           {editorOpen && anchor && (
             <ContextMenu

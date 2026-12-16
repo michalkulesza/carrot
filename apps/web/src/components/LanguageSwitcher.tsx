@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import {
   LOCALE_NATIVE_NAMES,
   SUPPORTED_LOCALES,
+  resolveSupportedLocale,
 } from '@carrot/shared/supportedLocales'
 import ContextMenu, { CONTEXT_MENU_TRIGGER_ATTRIBUTE } from './ContextMenu'
 import { toAnchor } from './ContextMenu/helpers'
@@ -21,17 +22,19 @@ const LanguageSwitcher = () => {
   }, [])
   const close = useCallback(() => setAnchor(null), [])
 
+  const activeLocale = resolveSupportedLocale(i18n.language)
   const items = useMemo<ContextMenuEntry[]>(
     () =>
       SUPPORTED_LOCALES.map((code) => ({
         id: code,
         label: LOCALE_NATIVE_NAMES[code],
-        checked: i18n.language === code,
+        // "pt-BR" in storage still means Portuguese is the active choice.
+        checked: activeLocale === code,
         onSelect: () => {
           i18n.changeLanguage(code)
         },
       })),
-    [i18n]
+    [i18n, activeLocale]
   )
 
   return (
@@ -45,7 +48,7 @@ const LanguageSwitcher = () => {
         className="cursor-pointer p-2 rounded-full text-ink-secondary hover:bg-control hover:text-ink focus-visible:outline-2 focus-visible:outline-action transition-colors"
         aria-label={t('auth.chooseLanguage')}
       >
-        <Globe size={18} />
+        <Globe aria-hidden="true" size={18} />
       </button>
       {anchor && (
         <ContextMenu

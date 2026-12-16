@@ -15,6 +15,7 @@ import {
   parseDurationSeconds,
   type DurationMatch,
 } from '@carrot/shared/utils/timerUtils'
+import i18n from '../i18n'
 
 export {
   formatCountdown,
@@ -129,16 +130,21 @@ const fireTimerDone = (t: TimerEntry) => {
   const truncatedStepText =
     t.stepText.length > 80 ? `${t.stepText.slice(0, 77)}…` : t.stepText
   const url = `/recipe/${t.recipeId}?step=${t.componentIndex}-${t.stepIndex}`
-  showNotif(`✓ Done — ${t.recipeTitle}`, truncatedStepText, `timer-${t.id}`, {
-    renotify: true,
-    data: { url },
-  })
+  showNotif(
+    `✓ ${i18n.t('timers.doneShort')} — ${t.recipeTitle}`,
+    truncatedStepText,
+    `timer-${t.id}`,
+    { renotify: true, data: { url } }
+  )
 }
 
 const fireTimerStart = (t: TimerEntry) => {
   showNotif(
     `⏱ ${t.recipeTitle}`,
-    `Step ${t.stepIndex + 1} · ${formatDurationLabel(t.totalSeconds)}`,
+    i18n.t('timers.doneBody', {
+      step: t.stepIndex + 1,
+      duration: formatDurationLabel(t.totalSeconds),
+    }),
     `timer-${t.id}`,
     { silent: true }
   )

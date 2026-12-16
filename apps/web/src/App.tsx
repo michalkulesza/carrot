@@ -18,6 +18,8 @@ import PublicRecipePage from './pages/PublicRecipePage'
 import PublicSidebar from './components/PublicSidebar'
 import GetAppScreen from './components/GetAppScreen'
 import { TimerProvider } from './context/TimerContext'
+import DocumentTitle from './components/DocumentTitle'
+import LiveAnnouncer from './components/LiveAnnouncer'
 
 const queryClient = new QueryClient()
 
@@ -48,6 +50,8 @@ const App = () => (
       <BrowserRouter>
         <ThemeProvider>
           <ToastProvider placement="bottom" className="z-toast" />
+          <LiveAnnouncer />
+          <DocumentTitle />
           <GetAppScreen />
           <CookingModeProvider>
             <AuthProvider>

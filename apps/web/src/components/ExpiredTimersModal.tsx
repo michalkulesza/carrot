@@ -15,6 +15,7 @@ import {
 } from '../context/TimerContext'
 import { useRouteNavigation } from '../routing/RouteNavigationContext'
 import Modal from './AnimatedModal'
+import ModalTitle from './ModalTitle'
 
 interface ExpiredTimerItemProps {
   timer: TimerEntry
@@ -31,7 +32,10 @@ const ExpiredTimerItem = ({ timer, onGoToStep }: ExpiredTimerItemProps) => {
   return (
     <div className="flex flex-col gap-2 rounded-xl bg-surface-card p-3">
       <div className="flex items-start gap-2.5">
-        <span className="shrink-0 w-6 h-6 rounded-full bg-success-tint text-success-ink flex items-center justify-center text-xs font-bold mt-0.5">
+        <span
+          aria-hidden="true"
+          className="shrink-0 w-6 h-6 rounded-full bg-success-tint text-success-ink flex items-center justify-center text-xs font-bold mt-0.5"
+        >
           ✓
         </span>
         <div className="min-w-0">
@@ -93,7 +97,9 @@ const ExpiredTimersModal = () => {
       >
         <ModalDialog className="max-h-[calc(100dvh-2rem)] sm:max-h-[600px]">
           <ModalHeader>
-            {t('timers.timerDone', { count: expiredQueue.length })}
+            <ModalTitle>
+              {t('timers.timerDone', { count: expiredQueue.length })}
+            </ModalTitle>
           </ModalHeader>
           <ModalBody className="flex flex-col gap-3">
             {expiredQueue.map((timer) => (

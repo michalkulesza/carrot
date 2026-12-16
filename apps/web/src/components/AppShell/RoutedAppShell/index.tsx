@@ -1,6 +1,12 @@
-import { useEffect, useRef } from 'react'
+import { useCallback, useEffect, useRef } from 'react'
 import { AnimatePresence } from 'framer-motion'
-import { Navigate, Route, useLocation, useNavigate } from 'react-router-dom'
+import {
+  Navigate,
+  Route,
+  useLocation,
+  useNavigate,
+  type Location,
+} from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from '@heroui/react'
 import { useTranslation } from 'react-i18next'
@@ -19,6 +25,8 @@ import AddRecipeModal from '../../AddRecipeModal'
 import ResumeTimersModal from '../../ResumeTimersModal'
 import ExpiredTimersModal from '../../ExpiredTimersModal'
 import HouseholdGate from '../../HouseholdGate'
+import SkipLink from '../../SkipLink'
+import { focusMain, MAIN_ID } from '../../../utils/mainLandmark'
 import AddRecipeFab from '../AddRecipeFab'
 import PublicRecipeOverlay from '../PublicRecipeOverlay'
 import RecipeRouteOverlay from '../RecipeRouteOverlay'
@@ -29,10 +37,8 @@ import MealPlanPage from '../../../pages/MealPlanPage'
 import ShoppingListPage from '../../../pages/ShoppingListPage'
 import SettingsPage from '../../../pages/SettingsPage'
 import { useHousehold } from '../../../context/HouseholdContext'
-import {
-  getRoutedBackground,
-  useRouteNavigation,
-} from '../../../routing/RouteNavigationContext'
+import { useRouteNavigation } from '../../../routing/RouteNavigationContext'
+import { getContentLocation } from '../../../routing/contentLocation'
 import {
   addRecipePath,
   isRecipeId,
@@ -43,6 +49,9 @@ import {
   parseStep,
 } from '../../../routing/routeState'
 import { getAllergenRecheckStatus } from '../../../api/client'
+
+/** First path segment: `/settings/allergies` and `/settings` are the same section. */
+const getSection = (pathname: string) => pathname.split('/')[1] ?? ''
 
 interface RoutedAppShellProps {
   recipes: RecipeOut[]
@@ -128,18 +137,21 @@ const RoutedAppShell = ({
     }
   }, [activeHouseholdId, allergenRecheckStatus, qc, t])
   const { openAddRecipe, closeOverlay, openRecipe } = useRouteNavigation()
-  const background = getRoutedBackground(location)
-  const contentLocation =
-    background ??
-    (location.pathname.startsWith('/recipe/')
-      ? {
-          ...location,
-          pathname: RECIPES_PATH,
-          search: '',
-          hash: '',
-          state: null,
-        }
-      : location)
+  const contentLocation = getContentLocation(location)
+  const sectionRef = useRef(getSection(contentLocation.pathname))
+  // After the page changed: send focus to <main> when the section changed, or when the click
+  // that caused it unmounted the focused element. Overlays do not change contentLocation, so
+  // opening or closing one never lands here, and a focused dialog is never disturbed.
+  const handleDisplayedPathnameChange = useCallback((displayed: Location) => {
+    const section = getSection(displayed.pathname)
+    const sectionChanged = section !== sectionRef.current
+    sectionRef.current = section
+    const active = document.activeElement
+    if (active?.closest('[role="dialog"], [role="alertdialog"]')) return
+
+    const focusLost = !active || active === document.body || !active.isConnected
+    if (sectionChanged || focusLost) focusMain()
+  }, [])
   const isHome = contentLocation.pathname === '/'
   const isAddRoute = location.pathname === '/recipe/new'
   const isRecipeRoute = location.pathname.startsWith('/recipe/') && !isAddRoute
@@ -200,6 +212,7 @@ const RoutedAppShell = ({
 
   return (
     <div className="min-h-screen bg-background">
+      <SkipLink />
       <div className="md:max-w-screen-2xl md:mx-auto md:flex md:min-h-screen">
         <RegionErrorBoundary
           region="sidebar"
@@ -220,8 +233,16 @@ const RoutedAppShell = ({
             }}
           />
         </RegionErrorBoundary>
-        <div className="flex-1 min-w-0 pb-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom))] md:pb-0">
-          <PageTransition location={contentLocation}>
+        {/* The page's only <main>. It sits outside PageTransition so it stays mounted (one landmark, stable focus target) while pages cross-fade. */}
+        <main
+          id={MAIN_ID}
+          tabIndex={-1}
+          className="flex-1 min-w-0 pb-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom))] outline-none md:pb-0"
+        >
+          <PageTransition
+            location={contentLocation}
+            onDisplayedPathnameChange={handleDisplayedPathnameChange}
+          >
             {(displayLocation) =>
               displayLocation.pathname.startsWith('/r/') ? (
                 <>
@@ -293,7 +314,7 @@ const RoutedAppShell = ({
               )
             }
           </PageTransition>
-        </div>
+        </main>
       </div>
       <BottomNav onAddRecipe={() => openAddRecipe()} />
       {contentLocation.pathname !== RECIPES_PATH && (

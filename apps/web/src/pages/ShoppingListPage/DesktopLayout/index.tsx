@@ -108,9 +108,8 @@ const DesktopLayout = () => {
         onClearAll={clearAll}
       />
       <div className="flex items-start gap-6">
-        <main className="flex min-w-0 flex-1 flex-col gap-4">
-          {renderMain()}
-        </main>
+        {/* A div, not <main>: the app shell already provides the page's single <main>. */}
+        <div className="flex min-w-0 flex-1 flex-col gap-4">{renderMain()}</div>
         <aside className="flex w-rail shrink-0 flex-col gap-4">
           <MealsCard
             entries={meals.entries}

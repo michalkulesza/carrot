@@ -6,6 +6,7 @@ import {
   MENU_WIDTH,
   isOwnTrigger,
 } from './helpers'
+import { focusLayers } from '../../utils/focusLayers'
 import { registerOpenMenu } from './openMenuRegistry'
 import type {
   ContextMenuAction,
@@ -97,7 +98,12 @@ const ContextMenu = ({
     const handleKeyDown = (e: KeyboardEvent) => {
       if (e.key !== 'Escape' && e.key !== 'Tab') return
 
-      if (e.key === 'Escape') e.preventDefault()
+      // Capture phase: stopping Escape here keeps it from also closing a dialog the menu was
+      // opened from (React Aria's modal listens through the React tree, portals included).
+      if (e.key === 'Escape') {
+        e.preventDefault()
+        e.stopPropagation()
+      }
       close(true)
     }
     const handleScroll = (e: Event) => {
@@ -105,6 +111,8 @@ const ContextMenu = ({
     }
     const handleDismiss = () => close(false)
     const unregister = registerOpenMenu(handleDismiss)
+    // Registered so overlays beneath know a menu is on top and leave Escape and Tab alone.
+    const layer = focusLayers.push(false)
 
     document.addEventListener('pointerdown', handlePointerDown, true)
     document.addEventListener('contextmenu', handlePointerDown, true)
@@ -115,6 +123,7 @@ const ContextMenu = ({
 
     return () => {
       unregister()
+      focusLayers.remove(layer)
       document.removeEventListener('pointerdown', handlePointerDown, true)
       document.removeEventListener('contextmenu', handlePointerDown, true)
       document.removeEventListener('keydown', handleKeyDown, true)

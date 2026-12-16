@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { ChevronDown } from 'react-feather'
 import { useTranslation } from 'react-i18next'
 import HouseholdSwitcher from './HouseholdSwitcher'
+import { FOCUS_RING } from '../utils/focusRing'
 import { useHousehold } from '../context/HouseholdContext'
 
 interface PageHeaderProps {
@@ -37,24 +38,28 @@ const PageHeader = ({ title, action, searchSlot }: PageHeaderProps) => {
   return (
     <header className={headerClassName} style={headerStyle}>
       <div className="flex items-center justify-between px-4 md:px-6 h-14 max-w-lg mx-auto md:max-w-none md:mx-0">
-        <button
-          type="button"
-          className="flex-1 min-w-0 text-left md:hidden"
-          onClick={handleOpenSwitcher}
-        >
+        {/* The h1 is a sibling of the button (a button's children are presentational, which
+            would erase the heading). The button's ::after stretches over the title so the
+            whole block still opens the switcher on tap. */}
+        <div className="relative flex-1 min-w-0 text-left md:hidden">
           <h1 className="text-xl font-bold leading-tight truncate">{title}</h1>
-          <p
-            className="text-[11px] font-semibold uppercase tracking-wide leading-tight flex items-center gap-0.5"
+          <button
+            type="button"
+            aria-haspopup="dialog"
+            aria-label={`${t('households.switchContext')}: ${householdName}`}
+            className={`flex max-w-full cursor-pointer items-center gap-0.5 rounded-sm text-[11px] font-semibold uppercase tracking-wide leading-tight after:absolute after:inset-0 after:content-[''] ${FOCUS_RING}`}
             style={{ color: bandColor ?? undefined }}
+            onClick={handleOpenSwitcher}
           >
             <span className="truncate">{householdName}</span>
             <ChevronDown
+              aria-hidden="true"
               size={12}
               strokeWidth={2.5}
               className="shrink-0 opacity-60"
             />
-          </p>
-        </button>
+          </button>
+        </div>
         <h1 className="hidden md:block text-xl font-bold leading-tight truncate shrink-0">
           {title}
         </h1>
