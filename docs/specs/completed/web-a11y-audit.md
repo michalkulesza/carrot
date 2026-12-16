@@ -15,7 +15,9 @@ Accepted exceptions:
 - Aisle dots and decorative dividers stay below 3:1. They carry no information on their own.
 - After cook mode closes, focus goes to the recipe dialog, not the Cook button.
 
-Still needs a person: NVDA / VoiceOver / TalkBack, Safari and iOS, 400% zoom, contrast of text over real photos, and flows against a real backend.
+Confirmed by the user on 2026-12-16: VoiceOver on iPhone, and the mobile welcome screen Privacy Policy link.
+
+Not checked: NVDA, TalkBack, 400% zoom, and contrast of text over real photos.
 
 ## How it was checked
 

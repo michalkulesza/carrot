@@ -1,6 +1,6 @@
 # Web accessibility fixes: implementation plan
 
-Source of findings: `docs/specs/web-a11y-audit.md` (finding ids below refer to it). Branch `web-redesign`, `apps/web` only, plus locale files in `packages/shared/src/locales`.
+Source of findings: `docs/specs/completed/web-a11y-audit.md` (finding ids below refer to it). Branch `web-redesign`, `apps/web` only, plus locale files in `packages/shared/src/locales`.
 
 Scope: every open finding, Level A, AA and best practice. S8 (contrast) is done in `e5f7d31b`. `docs/specs/web-review-fixes.md` and `docs/specs/web-token-review.md` are separate work.
 
@@ -68,4 +68,4 @@ Each fixes every A, AA and best-practice finding that names its files, plus the 
 - [x] Phase 1
 - [x] Phase 2: recipe, library, account, planning
 - [x] Phase 3: automated and browser checks
-- [ ] Manual check by a person (list in the audit), then move both files to `completed/`
+- [x] Manual check by the user (VoiceOver on iPhone)
