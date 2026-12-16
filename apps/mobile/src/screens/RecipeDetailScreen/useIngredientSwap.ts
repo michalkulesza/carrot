@@ -16,6 +16,7 @@ import {
 } from '@carrot/shared/utils/ingredientSubstitution'
 import { upsertRecipe } from '@carrot/shared/utils/recipeCache'
 import { lightHaptic } from '../../components/ui/haptics'
+import { useAiConsentGuard } from '../../hooks/useAiConsentGuard'
 import type { IngredientSwapActions, IngredientSwapState } from './IngredientSwapContext'
 import { buildRecipeSaveRequest, type IngredientEntry } from './helpers'
 import {
@@ -63,6 +64,7 @@ export const useIngredientSwap = ({
   const api = useApiClient()
   const qc = useQueryClient()
   const reduceMotion = useReducedMotion()
+  const { ensureAiConsent } = useAiConsentGuard()
   const [basePlan, setBasePlan] = useState<SwapPlan | null>(null)
   const openedAtRef = useRef(0)
   const [rewrites, setRewrites] = useState<ReadonlyMap<string, SwapRewrite>>(NO_REWRITES)
@@ -223,12 +225,14 @@ export const useIngredientSwap = ({
     const { entries, activeAllergens } = latestRef.current
     const entry = entries.find((item) => item.key === key)
     if (pendingRef.current || !entry || !isSwappableEntry(entry, activeAllergens)) return
+    // Opening the sheet starts substitute requests to the AI, so it needs consent first.
+    if (!ensureAiConsent()) return
 
     lightHaptic()
     openedAtRef.current = Date.now()
     setBasePlan(buildSwapPlan(entry, entries, activeAllergens))
     analytics.track('allergen_swap_opened', {})
-  }, [])
+  }, [ensureAiConsent])
 
   const handleDismissSheet = useCallback(() => setBasePlan(null), [])
 
@@ -242,7 +246,7 @@ export const useIngredientSwap = ({
 
   const handleRetrySubstitute = useCallback(() => {
     const { plan } = latestRef.current
-    if (!plan) return
+    if (!plan || !ensureAiConsent()) return
 
     const items = [plan.target, ...plan.others]
     openedAtRef.current = Date.now()
@@ -251,7 +255,7 @@ export const useIngredientSwap = ({
       const key = substituteQueryKey(recipeId, item.oldIngredient, plan.allergens)
       if (qc.getQueryState(key)?.status === 'error') void qc.refetchQueries({ queryKey: key, exact: true })
     })
-  }, [qc, recipeId])
+  }, [qc, recipeId, ensureAiConsent])
 
   const handleConfirmSwap = useCallback(
     async (everywhere: boolean) => {

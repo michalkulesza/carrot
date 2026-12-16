@@ -28,6 +28,7 @@ from api.models import (
     import_progress_sequence,
 )
 from api.routes.context import get_active_household_id
+from api.services import ai_consent
 from api.services.extraction_v2.production import is_html_source
 from api.showcase_limits import IMPORT_BUCKET, enforce_for_user, showcase_quota
 from api.users import User, current_active_user
@@ -204,6 +205,8 @@ async def enqueue_import_job(
         response.status_code = 200
         return _job_out(existing, await _creator_name(session, existing.user_id))
 
+    if not await ai_consent.user_allows_ai(session, user.id, request):
+        raise HTTPException(status_code=403, detail=ai_consent.AI_CONSENT_REQUIRED)
     active_count = await session.scalar(
         select(func.count()).select_from(ImportJob).where(
             ImportJob.user_id == user.id,
@@ -331,7 +334,7 @@ async def _action_job(job_id: uuid.UUID, user: User, session: AsyncSession) -> I
     return job
 
 
-@router.post("/jobs/{job_id}/retry", response_model=ImportJobOut, dependencies=[Depends(showcase_quota(IMPORT_BUCKET))])
+@router.post("/jobs/{job_id}/retry", response_model=ImportJobOut, dependencies=[Depends(ai_consent.require_ai_consent), Depends(showcase_quota(IMPORT_BUCKET))])
 async def retry_import_job(job_id: uuid.UUID, user: User = Depends(current_active_user), session: AsyncSession = Depends(get_async_session)) -> ImportJobOut:
     job = await _action_job(job_id, user, session)
     if job.status != ImportJobStatus.FAILED or not job.input:
@@ -349,7 +352,7 @@ async def retry_import_job(job_id: uuid.UUID, user: User = Depends(current_activ
     return _job_out(job, await _creator_name(session, job.user_id))
 
 
-@router.post("/jobs/{job_id}/import-anyway", response_model=ImportJobOut, dependencies=[Depends(showcase_quota(IMPORT_BUCKET))])
+@router.post("/jobs/{job_id}/import-anyway", response_model=ImportJobOut, dependencies=[Depends(ai_consent.require_ai_consent), Depends(showcase_quota(IMPORT_BUCKET))])
 async def import_anyway(job_id: uuid.UUID, user: User = Depends(current_active_user), session: AsyncSession = Depends(get_async_session)) -> ImportJobOut:
     job = await _action_job(job_id, user, session)
     if job.status != ImportJobStatus.FAILED or job.failure_code != ImportFailureCode.DUPLICATE_RECIPE or not job.input:
@@ -369,7 +372,7 @@ async def import_anyway(job_id: uuid.UUID, user: User = Depends(current_active_u
     return _job_out(job, await _creator_name(session, job.user_id))
 
 
-@router.post("/jobs/{job_id}/captured-html", response_model=ImportJobOut, dependencies=[Depends(showcase_quota(IMPORT_BUCKET))])
+@router.post("/jobs/{job_id}/captured-html", response_model=ImportJobOut, dependencies=[Depends(ai_consent.require_ai_consent), Depends(showcase_quota(IMPORT_BUCKET))])
 async def submit_captured_html(
     job_id: uuid.UUID,
     body: CapturedHtmlSubmit,

@@ -7,6 +7,7 @@ import type { ImportJob } from '@carrot/shared/types'
 import { isOptimisticJobId } from '@carrot/shared/utils/optimisticImportJob'
 import { menuIcons, ROW_MENU, useContextMenu, type ContextMenuAnchor, type ContextMenuItem } from '../../components/ContextMenu'
 import { deviceCaptureStore, useDeviceCaptureState } from '../../components/DeviceHtmlCapture/store'
+import { useAiConsentGuard } from '../../hooks/useAiConsentGuard'
 import { dismissPresentedByCollapseId } from '../../lib/presentedNotifications'
 import { isDuplicateJob } from './helpers'
 
@@ -36,6 +37,7 @@ const clearAfter = async (action: Promise<unknown>, jobId: string) => {
 export const useImportJobActions = (job: ImportJob, actions: ImportJobActions) => {
   const { t } = useTranslation()
   const { openMenu } = useContextMenu()
+  const { ensureAiConsent } = useAiConsentGuard()
   const { capturingJobId } = useDeviceCaptureState()
   const actionInProgress = useRef(false)
   const sourceUrlOpening = useRef(false)
@@ -63,9 +65,11 @@ export const useImportJobActions = (job: ImportJob, actions: ImportJobActions) =
   }, [])
 
   const handleRetry = useCallback(() => {
+    if (!ensureAiConsent()) return Promise.resolve()
+
     deviceCaptureStore.reset(job.id)
     return handleAction(() => clearAfter(retry(job.id), job.id))
-  }, [handleAction, job.id, retry])
+  }, [ensureAiConsent, handleAction, job.id, retry])
 
   const handleCancel = useCallback(
     () => handleAction(() => clearAfter(cancel(job.id), job.id)),
@@ -77,10 +81,11 @@ export const useImportJobActions = (job: ImportJob, actions: ImportJobActions) =
     [dismiss, handleAction, job.id],
   )
 
-  const handleImportAnyway = useCallback(
-    () => handleAction(() => clearAfter(importAnyway(job.id), job.id)),
-    [handleAction, importAnyway, job.id],
-  )
+  const handleImportAnyway = useCallback(() => {
+    if (!ensureAiConsent()) return Promise.resolve()
+
+    return handleAction(() => clearAfter(importAnyway(job.id), job.id))
+  }, [ensureAiConsent, handleAction, importAnyway, job.id])
 
   const handleGoToRecipe = useCallback(() => {
     if (job.duplicate_recipe_id) onGoToRecipe(job.duplicate_recipe_id)

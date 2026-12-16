@@ -162,7 +162,7 @@ async def test_audience_of_many_recipes_costs_one_query_pair_per_link_level(worl
 
 
 def _stored_recipe(**overrides):
-    values = dict(id=uuid4(), allergens_complete=False, allergen_status="unknown", components=[])
+    values = dict(id=uuid4(), author_id=None, allergens_complete=False, allergen_status="unknown", components=[])
     return SimpleNamespace(**{**values, **overrides})
 
 
@@ -585,7 +585,7 @@ async def test_worker_sends_only_stale_lines_and_keeps_current_flags(monkeypatch
         ["1 cup milk", "2 slices wheat bread"],
         [_checked_flag("1 cup milk", ["milk", "lactose"]), dict(EMPTY_FLAG)],
     )]
-    recipe = SimpleNamespace(components=components, allergen_status="checking", allergens_complete=False, source_url=None)
+    recipe = SimpleNamespace(author_id=None, components=components, allergen_status="checking", allergens_complete=False, source_url=None)
     job = _job()
     publish = _worker_sessions(monkeypatch, recipe, job)
     analyze = AsyncMock(return_value=_flags(["gluten"]))
@@ -606,7 +606,7 @@ async def test_worker_sends_only_stale_lines_and_keeps_current_flags(monkeypatch
 
 @pytest.mark.asyncio
 async def test_worker_makes_no_gemini_call_when_every_line_is_current(monkeypatch) -> None:
-    recipe = SimpleNamespace(components=[_component(["1 cup milk"])], allergen_status="unknown", allergens_complete=True, source_url=None)
+    recipe = SimpleNamespace(author_id=None, components=[_component(["1 cup milk"])], allergen_status="unknown", allergens_complete=True, source_url=None)
     _worker_sessions(monkeypatch, recipe, _job())
     analyze = AsyncMock()
     monkeypatch.setattr(allergen_rechecks.gemini_svc, "analyze_allergens", analyze)
@@ -619,7 +619,7 @@ async def test_worker_makes_no_gemini_call_when_every_line_is_current(monkeypatc
 
 @pytest.mark.asyncio
 async def test_worker_keeps_results_when_a_newer_request_arrived_mid_check(monkeypatch) -> None:
-    recipe = SimpleNamespace(components=[_component(["1 cup milk"], [dict(EMPTY_FLAG)])], allergen_status="checking", allergens_complete=False, source_url=None)
+    recipe = SimpleNamespace(author_id=None, components=[_component(["1 cup milk"], [dict(EMPTY_FLAG)])], allergen_status="checking", allergens_complete=False, source_url=None)
     job = _job()
     job.revision = 2
     publish = _worker_sessions(monkeypatch, recipe, job)
@@ -634,7 +634,7 @@ async def test_worker_keeps_results_when_a_newer_request_arrived_mid_check(monke
 
 @pytest.mark.asyncio
 async def test_worker_skips_a_line_edited_while_the_check_ran_and_requeues(monkeypatch) -> None:
-    recipe = SimpleNamespace(
+    recipe = SimpleNamespace(author_id=None,
         components=[_component(["1 cup milk", "1 egg"], [dict(EMPTY_FLAG), dict(EMPTY_FLAG)])],
         allergen_status="checking", allergens_complete=False, source_url=None,
     )
@@ -659,7 +659,7 @@ async def test_worker_skips_a_line_edited_while_the_check_ran_and_requeues(monke
 
 @pytest.mark.asyncio
 async def test_worker_ignores_an_amount_only_edit_made_while_the_check_ran(monkeypatch) -> None:
-    recipe = SimpleNamespace(
+    recipe = SimpleNamespace(author_id=None,
         components=[_component(["1 cup milk"], [dict(EMPTY_FLAG)])],
         allergen_status="checking", allergens_complete=False, source_url=None,
     )
@@ -681,7 +681,7 @@ async def test_worker_ignores_an_amount_only_edit_made_while_the_check_ran(monke
 @pytest.mark.asyncio
 @pytest.mark.parametrize("attempts, delay", [(0, timedelta(seconds=30)), (1, timedelta(minutes=2))])
 async def test_worker_retries_a_failed_check_with_backoff(monkeypatch, attempts, delay) -> None:
-    recipe = SimpleNamespace(components=[_component(["1 cup milk"], [dict(EMPTY_FLAG)])], allergen_status="checking", allergens_complete=False, source_url=None)
+    recipe = SimpleNamespace(author_id=None, components=[_component(["1 cup milk"], [dict(EMPTY_FLAG)])], allergen_status="checking", allergens_complete=False, source_url=None)
     job = _job()
     job.attempts = attempts
     publish = _worker_sessions(monkeypatch, recipe, job)
@@ -700,7 +700,7 @@ async def test_worker_retries_a_failed_check_with_backoff(monkeypatch, attempts,
 
 @pytest.mark.asyncio
 async def test_worker_marks_the_recipe_uncertain_after_the_third_failure(monkeypatch) -> None:
-    recipe = SimpleNamespace(components=[_component(["1 cup milk"], [dict(EMPTY_FLAG)])], allergen_status="checking", allergens_complete=False, source_url=None)
+    recipe = SimpleNamespace(author_id=None, components=[_component(["1 cup milk"], [dict(EMPTY_FLAG)])], allergen_status="checking", allergens_complete=False, source_url=None)
     job = _job()
     job.attempts = allergen_rechecks.MAX_ATTEMPTS - 1
     publish = _worker_sessions(monkeypatch, recipe, job)
@@ -716,7 +716,7 @@ async def test_worker_marks_the_recipe_uncertain_after_the_third_failure(monkeyp
 
 @pytest.mark.asyncio
 async def test_worker_propagates_a_changed_summary_to_parents(monkeypatch) -> None:
-    recipe = SimpleNamespace(components=[_component(["1 cup milk"], [dict(EMPTY_FLAG)])], allergen_status="analyzed", allergens_complete=False, source_url=None)
+    recipe = SimpleNamespace(author_id=None, components=[_component(["1 cup milk"], [dict(EMPTY_FLAG)])], allergen_status="analyzed", allergens_complete=False, source_url=None)
     _worker_sessions(monkeypatch, recipe, _job())
     parent_id = uuid4()
     monkeypatch.setattr(linked_recipes, "parent_recipe_ids", AsyncMock(return_value=[parent_id]))

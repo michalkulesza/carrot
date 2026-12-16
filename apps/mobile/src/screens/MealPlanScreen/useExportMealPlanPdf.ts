@@ -2,7 +2,7 @@ import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import * as Sharing from 'expo-sharing'
 import { File, Paths } from 'expo-file-system'
-import { getToken } from '../../api/client'
+import { AI_CONSENT_HEADERS, getToken } from '../../api/client'
 
 export const useExportMealPlanPdf = (currentMonth: string) => {
   const { t } = useTranslation()
@@ -14,7 +14,9 @@ export const useExportMealPlanPdf = (currentMonth: string) => {
     try {
       const baseUrl = (process.env.EXPO_PUBLIC_API_URL as string | undefined) ?? ''
       const token = getToken()
-      const headers: Record<string, string> = token ? { Authorization: `Bearer ${token}` } : {}
+      const headers: Record<string, string> = token
+        ? { ...AI_CONSENT_HEADERS, Authorization: `Bearer ${token}` }
+        : AI_CONSENT_HEADERS
       const res = await fetch(`${baseUrl}/api/export/meal-plan.pdf?month=${currentMonth}`, {
         headers,
         credentials: 'omit',

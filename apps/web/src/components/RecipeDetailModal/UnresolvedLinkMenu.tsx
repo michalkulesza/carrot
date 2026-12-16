@@ -1,6 +1,7 @@
 import { AnimatePresence } from 'framer-motion'
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { isAiConsentRequiredError } from '@carrot/shared/api/errors'
 import { useLinkedRecipeImport } from '@carrot/shared/hooks/useLinkedRecipeImport'
 import type { LinkedRecipeImportResult } from '@carrot/shared/types'
 import PopupSurface from '../PopupSurface'
@@ -88,7 +89,9 @@ const UnresolvedLinkMenu = ({
       </button>
       {linkedImport.isError && (
         <span role="alert" className="ml-2 text-xs text-red-600">
-          {t('recipes.linkedImportFailed')}
+          {isAiConsentRequiredError(linkedImport.error)
+            ? t('aiConsent.required')
+            : t('recipes.linkedImportFailed')}
         </span>
       )}
       <AnimatePresence>

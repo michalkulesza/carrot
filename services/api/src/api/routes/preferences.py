@@ -15,7 +15,7 @@ from api.models import (
 )
 from api.routes.context import get_active_household_id
 from api.routes.recipes import _recipe_filter
-from api.services.allergen_rechecks import ensure_allergen_checks, user_recipe_ids
+from api.services.allergen_rechecks import ensure_allergen_checks, publish_checking_recipes_changed, user_recipe_ids
 from api.taxonomy import DISH_TYPES
 from api.users import User, current_active_user
 
@@ -56,6 +56,7 @@ async def update_preferences(
         select(UserPreferences).where(UserPreferences.user_id == user.id)
     )
     prefs = result.scalar_one_or_none()
+    consent_before = prefs.ai_consent if prefs is not None and body.ai_consent is not None else None
     if prefs is None:
         prefs = _new_preferences(user.id)
         if body.week_start_day is not None:
@@ -75,6 +76,8 @@ async def update_preferences(
             prefs.show_completed_shopping_items = body.show_completed_shopping_items
         if body.analytics_consent is not None:
             prefs.analytics_consent = body.analytics_consent
+        if body.ai_consent is not None:
+            prefs.ai_consent = body.ai_consent
         if body.notify_household_activity is not None:
             prefs.notify_household_activity = body.notify_household_activity
         session.add(prefs)
@@ -96,6 +99,8 @@ async def update_preferences(
             prefs.show_completed_shopping_items = body.show_completed_shopping_items
         if body.analytics_consent is not None:
             prefs.analytics_consent = body.analytics_consent
+        if body.ai_consent is not None:
+            prefs.ai_consent = body.ai_consent
         if body.notify_household_activity is not None:
             prefs.notify_household_activity = body.notify_household_activity
 
@@ -105,6 +110,8 @@ async def update_preferences(
         checks_queued = await ensure_allergen_checks(session, await user_recipe_ids(session, user.id))
     await session.commit()
     await session.refresh(prefs)
+    if body.ai_consent is not None and body.ai_consent != consent_before:
+        await publish_checking_recipes_changed(session, user.id)
     out = UserPreferencesOut.model_validate(prefs)
     out.checks_queued = checks_queued
     return out

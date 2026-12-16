@@ -1,4 +1,7 @@
 import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { toast } from '@heroui/react'
+import { isAiConsentRequiredError } from '@carrot/shared/api/errors'
 import { useApiClient } from '@carrot/shared/api/context'
 import type { ImportJob } from '@carrot/shared/types'
 import ImportDuplicateModal from './ImportDuplicateModal'
@@ -23,6 +26,7 @@ const ImportJobCards = ({
   onContinueManually,
   onOpenRecipe,
 }: ImportJobCardsProps) => {
+  const { t } = useTranslation()
   const api = useApiClient()
   const [actionJobId, setActionJobId] = useState<string | null>(null)
   const [attentionJob, setAttentionJob] = useState<ImportJob | null>(null)
@@ -34,8 +38,10 @@ const ImportJobCards = ({
     setActionJobId(jobId)
     try {
       await action()
-    } catch {
+    } catch (error) {
       // The existing import-job stream keeps the card available for a retry.
+      if (isAiConsentRequiredError(error))
+        toast.danger(t('aiConsent.required'), { timeout: 5000 })
     } finally {
       actionInProgress.current = false
       setActionJobId(null)

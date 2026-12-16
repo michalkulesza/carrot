@@ -38,6 +38,7 @@ async def main() -> None:
         await connection.execute(text("ALTER TABLE import_jobs ADD COLUMN IF NOT EXISTS outcome VARCHAR(20)"))
         await connection.execute(text("ALTER TABLE import_jobs ADD COLUMN IF NOT EXISTS entry_point VARCHAR(20)"))
         await connection.execute(text("ALTER TABLE import_jobs ADD COLUMN IF NOT EXISTS progress_step VARCHAR(32)"))
+        await connection.execute(text("ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS ai_consent BOOLEAN"))
     bootstrap = asyncio.create_task(bootstrap_conversions())
     try:
         await run()

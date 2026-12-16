@@ -52,3 +52,18 @@ def reset_cup_resolver_state():
     yield
     cup_resolver.reset_cup_state()
     variant_rebuild._pending_lookups.clear()
+
+
+@pytest.fixture(autouse=True)
+def unanswered_ai_consent(monkeypatch):
+    """Tests have no database: every user is un-asked (`null`) unless a test sets consent itself."""
+    from unittest.mock import AsyncMock
+
+    from api.services import ai_consent
+
+    monkeypatch.setattr(ai_consent, "user_consent", AsyncMock(return_value=None))
+    monkeypatch.setattr(ai_consent, "declined_recipe_ids", AsyncMock(return_value=set()))
+
+    from api.routes import preferences
+
+    monkeypatch.setattr(preferences, "publish_checking_recipes_changed", AsyncMock())

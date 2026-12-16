@@ -32,6 +32,7 @@ const AuthLayout = () => {
         <Stack.Screen name="email" options={backHeaderOptions} />
         <Stack.Screen name="verify" options={backHeaderOptions} />
         <Stack.Screen name="name" options={{ gestureEnabled: false }} />
+        <Stack.Screen name="ai-consent" options={{ gestureEnabled: false }} />
       </Stack>
     </>
   )

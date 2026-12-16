@@ -296,7 +296,9 @@
     "textSizeLarge": "Texto grande",
     "allergenSummaryContains": "Contiene {{allergens}}",
     "allergenSummaryIncompleteTitle": "La información de alérgenos puede estar incompleta",
-    "allergenSummaryIncomplete": "Puede estar incompleta: una receta vinculada no tiene lista de ingredientes.",
+    "allergenSummaryIncomplete": "No hemos podido comprobar del todo los alérgenos de esta receta. Revisa los ingredientes tú mismo.",
+    "allergenNotCheckedTitle": "Alérgenos sin comprobar",
+    "allergenNotChecked": "Las funciones de IA están desactivadas, así que esta receta no se ha comprobado para tus alérgenos. Actívalas en Ajustes → Privacidad.",
     "noChanges": "Sin cambios",
     "editIngredient": "Editar ingrediente",
     "editStep": "Editar paso",
@@ -684,6 +686,9 @@
     "privacy": "Privacidad",
     "shareUsageData": "Compartir analíticas de uso",
     "shareUsageDataDesc": "Ayuda a mejorar Carrot. No se envía correo, nombre ni contenido de recetas.",
+    "aiFeatures": "Funciones de IA",
+    "aiFeaturesDesc": "Usa IA para importar, comprobar alérgenos y buscar.",
+    "allergenChecksOff": "Las funciones de IA están desactivadas, así que las recetas no se comprueban para alérgenos. Actívalas en Ajustes → Privacidad.",
     "notifications": "Notificaciones",
     "householdNotifications": "Notificaciones de miembros del hogar",
     "householdNotificationsDesc": "Cuando alguien añade una receta a un hogar compartido"
@@ -1333,6 +1338,16 @@
     "message": "Comparte analíticas de uso, como qué funciones utilizas. Están vinculadas al ID de tu cuenta, pero nunca incluyen tu correo, tu nombre ni el contenido de tus recetas. Puedes cambiarlo en cualquier momento en Ajustes.",
     "allow": "Permitir",
     "notNow": "Ahora no"
+  },
+  "aiConsent": {
+    "title": "Carrot funciona con IA",
+    "message": "Para importar recetas, comprobar alérgenos y potenciar la búsqueda, enviamos el texto de tus recetas, fotos, enlaces, notas, búsquedas y los alérgenos que evitas a <bold>Google Gemini</bold>.",
+    "identity": "Nunca adjuntamos tu nombre, correo electrónico ni ID de cuenta.",
+    "agree": "Aceptar y continuar",
+    "notNow": "Ahora no",
+    "declineHint": "Sin IA puedes seguir usando tus recetas guardadas, el plan de comidas y la lista de la compra. Puedes cambiarlo en Ajustes.",
+    "saveError": "No se pudo guardar tu elección. Inténtalo de nuevo.",
+    "required": "Las funciones de IA están desactivadas. Actívalas en la app de Carrot, en Ajustes → Privacidad."
   },
   "conversion": {
     "legendMetric": "Convertido a unidades métricas",

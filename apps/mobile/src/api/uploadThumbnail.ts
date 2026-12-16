@@ -1,4 +1,4 @@
-import { getToken } from './client'
+import { AI_CONSENT_HEADERS, getToken } from './client'
 
 const API_BASE = process.env.EXPO_PUBLIC_API_URL ?? ''
 
@@ -36,6 +36,7 @@ export const uploadThumbnailImage = (
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest()
     xhr.open('POST', url)
+    Object.entries(AI_CONSENT_HEADERS).forEach(([name, value]) => xhr.setRequestHeader(name, value))
     if (token) xhr.setRequestHeader('Authorization', `Bearer ${token}`)
 
     xhr.upload.onprogress = (e) => {

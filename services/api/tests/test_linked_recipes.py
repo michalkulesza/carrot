@@ -24,7 +24,7 @@ class FakeSession:
 
 def _recipe(allergen_status="analyzed", components=None, source_url=None, recipe_id=None):
     return SimpleNamespace(
-        id=recipe_id or uuid4(), allergen_status=allergen_status, components=components or [],
+        id=recipe_id or uuid4(), author_id=None, allergen_status=allergen_status, components=components or [],
         source_url=source_url, edit_version=1, nutrition_status="unknown",
     )
 

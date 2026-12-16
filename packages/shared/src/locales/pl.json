@@ -310,7 +310,9 @@
     "textSizeLarge": "Duży tekst",
     "allergenSummaryContains": "Zawiera: {{allergens}}",
     "allergenSummaryIncompleteTitle": "Informacje o alergenach mogą być niepełne",
-    "allergenSummaryIncomplete": "Może być niepełne: powiązany przepis nie ma listy składników.",
+    "allergenSummaryIncomplete": "Nie udało się w pełni sprawdzić tego przepisu pod kątem alergenów. Sprawdź składniki samodzielnie.",
+    "allergenNotCheckedTitle": "Alergeny nie zostały sprawdzone",
+    "allergenNotChecked": "Funkcje AI są wyłączone, więc ten przepis nie został sprawdzony pod kątem Twoich alergenów. Włącz je w Ustawienia → Prywatność.",
     "noChanges": "Brak zmian",
     "editIngredient": "Edytuj składnik",
     "editStep": "Edytuj krok",
@@ -714,6 +716,9 @@
     "privacy": "Prywatność",
     "shareUsageData": "Udostępniaj statystyki użytkowania",
     "shareUsageDataDesc": "Pomaga ulepszać Carrot. Nie wysyłamy e-maila, imienia ani treści przepisów.",
+    "aiFeatures": "Funkcje AI",
+    "aiFeaturesDesc": "Używa AI do importu, sprawdzania alergenów i wyszukiwania.",
+    "allergenChecksOff": "Funkcje AI są wyłączone, więc przepisy nie są sprawdzane pod kątem alergenów. Włącz je w Ustawienia → Prywatność.",
     "notifications": "Powiadomienia",
     "householdNotifications": "Powiadomienia od członków gospodarstwa",
     "householdNotificationsDesc": "Gdy ktoś doda przepis do wspólnego gospodarstwa"
@@ -1385,6 +1390,16 @@
     "message": "Udostępniaj statystyki użytkowania, np. z jakich funkcji korzystasz. Są powiązane z identyfikatorem Twojego konta, ale nigdy nie zawierają Twojego e-maila, imienia ani treści przepisów. Możesz to zmienić w dowolnym momencie w Ustawieniach.",
     "allow": "Zezwól",
     "notNow": "Nie teraz"
+  },
+  "aiConsent": {
+    "title": "Carrot działa na AI",
+    "message": "Aby importować przepisy, sprawdzać alergeny i obsługiwać wyszukiwanie, wysyłamy tekst przepisów, zdjęcia, linki, notatki, wyszukiwane frazy i unikane przez Ciebie alergeny do <bold>Google Gemini</bold>.",
+    "identity": "Nigdy nie dołączamy Twojego imienia, e-maila ani identyfikatora konta.",
+    "agree": "Zgadzam się i kontynuuję",
+    "notNow": "Nie teraz",
+    "declineHint": "Bez AI nadal możesz korzystać z zapisanych przepisów, planu posiłków i listy zakupów. Możesz to zmienić w Ustawieniach.",
+    "saveError": "Nie udało się zapisać wyboru. Spróbuj ponownie.",
+    "required": "Funkcje AI są wyłączone. Włącz je w aplikacji Carrot w Ustawienia → Prywatność."
   },
   "conversion": {
     "legendMetric": "Przeliczono na jednostki metryczne",

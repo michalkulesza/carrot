@@ -296,7 +296,9 @@
     "textSizeLarge": "Texto grande",
     "allergenSummaryContains": "Contém {{allergens}}",
     "allergenSummaryIncompleteTitle": "As informações sobre alergênicos podem estar incompletas",
-    "allergenSummaryIncomplete": "Pode estar incompleto: uma receita vinculada não tem lista de ingredientes.",
+    "allergenSummaryIncomplete": "Não foi possível verificar totalmente os alérgenos desta receita. Verifique os ingredientes por si.",
+    "allergenNotCheckedTitle": "Alérgenos não verificados",
+    "allergenNotChecked": "As funcionalidades de IA estão desativadas, por isso esta receita não foi verificada quanto aos seus alérgenos. Ative-as em Ajustes → Privacidade.",
     "noChanges": "Sem alterações",
     "editIngredient": "Editar ingrediente",
     "editStep": "Editar passo",
@@ -684,6 +686,9 @@
     "privacy": "Privacidade",
     "shareUsageData": "Partilhar análises de utilização",
     "shareUsageDataDesc": "Ajuda a melhorar o Carrot. Não são enviados e-mail, nome nem conteúdo de receitas.",
+    "aiFeatures": "Funcionalidades de IA",
+    "aiFeaturesDesc": "Usa IA para importações, verificação de alérgenos e pesquisa.",
+    "allergenChecksOff": "As funcionalidades de IA estão desativadas, por isso as receitas não são verificadas quanto a alérgenos. Ative-as em Ajustes → Privacidade.",
     "notifications": "Notificações",
     "householdNotifications": "Notificações de membros do agregado",
     "householdNotificationsDesc": "Quando alguém adiciona uma receita a um agregado partilhado"
@@ -1333,6 +1338,16 @@
     "message": "Partilhe análises de utilização, como as funcionalidades que usa. Estão associadas ao ID da sua conta, mas nunca incluem o seu e-mail, nome ou conteúdo das receitas. Pode alterar isto a qualquer momento nas Definições.",
     "allow": "Permitir",
     "notNow": "Agora não"
+  },
+  "aiConsent": {
+    "title": "O Carrot funciona com IA",
+    "message": "Para importar receitas, verificar alérgenos e alimentar a pesquisa, enviamos o texto das suas receitas, fotos, links, notas, pesquisas e os alérgenos que evita ao <bold>Google Gemini</bold>.",
+    "identity": "Nunca anexamos o seu nome, e-mail ou ID de conta.",
+    "agree": "Aceitar e continuar",
+    "notNow": "Agora não",
+    "declineHint": "Sem IA, pode continuar a usar as suas receitas guardadas, o plano de refeições e a lista de compras. Pode alterar isto nos Ajustes.",
+    "saveError": "Não foi possível guardar a sua escolha. Tente novamente.",
+    "required": "As funcionalidades de IA estão desativadas. Ative-as na app Carrot, em Ajustes → Privacidade."
   },
   "conversion": {
     "legendMetric": "Convertido para unidades métricas",

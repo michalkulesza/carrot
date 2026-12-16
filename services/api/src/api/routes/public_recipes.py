@@ -20,6 +20,7 @@ from api.models import (
 )
 from api.routes.proxy import signed_proxy_path
 from api.routes.recipes import _build_recipe_out, _get_household_ids_map, _link_recipe_to_household
+from api.services import ai_consent
 from api.services.embeddings import queue_recipe_embedding
 from api.services.allergen_rechecks import active_allergens_for, ensure_allergen_checks
 from api.users import User, current_active_user
@@ -92,7 +93,7 @@ async def get_public_recipe(
         carbs_per_serving=recipe.carbs_per_serving,
         nutrition_provenance=recipe.nutrition_provenance or {},
         nutrition_status=recipe.nutrition_status or "unknown",
-        allergen_status=recipe.allergen_status or "unknown", overview=recipe.overview, source_notes=recipe.source_notes,
+        allergen_status=await ai_consent.display_allergen_status(session, recipe), overview=recipe.overview, source_notes=recipe.source_notes,
         thumbnail_url=recipe.thumbnail_url,
         thumbnail_proxy_url=_thumbnail_proxy_url(recipe.thumbnail_url, share.expires_at),
         source_url=recipe.source_url, components=recipe.components, taxonomy=recipe.taxonomy,
@@ -116,7 +117,7 @@ async def add_public_recipe_to_library(
         if recipe is not None:
             household_ids_map = await _get_household_ids_map(session, [recipe.id])
             viewer_allergens = await active_allergens_for(session, user.id, user.active_household_id)
-            return _build_recipe_out(recipe, household_ids=household_ids_map.get(recipe.id), viewer_allergens=viewer_allergens)
+            return await ai_consent.mask_recipe(session, _build_recipe_out(recipe, household_ids=household_ids_map.get(recipe.id), viewer_allergens=viewer_allergens))
 
     membership = await session.scalar(select(HouseholdMember).where(
         HouseholdMember.household_id == body.household_id,
@@ -150,4 +151,4 @@ async def add_public_recipe_to_library(
     await session.commit()
     await session.refresh(recipe)
     viewer_allergens = await active_allergens_for(session, user.id, body.household_id)
-    return _build_recipe_out(recipe, household_ids=[body.household_id], viewer_allergens=viewer_allergens)
+    return await ai_consent.mask_recipe(session, _build_recipe_out(recipe, household_ids=[body.household_id], viewer_allergens=viewer_allergens))

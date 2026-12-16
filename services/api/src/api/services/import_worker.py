@@ -35,6 +35,7 @@ from api.models import (
 )
 from api.routes.imports import _event_for_job
 from api.routes.recipes import _link_recipe_to_household
+from api.services import ai_consent
 from api.services import analytics as analytics_svc
 from api.services import push as push_svc
 from api.services import r2 as r2_svc
@@ -518,21 +519,22 @@ async def _fail_or_retry(job_id: uuid.UUID, error: Exception) -> None:
             if job.parent_recipe_id is not None and job.failure_code in NON_RECIPE_FAILURE_CODES:
                 await mark_link_external(session, job.parent_recipe_id, job.input.get("url"))
             await finalize_parent_of_child(session, job)
-            report_recipe_import_failure(
-                input_kind=("html" if _source_host_is_html(job.input.get("url")) else "social") if job.kind == ImportJobKind.URL else ("text" if job.kind == ImportJobKind.TEXT else "image"),
-                source_url=job.input.get("url") if job.kind == ImportJobKind.URL else None,
-                reason=job.failure_code,
-                failure_stage=job.failure_stage,
-                source_kind=("html" if _source_host_is_html(job.input.get("url")) else "social") if job.kind == ImportJobKind.URL else str(job.kind),
-                error=None if isinstance(error, ImportPipelineFailure) else error,
-                residential_step=error.residential[0] if getattr(error, "residential", None) else None,
-                job_id=job.id,
-                job_kind=str(job.kind),
-                user_id=job.user_id,
-                summary=getattr(error, "summary", None),
-                retry_count=job.retry_count,
-                diagnostic_error=job.diagnostic_error,
-            )
+            if job.failure_code != ImportFailureCode.AI_CONSENT_REQUIRED:  # expected, not an incident
+                report_recipe_import_failure(
+                    input_kind=("html" if _source_host_is_html(job.input.get("url")) else "social") if job.kind == ImportJobKind.URL else ("text" if job.kind == ImportJobKind.TEXT else "image"),
+                    source_url=job.input.get("url") if job.kind == ImportJobKind.URL else None,
+                    reason=job.failure_code,
+                    failure_stage=job.failure_stage,
+                    source_kind=("html" if _source_host_is_html(job.input.get("url")) else "social") if job.kind == ImportJobKind.URL else str(job.kind),
+                    error=None if isinstance(error, ImportPipelineFailure) else error,
+                    residential_step=error.residential[0] if getattr(error, "residential", None) else None,
+                    job_id=job.id,
+                    job_kind=str(job.kind),
+                    user_id=job.user_id,
+                    summary=getattr(error, "summary", None),
+                    retry_count=job.retry_count,
+                    diagnostic_error=job.diagnostic_error,
+                )
         await session.commit()
 
 
@@ -565,6 +567,8 @@ async def _process_job_in_scope(job_id: uuid.UUID) -> None:
                 await finalize_parent_of_child(session, job)
                 await session.commit()
                 return
+            if not await ai_consent.owner_allows_ai(session, job.user_id):
+                raise ImportPipelineFailure(ai_consent.AI_CONSENT_REQUIRED, "consent")
             if _checks_for_duplicate(job):
                 duplicate_id = await _find_duplicate_recipe_id(session, job)
                 if duplicate_id is not None:
@@ -708,6 +712,7 @@ async def _claim_embedding_job() -> uuid.UUID | None:
             .where(
                 RecipeEmbedding.status == EmbeddingStatus.PENDING,
                 RecipeEmbedding.next_attempt_at <= now,
+                ai_consent.recipe_owner_allows_ai_sql(RecipeEmbedding.recipe_id),
             )
             .order_by(RecipeEmbedding.next_attempt_at, RecipeEmbedding.created_at)
             .limit(1)
@@ -746,6 +751,17 @@ async def _retry_embedding_job(recipe_id: uuid.UUID, error: Exception) -> None:
         await session.commit()
 
 
+async def _park_embedding_job(recipe_id: uuid.UUID) -> None:
+    """Put a claimed job back to pending without burning a retry; the claim query skips it while AI is declined."""
+    async with async_session_maker() as session:
+        await session.execute(
+            update(RecipeEmbedding)
+            .where(RecipeEmbedding.recipe_id == recipe_id, RecipeEmbedding.status == EmbeddingStatus.RUNNING)
+            .values(status=EmbeddingStatus.PENDING, claimed_at=None)
+        )
+        await session.commit()
+
+
 async def _process_embedding_job(recipe_id: uuid.UUID) -> None:
     with job_sentry_scope("recipe_embedding"):
         await _process_embedding_job_in_scope(recipe_id)
@@ -756,6 +772,9 @@ async def _process_embedding_job_in_scope(recipe_id: uuid.UUID) -> None:
         async with async_session_maker() as session:
             recipe = await session.scalar(select(Recipe).where(Recipe.id == recipe_id))
             if recipe is None:
+                return
+            if not await ai_consent.owner_allows_ai(session, recipe.author_id):
+                await _park_embedding_job(recipe_id)  # declined after the claim; resumes once the user agrees
                 return
             document = build_embedding_document(recipe)
             document_hash = embedding_document_hash(document)

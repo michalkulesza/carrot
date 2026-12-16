@@ -22,6 +22,7 @@ from api.models import (
 )
 from api.routes.context import get_active_household_id, get_scope_key
 from api.routes.recipes import _recipe_filter
+from api.services import ai_consent
 from api.users import User, current_active_user
 
 router = APIRouter(prefix="/meal-plan", tags=["meal-plan"])
@@ -171,7 +172,7 @@ async def list_meal_plan(
     result = await session.execute(
         select(MealPlanEntry).where(where).order_by(*_entry_order())
     )
-    return [MealPlanEntryOut.model_validate(e) for e in result.scalars().all()]
+    return await ai_consent.mask_entries(session, [MealPlanEntryOut.model_validate(e) for e in result.scalars().all()])
 
 
 @router.get("/next", response_model=MealPlanEntryOut | None)
@@ -186,7 +187,7 @@ async def get_next_meal_plan_entry(
     result = await session.execute(statement)
     entry = result.scalar_one_or_none()
 
-    return MealPlanEntryOut.model_validate(entry) if entry is not None else None
+    return (await ai_consent.mask_entries(session, [MealPlanEntryOut.model_validate(entry)]))[0] if entry is not None else None
 
 
 @router.get("/next-day", response_model=list[MealPlanEntryOut])
@@ -200,7 +201,7 @@ async def get_next_meal_plan_day(
     statement = _next_day_statement(household_id, from_date)
     result = await session.execute(statement)
 
-    return [MealPlanEntryOut.model_validate(e) for e in result.scalars().all()]
+    return await ai_consent.mask_entries(session, [MealPlanEntryOut.model_validate(e) for e in result.scalars().all()])
 
 
 # NOTE: /stream must be defined before /{date_str}
@@ -276,7 +277,7 @@ async def add_meal_plan_entries(
         await _publish_change(user, household_id, date_str)
 
     entries = await _entries_on(session, household_id, date)
-    return [MealPlanEntryOut.model_validate(entry) for entry in entries]
+    return await ai_consent.mask_entries(session, [MealPlanEntryOut.model_validate(entry) for entry in entries])
 
 
 @router.delete("/entries/{entry_id}", status_code=204)
@@ -321,7 +322,7 @@ async def move_meal_plan_entry_by_id(
     if source is None:
         raise HTTPException(status_code=404, detail="Entry not found")
     if source.date == to_date:
-        return MealPlanEntryOut.model_validate(source)
+        return (await ai_consent.mask_entries(session, [MealPlanEntryOut.model_validate(source)]))[0]
 
     from_str = source.date.isoformat()
     [moved] = await _move_entries(session, household_id, [source], to_date)
@@ -330,7 +331,7 @@ async def move_meal_plan_entry_by_id(
 
     await _publish_change(user, household_id, from_str, body.to)
 
-    return MealPlanEntryOut.model_validate(moved)
+    return (await ai_consent.mask_entries(session, [MealPlanEntryOut.model_validate(moved)]))[0]
 
 
 @router.put("/{date_str}", response_model=MealPlanEntryOut)
@@ -371,7 +372,7 @@ async def set_meal_plan_entry(
 
     await _publish_change(user, household_id, date_str)
 
-    return MealPlanEntryOut.model_validate(entry)
+    return (await ai_consent.mask_entries(session, [MealPlanEntryOut.model_validate(entry)]))[0]
 
 
 @router.delete("/{date_str}", status_code=204)
@@ -417,4 +418,4 @@ async def move_meal_plan_entry(
 
     await _publish_change(user, household_id, date_str, body.to)
 
-    return [MealPlanEntryOut.model_validate(entry) for entry in moved]
+    return await ai_consent.mask_entries(session, [MealPlanEntryOut.model_validate(entry) for entry in moved])

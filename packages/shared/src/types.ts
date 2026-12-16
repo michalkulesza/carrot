@@ -493,6 +493,8 @@ export interface UserPreferences {
   shopping_categories: ShoppingCategory[];
   show_completed_shopping_items: boolean;
   analytics_consent: boolean | null;
+  /** null = not asked yet; undefined = an API that predates the AI consent question. */
+  ai_consent?: boolean | null;
   notify_household_activity: boolean;
   checks_queued?: number;
 }

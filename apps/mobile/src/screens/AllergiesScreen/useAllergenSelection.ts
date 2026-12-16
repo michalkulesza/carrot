@@ -4,6 +4,7 @@ import { useIsFocused } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { useMutation, useQuery } from '@tanstack/react-query'
 import { useApiClient } from '@carrot/shared/api/context'
+import { useAiConsent } from '@carrot/shared/hooks/useAiConsent'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
 import { useHousehold } from '../../context/HouseholdContext'
 
@@ -28,11 +29,13 @@ export const useAllergenSelection = () => {
   const [settledTick, setSettledTick] = useState(0)
 
   const isFocused = useIsFocused()
+  const { isOff: isAiOff } = useAiConsent()
 
   const { data: recheckStatus } = useQuery({
     queryKey: ['allergen-recheck-status', 'allergies-screen', activeHousehold?.id ?? null],
     queryFn: api.getAllergenRecheckStatus,
-    enabled: checksQueued,
+    // With AI off the rechecks never run, so there is nothing to poll.
+    enabled: checksQueued && !isAiOff,
     refetchInterval: (query) => (isFocused && query.state.data?.done === false ? RECHECK_POLL_MS : false),
   })
 
@@ -102,6 +105,7 @@ export const useAllergenSelection = () => {
     selected,
     toggle,
     checksQueued,
+    isAiOff,
     recheckStatus: recheckStatus ?? null,
     householdName: activeHousehold?.name ?? null,
   }

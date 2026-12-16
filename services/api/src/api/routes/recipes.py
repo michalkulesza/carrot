@@ -54,7 +54,7 @@ from api.services.recipe_edit_locks import recipe_edit_locks
 from api.services.related_recipes import add_related_recipes
 from api.services.monitoring import report_service_failure
 from api.constants import ALLERGENS
-from api.services import allergen_substitutes, variant_rebuild
+from api.services import ai_consent, allergen_substitutes, variant_rebuild
 from api.services.allergen_keys import (
     EMPTY_FLAG,
     analysis_text,
@@ -629,10 +629,10 @@ async def list_recipes(
     favourite_ids = await _get_favourite_ids(session, user.id)
     household_ids_map = await _get_household_ids_map(session, [r.id for r in recipes])
     viewer_allergens = await _viewer_allergens(session, user, household_id)
-    return [
+    return await ai_consent.mask_recipes(session, [
         _build_recipe_out(r, favourite_ids, household_ids_map.get(r.id), viewer_allergens)
         for r in recipes
-    ]
+    ])
 
 
 @router.get("/mine", response_model=list[RecipeOut])
@@ -649,10 +649,10 @@ async def list_my_recipes(
     favourite_ids = await _get_favourite_ids(session, user.id)
     household_ids_map = await _get_household_ids_map(session, [r.id for r in recipes])
     viewer_allergens = await _viewer_allergens(session, user)
-    return [
+    return await ai_consent.mask_recipes(session, [
         _build_recipe_out(r, favourite_ids, household_ids_map.get(r.id), viewer_allergens)
         for r in recipes
-    ]
+    ])
 
 
 @router.get("/search", response_model=list[RecipeOut], dependencies=[Depends(showcase_quota(AI_BUCKET))])
@@ -662,9 +662,12 @@ async def search_recipes(
     user: User = Depends(current_active_user),
     session: AsyncSession = Depends(get_async_session),
     household_id: uuid.UUID = Depends(get_active_household_id),
+    request: Request = None,  # type: ignore[assignment]  # injected by FastAPI
 ) -> list[RecipeOut]:
     query = q.strip()
     if len(query) < 3 or not settings.semantic_search_enabled:
+        return []
+    if not await ai_consent.user_allows_ai(session, user.id, request):
         return []
     try:
         vector = await asyncio.wait_for(generate_embedding(query, "RETRIEVAL_QUERY"), timeout=8)
@@ -691,7 +694,7 @@ async def search_recipes(
         favourite_ids = await _get_favourite_ids(session, user.id)
         household_ids_map = await _get_household_ids_map(session, [r.id for r in recipes])
         viewer_allergens = await _viewer_allergens(session, user, household_id)
-        return [_build_recipe_out(recipe, favourite_ids, household_ids_map.get(recipe.id), viewer_allergens) for recipe in recipes]
+        return await ai_consent.mask_recipes(session, [_build_recipe_out(recipe, favourite_ids, household_ids_map.get(recipe.id), viewer_allergens) for recipe in recipes])
     except Exception as error:
         log.warning("semantic_search_failed query_length=%d error=%s", len(query), type(error).__name__)
         report_service_failure("semantic_search", error=error)
@@ -801,14 +804,17 @@ def _within_showcase_quota(request: Request, user: User) -> bool:
 @router.post("/unit-preview", response_model=UnitPreviewResponse)
 async def unit_preview(
     body: UnitPreviewRequest, request: Request, user: User = Depends(current_active_user),
+    session: AsyncSession = Depends(get_async_session),
 ) -> UnitPreviewResponse:
     """How one ingredient line converts in each unit system, using the same converter as a recipe save.
 
     Over a rate limit this answers `pending` rather than an error, so the editor just keeps its "Converting" state."""
     if not _within_rate_limit(f"unit-preview:user:{user.id}", _UNIT_PREVIEW_LIMIT):
         return UnitPreviewResponse(status="pending")
+    ai_declined = body.resolve and not await ai_consent.user_allows_ai(session, user.id, request)
     resolve = (
         body.resolve
+        and not ai_declined
         and _within_showcase_quota(request, user)
         and _within_rate_limit(f"unit-preview-resolve:user:{user.id}", _UNIT_PREVIEW_RESOLVE_LIMIT)
     )
@@ -830,7 +836,7 @@ async def unit_preview(
     if metric is not None or imperial is not None:
         return UnitPreviewResponse(status="converted", metric=metric, imperial=imperial, original=original)
     if converted.cup_miss is not None:
-        return UnitPreviewResponse(status="failed" if resolve else "pending")
+        return UnitPreviewResponse(status="failed" if resolve or ai_declined else "pending")
     return UnitPreviewResponse(status="unchanged")
 
 
@@ -880,7 +886,7 @@ async def save_recipe(
     scope = get_scope_key("recipes", user.id, household_id)
     await broadcaster.publish(scope, {"type": "recipe_changed", "id": str(recipe.id)})
 
-    return _build_recipe_out(recipe, household_ids=[household_id], viewer_allergens=await _viewer_allergens(session, user, household_id))
+    return await ai_consent.mask_recipe(session, _build_recipe_out(recipe, household_ids=[household_id], viewer_allergens=await _viewer_allergens(session, user, household_id)))
 
 
 @router.patch("/order", status_code=204)
@@ -927,7 +933,7 @@ async def get_recipe(
     favourite_ids = await _get_favourite_ids(session, user.id)
     household_ids_map = await _get_household_ids_map(session, [recipe.id])
     viewer_allergens = await _viewer_allergens(session, user, household_id)
-    return _build_recipe_out(recipe, favourite_ids, household_ids_map.get(recipe.id), viewer_allergens)
+    return await ai_consent.mask_recipe(session, _build_recipe_out(recipe, favourite_ids, household_ids_map.get(recipe.id), viewer_allergens))
 
 
 @router.post("/{recipe_id}/public-share", response_model=RecipePublicShareOut)
@@ -970,6 +976,7 @@ async def update_recipe(
     user: User = Depends(current_active_user),
     session: AsyncSession = Depends(get_async_session),
     household_id: uuid.UUID = Depends(get_active_household_id),
+    request: Request = None,  # type: ignore[assignment]  # injected by FastAPI; optional for direct calls
 ) -> RecipeOut:
     result = await session.execute(
         select(Recipe).where(_recipe_write_filter(household_id, recipe_id))
@@ -1071,11 +1078,12 @@ async def update_recipe(
 
     scope = get_scope_key("recipes", user.id, household_id)
     await broadcaster.publish(scope, {"type": "recipe_changed", "id": str(recipe.id)})
-    variant_rebuild.schedule_cup_lookup(recipe.id, scope, list(cup_misses.values()))
+    if not cup_misses or await ai_consent.user_allows_ai(session, user.id, request):
+        variant_rebuild.schedule_cup_lookup(recipe.id, scope, list(cup_misses.values()))
 
     household_ids_map = await _get_household_ids_map(session, [recipe.id])
     viewer_allergens = await _viewer_allergens(session, user, household_id)
-    return _build_recipe_out(recipe, household_ids=household_ids_map.get(recipe.id), viewer_allergens=viewer_allergens)
+    return await ai_consent.mask_recipe(session, _build_recipe_out(recipe, household_ids=household_ids_map.get(recipe.id), viewer_allergens=viewer_allergens))
 
 
 class SubstituteRequest(BaseModel):
@@ -1088,7 +1096,7 @@ class SubstituteResponse(BaseModel):
     substitute: str
 
 
-@router.post("/{recipe_id}/substitutes", response_model=SubstituteResponse, dependencies=[Depends(showcase_quota(AI_BUCKET))])
+@router.post("/{recipe_id}/substitutes", response_model=SubstituteResponse, dependencies=[Depends(ai_consent.require_ai_consent), Depends(showcase_quota(AI_BUCKET))])
 async def suggest_substitute(
     recipe_id: uuid.UUID,
     body: SubstituteRequest,
@@ -1158,7 +1166,7 @@ async def dismiss_recipe_issue(
     await session.commit()
     await session.refresh(recipe)
     await broadcaster.publish(get_scope_key("recipes", user.id, household_id), {"type": "recipe_changed", "id": str(recipe.id)})
-    return _build_recipe_out(recipe, viewer_allergens=await _viewer_allergens(session, user, household_id))
+    return await ai_consent.mask_recipe(session, _build_recipe_out(recipe, viewer_allergens=await _viewer_allergens(session, user, household_id)))
 
 
 async def _user_household_ids(session: AsyncSession, user_id: uuid.UUID) -> set[uuid.UUID]:
@@ -1222,7 +1230,7 @@ async def set_recipe_households(
         raise HTTPException(status_code=404, detail="Recipe not found")
     household_ids_map = await _get_household_ids_map(session, [recipe.id])
     viewer_allergens = await _viewer_allergens(session, user)
-    return _build_recipe_out(recipe, household_ids=household_ids_map.get(recipe.id), viewer_allergens=viewer_allergens)
+    return await ai_consent.mask_recipe(session, _build_recipe_out(recipe, household_ids=household_ids_map.get(recipe.id), viewer_allergens=viewer_allergens))
 
 
 @router.delete("/{recipe_id}/households/{household_id}", status_code=204)
@@ -1275,7 +1283,7 @@ async def list_related_recipes(
     favourite_ids = await _get_favourite_ids(session, user.id)
     household_ids_map = await _get_household_ids_map(session, [r.id for r in recipes])
     viewer_allergens = await _viewer_allergens(session, user, household_id)
-    return [_build_recipe_out(recipe, favourite_ids, household_ids_map.get(recipe.id), viewer_allergens) for recipe in recipes]
+    return await ai_consent.mask_recipes(session, [_build_recipe_out(recipe, favourite_ids, household_ids_map.get(recipe.id), viewer_allergens) for recipe in recipes])
 
 
 @router.put("/{recipe_id}/related", response_model=list[RecipeOut])
@@ -1306,10 +1314,10 @@ async def set_related_recipes(
     favourite_ids = await _get_favourite_ids(session, user.id)
     household_ids_map = await _get_household_ids_map(session, [t.id for t in targets])
     viewer_allergens = await _viewer_allergens(session, user, household_id)
-    return [_build_recipe_out(recipe, favourite_ids, household_ids_map.get(recipe.id), viewer_allergens) for recipe in targets]
+    return await ai_consent.mask_recipes(session, [_build_recipe_out(recipe, favourite_ids, household_ids_map.get(recipe.id), viewer_allergens) for recipe in targets])
 
 
-@router.post("/{recipe_id}/linked-recipes", response_model=LinkedRecipeImportOut, dependencies=[Depends(showcase_quota(IMPORT_BUCKET))])
+@router.post("/{recipe_id}/linked-recipes", response_model=LinkedRecipeImportOut, dependencies=[Depends(ai_consent.require_ai_consent), Depends(showcase_quota(IMPORT_BUCKET))])
 async def import_linked_recipe_route(
     recipe_id: uuid.UUID,
     body: LinkedRecipeImportRequest,

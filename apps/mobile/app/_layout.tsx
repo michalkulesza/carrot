@@ -9,7 +9,7 @@ import { Redirect, Stack, useRouter, useSegments } from 'expo-router'
 import { DefaultTheme, ThemeProvider, type Theme } from '@react-navigation/native'
 import * as Sentry from '@sentry/react-native'
 import * as Notifications from 'expo-notifications'
-import { useIsRestoring, useQuery, useQueryClient } from '@tanstack/react-query'
+import { MutationCache, QueryCache, useIsRestoring, useQuery, useQueryClient } from '@tanstack/react-query'
 import DeviceHtmlCaptureHost from '../src/components/DeviceHtmlCapture'
 import HeaderTitle from '../src/components/HeaderTitle'
 import { colors } from '../src/theme/colors'
@@ -34,6 +34,7 @@ import { I18nextProvider } from 'react-i18next'
 import { GestureHandlerRootView } from 'react-native-gesture-handler'
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet'
 import { ApiClientProvider, useApiClient } from '@carrot/shared/api/context'
+import { useAiConsent } from '@carrot/shared/hooks/useAiConsent'
 import { useImportJobs } from '@carrot/shared/hooks/useImportJobs'
 import type { ImportJob } from '@carrot/shared/types'
 import { AuthProvider, useAuth } from '../src/context/AuthContext'
@@ -51,13 +52,18 @@ import { CookingModeProvider } from '../src/context/CookingModeContext'
 import { mobileClient } from '../src/api/client'
 import { configureGoogleSignin } from '../src/utils/googleAuth'
 import { initAnalytics } from '../src/lib/analytics'
+import AiConsentGate from '../src/components/AiConsentGate'
 import AnalyticsConsentPrompt from '../src/components/AnalyticsConsentPrompt'
+import { handleAiConsentError } from '../src/lib/aiConsentScreen'
 import OfflineIndicator from '../src/components/OfflineIndicator'
 
 configureGoogleSignin()
 initAnalytics()
 
 const queryClient = new QueryClient({
+  // A 403 `ai_consent_required` from any query or mutation (retry, substitutes, captured pages, ...) opens the consent screen.
+  queryCache: new QueryCache({ onError: handleAiConsentError }),
+  mutationCache: new MutationCache({ onError: handleAiConsentError }),
   defaultOptions: {
     queries: {
       // Cached data is shown immediately and refetched silently in the background
@@ -99,6 +105,8 @@ const getRecipeScreenId = (_name: string, params: Record<string, unknown>) =>
   typeof params.id === 'string' ? params.id : undefined
 const cookScreenOptions = { presentation: 'fullScreenModal' as const, headerShown: false }
 const bugReportScreenOptions = { presentation: 'modal' as const }
+// Never swipe-dismissible: the answer is required, and the buttons are the only way out.
+const aiConsentScreenOptions = { presentation: 'fullScreenModal' as const, headerShown: false, gestureEnabled: false }
 
 const asyncStoragePersister = createAsyncStoragePersister({ storage: AsyncStorage })
 // Bump when the cached query data shape changes in a way older persisted caches can't handle.
@@ -161,13 +169,16 @@ const AppStartupGate = ({ children }: { children: React.ReactNode }) => {
 }
 
 const AllergenRecheckSync = ({ scopeKey }: { scopeKey: string }) => {
+  // Only mounted for a signed-in user, so reading preferences here never fetches them while signed out.
+  const { isOff: isAiOff } = useAiConsent()
   const api = useApiClient()
   const qc = useQueryClient()
   const previousStatusRef = useRef<{ completed: number; done: boolean } | null>(null)
   const { data: status } = useQuery({
     queryKey: ['allergen-recheck-status', scopeKey],
     queryFn: api.getAllergenRecheckStatus,
-    refetchInterval: (query) => query.state.data?.done === false ? 1_000 : 15_000,
+    // With AI off the rechecks never run, so a never-finishing job must not be polled every second.
+    refetchInterval: (query) => query.state.data?.done === false && !isAiOff ? 1_000 : 15_000,
   })
 
   useEffect(() => {
@@ -312,6 +323,7 @@ function RootLayoutNav() {
         />
       ) : null}
       {user ? <DeviceHtmlCaptureHost /> : null}
+      {user ? <AiConsentGate /> : null}
       {user ? <AnalyticsConsentPrompt /> : null}
       <Stack
         screenOptions={rootStackScreenOptions}
@@ -332,6 +344,7 @@ function RootLayoutNav() {
         />
         <Stack.Screen name="household/[id]" options={detailScreenOptions} />
         <Stack.Screen name="bug-report" options={bugReportScreenOptions} />
+        <Stack.Screen name="ai-consent" options={aiConsentScreenOptions} />
       </Stack>
       <OfflineIndicator />
       {loading && (

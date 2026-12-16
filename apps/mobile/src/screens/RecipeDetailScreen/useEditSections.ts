@@ -1,6 +1,7 @@
 import { MAX_SERVINGS, MIN_SERVINGS } from '@carrot/shared/utils/servings'
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from 'react'
 import { trackAllergenCheckingSeen } from '@carrot/shared/analytics'
+import { useAiConsent } from '@carrot/shared/hooks/useAiConsent'
 import type { RecipeTaxonomy } from '@carrot/shared/taxonomy'
 import type { RecipeOut, ShoppingCategory, StatedEquivalent, UnitSystem } from '@carrot/shared/types'
 import { hasIngredientConversions } from '@carrot/shared/utils/unitConversions'
@@ -56,7 +57,12 @@ export const useEditSections = ({
   setDraft,
 }: EditSectionsArgs) => {
   const draftRef = useRef(draft)
-  const checkingLines = useMemo(() => (checkingRecipe ? getCheckingLines(checkingRecipe) : null), [checkingRecipe])
+  const { isOff: isAiOff } = useAiConsent()
+  // With AI off nothing is being checked, so no line may show a checking spinner.
+  const checkingLines = useMemo(
+    () => (checkingRecipe && !isAiOff ? getCheckingLines(checkingRecipe) : null),
+    [checkingRecipe, isAiOff],
+  )
   const checkingRecipeId = checkingRecipe?.id
   const hasCheckingLine = checkingLines?.some((lines) => lines.some(Boolean)) ?? false
 

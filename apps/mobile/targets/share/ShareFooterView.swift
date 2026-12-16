@@ -41,7 +41,7 @@ struct ShareFooterView: View {
       FooterButton(title: "button.done", style: .primary, isDisabled: model.isFinished) {
         model.finish(openingApp: false)
       }
-    case .signIn, .sessionExpired:
+    case .signIn, .sessionExpired, .aiConsentRequired:
       FooterButton(title: "button.openApp", style: .primary, isDisabled: model.isFinished) {
         model.finish(openingApp: true)
       }

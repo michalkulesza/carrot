@@ -7,6 +7,7 @@ enum ShareState: Equatable {
   case sessionExpired
   case noLink
   case rejected
+  case aiConsentRequired
   case failed
 
   var title: String {
@@ -16,6 +17,7 @@ enum ShareState: Equatable {
     case .signIn, .sessionExpired: return NSLocalizedString("signIn.title", comment: "")
     case .noLink: return NSLocalizedString("noLink.title", comment: "")
     case .rejected: return NSLocalizedString("rejected.title", comment: "")
+    case .aiConsentRequired: return NSLocalizedString("aiConsentRequired.title", comment: "")
     case .failed: return NSLocalizedString("failed.title", comment: "")
     }
   }
@@ -28,6 +30,7 @@ enum ShareState: Equatable {
     case .sessionExpired: return NSLocalizedString("sessionExpired.subtitle", comment: "")
     case .noLink: return NSLocalizedString("noLink.subtitle", comment: "")
     case .rejected: return NSLocalizedString("rejected.subtitle", comment: "")
+    case .aiConsentRequired: return NSLocalizedString("aiConsentRequired.subtitle", comment: "")
     case .failed: return NSLocalizedString("failed.subtitle", comment: "")
     }
   }
@@ -36,19 +39,19 @@ enum ShareState: Equatable {
     switch self {
     case .saved: return 3
     case .noLink, .rejected, .failed: return 2
-    case .saving, .signIn, .sessionExpired: return nil
+    case .saving, .signIn, .sessionExpired, .aiConsentRequired: return nil
     }
   }
 
   var showsClose: Bool {
     switch self {
-    case .signIn, .sessionExpired, .noLink, .rejected, .failed: return true
+    case .signIn, .sessionExpired, .aiConsentRequired, .noLink, .rejected, .failed: return true
     case .saving, .saved: return false
     }
   }
 
   var showsActions: Bool {
-    self == .signIn || self == .sessionExpired
+    self == .signIn || self == .sessionExpired || self == .aiConsentRequired
   }
 
   var shimmers: Bool {
@@ -56,7 +59,7 @@ enum ShareState: Equatable {
   }
 
   var dimsCard: Bool {
-    self == .signIn || self == .noLink || self == .rejected || self == .failed
+    self == .signIn || self == .aiConsentRequired || self == .noLink || self == .rejected || self == .failed
   }
 
   var showsQueuedPill: Bool {
