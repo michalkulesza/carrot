@@ -19,8 +19,9 @@ from api.broadcaster import broadcaster
 from api.database import async_session_maker
 from api.models import Recipe, SaveComponent
 from api.services.cup_resolver import resolve_cup_conversions
-from api.services.ingredient_conversions import US_CUP_ML, CupConversion, cup_ml_for_source, normalize_ingredient_name
-from api.services.ingredient_parser_v2 import parse_ingredient
+from api.services.ingredient_conversions import (
+    US_CUP_ML, CupConversion, cup_ml_for_source, normalize_ingredient_name, parse_measured_ingredient,
+)
 from api.services.recipe_edit_locks import recipe_edit_locks
 from api.services.stated_equivalents import (
     carry_equivalent, equivalents_match, extract_stated_equivalent, line_volume_unit, same_core_ingredient,
@@ -65,7 +66,7 @@ class LineConversion:
 
 
 def is_cup_line(line: str) -> bool:
-    parsed = parse_ingredient(line)
+    parsed = parse_measured_ingredient(line)
     return parsed.status == "parsed" and parsed.unit == "cup"
 
 

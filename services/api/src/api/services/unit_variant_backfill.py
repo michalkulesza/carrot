@@ -13,9 +13,11 @@ from sqlalchemy import select
 from api.database import async_session_maker
 from api.models import Recipe
 from api.services.cup_resolver import load_cup_conversions
-from api.services.ingredient_conversions import CupConversion, cup_ml_for_source, normalize_ingredient_name
-from api.services.ingredient_parser_v2 import parse_ingredient
-from api.services.unit_variants import build_variants
+from api.services.ingredient_conversions import (
+    CupConversion, cup_ml_for_source, normalize_ingredient_name, parse_measured_ingredient,
+)
+from api.services.stated_equivalents import extract_stated_equivalent
+from api.services.unit_variants import build_variants, convert_ingredient_with_metadata
 from api.users import User  # noqa: F401 - registers the Recipe.author relationship
 
 log = logging.getLogger(__name__)
@@ -31,7 +33,7 @@ INGREDIENT_FIELDS = (
 def _cup_names(ingredients: list[str]) -> set[str]:
     names = set()
     for line in ingredients:
-        parsed = parse_ingredient(line)
+        parsed = parse_measured_ingredient(line)
         name = normalize_ingredient_name(line) if parsed.status == "parsed" and parsed.unit == "cup" else None
         if name:
             names.add(name)
@@ -65,6 +67,16 @@ def _regenerate_component(
         ingredients, steps, cup_conversions=conversions, cup_ml=cup_ml,
         stated_equivalents=component.get("stated_equivalents"),
     )
+    stored_equivalents = component.get("stated_equivalents") or []
+    for index, line in enumerate(ingredients):
+        if index < len(stored_equivalents) and stored_equivalents[index] is not None:
+            continue
+        # An amount the recipe states in the line itself wins over the cup table, as it does on import.
+        clean, equivalent = extract_stated_equivalent(line, cup_ml)
+        if equivalent is not None:
+            generated["metric_ingredients"][index], generated["metric_ingredient_conversions"][index] = (
+                convert_ingredient_with_metadata(clean, "metric", conversions, cup_ml, equivalent)
+            )
     replace_steps = component.get("metric_steps") == component.get("imperial_steps") == steps
     updated = component.copy()
     flags = component.get("ingredient_flags") or []

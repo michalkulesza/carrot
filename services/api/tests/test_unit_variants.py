@@ -159,9 +159,9 @@ def test_imperial_drops_only_a_stale_ml_bracket():
     assert imperial("1/3 cup (60 g) mirin") == ("1/3 cup (60 g) mirin", None)
 
 
-def test_unknown_ingredient_and_ranges_stay_as_written():
+def test_unknown_ingredient_stays_as_written():
     assert metric("1 cup quinoa") == ("1 cup quinoa", None)
-    assert metric("1-2 cups milk") == ("1-2 cups milk", None)
+    assert metric("1-2 cups quinoa") == ("1-2 cups quinoa", None)
 
 
 def test_imperial_keeps_cup_lines_unchanged():

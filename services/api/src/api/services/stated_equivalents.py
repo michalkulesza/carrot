@@ -12,14 +12,12 @@ from collections.abc import Mapping
 from decimal import Decimal
 from typing import Any
 
-from api.services.ingredient_conversions import US_CUP_ML, normalize_ingredient_name
-from api.services.ingredient_parser_v2 import parse_ingredient
+from api.services.ingredient_conversions import SOURCE_UNITS, US_CUP_ML, find_restated_measure, normalize_ingredient_name
+from api.services.ingredient_parser_v2 import IngredientParse, parse_ingredient
 from api.services.unit_variants import VOLUME_ML, _is_consistent, _source_amount, volume_unit_ml
 
 StatedEquivalent = dict[str, Any]
 
-# Units an equivalent is read from. Rescaling also reaches l, cl and ml.
-SOURCE_UNITS = ("cup", "tbsp", "tsp", "floz")
 _MAX_AMOUNT = 1_000_000
 _NUM = r"\d+(?:[.,]\d+)?"
 _BRACKET = re.compile(
@@ -72,11 +70,17 @@ def _clean(text: str) -> str:
 def extract_stated_equivalent(line: str, cup_ml: Decimal = US_CUP_ML) -> tuple[str, StatedEquivalent | None]:
     """Move a bracketed metric amount out of `line`: (clean line, equivalent or None).
 
-    Reads a bracket directly after the unit ("1/2 cup (120 ml) butter") or at the very end ("1 cup flour (120 g)").
+    Reads a bracket directly after the unit ("1/2 cup (120 ml) butter") or at the very end ("1 cup flour (120 g)"),
+    and an amount after a slash ("1/2 cup / 120 ml butter").
     The bracket is removed whenever it is read; the equivalent is dropped when there is no usable quantity or an ml
     amount does not fit the unit's size. A g amount is always kept (density depends on the ingredient)."""
     text = line.strip()
     parsed = parse_ingredient(text)
+    restated = find_restated_measure(text)
+    if restated is not None and (restated.is_slash or parsed.status != "parsed"):
+        if restated.metric_unit is None:
+            return line, None
+        return restated.clean, _equivalent(restated.parsed, restated.amount, restated.metric_unit, cup_ml)
     if parsed.status != "parsed" or parsed.unit not in SOURCE_UNITS or not parsed.name:
         return line, None
     name_start = len(text) - len(parsed.name) if text.endswith(parsed.name) else text.rfind(parsed.name)
@@ -92,14 +96,19 @@ def extract_stated_equivalent(line: str, cup_ml: Decimal = US_CUP_ML) -> tuple[s
             return line, None
         clean = _clean(text[:match.start()])
 
+    return clean, _equivalent(parsed, match.group("amount"), match.group("unit"), cup_ml)
+
+
+def _equivalent(parsed: IngredientParse, amount: str, metric_unit: str, cup_ml: Decimal) -> StatedEquivalent | None:
+    """The stated metric amount per one unit; the first number of a range stands for the whole range."""
     quantity = _source_amount(_RANGE.split(parsed.qty or "", maxsplit=1)[0])
-    if not quantity:
-        return clean, None
-    stated = Decimal(match.group("amount").replace(",", "."))
-    unit = "ml" if match.group("unit").casefold().startswith("m") else "g"
+    stated = _source_amount(_RANGE.split(amount, maxsplit=1)[0])
+    if not quantity or not stated:
+        return None
+    unit = "ml" if metric_unit.casefold().startswith("m") else "g"
     if unit == "ml" and not _is_consistent(stated, quantity * volume_unit_ml(parsed.unit, cup_ml)):
-        return clean, None
-    return clean, {"per_unit": parsed.unit, "amount": float(round(stated / quantity, 6)), "unit": unit}
+        return None
+    return {"per_unit": parsed.unit, "amount": float(round(stated / quantity, 6)), "unit": unit}
 
 
 def strip_stated_bracket(line: str) -> str:

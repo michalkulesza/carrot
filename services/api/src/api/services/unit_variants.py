@@ -7,8 +7,9 @@ from collections.abc import Mapping, Sequence
 from decimal import ROUND_HALF_UP, Decimal, InvalidOperation
 from typing import Any
 
-from api.services.ingredient_conversions import US_CUP_ML, CupConversion, normalize_ingredient_name
-from api.services.ingredient_parser_v2 import parse_ingredient
+from api.services.ingredient_conversions import (
+    US_CUP_ML, CupConversion, find_restated_measure, normalize_ingredient_name, parse_measured_ingredient,
+)
 
 
 _COUNT_UNITS = {
@@ -33,14 +34,19 @@ _FRACTION_CHARS = "".join(_UNICODE_FRACTIONS)
 _CUP_MEASURE = re.compile(
     r"^(?P<prefix>\s*(?:(?:about|approx(?:imately)?|around|roughly|ca\.?)\s+)?)"
     rf"(?P<amount>\d+\s+\d+\s*/\s*\d+|\d+\s*/\s*\d+|\d+\s*[{_FRACTION_CHARS}]|[{_FRACTION_CHARS}]|\d+(?:[.,]\d+)?)"
+    r"(?:\s*(?:-|–|—|\bto\b)\s*"
+    rf"(?P<amount_max>\d+\s+\d+\s*/\s*\d+|\d+\s*/\s*\d+|\d+\s*[{_FRACTION_CHARS}]|[{_FRACTION_CHARS}]|\d+(?:[.,]\d+)?))?"
     r"\s*(?P<unit>[^\W\d_]+)(?:\.(?=\s))?"
-    r"(?P<metric>\s*\(\s*(?:about\s+|approx\.?\s+|~\s*)?(?P<metric_amount>\d+(?:[.,]\d+)?)\s*"
+    r"(?P<metric>\s*\(\s*(?:about\s+|approx\.?\s+|~\s*)?(?P<metric_amount>\d+(?:[.,]\d+)?)"
+    r"(?P<metric_max>\s*[-–—]\s*\d+(?:[.,]\d+)?)?\s*"
     r"(?P<metric_unit>ml|g|grams?|millilit(?:er|re)s?)\s*\))?",
     re.I,
 )
 _EQUIVALENT_MEASURE = re.compile(
     r"^(?P<prefix>\s*(?:(?:about|approx(?:imately)?|around|roughly|ca\.?)\s+)?)"
     rf"(?P<amount>\d+\s+\d+\s*/\s*\d+|\d+\s*/\s*\d+|\d+\s*[{_FRACTION_CHARS}]|[{_FRACTION_CHARS}]|\d+(?:[.,]\d+)?)"
+    r"(?:\s*(?:-|–|—|\bto\b)\s*"
+    rf"(?P<amount_max>\d+\s+\d+\s*/\s*\d+|\d+\s*/\s*\d+|\d+\s*[{_FRACTION_CHARS}]|[{_FRACTION_CHARS}]|\d+(?:[.,]\d+)?))?"
     r"\s*(?P<unit>fl\.?\s?oz|fluid\s+ounces?|[^\W\d_]+)(?:\.(?=\s))?",
     re.I,
 )
@@ -84,6 +90,22 @@ def _source_amount(token: str) -> Decimal | None:
     return _number(re.sub(r"\s+", " ", token).strip())
 
 
+def _amount_range(qty: str) -> tuple[Decimal, Decimal | None] | None:
+    """(amount, None), or (low, high) for a rising range. "1-1/2" means one and a half, so it is neither."""
+    low, *rest = (_number(part) for part in qty.split("-"))
+    if low is None or len(rest) > 1 or (rest and (rest[0] is None or rest[0] <= low)):
+        return None
+    return low, rest[0] if rest else None
+
+
+def _measure_matches(match: re.Match[str], amount: Decimal, amount_max: Decimal | None) -> bool:
+    """The measure read from the text is the parsed one; guards lines with an unusual layout."""
+    found_max = match.group("amount_max")
+    return _source_amount(match.group("amount")) == amount and (
+        _source_amount(found_max) if found_max else None
+    ) == amount_max
+
+
 def _round_half_up(value: Decimal, step: int) -> Decimal:
     return (value / step).to_integral_value(ROUND_HALF_UP) * step
 
@@ -95,6 +117,21 @@ def _round_metric(value: Decimal) -> Decimal:
 def _display(value: Decimal) -> str:
     rounded = value.quantize(Decimal("0.01" if abs(value) < 1 else "0.1"))
     return str(rounded.quantize(Decimal("1"))) if rounded == rounded.to_integral() else format(rounded.normalize(), "f")
+
+
+def _display_range(low: Decimal, high: Decimal | None) -> tuple[str, str | None]:
+    shown, shown_max = _display(low), _display(high) if high is not None else None
+    return shown, shown_max if shown_max != shown else None
+
+
+def _with_range(entry: dict[str, Any], amount_max: Decimal | None, shown_max: str | None) -> dict[str, Any]:
+    """`original_qty` and `converted_qty` hold the low end; the upper ends are only present for a range."""
+    if amount_max is None:
+        return entry
+    return {
+        **entry, "original_qty_max": float(amount_max),
+        "converted_qty_max": float(Decimal(shown_max)) if shown_max is not None else entry["converted_qty"],
+    }
 
 
 def _conversion_entry(
@@ -140,12 +177,18 @@ def _convert_cup(
     amount: Decimal,
     cup_conversions: Mapping[str, CupConversion] | None,
     cup_ml: Decimal,
+    amount_max: Decimal | None = None,
 ) -> tuple[str, dict[str, Any] | None]:
-    cup_match = _CUP_MEASURE.match(source)
-    if cup_match is None or _source_amount(cup_match.group("amount")) != amount:
+    restated = find_restated_measure(source)
+    text = restated.clean if restated is not None and restated.is_slash else source
+    cup_match = _CUP_MEASURE.match(text)
+    if cup_match is None or not _measure_matches(cup_match, amount, amount_max):
         return source, None
 
-    stated = cup_match.group("metric_amount")
+    # A bracket is only comparable with a single amount; a range is converted from the table.
+    is_range = amount_max is not None or cup_match.group("metric_max") is not None
+    stated = None if is_range else cup_match.group("metric_amount")
+    shown_max = None
     conversion = None
     name = normalize_ingredient_name(source)
     if name:
@@ -168,31 +211,36 @@ def _convert_cup(
         if conversion is None:
             return source, None
         if conversion.unit == "ml":
-            unit, kind = "ml", "volume"
-            shown = _display(_round_metric(amount * cup_ml))
+            unit, kind, per_cup = "ml", "volume", cup_ml
         elif conversion.grams_per_cup is not None:
-            unit, kind = "g", "density"
-            shown = _display(_round_metric(amount * conversion.grams_per_cup * cup_ml / US_CUP_ML))
+            unit, kind, per_cup = "g", "density", conversion.grams_per_cup * cup_ml / US_CUP_ML
         else:
             return source, None
+        shown, shown_max = _display_range(
+            _round_metric(amount * per_cup), _round_metric(amount_max * per_cup) if amount_max is not None else None,
+        )
     if shown == "0":
         return source, None
 
-    line = f"{cup_match.group('prefix')}{shown} {unit}{source[cup_match.end():]}"
-    return line, _conversion_entry(amount, "cup", shown, unit, kind, cup_ml)
+    quantity = f"{shown}-{shown_max}" if shown_max is not None else shown
+    line = f"{cup_match.group('prefix')}{quantity} {unit}{text[cup_match.end():]}"
+    return line, _with_range(_conversion_entry(amount, "cup", shown, unit, kind, cup_ml), amount_max, shown_max)
 
 
 def _convert_stated(
     source: str, amount: Decimal, unit: str, equivalent: Mapping[str, Any], cup_ml: Decimal,
+    amount_max: Decimal | None = None,
 ) -> tuple[str, dict[str, Any]] | None:
     """Metric line from the source's own amount per unit, rescaled within volume units."""
     line_ml, stated_ml = volume_unit_ml(unit, cup_ml), volume_unit_ml(str(equivalent.get("per_unit")), cup_ml)
     measure = _EQUIVALENT_MEASURE.match(source)
-    if line_ml is None or stated_ml is None or measure is None or _source_amount(measure.group("amount")) != amount:
+    if line_ml is None or stated_ml is None or measure is None or not _measure_matches(measure, amount, amount_max):
         return None
     metric_unit = str(equivalent["unit"])
-    value = amount * Decimal(str(equivalent["amount"])) * line_ml / stated_ml
-    shown = _display(_round_metric(value))
+    per_unit = Decimal(str(equivalent["amount"])) * line_ml / stated_ml
+    shown, shown_max = _display_range(
+        _round_metric(amount * per_unit), _round_metric(amount_max * per_unit) if amount_max is not None else None,
+    )
     if shown == "0":
         return None
     original_unit = "fl oz" if unit == "floz" else unit
@@ -200,7 +248,9 @@ def _convert_stated(
         amount, original_unit, shown, metric_unit, "volume" if metric_unit == "ml" else "density",
         cup_ml if unit == "cup" else None, "recipe",
     )
-    return f"{measure.group('prefix')}{shown} {metric_unit}{source[measure.end():]}", entry
+    quantity = f"{shown}-{shown_max}" if shown_max is not None else shown
+    line = f"{measure.group('prefix')}{quantity} {metric_unit}{source[measure.end():]}"
+    return line, _with_range(entry, amount_max, shown_max)
 
 
 def convert_ingredient_with_metadata(
@@ -213,20 +263,23 @@ def convert_ingredient_with_metadata(
     """Convert an unambiguous parsed quantity; retain source for all other cases.
 
     A `stated_equivalent` (the source's own metric amount per unit) wins over the cup table for a volume line."""
-    parsed = parse_ingredient(source)
+    parsed = parse_measured_ingredient(source)
     if parsed.status != "parsed" or not parsed.qty or not parsed.unit or parsed.unit in _COUNT_UNITS:
         return source, None
-    amount = _number(parsed.qty)
-    if amount is None:
+    amounts = _amount_range(parsed.qty)
+    if amounts is None:
         return source, None
+    amount, amount_max = amounts
     if stated_equivalent is not None and target == "metric":
-        stated = _convert_stated(source, amount, parsed.unit, stated_equivalent, cup_ml)
+        stated = _convert_stated(source, amount, parsed.unit, stated_equivalent, cup_ml, amount_max)
         if stated is not None:
             return stated
     if parsed.unit == "cup":
         if target == "metric":
-            return _convert_cup(source, amount, cup_conversions, cup_ml)
-        return _strip_stale_bracket(source, amount, cup_ml), None
+            return _convert_cup(source, amount, cup_conversions, cup_ml, amount_max)
+        return (_strip_stale_bracket(source, amount, cup_ml) if amount_max is None else source), None
+    if amount_max is not None:
+        return source, None
 
     unit = parsed.unit
     measure_match = _SOURCE_MEASURE.match(source)

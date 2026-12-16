@@ -82,6 +82,22 @@ export const formatConversionAmount = (qty: number, unit: string, scale: number)
   return `${formatQuantity(scaled, '.')} ${unit}`
 }
 
+// "3-4 cup" for a range, "3 cup" otherwise. Ends that round to the same amount collapse into one.
+const formatAmountRange = (qty: number, max: number | undefined, unit: string, scale: number): string => {
+  const low = formatConversionAmount(qty, unit, scale)
+  if (max === undefined) return low
+  const high = formatConversionAmount(max, unit, scale)
+  if (high === low) return low
+
+  return `${low.slice(0, -(unit.length + 1))}-${high}`
+}
+
+export const formatOriginalAmount = (conversion: IngredientConversion, scale: number): string =>
+  formatAmountRange(conversion.original_qty, conversion.original_qty_max, conversion.original_unit, scale)
+
+export const formatConvertedAmount = (conversion: IngredientConversion, scale: number): string =>
+  formatAmountRange(conversion.converted_qty, conversion.converted_qty_max, conversion.converted_unit, scale)
+
 export const getConversionNoteKey = (conversion: IngredientConversion, mode: ConversionMode): string => {
   if (conversion.source === 'recipe') return 'conversion.fromRecipe'
 

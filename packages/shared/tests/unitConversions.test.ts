@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import type { IngredientConversion, SaveComponent } from '../src/types'
 import {
   formatConversionAmount,
+  formatConvertedAmount,
+  formatOriginalAmount,
   getConversionLegendMode,
   getConversionNoteKey,
   getIngredientConversions,
@@ -31,6 +33,21 @@ const component: SaveComponent = {
   metric_ingredient_conversions: [conversion()],
   imperial_ingredient_conversions: [null],
 }
+
+describe('range amounts', () => {
+  const range = conversion({ original_qty: 3, original_qty_max: 4, converted_qty: 375, converted_qty_max: 500, converted_unit: 'g' })
+
+  it('shows and scales both ends', () => {
+    expect(formatOriginalAmount(range, 1)).toBe('3-4 cup')
+    expect(formatConvertedAmount(range, 1)).toBe('375-500 g')
+    expect(formatConvertedAmount(range, 2)).toBe('750-1000 g')
+  })
+
+  it('shows one amount without an upper end or when both ends round to the same', () => {
+    expect(formatOriginalAmount(conversion(), 1)).toBe('1 cup')
+    expect(formatConvertedAmount({ ...range, converted_qty: 101, converted_qty_max: 102 }, 1)).toBe('100 g')
+  })
+})
 
 describe('resolveUnitMode', () => {
   it('resolves settings', () => {

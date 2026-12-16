@@ -3,7 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { Button, Popover } from '@heroui/react'
 import type { IngredientConversion } from '@carrot/shared/types'
 import {
-  formatConversionAmount,
+  formatConvertedAmount,
+  formatOriginalAmount,
   getConversionNoteKey,
 } from '@carrot/shared/utils/unitConversions'
 import { CONVERSION_APPROX_CLASS, CONVERSION_BOX_CLASS } from './helpers'
@@ -31,16 +32,8 @@ const ConversionMarker = ({
   const [open, setOpen] = useState(false)
 
   const toUs = unitSystem === 'imperial'
-  const originalAmount = formatConversionAmount(
-    conversion.original_qty,
-    conversion.original_unit,
-    servingScale
-  )
-  const convertedAmount = formatConversionAmount(
-    conversion.converted_qty,
-    conversion.converted_unit,
-    servingScale
-  )
+  const originalAmount = formatOriginalAmount(conversion, servingScale)
+  const convertedAmount = formatConvertedAmount(conversion, servingScale)
   const title = showOriginal
     ? t('conversion.titleOriginal')
     : t(toUs ? 'conversion.titleFromMetric' : 'conversion.titleFromUs')

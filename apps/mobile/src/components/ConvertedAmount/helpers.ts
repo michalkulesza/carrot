@@ -1,5 +1,5 @@
 import type { IngredientConversion } from '@carrot/shared/types'
-import { formatConversionAmount, getConversionNoteKey } from '@carrot/shared/utils/unitConversions'
+import { formatConvertedAmount, formatOriginalAmount, getConversionNoteKey } from '@carrot/shared/utils/unitConversions'
 
 export interface ConvertedAmountInfo {
   showingOriginal: boolean
@@ -32,8 +32,8 @@ export const buildConvertedAmountInfo = ({
   // An amount the recipe itself stated is always metric, whichever unit system the reader uses.
   const toUs = unitSetting === 'imperial' && conversion.source !== 'recipe'
   const conversionMode = toUs ? 'imperial' : 'metric'
-  const originalFormatted = formatConversionAmount(conversion.original_qty, conversion.original_unit, servingScale)
-  const convertedFormatted = formatConversionAmount(conversion.converted_qty, conversion.converted_unit, servingScale)
+  const originalFormatted = formatOriginalAmount(conversion, servingScale)
+  const convertedFormatted = formatConvertedAmount(conversion, servingScale)
 
   const fromTitleKey = toUs ? 'conversion.titleFromMetric' : 'conversion.titleFromUs'
 

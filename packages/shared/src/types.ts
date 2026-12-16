@@ -121,6 +121,9 @@ export interface IngredientConversion {
   original_qty: number;
   original_unit: string;
   converted_qty: number;
+  // Upper ends, only present when the line is a range ("3-4 cups"); the plain fields then hold the low end.
+  original_qty_max?: number;
+  converted_qty_max?: number;
   converted_unit: string;
   kind: IngredientConversionKind;
   cup_ml: number | null;

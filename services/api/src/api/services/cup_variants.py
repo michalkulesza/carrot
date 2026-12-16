@@ -4,8 +4,7 @@ import logging
 
 from api.models import RecipeExtraction
 from api.services.cup_resolver import resolve_cup_conversions
-from api.services.ingredient_conversions import cup_ml_for_source
-from api.services.ingredient_parser_v2 import parse_ingredient
+from api.services.ingredient_conversions import cup_ml_for_source, parse_measured_ingredient
 from api.services.stated_equivalents import extract_stated_equivalent
 from api.services.unit_variants import build_variants
 
@@ -25,7 +24,7 @@ def _source_lines(extraction: RecipeExtraction) -> list[list[str]]:
 
 
 def _is_cup_line(line: str) -> bool:
-    parsed = parse_ingredient(line)
+    parsed = parse_measured_ingredient(line)
     return parsed.status == "parsed" and parsed.unit == "cup"
 
 
