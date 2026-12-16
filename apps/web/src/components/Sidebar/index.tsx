@@ -35,6 +35,7 @@ interface NavItem {
 
 interface SidebarProps {
   hideNextMeal?: boolean
+  hideImports?: boolean
   recipeCount: number
   recipes: RecipeOut[]
   recipesLoading: boolean
@@ -42,8 +43,8 @@ interface SidebarProps {
 }
 
 const NAV_ITEMS: NavItem[] = [
-  { key: 'home', labelKey: 'nav.home', Icon: Home },
-  { key: 'recipes', to: '/', end: true, labelKey: 'nav.recipes', Icon: Book },
+  { key: 'home', to: '/', end: true, labelKey: 'nav.home', Icon: Home },
+  { key: 'recipes', to: '/recipes', labelKey: 'nav.recipes', Icon: Book },
   { key: 'plan', to: '/plan', labelKey: 'nav.mealPlan', Icon: Calendar },
   {
     key: 'shopping',
@@ -77,6 +78,7 @@ const GATED_NAV_ITEMS: NavItem[] = [
 
 const Sidebar = ({
   hideNextMeal = false,
+  hideImports = false,
   recipeCount,
   recipes,
   recipesLoading,
@@ -163,6 +165,7 @@ const Sidebar = ({
             recipes={recipes}
             recipesLoading={recipesLoading}
             imports={imports}
+            hideImports={hideImports}
           />
         )}
         {isLoadingHouseholds && !hideNextMeal && (

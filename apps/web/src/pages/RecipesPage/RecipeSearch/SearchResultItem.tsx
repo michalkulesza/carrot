@@ -54,7 +54,7 @@ const SearchResultItem = ({
     >
       <SearchResultThumb url={recipe.thumbnail_url} />
       <div className="flex flex-col gap-px flex-1 min-w-0">
-        <p className="text-[14.5px] text-ink-body truncate">
+        <p className="text-body-sm-lg text-ink-body truncate">
           {titleParts.map((part, i) =>
             part.highlighted ? (
               <mark
@@ -69,7 +69,7 @@ const SearchResultItem = ({
           )}
         </p>
         {meta && (
-          <p className="text-[12.5px] text-ink-tertiary truncate">{meta}</p>
+          <p className="text-caption-lg text-ink-tertiary truncate">{meta}</p>
         )}
       </div>
     </div>

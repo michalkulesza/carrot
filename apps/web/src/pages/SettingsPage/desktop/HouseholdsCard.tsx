@@ -56,7 +56,7 @@ const HouseholdsCard = () => {
       <InvitationsSection />
       <SettingsCard>
         {households.length === 0 ? (
-          <p className="px-[18px] py-4 text-sm text-ink-tertiary">
+          <p className="px-4.5 py-4 text-sm text-ink-tertiary">
             {t('settings.noHouseholds')}
           </p>
         ) : (
@@ -71,7 +71,7 @@ const HouseholdsCard = () => {
             />
           ))
         )}
-        <div className="flex flex-wrap items-center gap-2 px-[18px] py-3">
+        <div className="flex flex-wrap items-center gap-2 px-4.5 py-3">
           <RowButton onClick={() => setCreateOpen(true)}>
             <ContextMenuIcon path={ICON_PLUS} size={14} />
             {t('settings.newHouseholdButton')}

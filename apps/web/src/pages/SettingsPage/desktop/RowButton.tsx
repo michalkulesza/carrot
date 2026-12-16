@@ -34,7 +34,7 @@ const RowButton = ({
     onClick={onClick}
     disabled={disabled}
     aria-label={ariaLabel}
-    className={`inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-[10px] px-3.5 text-[13px] font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 disabled:cursor-default disabled:opacity-50 motion-reduce:transition-none ${TONE_CLASSES[tone]} ${className}`}
+    className={`inline-flex h-8 shrink-0 cursor-pointer items-center justify-center gap-1.5 whitespace-nowrap rounded-field px-3.5 text-meta font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-1 disabled:cursor-default disabled:opacity-50 motion-reduce:transition-none ${TONE_CLASSES[tone]} ${className}`}
   >
     {children}
   </button>

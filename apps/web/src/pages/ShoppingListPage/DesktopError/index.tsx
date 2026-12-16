@@ -10,7 +10,7 @@ const DesktopError = ({ onRetry }: DesktopErrorProps) => {
   return (
     <section
       role="alert"
-      className="flex flex-col items-center gap-3 rounded-[20px] border border-line bg-surface-raised px-8 py-14 text-center shadow-grid-card"
+      className="flex flex-col items-center gap-3 rounded-card border border-line bg-surface-raised px-8 py-14 text-center shadow-grid-card"
     >
       <p className="text-sm text-ink-secondary">
         {t('shoppingList.loadFailed')}

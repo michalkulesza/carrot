@@ -40,6 +40,7 @@ Completed backlog items, grouped by the category used in [TODO.md](TODO.md). Ite
 
 ## Core product features
 
+- [x] **Web Home** — Home page at `/` (Recipes moved to `/recipes`): greeting, search launcher, Tonight card, imports, This week with dish menus, shopping card, ideas for free days. Plan: [Web Home page](specs/completed/web-home-page.md).
 - [x] **When importing recipe send it to the background straight away** - inseatead of waiting at the skeleton screen, drop it in the bg, and show placeholder, redirect to recipe page
 - [x] **Ingredient scaling / adjust servings** — Released in 1.0.1 with serving-size steppers on web and iOS, live structured-ingredient recalculation, and scaled shopping-list additions.
 - [x] **Useful Home screen** — Show tonight’s meal

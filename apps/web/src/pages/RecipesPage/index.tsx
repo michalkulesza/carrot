@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
+import { useLocation, useNavigate } from 'react-router-dom'
 import type { RecipeOut } from '@carrot/shared/types'
 import PageHeader from '../../components/PageHeader'
 import NextMealCard from '../../components/NextMealCard'
@@ -63,6 +64,8 @@ const RecipesPage = ({
   const { openRecipe } = useRouteNavigation()
   const [sortFilterOpen, setSortFilterOpen] = useState(false)
   const [searchFocusRequest, setSearchFocusRequest] = useState(0)
+  const location = useLocation()
+  const navigate = useNavigate()
   const reduceMotion = useReducedMotion()
   const isDesktop = useMediaQuery(DESKTOP_MD_QUERY)
   const { previewId, openPreview, closePreview } = useRecipePreviewParam()
@@ -217,6 +220,28 @@ const RecipesPage = ({
     (key: SortKey) => setSort(key, 'table_header'),
     [setSort]
   )
+
+  // Home's search launcher arrives with `focusSearch`: focus once, then drop the flag so Back/refresh don't.
+  const focusSearchOnArrival =
+    (location.state as { focusSearch?: boolean } | null)?.focusSearch === true
+  useEffect(() => {
+    if (!focusSearchOnArrival) return
+    setSearchFocusRequest((n) => n + 1)
+    navigate(
+      {
+        pathname: location.pathname,
+        search: location.search,
+        hash: location.hash,
+      },
+      { replace: true, state: null }
+    )
+  }, [
+    focusSearchOnArrival,
+    location.hash,
+    location.pathname,
+    location.search,
+    navigate,
+  ])
 
   const handleOpenSortFilter = useCallback(() => setSortFilterOpen(true), [])
   const handleCloseSortFilter = useCallback(() => setSortFilterOpen(false), [])

@@ -4,7 +4,7 @@ const DesktopEmptyState = () => {
   const { t } = useTranslation()
 
   return (
-    <section className="flex flex-col items-center gap-3 rounded-[20px] border border-line bg-surface-raised px-8 py-14 text-center shadow-grid-card">
+    <section className="flex flex-col items-center gap-3 rounded-card border border-line bg-surface-raised px-8 py-14 text-center shadow-grid-card">
       <span
         aria-hidden="true"
         className="flex h-16 w-16 items-center justify-center rounded-full bg-action-tint text-action-ink"
@@ -25,7 +25,7 @@ const DesktopEmptyState = () => {
       <h2 className="text-xl font-extrabold text-ink">
         {t('shoppingList.emptyTitle')}
       </h2>
-      <p className="max-w-[340px] text-sm text-ink-secondary">
+      <p className="max-w-narrow text-sm text-ink-secondary">
         {t('shoppingList.emptyBody')}
       </p>
     </section>

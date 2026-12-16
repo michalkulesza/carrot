@@ -18,12 +18,12 @@ const CarrotAiLoading = ({ recipeCount }: CarrotAiLoadingProps) => {
 
   return (
     <div role="status">
-      <div className="flex items-center gap-2 px-2.5 pt-0.5 pb-1 text-[13px] text-ink-tertiary">
-        <span className="flex gap-[3px]" aria-hidden="true">
+      <div className="flex items-center gap-2 px-2.5 pt-0.5 pb-1 text-meta text-ink-tertiary">
+        <span className="flex gap-0.75" aria-hidden="true">
           {DOT_DELAYS.map((delay) => (
             <span
               key={delay}
-              className="w-[5px] h-[5px] rounded-full bg-action motion-safe:animate-search-dot"
+              className="w-1.25 h-1.25 rounded-full bg-action motion-safe:animate-search-dot"
               style={{ animationDelay: delay }}
             />
           ))}
@@ -36,8 +36,8 @@ const CarrotAiLoading = ({ recipeCount }: CarrotAiLoadingProps) => {
           className="flex items-center gap-3 px-2.5 py-2"
           aria-hidden="true"
         >
-          <span className={`w-10 h-10 rounded-[10px] shrink-0 ${SHIMMER}`} />
-          <span className="flex flex-col gap-[7px] flex-1">
+          <span className={`w-10 h-10 rounded-field shrink-0 ${SHIMMER}`} />
+          <span className="flex flex-col gap-1.75 flex-1">
             <span className={`h-3 rounded-md ${row.title} ${SHIMMER}`} />
             <span className={`h-2.5 rounded-md ${row.meta} ${SHIMMER}`} />
           </span>

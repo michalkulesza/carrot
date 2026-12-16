@@ -92,7 +92,7 @@ const WebAisleCard = ({
   return (
     <section
       ref={setNodeRef}
-      className="mb-4 break-inside-avoid rounded-[20px] border bg-surface-raised p-2 shadow-grid-card transition-colors motion-reduce:transition-none"
+      className="mb-4 break-inside-avoid rounded-card border bg-surface-raised p-2 shadow-grid-card transition-colors motion-reduce:transition-none"
       style={{
         borderColor: isDropTarget ? style.dot : 'var(--color-line)',
         background: isDropTarget ? style.bg : undefined,

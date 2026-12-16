@@ -1749,5 +1749,58 @@
       "passwordIsSet": "Passwort festgelegt",
       "passwordNotSet": "Nicht festgelegt"
     }
+  },
+  "webHome": {
+    "loadFailed": "Dieser Bereich konnte nicht geladen werden.",
+    "greeting": {
+      "morning": "Guten Morgen",
+      "morningNamed": "Guten Morgen, {{name}}",
+      "afternoon": "Guten Tag",
+      "afternoonNamed": "Guten Tag, {{name}}",
+      "evening": "Guten Abend",
+      "eveningNamed": "Guten Abend, {{name}}"
+    },
+    "search": {
+      "label": "Rezepte suchen",
+      "placeholder": "Suche oder beschreibe ein Gericht… „schnell, ohne Milchprodukte“"
+    },
+    "tonight": {
+      "title": "Heute Abend",
+      "empty": "Für heute Abend ist nichts geplant",
+      "more": "+{{count}} weitere",
+      "serves_one": "für {{count}} Portion",
+      "serves_other": "für {{count}} Portionen",
+      "gotEverything": "Alles besorgt"
+    },
+    "week": {
+      "plan": "Planen",
+      "free": "Frei",
+      "planDay": "{{day}} planen"
+    },
+    "shopping": {
+      "title": "Einkaufsliste",
+      "empty": "Deine Liste ist leer",
+      "hint": "{{dish}} ({{day}}) steht noch nicht auf der Liste",
+      "addItems": "Zutaten hinzufügen",
+      "allSet": "Alles Geplante steht auf der Liste"
+    },
+    "ideas": {
+      "title": "Ideen für {{day}} – da ist noch frei",
+      "titleTonight": "Ideen für heute Abend",
+      "caption": "Aus deinen Favoriten und Gerichten, die du länger nicht gekocht hast",
+      "favourite": "Favorit",
+      "notCooked": "Noch nicht gekocht",
+      "plan": "{{title}} für {{day}} planen"
+    },
+    "imports": {
+      "finishMyself": "Selbst fertigstellen"
+    },
+    "emptyLibrary": {
+      "title": "Füge dein erstes Rezept hinzu",
+      "body": "Speichere einen Link, ein Foto oder tippe eins ein. Hier beginnen deine Woche und deine Ideen."
+    },
+    "dishMenu": {
+      "moreFor": "Weitere Optionen für {{title}}"
+    }
   }
 }

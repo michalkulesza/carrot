@@ -66,7 +66,7 @@ const DesktopHeader = ({
 
   return (
     <header className="flex flex-wrap items-center gap-2.5">
-      <h1 className="text-[28px] font-extrabold tracking-[-0.03em] text-ink">
+      <h1 className="text-display font-extrabold tracking-display text-ink">
         {t('shoppingList.title')}
       </h1>
       <div className="flex-1" />

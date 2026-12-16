@@ -41,7 +41,7 @@ const CategoryChip = ({ category, categories, onPick }: CategoryChipProps) => {
         type="button"
         {...triggerProps}
         aria-label={t('shoppingList.category')}
-        className="flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-[9px] py-1 text-xs font-extrabold transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action motion-reduce:transition-none"
+        className="flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2.25 py-1 text-xs font-extrabold transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action motion-reduce:transition-none"
         style={{ background: style.bg, color: style.fg }}
       >
         → {t(`shoppingList.categories.${category}`)}

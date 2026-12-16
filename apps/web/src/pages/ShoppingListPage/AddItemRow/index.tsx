@@ -36,7 +36,7 @@ const AddItemRow = ({ categories, onAdd }: AddItemRowProps) => {
     parsed && category ? (
       <>
         {parsed.amount && (
-          <span className="whitespace-nowrap rounded-full bg-control px-[9px] py-1 text-xs font-extrabold">
+          <span className="whitespace-nowrap rounded-full bg-control px-2.25 py-1 text-xs font-extrabold">
             {parsed.amount}
           </span>
         )}
@@ -51,11 +51,11 @@ const AddItemRow = ({ categories, onAdd }: AddItemRowProps) => {
   return (
     <form
       onSubmit={handleSubmit}
-      className="fixed inset-x-0 bottom-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom))] z-30 flex flex-col gap-2 border-t border-line bg-surface-raised px-3.5 pb-3 pt-3 md:static md:z-auto md:flex-row md:items-center md:gap-2.5 md:rounded-[14px] md:border md:border-t md:border-[1.5px] md:py-0 md:pl-4 md:pr-1.5 md:h-[52px]"
+      className="fixed inset-x-0 bottom-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom))] z-30 flex flex-col gap-2 border-t border-line bg-surface-raised px-3.5 pb-3 pt-3 md:static md:z-auto md:flex-row md:items-center md:gap-2.5 md:rounded-control md:border md:border-t md:border-[1.5px] md:py-0 md:pl-4 md:pr-1.5 md:h-13"
     >
       <div className="flex min-h-0 gap-1.5 md:hidden">{renderChips()}</div>
       <div className="flex items-center gap-2 md:contents">
-        <div className="flex h-[52px] flex-1 items-center rounded-full bg-control px-[18px] md:h-auto md:bg-transparent md:p-0">
+        <div className="flex h-13 flex-1 items-center rounded-full bg-control px-4.5 md:h-auto md:bg-transparent md:p-0">
           <input
             type="text"
             value={text}
@@ -80,7 +80,7 @@ const AddItemRow = ({ categories, onAdd }: AddItemRowProps) => {
           type="submit"
           disabled={!trimmed}
           aria-label={t('common.add')}
-          className={`flex h-[52px] w-[52px] shrink-0 items-center justify-center rounded-full font-extrabold transition-all duration-150 md:h-10 md:w-auto md:gap-1.5 md:rounded-[10px] md:pl-3 md:pr-4 md:text-sm ${
+          className={`flex h-13 w-13 shrink-0 items-center justify-center rounded-full font-extrabold transition-all duration-150 md:h-10 md:w-auto md:gap-1.5 md:rounded-field md:pl-3 md:pr-4 md:text-sm ${
             trimmed
               ? 'bg-action text-action-foreground'
               : 'bg-control text-ink-placeholder'

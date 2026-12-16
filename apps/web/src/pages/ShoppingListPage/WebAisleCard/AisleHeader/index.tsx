@@ -33,11 +33,11 @@ const AisleHeader = ({
       className="flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-surface-card focus-visible:outline-2 focus-visible:outline-action motion-reduce:transition-none"
     >
       <ProgressRing done={done} total={total} />
-      <span className="min-w-0 flex-1 truncate text-[17px] font-bold text-ink">
+      <span className="min-w-0 flex-1 truncate text-subtitle font-bold text-ink">
         {name}
       </span>
       <span
-        className={`text-[13px] ${
+        className={`text-meta ${
           isAllDone
             ? 'font-bold text-success-ink'
             : total === 0

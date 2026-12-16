@@ -5,7 +5,7 @@ interface SearchResultThumbProps {
   url: string | null
 }
 
-const THUMB_CLASS = 'w-10 h-10 rounded-[10px] shrink-0'
+const THUMB_CLASS = 'w-10 h-10 rounded-field shrink-0'
 
 const SearchResultThumb = ({ url }: SearchResultThumbProps) => {
   const proxied = proxyUrl(url)

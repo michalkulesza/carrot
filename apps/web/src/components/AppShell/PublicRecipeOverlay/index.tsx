@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { useNavigate, type Location } from 'react-router-dom'
 import type { RecipeOut } from '@carrot/shared/types'
 import PublicRecipePage from '../../../pages/PublicRecipePage'
+import { RECIPES_PATH } from '../../../routing/routeState'
 import { useHousehold } from '../../../context/HouseholdContext'
 
 const PublicRecipeOverlay = ({
@@ -24,7 +25,7 @@ const PublicRecipeOverlay = ({
       households={households}
       activeHouseholdId={activeHouseholdId}
       onAdded={onAdded}
-      onClose={() => navigate('/')}
+      onClose={() => navigate(RECIPES_PATH)}
     />
   )
 }

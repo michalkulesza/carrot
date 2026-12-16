@@ -50,7 +50,7 @@ const MealRow = ({ entry, isToday, locale, onToggleShopped }: MealRowProps) => {
         aria-label={t('shoppingList.mealGotEverything', { name: title })}
         disabled={isSaving}
         onClick={() => onToggleShopped(entry)}
-        className={`flex h-[22px] w-[22px] shrink-0 cursor-pointer items-center justify-center rounded-md border-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action disabled:cursor-default disabled:opacity-50 motion-reduce:transition-none ${
+        className={`flex h-5.5 w-5.5 shrink-0 cursor-pointer items-center justify-center rounded-md border-2 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action disabled:cursor-default disabled:opacity-50 motion-reduce:transition-none ${
           isShopped
             ? 'border-success-check bg-success-check text-white'
             : 'border-line-strong bg-surface-raised hover:border-success-check'
@@ -93,7 +93,7 @@ const MealRow = ({ entry, isToday, locale, onToggleShopped }: MealRowProps) => {
             aria-expanded={anchor !== null}
             disabled={isSaving}
             onClick={handleToggleAdd}
-            className="flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-[10px] bg-control px-2.5 text-[13px] font-bold text-ink transition-colors hover:bg-control-hover focus-visible:outline-2 focus-visible:outline-action disabled:cursor-default disabled:opacity-50 disabled:hover:bg-control motion-reduce:transition-none"
+            className="flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-field bg-control px-2.5 text-meta font-bold text-ink transition-colors hover:bg-control-hover focus-visible:outline-2 focus-visible:outline-action disabled:cursor-default disabled:opacity-50 disabled:hover:bg-control motion-reduce:transition-none"
           >
             <svg
               aria-hidden="true"

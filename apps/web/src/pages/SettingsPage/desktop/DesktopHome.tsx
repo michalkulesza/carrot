@@ -37,8 +37,8 @@ const DesktopHome = ({
   useSettingsHashScroll()
 
   return (
-    <div className="mx-auto flex max-w-[760px] flex-col gap-7 px-7 pb-12 pt-6 text-ink">
-      <h1 className="text-[28px] font-extrabold tracking-[-0.03em]">
+    <div className="mx-auto flex max-w-settings flex-col gap-7 px-7 pb-12 pt-6 text-ink">
+      <h1 className="text-display font-extrabold tracking-display">
         {t('settings.title')}
       </h1>
       <section id="profile" tabIndex={-1} className="focus:outline-none">

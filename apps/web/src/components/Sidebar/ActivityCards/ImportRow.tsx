@@ -13,6 +13,7 @@ import type {
   ContextMenuEntry,
 } from '../../ContextMenu/types'
 import { FOCUS_RING, HOVER_WASH } from '../styles'
+import { getSourceLabel } from './getSourceLabel'
 
 // Icon paths from the "App - Menu" design (24x24 stroke icons).
 const RETRY_ICON_PATH = 'M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6'
@@ -26,15 +27,6 @@ interface ImportRowProps {
   onRetry: (jobId: string) => void
   onDismiss: (jobId: string) => void
   onCancel: (jobId: string) => void
-}
-
-const getSourceLabel = (job: ImportJob, fallback: string): string => {
-  if (job.kind !== 'url' || !job.source_url) return fallback
-  try {
-    return new URL(job.source_url).hostname.replace(/^www\./, '')
-  } catch {
-    return fallback
-  }
 }
 
 const TEXT_BUTTON = `rounded-md px-1.5 py-0.5 text-xs font-semibold ${HOVER_WASH} disabled:opacity-50 ${FOCUS_RING}`

@@ -126,6 +126,8 @@ html {
   --elevation-grid-card: 0 10px 24px -20px rgba(40, 30, 20, 0.5);
   --elevation-grid-card-hover: 0 16px 30px -18px rgba(40, 30, 20, 0.55);
   --elevation-bulk-bar: 0 24px 50px -20px rgba(28, 21, 17, 0.8);
+  --elevation-home-tonight:
+    0 1px 0 var(--color-line), 0 20px 40px -32px rgba(40, 30, 20, 0.45);
   --elevation-menu-panel:
     inset 0 0 0 1px rgba(255, 255, 255, 0.8),
     0 30px 60px -24px rgba(28, 21, 17, 0.45), 0 0 0 1px rgba(28, 28, 30, 0.07);
@@ -182,6 +184,11 @@ html {
   --color-tonight: #2a221c;
   --color-tonight-ink: #f2ede7;
   --color-tonight-muted: #a39a92;
+  --color-home-tonight: #3a322c;
+  --color-home-tonight-ink: #f2ede7;
+  --color-home-tonight-muted: #b3a99f;
+  --color-home-tonight-control: rgba(255, 255, 255, 0.12);
+  --color-home-tonight-control-hover: rgba(255, 255, 255, 0.18);
   --color-search-panel-from: #26201b;
   --color-search-panel-to: #1e1915;
   --color-search-row-active: rgba(255, 255, 255, 0.06);
@@ -290,6 +297,8 @@ html {
   --elevation-grid-card: 0 10px 24px -20px rgba(0, 0, 0, 0.7);
   --elevation-grid-card-hover: 0 16px 30px -18px rgba(0, 0, 0, 0.75);
   --elevation-bulk-bar: 0 24px 50px -20px rgba(0, 0, 0, 0.8);
+  --elevation-home-tonight:
+    0 1px 0 var(--color-line), 0 20px 40px -32px rgba(0, 0, 0, 0.7);
   --elevation-menu-panel:
     inset 0 0 0 1px rgba(255, 255, 255, 0.08),
     0 30px 60px -24px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(0, 0, 0, 0.4);
@@ -338,6 +347,7 @@ html {
   --shadow-grid-card: var(--elevation-grid-card);
   --shadow-grid-card-hover: var(--elevation-grid-card-hover);
   --shadow-bulk-bar: var(--elevation-bulk-bar);
+  --shadow-home-tonight: var(--elevation-home-tonight);
   --shadow-menu-panel: var(--elevation-menu-panel);
 }
 
@@ -350,6 +360,39 @@ html {
   --radius-control: 14px;
   --radius-field: 10px;
   --radius-popup: 18px;
+  --radius-badge: 9px;
+  --radius-thumb: 13px;
+  --radius-panel: 15px;
+  --radius-hero: 22px;
+
+  --text-micro: 10px;
+  --text-label: 11px;
+  --text-label-lg: 11.5px;
+  --text-caption: 12px;
+  --text-caption-lg: 12.5px;
+  --text-meta: 13px;
+  --text-meta-lg: 13.5px;
+  --text-body-sm: 14px;
+  --text-body-sm-lg: 14.5px;
+  --text-body: 15px;
+  --text-subtitle: 17px;
+  --text-title: 22px;
+  --text-display: 28px;
+
+  --tracking-caps: 0.08em;
+  --tracking-brand: 0.28em;
+  --tracking-display: -0.03em;
+  --tracking-title: -0.02em;
+  --tracking-snug: -0.01em;
+
+  --container-page: 1280px;
+  --container-wide: 1640px;
+  --container-settings: 760px;
+  --container-narrow: 340px;
+  --container-rail: 330px;
+
+  --breakpoint-xs: 560px;
+  --breakpoint-tablet: 720px;
 
   --color-surface-page: #fbf8f4;
   --color-surface-card: #f7f5f2;
@@ -400,6 +443,11 @@ html {
   --color-tonight: #1c1511;
   --color-tonight-ink: #f7f2ec;
   --color-tonight-muted: #b3a99f;
+  --color-home-tonight: #ffffff;
+  --color-home-tonight-ink: #1c1c1e;
+  --color-home-tonight-muted: #6b625b;
+  --color-home-tonight-control: #efebe6;
+  --color-home-tonight-control-hover: #e6e0d9;
   --color-search-panel-from: #f4f2ef;
   --color-search-panel-to: #ece9e5;
   --color-search-row-active: rgba(28, 21, 17, 0.06);

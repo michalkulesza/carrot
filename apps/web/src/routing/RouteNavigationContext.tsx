@@ -9,6 +9,7 @@ import {
 import { useLocation, useNavigate, type Location } from 'react-router-dom'
 import {
   addRecipePath,
+  RECIPES_PATH,
   type AddRecipeFocus,
   recipePath,
   type ImportMode,
@@ -142,7 +143,7 @@ export const RouteNavigationProvider = ({
     (replace = false) =>
       guard(() => {
         const background = currentBackground(location)
-        navigate(background ?? '/', { replace })
+        navigate(background ?? RECIPES_PATH, { replace })
       }),
     [guard, location, navigate]
   )

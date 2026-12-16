@@ -22,7 +22,7 @@ import { printMealPlan } from './printMealPlan'
 import { useDishActions } from './useDishActions'
 import { useMealPlanActions } from './useMealPlanActions'
 import { useWeekEntries } from './useWeekEntries'
-import { resolveWeek, weekPath } from './weekRoute'
+import { readSwapId, resolveWeek, weekPath } from './weekRoute'
 import {
   DAYS_PER_WEEK,
   VISIBLE_WEEKS,
@@ -107,6 +107,18 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
     []
   )
   const closePanel = useCallback(() => setMode(INSIGHTS), [])
+
+  // Home's "Swap dish" lands here with `?swap=<entryId>`: open the picker in replace mode once the
+  // entry is loaded, then drop the param. Unknown ids are ignored (and dropped) after the week loads.
+  const swapId = readSwapId(location.search)
+  useEffect(() => {
+    if (!swapId || canonical || isLoading) return
+
+    const entry = entries.find((candidate) => candidate.id === swapId)
+    if (entry)
+      setMode({ kind: 'picker', date: entry.date, replaceEntryId: entry.id })
+    navigate(weekPath(start, currentWeek), { replace: true })
+  }, [swapId, canonical, isLoading, entries, start, currentWeek, navigate])
 
   const dishActions = useDishActions({
     openRecipe,

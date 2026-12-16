@@ -1761,5 +1761,58 @@
       "passwordIsSet": "Password impostata",
       "passwordNotSet": "Non impostata"
     }
+  },
+  "webHome": {
+    "loadFailed": "Impossibile caricare questa sezione.",
+    "greeting": {
+      "morning": "Buongiorno",
+      "morningNamed": "Buongiorno, {{name}}",
+      "afternoon": "Buon pomeriggio",
+      "afternoonNamed": "Buon pomeriggio, {{name}}",
+      "evening": "Buonasera",
+      "eveningNamed": "Buonasera, {{name}}"
+    },
+    "search": {
+      "label": "Cerca ricette",
+      "placeholder": "Cerca o descrivi un piatto… «veloce, senza latticini»"
+    },
+    "tonight": {
+      "title": "Stasera",
+      "empty": "Niente in programma per stasera",
+      "more": "+{{count}} altri",
+      "serves_one": "per {{count}} persona",
+      "serves_other": "per {{count}} persone",
+      "gotEverything": "Preso tutto"
+    },
+    "week": {
+      "plan": "Pianifica",
+      "free": "Libero",
+      "planDay": "Pianifica {{day}}"
+    },
+    "shopping": {
+      "title": "Lista della spesa",
+      "empty": "La tua lista è vuota",
+      "hint": "{{dish}} ({{day}}) non è ancora nella lista",
+      "addItems": "Aggiungi articoli",
+      "allSet": "Tutto ciò che hai pianificato è nella lista"
+    },
+    "ideas": {
+      "title": "Idee per {{day}}: è libero",
+      "titleTonight": "Idee per stasera",
+      "caption": "Tra i tuoi preferiti e i piatti che non cucini da un po’",
+      "favourite": "Preferita",
+      "notCooked": "Mai cucinata",
+      "plan": "Pianifica {{title}} per {{day}}"
+    },
+    "imports": {
+      "finishMyself": "Finisco io"
+    },
+    "emptyLibrary": {
+      "title": "Aggiungi la tua prima ricetta",
+      "body": "Salva un link, una foto o scrivila a mano. Da qui iniziano la tua settimana e le tue idee."
+    },
+    "dishMenu": {
+      "moreFor": "Altre opzioni per {{title}}"
+    }
   }
 }

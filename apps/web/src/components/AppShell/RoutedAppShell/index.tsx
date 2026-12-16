@@ -1,6 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { AnimatePresence } from 'framer-motion'
-import { Route, useLocation, useNavigate } from 'react-router-dom'
+import { Navigate, Route, useLocation, useNavigate } from 'react-router-dom'
 import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { toast } from '@heroui/react'
 import { useTranslation } from 'react-i18next'
@@ -23,6 +23,7 @@ import AddRecipeFab from '../AddRecipeFab'
 import PublicRecipeOverlay from '../PublicRecipeOverlay'
 import RecipeRouteOverlay from '../RecipeRouteOverlay'
 import SentryRoutes from '../../../routing/SentryRoutes'
+import HomePage from '../../../pages/HomePage'
 import RecipesPage from '../../../pages/RecipesPage'
 import MealPlanPage from '../../../pages/MealPlanPage'
 import ShoppingListPage from '../../../pages/ShoppingListPage'
@@ -35,6 +36,8 @@ import {
 import {
   addRecipePath,
   isRecipeId,
+  legacyRecipesRedirect,
+  RECIPES_PATH,
   parseAddRecipeFocus,
   parseImportMode,
   parseStep,
@@ -129,8 +132,15 @@ const RoutedAppShell = ({
   const contentLocation =
     background ??
     (location.pathname.startsWith('/recipe/')
-      ? { ...location, pathname: '/', search: '', hash: '', state: null }
+      ? {
+          ...location,
+          pathname: RECIPES_PATH,
+          search: '',
+          hash: '',
+          state: null,
+        }
       : location)
+  const isHome = contentLocation.pathname === '/'
   const isAddRoute = location.pathname === '/recipe/new'
   const isRecipeRoute = location.pathname.startsWith('/recipe/') && !isAddRoute
   const importMode = parseImportMode(
@@ -167,7 +177,13 @@ const RoutedAppShell = ({
   ])
 
   useEffect(() => {
-    if (location.pathname !== '/') return
+    const target = legacyRecipesRedirect(location)
+    if (target) navigate(target, { replace: true, state: location.state })
+  }, [location, navigate])
+
+  useEffect(() => {
+    if (location.pathname !== '/' && location.pathname !== RECIPES_PATH) return
+    if (legacyRecipesRedirect(location)) return
 
     const params = new URLSearchParams(location.search)
     const recipeId = params.get('recipe')
@@ -190,7 +206,8 @@ const RoutedAppShell = ({
           fallbackClassName="hidden md:flex w-64 shrink-0"
         >
           <Sidebar
-            hideNextMeal={location.pathname.startsWith('/r/')}
+            hideNextMeal={isHome || location.pathname.startsWith('/r/')}
+            hideImports={isHome}
             recipeCount={recipes.length}
             recipes={recipes}
             recipesLoading={recipesLoading}
@@ -220,6 +237,24 @@ const RoutedAppShell = ({
                 <SentryRoutes location={displayLocation}>
                   <Route
                     path="/"
+                    element={
+                      <HouseholdGate>
+                        <HomePage
+                          recipes={recipes}
+                          recipesLoading={recipesLoading}
+                          imports={{
+                            jobs: importJobs,
+                            onRetry: onRetryImportJob,
+                            onImportAnyway: onImportAnywayImportJob,
+                            onDismiss: onDismissImportJob,
+                            onContinueManually: onContinueImportManually,
+                          }}
+                        />
+                      </HouseholdGate>
+                    }
+                  />
+                  <Route
+                    path={RECIPES_PATH}
                     element={<HouseholdGate>{recipesPage}</HouseholdGate>}
                   />
                   <Route
@@ -253,10 +288,7 @@ const RoutedAppShell = ({
                       />
                     }
                   />
-                  <Route
-                    path="*"
-                    element={<HouseholdGate>{recipesPage}</HouseholdGate>}
-                  />
+                  <Route path="*" element={<Navigate to="/" replace />} />
                 </SentryRoutes>
               )
             }
@@ -264,7 +296,7 @@ const RoutedAppShell = ({
         </div>
       </div>
       <BottomNav onAddRecipe={() => openAddRecipe()} />
-      {contentLocation.pathname !== '/' && (
+      {contentLocation.pathname !== RECIPES_PATH && (
         <AddRecipeFab onAddRecipe={() => openAddRecipe()} />
       )}
       <AnimatePresence>

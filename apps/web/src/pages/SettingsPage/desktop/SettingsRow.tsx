@@ -35,7 +35,7 @@ const TITLE_CLASSES: Record<RowTone, string> = {
   danger: 'text-danger-ink',
 }
 
-const ROW_BASE = 'flex w-full items-center gap-3 px-[18px] py-3.5 text-left'
+const ROW_BASE = 'flex w-full items-center gap-3 px-4.5 py-3.5 text-left'
 const ROW_INTERACTIVE =
   'cursor-pointer transition-colors hover:bg-control/60 focus-visible:bg-control/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action motion-reduce:transition-none'
 
@@ -55,7 +55,7 @@ const SettingsRow = ({
   const content = (
     <>
       <span
-        className={`flex size-[34px] shrink-0 items-center justify-center rounded-[10px] text-xs font-extrabold ${tileColor ? 'text-white' : TILE_CLASSES[tone]}`}
+        className={`flex size-8.5 shrink-0 items-center justify-center rounded-field text-xs font-extrabold ${tileColor ? 'text-white' : TILE_CLASSES[tone]}`}
         style={tileColor ? { backgroundColor: tileColor } : undefined}
         aria-hidden="true"
       >
@@ -63,12 +63,12 @@ const SettingsRow = ({
       </span>
       <span className="min-w-0 flex-1">
         <span
-          className={`block truncate text-[14.5px] font-semibold ${TITLE_CLASSES[tone]}`}
+          className={`block truncate text-body-sm-lg font-semibold ${TITLE_CLASSES[tone]}`}
         >
           {title}
         </span>
         {sub && (
-          <span className="mt-0.5 block text-[12.5px] leading-snug text-ink-tertiary">
+          <span className="mt-0.5 block text-caption-lg leading-snug text-ink-tertiary">
             {sub}
           </span>
         )}

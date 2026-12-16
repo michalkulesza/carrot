@@ -28,7 +28,7 @@ const AddBar = ({ onAdd }: AddBarProps) => {
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex h-[50px] items-center gap-2.5 rounded-2xl bg-surface-raised pl-4 pr-1.5 ring-1 ring-inset ring-line transition-shadow focus-within:ring-2 focus-within:ring-action motion-reduce:transition-none"
+      className="flex h-12.5 items-center gap-2.5 rounded-2xl bg-surface-raised pl-4 pr-1.5 ring-1 ring-inset ring-line transition-shadow focus-within:ring-2 focus-within:ring-action motion-reduce:transition-none"
     >
       <svg
         aria-hidden="true"
@@ -49,7 +49,7 @@ const AddBar = ({ onAdd }: AddBarProps) => {
         onChange={(event) => setText(event.target.value)}
         placeholder={t('shoppingList.addBarHint')}
         aria-label={t('shoppingList.addItemShort')}
-        className="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-placeholder"
+        className="min-w-0 flex-1 bg-transparent text-body text-ink outline-none placeholder:text-ink-placeholder"
       />
       {category && (
         <span

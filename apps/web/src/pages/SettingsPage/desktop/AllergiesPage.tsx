@@ -36,7 +36,7 @@ const AllergiesPage = ({
 
   return (
     <SubPageLayout title={t('settings.allergiesTitle')}>
-      <p className="rounded-2xl bg-allergen px-4 py-3 text-[13.5px] leading-relaxed text-allergen-ink">
+      <p className="rounded-2xl bg-allergen px-4 py-3 text-meta-lg leading-relaxed text-allergen-ink">
         {activeHousehold ? (
           <Trans
             i18nKey="settings.allergenNoticeHousehold"
@@ -48,8 +48,8 @@ const AllergiesPage = ({
         )}
       </p>
 
-      <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface-raised p-5 shadow-segment">
-        <h2 className="flex items-center gap-2 text-[15px] font-extrabold">
+      <section className="flex flex-col gap-3 rounded-card border border-line bg-surface-raised p-5 shadow-segment">
+        <h2 className="flex items-center gap-2 text-body font-extrabold">
           {t('settings.allergensEu14')}
           <CountPill count={allergenCount} />
         </h2>
@@ -61,12 +61,12 @@ const AllergiesPage = ({
         />
       </section>
 
-      <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface-raised p-5 shadow-segment">
-        <h2 className="flex items-center gap-2 text-[15px] font-extrabold">
+      <section className="flex flex-col gap-3 rounded-card border border-line bg-surface-raised p-5 shadow-segment">
+        <h2 className="flex items-center gap-2 text-body font-extrabold">
           {t('settings.intolerances')}
           <CountPill count={intoleranceCount} />
         </h2>
-        <p className="text-[13px] text-ink-tertiary">
+        <p className="text-meta text-ink-tertiary">
           {t('settingsPage.allergies.intoleranceExplain')}
         </p>
         <AllergenChips
@@ -78,7 +78,7 @@ const AllergiesPage = ({
       </section>
 
       {status && status.total > 0 && (
-        <p className="text-[13px] text-ink-secondary" role="status">
+        <p className="text-meta text-ink-secondary" role="status">
           {t('settings.allergenChecksBackground')}{' '}
           {status.done
             ? status.failed > 0

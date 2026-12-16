@@ -78,12 +78,12 @@ const HouseholdMembersCard = ({ householdId }: HouseholdMembersCardProps) => {
 
   return (
     <section className="flex flex-col gap-2.5">
-      <h2 className="px-1 text-[11.5px] font-extrabold uppercase tracking-[0.08em] text-ink-tertiary">
+      <h2 className="px-1 text-label-lg font-extrabold uppercase tracking-caps text-ink-tertiary">
         {t('settings.members')}
       </h2>
       <SettingsCard>
         {isLoading ? (
-          <p className="px-[18px] py-4 text-sm text-ink-tertiary">
+          <p className="px-4.5 py-4 text-sm text-ink-tertiary">
             {t('common.loading')}
           </p>
         ) : (

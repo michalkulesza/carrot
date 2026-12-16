@@ -96,7 +96,7 @@ const DesktopLayout = () => {
   }
 
   return (
-    <div className="mx-auto flex max-w-[1280px] flex-col gap-5 px-7 pb-10 pt-6 text-ink">
+    <div className="mx-auto flex max-w-page flex-col gap-5 px-7 pb-10 pt-6 text-ink">
       <DesktopHeader
         presence={presence}
         currentUserId={user?.id}
@@ -111,7 +111,7 @@ const DesktopLayout = () => {
         <main className="flex min-w-0 flex-1 flex-col gap-4">
           {renderMain()}
         </main>
-        <aside className="flex w-[330px] shrink-0 flex-col gap-4">
+        <aside className="flex w-rail shrink-0 flex-col gap-4">
           <MealsCard
             entries={meals.entries}
             todayIso={meals.todayIso}

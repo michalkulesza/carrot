@@ -1,7 +1,14 @@
 import { ReactNode } from 'react'
 import { NavLink } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { Book, Calendar, ShoppingCart, Settings, Plus } from 'react-feather'
+import {
+  Book,
+  Calendar,
+  Home,
+  ShoppingCart,
+  Settings,
+  Plus,
+} from 'react-feather'
 import { useHousehold } from '../context/HouseholdContext'
 import InvitationCountBadge from './InvitationCountBadge'
 
@@ -87,6 +94,11 @@ const BottomNav = ({ onAddRecipe }: BottomNavProps) => {
             <NavItem
               to="/"
               end
+              icon={<Home size={22} />}
+              label={t('nav.home')}
+            />
+            <NavItem
+              to="/recipes"
               icon={<Book size={22} />}
               label={t('nav.recipes')}
             />

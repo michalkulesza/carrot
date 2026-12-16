@@ -11,10 +11,10 @@ interface StatTileProps {
 
 const StatTile = ({ value, label }: StatTileProps) => (
   <div className="flex flex-col gap-0.5 rounded-2xl bg-control px-4 py-3">
-    <span className="text-2xl font-extrabold tracking-[-0.02em] text-ink tabular-nums">
+    <span className="text-2xl font-extrabold tracking-title text-ink tabular-nums">
       {value ?? '–'}
     </span>
-    <span className="text-[12.5px] font-semibold text-ink-tertiary">
+    <span className="text-caption-lg font-semibold text-ink-tertiary">
       {label}
     </span>
   </div>
@@ -32,7 +32,7 @@ const ProfileCard = ({ user, stats, onEditProfile }: ProfileCardProps) => {
   const name = user?.nickname || user?.email.split('@')[0] || ''
 
   return (
-    <div className="rounded-[20px] border border-line bg-surface-raised p-5 shadow-segment">
+    <div className="rounded-card border border-line bg-surface-raised p-5 shadow-segment">
       <div className="flex items-center gap-4">
         <span
           aria-hidden="true"
@@ -41,10 +41,10 @@ const ProfileCard = ({ user, stats, onEditProfile }: ProfileCardProps) => {
           {getInitials(name)}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-lg font-extrabold tracking-[-0.01em] text-ink">
+          <p className="truncate text-lg font-extrabold tracking-snug text-ink">
             {name}
           </p>
-          <p className="truncate text-[13.5px] text-ink-tertiary">
+          <p className="truncate text-meta-lg text-ink-tertiary">
             {user?.email}
           </p>
         </div>

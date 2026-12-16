@@ -66,7 +66,7 @@ const MembersList = ({
           </span>
           <span className="truncate">{m.nickname || m.email}</span>
           {m.role === 'admin' && (
-            <span className="text-[10px] font-semibold uppercase tracking-wide text-action-ink bg-action-tint rounded-full px-2 py-0.5 shrink-0">
+            <span className="text-micro font-semibold uppercase tracking-wide text-action-ink bg-action-tint rounded-full px-2 py-0.5 shrink-0">
               {t('settings.admin')}
             </span>
           )}

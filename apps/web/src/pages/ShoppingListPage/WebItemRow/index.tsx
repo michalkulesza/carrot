@@ -123,7 +123,7 @@ const WebItemRow = ({ item, aisle, editor, actions }: WebItemRowProps) => {
   const checkbox = (
     <span
       aria-hidden="true"
-      className={`flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full border-2 transition-colors motion-reduce:transition-none ${
+      className={`flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-full border-2 transition-colors motion-reduce:transition-none ${
         done
           ? 'border-action bg-action text-white'
           : 'border-line-strong bg-surface-raised'
@@ -169,7 +169,7 @@ const WebItemRow = ({ item, aisle, editor, actions }: WebItemRowProps) => {
             onChange={(event) => setDraft(event.target.value)}
             onBlur={finishEdit}
             onKeyDown={handleDraftKeyDown}
-            className="min-w-0 flex-1 border-b border-action bg-transparent text-[15px] text-ink focus:outline-none"
+            className="min-w-0 flex-1 border-b border-action bg-transparent text-body text-ink focus:outline-none"
           />
         </div>
       ) : (
@@ -189,7 +189,7 @@ const WebItemRow = ({ item, aisle, editor, actions }: WebItemRowProps) => {
         >
           {checkbox}
           <span
-            className={`min-w-0 flex-1 text-[15px] ${
+            className={`min-w-0 flex-1 text-body ${
               done ? 'text-ink-placeholder line-through' : 'text-ink'
             }`}
           >
@@ -201,7 +201,7 @@ const WebItemRow = ({ item, aisle, editor, actions }: WebItemRowProps) => {
                   className="h-1.5 w-1.5 shrink-0 rounded-full"
                   style={{ backgroundColor: editor.color }}
                 />
-                <span className="text-[11px] text-ink-tertiary">
+                <span className="text-label text-ink-tertiary">
                   {t('shoppingList.presenceEditing', { name: editor.nickname })}
                 </span>
               </span>

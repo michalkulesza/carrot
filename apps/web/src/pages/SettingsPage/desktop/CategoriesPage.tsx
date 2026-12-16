@@ -40,7 +40,7 @@ const MoveButton = ({
     aria-label={label}
     disabled={disabled}
     onClick={onClick}
-    className="flex size-8 cursor-pointer items-center justify-center rounded-[10px] text-ink-secondary transition-colors enabled:hover:bg-control enabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action disabled:cursor-default disabled:opacity-30 motion-reduce:transition-none"
+    className="flex size-8 cursor-pointer items-center justify-center rounded-field text-ink-secondary transition-colors enabled:hover:bg-control enabled:hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action disabled:cursor-default disabled:opacity-30 motion-reduce:transition-none"
   >
     <ContextMenuIcon path={iconPath} size={16} />
   </button>
@@ -88,7 +88,7 @@ const CategoriesPage = () => {
 
   return (
     <SubPageLayout title={t('settings.shoppingCategories')}>
-      <p className="text-[13.5px] text-ink-secondary">
+      <p className="text-meta-lg text-ink-secondary">
         {t('settingsPage.categories.intro')}
       </p>
       <SettingsCard>
@@ -101,7 +101,7 @@ const CategoriesPage = () => {
           return (
             <div
               key={category}
-              className="flex items-center gap-3 px-[18px] py-3.5"
+              className="flex items-center gap-3 px-4.5 py-3.5"
             >
               <span
                 aria-hidden="true"
@@ -109,11 +109,11 @@ const CategoriesPage = () => {
                 style={{ backgroundColor: AISLE_STYLES[category].dot }}
               />
               <span className="min-w-0 flex-1">
-                <span className="block text-[14.5px] font-semibold text-ink">
+                <span className="block text-body-sm-lg font-semibold text-ink">
                   {title}
                 </span>
                 {locked && (
-                  <span className="mt-0.5 block text-[12.5px] text-ink-tertiary">
+                  <span className="mt-0.5 block text-caption-lg text-ink-tertiary">
                     {t('settings.shoppingCategoryOtherDesc')}
                   </span>
                 )}

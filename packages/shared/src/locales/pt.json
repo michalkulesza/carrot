@@ -1761,5 +1761,58 @@
       "passwordIsSet": "Palavra-passe definida",
       "passwordNotSet": "Não definida"
     }
+  },
+  "webHome": {
+    "loadFailed": "Não foi possível carregar esta seção.",
+    "greeting": {
+      "morning": "Bom dia",
+      "morningNamed": "Bom dia, {{name}}",
+      "afternoon": "Boa tarde",
+      "afternoonNamed": "Boa tarde, {{name}}",
+      "evening": "Boa noite",
+      "eveningNamed": "Boa noite, {{name}}"
+    },
+    "search": {
+      "label": "Pesquisar receitas",
+      "placeholder": "Pesquise ou descreva um prato… “rápido, sem laticínios”"
+    },
+    "tonight": {
+      "title": "Esta noite",
+      "empty": "Nada planejado para esta noite",
+      "more": "+{{count}} a mais",
+      "serves_one": "para {{count}} pessoa",
+      "serves_other": "para {{count}} pessoas",
+      "gotEverything": "Tudo comprado"
+    },
+    "week": {
+      "plan": "Planejar",
+      "free": "Livre",
+      "planDay": "Planejar {{day}}"
+    },
+    "shopping": {
+      "title": "Lista de compras",
+      "empty": "Sua lista está vazia",
+      "hint": "{{dish}} ({{day}}) ainda não está na lista",
+      "addItems": "Adicionar itens",
+      "allSet": "Tudo o que foi planejado está na lista"
+    },
+    "ideas": {
+      "title": "Ideias para {{day}}: está livre",
+      "titleTonight": "Ideias para esta noite",
+      "caption": "Dos seus favoritos e de pratos que você não faz há um tempo",
+      "favourite": "Favorita",
+      "notCooked": "Ainda não feita",
+      "plan": "Planejar {{title}} para {{day}}"
+    },
+    "imports": {
+      "finishMyself": "Terminar eu mesmo"
+    },
+    "emptyLibrary": {
+      "title": "Adicione sua primeira receita",
+      "body": "Salve um link, uma foto ou digite a receita. Sua semana e suas ideias começam aqui."
+    },
+    "dishMenu": {
+      "moreFor": "Mais opções para {{title}}"
+    }
   }
 }

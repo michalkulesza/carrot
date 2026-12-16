@@ -1749,5 +1749,58 @@
       "passwordIsSet": "Password set",
       "passwordNotSet": "Not set"
     }
+  },
+  "webHome": {
+    "loadFailed": "Couldn’t load this section.",
+    "greeting": {
+      "morning": "Good morning",
+      "morningNamed": "Good morning, {{name}}",
+      "afternoon": "Good afternoon",
+      "afternoonNamed": "Good afternoon, {{name}}",
+      "evening": "Good evening",
+      "eveningNamed": "Good evening, {{name}}"
+    },
+    "search": {
+      "label": "Search recipes",
+      "placeholder": "Search or describe a dish… “quick, no dairy”"
+    },
+    "tonight": {
+      "title": "Tonight",
+      "empty": "Nothing planned for tonight",
+      "more": "+{{count}} more",
+      "serves_one": "serves {{count}}",
+      "serves_other": "serves {{count}}",
+      "gotEverything": "Got everything"
+    },
+    "week": {
+      "plan": "Plan",
+      "free": "Free",
+      "planDay": "Plan {{day}}"
+    },
+    "shopping": {
+      "title": "Shopping list",
+      "empty": "Your list is empty",
+      "hint": "{{dish}} ({{day}}) isn’t on the list yet",
+      "addItems": "Add items",
+      "allSet": "Everything planned is on the list"
+    },
+    "ideas": {
+      "title": "Ideas for {{day}} — it’s free",
+      "titleTonight": "Ideas for tonight",
+      "caption": "From your favourites and dishes you haven’t cooked lately",
+      "favourite": "Favourite",
+      "notCooked": "Not cooked yet",
+      "plan": "Plan {{title}} for {{day}}"
+    },
+    "imports": {
+      "finishMyself": "Finish myself"
+    },
+    "emptyLibrary": {
+      "title": "Add your first recipe",
+      "body": "Save a link, a photo or type one in. Your week and ideas start here."
+    },
+    "dishMenu": {
+      "moreFor": "More options for {{title}}"
+    }
   }
 }

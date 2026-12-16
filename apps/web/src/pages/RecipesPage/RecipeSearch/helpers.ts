@@ -3,7 +3,7 @@ import type { RecipeOut } from '@carrot/shared/types'
 import { taxonomyLabel } from '@carrot/shared/taxonomy'
 
 export const SECTION_HEADER_CLASS =
-  'flex items-center gap-2 px-2.5 pt-1.5 pb-1 text-[11px] font-extrabold tracking-[0.08em] uppercase text-ink-tertiary'
+  'flex items-center gap-2 px-2.5 pt-1.5 pb-1 text-label font-extrabold tracking-caps uppercase text-ink-tertiary'
 
 type SearchResultKind = 'match' | 'carrot_ai'
 

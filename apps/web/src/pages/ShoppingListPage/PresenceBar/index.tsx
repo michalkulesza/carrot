@@ -26,7 +26,7 @@ const PresenceBar = ({
         <div
           key={user.user_id}
           title={user.nickname}
-          className="w-6 h-6 rounded-full flex items-center justify-center text-[11px] font-semibold text-white shrink-0"
+          className="w-6 h-6 rounded-full flex items-center justify-center text-label font-semibold text-white shrink-0"
           style={{ backgroundColor: user.color }}
         >
           {user.nickname.charAt(0).toUpperCase()}

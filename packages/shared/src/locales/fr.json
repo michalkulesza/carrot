@@ -1761,5 +1761,58 @@
       "passwordIsSet": "Mot de passe défini",
       "passwordNotSet": "Non défini"
     }
+  },
+  "webHome": {
+    "loadFailed": "Impossible de charger cette section.",
+    "greeting": {
+      "morning": "Bonjour",
+      "morningNamed": "Bonjour, {{name}}",
+      "afternoon": "Bon après-midi",
+      "afternoonNamed": "Bon après-midi, {{name}}",
+      "evening": "Bonsoir",
+      "eveningNamed": "Bonsoir, {{name}}"
+    },
+    "search": {
+      "label": "Rechercher des recettes",
+      "placeholder": "Cherchez ou décrivez un plat… « rapide, sans produits laitiers »"
+    },
+    "tonight": {
+      "title": "Ce soir",
+      "empty": "Rien de prévu ce soir",
+      "more": "+{{count}} de plus",
+      "serves_one": "pour {{count}} personne",
+      "serves_other": "pour {{count}} personnes",
+      "gotEverything": "Tout est acheté"
+    },
+    "week": {
+      "plan": "Planifier",
+      "free": "Libre",
+      "planDay": "Planifier {{day}}"
+    },
+    "shopping": {
+      "title": "Liste de courses",
+      "empty": "Votre liste est vide",
+      "hint": "{{dish}} ({{day}}) n’est pas encore sur la liste",
+      "addItems": "Ajouter des articles",
+      "allSet": "Tout ce qui est prévu est sur la liste"
+    },
+    "ideas": {
+      "title": "Idées pour {{day}} – c’est libre",
+      "titleTonight": "Idées pour ce soir",
+      "caption": "Parmi vos favoris et les plats que vous n’avez pas cuisinés depuis un moment",
+      "favourite": "Favori",
+      "notCooked": "Pas encore cuisiné",
+      "plan": "Planifier {{title}} pour {{day}}"
+    },
+    "imports": {
+      "finishMyself": "Terminer moi-même"
+    },
+    "emptyLibrary": {
+      "title": "Ajoutez votre première recette",
+      "body": "Enregistrez un lien, une photo ou saisissez-la à la main. Votre semaine et vos idées commencent ici."
+    },
+    "dishMenu": {
+      "moreFor": "Plus d’options pour {{title}}"
+    }
   }
 }

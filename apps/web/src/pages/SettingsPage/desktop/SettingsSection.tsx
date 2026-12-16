@@ -14,7 +14,7 @@ const SettingsSection = ({ id, label, children }: SettingsSectionProps) => (
     className="flex scroll-mt-6 flex-col gap-2.5 focus:outline-none"
   >
     {label && (
-      <h2 className="px-1 text-[11.5px] font-extrabold uppercase tracking-[0.08em] text-ink-tertiary">
+      <h2 className="px-1 text-label-lg font-extrabold uppercase tracking-caps text-ink-tertiary">
         {label}
       </h2>
     )}

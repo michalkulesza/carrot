@@ -89,7 +89,7 @@ const PrivacyDataCard = ({
         />
         {error && (
           <p
-            className="bg-danger-tint px-[18px] py-3 text-sm text-danger-ink"
+            className="bg-danger-tint px-4.5 py-3 text-sm text-danger-ink"
             role="alert"
           >
             {error}

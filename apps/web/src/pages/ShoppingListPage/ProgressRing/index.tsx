@@ -14,7 +14,7 @@ const ProgressRing = ({ done, total }: ProgressRingProps) => {
     return (
       <span
         aria-hidden="true"
-        className="flex h-[26px] w-[26px] shrink-0 items-center justify-center rounded-full bg-success-check text-white"
+        className="flex h-6.5 w-6.5 shrink-0 items-center justify-center rounded-full bg-success-check text-white"
       >
         <svg
           width="13"

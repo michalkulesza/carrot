@@ -52,10 +52,10 @@ const HouseholdNameCard = ({ household }: HouseholdNameCardProps) => {
 
   return (
     <section className="flex flex-col gap-2.5">
-      <h2 className="px-1 text-[11.5px] font-extrabold uppercase tracking-[0.08em] text-ink-tertiary">
+      <h2 className="px-1 text-label-lg font-extrabold uppercase tracking-caps text-ink-tertiary">
         {t('settingsPage.household.nameAndColour')}
       </h2>
-      <div className="flex flex-col gap-4 rounded-[20px] border border-line bg-surface-raised p-5 shadow-segment">
+      <div className="flex flex-col gap-4 rounded-card border border-line bg-surface-raised p-5 shadow-segment">
         <input
           type="text"
           aria-label={t('settings.nameLabel')}
@@ -65,7 +65,7 @@ const HouseholdNameCard = ({ household }: HouseholdNameCardProps) => {
           onKeyDown={(e) => {
             if (e.key === 'Enter') void handleSave()
           }}
-          className="h-10 rounded-[10px] border border-line bg-surface-raised px-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-action/30"
+          className="h-10 rounded-field border border-line bg-surface-raised px-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-action/30"
         />
         <div
           role="radiogroup"

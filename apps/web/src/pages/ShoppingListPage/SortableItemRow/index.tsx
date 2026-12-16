@@ -158,13 +158,13 @@ const ShoppingItemRow = ({
             onChange={(event) => setDraft(event.target.value)}
             onBlur={handleEditEnd}
             onKeyDown={handleDraftKeyDown}
-            className="w-full border-b border-action bg-transparent text-base focus:outline-none md:text-[15px]"
+            className="w-full border-b border-action bg-transparent text-base focus:outline-none md:text-body"
           />
         ) : (
           <button
             type="button"
             onClick={locked ? undefined : onToggle}
-            className={`w-full text-left text-base md:text-[15px] ${
+            className={`w-full text-left text-base md:text-body ${
               done ? 'text-ink-placeholder line-through' : 'text-ink'
             }`}
           >
@@ -182,7 +182,7 @@ const ShoppingItemRow = ({
                   className="h-1.5 w-1.5 shrink-0 rounded-full"
                   style={{ backgroundColor: editor.color }}
                 />
-                <span className="text-[11px] text-ink-tertiary">
+                <span className="text-label text-ink-tertiary">
                   {t('shoppingList.presenceEditing', { name: editor.nickname })}
                 </span>
               </span>

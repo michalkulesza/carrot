@@ -44,7 +44,7 @@ const HouseholdPage = () => {
 
   return (
     <SubPageLayout title={t('settings.householdTitle')}>
-      <div className="flex items-center gap-4 rounded-[20px] border border-line bg-surface-raised p-5 shadow-segment">
+      <div className="flex items-center gap-4 rounded-card border border-line bg-surface-raised p-5 shadow-segment">
         <span
           aria-hidden="true"
           className="flex size-14 shrink-0 items-center justify-center rounded-2xl text-lg font-extrabold text-white"
@@ -53,10 +53,10 @@ const HouseholdPage = () => {
           {getInitials(household.name)}
         </span>
         <div className="min-w-0">
-          <p className="truncate text-lg font-extrabold tracking-[-0.01em]">
+          <p className="truncate text-lg font-extrabold tracking-snug">
             {household.name}
           </p>
-          <p className="text-[13.5px] text-ink-tertiary">
+          <p className="text-meta-lg text-ink-tertiary">
             {getHouseholdSubline(
               household,
               household.id === activeHouseholdId,

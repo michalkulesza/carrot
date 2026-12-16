@@ -8,6 +8,7 @@ interface ActivityCardsProps {
   recipes: RecipeOut[]
   recipesLoading: boolean
   imports: ImportActions
+  hideImports: boolean
 }
 
 const ActivityCards = ({
@@ -15,13 +16,14 @@ const ActivityCards = ({
   recipes,
   recipesLoading,
   imports,
+  hideImports,
 }: ActivityCardsProps) => {
   useRemoveDeletedRecipeTimers(recipes, recipesLoading)
 
   return (
     <>
       <TimersCard folded={folded} />
-      <ImportsCard folded={folded} {...imports} />
+      {!hideImports && <ImportsCard folded={folded} {...imports} />}
     </>
   )
 }

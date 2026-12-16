@@ -12,6 +12,8 @@ import {
   type BrowseFilterState,
 } from '@carrot/shared/taxonomy'
 
+export const RECIPES_PATH = '/recipes'
+
 export type ImportMode = 'url' | 'text' | 'image'
 export type StepLocation = { componentIndex: number; stepIndex: number }
 export type RecipeFilters = BrowseFilterState & { q: string }
@@ -129,7 +131,40 @@ export const recipeFiltersPath = (
   params.delete('tags')
   const query = params.toString()
 
-  return `/${query ? `?${query}` : ''}${location.hash}`
+  return `${RECIPES_PATH}${query ? `?${query}` : ''}${location.hash}`
+}
+
+// Search params the Recipes page owns; Home (`/`) used to be Recipes, so old links carry them.
+const RECIPES_PAGE_PARAMS = [
+  'q',
+  'fav',
+  'favorites',
+  'tags',
+  'dish',
+  'time',
+  'diet',
+  'protein',
+  'carb',
+  'cuisine',
+  'meal',
+  'method',
+  'sort',
+  'dir',
+  'view',
+  'preview',
+] as const
+
+/** Where a legacy `/?q=…`-style URL should go (Recipes), or null when `/` should stay Home. */
+export const legacyRecipesRedirect = (location: {
+  pathname: string
+  search: string
+  hash: string
+}): string | null => {
+  if (location.pathname !== '/') return null
+  const params = new URLSearchParams(location.search)
+  if (!RECIPES_PAGE_PARAMS.some((key) => params.has(key))) return null
+
+  return `${RECIPES_PATH}${location.search}${location.hash}`
 }
 
 export const parseMonth = (
@@ -162,6 +197,7 @@ export const isSafeReturnPath = (value: string | null): value is string => {
     return (
       parsed.origin === window.location.origin &&
       (parsed.pathname === '/' ||
+        parsed.pathname === RECIPES_PATH ||
         parsed.pathname === '/plan' ||
         parsed.pathname === '/shopping' ||
         parsed.pathname === '/settings' ||

@@ -20,12 +20,12 @@ const MealsCard = ({
   const { t, i18n } = useTranslation()
 
   return (
-    <section className="flex flex-col gap-3 rounded-[20px] border border-line bg-surface-raised p-4 shadow-grid-card">
+    <section className="flex flex-col gap-3 rounded-card border border-line bg-surface-raised p-4 shadow-grid-card">
       <div>
         <h2 className="text-base font-bold text-ink">
           {t('shoppingList.mealsTitle')}
         </h2>
-        <p className="mt-0.5 text-[12.5px] text-ink-secondary">
+        <p className="mt-0.5 text-caption-lg text-ink-secondary">
           {t('shoppingList.mealsHint')}
         </p>
       </div>
@@ -40,12 +40,10 @@ const MealsCard = ({
         </div>
       )}
       {!isLoading && hasError && (
-        <p className="text-[13px] text-danger">
-          {t('shoppingList.loadFailed')}
-        </p>
+        <p className="text-meta text-danger">{t('shoppingList.loadFailed')}</p>
       )}
       {!isLoading && !hasError && entries.length === 0 && (
-        <p className="text-[13px] text-ink-tertiary">
+        <p className="text-meta text-ink-tertiary">
           {t('shoppingList.mealsEmpty')}
         </p>
       )}

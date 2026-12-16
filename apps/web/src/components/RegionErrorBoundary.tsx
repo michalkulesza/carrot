@@ -2,7 +2,7 @@ import { useCallback, type ReactNode } from 'react'
 import * as Sentry from '@sentry/react'
 import RegionErrorFallback from './RegionErrorFallback'
 
-type Region = 'sidebar' | 'recipePreview' | 'sortFilter'
+type Region = 'sidebar' | 'recipePreview' | 'sortFilter' | 'home'
 
 interface RegionErrorBoundaryProps {
   region: Region

@@ -59,7 +59,7 @@ const AisleCard = ({
             style={{ background: style.dot }}
           />
           <h3
-            className="flex-1 text-base font-extrabold md:text-[15px]"
+            className="flex-1 text-base font-extrabold md:text-body"
             style={{ color: style.fg }}
           >
             {t(`shoppingList.categories.${category}`)}

@@ -1840,5 +1840,60 @@
       "passwordIsSet": "Hasło ustawione",
       "passwordNotSet": "Nie ustawiono"
     }
+  },
+  "webHome": {
+    "loadFailed": "Nie udało się wczytać tej sekcji.",
+    "greeting": {
+      "morning": "Dzień dobry",
+      "morningNamed": "Dzień dobry, {{name}}",
+      "afternoon": "Miłego dnia",
+      "afternoonNamed": "Miłego dnia, {{name}}",
+      "evening": "Dobry wieczór",
+      "eveningNamed": "Dobry wieczór, {{name}}"
+    },
+    "search": {
+      "label": "Szukaj przepisów",
+      "placeholder": "Szukaj lub opisz danie… „szybko, bez nabiału”"
+    },
+    "tonight": {
+      "title": "Dziś wieczorem",
+      "empty": "Na dziś wieczór nic nie zaplanowano",
+      "more": "+{{count}} więcej",
+      "serves_one": "dla {{count}} osoby",
+      "serves_few": "dla {{count}} osób",
+      "serves_many": "dla {{count}} osób",
+      "serves_other": "dla {{count}} osoby",
+      "gotEverything": "Mam wszystko"
+    },
+    "week": {
+      "plan": "Zaplanuj",
+      "free": "Wolne",
+      "planDay": "Zaplanuj: {{day}}"
+    },
+    "shopping": {
+      "title": "Lista zakupów",
+      "empty": "Twoja lista jest pusta",
+      "hint": "{{dish}} ({{day}}) nie ma jeszcze na liście",
+      "addItems": "Dodaj produkty",
+      "allSet": "Wszystko, co zaplanowano, jest na liście"
+    },
+    "ideas": {
+      "title": "Pomysły na {{day}} – wolny dzień",
+      "titleTonight": "Pomysły na dziś wieczór",
+      "caption": "Z Twoich ulubionych i dań, których dawno nie gotowano",
+      "favourite": "Ulubiony",
+      "notCooked": "Jeszcze nie gotowano",
+      "plan": "Zaplanuj „{{title}}” na {{day}}"
+    },
+    "imports": {
+      "finishMyself": "Dokończę sam"
+    },
+    "emptyLibrary": {
+      "title": "Dodaj pierwszy przepis",
+      "body": "Zapisz link, zdjęcie albo wpisz przepis ręcznie. Tutaj zaczyna się Twój tydzień i pomysły."
+    },
+    "dishMenu": {
+      "moreFor": "Więcej opcji: {{title}}"
+    }
   }
 }
