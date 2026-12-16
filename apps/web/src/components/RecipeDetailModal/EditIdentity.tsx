@@ -74,7 +74,7 @@ const EditIdentity = ({
     <>
       <div
         ref={photoRef}
-        className="relative h-[190px] shrink-0 overflow-hidden rounded-popup bg-control lg:-mx-2.5 lg:h-[200px] lg:rounded-[14px]"
+        className="relative h-47.5 shrink-0 overflow-hidden rounded-popup bg-control lg:-mx-2.5 lg:h-50 lg:rounded-control"
       >
         {thumbnail && (
           <NetworkImage
@@ -89,7 +89,7 @@ const EditIdentity = ({
             type="button"
             onClick={imgUploading ? undefined : pickPhoto}
             aria-disabled={imgUploading || undefined}
-            className={`${PHOTO_BUTTON} h-11 gap-1.5 whitespace-nowrap px-4 text-sm font-extrabold lg:h-auto lg:px-3 lg:py-2 lg:text-[13px]`}
+            className={`${PHOTO_BUTTON} h-11 gap-1.5 whitespace-nowrap px-4 text-sm font-extrabold lg:h-auto lg:px-3 lg:py-2 lg:text-meta`}
           >
             <Camera />
             {imgUploading
@@ -104,7 +104,7 @@ const EditIdentity = ({
               type="button"
               onClick={onRemovePhoto}
               aria-label={t('recipes.removePhoto')}
-              className={`${PHOTO_BUTTON} h-11 w-11 text-danger-ink lg:h-[34px] lg:w-[34px]`}
+              className={`${PHOTO_BUTTON} h-11 w-11 text-danger-ink lg:h-8.5 lg:w-8.5`}
             >
               <Trash />
             </button>
@@ -117,7 +117,7 @@ const EditIdentity = ({
             {allergens.map((allergen) => (
               <span
                 key={allergen}
-                className="rounded-full bg-control px-[9px] py-[3px] text-xs font-bold text-ink-tertiary"
+                className="rounded-full bg-control px-2.25 py-0.75 text-xs font-bold text-ink-tertiary"
               >
                 <span aria-hidden="true">⚠</span>{' '}
                 {t(`allergens.${normalizeAllergenKey(allergen)}`, {
@@ -133,7 +133,7 @@ const EditIdentity = ({
           rows={2}
           placeholder={t('recipes.recipeNamePlaceholder')}
           aria-label={t('recipes.recipeNamePlaceholder')}
-          className={`resize-none rounded-xl border-[1.5px] border-input-border bg-surface-raised px-3 py-2.5 text-2xl font-extrabold leading-[1.2] text-ink ${FIELD_FOCUS_RING} lg:-mx-[9px] lg:rounded-[10px] lg:border-transparent lg:bg-transparent lg:px-2 lg:py-1.5 lg:hover:bg-surface-card lg:focus:bg-surface-raised`}
+          className={`resize-none rounded-xl border-[1.5px] border-input-border bg-surface-raised px-3 py-2.5 text-2xl font-extrabold leading-[1.2] text-ink ${FIELD_FOCUS_RING} lg:-mx-2.25 lg:rounded-field lg:border-transparent lg:bg-transparent lg:px-2 lg:py-1.5 lg:hover:bg-surface-card lg:focus:bg-surface-raised`}
         />
         <TaxonomyRow taxonomy={taxonomy} onChange={onTaxonomyChange} />
       </div>

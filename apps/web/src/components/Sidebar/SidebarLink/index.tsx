@@ -21,7 +21,7 @@ const ITEM_BASE = `flex w-full items-center gap-3 overflow-hidden whitespace-now
 const INACTIVE = `font-medium text-sidebar-ink ${HOVER_WASH}`
 const INERT = 'font-medium text-sidebar-ink cursor-default'
 const ACTIVE =
-  'bg-sidebar-active font-semibold text-sidebar-active-ink shadow-sidebar-active'
+  'bg-fill-strong font-semibold text-fill-strong-ink shadow-sidebar-active'
 
 const SidebarLink = ({
   to,
@@ -35,7 +35,7 @@ const SidebarLink = ({
   ariaLabel,
   compact = false,
 }: SidebarLinkProps) => {
-  const itemSize = compact ? 'h-9 text-sm' : 'h-10 text-[15px]'
+  const itemSize = compact ? 'h-9 text-sm' : 'h-10 text-body'
   const iconSize = compact ? 18 : 19
   const title = folded ? label : undefined
   const hasCount = count !== null || countLoading
@@ -45,9 +45,7 @@ const SidebarLink = ({
       <span className="relative shrink-0">
         <Icon
           size={iconSize}
-          className={
-            isActive ? 'text-sidebar-active-icon' : 'text-sidebar-icon'
-          }
+          className={isActive ? 'text-fill-strong-icon' : 'text-sidebar-icon'}
         />
         {folded && (
           <InvitationCountBadge
@@ -64,9 +62,7 @@ const SidebarLink = ({
           <SidebarCount
             count={count}
             loading={countLoading}
-            className={
-              isActive ? 'text-sidebar-active-ink' : 'text-sidebar-icon'
-            }
+            className={isActive ? 'text-fill-strong-ink' : 'text-sidebar-icon'}
           />
         </span>
       ) : (

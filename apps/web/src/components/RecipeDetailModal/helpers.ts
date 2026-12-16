@@ -21,7 +21,7 @@ import { resolveStepAnchors } from '@carrot/shared/utils/stepAnchors'
 export const TEXT_SIZE_CLASSES = [
   'text-sm',
   'text-base',
-  'text-[17px]',
+  'text-subtitle',
   'text-xl',
   'text-2xl',
 ] as const

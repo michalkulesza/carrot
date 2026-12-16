@@ -35,7 +35,7 @@ const DayStrip = ({ days, locale, onSelectDay }: DayStripProps) => {
       <div
         role="group"
         aria-label={t('mealPlan.panel.stripLabel')}
-        className="grid gap-[3px]"
+        className="grid gap-0.75"
         style={{
           gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))`,
         }}

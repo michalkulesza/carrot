@@ -27,7 +27,7 @@ const HeaderIconButton = ({
     aria-haspopup={expanded === undefined ? undefined : 'menu'}
     onClick={onClick}
     {...triggerProps}
-    className="flex h-[42px] w-[42px] cursor-pointer items-center justify-center rounded-[13px] bg-surface-raised text-ink ring-1 ring-inset ring-line transition-colors hover:bg-control focus-visible:outline-2 focus-visible:outline-action disabled:cursor-default disabled:opacity-50 disabled:hover:bg-surface-raised motion-reduce:transition-none"
+    className="flex h-10.5 w-10.5 cursor-pointer items-center justify-center rounded-thumb bg-surface-raised text-ink ring-1 ring-inset ring-line transition-colors hover:bg-control focus-visible:outline-2 focus-visible:outline-action disabled:cursor-default disabled:opacity-50 disabled:hover:bg-surface-raised motion-reduce:transition-none"
   >
     <ContextMenuIcon path={iconPath} size={19} />
   </button>

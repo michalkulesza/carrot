@@ -95,7 +95,7 @@ const ExpiredTimersModal = () => {
         scroll="inside"
         className="!rounded-xl overflow-hidden"
       >
-        <ModalDialog className="max-h-[calc(100dvh-2rem)] sm:max-h-[600px]">
+        <ModalDialog className="max-h-[calc(100dvh-2rem)] sm:max-h-150">
           <ModalHeader>
             <ModalTitle>
               {t('timers.timerDone', { count: expiredQueue.length })}

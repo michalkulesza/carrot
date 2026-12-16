@@ -17,7 +17,7 @@ const BarList = ({ items, fillClass }: BarListProps) => {
       {items.map((item) => (
         <li key={item.key}>
           <div className="grid grid-cols-[92px_1fr_26px] items-center gap-2">
-            <span className="truncate text-[13px] text-ink-body">
+            <span className="truncate text-meta text-ink-body">
               {item.label}
             </span>
             <span className="h-2.5 overflow-hidden rounded-[5px] bg-bar-track">

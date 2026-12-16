@@ -15,7 +15,7 @@ interface EditDeleteZoneProps {
 }
 
 const CONFIRM_BUTTON =
-  'flex h-12 w-full items-center justify-center rounded-xl px-3 text-center text-[15px] font-extrabold aria-disabled:opacity-60 lg:h-auto lg:py-[9px] lg:text-sm'
+  'flex h-12 w-full items-center justify-center rounded-xl px-3 text-center text-body font-extrabold aria-disabled:opacity-60 lg:h-auto lg:py-2.25 lg:text-sm'
 
 const EditDeleteZone = ({
   confirming,
@@ -47,10 +47,10 @@ const EditDeleteZone = ({
   return (
     <div className="border-t border-line pt-3 lg:pt-3.5">
       {confirming ? (
-        <div className="flex flex-col gap-2.5 rounded-[14px] bg-danger-tint p-3.5 lg:rounded-xl lg:px-3.5 lg:py-3">
+        <div className="flex flex-col gap-2.5 rounded-control bg-danger-tint p-3.5 lg:rounded-xl lg:px-3.5 lg:py-3">
           <span
             role="alert"
-            className="text-[15px] font-extrabold text-danger-ink lg:text-sm"
+            className="text-body font-extrabold text-danger-ink lg:text-sm"
           >
             {t('recipes.deleteThisRecipe')}
           </span>
@@ -92,7 +92,7 @@ const EditDeleteZone = ({
           ref={deleteRef}
           onClick={guard(onRequestDelete)}
           aria-disabled={busy || undefined}
-          className="flex h-[52px] w-full items-center justify-center gap-2 rounded-[14px] bg-danger-tint text-base font-extrabold text-danger-ink aria-disabled:opacity-60 lg:h-auto lg:justify-start lg:rounded-none lg:bg-transparent lg:py-2 lg:text-sm"
+          className="flex h-(--size-control) w-full items-center justify-center gap-2 rounded-control bg-danger-tint text-base font-extrabold text-danger-ink aria-disabled:opacity-60 lg:h-auto lg:justify-start lg:rounded-none lg:bg-transparent lg:py-2 lg:text-sm"
         >
           <svg
             width="16"

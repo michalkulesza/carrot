@@ -25,7 +25,7 @@ const SignupProgress = ({ step }: SignupProgressProps) => {
         {STEP_NUMBERS.map((number) => (
           <span
             key={number}
-            className={`h-[5px] flex-1 rounded-full ${
+            className={`h-1.25 flex-1 rounded-full ${
               number <= step ? 'bg-action' : 'bg-control'
             }`}
           />

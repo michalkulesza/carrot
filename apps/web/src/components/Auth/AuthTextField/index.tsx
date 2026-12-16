@@ -62,7 +62,7 @@ const AuthTextField = ({
           {label}
         </label>
         {labelAside && (
-          <span className="text-[13px] font-semibold text-ink-placeholder">
+          <span className="text-meta font-semibold text-ink-placeholder">
             {labelAside}
           </span>
         )}
@@ -72,7 +72,7 @@ const AuthTextField = ({
           id={id}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedByIds}
-          className={`h-[52px] w-full rounded-xl border-[1.5px] bg-surface-raised pl-3.5 text-base text-ink transition-colors placeholder:text-ink-placeholder focus:border-action ${FIELD_FOCUS_RING} disabled:opacity-60 lg:h-12 ${toneClass} ${paddingClass} ${className}`}
+          className={`h-(--size-control) w-full rounded-xl border-[1.5px] bg-surface-raised pl-3.5 text-base text-ink transition-colors placeholder:text-ink-placeholder focus:border-action ${FIELD_FOCUS_RING} disabled:opacity-60 lg:h-12 ${toneClass} ${paddingClass} ${className}`}
           {...inputProps}
         />
         {trailing && <div className="absolute right-3 flex">{trailing}</div>}
@@ -83,7 +83,7 @@ const AuthTextField = ({
         </p>
       )}
       {hint && (
-        <p id={hintId} className="text-[13px] text-ink-tertiary">
+        <p id={hintId} className="text-meta text-ink-tertiary">
           {hint}
         </p>
       )}

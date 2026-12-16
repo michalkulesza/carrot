@@ -34,7 +34,7 @@ const DownloadIcon = () => (
 
 const BrandMark = () => (
   <div className="flex items-center gap-2">
-    <span className="flex h-[34px] w-[34px] items-center justify-center rounded-[10px] bg-gradient-to-br from-[#E3773C] to-[#CF6528] shadow-[0_8px_18px_-8px_rgba(207,101,40,0.9)]">
+    <span className="flex h-8.5 w-8.5 items-center justify-center rounded-field bg-gradient-to-br from-[#E3773C] to-[#CF6528] shadow-[0_8px_18px_-8px_rgba(207,101,40,0.9)]">
       <svg
         width="18"
         height="18"
@@ -49,7 +49,7 @@ const BrandMark = () => (
         <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11" />
       </svg>
     </span>
-    <span className="text-[21px] font-extrabold tracking-[-0.02em] text-white">
+    <span className="text-[21px] font-extrabold tracking-title text-white">
       carrot
     </span>
   </div>
@@ -140,14 +140,14 @@ const GetAppScreen = () => {
       <div className="absolute left-6 top-[max(1.5rem,calc(env(safe-area-inset-top)+1rem))]">
         <BrandMark />
       </div>
-      <div className="absolute inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col gap-3.5 rounded-[30px] bg-[rgba(30,22,17,0.55)] px-5 pb-[18px] pt-[22px] shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12)] backdrop-blur-[22px] backdrop-saturate-[1.4]">
+      <div className="absolute inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col gap-3.5 rounded-[30px] bg-[rgba(30,22,17,0.55)] px-5 pb-4.5 pt-5.5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12)] backdrop-blur-[22px] backdrop-saturate-[1.4]">
         <h1
           id="get-app-title"
-          className="text-balance text-[30px] font-extrabold leading-[1.08] tracking-[-0.03em]"
+          className="text-balance text-[30px] font-extrabold leading-[1.08] tracking-display"
         >
           {t('getApp.title')}
         </h1>
-        <p className="text-[15px] leading-[1.45] text-white/75">
+        <p className="text-body leading-[1.45] text-white/75">
           {t('getApp.pitch')}
         </p>
         <a
@@ -159,7 +159,7 @@ const GetAppScreen = () => {
         >
           <DownloadIcon />
           <span className="flex flex-col leading-[1.1]">
-            <span className="text-[11px] opacity-70">
+            <span className="text-label opacity-70">
               {t('getApp.downloadOn')}
             </span>
             <span className="text-base font-bold">App Store</span>

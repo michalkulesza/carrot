@@ -50,8 +50,8 @@ const SpecRow = ({
   label: string
   children: ReactNode
 }) => (
-  <div className="flex min-h-14 items-center justify-between border-b border-line lg:min-h-[52px]">
-    <span className="text-[15px] font-semibold text-ink-secondary lg:text-sm">
+  <div className="flex min-h-14 items-center justify-between border-b border-line lg:min-h-(--size-control)">
+    <span className="text-body font-semibold text-ink-secondary lg:text-sm">
       {label}
     </span>
     {children}
@@ -71,16 +71,16 @@ const UnitField = ({
 }) => (
   <div className="flex items-center gap-2">
     <div
-      className={`flex h-11 w-[76px] items-center rounded-[10px] border border-input-border px-3 lg:h-9 lg:w-16 lg:rounded-lg lg:px-2.5 ${FIELD_FOCUS}`}
+      className={`flex h-11 w-19 items-center rounded-field border border-input-border px-3 lg:h-9 lg:w-16 lg:rounded-lg lg:px-2.5 ${FIELD_FOCUS}`}
     >
       <NumberInput
         value={value}
         onChange={onChange}
         label={label}
-        className="w-full text-right text-base lg:text-[15px]"
+        className="w-full text-right text-base lg:text-body"
       />
     </div>
-    <span className="w-8 text-sm font-semibold text-ink-tertiary lg:w-[30px]">
+    <span className="w-8 text-sm font-semibold text-ink-tertiary lg:w-7.5">
       {unit}
     </span>
   </div>
@@ -95,7 +95,7 @@ const ServesStepper = ({
 }) => {
   const { t } = useTranslation()
   const servings = Number(value) || 0
-  const button = `flex h-11 w-11 items-center justify-center rounded-[10px] text-[22px] font-extrabold text-action-ink hover:bg-action-tint lg:h-8 lg:w-8 lg:rounded-lg lg:text-lg ${FOCUS_RING}`
+  const button = `flex h-11 w-11 items-center justify-center rounded-field text-title font-extrabold text-action-ink hover:bg-action-tint lg:h-8 lg:w-8 lg:rounded-lg lg:text-lg ${FOCUS_RING}`
 
   return (
     <div className="flex items-center">
@@ -107,7 +107,7 @@ const ServesStepper = ({
       >
         −
       </button>
-      <span className="w-7 text-center text-[17px] font-extrabold lg:text-[15px]">
+      <span className="w-7 text-center text-subtitle font-extrabold lg:text-body">
         {value === '' ? '—' : value}
       </span>
       <button
@@ -149,10 +149,10 @@ const EditSpecSheet = ({ draft, onField }: EditSpecSheetProps) => {
       </SpecRow>
       <div className="flex flex-col gap-2.5 border-b border-line pb-3.5 pt-3">
         <div className="flex justify-between">
-          <span className="text-[15px] font-semibold text-ink-secondary lg:text-sm">
+          <span className="text-body font-semibold text-ink-secondary lg:text-sm">
             {t('recipes.macros')}
           </span>
-          <span className="text-[13px] font-semibold text-ink-tertiary">
+          <span className="text-meta font-semibold text-ink-tertiary">
             {t('recipes.perServing')}
           </span>
         </div>
@@ -168,7 +168,7 @@ const EditSpecSheet = ({ draft, onField }: EditSpecSheetProps) => {
         <div className="grid grid-cols-3 gap-2">
           {MACROS.map(({ field, labelKey, color }) => (
             <label key={field} className="flex flex-col gap-1">
-              <span className="flex items-center gap-[5px] text-xs font-bold text-ink-body">
+              <span className="flex items-center gap-1.25 text-xs font-bold text-ink-body">
                 <span
                   aria-hidden="true"
                   className={`h-2 w-2 rounded-full ${color}`}
@@ -176,15 +176,15 @@ const EditSpecSheet = ({ draft, onField }: EditSpecSheetProps) => {
                 {t(labelKey)}
               </span>
               <div
-                className={`flex h-11 items-center rounded-[10px] border border-input-border px-3 lg:h-9 lg:rounded-lg lg:px-2.5 ${FIELD_FOCUS}`}
+                className={`flex h-11 items-center rounded-field border border-input-border px-3 lg:h-9 lg:rounded-lg lg:px-2.5 ${FIELD_FOCUS}`}
               >
                 <NumberInput
                   value={draft[field]}
                   onChange={(value) => onField(field, value)}
                   label={t(labelKey)}
-                  className="w-full text-base lg:text-[15px]"
+                  className="w-full text-base lg:text-body"
                 />
-                <span className="text-[13px] font-semibold text-ink-tertiary">
+                <span className="text-meta font-semibold text-ink-tertiary">
                   g
                 </span>
               </div>

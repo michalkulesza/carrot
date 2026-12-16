@@ -44,14 +44,14 @@ const RecipeIngredientsSheet = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
-      className="absolute inset-0 z-30"
+      className="absolute inset-0 z-overlay"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
     >
-      <PopupSurface className="absolute inset-x-0 bottom-0 z-10 flex max-h-[78%] flex-col rounded-t-3xl bg-surface-raised shadow-sheet">
+      <PopupSurface className="absolute inset-x-0 bottom-0 z-raised flex max-h-[78%] flex-col rounded-t-3xl bg-surface-raised shadow-sheet">
         <div className="flex justify-center pb-1 pt-2.5">
-          <div className="h-[5px] w-10 rounded-full bg-line-strong" />
+          <div className="h-1.25 w-10 rounded-full bg-line-strong" />
         </div>
         <div className="flex items-center gap-2.5 border-b border-divider px-5 pb-3 pt-2">
           <div className="flex flex-1 flex-col">
@@ -59,7 +59,7 @@ const RecipeIngredientsSheet = ({
               {t('recipes.sectionIngredients')}
             </h2>
             {servings !== null && (
-              <span className="text-[13px] font-semibold text-ink-tertiary">
+              <span className="text-meta font-semibold text-ink-tertiary">
                 {t('recipes.ingredientsForServings', { count: servings })}
               </span>
             )}
@@ -83,12 +83,12 @@ const RecipeIngredientsSheet = ({
           <IngredientChecklist {...checklist} desktop={false} />
           {notice && <div className="py-3">{notice}</div>}
         </div>
-        <div className="flex gap-2.5 px-4 pb-[30px] pt-3">
+        <div className="flex gap-2.5 px-4 pb-7.5 pt-3">
           {checklist.shoppingMode && !allAdded && (
             <button
               type="button"
               onClick={onAddAll}
-              className="flex h-[52px] flex-1 items-center justify-center rounded-[14px] border border-line text-base font-extrabold text-action-ink"
+              className="flex h-(--size-control) flex-1 items-center justify-center rounded-control border border-line text-base font-extrabold text-action-ink"
             >
               {t('shoppingList.addAll')}
             </button>
@@ -97,7 +97,7 @@ const RecipeIngredientsSheet = ({
             type="button"
             onClick={onToggleShoppingMode}
             aria-pressed={checklist.shoppingMode}
-            className={`flex h-[52px] flex-1 items-center justify-center rounded-[14px] border text-base font-extrabold ${
+            className={`flex h-(--size-control) flex-1 items-center justify-center rounded-control border text-base font-extrabold ${
               checklist.shoppingMode
                 ? 'border-action bg-action text-action-foreground'
                 : 'border-line text-action-ink'

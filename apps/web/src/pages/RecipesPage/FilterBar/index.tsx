@@ -22,7 +22,7 @@ const FilterBar = ({
 }: FilterBarProps) => {
   return (
     <div className="mt-3 bg-surface-card text-ink-body md:mt-0">
-      <div className="flex flex-wrap items-center gap-2 px-4 py-3 md:gap-2.5 md:px-[22px]">
+      <div className="flex flex-wrap items-center gap-2 px-4 py-3 md:gap-2.5 md:px-5.5">
         <FavouritesChip
           active={filters.favourite}
           onToggle={onToggleFilterFavourites}

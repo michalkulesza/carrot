@@ -86,7 +86,7 @@ const Chip = ({
   children: ReactNode
 }) => (
   <span
-    className={`rounded-full px-[9px] py-[3px] text-xs font-bold ${
+    className={`rounded-full px-2.25 py-0.75 text-xs font-bold ${
       tone === 'tag'
         ? 'bg-action-tint text-action-tint-ink'
         : 'bg-note text-allergen-ink'
@@ -214,7 +214,7 @@ const RecipeViewLayout = ({
   )
   const titleClass = desktop
     ? 'text-2xl font-extrabold leading-[1.2]'
-    : 'text-[26px] font-extrabold leading-[1.2] tracking-[-0.01em] [text-wrap:balance]'
+    : 'text-[26px] font-extrabold leading-[1.2] tracking-snug [text-wrap:balance]'
   const infoPanel = (
     <>
       <div className="flex flex-col gap-2">
@@ -252,7 +252,7 @@ const RecipeViewLayout = ({
           {recipe.source_url && <NewTabNotice id={newTabNoticeId} />}
         </div>
         {(recipe.creator_handle || recipe.added_by) && (
-          <p className="text-[13px] font-semibold text-ink-tertiary">
+          <p className="text-meta font-semibold text-ink-tertiary">
             {[
               recipe.creator_handle
                 ? t('recipes.byCreator', { handle: recipe.creator_handle })
@@ -311,7 +311,7 @@ const RecipeViewLayout = ({
 
   if (desktop) {
     return (
-      <div className="grid h-full min-h-0 grid-cols-[340px_minmax(0,1fr)] bg-surface-raised text-ink">
+      <div className="grid h-full min-h-0 grid-cols-[var(--container-narrow)_minmax(0,1fr)] bg-surface-raised text-ink">
         <aside
           ref={railRef}
           className="flex min-h-0 flex-col overflow-auto border-r border-line bg-surface-raised"
@@ -326,7 +326,7 @@ const RecipeViewLayout = ({
           />
           <div
             ref={photoRef}
-            className="mx-3 mt-3 h-[200px] shrink-0 overflow-hidden rounded-[14px] bg-control"
+            className="mx-3 mt-3 h-50 shrink-0 overflow-hidden rounded-control bg-control"
           >
             {thumbnail && (
               <NetworkImage
@@ -336,7 +336,7 @@ const RecipeViewLayout = ({
               />
             )}
           </div>
-          <div className="flex flex-col gap-[18px] px-[22px] pb-6 pt-[18px]">
+          <div className="flex flex-col gap-4.5 px-5.5 pb-6 pt-4.5">
             {infoPanel}
             {sourceNotesSection}
             {notes_}
@@ -352,7 +352,7 @@ const RecipeViewLayout = ({
               type="button"
               onClick={onOpenCookMode}
               disabled={!hasSteps}
-              className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-action px-5 py-[11px] text-[15px] font-extrabold text-action-foreground hover:bg-action-hover disabled:opacity-50"
+              className="flex shrink-0 items-center gap-2 whitespace-nowrap rounded-xl bg-action px-5 py-2.75 text-body font-extrabold text-action-foreground hover:bg-action-hover disabled:opacity-50"
             >
               <PlayIcon size={15} />
               {t('cookMode.start')}
@@ -361,7 +361,7 @@ const RecipeViewLayout = ({
               type="button"
               onClick={onClose}
               aria-label={t('common.close')}
-              className="flex h-10 w-10 items-center justify-center rounded-[10px] text-ink-secondary hover:bg-control"
+              className="flex h-10 w-10 items-center justify-center rounded-field text-ink-secondary hover:bg-control"
             >
               <CloseIcon size={18} />
             </button>
@@ -388,8 +388,8 @@ const RecipeViewLayout = ({
 
   return (
     <div className="relative flex h-full min-h-0 flex-col bg-surface-raised text-ink">
-      <div className="flex-1 overflow-auto pb-[120px] [scrollbar-width:none]">
-        <div className="relative h-[340px] bg-control">
+      <div className="flex-1 overflow-auto pb-30 [scrollbar-width:none]">
+        <div className="relative h-85 bg-control">
           {thumbnail && (
             <NetworkImage
               src={thumbnail}
@@ -397,7 +397,7 @@ const RecipeViewLayout = ({
               className="h-full w-full object-cover"
             />
           )}
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-[120px] bg-gradient-to-b from-[rgba(20,16,24,0.45)] to-[rgba(20,16,24,0)]" />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-30 bg-gradient-to-b from-[rgba(20,16,24,0.45)] to-[rgba(20,16,24,0)]" />
           <div className="absolute inset-x-4 top-[max(1rem,env(safe-area-inset-top))] flex justify-between">
             <button
               type="button"
@@ -425,7 +425,7 @@ const RecipeViewLayout = ({
             </button>
           </div>
         </div>
-        <div className="relative -mt-6 flex flex-col gap-[18px] rounded-t-3xl bg-surface-raised px-5 pt-[22px]">
+        <div className="relative -mt-6 flex flex-col gap-4.5 rounded-t-3xl bg-surface-raised px-5 pt-5.5">
           {infoPanel}
           {banners}
           {stepList}
@@ -434,11 +434,11 @@ const RecipeViewLayout = ({
           {renderRelated(false)}
         </div>
       </div>
-      <div className="absolute inset-x-0 bottom-0 flex gap-2.5 bg-gradient-to-b from-surface-raised/0 to-surface-raised to-[22%] px-4 pb-[30px] pt-3">
+      <div className="absolute inset-x-0 bottom-0 flex gap-2.5 bg-gradient-to-b from-surface-raised/0 to-surface-raised to-[22%] px-4 pb-7.5 pt-3">
         <button
           type="button"
           onClick={() => setIngredientsOpen(true)}
-          className="flex h-[52px] flex-1 items-center justify-center gap-2 rounded-[14px] border border-line bg-surface-raised text-base font-extrabold shadow-button"
+          className="flex h-(--size-control) flex-1 items-center justify-center gap-2 rounded-control border border-line bg-surface-raised text-base font-extrabold shadow-button"
         >
           <ListIcon size={17} />
           {t('recipes.sectionIngredients')}
@@ -448,7 +448,7 @@ const RecipeViewLayout = ({
           type="button"
           onClick={onOpenCookMode}
           disabled={!hasSteps}
-          className="flex h-[52px] flex-1 items-center justify-center gap-2 rounded-[14px] bg-action text-base font-extrabold text-action-foreground shadow-[0_4px_14px_rgba(232,137,74,0.35)] disabled:opacity-50"
+          className="flex h-(--size-control) flex-1 items-center justify-center gap-2 rounded-control bg-action text-base font-extrabold text-action-foreground shadow-[0_4px_14px_rgba(232,137,74,0.35)] disabled:opacity-50"
         >
           <PlayIcon size={15} />
           {t('cookMode.start')}

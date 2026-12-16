@@ -7,7 +7,7 @@ const WARNING_CHIP =
 const SAFE_CHIP =
   'bg-green-100 text-green-700 dark:bg-green-400/20 dark:text-green-300'
 const CHIP_CLASS =
-  'rounded-full px-[9px] py-1 text-xs font-extrabold whitespace-nowrap'
+  'rounded-full px-2.25 py-1 text-xs font-extrabold whitespace-nowrap'
 
 const AllergensCard = () => {
   const { t } = useTranslation()
@@ -18,10 +18,10 @@ const AllergensCard = () => {
       icon={<WarningIcon />}
       accentClassName={WARNING_CHIP}
     >
-      <span className="text-[15px] leading-tight font-extrabold">
+      <span className="text-body leading-tight font-extrabold">
         {t('auth.features.allergens.recipe')}
       </span>
-      <div className="flex flex-wrap gap-[5px]">
+      <div className="flex flex-wrap gap-1.25">
         <span className={`${CHIP_CLASS} ${WARNING_CHIP}`}>
           ⚠ {t('auth.features.allergens.dairy')}
         </span>
@@ -32,8 +32,8 @@ const AllergensCard = () => {
           ✓ {t('auth.features.allergens.glutenFree')}
         </span>
       </div>
-      <div className="flex items-center gap-2 pt-0.5 text-[13px]">
-        <span className="size-[7px] rounded-full bg-amber-400 dark:bg-amber-300" />
+      <div className="flex items-center gap-2 pt-0.5 text-meta">
+        <span className="size-1.75 rounded-full bg-amber-400 dark:bg-amber-300" />
         <span>
           <b>¾ cup</b> {t('auth.features.allergens.ingredient')}
         </span>

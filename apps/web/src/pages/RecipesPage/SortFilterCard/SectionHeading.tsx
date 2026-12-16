@@ -9,7 +9,7 @@ const SectionHeading = ({
 }) => (
   <h3
     id={id}
-    className="text-xs font-extrabold uppercase tracking-[.08em] text-ink-tertiary"
+    className="text-xs font-extrabold uppercase tracking-caps text-ink-tertiary"
   >
     {children}
   </h3>

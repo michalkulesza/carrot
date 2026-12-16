@@ -256,15 +256,15 @@ const RecipeEditLayout = ({
 
   if (desktop) {
     return (
-      <div className="grid h-full min-h-0 grid-cols-[340px_minmax(0,1fr)] bg-surface-raised text-ink">
+      <div className="grid h-full min-h-0 grid-cols-[var(--container-narrow)_minmax(0,1fr)] bg-surface-raised text-ink">
         <aside
           ref={railRef}
-          className="flex min-h-0 flex-col gap-[18px] overflow-auto border-r border-line bg-surface-raised px-[22px] pb-6 pt-3 [scrollbar-width:thin]"
+          className="flex min-h-0 flex-col gap-4.5 overflow-auto border-r border-line bg-surface-raised px-5.5 pb-6 pt-3 [scrollbar-width:thin]"
         >
           <RecipeRailBar
             title={draft.title}
             thumbnailUrl={draft.thumbnail_url}
-            className="-mx-[22px] -mb-[18px]"
+            className="-mx-5.5 -mb-4.5"
             visible={photoHidden}
             onBackToTop={() =>
               railRef.current?.scrollTo({ top: 0, behavior: scrollBehavior() })
@@ -282,7 +282,7 @@ const RecipeEditLayout = ({
             <RecipeHeading className="sr-only">
               {t('recipes.editRecipe')}
             </RecipeHeading>
-            <span className="flex items-center gap-1.5 rounded-full bg-action-tint px-3 py-1.5 text-[13px] font-extrabold text-action-ink">
+            <span className="flex items-center gap-1.5 rounded-full bg-action-tint px-3 py-1.5 text-meta font-extrabold text-action-ink">
               {t('recipes.editingBadge')}
             </span>
             <span role="status" className={`text-sm font-bold ${statusColor}`}>
@@ -293,7 +293,7 @@ const RecipeEditLayout = ({
               type="button"
               onClick={() => !busy && onCancel()}
               aria-disabled={busy || undefined}
-              className="rounded-xl bg-control px-[18px] py-2.5 text-[15px] font-extrabold hover:bg-line aria-disabled:opacity-60"
+              className="rounded-xl bg-control px-4.5 py-2.5 text-body font-extrabold hover:bg-line aria-disabled:opacity-60"
             >
               {t('common.cancel')}
             </button>
@@ -301,7 +301,7 @@ const RecipeEditLayout = ({
               type="button"
               onClick={() => canSave && onSave()}
               aria-disabled={!canSave || undefined}
-              className="rounded-xl bg-action px-[22px] py-2.5 text-[15px] font-extrabold text-action-foreground transition-colors aria-disabled:cursor-default aria-disabled:bg-action/40"
+              className="rounded-xl bg-action px-5.5 py-2.5 text-body font-extrabold text-action-foreground transition-colors aria-disabled:cursor-default aria-disabled:bg-action/40"
             >
               {busy ? t('common.saving') : t('common.save')}
             </button>
@@ -344,7 +344,7 @@ const RecipeEditLayout = ({
           {busy ? t('common.saving') : t('common.save')}
         </button>
       </header>
-      <div className="flex flex-1 flex-col gap-5 overflow-auto px-[18px] pb-10 pt-3.5 [scrollbar-width:none]">
+      <div className="flex flex-1 flex-col gap-5 overflow-auto px-4.5 pb-10 pt-3.5 [scrollbar-width:none]">
         {errorBanner}
         {identity}
         {spec}

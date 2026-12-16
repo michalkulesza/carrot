@@ -9,7 +9,7 @@ const AuthBrand = ({ className = '' }: AuthBrandProps) => (
       alt=""
       className="size-10 rounded-[11px] lg:size-9.5"
     />
-    <span className="text-[22px] font-extrabold">Carrot</span>
+    <span className="text-title font-extrabold">Carrot</span>
   </div>
 )
 

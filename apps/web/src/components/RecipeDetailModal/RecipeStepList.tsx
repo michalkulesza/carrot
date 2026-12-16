@@ -96,8 +96,8 @@ const RecipeStepList = ({
                 <li
                   key={key}
                   id={`timer-step-${group.componentIndex}-${i}`}
-                  className={`relative flex rounded-[14px] border transition-colors duration-300 motion-reduce:transition-none ${
-                    desktop ? 'gap-4 px-[18px] py-4' : 'gap-3 p-3.5'
+                  className={`relative flex rounded-control border transition-colors duration-300 motion-reduce:transition-none ${
+                    desktop ? 'gap-4 px-4.5 py-4' : 'gap-3 p-3.5'
                   } ${
                     isDone
                       ? 'border-divider bg-surface-card opacity-60'
@@ -111,10 +111,8 @@ const RecipeStepList = ({
                     aria-checked={isDone}
                     aria-label={t('a11y.recipe.stepDone', { n: i + 1 })}
                     onClick={() => onToggleStep(key)}
-                    className={`flex shrink-0 cursor-pointer items-center justify-center self-start rounded-full font-extrabold after:absolute after:inset-0 after:rounded-[14px] after:content-[''] ${FOCUS_RING} ${
-                      desktop
-                        ? 'h-[30px] w-[30px] text-sm'
-                        : 'h-7 w-7 text-[13px]'
+                    className={`flex shrink-0 cursor-pointer items-center justify-center self-start rounded-full font-extrabold after:absolute after:inset-0 after:rounded-control after:content-[''] ${FOCUS_RING} ${
+                      desktop ? 'h-7.5 w-7.5 text-sm' : 'h-7 w-7 text-meta'
                     } ${isDone ? 'bg-action text-action-foreground' : 'bg-control text-ink-body'}`}
                   >
                     <span aria-hidden="true">{isDone ? '✓' : i + 1}</span>
@@ -128,7 +126,7 @@ const RecipeStepList = ({
                       {step}
                     </span>
                     {timer && (
-                      <div className="relative z-10 flex flex-wrap gap-1.5">
+                      <div className="relative z-raised flex flex-wrap gap-1.5">
                         <StepTimerChip
                           popup
                           timerId={`${recipeId}-c${group.componentIndex}-s${i}`}

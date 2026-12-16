@@ -47,7 +47,7 @@ export interface RecipeSelectionProps {
 }
 
 const ROW_CLASS =
-  'group relative flex h-[68px] cursor-pointer select-none items-center border-t border-line px-[18px] text-sm transition-[background-color,border-radius,box-shadow] motion-reduce:transition-none hover:bg-row-hover data-[menu-open=true]:bg-row-hover has-[[data-primary-action]:focus-visible]:bg-row-hover has-[[data-primary-action]:focus-visible]:outline-2 has-[[data-primary-action]:focus-visible]:-outline-offset-2 has-[[data-primary-action]:focus-visible]:outline-action data-[selected=true]:bg-control data-[selected=true]:hover:bg-control data-[active=true]:bg-row-active data-[active=true]:shadow-[inset_0_0_0_1.5px_var(--color-row-active-ring)] data-[active=true]:hover:bg-row-active'
+  'group relative flex h-17 cursor-pointer select-none items-center border-t border-line px-4.5 text-sm transition-[background-color,border-radius,box-shadow] motion-reduce:transition-none hover:bg-row-hover data-[menu-open=true]:bg-row-hover has-[[data-primary-action]:focus-visible]:bg-row-hover has-[[data-primary-action]:focus-visible]:outline-2 has-[[data-primary-action]:focus-visible]:-outline-offset-2 has-[[data-primary-action]:focus-visible]:outline-action data-[selected=true]:bg-control data-[selected=true]:hover:bg-control data-[active=true]:bg-row-active data-[active=true]:shadow-[inset_0_0_0_1.5px_var(--color-row-active-ring)] data-[active=true]:hover:bg-row-active'
 const COMPACT_ROW_CLASS = 'rounded-2xl border-transparent'
 const PLAN_BUTTON_CLASS = `${ABOVE_HIT_AREA} min-h-6 cursor-pointer rounded-lg bg-action px-2 py-1 text-xs font-bold text-action-foreground opacity-0 transition-[opacity,background-color] duration-150 motion-reduce:transition-none hover:bg-action-hover focus-visible:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100 group-data-[menu-open=true]:opacity-100 ${SHOW_ON_TOUCH} ${FOCUS_RING}`
 
@@ -124,7 +124,7 @@ const RecipeRow = ({
             checked={false}
             title={recipe.title}
             onToggle={onToggleSelection}
-            className={`absolute left-[22px] top-[14px] z-10 opacity-0 shadow-sm group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 ${SHOW_ON_TOUCH}`}
+            className={`absolute left-5.5 top-3.5 z-raised opacity-0 shadow-sm group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 ${SHOW_ON_TOUCH}`}
           />
         )}
         <ThumbCell url={recipe.thumbnail_url} />
@@ -136,7 +136,7 @@ const RecipeRow = ({
               data-recipe-primary=""
               aria-pressed={selecting ? selected : undefined}
               onClick={handleRowClick}
-              className={`min-w-0 cursor-pointer text-left text-[15px] font-bold leading-snug focus-visible:outline-none ${STRETCHED_HIT_AREA}`}
+              className={`min-w-0 cursor-pointer text-left text-body font-bold leading-snug focus-visible:outline-none ${STRETCHED_HIT_AREA}`}
             >
               <span className="block truncate">{recipe.title}</span>
             </button>
@@ -150,7 +150,7 @@ const RecipeRow = ({
             </button>
           </div>
           {compact ? (
-            <p className="mt-[3px] truncate text-[12.5px] text-ink-secondary">
+            <p className="mt-0.75 truncate text-[12.5px] text-ink-secondary">
               {subtitle}
             </p>
           ) : (
@@ -174,7 +174,7 @@ const RecipeRow = ({
         >
           <div
             role="cell"
-            className="flex items-center gap-[5px] tabular-nums text-ink-body"
+            className="flex items-center gap-1.25 tabular-nums text-ink-body"
           >
             {recipe.total_time_minutes != null ? (
               <>

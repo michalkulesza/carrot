@@ -28,7 +28,7 @@ const AllergenStatusNotice = ({
   }, [message, announce])
 
   return (
-    <div className="flex items-center gap-2.5 rounded-xl bg-note px-3.5 py-3 text-[13px] font-semibold leading-snug text-allergen-ink">
+    <div className="flex items-center gap-2.5 rounded-xl bg-note px-3.5 py-3 text-meta font-semibold leading-snug text-allergen-ink">
       <HelpIcon size={18} className="shrink-0" />
       <span>{message}</span>
     </div>

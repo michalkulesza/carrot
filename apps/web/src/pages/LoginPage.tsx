@@ -171,7 +171,7 @@ const LoginPage = () => {
         subtitle={isCodeMode ? t('auth.codeLoginHint') : t('auth.tagline')}
       />
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-[18px]">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4.5">
         <div className="flex flex-col gap-3.5">
           <AuthTextField
             id="email"

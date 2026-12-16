@@ -35,7 +35,7 @@ const SpecRow = ({
     }`}
   >
     <span
-      className={`font-semibold text-ink-secondary ${desktop ? 'text-sm' : 'text-[15px]'}`}
+      className={`font-semibold text-ink-secondary ${desktop ? 'text-sm' : 'text-body'}`}
     >
       {label}
     </span>
@@ -75,7 +75,7 @@ const RecipeSpecSheet = ({
   ]
   const macroTotal = macros.reduce((sum, macro) => sum + (macro.grams ?? 0), 0)
   const hasServings = recipe.servings !== null && recipe.servings > 0
-  const value = desktop ? 'text-[15px]' : 'text-base'
+  const value = desktop ? 'text-body' : 'text-base'
 
   return (
     <div className="flex flex-col border-t border-line">
@@ -99,11 +99,11 @@ const RecipeSpecSheet = ({
         >
           <div className="flex justify-between">
             <span
-              className={`font-semibold text-ink-secondary ${desktop ? 'text-sm' : 'text-[15px]'}`}
+              className={`font-semibold text-ink-secondary ${desktop ? 'text-sm' : 'text-body'}`}
             >
               {t('recipes.macros')}
             </span>
-            <span className="text-[13px] font-semibold text-ink-tertiary">
+            <span className="text-meta font-semibold text-ink-tertiary">
               {t('recipes.perServing')}
             </span>
           </div>
@@ -115,9 +115,9 @@ const RecipeSpecSheet = ({
               />
             ))}
           </div>
-          <div className="flex justify-between text-[13px] font-bold">
+          <div className="flex justify-between text-meta font-bold">
             {macros.map((macro, i) => (
-              <span key={macro.label} className="flex items-center gap-[5px]">
+              <span key={macro.label} className="flex items-center gap-1.25">
                 <span
                   aria-hidden="true"
                   className="h-2 w-2 rounded-full"
@@ -142,7 +142,7 @@ const RecipeSpecSheet = ({
       {'wakeLock' in navigator && (
         <div
           className={`flex items-center justify-between border-b border-line ${
-            desktop ? 'py-2.5' : 'min-h-[60px] gap-3'
+            desktop ? 'py-2.5' : 'min-h-15 gap-3'
           }`}
         >
           <div className="flex flex-col">
@@ -150,13 +150,13 @@ const RecipeSpecSheet = ({
               className={
                 desktop
                   ? 'text-sm font-semibold text-ink-secondary'
-                  : 'text-[15px] font-bold text-ink'
+                  : 'text-body font-bold text-ink'
               }
             >
               {t('settings.screenAwake')}
             </span>
             <span
-              className={`text-ink-tertiary ${desktop ? 'text-xs' : 'text-[13px]'}`}
+              className={`text-ink-tertiary ${desktop ? 'text-xs' : 'text-meta'}`}
             >
               {t('recipes.screenAwakeHint')}
             </span>
@@ -168,16 +168,16 @@ const RecipeSpecSheet = ({
             aria-label={t('settings.screenAwake')}
             onClick={onToggleWakeLock}
             className={`relative shrink-0 cursor-pointer rounded-full transition-colors duration-200 motion-reduce:transition-none before:absolute before:-inset-y-px before:inset-x-0 before:content-[''] ${FOCUS_RING} ${
-              desktop ? 'h-[22px] w-10' : 'h-7 w-12'
+              desktop ? 'h-5.5 w-10' : 'h-7 w-12'
             } ${wakeLockActive ? 'bg-action' : 'bg-toggle-off'}`}
           >
             <span
               className={`absolute left-0.5 top-0.5 rounded-full bg-surface-raised shadow-[0_1px_3px_rgba(0,0,0,0.2)] transition-transform duration-200 motion-reduce:transition-none ${
-                desktop ? 'h-[18px] w-[18px]' : 'h-6 w-6'
+                desktop ? 'h-4.5 w-4.5' : 'h-6 w-6'
               } ${
                 wakeLockActive
                   ? desktop
-                    ? 'translate-x-[18px]'
+                    ? 'translate-x-4.5'
                     : 'translate-x-5'
                   : ''
               }`}

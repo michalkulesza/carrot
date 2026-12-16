@@ -29,7 +29,7 @@ const PasswordToggle = ({
           ? t('a11y.account.hidePasswordLabel')
           : t('a11y.account.showPasswordLabel')
       }
-      className={`flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-md px-1.5 text-[13px] font-extrabold text-action-ink transition-colors hover:underline motion-reduce:transition-none disabled:cursor-default disabled:no-underline ${FOCUS_RING}`}
+      className={`flex h-8 min-w-8 cursor-pointer items-center justify-center rounded-md px-1.5 text-meta font-extrabold text-action-ink transition-colors hover:underline motion-reduce:transition-none disabled:cursor-default disabled:no-underline ${FOCUS_RING}`}
     >
       {shown ? t('auth.hidePassword') : t('auth.showPassword')}
     </button>

@@ -24,10 +24,10 @@ const getKeyStep = (key: string) => {
 }
 
 const getSegmentClassName = (active: boolean) =>
-  `cursor-pointer rounded-lg px-3 py-2 text-[13px] font-extrabold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action lg:px-3.5 lg:py-1.5 ${
+  `cursor-pointer rounded-lg px-3 py-2 text-meta font-extrabold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action lg:px-3.5 lg:py-1.5 ${
     active
       ? 'bg-surface-raised text-ink shadow-segment dark:bg-control-hover'
-      : 'text-ink-secondary hover:bg-sidebar-hover hover:text-ink'
+      : 'text-ink-secondary hover:bg-overlay-hover hover:text-ink'
   }`
 
 const SegmentedControl = <T extends string>({
@@ -67,7 +67,7 @@ const SegmentedControl = <T extends string>({
       role="radiogroup"
       aria-label={ariaLabel}
       onKeyDown={handleKeyDown}
-      className={`flex rounded-[10px] bg-control p-[3px] ${className}`}
+      className={`flex rounded-field bg-control p-0.75 ${className}`}
     >
       {options.map((option, index) => {
         const active = option.value === value

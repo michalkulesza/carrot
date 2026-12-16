@@ -88,7 +88,7 @@ const RecipeHeroSection = ({
       className={
         desktopToolbar
           ? 'mt-4 flex flex-wrap gap-2'
-          : 'absolute top-3 right-3 z-10 flex gap-1'
+          : 'absolute top-3 right-3 z-raised flex gap-1'
       }
     >
       <button
@@ -198,7 +198,7 @@ const RecipeHeroSection = ({
 
       {part !== 'image' && (
         <div
-          className={`${readOnly ? 'mx-auto max-w-[800px]' : ''} ${part === 'details' ? 'px-6 sm:px-10 lg:px-0' : 'px-10'} pb-1 ${proxied || part === 'details' ? 'pt-5' : 'pt-14'}`}
+          className={`${readOnly ? 'mx-auto max-w-200' : ''} ${part === 'details' ? 'px-6 sm:px-10 lg:px-0' : 'px-10'} pb-1 ${proxied || part === 'details' ? 'pt-5' : 'pt-14'}`}
         >
           <div className="flex items-start gap-2">
             {!readOnly && mode === 'view' && (

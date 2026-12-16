@@ -79,8 +79,11 @@ const RecipesTable = ({
         aria-rowcount={recipes.length + 1}
         className={lockWidth ? undefined : FULL_LIST_MIN_WIDTH_CLASS}
       >
-        <div role="rowgroup" className="sticky top-0 z-10 bg-surface-raised">
-          <div role="row" className="flex h-10 items-center px-[18px]">
+        <div
+          role="rowgroup"
+          className="sticky top-0 z-raised bg-surface-raised"
+        >
+          <div role="row" className="flex h-10 items-center px-4.5">
             {selecting && (
               <div role="columnheader" className="mr-3 w-6 shrink-0">
                 <span className="sr-only">{t('recipes.select')}</span>
@@ -112,7 +115,7 @@ const RecipesTable = ({
                 <span className="sr-only">{t('recipes.plan')}</span>
               </div>
             </div>
-            <div role="columnheader" className="ml-3 w-[30px] shrink-0">
+            <div role="columnheader" className="ml-3 w-7.5 shrink-0">
               <span className="sr-only">{t('recipes.rowActions')}</span>
             </div>
           </div>

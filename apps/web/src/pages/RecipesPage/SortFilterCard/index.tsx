@@ -53,11 +53,11 @@ const SortFilterCard = ({
     <Modal isOpen={isOpen} onOpenChange={(open) => !open && onClose()}>
       <ModalContainer
         scroll="inside"
-        className="!ml-auto !w-full !flex-none sm:!w-[420px] !p-3 sm:!p-4"
+        className="!ml-auto !w-full !flex-none sm:!w-105 !p-3 sm:!p-4"
       >
         <ModalDialog
           aria-label={t('recipes.sortFilter')}
-          className="relative flex !h-full !max-h-none !w-full !max-w-none flex-col !rounded-[28px] !bg-dialog-from/90 !p-0 !shadow-dialog backdrop-blur-xl"
+          className="relative flex !h-full !max-h-none !w-full !max-w-none flex-col !rounded-[28px] !bg-panel-from/90 !p-0 !shadow-dialog backdrop-blur-xl"
         >
           <div className="flex shrink-0 items-center justify-between px-6 pb-3 pt-5">
             <div className="flex items-baseline gap-2">
@@ -106,7 +106,7 @@ const SortFilterCard = ({
             <button
               type="button"
               onClick={onClose}
-              className="flex h-11 items-center justify-center whitespace-nowrap rounded-[13px] bg-fill-strong px-[18px] text-[15px] font-semibold text-fill-strong-ink shadow-fill-strong cursor-pointer transition-opacity motion-reduce:transition-none hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fill-strong"
+              className="flex h-11 items-center justify-center whitespace-nowrap rounded-thumb bg-fill-strong px-4.5 text-body font-semibold text-fill-strong-ink shadow-fill-strong cursor-pointer transition-opacity motion-reduce:transition-none hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fill-strong"
             >
               {t('browse.showRecipes', { count: shownCount })}
             </button>

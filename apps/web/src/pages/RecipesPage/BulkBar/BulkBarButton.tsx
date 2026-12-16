@@ -14,7 +14,7 @@ interface BulkBarButtonProps {
 }
 
 const BUTTON_CLASS =
-  'flex h-10 shrink-0 cursor-pointer items-center gap-[7px] rounded-xl px-3 text-sm font-semibold transition-colors motion-reduce:transition-none hover:bg-tonight-ink/10 focus-visible:bg-tonight-ink/10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent'
+  'flex h-10 shrink-0 cursor-pointer items-center gap-1.75 rounded-xl px-3 text-sm font-semibold transition-colors motion-reduce:transition-none hover:bg-tonight-ink/10 focus-visible:bg-tonight-ink/10 focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent'
 
 const BulkBarButton = ({
   label,

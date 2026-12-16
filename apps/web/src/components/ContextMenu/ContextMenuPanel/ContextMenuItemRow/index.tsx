@@ -14,7 +14,7 @@ const CHECK_PATH = 'M5 12.5l4.5 4.5L19 7.5'
 const CHEVRON_PATH = 'M9 6l6 6-6 6'
 
 const ROW_CLASS =
-  'flex w-full cursor-pointer items-center gap-2.5 rounded-[9px] px-2.5 text-left text-sm font-medium transition-colors motion-reduce:transition-none hover:bg-menu-hover focus-visible:bg-menu-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent'
+  'flex w-full cursor-pointer items-center gap-2.5 rounded-badge px-2.5 text-left text-sm font-medium transition-colors motion-reduce:transition-none hover:bg-menu-hover focus-visible:bg-menu-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action disabled:cursor-default disabled:opacity-40 disabled:hover:bg-transparent'
 
 const SPINNER_CLASS =
   'size-3.5 shrink-0 animate-spin rounded-full border-2 border-menu-muted border-t-transparent motion-reduce:animate-none'
@@ -69,7 +69,7 @@ const ContextMenuItemRow = ({
         )}
       </span>
       {action.trailing && (
-        <span className="shrink-0 text-[13px] text-menu-muted">
+        <span className="shrink-0 text-meta text-menu-muted">
           {action.trailing}
         </span>
       )}
@@ -97,7 +97,7 @@ const ContextMenuItemRow = ({
     return (
       <div
         data-item-id={action.id}
-        className={`flex items-center gap-2.5 rounded-[9px] px-2.5 py-[7px] text-sm ${tone}`}
+        className={`flex items-center gap-2.5 rounded-badge px-2.5 py-1.75 text-sm ${tone}`}
       >
         {content}
       </div>
@@ -116,7 +116,7 @@ const ContextMenuItemRow = ({
       aria-expanded={hasSubmenu ? expanded : undefined}
       onClick={handleClick}
       onMouseEnter={handleMouseEnter}
-      className={`${ROW_CLASS} ${rich ? 'py-[7px]' : 'py-2'} ${tone} ${expanded ? 'bg-menu-hover' : ''}`}
+      className={`${ROW_CLASS} ${rich ? 'py-1.75' : 'py-2'} ${tone} ${expanded ? 'bg-menu-hover' : ''}`}
     >
       {content}
     </button>

@@ -30,14 +30,14 @@ const HouseholdCard = () => {
         {MEMBERS.map(({ id, initial, className }) => (
           <span
             key={id}
-            className={`flex size-8.5 items-center justify-center rounded-full border-[2.5px] border-surface-raised text-[13px] font-extrabold ${className}`}
+            className={`flex size-8.5 items-center justify-center rounded-full border-[2.5px] border-surface-raised text-meta font-extrabold ${className}`}
           >
             {initial}
           </span>
         ))}
       </div>
       <div className="flex flex-col gap-0.5">
-        <span className="text-[15px] font-extrabold">
+        <span className="text-body font-extrabold">
           {t('auth.features.household.kitchenName')}
         </span>
         <span className="text-xs font-bold text-ink-tertiary">

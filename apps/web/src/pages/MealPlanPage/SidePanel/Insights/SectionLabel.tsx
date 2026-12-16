@@ -5,7 +5,7 @@ interface SectionLabelProps {
 }
 
 const SectionLabel = ({ children }: SectionLabelProps) => (
-  <h3 className="text-[11px] font-extrabold uppercase tracking-[.08em] text-ink-tertiary">
+  <h3 className="text-label font-extrabold uppercase tracking-caps text-ink-tertiary">
     {children}
   </h3>
 )

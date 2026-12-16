@@ -13,7 +13,7 @@ interface WeekStepperProps {
   onToday: () => void
 }
 
-const STEP_BUTTON = `flex h-9 w-[34px] cursor-pointer items-center justify-center rounded-[9px] text-ink-secondary transition-colors hover:bg-control-hover hover:text-ink motion-reduce:transition-none ${FOCUS_RING}`
+const STEP_BUTTON = `flex h-9 w-8.5 cursor-pointer items-center justify-center rounded-badge text-ink-secondary transition-colors hover:bg-control-hover hover:text-ink motion-reduce:transition-none ${FOCUS_RING}`
 
 /** ‹ 7 – 13 Dec › on a control track; the centre pill jumps back to this week. */
 const WeekStepper = ({
@@ -31,7 +31,7 @@ const WeekStepper = ({
   const visibleLabel = labelKey ? `${range} ${t(labelKey)}` : range
 
   return (
-    <div className="flex items-center rounded-xl bg-control p-[3px]">
+    <div className="flex items-center rounded-xl bg-control p-0.75">
       <button
         type="button"
         onClick={onPrev}
@@ -46,12 +46,12 @@ const WeekStepper = ({
         aria-label={t('a11y.planning.weekButton', {
           range: visibleLabel,
         })}
-        className={`flex h-9 min-w-[116px] cursor-pointer flex-col items-center justify-center rounded-[9px] bg-surface-raised shadow-sm transition-colors hover:bg-surface-card motion-reduce:transition-none ${FOCUS_RING}`}
+        className={`flex h-9 min-w-29 cursor-pointer flex-col items-center justify-center rounded-badge bg-surface-raised shadow-sm transition-colors hover:bg-surface-card motion-reduce:transition-none ${FOCUS_RING}`}
       >
         <span className="text-[13.5px] font-bold leading-tight text-ink">
           {range}
         </span>{' '}
-        <span className="min-h-[13px] text-[11px] leading-tight text-ink-tertiary">
+        <span className="min-h-3.25 text-label leading-tight text-ink-tertiary">
           {labelKey ? t(labelKey) : ''}
         </span>
       </button>

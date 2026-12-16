@@ -42,7 +42,7 @@ const WeekSection = ({
   return (
     <section aria-label={labelKey ? t(labelKey) : range} className="px-2 pb-3">
       <div className="flex items-baseline gap-2 px-3 pb-1 pt-3">
-        <h2 className="text-xs font-extrabold uppercase tracking-[0.08em] text-ink-tertiary">
+        <h2 className="text-xs font-extrabold uppercase tracking-caps text-ink-tertiary">
           {labelKey ? t(labelKey) : range}
         </h2>
         {labelKey && (

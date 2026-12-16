@@ -95,7 +95,7 @@ const RegisterPage = () => {
       <span
         role="img"
         aria-label={t('auth.emailLooksValid')}
-        className="flex h-[22px] w-[22px] items-center justify-center rounded-full bg-success-check text-xs font-extrabold text-white"
+        className="flex h-5.5 w-5.5 items-center justify-center rounded-full bg-success-check text-xs font-extrabold text-white"
       >
         ✓
       </span>
@@ -110,7 +110,7 @@ const RegisterPage = () => {
         subtitle={t('auth.signupEmailSubtitle')}
       />
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-[18px]">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4.5">
         <AuthTextField
           id="email"
           type="email"

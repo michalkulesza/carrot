@@ -16,7 +16,7 @@ const PreviewError = ({ onRetry }: PreviewErrorProps) => {
       <button
         type="button"
         onClick={onRetry}
-        className="h-10 cursor-pointer rounded-[14px] bg-action px-4 text-sm font-[650] text-action-foreground transition-colors hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action motion-reduce:transition-none"
+        className="h-10 cursor-pointer rounded-control bg-action px-4 text-sm font-[650] text-action-foreground transition-colors hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action motion-reduce:transition-none"
       >
         {t('common.tryAgain')}
       </button>

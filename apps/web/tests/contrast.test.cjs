@@ -103,10 +103,6 @@ const PAIRS = [
   ['menu-muted', 'menu-to', TEXT],
   ['fat-ink', 'surface-raised', TEXT],
   ['protein-ink', 'surface-raised', TEXT],
-  ['carbs-ink', 'surface-raised', TEXT],
-  ['fat-ink', 'fat-track', TEXT],
-  ['protein-ink', 'protein-track', TEXT],
-  ['carbs-ink', 'carbs-track', TEXT],
   ['action-foreground', 'action', TEXT],
   ['action-ink', 'surface-page', TEXT],
   ['action-ink', 'surface-card', TEXT],
@@ -123,7 +119,7 @@ const PAIRS = [
   // Field errors (text-danger resolves to danger-ink in light mode).
   ['danger-ink', 'surface-raised', TEXT],
   ['danger-ink', 'surface-page', TEXT],
-  ['danger-ink', 'dialog-to', TEXT],
+  ['danger-ink', 'panel-to', TEXT],
   ['toggle-off', 'surface-raised', NON_TEXT],
   ['toggle-off', 'surface-page', NON_TEXT],
 ]

@@ -10,33 +10,69 @@
   }
 }
 
-/* Overlay stacking order, lowest to highest. `.modal__backdrop` below shares the modal layer. */
+/* Stacking order, lowest to highest. Utilities (z-raised, ...) and plain CSS both read these variables. */
+:root {
+  --z-raised: 10;
+  --z-sticky: 20;
+  --z-overlay: 30;
+  --z-nav: 40;
+  /* Anchored dialogs sit above the phone nav and the FAB but below the desktop sidebar. */
+  --z-anchored: 45;
+  --z-sidebar: 50;
+  --z-modal: 100;
+  --z-banner: 150;
+  --z-toast: 200;
+  --z-fullscreen: 300;
+  --z-popup: 400;
+}
+
+@utility z-raised {
+  z-index: var(--z-raised);
+}
+
+@utility z-sticky {
+  z-index: var(--z-sticky);
+}
+
+@utility z-overlay {
+  z-index: var(--z-overlay);
+}
+
+@utility z-nav {
+  z-index: var(--z-nav);
+}
+
+@utility z-anchored {
+  z-index: var(--z-anchored);
+}
+
 @utility z-sidebar {
-  z-index: 69;
+  z-index: var(--z-sidebar);
 }
 
 @utility z-modal {
-  z-index: 100;
+  z-index: var(--z-modal);
 }
 
 @utility z-banner {
-  z-index: 150;
+  z-index: var(--z-banner);
 }
 
 @utility z-toast {
-  z-index: 200;
+  z-index: var(--z-toast);
 }
 
 @utility z-fullscreen {
-  z-index: 300;
+  z-index: var(--z-fullscreen);
 }
 
 @utility z-popup {
-  z-index: 9999;
+  z-index: var(--z-popup);
 }
 
+/* HeroUI's modal backdrop shares the modal layer. */
 .modal__backdrop {
-  z-index: 100;
+  z-index: var(--z-modal);
 }
 
 /* HeroUI retains these surfaces through their CSS exit animation. */
@@ -93,21 +129,21 @@ html {
 
   --background: var(--color-surface-page);
   --foreground: var(--color-ink);
-  --surface: #ffffff;
+  --surface: var(--color-surface-raised);
   --surface-secondary: var(--color-surface-card);
   --surface-tertiary: var(--color-control);
-  --overlay: #ffffff;
+  --overlay: var(--color-surface-overlay);
   --muted: var(--color-ink-secondary);
   --default: var(--color-control);
   --default-foreground: var(--color-ink);
   --accent: var(--color-action);
   --accent-foreground: var(--color-action-foreground);
-  --field-background: #ffffff;
+  --field-background: var(--color-surface-raised);
   --field-foreground: var(--color-ink);
   --field-placeholder: var(--color-ink-placeholder);
   --field-border: var(--color-input-border);
   --field-border-width: 1px;
-  --segment: #ffffff;
+  --segment: var(--color-surface-raised);
   --segment-foreground: var(--color-ink);
   --border: var(--color-line);
   --separator: var(--color-divider);
@@ -122,10 +158,9 @@ html {
   --elevation-button: 0 4px 14px rgba(40, 30, 20, 0.08);
   --elevation-sheet: 0 -10px 40px rgba(0, 0, 0, 0.18);
   --elevation-rail: 0 6px 16px rgba(40, 30, 20, 0.06);
-  --elevation-menu: 0 8px 24px rgba(40, 30, 20, 0.14);
   --elevation-row-actions: 0 2px 8px rgba(40, 30, 20, 0.1);
   --elevation-drag: 0 10px 28px rgba(40, 30, 20, 0.2);
-  --elevation-sidebar-active: 0 10px 22px -12px rgba(28, 21, 17, 0.7);
+  --elevation-sidebar-active: var(--elevation-fill-strong);
   --elevation-sidebar-card: 0 1px 2px rgba(40, 30, 20, 0.08);
   --elevation-search-field:
     inset 0 0 0 1px var(--color-input-border),
@@ -133,9 +168,7 @@ html {
   --elevation-search-panel:
     inset 0 0 0 1px rgba(255, 255, 255, 0.8),
     0 30px 60px -24px rgba(28, 21, 17, 0.45), 0 0 0 1px rgba(28, 28, 30, 0.07);
-  --elevation-dialog:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.8),
-    0 30px 60px -24px rgba(28, 21, 17, 0.45), 0 0 0 1px rgba(28, 28, 30, 0.07);
+  --elevation-dialog: var(--elevation-search-panel);
   --elevation-fill-strong: 0 10px 22px -12px rgba(28, 21, 17, 0.7);
   --elevation-grid-card: 0 10px 24px -20px rgba(40, 30, 20, 0.5);
   --elevation-grid-card-hover: 0 16px 30px -18px rgba(40, 30, 20, 0.55);
@@ -177,7 +210,6 @@ html {
   --color-action-tint-ink: #f3a673;
 
   --color-note: rgba(242, 169, 59, 0.12);
-  --color-note-ink: #f2c46b;
   --color-allergen: rgba(242, 169, 59, 0.18);
   --color-allergen-ink: #f2c46b;
   --color-danger-ink: #f2b8b5;
@@ -190,29 +222,22 @@ html {
   --color-sidebar-ink: #ede6df;
   --color-sidebar-icon: #9c928a;
   --color-sidebar-border: rgba(255, 255, 255, 0.06);
-  --color-sidebar-active: #f2ede7;
-  --color-sidebar-active-ink: #1c1511;
-  --color-sidebar-active-icon: #a9521d;
-  --color-sidebar-hover: rgba(255, 255, 255, 0.06);
   --color-sidebar-card: rgba(255, 255, 255, 0.06);
   --color-sidebar-ring: #1d1814;
   --color-tonight: #2a221c;
   --color-tonight-ink: #f2ede7;
   --color-tonight-muted: #a39a92;
   --color-home-tonight: #3a322c;
-  --color-home-tonight-ink: #f2ede7;
   --color-home-tonight-muted: #b3a99f;
   --color-home-tonight-control: rgba(255, 255, 255, 0.12);
   --color-home-tonight-control-hover: rgba(255, 255, 255, 0.18);
-  --color-search-panel-from: #26201b;
-  --color-search-panel-to: #1e1915;
-  --color-search-row-active: rgba(255, 255, 255, 0.06);
+  --color-panel-from: #26201b;
+  --color-panel-to: #1e1915;
+  --color-overlay-hover: rgba(255, 255, 255, 0.06);
   --color-search-highlight: rgba(207, 101, 40, 0.22);
   --color-search-field: #211b17;
   --color-search-skeleton: #2a231f;
   --color-search-skeleton-shine: #3a312b;
-  --color-dialog-from: #26201b;
-  --color-dialog-to: #1e1915;
   --color-menu-from: #2a2420;
   --color-menu-to: #211c18;
   --color-menu-ink: #f2ede7;
@@ -220,7 +245,6 @@ html {
   --color-menu-hover: rgba(255, 255, 255, 0.08);
   --color-menu-separator: rgba(255, 255, 255, 0.08);
   --color-menu-segment: rgba(255, 255, 255, 0.14);
-  --color-menu-segment-ink: #f2ede7;
   --color-menu-danger: #ff8a7a;
   --color-row-hover: rgba(207, 101, 40, 0.1);
   --color-bar-track: rgba(255, 255, 255, 0.08);
@@ -242,11 +266,7 @@ html {
 
   --color-protein: #9b83f0;
   --color-protein-ink: #b9a8f7;
-  --color-protein-track: rgba(124, 92, 224, 0.2);
   --color-fat-ink: #f2c46b;
-  --color-fat-track: rgba(242, 169, 59, 0.18);
-  --color-carbs-ink: #f3a673;
-  --color-carbs-track: rgba(232, 137, 74, 0.18);
 
   --color-step-highlight: rgba(242, 169, 59, 0.2);
 
@@ -295,10 +315,9 @@ html {
   --elevation-button: 0 4px 14px rgba(0, 0, 0, 0.4);
   --elevation-sheet: 0 -10px 40px rgba(0, 0, 0, 0.55);
   --elevation-rail: 0 6px 16px rgba(0, 0, 0, 0.35);
-  --elevation-menu: 0 8px 24px rgba(0, 0, 0, 0.5);
   --elevation-row-actions: 0 2px 8px rgba(0, 0, 0, 0.45);
   --elevation-drag: 0 10px 28px rgba(0, 0, 0, 0.6);
-  --elevation-sidebar-active: 0 10px 22px -12px rgba(0, 0, 0, 0.7);
+  --elevation-sidebar-active: var(--elevation-fill-strong);
   --elevation-sidebar-card: 0 1px 2px rgba(0, 0, 0, 0.3);
   --elevation-search-field:
     inset 0 0 0 1px var(--color-input-border),
@@ -306,9 +325,7 @@ html {
   --elevation-search-panel:
     inset 0 0 0 1px rgba(255, 255, 255, 0.06),
     0 30px 60px -24px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(0, 0, 0, 0.3);
-  --elevation-dialog:
-    inset 0 0 0 1px rgba(255, 255, 255, 0.06),
-    0 30px 60px -24px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(0, 0, 0, 0.3);
+  --elevation-dialog: var(--elevation-search-panel);
   --elevation-fill-strong: 0 10px 22px -12px rgba(0, 0, 0, 0.7);
   --elevation-grid-card: 0 10px 24px -20px rgba(0, 0, 0, 0.7);
   --elevation-grid-card-hover: 0 16px 30px -18px rgba(0, 0, 0, 0.75);
@@ -353,7 +370,6 @@ html {
   --shadow-button: var(--elevation-button);
   --shadow-sheet: var(--elevation-sheet);
   --shadow-rail: var(--elevation-rail);
-  --shadow-menu: var(--elevation-menu);
   --shadow-row-actions: var(--elevation-row-actions);
   --shadow-drag: var(--elevation-drag);
   --shadow-sidebar-active: var(--elevation-sidebar-active);
@@ -409,6 +425,9 @@ html {
   --container-narrow: 340px;
   --container-rail: 330px;
 
+  /* Height of the primary action buttons (the 52px rows). */
+  --size-control: 3.25rem;
+
   --breakpoint-xs: 560px;
   --breakpoint-tablet: 720px;
 
@@ -440,7 +459,6 @@ html {
   --color-action-tint-ink: #7e3c14;
 
   --color-note: #fff7e8;
-  --color-note-ink: #7a4e00;
   --color-allergen: #fff2d1;
   --color-allergen-ink: #7a4e00;
   --color-danger-ink: #b3261e;
@@ -454,29 +472,22 @@ html {
   --color-sidebar-ink: #26201c;
   --color-sidebar-icon: #776e67;
   --color-sidebar-border: rgba(28, 28, 30, 0.06);
-  --color-sidebar-active: #1c1511;
-  --color-sidebar-active-ink: #f7f2ec;
-  --color-sidebar-active-icon: #f3a673;
-  --color-sidebar-hover: rgba(28, 21, 17, 0.06);
   --color-sidebar-card: rgba(255, 255, 255, 0.6);
   --color-sidebar-ring: #ffffff;
   --color-tonight: #1c1511;
   --color-tonight-ink: #f7f2ec;
   --color-tonight-muted: #b3a99f;
   --color-home-tonight: #ffffff;
-  --color-home-tonight-ink: #1c1c1e;
   --color-home-tonight-muted: #6b625b;
   --color-home-tonight-control: #efebe6;
   --color-home-tonight-control-hover: #e6e0d9;
-  --color-search-panel-from: #f4f2ef;
-  --color-search-panel-to: #ece9e5;
-  --color-search-row-active: rgba(28, 21, 17, 0.06);
+  --color-panel-from: #f4f2ef;
+  --color-panel-to: #ece9e5;
+  --color-overlay-hover: rgba(28, 21, 17, 0.06);
   --color-search-highlight: rgba(207, 101, 40, 0.22);
   --color-search-field: #ffffff;
   --color-search-skeleton: #e0d9d1;
   --color-search-skeleton-shine: #eee8e1;
-  --color-dialog-from: #f4f2ef;
-  --color-dialog-to: #ece9e5;
   --color-menu-from: #f4f2ef;
   --color-menu-to: #ece9e5;
   --color-menu-ink: #26201c;
@@ -484,7 +495,6 @@ html {
   --color-menu-hover: rgba(28, 21, 17, 0.07);
   --color-menu-separator: rgba(28, 28, 30, 0.08);
   --color-menu-segment: #ffffff;
-  --color-menu-segment-ink: #1c1c1e;
   --color-menu-danger: #b3261e;
   --color-row-hover: #fff8f2;
   --color-bar-track: #f1ece6;
@@ -506,13 +516,9 @@ html {
 
   --color-protein: #7c5ce0;
   --color-protein-ink: #5b3fc4;
-  --color-protein-track: #eeebfa;
   --color-fat: #f2a93b;
   --color-fat-ink: #8f5f0d;
-  --color-fat-track: #fcf0dc;
   --color-carbs: #e8894a;
-  --color-carbs-ink: #a9521d;
-  --color-carbs-track: #fbe9dc;
 
   --color-get-app-backdrop: #1c1511;
   --background-image-get-app-scrim: linear-gradient(

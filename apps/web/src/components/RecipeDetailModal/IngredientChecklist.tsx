@@ -62,8 +62,8 @@ const IngredientChecklist = ({
 }: IngredientChecklistViewProps) => {
   const { t } = useTranslation()
   const box = desktop
-    ? 'h-[18px] w-[18px] rounded-[5px]'
-    : 'h-[22px] w-[22px] rounded-[7px]'
+    ? 'h-4.5 w-4.5 rounded-[5px]'
+    : 'h-5.5 w-5.5 rounded-[7px]'
 
   return (
     <ul
@@ -100,7 +100,7 @@ const IngredientChecklist = ({
             <li
               key={key}
               className={`flex items-center border-b border-divider ${
-                desktop ? 'gap-3 py-2' : 'min-h-[52px] gap-3.5'
+                desktop ? 'gap-3 py-2' : 'min-h-(--size-control) gap-3.5'
               }`}
             >
               <button
@@ -131,7 +131,7 @@ const IngredientChecklist = ({
               </button>
               <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
                 <span
-                  className={`${desktop ? 'text-[15px]' : 'text-base'} ${
+                  className={`${desktop ? 'text-body' : 'text-base'} ${
                     done && !shoppingMode
                       ? 'text-ink-placeholder line-through'
                       : 'text-ink'

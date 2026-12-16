@@ -140,7 +140,7 @@ const AllergenSwapPopover = ({
   const panelStyle: React.CSSProperties = {
     position: 'fixed',
     right: pos.right,
-    zIndex: 9999,
+    zIndex: 'var(--z-popup)',
     ...(above ? { bottom: pos.vertical } : { top: pos.vertical }),
   }
 
@@ -244,7 +244,7 @@ const AllergenSwapPopover = ({
             aria-label={buttonTitle}
             tabIndex={-1}
             style={panelStyle}
-            className="bg-surface-raised border border-line rounded-xl shadow-lg p-3 min-w-[220px] max-w-[330px] text-sm focus:outline-none"
+            className="bg-surface-raised border border-line rounded-xl shadow-lg p-3 min-w-55 max-w-rail text-sm focus:outline-none"
           >
             {applied && flag.original_display ? (
               <>

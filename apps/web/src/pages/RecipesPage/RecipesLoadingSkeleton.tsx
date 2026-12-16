@@ -16,9 +16,9 @@ const Bar = ({ className }: { className: string }) => (
 )
 
 const ListRow = () => (
-  <div className={`${LIST_COLUMNS} h-[68px] border-t border-line px-[18px]`}>
+  <div className={`${LIST_COLUMNS} h-17 border-t border-line px-4.5`}>
     <div className="flex min-w-0 items-center gap-3.5">
-      <Bar className="h-11 w-11 shrink-0 rounded-[10px]" />
+      <Bar className="h-11 w-11 shrink-0 rounded-field" />
       <div className="flex min-w-0 flex-1 flex-col gap-2">
         <Bar className="h-4 w-2/3" />
         <div className="flex gap-1.5">
@@ -38,8 +38,8 @@ const ListRow = () => (
 
 // Mirrors RecipeGrid cards: image on top, title row and tag pills below.
 const GridCard = () => (
-  <div className="overflow-hidden rounded-[20px] bg-surface-raised shadow-[inset_0_0_0_1px_var(--color-line)]">
-    <Bar className="h-[170px] w-full rounded-none" />
+  <div className="overflow-hidden rounded-card bg-surface-raised shadow-[inset_0_0_0_1px_var(--color-line)]">
+    <Bar className="h-42.5 w-full rounded-none" />
     <div className="flex flex-col gap-2 px-3.5 pb-3.5 pt-3">
       <Bar className="h-4 w-3/4" />
       <div className="flex gap-1.5">

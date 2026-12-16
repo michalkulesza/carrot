@@ -22,7 +22,7 @@ const ImportLoadingState = ({ mode }: ImportLoadingStateProps) => {
       ref={ref}
       tabIndex={-1}
       role="status"
-      className="flex min-h-[200px] flex-col items-center justify-center gap-3.5 rounded-popup p-[22px] text-center focus:outline-none sm:min-h-0"
+      className="flex min-h-50 flex-col items-center justify-center gap-3.5 rounded-popup p-5.5 text-center focus:outline-none sm:min-h-0"
       style={{ background: style.tile }}
     >
       <div

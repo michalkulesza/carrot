@@ -57,7 +57,7 @@ const AddRecipeLinkField = ({
   }
 
   return (
-    <div className="flex h-[52px] items-center gap-2.5 rounded-[15px] bg-surface-raised px-3.5 shadow-[inset_0_0_0_1px_var(--color-input-border)] transition-shadow focus-within:shadow-[inset_0_0_0_1.5px_var(--color-fill-strong),0_0_0_3px_color-mix(in_srgb,var(--color-fill-strong)_10%,transparent)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-action">
+    <div className="flex h-(--size-control) items-center gap-2.5 rounded-panel bg-surface-raised px-3.5 shadow-[inset_0_0_0_1px_var(--color-input-border)] transition-shadow focus-within:shadow-[inset_0_0_0_1.5px_var(--color-fill-strong),0_0_0_3px_color-mix(in_srgb,var(--color-fill-strong)_10%,transparent)] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-action">
       <span className="shrink-0 text-ink-body">
         <LinkIcon />
       </span>
@@ -77,14 +77,14 @@ const AddRecipeLinkField = ({
         aria-label={t('addRecipe.recipeUrl')}
         aria-describedby={hintId}
         data-refocus=""
-        className="min-w-0 flex-1 bg-transparent text-[15px] text-ink outline-none placeholder:text-ink-placeholder"
+        className="min-w-0 flex-1 bg-transparent text-body text-ink outline-none placeholder:text-ink-placeholder"
       />
       <span id={hintId} className="sr-only">
         {t('a11y.library.pasteImportHint')}
       </span>
       {platformColors && (
         <span
-          className="shrink-0 rounded-full px-[9px] py-[3px] text-xs font-extrabold"
+          className="shrink-0 rounded-full px-2.25 py-0.75 text-xs font-extrabold"
           style={{ background: platformColors.bg, color: platformColors.fg }}
         >
           {platformLabel}
@@ -94,7 +94,7 @@ const AddRecipeLinkField = ({
         type="button"
         onClick={() => void handlePasteClick()}
         disabled={disabled}
-        className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-[9px] bg-line px-2.5 py-[7px] text-[13px] font-extrabold text-ink-body transition-colors motion-reduce:transition-none hover:bg-line-strong hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fill-strong disabled:cursor-default disabled:opacity-50 disabled:hover:bg-line min-h-6 disabled:hover:text-ink-body"
+        className="flex shrink-0 cursor-pointer items-center gap-1.5 rounded-badge bg-line px-2.5 py-1.75 text-meta font-extrabold text-ink-body transition-colors motion-reduce:transition-none hover:bg-line-strong hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fill-strong disabled:cursor-default disabled:opacity-50 disabled:hover:bg-line min-h-6 disabled:hover:text-ink-body"
       >
         <PasteIcon />
         {t('addRecipe.paste')}

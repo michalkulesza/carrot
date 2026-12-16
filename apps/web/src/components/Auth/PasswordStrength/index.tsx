@@ -41,7 +41,7 @@ const PasswordStrength = ({ password }: PasswordStrengthProps) => {
         {SEGMENTS.map((segment) => (
           <span
             key={segment}
-            className={`h-[5px] flex-1 rounded-full transition-colors ${
+            className={`h-1.25 flex-1 rounded-full transition-colors ${
               segment <= score ? SEGMENT_COLORS[score] : 'bg-control'
             }`}
           />
@@ -49,7 +49,7 @@ const PasswordStrength = ({ password }: PasswordStrengthProps) => {
       </div>
       <span
         aria-live="polite"
-        className={`text-[13px] font-bold ${LABEL_COLORS[score]}`}
+        className={`text-meta font-bold ${LABEL_COLORS[score]}`}
       >
         {t(LABEL_KEYS[score])}
       </span>

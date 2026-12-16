@@ -29,7 +29,7 @@ interface RecipeGridCardProps {
   onToggleSelected: (id: string) => void
 }
 
-const IMAGE_CLASS = 'h-[170px] w-full'
+const IMAGE_CLASS = 'h-42.5 w-full'
 
 const RecipeGridCard = ({
   recipe,
@@ -107,7 +107,7 @@ const RecipeGridCard = ({
               ? t('recipes.removeFromFavourites')
               : t('recipes.addToFavourites')
           }
-          className={`absolute right-2.5 top-2.5 z-10 ${FAVOURITE_BUTTON_CLASS} ${recipe.is_favourite ? 'text-action' : ''}`}
+          className={`absolute right-2.5 top-2.5 z-raised ${FAVOURITE_BUTTON_CLASS} ${recipe.is_favourite ? 'text-action' : ''}`}
         >
           <Star
             size={16}
@@ -117,7 +117,7 @@ const RecipeGridCard = ({
         </button>
 
         {recipe.total_time_minutes != null && (
-          <span className="absolute bottom-2.5 left-2.5 flex items-center gap-1 rounded-full bg-white/90 px-[9px] py-1 text-xs font-[650] tabular-nums text-[#3A332E]">
+          <span className="absolute bottom-2.5 left-2.5 flex items-center gap-1 rounded-full bg-white/90 px-2.25 py-1 text-xs font-[650] tabular-nums text-[#3A332E]">
             <Clock size={12} aria-hidden="true" />
             {formatCookingTime(recipe.total_time_minutes, t)}
           </span>

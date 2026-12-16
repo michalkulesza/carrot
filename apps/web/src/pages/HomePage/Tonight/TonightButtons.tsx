@@ -13,7 +13,7 @@ interface TonightButtonsProps {
 
 const BUTTON = `inline-flex h-11.5 items-center justify-center gap-2 rounded-control text-body font-bold ${HOVER_TRANSITION} ${FOCUS_RING}`
 const NEUTRAL =
-  'bg-home-tonight-control text-home-tonight-ink hover:bg-home-tonight-control-hover'
+  'bg-home-tonight-control text-ink hover:bg-home-tonight-control-hover'
 
 /** Start cooking, View recipe and the ··· menu (with its "Add to shopping list" popover). */
 const TonightButtons = ({

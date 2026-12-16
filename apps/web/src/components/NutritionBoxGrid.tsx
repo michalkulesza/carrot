@@ -27,7 +27,7 @@ const NutritionBoxEditable = ({
   item,
   onChangeValue,
 }: NutritionBoxEditableProps) => (
-  <div className="flex flex-col items-center justify-center rounded-[10px] bg-control px-2 py-2 min-w-0 focus-within:outline-2 focus-within:outline-action">
+  <div className="flex flex-col items-center justify-center rounded-field bg-control px-2 py-2 min-w-0 focus-within:outline-2 focus-within:outline-action">
     <input
       type="number"
       value={item.value}
@@ -59,7 +59,7 @@ const NutritionBoxDisplay = ({
 
   if (item.showDisclaimer !== true) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-[10px] bg-control px-2 py-2 min-w-0">
+      <div className="flex flex-col items-center justify-center rounded-field bg-control px-2 py-2 min-w-0">
         <span
           className={`text-base font-semibold text-ink ${item.blurred ? 'blur-[4px] select-none' : ''}`}
         >
@@ -79,7 +79,7 @@ const NutritionBoxDisplay = ({
       aria-label={item.accessibilityLabel}
       aria-expanded={expanded}
       aria-controls={expanded ? popupId : undefined}
-      className={`w-full flex cursor-pointer flex-col items-center justify-center rounded-[10px] bg-control px-2 py-2 min-w-0 hover:bg-control-hover transition-colors motion-reduce:transition-none ${FOCUS_RING}`}
+      className={`w-full flex cursor-pointer flex-col items-center justify-center rounded-field bg-control px-2 py-2 min-w-0 hover:bg-control-hover transition-colors motion-reduce:transition-none ${FOCUS_RING}`}
     >
       <span
         className={`text-base font-semibold text-ink ${item.blurred ? 'blur-[4px] select-none' : ''}`}
@@ -96,7 +96,7 @@ const NutritionBoxDisplay = ({
 const NutritionDisclaimer = ({ id, text }: { id: string; text: string }) => (
   <PopupSurface
     id={id}
-    className="absolute left-1/2 -translate-x-1/2 top-full mt-1.5 w-48 rounded-lg border border-line bg-surface-raised p-2.5 text-xs text-ink-secondary shadow-lg z-20"
+    className="absolute left-1/2 -translate-x-1/2 top-full mt-1.5 w-48 rounded-lg border border-line bg-surface-raised p-2.5 text-xs text-ink-secondary shadow-lg z-sticky"
   >
     {text}
   </PopupSurface>

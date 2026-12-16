@@ -38,7 +38,7 @@ const LanguageSwitcher = () => {
   )
 
   return (
-    <div className="absolute top-4 right-4 z-10">
+    <div className="absolute top-4 right-4 z-raised">
       <button
         type="button"
         {...TRIGGER_PROPS}

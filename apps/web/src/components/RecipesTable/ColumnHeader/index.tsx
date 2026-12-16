@@ -12,7 +12,7 @@ interface ColumnHeaderProps {
 }
 
 const HEADER_TEXT_CLASS =
-  'whitespace-nowrap text-[11.5px] font-bold uppercase tracking-[.08em]'
+  'whitespace-nowrap text-[11.5px] font-bold uppercase tracking-caps'
 const BUTTON_CLASS = `-ml-1.5 inline-flex min-h-6 cursor-pointer items-center gap-1 rounded-md px-1.5 py-1 transition-colors motion-reduce:transition-none hover:bg-control hover:text-ink focus-visible:bg-control focus-visible:text-ink ${FOCUS_RING} ${HEADER_TEXT_CLASS}`
 
 // A table column header; sortable ones wrap a button and report their state with `aria-sort`.

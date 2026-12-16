@@ -144,7 +144,7 @@ const WeekAddToListPopover = ({
           <section key={recipe.id} aria-labelledby={`add-week-${recipe.id}`}>
             <h3
               id={`add-week-${recipe.id}`}
-              className="truncate px-1 pb-0.5 pt-2.5 text-[11px] font-extrabold uppercase tracking-[0.08em] text-ink-tertiary"
+              className="truncate px-1 pb-0.5 pt-2.5 text-label font-extrabold uppercase tracking-caps text-ink-tertiary"
             >
               {recipe.title}
             </h3>

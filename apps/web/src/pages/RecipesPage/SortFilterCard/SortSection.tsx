@@ -61,10 +61,10 @@ const SortSection = ({ sort, direction, onSort }: SortSectionProps) => {
               aria-checked={active}
               tabIndex={active ? 0 : -1}
               onClick={() => onSort(key)}
-              className={`flex h-10 w-full items-center justify-between rounded-[12px] px-3 text-left text-[15px] cursor-pointer transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action ${
+              className={`flex h-10 w-full items-center justify-between rounded-xl px-3 text-left text-body cursor-pointer transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action ${
                 active
                   ? 'bg-fill-strong font-semibold text-fill-strong-ink'
-                  : 'text-ink-body hover:bg-search-row-active'
+                  : 'text-ink-body hover:bg-overlay-hover'
               }`}
             >
               {t(`sort.${key}`)}

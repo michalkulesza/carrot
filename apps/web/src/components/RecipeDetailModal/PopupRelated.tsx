@@ -25,8 +25,8 @@ const PopupRelated = ({
   desktop,
 }: PopupRelatedProps) => {
   const { t } = useTranslation()
-  const tile = desktop ? 'w-[92px]' : 'w-[110px]'
-  const image = desktop ? 'h-[68px] rounded-[10px]' : 'h-20 rounded-xl'
+  const tile = desktop ? 'w-23' : 'w-27.5'
+  const image = desktop ? 'h-17 rounded-field' : 'h-20 rounded-xl'
 
   return (
     <div className="flex flex-col gap-2">
@@ -47,7 +47,7 @@ const PopupRelated = ({
               className={`${image} w-full bg-control`}
             />
             <span
-              className={`font-bold ${desktop ? 'text-xs leading-tight' : 'text-[13px]'}`}
+              className={`font-bold ${desktop ? 'text-xs leading-tight' : 'text-meta'}`}
             >
               {item.title}
             </span>
@@ -58,9 +58,7 @@ const PopupRelated = ({
           type="button"
           onClick={onLink}
           className={`flex shrink-0 items-center justify-center border-[1.5px] border-dashed border-line font-extrabold text-action-ink hover:bg-action-tint ${tile} ${
-            desktop
-              ? 'h-[68px] rounded-[10px] text-[13px]'
-              : 'h-20 rounded-xl text-sm'
+            desktop ? 'h-17 rounded-field text-meta' : 'h-20 rounded-xl text-sm'
           }`}
         >
           {t('recipes.linkRecipe')}

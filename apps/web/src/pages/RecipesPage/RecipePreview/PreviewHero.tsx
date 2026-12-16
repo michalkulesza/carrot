@@ -21,7 +21,7 @@ const PreviewHero = ({ recipe, onClose }: PreviewHeroProps) => {
   const photo = proxyUrl(recipe.thumbnail_url)
 
   return (
-    <div className="relative h-[270px] shrink-0 overflow-hidden rounded-[24px] bg-control">
+    <div className="relative h-67.5 shrink-0 overflow-hidden rounded-3xl bg-control">
       <motion.div
         key={recipe.id}
         className="absolute inset-0 flex items-center justify-center"
@@ -45,7 +45,7 @@ const PreviewHero = ({ recipe, onClose }: PreviewHeroProps) => {
           {tags.map((entry) => (
             <span
               key={`${entry.group}:${entry.slug}`}
-              className="rounded-full bg-surface-raised/75 px-[11px] py-[5px] text-[12.5px] font-[650] text-ink-body backdrop-blur-[10px]"
+              className="rounded-full bg-surface-raised/75 px-2.75 py-1.25 text-[12.5px] font-[650] text-ink-body backdrop-blur-[10px]"
             >
               {taxonomyLabel(t, entry.group, entry.slug)}
             </span>

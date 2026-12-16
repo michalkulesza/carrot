@@ -283,7 +283,7 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
         {isLarge && (
           <aside
             aria-label={t('mealPlan.sidePanel')}
-            className="flex w-[400px] shrink-0 flex-col overflow-hidden rounded-t-[20px] bg-surface-raised"
+            className="flex w-100 shrink-0 flex-col overflow-hidden rounded-t-card bg-surface-raised"
           >
             {panel}
           </aside>

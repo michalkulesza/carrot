@@ -62,7 +62,7 @@ const SearchPanel = ({
   )
 
   return (
-    <PopupSurface className="absolute left-0 right-0 top-full mt-2 z-40 p-2 rounded-card bg-linear-to-b from-search-panel-from to-search-panel-to shadow-search-panel backdrop-blur-xl backdrop-saturate-150">
+    <PopupSurface className="absolute left-0 right-0 top-full mt-2 z-nav p-2 rounded-card bg-linear-to-b from-panel-from to-panel-to shadow-search-panel backdrop-blur-xl backdrop-saturate-150">
       {hasListbox && (
         <div
           id={listboxId}

@@ -47,7 +47,7 @@ const TonightCard = ({ pick, todayIso, weekStartDay }: TonightCardProps) => {
   return (
     <section
       aria-label={t('webHome.tonight.title')}
-      className="flex gap-4 rounded-3xl bg-home-tonight p-4.5 text-home-tonight-ink shadow-home-tonight lg:gap-5"
+      className="flex gap-4 rounded-3xl bg-home-tonight p-4.5 text-ink shadow-home-tonight lg:gap-5"
     >
       <TonightThumb src={recipe?.thumbnail_url ?? null} />
       <div className="flex min-w-0 flex-1 flex-col gap-1">

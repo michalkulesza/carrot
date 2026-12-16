@@ -23,7 +23,7 @@ const RecipeRailBar = ({
   const thumbnail = proxyUrl(thumbnailUrl)
 
   return (
-    <div className={`sticky top-0 z-10 h-0 shrink-0 ${className}`}>
+    <div className={`sticky top-0 z-raised h-0 shrink-0 ${className}`}>
       <button
         type="button"
         onClick={onBackToTop}
@@ -35,7 +35,7 @@ const RecipeRailBar = ({
             : 'pointer-events-none -translate-y-2 opacity-0'
         }`}
       >
-        <span className="h-9 w-9 shrink-0 overflow-hidden rounded-[9px] bg-control">
+        <span className="h-9 w-9 shrink-0 overflow-hidden rounded-badge bg-control">
           {thumbnail && (
             <NetworkImage
               src={thumbnail}
@@ -44,10 +44,10 @@ const RecipeRailBar = ({
             />
           )}
         </span>
-        <span className="min-w-0 flex-1 truncate text-[15px] font-extrabold">
+        <span className="min-w-0 flex-1 truncate text-body font-extrabold">
           {title || t('recipes.recipeNamePlaceholder')}
         </span>
-        <span className="flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-lg bg-control text-ink-secondary">
+        <span className="flex h-7.5 w-7.5 shrink-0 items-center justify-center rounded-lg bg-control text-ink-secondary">
           <svg
             width="14"
             height="14"

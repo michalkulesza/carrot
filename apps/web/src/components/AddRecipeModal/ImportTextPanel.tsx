@@ -34,13 +34,13 @@ const ImportTextPanel = ({
         }}
       >
         <div className="flex items-center gap-2 border-b border-success-tint bg-success-tint py-2.5 pl-4 pr-3">
-          <span className="flex-1 text-[13px] font-bold text-success-ink">
+          <span className="flex-1 text-meta font-bold text-success-ink">
             {t('addRecipe.pasteAnything')}
           </span>
           <button
             type="button"
             onClick={onPasteText}
-            className="flex items-center gap-1.5 rounded-[9px] bg-success-check px-3 py-[7px] text-[13px] font-extrabold text-white cursor-pointer transition-[filter] motion-reduce:transition-none hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-success-check"
+            className="flex items-center gap-1.5 rounded-badge bg-success-check px-3 py-1.75 text-meta font-extrabold text-white cursor-pointer transition-[filter] motion-reduce:transition-none hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-success-check"
           >
             <PasteIcon />
             {t('addRecipe.paste')}
@@ -53,10 +53,10 @@ const ImportTextPanel = ({
           placeholder={t('addRecipe.pasteTextPlaceholder')}
           aria-label={t('addRecipe.methodText')}
           data-refocus=""
-          className="h-[260px] w-full resize-none bg-surface-raised p-4 text-base leading-[1.55] text-ink outline-none placeholder:text-ink-placeholder sm:h-[220px]"
+          className="h-65 w-full resize-none bg-surface-raised p-4 text-base leading-[1.55] text-ink outline-none placeholder:text-ink-placeholder sm:h-55"
         />
         <div className="flex items-center border-t border-control px-4 py-2">
-          <span className="flex-1 text-[13px] font-semibold text-ink-tertiary">
+          <span className="flex-1 text-meta font-semibold text-ink-tertiary">
             {!parsed.chars
               ? ''
               : parsed.ingredients && parsed.steps

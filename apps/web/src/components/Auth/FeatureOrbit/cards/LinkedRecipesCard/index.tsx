@@ -13,19 +13,19 @@ const LinkedRecipesCard = () => {
     >
       <div className="flex flex-col">
         <div className="flex items-center gap-2.5">
-          <span className="size-[38px] shrink-0 rounded-[10px] bg-linear-to-br from-green-300 to-green-600" />
+          <span className="size-9.5 shrink-0 rounded-field bg-linear-to-br from-green-300 to-green-600" />
           <span className="text-sm leading-tight font-extrabold">
             {t('auth.features.linkedRecipes.recipe')}
           </span>
         </div>
-        <div className="flex h-[22px] items-center gap-2 pl-[18px]">
+        <div className="flex h-5.5 items-center gap-2 pl-4.5">
           <span className="h-full w-0.5 bg-blue-200 dark:bg-blue-400/30" />
-          <span className="text-[11px] font-extrabold text-blue-700 dark:text-blue-300">
+          <span className="text-label font-extrabold text-blue-700 dark:text-blue-300">
             {t('auth.features.linkedRecipes.uses')}
           </span>
         </div>
         <div className="flex items-center gap-2.5">
-          <span className="flex size-[38px] shrink-0 items-center justify-center rounded-[10px] bg-green-100 font-extrabold text-green-700 dark:bg-green-400/20 dark:text-green-300">
+          <span className="flex size-9.5 shrink-0 items-center justify-center rounded-field bg-green-100 font-extrabold text-green-700 dark:bg-green-400/20 dark:text-green-300">
             P
           </span>
           <span className="text-sm leading-tight font-extrabold">

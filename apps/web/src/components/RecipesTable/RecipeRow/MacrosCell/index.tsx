@@ -32,7 +32,7 @@ const MacrosCell = ({ protein, fat, carbs }: MacrosCellProps) => {
     .join(', ')
 
   return (
-    <div className="flex w-[150px] flex-col gap-[5px]">
+    <div className="flex w-37.5 flex-col gap-1.25">
       <span className="sr-only">{spokenSummary}</span>
       <div
         className="flex h-1.5 gap-0.5 overflow-hidden rounded-[3px]"
@@ -65,7 +65,8 @@ const MacrosCell = ({ protein, fat, carbs }: MacrosCellProps) => {
           <b className="font-bold text-fat-ink">{formatMacroValue(fat)}</b>F
         </span>
         <span className={LETTER_CLASS}>
-          <b className="font-bold text-carbs-ink">{formatMacroValue(carbs)}</b>C
+          <b className="font-bold text-action-ink">{formatMacroValue(carbs)}</b>
+          C
         </span>
       </div>
     </div>

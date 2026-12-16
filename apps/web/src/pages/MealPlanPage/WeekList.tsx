@@ -31,7 +31,7 @@ const WeekList = ({
   loading,
   ...section
 }: WeekListProps) => (
-  <div className="min-w-0 flex-1 overflow-y-auto rounded-t-[20px] bg-surface-raised lg:min-h-0">
+  <div className="min-w-0 flex-1 overflow-y-auto rounded-t-card bg-surface-raised lg:min-h-0">
     {loading ? (
       <div className="flex justify-center py-16">
         <Spinner size="lg" />

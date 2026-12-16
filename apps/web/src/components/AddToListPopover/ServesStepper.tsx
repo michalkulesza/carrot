@@ -17,10 +17,10 @@ const ServesStepper = ({ servings, onChange }: ServesStepperProps) => {
 
   return (
     <div className="flex flex-col items-end gap-0.5">
-      <span className="text-[11px] font-bold uppercase text-ink-tertiary">
+      <span className="text-label font-bold uppercase text-ink-tertiary">
         {t('recipes.serves')}
       </span>
-      <div className="flex items-center gap-0.5 rounded-[11px] bg-control p-[3px]">
+      <div className="flex items-center gap-0.5 rounded-[11px] bg-control p-0.75">
         <button
           type="button"
           onClick={handleDecrease}
@@ -34,7 +34,7 @@ const ServesStepper = ({ servings, onChange }: ServesStepperProps) => {
           role="status"
           aria-live="polite"
           aria-label={t('recipes.servings', { count: servings })}
-          className="min-w-[22px] text-center text-sm font-bold text-ink"
+          className="min-w-5.5 text-center text-sm font-bold text-ink"
         >
           {servings}
         </span>

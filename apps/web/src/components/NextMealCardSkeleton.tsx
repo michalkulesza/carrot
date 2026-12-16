@@ -34,8 +34,8 @@ const NextMealCardSkeleton = ({
       <div className="flex h-4 items-center">
         <div className="h-2.5 w-16 animate-pulse motion-reduce:animate-none rounded bg-tonight-ink/15" />
       </div>
-      <div className="h-[110px] w-full animate-pulse motion-reduce:animate-none rounded-xl bg-tonight-ink/10" />
-      <div className="flex h-[19px] items-center">
+      <div className="h-27.5 w-full animate-pulse motion-reduce:animate-none rounded-xl bg-tonight-ink/10" />
+      <div className="flex h-4.75 items-center">
         <div className="h-3.5 w-3/4 animate-pulse motion-reduce:animate-none rounded bg-tonight-ink/15" />
       </div>
       <div className="h-9 w-full animate-pulse motion-reduce:animate-none rounded-xl bg-tonight-ink/10" />

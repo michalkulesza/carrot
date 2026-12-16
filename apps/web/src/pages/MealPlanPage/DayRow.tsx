@@ -107,14 +107,14 @@ const DayRow = ({
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      className={`flex min-h-[52px] cursor-pointer items-center gap-2 rounded-2xl border-b border-divider py-2 pl-1.5 pr-3 transition-colors last:border-b-0 motion-reduce:transition-none ${rowTone(isSelected, isToday, isOver, isFlashing)}`}
+      className={`flex min-h-(--size-control) cursor-pointer items-center gap-2 rounded-2xl border-b border-divider py-2 pl-1.5 pr-3 transition-colors last:border-b-0 motion-reduce:transition-none ${rowTone(isSelected, isToday, isOver, isFlashing)}`}
     >
       <div
         aria-current={isToday ? 'date' : undefined}
-        className="flex w-[58px] shrink-0 flex-col items-center"
+        className="flex w-14.5 shrink-0 flex-col items-center"
       >
         <span
-          className={`text-[11px] font-extrabold uppercase tracking-[0.08em] ${isToday ? 'text-action-ink' : 'text-ink-tertiary'}`}
+          className={`text-label font-extrabold uppercase tracking-caps ${isToday ? 'text-action-ink' : 'text-ink-tertiary'}`}
         >
           {formatWeekdayShort(date, locale)}
         </span>
@@ -154,7 +154,7 @@ const DayRow = ({
           day: formatDayLabel(date, locale),
         })}
         aria-pressed={isSelected}
-        className={`flex h-[34px] w-[34px] shrink-0 cursor-pointer items-center justify-center rounded-[11px] transition-colors ${FOCUS_RING} motion-reduce:transition-none ${
+        className={`flex h-8.5 w-8.5 shrink-0 cursor-pointer items-center justify-center rounded-[11px] transition-colors ${FOCUS_RING} motion-reduce:transition-none ${
           isSelected
             ? 'bg-action text-action-foreground hover:bg-action-hover'
             : 'bg-control text-ink hover:bg-control-hover'

@@ -12,7 +12,7 @@ const ThumbCell = ({ url }: ThumbCellProps) => {
   if (!proxied) {
     return (
       <div
-        className="h-[50px] w-[50px] rounded-[13px] overflow-hidden bg-control shrink-0 flex items-center justify-center text-ink-placeholder text-xl"
+        className="h-12.5 w-12.5 rounded-thumb overflow-hidden bg-control shrink-0 flex items-center justify-center text-ink-placeholder text-xl"
         aria-hidden="true"
       >
         🍽
@@ -24,7 +24,7 @@ const ThumbCell = ({ url }: ThumbCellProps) => {
     <NetworkImage
       src={proxied}
       alt=""
-      className="h-[50px] w-[50px] rounded-[13px] shrink-0"
+      className="h-12.5 w-12.5 rounded-thumb shrink-0"
     />
   )
 }

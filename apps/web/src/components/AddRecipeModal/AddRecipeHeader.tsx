@@ -21,14 +21,14 @@ const AddRecipeHeader = ({
     <div className="flex items-start gap-3">
       {leading}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <h2 className="text-[22px] font-[750] leading-7 text-ink">{title}</h2>
+        <h2 className="text-title font-[750] leading-7 text-ink">{title}</h2>
         {subtitle && <p className="text-sm text-ink-secondary">{subtitle}</p>}
       </div>
       <button
         type="button"
         onClick={onClose}
         aria-label={t('common.close')}
-        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[10px] bg-control text-ink-body cursor-pointer transition-colors motion-reduce:transition-none hover:bg-control-hover focus-visible:outline-2 focus-visible:outline-fill-strong"
+        className="flex h-8 w-8 shrink-0 items-center justify-center rounded-field bg-control text-ink-body cursor-pointer transition-colors motion-reduce:transition-none hover:bg-control-hover focus-visible:outline-2 focus-visible:outline-fill-strong"
       >
         <CloseIcon size={12} strokeWidth={3} />
       </button>

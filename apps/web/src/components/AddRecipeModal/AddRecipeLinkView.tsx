@@ -85,7 +85,7 @@ const AddRecipeLinkView = ({
 
           <AddRecipeError message={error} />
 
-          <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-[0.08em] text-ink-tertiary">
+          <div className="flex items-center gap-3 text-xs font-bold uppercase tracking-caps text-ink-tertiary">
             <span className="h-px flex-1 bg-line" />
             {t('common.or')}
             <span className="h-px flex-1 bg-line" />

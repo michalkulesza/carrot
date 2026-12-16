@@ -48,10 +48,10 @@ test('detail block collapses to zero width in the compact list and animates only
   const compact = getDetailBlockClass(true)
   const full = getDetailBlockClass(false)
   assert.ok(compact.includes('max-w-0'))
-  assert.ok(full.includes(`max-w-[${DETAIL_BLOCK_WIDTH_PX}px]`))
+  assert.ok(full.includes(`max-w-${DETAIL_BLOCK_WIDTH_PX / 4}`))
   assert.equal(DETAIL_COLUMNS.split(' ').length, 5)
   assert.ok(FULL_LIST_MIN_WIDTH_PX > DETAIL_BLOCK_WIDTH_PX)
-  assert.equal(FULL_LIST_MIN_WIDTH_CLASS, `min-w-[${FULL_LIST_MIN_WIDTH_PX}px]`)
+  assert.equal(FULL_LIST_MIN_WIDTH_CLASS, `min-w-${FULL_LIST_MIN_WIDTH_PX / 4}`)
 })
 
 test('joinSubtitle skips empty parts', () => {

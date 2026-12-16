@@ -8,7 +8,7 @@ interface RecipeTagsProps {
 }
 
 const CHIP_CLASS =
-  'shrink-0 whitespace-nowrap rounded-full bg-control px-2 py-[3px] text-[11.5px] font-semibold leading-snug text-ink-secondary'
+  'shrink-0 whitespace-nowrap rounded-full bg-control px-2 py-0.75 text-[11.5px] font-semibold leading-snug text-ink-secondary'
 
 const RecipeTags = ({ taxonomy }: RecipeTagsProps) => {
   const { t } = useTranslation()
@@ -17,7 +17,7 @@ const RecipeTags = ({ taxonomy }: RecipeTagsProps) => {
   if (visible.length === 0) return null
 
   return (
-    <div className="mt-[5px] flex min-w-0 gap-[5px] overflow-hidden">
+    <div className="mt-1.25 flex min-w-0 gap-1.25 overflow-hidden">
       {visible.map((entry) => (
         <span key={`${entry.group}:${entry.slug}`} className={CHIP_CLASS}>
           {taxonomyLabel(t, entry.group, entry.slug)}

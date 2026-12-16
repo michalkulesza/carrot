@@ -45,7 +45,7 @@ const StepTimerChip = ({
       totalSeconds,
     })
 
-  const popupChip = `inline-flex items-center rounded-full bg-action-tint px-2.5 py-1 text-[13px] font-bold text-action-tint-ink ${FOCUS_RING}`
+  const popupChip = `inline-flex items-center rounded-full bg-action-tint px-2.5 py-1 text-meta font-bold text-action-tint-ink ${FOCUS_RING}`
   const startLabel = t('recipes.startTimerLabel', {
     duration: formatDurationLabel(totalSeconds),
   })
@@ -80,7 +80,7 @@ const StepTimerChip = ({
       <span
         className={
           popup
-            ? 'inline-flex items-center rounded-full bg-success-tint px-2.5 py-1 text-[13px] font-bold text-success-ink'
+            ? 'inline-flex items-center rounded-full bg-success-tint px-2.5 py-1 text-meta font-bold text-success-ink'
             : 'shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-success-tint text-success-ink text-xs font-medium'
         }
       >
@@ -99,7 +99,7 @@ const StepTimerChip = ({
       onClick={handleToggle}
       className={`shrink-0 inline-flex items-center gap-1 transition-colors ${FOCUS_RING} ${
         popup
-          ? 'rounded-full px-2.5 py-1 text-[13px] font-bold ' +
+          ? 'rounded-full px-2.5 py-1 text-meta font-bold ' +
             (isRunning
               ? 'bg-action-tint text-action-tint-ink'
               : 'bg-action-tint text-action-tint-ink')

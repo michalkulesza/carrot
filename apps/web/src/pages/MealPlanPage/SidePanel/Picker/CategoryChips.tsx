@@ -14,7 +14,7 @@ interface CategoryChipsProps {
 }
 
 const chipClass = (active: boolean) =>
-  `h-[30px] shrink-0 whitespace-nowrap rounded-[15px] px-3 text-[13px] font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action ${
+  `h-7.5 shrink-0 whitespace-nowrap rounded-panel px-3 text-meta font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action ${
     active
       ? 'bg-fill-strong text-fill-strong-ink'
       : 'bg-control text-ink-body hover:bg-control-hover'

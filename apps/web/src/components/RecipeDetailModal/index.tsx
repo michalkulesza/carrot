@@ -416,9 +416,9 @@ const RecipeDetailModal = ({
         <ModalContainer
           size="lg"
           scroll="inside"
-          className="!rounded-none lg:!rounded-[20px] overflow-hidden"
+          className="!rounded-none lg:!rounded-card overflow-hidden"
         >
-          <ModalDialog className="!p-0 !w-screen !max-w-none !h-dvh !max-h-none !rounded-none lg:!w-[min(1120px,calc(100vw-3rem))] lg:!max-w-[1120px] lg:!h-[min(820px,calc(100dvh-2rem))] lg:!rounded-[20px]">
+          <ModalDialog className="!p-0 !w-screen !max-w-none !h-dvh !max-h-none !rounded-none lg:!w-[min(1120px,calc(100vw-3rem))] lg:!max-w-280 lg:!h-[min(820px,calc(100dvh-2rem))] lg:!rounded-card">
             <ModalBody className="!p-0 !overflow-hidden min-h-0 flex-1">
               {viewLayout ? viewContent : editContent}
             </ModalBody>

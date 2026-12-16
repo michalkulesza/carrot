@@ -149,7 +149,7 @@ const RecipeMetaBar = ({
 
   return (
     <div
-      className={`${readOnly ? 'mx-auto max-w-[800px]' : ''} ${twoColumn ? 'px-10 lg:px-0' : 'px-10'} pt-5 pb-0 flex flex-col gap-2 ${headerBg}`}
+      className={`${readOnly ? 'mx-auto max-w-200' : ''} ${twoColumn ? 'px-10 lg:px-0' : 'px-10'} pt-5 pb-0 flex flex-col gap-2 ${headerBg}`}
     >
       <NutritionBoxGrid
         editing={editing}

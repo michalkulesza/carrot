@@ -83,7 +83,7 @@ const CompleteProfilePage = () => {
         subtitle={t('auth.completeProfileSubtitle')}
       />
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-[18px]">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4.5">
         <div className="flex flex-col gap-3.5">
           <AuthTextField
             id="nickname"
@@ -97,10 +97,10 @@ const CompleteProfilePage = () => {
             readOnly={loading}
             className="read-only:opacity-60"
           >
-            <div className="flex items-center gap-2 text-[13px] font-semibold text-ink-tertiary">
+            <div className="flex items-center gap-2 text-meta font-semibold text-ink-tertiary">
               <span
                 aria-hidden="true"
-                className="flex h-[22px] w-[22px] shrink-0 items-center justify-center rounded-full bg-action text-[11px] font-extrabold text-action-foreground"
+                className="flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-full bg-action text-label font-extrabold text-action-foreground"
               >
                 {shownName.charAt(0).toUpperCase()}
               </span>

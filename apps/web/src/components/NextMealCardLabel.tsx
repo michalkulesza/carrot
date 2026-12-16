@@ -10,7 +10,7 @@ const NextMealCardLabel = ({
   className = 'text-tonight-muted',
 }: NextMealCardLabelProps) => (
   <span
-    className={`block text-[11px] font-extrabold uppercase tracking-[.08em] ${className}`}
+    className={`block text-label font-extrabold uppercase tracking-caps ${className}`}
   >
     {children}
   </span>

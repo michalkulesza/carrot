@@ -26,7 +26,7 @@ const AddWeekButton = ({ recipes, rangeLabel }: AddWeekButtonProps) => {
         aria-expanded={isOpen}
         onClick={toggle}
         {...{ [ADD_TO_LIST_TRIGGER_ATTRIBUTE]: '' }}
-        className="flex h-[42px] cursor-pointer items-center gap-2 rounded-[13px] bg-surface-raised px-3.5 text-sm font-bold text-ink ring-1 ring-inset ring-line transition-colors hover:bg-control focus-visible:outline-2 focus-visible:outline-action disabled:cursor-default disabled:opacity-50 disabled:hover:bg-surface-raised motion-reduce:transition-none"
+        className="flex h-10.5 cursor-pointer items-center gap-2 rounded-thumb bg-surface-raised px-3.5 text-sm font-bold text-ink ring-1 ring-inset ring-line transition-colors hover:bg-control focus-visible:outline-2 focus-visible:outline-action disabled:cursor-default disabled:opacity-50 disabled:hover:bg-surface-raised motion-reduce:transition-none"
       >
         <ContextMenuIcon
           path="M3 4h2l2.4 11h10.2L20 8H6.2M9 20h.01M17 20h.01"

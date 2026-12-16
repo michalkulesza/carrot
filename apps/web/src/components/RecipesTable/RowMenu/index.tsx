@@ -15,7 +15,7 @@ interface RowMenuProps {
   onClose: () => void
 }
 
-const TRIGGER_CLASS = `flex h-[30px] w-[30px] cursor-pointer items-center justify-center rounded-[9px] text-lg leading-none text-ink-secondary transition-colors motion-reduce:transition-none hover:bg-control hover:text-ink focus-visible:bg-control focus-visible:text-ink ${FOCUS_RING}`
+const TRIGGER_CLASS = `flex h-7.5 w-7.5 cursor-pointer items-center justify-center rounded-badge text-lg leading-none text-ink-secondary transition-colors motion-reduce:transition-none hover:bg-control hover:text-ink focus-visible:bg-control focus-visible:text-ink ${FOCUS_RING}`
 
 // The ··· button; the menu itself is the shared ContextMenu.
 const RowMenu = ({ title, items, menu, onToggle, onClose }: RowMenuProps) => {

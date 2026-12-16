@@ -21,7 +21,7 @@ const ServingStepper = ({
   return (
     <div className="flex min-h-11 items-center justify-between">
       <span className="text-sm text-ink-body">{t('recipes.serves')}</span>
-      <div className="flex items-center overflow-hidden rounded-[10px] bg-control">
+      <div className="flex items-center overflow-hidden rounded-field bg-control">
         <button
           type="button"
           onClick={canDecrease ? onDecrease : undefined}

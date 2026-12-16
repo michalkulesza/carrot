@@ -47,12 +47,12 @@ const RecipeRow = ({ recipe, added, onAdd }: RecipeRowProps) => {
     <div
       draggable
       onDragStart={handleDragStart}
-      className="flex cursor-grab items-center gap-3 rounded-[14px] p-1.5 active:cursor-grabbing"
+      className="flex cursor-grab items-center gap-3 rounded-control p-1.5 active:cursor-grabbing"
     >
       <RecipeThumb
         src={proxyUrl(recipe.thumbnail_url)}
         alt=""
-        className="h-[42px] w-[42px] shrink-0 rounded-xl object-cover"
+        className="h-10.5 w-10.5 shrink-0 rounded-xl object-cover"
       />
       <div className="min-w-0 flex-1">
         <p className="truncate text-sm font-bold text-ink">{recipe.title}</p>

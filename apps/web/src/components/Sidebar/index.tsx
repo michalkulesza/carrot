@@ -92,7 +92,7 @@ const Sidebar = ({
   const isGated = !isLoadingHouseholds && households.length === 0
   const shoppingCount = useShoppingListCount(!isGated)
   const navItems = isGated ? GATED_NAV_ITEMS : NAV_ITEMS
-  const widthClass = folded ? 'w-[72px]' : 'w-64'
+  const widthClass = folded ? 'w-18' : 'w-64'
 
   const toggleDropdown = useCallback(() => setDropdownOpen((open) => !open), [])
   const closeDropdown = useCallback(() => setDropdownOpen(false), [])

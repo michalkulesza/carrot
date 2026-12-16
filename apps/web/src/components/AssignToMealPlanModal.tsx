@@ -295,7 +295,7 @@ const AssignToMealPlanModal = ({
               {weekdayLabels.map((label, i) => (
                 <span
                   key={i}
-                  className="text-center text-[11px] font-semibold uppercase tracking-wide text-ink-tertiary"
+                  className="text-center text-label font-semibold uppercase tracking-wide text-ink-tertiary"
                 >
                   {label}
                 </span>

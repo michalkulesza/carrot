@@ -20,7 +20,7 @@ const FavouritesChip = ({ active, onToggle }: FavouritesChipProps) => {
       onClick={onToggle}
       aria-label={label}
       aria-pressed={active}
-      className={`shrink-0 flex cursor-pointer items-center justify-center gap-1.5 rounded-[10px] border bg-surface-raised px-2 py-1.5 text-sm font-bold transition-colors motion-reduce:transition-none md:px-3 md:py-2 ${FOCUS_RING} ${stateClass}`}
+      className={`shrink-0 flex cursor-pointer items-center justify-center gap-1.5 rounded-field border bg-surface-raised px-2 py-1.5 text-sm font-bold transition-colors motion-reduce:transition-none md:px-3 md:py-2 ${FOCUS_RING} ${stateClass}`}
     >
       <Star
         size={14}

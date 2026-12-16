@@ -52,7 +52,7 @@ const PreviewIngredients = ({
         <button
           type="button"
           onClick={onOpenFull}
-          className="cursor-pointer rounded-md px-1 text-[13px] font-[650] text-action-ink transition-colors hover:text-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action motion-reduce:transition-none"
+          className="cursor-pointer rounded-md px-1 text-meta font-[650] text-action-ink transition-colors hover:text-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action motion-reduce:transition-none"
         >
           {t('preview.openFull')} <span aria-hidden="true">→</span>
         </button>

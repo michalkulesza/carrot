@@ -29,7 +29,7 @@ const RecipeIngredientsCard = ({
   const collapsed = collapsible && !expanded
 
   return (
-    <section className="flex flex-col gap-1.5 rounded-[14px] border border-line px-[18px] pb-2.5 pt-4">
+    <section className="flex flex-col gap-1.5 rounded-control border border-line px-4.5 pb-2.5 pt-4">
       <div className="flex items-baseline gap-2">
         <h2 className="text-lg font-extrabold">
           {t('recipes.sectionIngredients')}
@@ -44,7 +44,7 @@ const RecipeIngredientsCard = ({
           <button
             type="button"
             onClick={onAddAll}
-            className="mr-1 text-[13px] font-bold text-action-ink hover:underline"
+            className="mr-1 text-meta font-bold text-action-ink hover:underline"
           >
             {t('shoppingList.addAll')}
           </button>
@@ -53,7 +53,7 @@ const RecipeIngredientsCard = ({
           type="button"
           onClick={onToggleShoppingMode}
           aria-pressed={checklist.shoppingMode}
-          className={`rounded-full text-[13px] font-bold ${
+          className={`rounded-full text-meta font-bold ${
             checklist.shoppingMode
               ? 'bg-action px-2.5 py-0.5 text-action-foreground'
               : 'text-action-ink hover:underline'
@@ -67,7 +67,7 @@ const RecipeIngredientsCard = ({
       )}
       <div
         className={`relative overflow-hidden transition-[max-height] duration-300 motion-reduce:transition-none ${
-          collapsed ? 'max-h-[122px]' : 'max-h-[600px]'
+          collapsed ? 'max-h-30.5' : 'max-h-150'
         }`}
       >
         <IngredientChecklist {...checklist} desktop />

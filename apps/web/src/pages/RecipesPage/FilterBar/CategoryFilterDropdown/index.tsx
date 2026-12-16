@@ -58,13 +58,13 @@ const CategoryFilterDropdown = ({
       <button
         type="button"
         {...triggerProps}
-        className={`flex w-full min-w-0 cursor-pointer items-center justify-between gap-1 rounded-[10px] border bg-surface-raised px-2 py-1.5 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action motion-reduce:transition-none md:justify-start md:gap-2 md:px-3 md:py-2 md:text-sm ${buttonClass}`}
+        className={`flex w-full min-w-0 cursor-pointer items-center justify-between gap-1 rounded-field border bg-surface-raised px-2 py-1.5 text-xs font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action motion-reduce:transition-none md:justify-start md:gap-2 md:px-3 md:py-2 md:text-sm ${buttonClass}`}
       >
         <span className="hidden text-ink-tertiary md:inline">
           {categoryName}
         </span>
         {value ? (
-          <span className="truncate text-carbs-ink">{value}</span>
+          <span className="truncate text-action-ink">{value}</span>
         ) : (
           <>
             <span className="truncate md:hidden">{categoryName}</span>

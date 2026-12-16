@@ -12,7 +12,7 @@ interface NoMatchingRecipesEmptyStateProps {
 }
 
 const BUTTON_CLASS =
-  'flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-[13px] px-4 text-[14px] font-semibold cursor-pointer transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fill-strong'
+  'flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-thumb px-4 text-[14px] font-semibold cursor-pointer transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fill-strong'
 
 const NoMatchingRecipesEmptyState = ({
   activeFilterCount = 0,
@@ -62,7 +62,7 @@ const NoMatchingRecipesEmptyState = ({
           onClick={handleAskAi}
           className={`${BUTTON_CLASS} bg-fill-strong text-fill-strong-ink hover:opacity-90`}
         >
-          <SparkleIcon className="w-[13px] h-[13px]" />
+          <SparkleIcon className="w-3.25 h-3.25" />
           {t('recipes.noMatch.askAi')}
         </button>
       </div>

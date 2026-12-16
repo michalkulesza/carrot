@@ -26,7 +26,7 @@ interface DuplicateRecipeDialogProps {
 }
 
 const LABEL_CLASS =
-  'text-[11px] font-extrabold uppercase tracking-[0.08em] text-ink-tertiary'
+  'text-label font-extrabold uppercase tracking-caps text-ink-tertiary'
 const BUTTON_CLASS =
   'inline-flex h-10 cursor-pointer items-center gap-2 rounded-xl px-4 text-sm font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action disabled:cursor-default disabled:opacity-60'
 const FOCUSABLE =
@@ -137,7 +137,7 @@ const DuplicateRecipeDialog = ({
       aria-modal="true"
       aria-label={t('recipes.duplicateDialog.title')}
       onKeyDown={handleKeyDown}
-      className={`${position ? '' : 'invisible '}fixed z-50 flex w-[380px] max-w-[calc(100vw-16px)] flex-col gap-3 rounded-popup bg-surface-overlay p-4 shadow-dialog ring-1 ring-divider motion-safe:animate-duplicate-dialog-in`}
+      className={`${position ? '' : 'invisible '}fixed z-anchored flex w-95 max-w-[calc(100vw-16px)] flex-col gap-3 rounded-popup bg-surface-overlay p-4 shadow-dialog ring-1 ring-divider motion-safe:animate-duplicate-dialog-in`}
       style={anchoredStyle(position)}
     >
       <div className="flex flex-col">
@@ -157,7 +157,7 @@ const DuplicateRecipeDialog = ({
           disabled={busy}
           aria-label={t('recipes.duplicateDialog.nameAria')}
           onChange={(e) => setName(e.target.value)}
-          className="h-11 rounded-xl border-none bg-surface-card px-3 text-[15px] text-ink caret-action shadow-[inset_0_0_0_2px_var(--color-action)] outline-none selection:bg-action-tint disabled:opacity-60"
+          className="h-11 rounded-xl border-none bg-surface-card px-3 text-body text-ink caret-action shadow-[inset_0_0_0_2px_var(--color-action)] outline-none selection:bg-action-tint disabled:opacity-60"
         />
       </label>
       {households.length > 1 && (
@@ -174,7 +174,7 @@ const DuplicateRecipeDialog = ({
         </div>
       )}
       {failed && (
-        <p role="alert" className="text-[13px] text-danger-ink">
+        <p role="alert" className="text-meta text-danger-ink">
           {t('recipes.duplicateFailed')}
         </p>
       )}

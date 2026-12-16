@@ -49,7 +49,7 @@ export const AddRowButton = ({
     ref={buttonRef}
     type="button"
     onClick={onClick}
-    className={`flex items-center justify-center rounded-xl border-[1.5px] border-dashed border-line text-[15px] font-extrabold text-action-ink hover:border-action/40 hover:bg-action-tint lg:text-sm ${FOCUS_RING} ${className}`}
+    className={`flex items-center justify-center rounded-xl border-[1.5px] border-dashed border-line text-body font-extrabold text-action-ink hover:border-action/40 hover:bg-action-tint lg:text-sm ${FOCUS_RING} ${className}`}
   >
     {children}
   </button>

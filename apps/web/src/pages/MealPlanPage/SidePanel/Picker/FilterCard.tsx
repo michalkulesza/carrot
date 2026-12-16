@@ -30,8 +30,8 @@ const FilterCard = ({
   )
 
   return (
-    <div className="rounded-[14px] bg-surface-card p-3.5">
-      <div className="flex max-h-[340px] flex-col gap-5 overflow-y-auto pr-1">
+    <div className="rounded-control bg-surface-card p-3.5">
+      <div className="flex max-h-85 flex-col gap-5 overflow-y-auto pr-1">
         <SortSection
           sort={browse.sort}
           direction={browse.direction}
@@ -52,14 +52,14 @@ const FilterCard = ({
           type="button"
           onClick={browse.clearAll}
           disabled={browse.activeFilterCount === 0}
-          className="rounded-full px-2 py-1 text-[13px] font-bold text-action-ink transition-colors motion-reduce:transition-none enabled:hover:text-action-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action disabled:cursor-default disabled:opacity-40"
+          className="rounded-full px-2 py-1 text-meta font-bold text-action-ink transition-colors motion-reduce:transition-none enabled:hover:text-action-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action disabled:cursor-default disabled:opacity-40"
         >
           {t('mealPlan.panel.clear')}
         </button>
         <button
           type="button"
           onClick={onDone}
-          className="h-8 rounded-[10px] bg-fill-strong px-3.5 text-[13px] font-semibold text-fill-strong-ink transition-opacity motion-reduce:transition-none hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fill-strong"
+          className="h-8 rounded-field bg-fill-strong px-3.5 text-meta font-semibold text-fill-strong-ink transition-opacity motion-reduce:transition-none hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fill-strong"
         >
           {t('mealPlan.panel.showCount', { count: shownCount })}
         </button>

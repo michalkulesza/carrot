@@ -30,17 +30,17 @@ const AdUnit = ({ slot, format = 'rectangle', style }: AdUnitProps) => {
 
   return (
     <div className="flex flex-col items-center gap-1" style={style}>
-      <span className="text-[10px] uppercase tracking-[0.05em] text-ink-tertiary">
+      <span className="text-micro uppercase tracking-[0.05em] text-ink-tertiary">
         {t('ads.advertisement')}
       </span>
-      <div className="relative h-[250px] w-[300px]">
+      <div className="relative h-62.5 w-75">
         {/* Shows through until AdSense fills the ins tag on top of it */}
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center rounded-md border border-line-strong bg-surface-card text-sm text-ink-tertiary">
           {t('ads.placeholder')}
         </div>
         <ins
           ref={ref}
-          className="adsbygoogle relative block h-[250px] w-[300px]"
+          className="adsbygoogle relative block h-62.5 w-75"
           data-ad-client="ca-pub-XXXXXXXXXXXXXXXX"
           data-ad-slot={slot}
           data-ad-format={format}

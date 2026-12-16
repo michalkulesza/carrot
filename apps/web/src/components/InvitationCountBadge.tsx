@@ -14,7 +14,7 @@ const InvitationCountBadge = ({
   return (
     <span
       aria-hidden="true"
-      className={`min-w-4 h-4 px-1 rounded-full bg-danger text-danger-foreground text-[11px] leading-4 font-bold flex items-center justify-center ${className}`}
+      className={`min-w-4 h-4 px-1 rounded-full bg-danger text-danger-foreground text-label leading-4 font-bold flex items-center justify-center ${className}`}
     >
       {label}
     </span>

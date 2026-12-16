@@ -15,11 +15,11 @@ const Stat = ({
   label: string
   value: string | number | null
 }) => (
-  <div className="flex min-w-0 flex-col gap-[3px] rounded-2xl border border-line bg-surface-raised px-3.5 py-3">
-    <span className="text-[11px] font-bold uppercase tracking-[0.08em] text-ink-tertiary">
+  <div className="flex min-w-0 flex-col gap-0.75 rounded-2xl border border-line bg-surface-raised px-3.5 py-3">
+    <span className="text-label font-bold uppercase tracking-caps text-ink-tertiary">
       {label}
     </span>
-    <span className="truncate text-xl font-extrabold tracking-[-0.02em] tabular-nums text-ink">
+    <span className="truncate text-xl font-extrabold tracking-title tabular-nums text-ink">
       {value ?? <EmptyDash />}
     </span>
   </div>

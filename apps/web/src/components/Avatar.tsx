@@ -19,14 +19,14 @@ interface AvatarProps {
 
 const SIZE_CLASSES: Record<AvatarSize, string> = {
   xs: 'h-5 w-5 text-[8px] font-extrabold',
-  sm: 'h-6 w-6 text-[10px] font-bold',
-  md: 'h-7 w-7 text-[11px] font-bold',
-  lg: 'h-[34px] w-[34px] text-xs font-extrabold',
+  sm: 'h-6 w-6 text-micro font-bold',
+  md: 'h-7 w-7 text-label font-bold',
+  lg: 'h-8.5 w-8.5 text-xs font-extrabold',
 }
 
 const SHAPE_CLASSES: Record<AvatarShape, string> = {
   circle: 'rounded-full',
-  square: 'rounded-[10px]',
+  square: 'rounded-field',
 }
 
 const FALLBACK_COLOR_CLASS = 'bg-control-hover text-ink-secondary'

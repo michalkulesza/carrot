@@ -68,7 +68,7 @@ const PhoneLayout = () => {
           <LoadingState />
         ) : (
           <>
-            <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-20 flex flex-col gap-2 border-b border-line bg-surface-raised px-5 pb-4 pt-3 md:static md:border-0 md:bg-transparent md:px-7 md:pb-0 md:pt-5.5">
+            <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-sticky flex flex-col gap-2 border-b border-line bg-surface-raised px-5 pb-4 pt-3 md:static md:border-0 md:bg-transparent md:px-7 md:pb-0 md:pt-5.5">
               <div className="flex items-baseline gap-2">
                 <span className="text-title font-extrabold">
                   {t('shoppingList.toGet', { count: incompleteItems.length })}

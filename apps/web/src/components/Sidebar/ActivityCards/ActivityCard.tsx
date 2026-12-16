@@ -12,7 +12,7 @@ const ActivityCard = ({ title, summary, children }: ActivityCardProps) => (
     className="flex flex-col gap-1.5 rounded-2xl border border-line bg-surface-raised p-3 shadow-sidebar-card"
   >
     <header className="flex items-baseline justify-between gap-2">
-      <h2 className="text-[11px] font-bold uppercase tracking-wider text-ink-secondary">
+      <h2 className="text-label font-bold uppercase tracking-wider text-ink-secondary">
         {title}
       </h2>
       <p role="status" className="text-xs font-semibold text-ink-secondary">

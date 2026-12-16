@@ -54,7 +54,7 @@ interface OpenSubmenu {
 }
 
 const PANEL_CLASS =
-  'fixed z-popup box-border max-h-[calc(100dvh-16px)] overflow-y-auto rounded-[14px] bg-linear-to-b from-menu-from to-menu-to p-1.5 text-left font-sans shadow-menu-panel backdrop-blur-xl backdrop-saturate-150 outline-none'
+  'fixed z-popup box-border max-h-[calc(100dvh-16px)] overflow-y-auto rounded-control bg-linear-to-b from-menu-from to-menu-to p-1.5 text-left font-sans shadow-menu-panel backdrop-blur-xl backdrop-saturate-150 outline-none'
 
 // One focus stop per inline choice (its selected option), so Up/Down skip the other options.
 // Inline-choice options are menuitemradio buttons too (`data-option-id`) but stay out of the list.
@@ -261,7 +261,7 @@ const ContextMenuPanel = ({
           >
             <span
               id={titleId}
-              className="text-[11px] font-extrabold uppercase tracking-[0.08em] text-menu-muted"
+              className="text-label font-extrabold uppercase tracking-caps text-menu-muted"
             >
               {entry.sectionTitle}
             </span>
@@ -283,7 +283,7 @@ const ContextMenuPanel = ({
         <div
           key={entry.id}
           role="separator"
-          className="mx-2 my-[5px] h-px bg-menu-separator"
+          className="mx-2 my-1.25 h-px bg-menu-separator"
         />
       )
     } else if (isInlineChoice(entry)) {

@@ -40,7 +40,7 @@ const InsightsPanel = ({ householdName, onSelectDay }: InsightsPanelProps) => {
   return (
     <div className="flex flex-col gap-4">
       <div>
-        <h2 className="text-[17px] font-bold text-ink">
+        <h2 className="text-subtitle font-bold text-ink">
           {t('mealPlan.panel.insightsTitle')}
         </h2>
         <p className="text-[12.5px] text-ink-tertiary">
@@ -73,7 +73,7 @@ const InsightsPanel = ({ householdName, onSelectDay }: InsightsPanelProps) => {
           </div>
 
           {isEmpty ? (
-            <p className="text-[13px] text-ink-secondary">
+            <p className="text-meta text-ink-secondary">
               {t('mealPlan.panel.empty')}
             </p>
           ) : (

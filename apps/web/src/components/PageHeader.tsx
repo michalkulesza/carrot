@@ -22,7 +22,7 @@ const PageHeader = ({ title, action, searchSlot }: PageHeaderProps) => {
     ? activeHousehold.name
     : t('nav.personalLibrary')
 
-  const headerClassName = `sticky top-0 z-30 backdrop-blur-md border-b md:rounded-t-xl ${
+  const headerClassName = `sticky top-0 z-sticky backdrop-blur-md border-b md:rounded-t-xl ${
     bandColor ? 'border-line' : 'bg-background/80 border-line'
   }`
   const headerStyle = bandColor
@@ -59,7 +59,7 @@ const PageHeader = ({ title, action, searchSlot }: PageHeaderProps) => {
             type="button"
             aria-haspopup="dialog"
             aria-label={`${t('households.switchContext')}: ${householdName}`}
-            className={`${bandColor ? 'text-(--household-name-light) dark:text-(--household-name-dark)' : ''} flex max-w-full cursor-pointer items-center gap-0.5 rounded-sm text-[11px] font-semibold uppercase tracking-wide leading-tight after:absolute after:inset-0 after:content-[''] ${FOCUS_RING}`}
+            className={`${bandColor ? 'text-(--household-name-light) dark:text-(--household-name-dark)' : ''} flex max-w-full cursor-pointer items-center gap-0.5 rounded-sm text-label font-semibold uppercase tracking-wide leading-tight after:absolute after:inset-0 after:content-[''] ${FOCUS_RING}`}
             style={nameStyle}
             onClick={handleOpenSwitcher}
           >
@@ -76,7 +76,7 @@ const PageHeader = ({ title, action, searchSlot }: PageHeaderProps) => {
           {title}
         </h1>
         {searchSlot && (
-          <div className="hidden md:flex flex-1 mx-4 max-w-[480px]">
+          <div className="hidden md:flex flex-1 mx-4 max-w-120">
             {searchSlot}
           </div>
         )}

@@ -108,7 +108,7 @@ const PublicRecipeDetailContent = ({
         primaryAction={primaryAction}
         primaryActionContent={primaryActionContent}
       />
-      <div className="mx-auto max-w-[800px] px-10 pb-5">
+      <div className="mx-auto max-w-200 px-10 pb-5">
         <UnifiedIngredientList
           key={`${token}-${hasMultipleIngredientGroups}`}
           components={components}

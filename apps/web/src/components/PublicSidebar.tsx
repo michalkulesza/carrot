@@ -17,7 +17,7 @@ const PublicSidebar = () => {
   )
 
   return (
-    <aside className="hidden md:flex w-[290px] shrink-0 sticky top-0 h-screen flex-col px-3 py-4">
+    <aside className="hidden md:flex w-72.5 shrink-0 sticky top-0 h-screen flex-col px-3 py-4">
       <Link
         to="/marketing"
         target="_blank"

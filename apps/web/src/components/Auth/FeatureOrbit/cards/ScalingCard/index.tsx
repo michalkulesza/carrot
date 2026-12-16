@@ -27,13 +27,13 @@ const ScalingCard = () => {
       icon={<ScaleIcon />}
       accentClassName="bg-action-tint text-orange-700 dark:text-orange-300"
     >
-      <div className="flex items-center justify-between rounded-[10px] bg-surface-page py-1 pr-1 pl-3">
-        <span className="text-[13px] font-bold text-ink-secondary">
+      <div className="flex items-center justify-between rounded-field bg-surface-page py-1 pr-1 pl-3">
+        <span className="text-meta font-bold text-ink-secondary">
           {t('auth.features.scaling.serves')}
         </span>
         <div className="flex items-center">
           <span className={STEP_CLASS}>−</span>
-          <span className="w-6 text-center text-[15px] font-extrabold">
+          <span className="w-6 text-center text-body font-extrabold">
             {serves}
           </span>
           <span className={STEP_CLASS}>+</span>

@@ -34,21 +34,21 @@ const StepCard = ({
       rows={Math.max(2, Math.ceil(value.length / 34))}
       placeholder={t('recipes.stepPlaceholder')}
       aria-label={t('recipes.stepLabel', { n: number })}
-      className={`w-full resize-none rounded-lg border border-transparent bg-transparent px-1 py-0.5 text-base leading-normal text-ink hover:bg-surface-card focus:bg-surface-raised ${FIELD_FOCUS_RING} lg:-my-[3px] lg:flex-1 lg:px-2 lg:py-[3px] lg:text-[15px] lg:leading-[1.55]`}
+      className={`w-full resize-none rounded-lg border border-transparent bg-transparent px-1 py-0.5 text-base leading-normal text-ink hover:bg-surface-card focus:bg-surface-raised ${FIELD_FOCUS_RING} lg:-my-0.75 lg:flex-1 lg:px-2 lg:py-0.75 lg:text-body lg:leading-[1.55]`}
     />
   )
   const badge = (
-    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-control text-[13px] font-extrabold text-ink-body">
+    <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-control text-meta font-extrabold text-ink-body">
       {number}
     </span>
   )
 
   return (
-    <div className="rounded-[14px] border border-line bg-surface-raised p-3 hover:border-line-strong lg:flex lg:items-start lg:gap-3 lg:py-3 lg:pl-2 lg:pr-2.5">
+    <div className="rounded-control border border-line bg-surface-raised p-3 hover:border-line-strong lg:flex lg:items-start lg:gap-3 lg:py-3 lg:pl-2 lg:pr-2.5">
       <div className="flex items-center gap-2.5 lg:hidden">
         <GripIcon />
         {badge}
-        <span className="flex-1 text-[13px] font-bold text-ink-tertiary">
+        <span className="flex-1 text-meta font-bold text-ink-tertiary">
           {t('recipes.stepLabel', { n: number })}
         </span>
         <button
@@ -68,7 +68,7 @@ const StepCard = ({
           type="button"
           onClick={onRemove}
           aria-label={t('a11y.recipe.removeStepN', { n: number })}
-          className={`hidden h-[30px] w-[30px] lg:flex ${REMOVE_BUTTON}`}
+          className={`hidden h-7.5 w-7.5 lg:flex ${REMOVE_BUTTON}`}
         >
           <CloseGlyph size={14} />
         </button>

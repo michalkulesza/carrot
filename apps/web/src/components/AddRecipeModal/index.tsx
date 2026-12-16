@@ -258,7 +258,7 @@ const AddRecipeModal = ({
       >
         <ModalDialog
           aria-label={t('addRecipe.title')}
-          className="relative flex !h-dvh !max-h-none !w-screen !max-w-none flex-col !rounded-none !bg-linear-to-b !from-dialog-from !to-dialog-to !p-0 sm:!h-auto sm:!max-h-[calc(100dvh-2rem)] sm:!w-[min(600px,calc(100vw-5rem))] sm:!max-w-[600px] sm:!rounded-[28px] sm:!p-6 sm:!shadow-dialog"
+          className="relative flex !h-dvh !max-h-none !w-screen !max-w-none flex-col !rounded-none !bg-linear-to-b !from-panel-from !to-panel-to !p-0 sm:!h-auto sm:!max-h-[calc(100dvh-2rem)] sm:!w-[min(600px,calc(100vw-5rem))] sm:!max-w-150 sm:!rounded-[28px] sm:!p-6 sm:!shadow-dialog"
         >
           {importMode === 'url' ? (
             <AddRecipeLinkView

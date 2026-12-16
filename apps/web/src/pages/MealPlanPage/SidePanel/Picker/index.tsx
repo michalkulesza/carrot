@@ -55,7 +55,7 @@ const PickerPanel = ({
     <div className="flex flex-col gap-3">
       <div className="flex items-start justify-between gap-3">
         <div className="min-w-0">
-          <h2 className="truncate text-[17px] font-bold text-ink">
+          <h2 className="truncate text-subtitle font-bold text-ink">
             {t('mealPlan.addToDay', { day: dayLabel })}
           </h2>
           <p className="text-[12.5px] text-ink-tertiary">
@@ -66,7 +66,7 @@ const PickerPanel = ({
           type="button"
           onClick={onClose}
           aria-label={t('common.close')}
-          className="flex h-[34px] w-[34px] shrink-0 items-center justify-center rounded-[11px] bg-control text-ink-secondary transition-colors motion-reduce:transition-none hover:bg-control-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action"
+          className="flex h-8.5 w-8.5 shrink-0 items-center justify-center rounded-[11px] bg-control text-ink-secondary transition-colors motion-reduce:transition-none hover:bg-control-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action"
         >
           <X size={16} aria-hidden="true" />
         </button>

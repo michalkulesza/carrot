@@ -9,7 +9,7 @@ interface SelectionBarProps {
   onSelectNone: () => void
 }
 
-const LINK = `inline-flex min-h-6 cursor-pointer items-center rounded px-1 text-[13px] font-[650] text-action-ink transition-colors hover:text-ink motion-reduce:transition-none ${FOCUS_RING}`
+const LINK = `inline-flex min-h-6 cursor-pointer items-center rounded px-1 text-meta font-[650] text-action-ink transition-colors hover:text-ink motion-reduce:transition-none ${FOCUS_RING}`
 
 const SelectionBar = ({
   selected,
@@ -40,7 +40,7 @@ const SelectionBar = ({
       <button type="button" onClick={onSelectAll} className={LINK}>
         {t('addToList.selectAll')}
       </button>
-      <span aria-hidden="true" className="text-[13px] text-ink-placeholder">
+      <span aria-hidden="true" className="text-meta text-ink-placeholder">
         ·
       </span>
       <button type="button" onClick={onSelectNone} className={LINK}>

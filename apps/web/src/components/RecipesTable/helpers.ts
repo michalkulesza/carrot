@@ -33,7 +33,7 @@ export const FULL_LIST_MIN_WIDTH_PX =
   ROW_PADDING_X_PX
 
 /** Literal class so Tailwind can see it; a test keeps it equal to FULL_LIST_MIN_WIDTH_PX. */
-export const FULL_LIST_MIN_WIDTH_CLASS = 'min-w-[964px]'
+export const FULL_LIST_MIN_WIDTH_CLASS = 'min-w-241'
 
 /** Gap between the detail columns and the plan slot. */
 export const PLAN_SLOT_CLASS = 'ml-3 flex w-16 justify-end'
@@ -44,7 +44,7 @@ export const PLAN_SLOT_CLASS = 'ml-3 flex w-16 justify-end'
  */
 export const getDetailBlockClass = (compact: boolean): string =>
   `flex shrink-0 items-center overflow-hidden pl-3 transition-[max-width,opacity,padding] duration-500 ease-[cubic-bezier(.22,.8,.2,1)] motion-reduce:transition-none ${
-    compact ? 'max-w-0 pl-0 opacity-0' : 'max-w-[626px] opacity-100'
+    compact ? 'max-w-0 pl-0 opacity-0' : 'max-w-156.5 opacity-100'
   }`
 
 /** The line under the title in the compact list: "35 min · 520 kcal · Tag, Tag". */
@@ -129,7 +129,7 @@ export const getAriaSort = (
 export const STRETCHED_HIT_AREA = 'after:absolute after:inset-0'
 
 /** Lifts a secondary control (favourite, menu, tag) above the stretched hit area. */
-export const ABOVE_HIT_AREA = 'relative z-10'
+export const ABOVE_HIT_AREA = 'relative z-raised'
 
 /**
  * Focus ring for a surface whose primary button (marked `data-primary-action`) has keyboard

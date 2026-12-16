@@ -36,7 +36,7 @@ const platformChip = (
   label: platform,
   background: PLATFORM_COLORS[platform].bg,
   color: PLATFORM_COLORS[platform].fg,
-  icon: <span className="text-[11px] font-extrabold">{initials}</span>,
+  icon: <span className="text-label font-extrabold">{initials}</span>,
 })
 
 const SOURCE_CHIPS: SourceChip[] = [
@@ -67,9 +67,9 @@ const SOURCE_CHIPS: SourceChip[] = [
 ]
 
 const PRIMARY_BUTTON_CLASS =
-  'flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[13px] bg-fill-strong px-[18px] text-[15px] font-semibold text-fill-strong-ink shadow-fill-strong cursor-pointer transition-opacity motion-reduce:transition-none hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fill-strong'
+  'flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-thumb bg-fill-strong px-4.5 text-body font-semibold text-fill-strong-ink shadow-fill-strong cursor-pointer transition-opacity motion-reduce:transition-none hover:opacity-90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fill-strong'
 const SECONDARY_BUTTON_CLASS =
-  'flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-[13px] bg-control px-[18px] text-[15px] font-semibold text-ink cursor-pointer transition-colors motion-reduce:transition-none hover:bg-control-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fill-strong'
+  'flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-thumb bg-control px-4.5 text-body font-semibold text-ink cursor-pointer transition-colors motion-reduce:transition-none hover:bg-control-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fill-strong'
 
 const NoRecipesEmptyState = ({
   onAddRecipe,

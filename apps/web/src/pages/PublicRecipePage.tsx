@@ -129,7 +129,7 @@ const PublicRecipePage = ({
     </div>
   ) : undefined
   const publicHeader = !signedIn && (
-    <header className="sticky top-0 z-20 flex items-center justify-between border-b border-divider bg-surface-raised px-5 py-4 md:px-8">
+    <header className="sticky top-0 z-sticky flex items-center justify-between border-b border-divider bg-surface-raised px-5 py-4 md:px-8">
       <Link
         to="/marketing"
         target="_blank"
@@ -179,7 +179,7 @@ const PublicRecipePage = ({
         scroll="inside"
         className="!rounded-xl overflow-hidden"
       >
-        <ModalDialog className="!max-w-[712px] !p-0 max-h-[calc(100dvh-2rem)] sm:max-h-[1000px] rounded-xl">
+        <ModalDialog className="!max-w-178 !p-0 max-h-[calc(100dvh-2rem)] sm:max-h-250 rounded-xl">
           <ModalTitle className="sr-only">{recipe.title}</ModalTitle>
           <ModalBody className="!p-0">{content}</ModalBody>
         </ModalDialog>

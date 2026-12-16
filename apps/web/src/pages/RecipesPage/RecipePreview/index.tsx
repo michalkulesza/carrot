@@ -73,7 +73,7 @@ const RecipePreview = ({
       >
         <div
           style={{ minWidth: PREVIEW_LAYOUT.contentMinWidthPx }}
-          className="flex flex-col gap-4 px-[26px] py-[22px]"
+          className="flex flex-col gap-4 px-6.5 py-5.5"
         >
           <RegionErrorBoundary region="recipePreview">
             <PreviewBody

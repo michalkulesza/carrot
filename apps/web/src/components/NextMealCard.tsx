@@ -119,19 +119,16 @@ const NextMealCard = ({
         >
           <TonightPhoto
             src={photoSrc}
-            className="h-[110px] w-full rounded-xl transition-[filter] motion-reduce:transition-none group-hover:brightness-110"
+            className="h-27.5 w-full rounded-xl transition-[filter] motion-reduce:transition-none group-hover:brightness-110"
           />
-          <span className="line-clamp-2 text-[15px] font-extrabold leading-tight decoration-2 underline-offset-2 group-hover:underline">
+          <span className="line-clamp-2 text-body font-extrabold leading-tight decoration-2 underline-offset-2 group-hover:underline">
             {title}
           </span>
         </button>
       ) : (
         <>
-          <TonightPhoto
-            src={photoSrc}
-            className="h-[110px] w-full rounded-xl"
-          />
-          <span className="line-clamp-2 text-[15px] font-extrabold leading-tight">
+          <TonightPhoto src={photoSrc} className="h-27.5 w-full rounded-xl" />
+          <span className="line-clamp-2 text-body font-extrabold leading-tight">
             {title}
           </span>
         </>

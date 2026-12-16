@@ -6,7 +6,7 @@ const InsightsSkeleton = () => (
   >
     <div className="flex gap-2">
       {[0, 1, 2].map((i) => (
-        <div key={i} className="h-[62px] flex-1 rounded-xl bg-surface-card" />
+        <div key={i} className="h-15.5 flex-1 rounded-xl bg-surface-card" />
       ))}
     </div>
     <div className="h-6 rounded-[3px] bg-control" />

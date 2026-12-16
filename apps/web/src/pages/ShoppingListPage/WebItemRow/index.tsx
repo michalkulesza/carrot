@@ -180,7 +180,7 @@ const WebItemRow = ({
       aria-hidden="true"
       className={`flex h-5.5 w-5.5 shrink-0 items-center justify-center rounded-full border-2 transition-colors motion-reduce:transition-none ${
         done
-          ? 'border-action bg-action text-white'
+          ? 'border-action bg-action text-action-foreground'
           : 'border-input-border bg-surface-raised'
       }`}
     >
@@ -239,7 +239,7 @@ const WebItemRow = ({
           disabled={locked}
           {...pointerListeners}
           onClick={() => actions.onToggle(item)}
-          className={`flex w-full touch-none items-center gap-3 rounded-xl px-2.5 py-2 text-left ${FOCUS_RING} ${canDrag ? 'pr-[4.75rem]' : 'pr-11'} ${
+          className={`flex w-full touch-none items-center gap-3 rounded-xl px-2.5 py-2 text-left ${FOCUS_RING} ${canDrag ? 'pr-19' : 'pr-11'} ${
             locked ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
           }`}
         >
@@ -279,7 +279,7 @@ const WebItemRow = ({
               {...attributes}
               {...listeners}
               aria-label={t('a11y.planning.reorderItem', { name })}
-              className={`flex h-[30px] w-[30px] cursor-grab items-center justify-center rounded-[9px] text-ink-secondary transition-colors hover:bg-control hover:text-ink active:cursor-grabbing motion-reduce:transition-none ${FOCUS_RING}`}
+              className={`flex h-7.5 w-7.5 cursor-grab items-center justify-center rounded-badge text-ink-secondary transition-colors hover:bg-control hover:text-ink active:cursor-grabbing motion-reduce:transition-none ${FOCUS_RING}`}
             >
               <GripIcon />
             </button>

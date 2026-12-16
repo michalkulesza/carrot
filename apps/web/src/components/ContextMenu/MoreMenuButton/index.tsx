@@ -36,7 +36,7 @@ const MoreMenuButton = ({
           type="button"
           aria-label={label}
           {...triggerProps}
-          className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-[10px] text-ink-secondary transition-colors hover:bg-control hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action motion-reduce:transition-none"
+          className="flex size-8 shrink-0 cursor-pointer items-center justify-center rounded-field text-ink-secondary transition-colors hover:bg-control hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action motion-reduce:transition-none"
         >
           <ContextMenuIcon path={MORE_ICON_PATH} size={18} />
         </button>

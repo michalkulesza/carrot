@@ -41,7 +41,7 @@ const HouseholdCard = ({
       onClick={onOpen}
       title={tooltip}
       aria-label={`${t('households.switchContext')}: ${name}`}
-      className={`flex w-full items-center gap-2.5 overflow-hidden rounded-2xl bg-sidebar-card py-[5px] pl-[5px] pr-2.5 text-left shadow-sidebar-card ${HOVER_WASH} ${FOCUS_RING}`}
+      className={`flex w-full items-center gap-2.5 overflow-hidden rounded-2xl bg-sidebar-card py-1.25 pl-1.25 pr-2.5 text-left shadow-sidebar-card ${HOVER_WASH} ${FOCUS_RING}`}
     >
       <Avatar name={name} color={color} size="lg" shape="square" decorative />
       <span

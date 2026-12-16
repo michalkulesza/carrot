@@ -13,7 +13,7 @@ const PeriodControl = ({ value, onChange }: PeriodControlProps) => {
     <div
       role="group"
       aria-label={t('mealPlan.panel.periodLabel')}
-      className="flex rounded-[11px] bg-control p-[3px]"
+      className="flex rounded-[11px] bg-control p-0.75"
     >
       {INSIGHT_PERIODS.map((period) => {
         const active = period === value
@@ -26,7 +26,7 @@ const PeriodControl = ({ value, onChange }: PeriodControlProps) => {
             onClick={() => onChange(period)}
             className={`h-8 flex-1 rounded-lg text-[12.5px] font-bold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action ${
               active
-                ? 'bg-menu-segment text-menu-segment-ink shadow-segment'
+                ? 'bg-menu-segment text-ink shadow-segment'
                 : 'text-ink-secondary hover:bg-control-hover hover:text-ink'
             }`}
           >

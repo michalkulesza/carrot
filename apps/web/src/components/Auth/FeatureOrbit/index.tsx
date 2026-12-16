@@ -5,7 +5,7 @@ import { DESKTOP_QUERY, useMediaQuery } from './useMediaQuery'
 import { useFeatureOrbit } from './useFeatureOrbit'
 
 const CARD_CLASS =
-  'absolute top-0 left-0 rounded-[20px] shadow-orbit-card will-change-transform select-none data-[active=true]:shadow-orbit-card-active data-[active=true]:ring-3 data-[active=true]:ring-action'
+  'absolute top-0 left-0 rounded-card shadow-orbit-card will-change-transform select-none data-[active=true]:shadow-orbit-card-active data-[active=true]:ring-3 data-[active=true]:ring-action'
 
 /**
  * Decorative orbit of feature demo cards plus its caption. It renders (and

@@ -25,7 +25,7 @@ const SearchField = ({ value, onChange }: SearchFieldProps) => {
         aria-label={label}
         maxLength={200}
         autoFocus
-        className="h-[42px] w-full rounded-[13px] bg-surface-card pl-10 pr-3 text-sm text-ink placeholder:text-ink-placeholder transition-shadow motion-reduce:transition-none ring-1 ring-inset ring-input-border hover:ring-ink-tertiary focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-action"
+        className="h-10.5 w-full rounded-thumb bg-surface-card pl-10 pr-3 text-sm text-ink placeholder:text-ink-placeholder transition-shadow motion-reduce:transition-none ring-1 ring-inset ring-input-border hover:ring-ink-tertiary focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-action"
       />
     </div>
   )

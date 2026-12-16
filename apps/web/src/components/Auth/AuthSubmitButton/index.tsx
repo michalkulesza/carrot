@@ -32,7 +32,7 @@ const AuthSubmitButton = ({
       aria-disabled={isBlocked}
       aria-busy={isBusy}
       onClick={handleClick}
-      className={`h-[50px] w-full rounded-[14px] text-base font-extrabold text-action-foreground transition active:scale-[.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action ${VARIANT_CLASSES[variant]}`}
+      className={`h-12.5 w-full rounded-control text-base font-extrabold text-action-foreground transition active:scale-[.98] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action ${VARIANT_CLASSES[variant]}`}
     >
       {children}
     </button>

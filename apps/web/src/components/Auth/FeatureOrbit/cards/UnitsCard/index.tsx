@@ -7,7 +7,7 @@ const CYCLE_MS = 2600
 const AMOUNT_CLASS =
   'inline-block min-w-15 font-extrabold text-cyan-800 dark:text-cyan-300'
 const SEGMENT_CLASS =
-  'flex-1 rounded-lg p-[5px] text-center text-[13px] font-extrabold transition-all duration-300'
+  'flex-1 rounded-lg p-1.25 text-center text-meta font-extrabold transition-all duration-300'
 const SEGMENT_ON = 'bg-surface-raised text-ink shadow-segment'
 const SEGMENT_OFF = 'text-ink-tertiary'
 
@@ -28,7 +28,7 @@ const UnitsCard = () => {
       icon={<UnitsIcon />}
       accentClassName="bg-cyan-100 text-cyan-800 dark:bg-cyan-400/20 dark:text-cyan-300"
     >
-      <div className="flex rounded-[10px] bg-control p-0.75">
+      <div className="flex rounded-field bg-control p-0.75">
         <span
           className={`${SEGMENT_CLASS} ${isMetric ? SEGMENT_ON : SEGMENT_OFF}`}
         >

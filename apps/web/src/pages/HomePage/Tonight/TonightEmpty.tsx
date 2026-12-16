@@ -10,7 +10,7 @@ const TonightEmpty = () => {
   return (
     <section
       aria-label={t('webHome.tonight.title')}
-      className="flex items-center gap-5 rounded-3xl bg-home-tonight p-4.5 text-home-tonight-ink shadow-home-tonight"
+      className="flex items-center gap-5 rounded-3xl bg-home-tonight p-4.5 text-ink shadow-home-tonight"
     >
       <span
         aria-hidden="true"

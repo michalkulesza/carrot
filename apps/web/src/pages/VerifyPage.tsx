@@ -200,7 +200,7 @@ const VerifyPage = () => {
             : t('auth.codeSentTo')
         }
       >
-        <div className="flex flex-wrap items-baseline gap-x-2 text-[15px] leading-[1.45]">
+        <div className="flex flex-wrap items-baseline gap-x-2 text-body leading-[1.45]">
           {!signupCodePending && (
             <b className="min-w-0 break-all font-extrabold text-ink">
               {signupEmail ?? ''}
@@ -216,7 +216,7 @@ const VerifyPage = () => {
         </div>
       </AuthHeading>
 
-      <form onSubmit={handleSubmit} className="flex flex-col gap-[18px]">
+      <form onSubmit={handleSubmit} className="flex flex-col gap-4.5">
         <OtpInput
           value={code}
           onChange={handleCodeChange}

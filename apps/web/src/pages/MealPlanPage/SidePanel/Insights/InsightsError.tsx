@@ -10,7 +10,7 @@ const InsightsError = ({ onRetry }: InsightsErrorProps) => {
   return (
     <div
       role="alert"
-      className="flex items-center justify-between gap-3 rounded-xl bg-surface-card px-3 py-2.5 text-[13px] text-ink-secondary"
+      className="flex items-center justify-between gap-3 rounded-xl bg-surface-card px-3 py-2.5 text-meta text-ink-secondary"
     >
       <span>{t('mealPlan.panel.loadError')}</span>
       <button

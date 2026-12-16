@@ -25,7 +25,7 @@ const FoldedActivityButton = ({
       <Icon size={18} className="text-action" />
       <span
         aria-hidden="true"
-        className="absolute -right-1 -top-1 min-w-4 rounded-full bg-action px-1 text-center text-[10px] font-bold leading-4 text-action-foreground"
+        className="absolute -right-1 -top-1 min-w-4 rounded-full bg-action px-1 text-center text-micro font-bold leading-4 text-action-foreground"
       >
         {count}
       </span>

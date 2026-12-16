@@ -45,13 +45,13 @@ const SidebarUserRow = ({ folded }: SidebarUserRowProps) => {
         // Only one of the two triggers is live at a time; inert drops the other from the a11y tree.
         inert={!folded}
         title={folded ? displayName : undefined}
-        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-action text-[13px] font-bold text-action-foreground cursor-pointer transition-[filter] motion-reduce:transition-none hover:brightness-110 ${folded ? '' : 'pointer-events-none'} ${FOCUS_RING}`}
+        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-action text-meta font-bold text-action-foreground cursor-pointer transition-[filter] motion-reduce:transition-none hover:brightness-110 ${folded ? '' : 'pointer-events-none'} ${FOCUS_RING}`}
       >
         {getInitials(displayName)}
       </button>
       <span
         aria-hidden={folded}
-        className={`min-w-0 flex-1 truncate text-[13px] font-semibold text-sidebar-ink ${getFadeClass(folded)}`}
+        className={`min-w-0 flex-1 truncate text-meta font-semibold text-sidebar-ink ${getFadeClass(folded)}`}
       >
         {displayName}
       </span>
@@ -64,7 +64,7 @@ const SidebarUserRow = ({ folded }: SidebarUserRowProps) => {
         aria-expanded={!folded && menuOpen}
         aria-label={menuLabel}
         inert={folded}
-        className={`flex h-[30px] w-[30px] shrink-0 items-center justify-center rounded-[9px] text-sidebar-icon ${HOVER_WASH} hover:text-sidebar-ink ${getFadeClass(folded)} ${folded ? 'pointer-events-none' : ''} ${FOCUS_RING}`}
+        className={`flex h-7.5 w-7.5 shrink-0 items-center justify-center rounded-badge text-sidebar-icon ${HOVER_WASH} hover:text-sidebar-ink ${getFadeClass(folded)} ${folded ? 'pointer-events-none' : ''} ${FOCUS_RING}`}
       >
         <Settings aria-hidden="true" size={17} />
       </button>
