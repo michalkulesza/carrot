@@ -191,7 +191,7 @@ test('recipe and shopping amount displays translate canonical units', async () =
     const translateUnit = (value) => instance.t(`units.${value.toLowerCase()}`)
     assert.deepEqual(
       formatIngredientParts('1-2 tsp salt', translateUnit),
-      { amount: '', name: `1-2 ${instance.t('units.tsp')} salt` },
+      { amount: `1-2 ${instance.t('units.tsp')}`, name: 'salt' },
       `${language}: quantity range`
     )
     assert.deepEqual(

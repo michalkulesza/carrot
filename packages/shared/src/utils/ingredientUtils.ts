@@ -122,8 +122,11 @@ export const serializeQtyParts = (
 //   decimal  := integer? ("." | ",") integer
 const QTY_RANGE_SEPARATOR = /\s*[–—-]\s*|\s+to\s+/i
 const QTY_UNICODE_FRACTION = '[¼½¾⅓⅔⅛⅜⅝⅞]'
-const QTY_PART = new RegExp(
-  String.raw`^(?:\d*[.,]\d+|\d+(?:\s+(?:(\d+)[/⁄](\d+)|${QTY_UNICODE_FRACTION}))?|(\d+)[/⁄](\d+)|\d*${QTY_UNICODE_FRACTION})$`,
+const QTY_PART_SOURCE = String.raw`\d*[.,]\d+|\d+(?:\s+(?:(\d+)[/⁄](\d+)|${QTY_UNICODE_FRACTION}))?|(\d+)[/⁄](\d+)|\d*${QTY_UNICODE_FRACTION}`
+const QTY_PART = new RegExp(`^(?:${QTY_PART_SOURCE})$`)
+const QTY_RANGE_THEN_REST = new RegExp(
+  `^((?:${QTY_PART_SOURCE})(?:${QTY_RANGE_SEPARATOR.source})(?:${QTY_PART_SOURCE}))\\s+(.+)$`,
+  'i',
 )
 
 const isValidQuantityPart = (part: string): boolean => {
@@ -184,27 +187,24 @@ const quantityValue = (quantity: string): number => {
 }
 
 export const getIngredientQuantityCount = (qty: string): number =>
-  Math.max(...qty.split(/\s*[–—-]\s*/).map(quantityValue), 0)
+  Math.max(...qty.split(QTY_RANGE_SEPARATOR).map(quantityValue), 0)
+
+export const parseRangedIngredient = (s: string): StructuredIngredient | null => {
+  const match = QTY_RANGE_THEN_REST.exec((s ?? '').trim())
+  if (!match) return null
+  const parsed = parseIngredient(`1 ${match[match.length - 1]}`)
+
+  return parsed.unit ? { qty: match[1], unit: parsed.unit, name: parsed.name } : null
+}
 
 export const displayIngredientWithLocalizedUnit = (
   s: string,
   translateUnit: (unit: string, qty: string) => string,
 ): string => {
   const trimmed = (s ?? '').trim()
-  const quantityRange = trimmed.match(
-    /^(\d+(?:[.,]\d+)?\s*[–—-]\s*\d+(?:[.,]\d+)?)\s+(.+)$/,
-  )
-  if (quantityRange) {
-    const rangedIngredient = parseIngredient(`1 ${quantityRange[2]}`)
-    if (rangedIngredient.unit) {
-      return [
-        quantityRange[1],
-        translateUnit(rangedIngredient.unit, quantityRange[1]),
-        rangedIngredient.name,
-      ]
-        .filter(Boolean)
-        .join(' ')
-    }
+  const ranged = parseRangedIngredient(trimmed)
+  if (ranged) {
+    return [ranged.qty, translateUnit(ranged.unit, ranged.qty), ranged.name].filter(Boolean).join(' ')
   }
 
   const parsed = parseIngredient(s)

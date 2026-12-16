@@ -20,10 +20,34 @@ const LEADING_QUANTITY_PATTERN = new RegExp(
   'i',
 )
 const UNIT_PATTERN = UNITS.join('|')
-const EMBEDDED_QUANTITY_PATTERN = new RegExp(
-  `(?:${QUANTITY_RANGE_PATTERN}|(${SIMPLE_QUANTITY_PATTERN}))(\\s*)((?:${UNIT_PATTERN})(?:es|s)?)\\b`,
-  'gi',
+const AMOUNT_PATTERN = `(?:${QUANTITY_RANGE_PATTERN}|(${SIMPLE_QUANTITY_PATTERN}))(\\s*)((?:${UNIT_PATTERN})(?:es|s)?)\\b`
+const EMBEDDED_QUANTITY_PATTERN = new RegExp(AMOUNT_PATTERN, 'gi')
+const PER_PIECE_AFTER_PATTERN = new RegExp(
+  `^(?:\\s*[\\/⁄]\\s*[~≈]?${AMOUNT_PATTERN}|\\s*\\(\\s*[~≈]?${AMOUNT_PATTERN}\\s*\\))*\\s*\\)?\\s*(?:each\\b|per\\s+\\w+\\b)`,
+  'i',
 )
+const PER_PIECE_BEFORE_PATTERN = new RegExp(
+  `(?:\\bx|×|\\beach)\\s*[~≈]?(?:${AMOUNT_PATTERN}\\s*[\\/⁄]\\s*[~≈]?)*$`,
+  'i',
+)
+
+const PIECE_BRACKET_BEFORE_PATTERN = new RegExp(
+  `(?:\\bx|×|\\beach)\\s*[~≈]?${AMOUNT_PATTERN}(?:\\s*[\\/⁄]\\s*[~≈]?${AMOUNT_PATTERN})*\\s*\\(\\s*[~≈]?(?:${AMOUNT_PATTERN}\\s*[\\/⁄]\\s*[~≈]?)*$`,
+  'i',
+)
+
+// Cookbook conversions are rounded (500g / 1 lb, 125g / 4 oz), so equivalent amounts differ by a few percent.
+const SAME_AMOUNT_TOLERANCE = 0.1
+// Weight and volume are compared 1 g = 1 ml, since cans are often given as "400ml (14 oz)".
+const UNIT_BASE_AMOUNTS: Record<string, number> = {
+  g: 1,
+  kg: 1000,
+  oz: 28.35,
+  lb: 453.6,
+  ml: 1,
+  l: 1000,
+  cl: 10,
+}
 
 const parseSlashFraction = (value: string): number | null => {
   const [numeratorText, denominatorText] = value.split(/[\/⁄]/)
@@ -89,12 +113,49 @@ export const formatQuantity = (value: number, decimalSeparator: '.' | ','): stri
   return decimalSeparator === ',' ? decimal.replace('.', ',') : decimal
 }
 
+const amountBounds = (
+  rangeStart: string | undefined,
+  rangeEnd: string | undefined,
+  single: string | undefined,
+  unitText: string,
+): [number, number] | null => {
+  const lowerUnit = unitText.toLowerCase()
+  const base = UNIT_BASE_AMOUNTS[lowerUnit] ?? UNIT_BASE_AMOUNTS[lowerUnit.replace(/(?:es|s)$/, '')]
+  const low = parseQuantity(rangeStart ?? single ?? '')
+  const high = parseQuantity(rangeEnd ?? single ?? '')
+  if (base === undefined || low === null || high === null) return null
+
+  return [low * base, high * base]
+}
+
+const isSameAmountAsPiece = (
+  piece: [string | undefined, string | undefined, string | undefined, string],
+  amount: [string | undefined, string | undefined, string | undefined, string],
+): boolean => {
+  const pieceBounds = amountBounds(...piece)
+  const amountValues = amountBounds(...amount)
+  if (!pieceBounds || !amountValues) return false
+
+  return pieceBounds.every(
+    (value, index) => Math.abs(amountValues[index] - value) <= value * SAME_AMOUNT_TOLERANCE,
+  )
+}
+
 const scaleEmbeddedQuantities = (text: string, scale: number): string =>
   text.replace(
     EMBEDDED_QUANTITY_PATTERN,
     (matchText, rangeStart, rangeEnd, single, spacing, unitText, offset) => {
-      if (/(?:\bx|×|\beach)\s*$/i.test(text.slice(0, offset))) return matchText
-      if (/^\s*(?:each\b|per\s+\w+\b)/i.test(text.slice(offset + matchText.length))) {
+      if (PER_PIECE_BEFORE_PATTERN.test(text.slice(0, offset))) return matchText
+      if (PER_PIECE_AFTER_PATTERN.test(text.slice(offset + matchText.length))) return matchText
+
+      const piece = PIECE_BRACKET_BEFORE_PATTERN.exec(text.slice(0, offset))
+      if (
+        piece &&
+        isSameAmountAsPiece(
+          [piece[1], piece[2], piece[3], piece[5]],
+          [rangeStart, rangeEnd, single, unitText],
+        )
+      ) {
         return matchText
       }
 

@@ -17,6 +17,7 @@ import {
   getIngredientQuantityCount,
   isValidQuantity,
   parseIngredient,
+  parseRangedIngredient,
   serializeIngredient,
   type StructuredIngredient,
 } from '@carrot/shared/utils/ingredientUtils'
@@ -350,14 +351,12 @@ export const splitIngredient = (
   ingredient: string,
   translateUnit: (unit: string, qty: string) => string,
 ): { quantity: string; name: string } => {
-  const trimmed = (ingredient ?? '').trim()
-  const range = trimmed.match(/^(\d+(?:[.,]\d+)?\s*[–—-]\s*\d+(?:[.,]\d+)?)\s+(.+)$/)
-  const rangeParsed = range ? parseIngredient(`1 ${range[2]}`) : null
+  const ranged = parseRangedIngredient(ingredient)
 
-  if (range && rangeParsed?.unit) {
-    const rangeQuantity = roundLargeQuantities(range[1])
+  if (ranged) {
+    const rangeQuantity = roundLargeQuantities(ranged.qty)
 
-    return { quantity: `${rangeQuantity} ${translateUnit(rangeParsed.unit, rangeQuantity)}`, name: rangeParsed.name }
+    return { quantity: `${rangeQuantity} ${translateUnit(ranged.unit, rangeQuantity)}`, name: ranged.name }
   }
 
   const parsed = parseIngredient(ingredient)
