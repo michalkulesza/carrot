@@ -35,6 +35,7 @@ const VerifyPage = () => {
     verifySignupCode,
     requestSignupCode,
     clearPendingSignup,
+    loading: authLoading,
   } = useAuth()
   const { t } = useTranslation()
   const announce = useAnnounce()
@@ -64,10 +65,12 @@ const VerifyPage = () => {
   const isCodeComplete = code.length === CODE_LENGTH
 
   useEffect(() => {
+    // Signup state is restored from storage after the first render; wait for it before redirecting.
+    if (authLoading) return
     if (!signupEmail && !leavingRef.current) {
       navigate(entryPath, { replace: true })
     }
-  }, [signupEmail, entryPath, navigate])
+  }, [authLoading, signupEmail, entryPath, navigate])
 
   useEffect(() => {
     const intervalId = setInterval(() => {
@@ -87,7 +90,13 @@ const VerifyPage = () => {
   }, [])
 
   const handleVerify = useCallback(async () => {
-    if (!signupEmail || !isCodeComplete || verifyInProgressRef.current) return
+    if (
+      authLoading ||
+      !signupEmail ||
+      !isCodeComplete ||
+      verifyInProgressRef.current
+    )
+      return
 
     verifyInProgressRef.current = true
     setError(null)
@@ -115,6 +124,7 @@ const VerifyPage = () => {
       verifyInProgressRef.current = false
     }
   }, [
+    authLoading,
     signupEmail,
     isCodeComplete,
     code,

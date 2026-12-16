@@ -22,7 +22,12 @@ import { PRIVACY_POLICY_URL } from '../utils/links'
 const getEmailLocalPart = (email: string | null) => email?.split('@')[0] ?? ''
 
 const CompleteProfilePage = () => {
-  const { signupEmail, signupToken, completeSignup } = useAuth()
+  const {
+    signupEmail,
+    signupToken,
+    completeSignup,
+    loading: authLoading,
+  } = useAuth()
   const { t } = useTranslation()
   const navigate = useNavigate()
 
@@ -30,28 +35,34 @@ const CompleteProfilePage = () => {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const submitInProgressRef = useRef(false)
+  const leavingRef = useRef(false)
   const legalNoticeId = useId()
 
   const trimmedNickname = nickname.trim()
   const shownName = trimmedNickname || getEmailLocalPart(signupEmail)
 
   useEffect(() => {
+    // Signup state is restored from storage after the first render; until then there is no token yet.
+    if (authLoading || leavingRef.current) return
     if (!signupToken) navigate('/register', { replace: true })
-  }, [signupToken, navigate])
+  }, [authLoading, signupToken, navigate])
 
   const handleSubmit = useCallback(
     async (e: FormEvent) => {
       e.preventDefault()
-      if (submitInProgressRef.current) return
+      if (authLoading || submitInProgressRef.current) return
 
       submitInProgressRef.current = true
       setError(null)
       setLoading(true)
 
       try {
+        // completeSignup clears signupToken, which would bounce to /register before navigating home.
+        leavingRef.current = true
         await completeSignup(trimmedNickname || undefined)
         navigate('/', { replace: true })
       } catch (err) {
+        leavingRef.current = false
         setError(
           err instanceof Error ? err.message : t('auth.completeProfileError')
         )
@@ -60,7 +71,7 @@ const CompleteProfilePage = () => {
         submitInProgressRef.current = false
       }
     },
-    [completeSignup, trimmedNickname, navigate, t]
+    [authLoading, completeSignup, trimmedNickname, navigate, t]
   )
 
   return (
