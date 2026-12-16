@@ -1,4 +1,11 @@
-import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react'
+import {
+  type FormEvent,
+  useCallback,
+  useEffect,
+  useId,
+  useRef,
+  useState,
+} from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Trans, useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
@@ -8,6 +15,9 @@ import AuthHeading from '../components/Auth/AuthHeading'
 import AuthTextField from '../components/Auth/AuthTextField'
 import AuthError from '../components/Auth/AuthError'
 import AuthSubmitButton from '../components/Auth/AuthSubmitButton'
+import NewTabNotice from '../components/NewTabNotice'
+import { FOCUS_RING } from '../utils/focusRing'
+import { PRIVACY_POLICY_URL } from '../utils/links'
 
 const getEmailLocalPart = (email: string | null) => email?.split('@')[0] ?? ''
 
@@ -20,6 +30,7 @@ const CompleteProfilePage = () => {
   const [error, setError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const submitInProgressRef = useRef(false)
+  const legalNoticeId = useId()
 
   const trimmedNickname = nickname.trim()
   const shownName = trimmedNickname || getEmailLocalPart(signupEmail)
@@ -101,7 +112,21 @@ const CompleteProfilePage = () => {
       </form>
 
       <p className="text-center text-xs font-semibold leading-normal text-ink-placeholder">
-        {t('auth.termsNotice')}
+        <Trans
+          i18nKey="onboarding.welcome.legal"
+          components={{
+            policy: (
+              <a
+                href={PRIVACY_POLICY_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-describedby={legalNoticeId}
+                className={`cursor-pointer underline transition-colors hover:text-ink-body motion-reduce:transition-none ${FOCUS_RING}`}
+              />
+            ),
+          }}
+        />
+        <NewTabNotice id={legalNoticeId} />
       </p>
     </AuthLayout>
   )

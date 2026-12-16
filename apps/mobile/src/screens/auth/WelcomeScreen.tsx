@@ -74,7 +74,7 @@ const WelcomeScreen = () => {
 
   const legalComponents = useMemo(
     () => ({
-      link: <Text style={styles.legalLink} accessibilityRole="link" onPress={handleOpenPrivacyPolicy} />,
+      policy: <Text style={styles.legalLink} accessibilityRole="link" onPress={handleOpenPrivacyPolicy} />,
     }),
     [handleOpenPrivacyPolicy],
   )

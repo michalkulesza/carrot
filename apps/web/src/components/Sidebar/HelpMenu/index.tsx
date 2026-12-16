@@ -7,12 +7,12 @@ import type { ContextMenuEntry } from '../../ContextMenu/types'
 import { useMenuAnchor } from '../../ContextMenu/useMenuAnchor'
 import { FOCUS_RING, HOVER_WASH, getFadeClass } from '../styles'
 import { FEEDBACK_ICON_PATH, PRIVACY_ICON_PATH } from '../Icons'
+import { PRIVACY_POLICY_URL } from '../../../utils/links'
 import { openFeedbackForm } from './openFeedbackForm'
 
 // Clicking the open menu's own trigger must toggle it, not close it and reopen it.
 const TRIGGER_PROPS = { [CONTEXT_MENU_TRIGGER_ATTRIBUTE]: '' }
 const MENU_WIDTH = 220
-const PRIVACY_POLICY_URL = 'https://carrot.xcxz.xyz/privacy-policy'
 
 interface HelpMenuProps {
   folded: boolean

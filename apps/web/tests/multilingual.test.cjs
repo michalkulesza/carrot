@@ -323,7 +323,10 @@ const assertKeyParity = (label, readLocale) => {
     // (pl "Składniki: {{count}}"), so groups are not required to match en.
     for (const [base, suffixes] of plurals) {
       for (const category of used) {
-        assert.ok(suffixes.has(category), `${label} ${language}: ${base}_${category}`)
+        assert.ok(
+          suffixes.has(category),
+          `${label} ${language}: ${base}_${category}`
+        )
       }
       for (const suffix of suffixes) {
         assert.ok(
@@ -434,9 +437,39 @@ test('the browser language detector maps pt-BR and it-IT to pt and it', async ()
       await instance
         .use(LanguageDetector)
         .init({ ...i18nBaseConfig, detection: { order: ['navigator'] } })
-      assert.equal(instance.resolvedLanguage, expected, browserLanguages.join(','))
+      assert.equal(
+        instance.resolvedLanguage,
+        expected,
+        browserLanguages.join(',')
+      )
     }
   } finally {
     if (original) Object.defineProperty(globalThis, 'navigator', original)
   }
+})
+
+test('no locale string uses a void HTML element as a tag', () => {
+  // react-i18next cannot give children to void elements, so <link>...</link> renders empty.
+  // <br> is the one void element the translation markup supports on purpose.
+  const voidTag =
+    /<\/?(area|base|col|embed|hr|img|input|link|meta|param|source|track|wbr)(?=[\s/>])/g
+  const offenders = []
+  const visit = (language, keyPath, value) => {
+    if (typeof value === 'string') {
+      for (const match of value.matchAll(voidTag)) {
+        offenders.push(`${language} ${keyPath}: ${match[0]}`)
+      }
+    } else if (value && typeof value === 'object') {
+      for (const [key, child] of Object.entries(value)) {
+        visit(language, keyPath ? `${keyPath}.${key}` : key, child)
+      }
+    }
+  }
+  for (const language of languages) {
+    const json = JSON.parse(
+      readFileSync(path.join(sharedRoot, 'locales', `${language}.json`), 'utf8')
+    )
+    visit(language, '', json)
+  }
+  assert.deepEqual(offenders, [])
 })
