@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from api.database import get_async_session
 from api.models import MealPlanEntry, MealPlanEntryOut
 from api.routes.context import get_active_household_id
+from api.services import ai_consent
 from api.users import User, current_active_user
 from api.routes.meal_plan.common import _entry_order
 
@@ -41,4 +42,4 @@ async def list_meal_plan(
     result = await session.execute(
         select(MealPlanEntry).where(where).order_by(*_entry_order())
     )
-    return [MealPlanEntryOut.model_validate(e) for e in result.scalars().all()]
+    return await ai_consent.mask_entries(session, [MealPlanEntryOut.model_validate(e) for e in result.scalars().all()])

@@ -10,7 +10,6 @@ from starlette.requests import Request
 from api import main, rate_limit, showcase_limits
 from api.database import get_async_session
 from api.models import ImportJobCreate, ImportJobKind
-from api.routes import imports
 from api.routes.imports import enqueue_job
 from api.showcase_limits import BUCKETS, IMPORT_BUCKET, LOGIN_BUCKET
 from api.users import SHOWCASE_EMAIL, current_active_user, get_user_manager
@@ -137,21 +136,35 @@ def _retry_client(user) -> TestClient:
     return TestClient(main.app, client=PROXY_PEER)
 
 
-def test_showcase_import_actions_are_capped():
+def _small_import_bucket(monkeypatch, per_ip: int = 3) -> None:
+    """Tiny per-IP cap with a roomy account cap, so the per-IP limit is what trips first."""
+    monkeypatch.setitem(BUCKETS, IMPORT_BUCKET, showcase_limits.BucketLimits(
+        per_ip=(showcase_limits.Limit(per_ip, 60),), per_account=(showcase_limits.Limit(1000, 60),),
+    ))
+
+
+def test_showcase_import_per_ip_limit_is_fifty_per_week():
+    assert BUCKETS[IMPORT_BUCKET].per_ip == (showcase_limits.Limit(50, showcase_limits.WEEK),)
+    assert showcase_limits.WEEK == 7 * 24 * 60 * 60
+
+
+def test_showcase_import_actions_are_capped(monkeypatch):
+    _small_import_bucket(monkeypatch)
     client = _retry_client(SHOWCASE_USER)
-    per_ip_hour = BUCKETS[IMPORT_BUCKET].per_ip[0]
+    per_ip = BUCKETS[IMPORT_BUCKET].per_ip[0]
     url = f"/api/imports/jobs/{uuid.uuid4()}/retry"
 
-    for _ in range(per_ip_hour.count):
+    for _ in range(per_ip.count):
         assert client.post(url, headers={"X-Forwarded-For": "203.0.113.7"}).status_code == 404
 
     blocked = client.post(url, headers={"X-Forwarded-For": "203.0.113.7"})
     assert blocked.status_code == 429
     assert blocked.json()["detail"] == "showcase_rate_limited"
-    assert int(blocked.headers["Retry-After"]) > 0
+    assert 0 < int(blocked.headers["Retry-After"]) <= per_ip.window_seconds
 
 
-def test_regular_user_imports_are_not_capped():
+def test_regular_user_imports_are_not_capped(monkeypatch):
+    _small_import_bucket(monkeypatch)
     client = _retry_client(REGULAR_USER)
     url = f"/api/imports/jobs/{uuid.uuid4()}/retry"
     for _ in range(BUCKETS[IMPORT_BUCKET].per_ip[0].count + 3):
@@ -185,6 +198,7 @@ def _request(ip: str = "203.0.113.7") -> Request:
 
 @pytest.mark.asyncio
 async def test_showcase_enqueue_cap_ignores_idempotent_replays(monkeypatch):
+    _small_import_bucket(monkeypatch)
     monkeypatch.setattr(enqueue_job, "_event_for_job", AsyncMock())
     monkeypatch.setattr(enqueue_job, "_job_out", lambda job, _name: job)
     monkeypatch.setattr(enqueue_job, "_creator_name", AsyncMock(return_value=None))

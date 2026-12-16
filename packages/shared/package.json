@@ -32,6 +32,7 @@
     "./hooks/useRelatedRecipes": "./src/hooks/useRelatedRecipes.ts",
     "./hooks/useLinkedRecipeImport": "./src/hooks/useLinkedRecipeImport.ts",
     "./hooks/useAnalyticsConsent": "./src/hooks/useAnalyticsConsent.ts",
+    "./hooks/useAiConsent": "./src/hooks/useAiConsent.ts",
     "./hooks/useBrowseTracking": "./src/hooks/useBrowseTracking.ts",
     "./browse/quickReturn": "./src/browse/quickReturn.ts",
     "./taxonomy": "./src/taxonomy/index.ts",

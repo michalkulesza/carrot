@@ -17,6 +17,7 @@ from api.models import (
     user_recipe_favourites_table,
 )
 from api.services.recipe_queries import _link_recipe_to_household, _not_awaiting_children
+from api.services import ai_consent
 from api.services import push as push_svc
 from api.services.embeddings import queue_recipe_embedding
 from api.services.orphan_cleanup import delete_orphan_recipes
@@ -153,6 +154,8 @@ async def _detach_member(session: AsyncSession, household_id: uuid.UUID, user_id
     remaining_members = list(remaining_members_result.scalars().all())
     remaining_member_ids = [m.user_id for m in remaining_members]
 
+    # The copies have no author, so the leaver's decline would otherwise be lost: keep their text away from Gemini.
+    leaver_declined = await ai_consent.user_consent(session, user_id) is False
     copy_ids: list[uuid.UUID] = []
     for recipe in authored_recipes:
         copy = Recipe(
@@ -168,7 +171,7 @@ async def _detach_member(session: AsyncSession, household_id: uuid.UUID, user_id
             creator_handle=recipe.creator_handle,
             source_url=recipe.source_url,
             components=recipe.components,
-            allergen_status=recipe.allergen_status,
+            allergen_status=ai_consent.HELD_STATUS if leaver_declined and recipe.allergen_status == "checking" else recipe.allergen_status,
             allergens_complete=recipe.allergens_complete,
             notes=recipe.notes,
             created_at=recipe.created_at,
@@ -238,7 +241,8 @@ async def _detach_member(session: AsyncSession, household_id: uuid.UUID, user_id
                     )
                 )
 
-        await queue_recipe_embedding(session, copy)
+        if not leaver_declined:
+            await queue_recipe_embedding(session, copy)
 
     leaving_member = await session.get(HouseholdMember, {"household_id": household_id, "user_id": user_id})
     was_only_admin = leaving_member is not None and leaving_member.role == "admin" and not any(
@@ -252,7 +256,7 @@ async def _detach_member(session: AsyncSession, household_id: uuid.UUID, user_id
         successor = min(remaining_members, key=lambda m: m.joined_at)
         successor.role = "admin"
 
-    if remaining_members:
+    if remaining_members and not leaver_declined:
         await ensure_allergen_checks(session, copy_ids)
 
     if not remaining_members:

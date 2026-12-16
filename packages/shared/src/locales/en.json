@@ -297,7 +297,9 @@
     "textSizeLarge": "Large text",
     "allergenSummaryContains": "Contains {{allergens}}",
     "allergenSummaryIncompleteTitle": "Allergen info may be incomplete",
-    "allergenSummaryIncomplete": "May be incomplete: a linked recipe has no ingredient list.",
+    "allergenSummaryIncomplete": "We couldn't fully check this recipe for allergens. Please check the ingredients yourself.",
+    "allergenNotCheckedTitle": "Allergens not checked",
+    "allergenNotChecked": "AI features are off, so this recipe wasn't checked for your allergens. Turn them on in Settings → Privacy.",
     "noChanges": "No changes",
     "editIngredient": "Edit ingredient",
     "editStep": "Edit step",
@@ -826,8 +828,11 @@
     "moveDown": "Move down",
     "categoryPosition": "Position {{position}} of {{total}}",
     "privacy": "Privacy",
-    "shareUsageData": "Share anonymous usage data",
+    "shareUsageData": "Share usage analytics",
     "shareUsageDataDesc": "Helps improve Carrot. No email, name or recipe content is sent.",
+    "aiFeatures": "AI features",
+    "aiFeaturesDesc": "Uses AI for imports, allergen checks and search.",
+    "allergenChecksOff": "AI features are off, so recipes aren't checked for allergens. Turn them on in Settings → Privacy.",
     "notifications": "Notifications",
     "householdNotifications": "Notifications from household members",
     "householdNotificationsDesc": "When someone adds a recipe to a shared household"
@@ -1144,6 +1149,7 @@
     },
     "failure": {
       "duplicate_recipe": "Already in your library",
+      "ai_consent_required": "AI features are off. Turn them on in the Carrot app under Settings → Privacy.",
       "extraction_failed": "Recipe import failed",
       "user_action_required": "Couldn't import automatically",
       "invalid_input": "This import input isn't supported.",
@@ -1559,9 +1565,19 @@
   },
   "analyticsConsent": {
     "title": "Help improve Carrot?",
-    "message": "Share anonymous usage data, such as which features you use. We never collect your email, name or recipe content. You can change this anytime in Settings.",
+    "message": "Share usage analytics, such as which features you use. They're linked to your account ID, but never include your email, name or recipe content. You can change this anytime in Settings.",
     "allow": "Allow",
     "notNow": "Not now"
+  },
+  "aiConsent": {
+    "title": "Carrot runs on AI",
+    "message": "To import recipes, check allergens and power search, we send your recipe text, photos, links, notes, searches and the allergens you avoid to <bold>Google Gemini</bold>.",
+    "identity": "We never attach your name, email or account ID.",
+    "agree": "Agree and continue",
+    "notNow": "Not now",
+    "declineHint": "Without AI you can still use your saved recipes, meal plan and shopping list. You can change this in Settings.",
+    "saveError": "Couldn't save your choice. Please try again.",
+    "required": "AI features are off. Turn them on in the Carrot app under Settings → Privacy."
   },
   "conversion": {
     "legendMetric": "Converted to metric units",

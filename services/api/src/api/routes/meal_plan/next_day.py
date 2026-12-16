@@ -8,6 +8,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from api.database import get_async_session
 from api.models import MealPlanEntry, MealPlanEntryOut
 from api.routes.context import get_active_household_id
+from api.services import ai_consent
 from api.users import User, current_active_user
 from api.routes.meal_plan.common import _parse_date, _entry_order
 
@@ -43,4 +44,4 @@ async def get_next_meal_plan_day(
     statement = _next_day_statement(household_id, from_date)
     result = await session.execute(statement)
 
-    return [MealPlanEntryOut.model_validate(e) for e in result.scalars().all()]
+    return await ai_consent.mask_entries(session, [MealPlanEntryOut.model_validate(e) for e in result.scalars().all()])

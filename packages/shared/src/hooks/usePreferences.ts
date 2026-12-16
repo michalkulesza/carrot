@@ -3,13 +3,18 @@ import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useApiClient } from '../api/context'
 import type { UserPreferences } from '../types'
 
-const PREFERENCES_MUTATION_KEY = ['preferences', 'update']
+export const PREFERENCES_MUTATION_KEY = ['preferences', 'update']
 
-export const usePreferences = () => {
+interface UsePreferencesOptions {
+  /** Pass false while signed out: preferences are only fetched for a signed-in user. */
+  enabled?: boolean
+}
+
+export const usePreferences = ({ enabled = true }: UsePreferencesOptions = {}) => {
   const api = useApiClient()
   const qc = useQueryClient()
 
-  const query = useQuery({ queryKey: ['preferences'], queryFn: api.getPreferences })
+  const query = useQuery({ queryKey: ['preferences'], queryFn: api.getPreferences, enabled })
 
   const update = useMutation({
     mutationKey: PREFERENCES_MUTATION_KEY,

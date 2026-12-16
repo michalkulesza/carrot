@@ -11,6 +11,8 @@ export interface ApiClientConfig {
   baseUrl: string;
   getAuthHeaders: () => Record<string, string>;
   credentials?: RequestCredentials;
+  /** Sent on every API request and event stream (not on the unauthenticated auth endpoints). */
+  defaultHeaders?: Record<string, string>;
   loginEndpoint?: string;
   logoutEndpoint?: string;
   /** Fetch used for SSE. React Native's global fetch is XHR-based: it never exposes
@@ -47,6 +49,7 @@ export const createApiCore = (config: ApiClientConfig) => {
     baseUrl,
     getAuthHeaders,
     credentials = "include",
+    defaultHeaders = {},
     loginEndpoint = "/api/auth/cookie/login",
     logoutEndpoint = "/api/auth/cookie/logout",
     streamFetch = fetch,
@@ -101,6 +104,7 @@ export const createApiCore = (config: ApiClientConfig) => {
         credentials,
         ...requestInit,
         headers: {
+          ...defaultHeaders,
           ...authHeaders,
           [CLIENT_ID_HEADER]: clientId,
           ...(requestInit.headers as Record<string, string> | undefined),
@@ -123,6 +127,7 @@ export const createApiCore = (config: ApiClientConfig) => {
     const response = await streamFetch(`${baseUrl}${path}`, {
       credentials,
       headers: {
+        ...defaultHeaders,
         ...getAuthHeaders(),
         [CLIENT_ID_HEADER]: clientId,
         ...headers,

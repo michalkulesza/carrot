@@ -67,3 +67,12 @@ export const getRateLimitMessage = (
   if (seconds < 60 * 60) return { key: "auth.rateLimitedMinutes", params: { count: Math.ceil(seconds / 60) } };
   return { key: "auth.rateLimitedHours", params: { count: Math.ceil(seconds / 3600) } };
 };
+
+export const AI_CONSENT_REQUIRED_DETAIL = "ai_consent_required";
+
+/** 403 the API returns for a user-initiated AI request when the user has not agreed to AI features. */
+export const isAiConsentRequiredError = (error: unknown): boolean =>
+  error instanceof ApiError &&
+  error.status === 403 &&
+  (error.message === AI_CONSENT_REQUIRED_DETAIL ||
+    error.code === AI_CONSENT_REQUIRED_DETAIL);

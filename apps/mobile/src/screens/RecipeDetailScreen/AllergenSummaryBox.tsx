@@ -18,12 +18,14 @@ interface AllergenSummaryBoxProps {
   components: SaveComponent[]
   activeAllergens: string[]
   status: RecipeOut['allergen_status']
+  /** AI is off: the recipe was never checked, so it must not read as "no allergens" or spin forever. */
+  notChecked: boolean
 }
 
-const AllergenSummaryBox = ({ recipeId, components, activeAllergens, status }: AllergenSummaryBoxProps) => {
+const AllergenSummaryBox = ({ recipeId, components, activeAllergens, status, notChecked }: AllergenSummaryBoxProps) => {
   const { t } = useTranslation()
   const { fade, exiting } = useMotion()
-  const checking = status === 'checking'
+  const checking = status === 'checking' && !notChecked
   const uncertain = status === 'uncertain'
   const wasCheckingRef = useRef(checking)
   const [checkFinished, setCheckFinished] = useState(false)
@@ -47,16 +49,22 @@ const AllergenSummaryBox = ({ recipeId, components, activeAllergens, status }: A
     [components, activeAllergens, t],
   )
 
-  if (allergenNames.length === 0 && !uncertain && !checking) return null
+  if (allergenNames.length === 0 && !uncertain && !checking && !notChecked) return null
 
-  const incompleteTitle = checking ? t('recipes.allergenSummaryCheckingTitle') : t('recipes.allergenSummaryIncompleteTitle')
+  const incompleteTitle = notChecked
+    ? t('recipes.allergenNotCheckedTitle')
+    : checking
+      ? t('recipes.allergenSummaryCheckingTitle')
+      : t('recipes.allergenSummaryIncompleteTitle')
   const title =
     allergenNames.length > 0 ? t('recipes.allergenSummaryContains', { allergens: allergenNames.join(', ') }) : incompleteTitle
-  const body = checking
-    ? t('recipes.allergenSummaryChecking')
-    : uncertain
-      ? t('recipes.allergenSummaryIncomplete')
-      : null
+  const body = notChecked
+    ? t('recipes.allergenNotChecked')
+    : checking
+      ? t('recipes.allergenSummaryChecking')
+      : uncertain
+        ? t('recipes.allergenSummaryIncomplete')
+        : null
   const accessibilityLabel = [title, body].filter(Boolean).join('. ')
 
   return (

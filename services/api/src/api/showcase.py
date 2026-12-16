@@ -226,6 +226,7 @@ async def reset_showcase_account() -> None:
         await session.execute(
             update(User).where(User.id == user_id).values(last_activity_at=None)
         )
+        await session.execute(update(UserPreferences).where(UserPreferences.user_id == user_id).values(ai_consent=None))
         await session.commit()
 
     logger.info("Showcase account reset to default state")

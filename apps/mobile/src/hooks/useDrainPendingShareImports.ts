@@ -1,9 +1,11 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { AppState } from 'react-native'
 import { useQueryClient } from '@tanstack/react-query'
-import { ApiError } from '@carrot/shared/api/errors'
+import { ApiError, isAiConsentRequiredError } from '@carrot/shared/api/errors'
+import { useAiConsent } from '@carrot/shared/hooks/useAiConsent'
 import { useApiClient } from '@carrot/shared/api/context'
 import { useAuth } from '../context/AuthContext'
+import { requestAiConsentScreen } from '../lib/aiConsentScreen'
 import { enqueueImport } from '../utils/enqueueImport'
 import {
   claimPendingShareImports,
@@ -28,8 +30,13 @@ export const useDrainPendingShareImports = () => {
   const api = useApiClient()
   const queryClient = useQueryClient()
   const { user } = useAuth()
+  const { isLoaded: isAiConsentLoaded, consent, isSaving } = useAiConsent({ enabled: Boolean(user) })
   const drainingRef = useRef(false)
   const userId = user?.id
+  // Queued shares wait for an explicit agreement. While preferences are loading the server decides: it refuses with a
+  // 403 that leaves the share queued.
+  // A just-given answer shows in the cache before the server stores it; draining then would get a 403.
+  const canDrain = !isSaving && (!isAiConsentLoaded || consent === true)
 
   const drain = useCallback(async () => {
     if (drainingRef.current || !user) return
@@ -49,6 +56,12 @@ export const useDrainPendingShareImports = () => {
           await enqueueImport(api, queryClient, item.kind, input, user, 'share_extension', item.idempotencyKey)
           removePendingShareImports([item.idempotencyKey])
         } catch (error) {
+          if (isAiConsentRequiredError(error)) {
+            // Keep every queued share and stop for now; the drain restarts when consent changes or the app returns to the foreground.
+            requestAiConsentScreen()
+            break
+          }
+
           if (isPermanentFailure(error)) removePendingShareImports([item.idempotencyKey])
         }
       }
@@ -58,7 +71,7 @@ export const useDrainPendingShareImports = () => {
   }, [api, queryClient, user])
 
   useEffect(() => {
-    if (!userId) return
+    if (!userId || !canDrain) return
 
     void drain()
 
@@ -67,5 +80,5 @@ export const useDrainPendingShareImports = () => {
     })
 
     return () => subscription.remove()
-  }, [userId, drain])
+  }, [userId, canDrain, drain])
 }

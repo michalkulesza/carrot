@@ -297,7 +297,9 @@
     "textSizeLarge": "Großer Text",
     "allergenSummaryContains": "Enthält {{allergens}}",
     "allergenSummaryIncompleteTitle": "Allergenangaben eventuell unvollständig",
-    "allergenSummaryIncomplete": "Eventuell unvollständig: Ein verknüpftes Rezept hat keine Zutatenliste.",
+    "allergenSummaryIncomplete": "Wir konnten dieses Rezept nicht vollständig auf Allergene prüfen. Bitte prüfe die Zutaten selbst.",
+    "allergenNotCheckedTitle": "Allergene nicht geprüft",
+    "allergenNotChecked": "KI-Funktionen sind aus, daher wurde dieses Rezept nicht auf deine Allergene geprüft. Aktiviere sie unter Einstellungen → Datenschutz.",
     "noChanges": "Keine Änderungen",
     "editIngredient": "Zutat bearbeiten",
     "editStep": "Schritt bearbeiten",
@@ -826,8 +828,11 @@
     "moveDown": "Nach unten",
     "categoryPosition": "Position {{position}} von {{total}}",
     "privacy": "Datenschutz",
-    "shareUsageData": "Anonyme Nutzungsdaten teilen",
+    "shareUsageData": "Nutzungsanalysen teilen",
     "shareUsageDataDesc": "Hilft, Carrot zu verbessern. Es werden keine E-Mail-Adresse, Namen oder Rezeptinhalte gesendet.",
+    "aiFeatures": "KI-Funktionen",
+    "aiFeaturesDesc": "Nutzt KI für Importe, Allergenprüfungen und die Suche.",
+    "allergenChecksOff": "KI-Funktionen sind aus, daher werden Rezepte nicht auf Allergene geprüft. Aktiviere sie unter Einstellungen → Datenschutz.",
     "notifications": "Benachrichtigungen",
     "householdNotifications": "Benachrichtigungen von Haushaltsmitgliedern",
     "householdNotificationsDesc": "Wenn jemand ein Rezept zu einem gemeinsamen Haushalt hinzufügt"
@@ -1236,6 +1241,7 @@
     },
     "failure": {
       "duplicate_recipe": "Bereits in deiner Bibliothek",
+      "ai_consent_required": "KI-Funktionen sind aus. Aktiviere sie in der Carrot-App unter Einstellungen → Datenschutz.",
       "extraction_failed": "Rezeptimport fehlgeschlagen",
       "user_action_required": "Import nicht automatisch möglich",
       "invalid_input": "Diese Import-Eingabe wird nicht unterstützt.",
@@ -1559,9 +1565,19 @@
   },
   "analyticsConsent": {
     "title": "Carrot verbessern helfen?",
-    "message": "Teile anonyme Nutzungsdaten, z. B. welche Funktionen du verwendest. Wir erfassen niemals deine E-Mail-Adresse, deinen Namen oder Rezeptinhalte. Du kannst das jederzeit in den Einstellungen ändern.",
+    "message": "Teile Nutzungsanalysen, z. B. welche Funktionen du verwendest. Sie sind mit deiner Konto-ID verknüpft, enthalten aber niemals deine E-Mail-Adresse, deinen Namen oder Rezeptinhalte. Du kannst das jederzeit in den Einstellungen ändern.",
     "allow": "Erlauben",
     "notNow": "Jetzt nicht"
+  },
+  "aiConsent": {
+    "title": "Carrot läuft mit KI",
+    "message": "Um Rezepte zu importieren, Allergene zu prüfen und die Suche zu unterstützen, senden wir Rezepttexte, Fotos, Links, Notizen, Suchanfragen und die Allergene, die du meidest, an <bold>Google Gemini</bold>.",
+    "identity": "Wir fügen niemals deinen Namen, deine E-Mail-Adresse oder Konto-ID bei.",
+    "agree": "Zustimmen und fortfahren",
+    "notNow": "Jetzt nicht",
+    "declineHint": "Ohne KI kannst du weiterhin deine gespeicherten Rezepte, den Essensplan und die Einkaufsliste nutzen. Du kannst das in den Einstellungen ändern.",
+    "saveError": "Deine Auswahl konnte nicht gespeichert werden. Bitte versuche es erneut.",
+    "required": "KI-Funktionen sind aus. Aktiviere sie in der Carrot-App unter Einstellungen → Datenschutz."
   },
   "conversion": {
     "legendMetric": "In metrische Einheiten umgerechnet",

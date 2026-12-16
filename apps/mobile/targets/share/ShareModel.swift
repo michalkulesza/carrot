@@ -87,6 +87,9 @@ final class ShareModel: ObservableObject {
       enter(queued ? .sessionExpired : .signIn)
     case .rejected:
       enter(.rejected)
+    case .aiConsentRequired:
+      // Not queued: the user must open Carrot and agree first, then share again.
+      enter(.aiConsentRequired)
     }
   }
 

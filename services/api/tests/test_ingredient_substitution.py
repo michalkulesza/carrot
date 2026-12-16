@@ -90,7 +90,7 @@ def test_reimport_uses_the_same_substitution_serialization():
 async def test_allergen_recheck_preserves_auto_applied_original_values(monkeypatch):
     from api.services import allergen_rechecks, gemini
 
-    recipe = SimpleNamespace(components=serialize_components(extraction(), True), allergen_status="analyzed", source_url=None)
+    recipe = SimpleNamespace(author_id=None, components=serialize_components(extraction(), True), allergen_status="analyzed", source_url=None)
     recipe.components[0]["ingredient_flags"][0]["checked_text"] = None
     originals = recipe.components[0]["ingredient_flags"][0]["original_values"].copy()
     job = SimpleNamespace(revision=1)

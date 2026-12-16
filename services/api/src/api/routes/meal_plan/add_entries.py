@@ -7,6 +7,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from api.database import get_async_session
 from api.models import MealPlanAddRequest, MealPlanEntry, MealPlanEntryOut
 from api.routes.context import get_active_household_id
+from api.services import ai_consent
 from api.users import User, current_active_user
 from api.routes.meal_plan.common import (
     _publish_change,
@@ -61,4 +62,4 @@ async def add_meal_plan_entries(
         await _publish_change(user, household_id, date_str)
 
     entries = await _entries_on(session, household_id, date)
-    return [MealPlanEntryOut.model_validate(entry) for entry in entries]
+    return await ai_consent.mask_entries(session, [MealPlanEntryOut.model_validate(entry) for entry in entries])

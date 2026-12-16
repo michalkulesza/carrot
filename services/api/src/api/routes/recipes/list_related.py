@@ -8,6 +8,7 @@ from api.database import get_async_session
 from api.models import Recipe, RecipeOut, recipe_related_recipes_table
 from api.routes.context import get_active_household_id
 from api.users import User, current_active_user
+from api.services import ai_consent
 from api.services.recipe_queries import _build_recipe_out, _get_household_ids_map, _recipe_filter
 from api.routes.recipes.common import _get_favourite_ids, _viewer_allergens
 
@@ -32,4 +33,4 @@ async def list_related_recipes(
     favourite_ids = await _get_favourite_ids(session, user.id)
     household_ids_map = await _get_household_ids_map(session, [r.id for r in recipes])
     viewer_allergens = await _viewer_allergens(session, user, household_id)
-    return [_build_recipe_out(recipe, favourite_ids, household_ids_map.get(recipe.id), viewer_allergens) for recipe in recipes]
+    return await ai_consent.mask_recipes(session, [_build_recipe_out(recipe, favourite_ids, household_ids_map.get(recipe.id), viewer_allergens) for recipe in recipes])

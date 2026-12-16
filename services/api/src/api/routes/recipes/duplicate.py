@@ -11,6 +11,7 @@ from api.config import settings
 from api.database import get_async_session
 from api.models import Recipe, RecipeDuplicateRequest, RecipeDuplication, RecipeOut
 from api.routes.context import get_active_household_id, get_scope_key
+from api.services import ai_consent
 from api.services.embeddings import queue_recipe_embedding
 from api.services.recipe_duplication import build_recipe_copy
 from api.services.monitoring import report_service_failure
@@ -40,7 +41,7 @@ async def _duplicate_out(session: AsyncSession, recipe: Recipe, user: User, hous
     household_ids_map = await _get_household_ids_map(session, [recipe.id])
     favourite_ids = await _get_favourite_ids(session, user.id)
     viewer_allergens = await _viewer_allergens(session, user, household_id)
-    return _build_recipe_out(recipe, favourite_ids, household_ids_map.get(recipe.id), viewer_allergens)
+    return await ai_consent.mask_recipe(session, _build_recipe_out(recipe, favourite_ids, household_ids_map.get(recipe.id), viewer_allergens))
 
 
 async def _copied_thumbnail(thumbnail_url: str | None, recipe_id: uuid.UUID) -> str | None:
@@ -115,6 +116,6 @@ async def duplicate_recipe(
     scope = get_scope_key("recipes", user_id, target_household_id)
     await broadcaster.publish(scope, {"type": "recipe_changed", "id": str(duplicate.id)})
 
-    return _build_recipe_out(
+    return await ai_consent.mask_recipe(session, _build_recipe_out(
         duplicate, set(), [target_household_id], await _viewer_allergens(session, user, target_household_id)
-    )
+    ))

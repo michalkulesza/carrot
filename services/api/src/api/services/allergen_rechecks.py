@@ -23,6 +23,7 @@ from api.models import (
     recipe_households_table,
 )
 from api.routes.context import get_scope_key
+from api.services import ai_consent
 from api.services import gemini as gemini_svc
 from api.services import linked_recipes
 from api.services.allergen_keys import (
@@ -311,6 +312,7 @@ async def _claim() -> tuple[uuid.UUID, int] | None:
             .where(
                 RecipeAllergenCheck.status == PENDING,
                 or_(RecipeAllergenCheck.next_attempt_at.is_(None), RecipeAllergenCheck.next_attempt_at <= now),
+                ai_consent.recipe_owner_allows_ai_sql(RecipeAllergenCheck.recipe_id),
             )
             .order_by(RecipeAllergenCheck.requested_at)
             .with_for_update(skip_locked=True)
@@ -357,6 +359,9 @@ async def _process(recipe_id: uuid.UUID, revision: int) -> None:
             recipe = await session.get(Recipe, recipe_id)
             if recipe is None:
                 return
+            if not await ai_consent.owner_allows_ai(session, recipe.author_id):
+                await _park(recipe_id)  # declined after the claim; resumes once the user agrees
+                return
             stale = stale_lines(list(recipe.components or []))
 
         results = await _analyse_stale_lines(stale)
@@ -392,6 +397,17 @@ async def _process(recipe_id: uuid.UUID, revision: int) -> None:
         log.warning("Allergen check failed for recipe %s: %s", recipe_id, type(error).__name__)
         report_service_failure("allergen_recheck", error=error)
         await _record_failure(recipe_id, revision, error)
+
+
+async def _park(recipe_id: uuid.UUID) -> None:
+    """Put a claimed check back to pending without burning an attempt; the claim query skips it while AI is declined."""
+    async with async_session_maker() as session:
+        await session.execute(
+            update(RecipeAllergenCheck)
+            .where(RecipeAllergenCheck.recipe_id == recipe_id, RecipeAllergenCheck.status == RUNNING)
+            .values(status=PENDING, started_at=None)
+        )
+        await session.commit()
 
 
 async def _record_failure(recipe_id: uuid.UUID, revision: int, error: Exception) -> None:
@@ -438,11 +454,24 @@ async def recover_running_jobs() -> None:
         await session.commit()
 
 
+async def publish_checking_recipes_changed(session: AsyncSession, author_id: uuid.UUID) -> None:
+    """After the author's AI consent changes, tell household clients to refetch the recipes shown as checking."""
+    recipe_ids = (await session.scalars(
+        select(Recipe.id).where(Recipe.author_id == author_id, Recipe.allergen_status == CHECKING)
+    )).all()
+    for recipe_id in recipe_ids:
+        await _publish_recipe_changed(session, recipe_id)
+
+
 async def household_recheck_status(session: AsyncSession, household_id: uuid.UUID) -> dict[str, int | bool]:
     rows = (await session.execute(
         select(RecipeAllergenCheck.status, func.count())
         .join(recipe_households_table, recipe_households_table.c.recipe_id == RecipeAllergenCheck.recipe_id)
-        .where(recipe_households_table.c.household_id == household_id)
+        .where(
+            recipe_households_table.c.household_id == household_id,
+            # Held checks (author declined AI) are not progress; counting them would keep clients polling forever.
+            or_(RecipeAllergenCheck.status != PENDING, ai_consent.recipe_owner_allows_ai_sql(RecipeAllergenCheck.recipe_id)),
+        )
         .group_by(RecipeAllergenCheck.status)
     )).all()
     counts = {status: count for status, count in rows}

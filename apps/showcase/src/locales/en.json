@@ -53,24 +53,24 @@
   "privacyPolicy": {
     "back": "← Back to home",
     "title": "Privacy Policy",
-    "updated": "Last updated: July 2026",
+    "updated": "Last updated: December 2026",
     "intro": "Carrot (\"we\", \"our\") is a personal recipe library. This page explains what information we collect when you use the app, how we use it, and how you can delete it.",
     "sections": [
       {
         "heading": "Information we collect",
-        "body": "When you create an account, we collect your email address and a securely hashed password — or, if you sign in with Google, your Google account email. You can also add a display name. As you use the app we store the recipes you save or import (including any text or photos you provide), your household membership, meal plans, shopping lists, and any allergen or dietary information you enter, including custom tags and AI-assisted allergen analysis results. We also store your unit, language, and appearance preferences, and basic crash/diagnostic data if the app encounters an error."
+        "body": "When you create an account, we collect your email address and a securely hashed password — or, if you sign in with Google or Apple, the email address they share with us. With Apple you can choose to hide your real email. You can also add a display name. As you use the app we store the recipes you save or import (including any text or photos you provide), your household membership, meal plans, shopping lists, and any allergen or dietary information you enter, including custom tags and AI-assisted allergen analysis results. We also store your unit, language, and appearance preferences, a device token if you turn on notifications, and crash/diagnostic data if the app encounters an error. If you allow it, we also collect usage analytics, such as which features you use."
       },
       {
         "heading": "How we use your information",
-        "body": "We use this information only to provide the app's features: storing and organizing your recipes, building meal plans and shopping lists, flagging allergens you've told us about, and syncing your data across devices signed in to your account. We do not sell your data or use it for advertising. Allergen flags are AI-assisted estimates, not a substitute for reading full ingredient labels."
+        "body": "We use this information to provide the app's features: storing and organizing your recipes, building meal plans and shopping lists, flagging allergens you've told us about, and syncing your data across devices signed in to your account. If you allow usage analytics, we use them to improve Carrot; you can turn them off anytime in Settings. We do not sell your data or use it for advertising. Allergen flags are AI-assisted estimates, not a substitute for reading full ingredient labels."
       },
       {
         "heading": "Third-party services",
-        "body": "We rely on a small number of third parties to run the app: Google, for Sign in with Google (we verify your identity token — we never see your Google password); Sentry, for crash and error reporting, which can include device and app diagnostic information but not your recipe content; and Cloudflare R2, an object storage provider used to host photos you upload. Each of these providers only receives the minimum data needed to do its job."
+        "body": "We rely on a small number of third parties to run the app. Google and Apple, for sign-in (we verify your identity token — we never see your password) and, with Apple, for delivering notifications. Google Gemini, an AI service that reads the recipes, text, photos, links' content and audio you import, and processes ingredients, recipe notes, recipe searches and the allergens to avoid when you ask for a substitute; we don't send it your name, email or account ID. ScrapeCreators, which fetches public social media posts from the links you import. Resend, which sends our emails, such as sign-in codes, to your address. Sentry, for crash and error reporting, which can include your account ID, email and device diagnostics. Mixpanel, for usage analytics, only if you allow it; events are linked to your account ID, not your name or email. Cloudflare R2, an object storage provider used to host recipe photos. Each of these providers only receives the data needed to do its job."
       },
       {
         "heading": "Data retention & deletion",
-        "body": "Your data is kept for as long as your account exists. You can permanently delete your account and everything tied to it — recipes, meal plans, shopping lists, preferences, and uploaded photos — at any time from Settings → Delete Account in the app. This is immediate and can't be undone. If you signed in with Google, deleting your account also revokes the app's access to your Google account."
+        "body": "Your data is kept for as long as your account exists. You can permanently delete your account and everything tied to it — recipes, meal plans, shopping lists, preferences, and uploaded photos — at any time from Settings → Delete Account in the app. This is immediate and can't be undone. If you signed in with Google or Apple, deleting your account in the mobile app also revokes Carrot's access to that account."
       },
       {
         "heading": "Contact",

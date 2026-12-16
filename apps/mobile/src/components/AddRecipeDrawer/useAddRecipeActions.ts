@@ -6,6 +6,8 @@ import * as Haptics from 'expo-haptics'
 import { useQueryClient } from '@tanstack/react-query'
 import { useApiClient } from '@carrot/shared/api/context'
 import { useAuth } from '../../context/AuthContext'
+import { useAiConsentGuard } from '../../hooks/useAiConsentGuard'
+import { handleAiConsentError } from '../../lib/aiConsentScreen'
 import { enqueueImport } from '../../utils/enqueueImport'
 import { usePersonalRecipesToLink } from './usePersonalRecipesToLink'
 
@@ -16,6 +18,7 @@ export const useAddRecipeActions = () => {
   const api = useApiClient()
   const qc = useQueryClient()
   const { user } = useAuth()
+  const { ensureAiConsent } = useAiConsentGuard()
   const { recipes: personalRecipes, activeHouseholdId } = usePersonalRecipesToLink()
 
   const [loading, setLoading] = useState(false)
@@ -43,6 +46,8 @@ export const useAddRecipeActions = () => {
 
         return true
       } catch (err) {
+        if (handleAiConsentError(err)) return false
+
         const offline = err instanceof TypeError || (err instanceof Error && /network|offline|fetch/i.test(err.message))
         Alert.alert(t('common.whoops'), offline ? t('common.deviceOffline') : t('common.somethingWentWrong'))
 
@@ -65,42 +70,47 @@ export const useAddRecipeActions = () => {
   )
 
   const importUrl = useCallback(
-    (url: string) => guarded(() => enqueue('url', { url })),
-    [guarded, enqueue],
+    (url: string) => {
+      if (!ensureAiConsent()) return Promise.resolve(false)
+
+      return guarded(() => enqueue('url', { url }))
+    },
+    [ensureAiConsent, guarded, enqueue],
   )
 
   const importText = useCallback(
     (text: string) => {
       const trimmed = text.trim()
-      if (!trimmed) return Promise.resolve(false)
+      if (!trimmed || !ensureAiConsent()) return Promise.resolve(false)
 
       return guarded(() => enqueue('text', { text: trimmed }))
     },
-    [guarded, enqueue],
+    [ensureAiConsent, guarded, enqueue],
   )
 
-  const takePhoto = useCallback(
-    () =>
-      guarded(async () => {
-        const { status } = await ImagePicker.requestCameraPermissionsAsync()
-        if (status !== 'granted') {
-          Alert.alert(t('addRecipe.cameraPermissionDenied'), t('addRecipe.cameraPermissionDeniedMsg'), [
-            { text: t('common.cancel'), style: 'cancel' },
-            { text: t('addRecipe.openSettings'), onPress: () => Linking.openSettings() },
-          ])
+  const takePhoto = useCallback(() => {
+    if (!ensureAiConsent()) return Promise.resolve(false)
 
-          return false
-        }
+    return guarded(async () => {
+      const { status } = await ImagePicker.requestCameraPermissionsAsync()
+      if (status !== 'granted') {
+        Alert.alert(t('addRecipe.cameraPermissionDenied'), t('addRecipe.cameraPermissionDeniedMsg'), [
+          { text: t('common.cancel'), style: 'cancel' },
+          { text: t('addRecipe.openSettings'), onPress: () => Linking.openSettings() },
+        ])
 
-        return enqueuePickedImage(await ImagePicker.launchCameraAsync(PICKER_OPTIONS))
-      }),
-    [guarded, enqueuePickedImage, t],
-  )
+        return false
+      }
 
-  const pickFromLibrary = useCallback(
-    () => guarded(async () => enqueuePickedImage(await ImagePicker.launchImageLibraryAsync(PICKER_OPTIONS))),
-    [guarded, enqueuePickedImage],
-  )
+      return enqueuePickedImage(await ImagePicker.launchCameraAsync(PICKER_OPTIONS))
+    })
+  }, [ensureAiConsent, guarded, enqueuePickedImage, t])
+
+  const pickFromLibrary = useCallback(() => {
+    if (!ensureAiConsent()) return Promise.resolve(false)
+
+    return guarded(async () => enqueuePickedImage(await ImagePicker.launchImageLibraryAsync(PICKER_OPTIONS)))
+  }, [ensureAiConsent, guarded, enqueuePickedImage])
 
   const linkPersonalRecipe = useCallback(
     (recipeId: string) =>

@@ -5,7 +5,10 @@ import { Button } from '@heroui/react'
 import { useQuery } from '@tanstack/react-query'
 import { analytics } from '@carrot/shared/analytics'
 import { useApiClient } from '@carrot/shared/api/context'
-import { getErrorStatus } from '@carrot/shared/api/errors'
+import {
+  getErrorStatus,
+  isAiConsentRequiredError,
+} from '@carrot/shared/api/errors'
 import { substituteQueryOptions } from '@carrot/shared/api/substituteQuery'
 import type { AllergenFlag } from '@carrot/shared/types'
 import {
@@ -108,6 +111,7 @@ const AllergenSwapPopover = ({
   const loading = substitute.isFetching && !substitute.data
   const failed = substitute.isError && !substitute.isFetching
   const noSubstitute = failed && getErrorStatus(substitute.error) === NOT_FOUND
+  const aiConsentRequired = failed && isAiConsentRequiredError(substitute.error)
 
   // Close and hand focus back to the button, so it is not lost when the panel's own button unmounts.
   const closeAndRefocus = () => {
@@ -189,7 +193,8 @@ const AllergenSwapPopover = ({
       <strong className="text-ink">{allergenNames}</strong>.{' '}
       {loading && t('recipes.swapLoading')}
       {noSubstitute && t('recipes.swapNone')}
-      {failed && !noSubstitute && (
+      {aiConsentRequired && t('aiConsent.required')}
+      {failed && !noSubstitute && !aiConsentRequired && (
         <>
           {t('recipes.swapError')}{' '}
           <Button size="sm" variant="secondary" onPress={handleRetryClick}>

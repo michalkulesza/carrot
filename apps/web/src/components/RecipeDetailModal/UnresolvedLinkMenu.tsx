@@ -1,5 +1,6 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { isAiConsentRequiredError } from '@carrot/shared/api/errors'
 import { useLinkedRecipeImport } from '@carrot/shared/hooks/useLinkedRecipeImport'
 import type { LinkedRecipeImportResult } from '@carrot/shared/types'
 import ContextMenu from '../ContextMenu'
@@ -84,7 +85,9 @@ const UnresolvedLinkMenu = ({
       </button>
       {linkedImport.isError && (
         <span role="alert" className="ml-2 text-xs text-danger-ink">
-          {t('recipes.linkedImportFailed')}
+          {isAiConsentRequiredError(linkedImport.error)
+            ? t('aiConsent.required')
+            : t('recipes.linkedImportFailed')}
         </span>
       )}
       {anchor && (

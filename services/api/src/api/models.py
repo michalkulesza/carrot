@@ -820,6 +820,7 @@ class UserPreferences(Base):
     )
     show_completed_shopping_items: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     analytics_consent: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
+    ai_consent: Mapped[bool | None] = mapped_column(Boolean, nullable=True)
     notify_household_activity: Mapped[bool] = mapped_column(Boolean, default=True, server_default="true", nullable=False)
 
 
@@ -838,6 +839,7 @@ class UserPreferencesOut(BaseModel):
     )
     show_completed_shopping_items: bool = False
     analytics_consent: bool | None = None
+    ai_consent: bool | None = None
     notify_household_activity: bool = True
     checks_queued: int = 0
 
@@ -851,6 +853,7 @@ class UserPreferencesUpdate(BaseModel):
     shopping_categories: list[ShoppingCategory] | None = None
     show_completed_shopping_items: bool | None = None
     analytics_consent: bool | None = None
+    ai_consent: bool | None = None
     notify_household_activity: bool | None = None
 
     @field_validator("language")
@@ -1011,6 +1014,7 @@ class ImportFailureCode(StrEnum):
     INVALID_MODEL_RESPONSE = "invalid_model_response"
     UNKNOWN_ERROR = "unknown_error"
     DUPLICATE_RECIPE = "duplicate_recipe"
+    AI_CONSENT_REQUIRED = "ai_consent_required"
 
 
 class ImportJobKind(StrEnum):

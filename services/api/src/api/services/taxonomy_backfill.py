@@ -14,6 +14,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from api.config import settings
 from api.database import async_session_maker
 from api.models import ImportJob, ImportJobStatus, Recipe
+from api.services import ai_consent
 from api.services import gemini as gemini_svc
 from api.services.monitoring import report_service_failure
 from api.services.taxonomy_guards import guard_auto_taxonomy
@@ -99,6 +100,7 @@ def eligible_filter():
         Recipe.taxonomy_version == 0,
         Recipe.taxonomy_user_edited.is_(False),
         Recipe.taxonomy_backfill_attempts < MAX_ATTEMPTS,
+        ai_consent.user_allows_ai_sql(Recipe.author_id),
     )
 
 

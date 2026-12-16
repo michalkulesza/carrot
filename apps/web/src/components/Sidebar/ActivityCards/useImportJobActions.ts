@@ -1,5 +1,8 @@
 import { useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { toast } from '@heroui/react'
 import { useApiClient } from '@carrot/shared/api/context'
+import { isAiConsentRequiredError } from '@carrot/shared/api/errors'
 import type { ImportJob } from '@carrot/shared/types'
 import { useRouteNavigation } from '../../../routing/RouteNavigationContext'
 import type { ImportActions } from './ImportsCard'
@@ -14,6 +17,7 @@ export const useImportJobActions = ({
   onDismiss,
   onContinueManually,
 }: Omit<ImportActions, 'jobs'>) => {
+  const { t } = useTranslation()
   const api = useApiClient()
   const { openRecipe } = useRouteNavigation()
   const [actionJobId, setActionJobId] = useState<string | null>(null)
@@ -26,8 +30,10 @@ export const useImportJobActions = ({
     setActionJobId(jobId)
     try {
       await action()
-    } catch {
+    } catch (error) {
       // The import-job stream keeps the row available for another try.
+      if (isAiConsentRequiredError(error))
+        toast.danger(t('aiConsent.required'), { timeout: 5000 })
     } finally {
       actionInProgress.current = false
       setActionJobId(null)

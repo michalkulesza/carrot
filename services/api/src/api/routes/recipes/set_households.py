@@ -10,6 +10,7 @@ from api.models import Recipe, RecipeHouseholdsRequest, RecipeOut, recipe_househ
 from api.routes.context import get_scope_key
 from api.services import push as push_svc
 from api.services.orphan_cleanup import delete_orphan_recipes
+from api.services import ai_consent
 from api.services.allergen_rechecks import ensure_allergen_checks
 from api.users import User, current_active_user
 from api.services.recipe_queries import _build_recipe_out, _get_household_ids_map, _link_recipe_to_household
@@ -72,4 +73,4 @@ async def set_recipe_households(
         raise HTTPException(status_code=404, detail="Recipe not found")
     household_ids_map = await _get_household_ids_map(session, [recipe.id])
     viewer_allergens = await _viewer_allergens(session, user)
-    return _build_recipe_out(recipe, household_ids=household_ids_map.get(recipe.id), viewer_allergens=viewer_allergens)
+    return await ai_consent.mask_recipe(session, _build_recipe_out(recipe, household_ids=household_ids_map.get(recipe.id), viewer_allergens=viewer_allergens))

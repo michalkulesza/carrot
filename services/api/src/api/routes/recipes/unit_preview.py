@@ -4,9 +4,12 @@ from typing import Literal
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 from pydantic import BaseModel, Field
+from sqlalchemy.ext.asyncio import AsyncSession
 
+from api.database import get_async_session
 from api.models import StatedEquivalent
 from api.rate_limit import Limit, enforce_rate_limit
+from api.services import ai_consent
 from api.services import variant_rebuild
 from api.services.ingredient_conversions import cup_ml_for_source
 from api.services.stated_equivalents import extract_stated_equivalent, valid_equivalent
@@ -59,14 +62,17 @@ def _within_showcase_quota(request: Request, user: User) -> bool:
 @router.post("/unit-preview", response_model=UnitPreviewResponse)
 async def unit_preview(
     body: UnitPreviewRequest, request: Request, user: User = Depends(current_active_user),
+    session: AsyncSession = Depends(get_async_session),
 ) -> UnitPreviewResponse:
     """How one ingredient line converts in each unit system, using the same converter as a recipe save.
 
     Over a rate limit this answers `pending` rather than an error, so the editor just keeps its "Converting" state."""
     if not _within_rate_limit(f"unit-preview:user:{user.id}", _UNIT_PREVIEW_LIMIT):
         return UnitPreviewResponse(status="pending")
+    ai_declined = body.resolve and not await ai_consent.user_allows_ai(session, user.id, request)
     resolve = (
         body.resolve
+        and not ai_declined
         and _within_showcase_quota(request, user)
         and _within_rate_limit(f"unit-preview-resolve:user:{user.id}", _UNIT_PREVIEW_RESOLVE_LIMIT)
     )
@@ -88,5 +94,5 @@ async def unit_preview(
     if metric is not None or imperial is not None:
         return UnitPreviewResponse(status="converted", metric=metric, imperial=imperial, original=original)
     if converted.cup_miss is not None:
-        return UnitPreviewResponse(status="failed" if resolve else "pending")
+        return UnitPreviewResponse(status="failed" if resolve or ai_declined else "pending")
     return UnitPreviewResponse(status="unchanged")

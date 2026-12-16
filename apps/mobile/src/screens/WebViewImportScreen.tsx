@@ -11,6 +11,8 @@ import { CAPTURE_REJECTED_DETAIL } from '@carrot/shared/utils/challengeDetection
 import { VISIBLE_CAPTURE_SCRIPT, parseCapturedMessage } from '../components/DeviceHtmlCapture/helpers'
 import { IconButton } from '../components/ui'
 import { useAuth } from '../context/AuthContext'
+import { useAiConsentGuard } from '../hooks/useAiConsentGuard'
+import { handleAiConsentError } from '../lib/aiConsentScreen'
 import { enqueueImport } from '../utils/enqueueImport'
 
 // Keep well under the backend's extraction cap so the page text doesn't blow up route params.
@@ -30,6 +32,7 @@ const WebViewImportScreen = () => {
   const router = useRouter()
   const { t } = useTranslation()
   const { user } = useAuth()
+  const { ensureAiConsent } = useAiConsentGuard()
   const api = useApiClient()
   const qc = useQueryClient()
   const webViewRef = useRef<WebView>(null)
@@ -44,10 +47,10 @@ const WebViewImportScreen = () => {
   })
 
   const handleExtract = useCallback(() => {
-    if (extracting) return
+    if (extracting || !ensureAiConsent()) return
     setExtracting(true)
     webViewRef.current?.injectJavaScript(jobId ? VISIBLE_CAPTURE_SCRIPT : EXTRACT_SCRIPT)
-  }, [extracting, jobId])
+  }, [extracting, ensureAiConsent, jobId])
 
   const handleCaptureMessage = useCallback(
     async (data: string) => {
@@ -65,6 +68,8 @@ const WebViewImportScreen = () => {
           return
         }
         setExtracting(false)
+        if (handleAiConsentError(err)) return
+
         Alert.alert(t('addRecipe.importFailed'), t('importJobs.captureFailed'))
       }
     },
@@ -87,6 +92,8 @@ const WebViewImportScreen = () => {
         router.replace('/(tabs)/home')
       } catch (err) {
         setExtracting(false)
+        if (handleAiConsentError(err)) return
+
         Alert.alert(t('addRecipe.importFailed'), err instanceof Error ? err.message : t('importJobs.enqueueFailed'))
       }
     },

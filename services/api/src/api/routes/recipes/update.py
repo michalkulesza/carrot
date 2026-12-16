@@ -1,7 +1,7 @@
 import uuid
 from decimal import Decimal
 
-from fastapi import APIRouter, Depends, Header, HTTPException
+from fastapi import APIRouter, Depends, Header, HTTPException, Request
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -9,6 +9,7 @@ from api.broadcaster import broadcaster
 from api.database import get_async_session
 from api.models import Recipe, RecipeOut, RecipeSaveRequest, SaveComponent
 from api.routes.context import get_active_household_id, get_scope_key
+from api.services import ai_consent
 from api.services import variant_rebuild
 from api.services.embeddings import queue_recipe_embedding
 from api.services.ingredient_conversions import US_CUP_ML, CupConversion, cup_ml_for_source
@@ -288,6 +289,7 @@ async def update_recipe(
     user: User = Depends(current_active_user),
     session: AsyncSession = Depends(get_async_session),
     household_id: uuid.UUID = Depends(get_active_household_id),
+    request: Request = None,  # type: ignore[assignment]  # injected by FastAPI; optional for direct calls
 ) -> RecipeOut:
     result = await session.execute(
         select(Recipe).where(_recipe_write_filter(household_id, recipe_id))
@@ -389,8 +391,9 @@ async def update_recipe(
 
     scope = get_scope_key("recipes", user.id, household_id)
     await broadcaster.publish(scope, {"type": "recipe_changed", "id": str(recipe.id)})
-    variant_rebuild.schedule_cup_lookup(recipe.id, scope, list(cup_misses.values()))
+    if not cup_misses or await ai_consent.user_allows_ai(session, user.id, request):
+        variant_rebuild.schedule_cup_lookup(recipe.id, scope, list(cup_misses.values()))
 
     household_ids_map = await _get_household_ids_map(session, [recipe.id])
     viewer_allergens = await _viewer_allergens(session, user, household_id)
-    return _build_recipe_out(recipe, household_ids=household_ids_map.get(recipe.id), viewer_allergens=viewer_allergens)
+    return await ai_consent.mask_recipe(session, _build_recipe_out(recipe, household_ids=household_ids_map.get(recipe.id), viewer_allergens=viewer_allergens))

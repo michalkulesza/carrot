@@ -299,7 +299,9 @@
     "textSizeLarge": "Testo grande",
     "allergenSummaryContains": "Contiene {{allergens}}",
     "allergenSummaryIncompleteTitle": "Le informazioni sugli allergeni potrebbero essere incomplete",
-    "allergenSummaryIncomplete": "Potrebbe essere incompleto: una ricetta collegata non ha l’elenco degli ingredienti.",
+    "allergenSummaryIncomplete": "Non siamo riusciti a controllare del tutto gli allergeni di questa ricetta. Controlla tu stesso gli ingredienti.",
+    "allergenNotCheckedTitle": "Allergeni non controllati",
+    "allergenNotChecked": "Le funzioni IA sono disattivate, quindi questa ricetta non è stata controllata per i tuoi allergeni. Attivale in Impostazioni → Privacy.",
     "noChanges": "Nessuna modifica",
     "editIngredient": "Modifica ingrediente",
     "editStep": "Modifica passaggio",
@@ -829,8 +831,11 @@
     "moveDown": "Sposta giù",
     "categoryPosition": "Posizione {{position}} di {{total}}",
     "privacy": "Privacy",
-    "shareUsageData": "Condividi dati di utilizzo anonimi",
+    "shareUsageData": "Condividi analisi di utilizzo",
     "shareUsageDataDesc": "Aiuta a migliorare Carrot. Non vengono inviati e-mail, nome o contenuti delle ricette.",
+    "aiFeatures": "Funzioni IA",
+    "aiFeaturesDesc": "Usa l’IA per importazioni, controllo degli allergeni e ricerca.",
+    "allergenChecksOff": "Le funzioni IA sono disattivate, quindi le ricette non vengono controllate per gli allergeni. Attivale in Impostazioni → Privacy.",
     "notifications": "Notifiche",
     "householdNotifications": "Notifiche dai membri della famiglia",
     "householdNotificationsDesc": "Quando qualcuno aggiunge una ricetta a una famiglia condivisa"
@@ -1149,6 +1154,7 @@
     },
     "failure": {
       "duplicate_recipe": "Già presente nella tua libreria",
+      "ai_consent_required": "Le funzioni IA sono disattivate. Attivale nell’app Carrot, in Impostazioni → Privacy.",
       "extraction_failed": "Importazione della ricetta non riuscita",
       "user_action_required": "Impossibile importare automaticamente",
       "invalid_input": "Questo input di importazione non è supportato.",
@@ -1568,9 +1574,19 @@
   },
   "analyticsConsent": {
     "title": "Aiutare a migliorare Carrot?",
-    "message": "Condividi dati di utilizzo anonimi, ad esempio quali funzioni usi. Non raccogliamo mai la tua e-mail, il tuo nome o il contenuto delle ricette. Puoi cambiarlo in qualsiasi momento in Impostazioni.",
+    "message": "Condividi analisi di utilizzo, ad esempio quali funzioni usi. Sono collegate all'ID del tuo account, ma non includono mai la tua e-mail, il tuo nome o il contenuto delle ricette. Puoi cambiarlo in qualsiasi momento in Impostazioni.",
     "allow": "Consenti",
     "notNow": "Non ora"
+  },
+  "aiConsent": {
+    "title": "Carrot funziona con l’IA",
+    "message": "Per importare ricette, controllare gli allergeni e potenziare la ricerca, inviamo il testo delle tue ricette, foto, link, note, ricerche e gli allergeni che eviti a <bold>Google Gemini</bold>.",
+    "identity": "Non alleghiamo mai il tuo nome, la tua email o l’ID del tuo account.",
+    "agree": "Accetta e continua",
+    "notNow": "Non ora",
+    "declineHint": "Senza IA puoi continuare a usare le tue ricette salvate, il piano pasti e la lista della spesa. Puoi cambiare questa scelta nelle Impostazioni.",
+    "saveError": "Impossibile salvare la tua scelta. Riprova.",
+    "required": "Le funzioni IA sono disattivate. Attivale nell’app Carrot, in Impostazioni → Privacy."
   },
   "conversion": {
     "legendMetric": "Convertito in unità metriche",

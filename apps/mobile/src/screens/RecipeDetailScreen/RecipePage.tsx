@@ -3,6 +3,7 @@ import { KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import type { EdgeInsets } from 'react-native-safe-area-context'
 import { trackAllergenCheckingSeen } from '@carrot/shared/analytics'
+import { useAiConsent } from '@carrot/shared/hooks/useAiConsent'
 import type { RecipeIssueCode, RecipeOut } from '@carrot/shared/types'
 import { getConversionLegendMode, resolveUnitMode } from '@carrot/shared/utils/unitConversions'
 import AddToMealPlanSheet, { type AddToMealPlanSheetHandle } from '../../components/AddToMealPlanSheet'
@@ -122,7 +123,13 @@ const RecipePage = ({
   const servingScale = recipe.servings && selectedServings ? selectedServings / recipe.servings : 1
   const visibleServings = hasScalableServings ? selectedServings : null
 
-  const recipeChecking = recipe.allergen_status === 'checking'
+  const { isOff: isAiOff } = useAiConsent()
+  // With AI off an unchecked recipe must neither spin forever nor read as free of the user's allergens.
+  const recipeChecking = recipe.allergen_status === 'checking' && !isAiOff
+  const allergensNotChecked =
+    isAiOff &&
+    activeAllergens.length > 0 &&
+    (recipe.allergen_status === 'checking' || recipe.allergen_status === 'unknown')
   const unitMode = resolveUnitMode(unitSetting, showOriginalUnits)
   const showingOriginal = unitMode === 'original'
   const unitView = useMemo(
@@ -147,9 +154,10 @@ const RecipePage = ({
   const hasAllergenSummary = useMemo(
     () =>
       recipeChecking ||
+      allergensNotChecked ||
       recipe.allergen_status === 'uncertain' ||
       collectMatchedAllergens(recipe.components, activeAllergens).length > 0,
-    [recipeChecking, recipe.allergen_status, recipe.components, activeAllergens],
+    [recipeChecking, allergensNotChecked, recipe.allergen_status, recipe.components, activeAllergens],
   )
 
   const groceryMode = useGroceryMode(entries)
@@ -279,6 +287,7 @@ const RecipePage = ({
                       activeAllergens={activeAllergens}
                       recipeId={recipe.id}
                       status={recipe.allergen_status}
+                      notChecked={allergensNotChecked}
                     />
                   </DimmedWhileEditing>
                 ) : null}

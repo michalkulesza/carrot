@@ -5,6 +5,7 @@ enum ShareImportOutcome {
   case unauthorized
   case retryable
   case rejected
+  case aiConsentRequired
 }
 
 enum ShareImportClient {
@@ -25,10 +26,13 @@ enum ShareImportClient {
     request.httpBody = data
     request.setValue("application/json", forHTTPHeaderField: "Content-Type")
     request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
+    request.setValue("required", forHTTPHeaderField: "X-Carrot-AI-Consent")
 
-    guard let (_, response) = try? await URLSession.shared.data(for: request),
+    guard let (responseData, response) = try? await URLSession.shared.data(for: request),
           let status = (response as? HTTPURLResponse)?.statusCode
     else { return .retryable }
+
+    if status == 403 && isAiConsentRequired(responseData) { return .aiConsentRequired }
 
     return outcome(for: status)
   }
@@ -47,6 +51,15 @@ enum ShareImportClient {
   private static func timeout(for content: SharedContent) -> TimeInterval {
     if case .image = content { return ShareConfig.imageRequestTimeout }
     return ShareConfig.requestTimeout
+  }
+
+  // The API refuses with 403 {"detail": "ai_consent_required"} until the user has agreed to AI features in the app.
+  private static func isAiConsentRequired(_ data: Data) -> Bool {
+    guard let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+          let detail = json["detail"] as? String
+    else { return false }
+
+    return detail == "ai_consent_required"
   }
 
   private static func outcome(for status: Int) -> ShareImportOutcome {

@@ -8,6 +8,7 @@ from api.database import get_async_session
 from api.models import Recipe, RecipeOut, RecipeSaveRequest
 from api.routes.context import get_active_household_id, get_scope_key
 from api.services import push as push_svc
+from api.services import ai_consent
 from api.services.embeddings import queue_recipe_embedding
 from api.services.allergen_keys import components_fully_checked
 from api.services.allergen_rechecks import ensure_allergen_checks
@@ -66,4 +67,4 @@ async def save_recipe(
     scope = get_scope_key("recipes", user.id, household_id)
     await broadcaster.publish(scope, {"type": "recipe_changed", "id": str(recipe.id)})
 
-    return _build_recipe_out(recipe, household_ids=[household_id], viewer_allergens=await _viewer_allergens(session, user, household_id))
+    return await ai_consent.mask_recipe(session, _build_recipe_out(recipe, household_ids=[household_id], viewer_allergens=await _viewer_allergens(session, user, household_id)))

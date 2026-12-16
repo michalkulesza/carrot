@@ -82,7 +82,7 @@ export const useNameSubmit = () => {
         ])
         setOnboardingSummary(summary)
         successHaptic()
-        router.replace('/(auth)/all-set')
+        router.replace('/(auth)/ai-consent')
       } catch (e) {
         setError(e instanceof Error && e.message ? e.message : t('onboarding.name.error'))
       } finally {

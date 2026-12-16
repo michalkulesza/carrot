@@ -2,7 +2,7 @@ import asyncio
 import logging
 import uuid
 
-from fastapi import APIRouter, Depends, Query
+from fastapi import APIRouter, Depends, Query, Request
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -10,6 +10,7 @@ from api.config import settings
 from api.database import get_async_session
 from api.models import Recipe, RecipeEmbedding, RecipeOut
 from api.routes.context import get_active_household_id
+from api.services import ai_consent
 from api.services.embeddings import _vector_literal, generate_embedding
 from api.services.monitoring import report_service_failure
 from api.showcase_limits import AI_BUCKET, showcase_quota
@@ -33,9 +34,12 @@ async def search_recipes(
     user: User = Depends(current_active_user),
     session: AsyncSession = Depends(get_async_session),
     household_id: uuid.UUID = Depends(get_active_household_id),
+    request: Request = None,  # type: ignore[assignment]  # injected by FastAPI
 ) -> list[RecipeOut]:
     query = q.strip()
     if len(query) < 3 or not settings.semantic_search_enabled:
+        return []
+    if not await ai_consent.user_allows_ai(session, user.id, request):
         return []
     try:
         vector = await asyncio.wait_for(generate_embedding(query, "RETRIEVAL_QUERY"), timeout=8)
@@ -62,7 +66,7 @@ async def search_recipes(
         favourite_ids = await _get_favourite_ids(session, user.id)
         household_ids_map = await _get_household_ids_map(session, [r.id for r in recipes])
         viewer_allergens = await _viewer_allergens(session, user, household_id)
-        return [_build_recipe_out(recipe, favourite_ids, household_ids_map.get(recipe.id), viewer_allergens) for recipe in recipes]
+        return await ai_consent.mask_recipes(session, [_build_recipe_out(recipe, favourite_ids, household_ids_map.get(recipe.id), viewer_allergens) for recipe in recipes])
     except Exception as error:
         log.warning("semantic_search_failed query_length=%d error=%s", len(query), type(error).__name__)
         report_service_failure("semantic_search", error=error)

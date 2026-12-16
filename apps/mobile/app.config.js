@@ -4,6 +4,19 @@ const DEV_BUNDLE_ID = `${PROD_BUNDLE_ID}.dev`
 const DEV_GOOGLE_IOS_CLIENT_ID = '596430855267-4dps2d9illdb0hfa3dd1i5dd1u6aheiq.apps.googleusercontent.com'
 const GOOGLE_SIGN_IN_PLUGIN = '@react-native-google-signin/google-signin'
 
+// Lets the dev client reach the Metro bundler / local API over the LAN; production builds must not ship these.
+const DEV_LOCAL_NETWORK_INFO_PLIST = {
+  NSLocalNetworkUsageDescription: 'Carrot connects to your local development server while you test the app.',
+  NSAppTransportSecurity: {
+    NSAllowsLocalNetworking: true,
+    NSExceptionDomains: {
+      localhost: { NSExceptionAllowsInsecureHTTPLoads: true },
+      '127.0.0.1': { NSExceptionAllowsInsecureHTTPLoads: true },
+      '192.168.1.125': { NSExceptionAllowsInsecureHTTPLoads: true },
+    },
+  },
+}
+
 const reverseGoogleClientId = (clientId) => `com.googleusercontent.apps.${clientId.replace('.apps.googleusercontent.com', '')}`
 
 const withDevPlugins = (plugins) =>
@@ -24,7 +37,7 @@ module.exports = ({ config }) => {
     ios: {
       ...config.ios,
       bundleIdentifier: DEV_BUNDLE_ID,
-      infoPlist: { ...config.ios?.infoPlist, CFBundleDisplayName: 'Carrot Dev' },
+      infoPlist: { ...config.ios?.infoPlist, ...DEV_LOCAL_NETWORK_INFO_PLIST, CFBundleDisplayName: 'Carrot Dev' },
       entitlements: {
         ...config.ios?.entitlements,
         'com.apple.security.application-groups': [`group.${DEV_BUNDLE_ID}`],

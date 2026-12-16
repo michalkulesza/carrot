@@ -86,6 +86,11 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
             await self.user_db.update(user, {"has_password": True})
         return user
 
+    async def on_after_login(self, user, request=None, response=None) -> None:
+        from api.services.ai_consent import reset_showcase_consent_on_login  # lazy: ai_consent imports this module
+
+        await reset_showcase_consent_on_login(user)
+
     async def update(self, user_update, user, safe: bool = False, request=None):
         if user.email == SHOWCASE_EMAIL and (user_update.email or user_update.password):
             raise HTTPException(

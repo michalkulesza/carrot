@@ -22,6 +22,9 @@ const baseUrl = process.env.EXPO_PUBLIC_API_URL ?? ''
 const getAuthHeaders = (): Record<string, string> =>
   _token ? { Authorization: `Bearer ${_token}` } : {}
 
+// Tells the API this build asks for AI consent, so a user who was never asked counts as not having agreed.
+export const AI_CONSENT_HEADERS: Record<string, string> = { 'X-Carrot-AI-Consent': 'required' }
+
 // Dropped connections, timeouts and cancelled requests are everyday mobile conditions, not bugs; AppContextLost is a
 // request still in flight while the JS runtime reloads.
 const EXPECTED_NETWORK_ERROR =
@@ -37,6 +40,7 @@ export const mobileClient = createApiClient({
   baseUrl,
   getAuthHeaders,
   credentials: 'omit',
+  defaultHeaders: AI_CONSENT_HEADERS,
   streamFetch: expoFetch,
   loginEndpoint: '/api/auth/jwt/login',
   logoutEndpoint: '/api/auth/jwt/logout',
@@ -55,7 +59,7 @@ export const createMobilePublicShare = async (recipeId: string): Promise<RecipeP
   try {
     response = await fetch(requestUrl, {
       method: 'POST',
-      headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
+      headers: { ...AI_CONSENT_HEADERS, ...getAuthHeaders(), 'Content-Type': 'application/json' },
       body: '{}',
       signal: controller.signal,
     })
@@ -74,7 +78,7 @@ export const createMobilePublicShare = async (recipeId: string): Promise<RecipeP
 export const updateMyNickname = async (nickname: string): Promise<void> => {
   const response = await fetch(`${baseUrl}/api/users/me`, {
     method: 'PATCH',
-    headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
+    headers: { ...AI_CONSENT_HEADERS, ...getAuthHeaders(), 'Content-Type': 'application/json' },
     body: JSON.stringify({ nickname }),
   })
 

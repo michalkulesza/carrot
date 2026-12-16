@@ -9,6 +9,7 @@ from api.database import get_async_session
 from api.models import MealPlanEntry, MealPlanEntryOut, MealPlanShoppedRequest
 from api.routes.context import get_active_household_id
 from api.routes.meal_plan.common import _publish_change
+from api.services import ai_consent
 from api.users import User, current_active_user
 
 
@@ -34,7 +35,7 @@ async def set_meal_plan_entry_shopped(
 
     is_shopped = entry.shopped_at is not None
     if is_shopped == body.shopped:
-        return MealPlanEntryOut.model_validate(entry)
+        return (await ai_consent.mask_entries(session, [MealPlanEntryOut.model_validate(entry)]))[0]
 
     entry.shopped_at = datetime.now(timezone.utc) if body.shopped else None
     await session.commit()
@@ -42,4 +43,4 @@ async def set_meal_plan_entry_shopped(
 
     await _publish_change(user, household_id, entry.date.isoformat())
 
-    return MealPlanEntryOut.model_validate(entry)
+    return (await ai_consent.mask_entries(session, [MealPlanEntryOut.model_validate(entry)]))[0]

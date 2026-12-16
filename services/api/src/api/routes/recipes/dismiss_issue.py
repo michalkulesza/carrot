@@ -9,6 +9,7 @@ from api.database import get_async_session
 from api.models import Recipe, RecipeOut
 from api.routes.context import get_active_household_id, get_scope_key
 from api.users import User, current_active_user
+from api.services import ai_consent
 from api.services.recipe_queries import _build_recipe_out
 from api.routes.recipes.common import _recipe_write_filter, _viewer_allergens
 
@@ -33,4 +34,4 @@ async def dismiss_recipe_issue(
     await session.commit()
     await session.refresh(recipe)
     await broadcaster.publish(get_scope_key("recipes", user.id, household_id), {"type": "recipe_changed", "id": str(recipe.id)})
-    return _build_recipe_out(recipe, viewer_allergens=await _viewer_allergens(session, user, household_id))
+    return await ai_consent.mask_recipe(session, _build_recipe_out(recipe, viewer_allergens=await _viewer_allergens(session, user, household_id)))

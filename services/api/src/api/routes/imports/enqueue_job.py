@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from api.database import get_async_session
 from api.models import ImportJob, ImportJobCreate, ImportJobOut, ImportJobStatus
 from api.routes.context import get_active_household_id
+from api.services import ai_consent
 from api.showcase_limits import IMPORT_BUCKET, enforce_for_user
 from api.users import User, current_active_user
 from api.services.import_jobs import _ACTIVE_STATUSES, _creator_name, _event_for_job, _job_out
@@ -64,6 +65,8 @@ async def enqueue_import_job(
         response.status_code = 200
         return _job_out(existing, await _creator_name(session, existing.user_id))
 
+    if not await ai_consent.user_allows_ai(session, user.id, request):
+        raise HTTPException(status_code=403, detail=ai_consent.AI_CONSENT_REQUIRED)
     active_count = await session.scalar(
         select(func.count()).select_from(ImportJob).where(
             ImportJob.user_id == user.id,

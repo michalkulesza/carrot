@@ -17,21 +17,6 @@
       "appleTeamId": "Q8L6CUF7BC",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false,
-        "NSLocalNetworkUsageDescription": "Carrot connects to your local development server while you test the app.",
-        "NSAppTransportSecurity": {
-          "NSAllowsLocalNetworking": true,
-          "NSExceptionDomains": {
-            "localhost": {
-              "NSExceptionAllowsInsecureHTTPLoads": true
-            },
-            "127.0.0.1": {
-              "NSExceptionAllowsInsecureHTTPLoads": true
-            },
-            "192.168.1.125": {
-              "NSExceptionAllowsInsecureHTTPLoads": true
-            }
-          }
-        },
         "NSSupportsLiveActivities": true,
         "UIBackgroundModes": [
           "remote-notification"
