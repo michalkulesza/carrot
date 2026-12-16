@@ -61,7 +61,7 @@ const SortFilterCard = ({
         >
           <div className="flex shrink-0 items-center justify-between px-6 pb-3 pt-5">
             <div className="flex items-baseline gap-2">
-              <h2 className="text-lg font-bold text-ink">
+              <h2 className="text-subtitle font-bold text-ink">
                 {t('recipes.sortFilter')}
               </h2>
               {activeFilterCount > 0 && (
@@ -94,7 +94,7 @@ const SortFilterCard = ({
               ))}
           </div>
 
-          <div className="flex shrink-0 items-center justify-between gap-3 border-t border-divider px-6 py-4">
+          <div className="flex shrink-0 items-center justify-between gap-3 border-t border-line px-6 py-4">
             <button
               type="button"
               onClick={onClearAll}

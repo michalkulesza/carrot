@@ -36,7 +36,7 @@ interface RecipeGroup {
   rows: IngredientRowData[]
 }
 
-const DIVIDER = <div className="h-px bg-divider" />
+const DIVIDER = <div className="h-px bg-line" />
 
 /**
  * Multi-recipe variant of AddToListPopover: the ingredients of every recipe, grouped per recipe,
@@ -123,10 +123,10 @@ const WeekAddToListPopover = ({
           />
         </span>
         <div className="flex min-w-0 flex-1 flex-col">
-          <b id="add-week-to-list-title" className="text-[15.5px] text-ink">
+          <b id="add-week-to-list-title" className="text-body text-ink">
             {title}
           </b>
-          <span className="truncate text-[12.5px] text-ink-secondary">
+          <span className="truncate text-xs text-ink-secondary">
             {subtitle}
           </span>
         </div>

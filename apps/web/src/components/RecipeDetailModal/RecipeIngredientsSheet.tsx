@@ -53,9 +53,9 @@ const RecipeIngredientsSheet = ({
         <div className="flex justify-center pb-1 pt-2.5">
           <div className="h-1.25 w-10 rounded-full bg-line-strong" />
         </div>
-        <div className="flex items-center gap-2.5 border-b border-divider px-5 pb-3 pt-2">
+        <div className="flex items-center gap-2.5 border-b border-line px-5 pb-3 pt-2">
           <div className="flex flex-1 flex-col">
-            <h2 id={titleId} className="text-xl font-extrabold">
+            <h2 id={titleId} className="text-title font-extrabold">
               {t('recipes.sectionIngredients')}
             </h2>
             {servings !== null && (
@@ -88,7 +88,7 @@ const RecipeIngredientsSheet = ({
             <button
               type="button"
               onClick={onAddAll}
-              className="flex h-(--size-control) flex-1 items-center justify-center rounded-control border border-line text-base font-extrabold text-action-ink"
+              className="flex h-(--size-control) flex-1 items-center justify-center rounded-control border border-line text-body font-extrabold text-action-ink"
             >
               {t('shoppingList.addAll')}
             </button>
@@ -97,7 +97,7 @@ const RecipeIngredientsSheet = ({
             type="button"
             onClick={onToggleShoppingMode}
             aria-pressed={checklist.shoppingMode}
-            className={`flex h-(--size-control) flex-1 items-center justify-center rounded-control border text-base font-extrabold ${
+            className={`flex h-(--size-control) flex-1 items-center justify-center rounded-control border text-body font-extrabold ${
               checklist.shoppingMode
                 ? 'border-action bg-action text-action-foreground'
                 : 'border-line text-action-ink'

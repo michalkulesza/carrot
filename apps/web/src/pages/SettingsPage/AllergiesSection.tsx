@@ -73,7 +73,7 @@ const AllergiesSection = ({
                 })}
           </p>
         )}
-        <div className="flex items-center justify-between gap-2 pt-2 border-t border-divider">
+        <div className="flex items-center justify-between gap-2 pt-2 border-t border-line">
           <div>
             <p className="text-sm font-medium">
               {t('settings.autoApplySubstitutes')}

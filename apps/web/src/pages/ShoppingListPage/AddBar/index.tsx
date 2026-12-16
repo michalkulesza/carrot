@@ -50,7 +50,7 @@ const AddBar = ({ onAdd }: AddBarProps) => {
         onChange={(event) => setText(event.target.value)}
         placeholder={t('shoppingList.addBarHint')}
         aria-label={t('shoppingList.addItemShort')}
-        className="min-w-0 flex-1 bg-transparent text-body text-ink outline-none placeholder:text-ink-placeholder"
+        className="min-w-0 flex-1 bg-transparent text-input md:text-body text-ink outline-none placeholder:text-ink-tertiary"
       />
       {category && (
         <span
@@ -67,7 +67,7 @@ const AddBar = ({ onAdd }: AddBarProps) => {
       <button
         type="submit"
         disabled={!trimmed}
-        className="h-10 cursor-pointer rounded-xl bg-action px-5 text-sm font-extrabold text-action-foreground transition-colors hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action disabled:cursor-default disabled:bg-control disabled:text-ink-placeholder disabled:hover:bg-control motion-reduce:transition-none"
+        className="h-10 cursor-pointer rounded-xl bg-action px-5 text-sm font-extrabold text-action-foreground transition-colors hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action disabled:cursor-default disabled:bg-control disabled:text-ink-tertiary disabled:hover:bg-control motion-reduce:transition-none"
       >
         {t('common.add')}
       </button>

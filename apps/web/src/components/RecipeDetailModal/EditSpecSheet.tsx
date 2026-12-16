@@ -77,7 +77,7 @@ const UnitField = ({
         value={value}
         onChange={onChange}
         label={label}
-        className="w-full text-right text-base lg:text-body"
+        className="w-full text-right text-input lg:text-body"
       />
     </div>
     <span className="w-8 text-sm font-semibold text-ink-tertiary lg:w-7.5">
@@ -95,7 +95,7 @@ const ServesStepper = ({
 }) => {
   const { t } = useTranslation()
   const servings = Number(value) || 0
-  const button = `flex h-11 w-11 items-center justify-center rounded-field text-title font-extrabold text-action-ink hover:bg-action-tint lg:h-8 lg:w-8 lg:rounded-lg lg:text-lg ${FOCUS_RING}`
+  const button = `flex h-11 w-11 items-center justify-center rounded-field text-title font-extrabold text-action-ink hover:bg-action-tint lg:h-8 lg:w-8 lg:rounded-lg lg:text-subtitle ${FOCUS_RING}`
 
   return (
     <div className="flex items-center">
@@ -182,7 +182,7 @@ const EditSpecSheet = ({ draft, onField }: EditSpecSheetProps) => {
                   value={draft[field]}
                   onChange={(value) => onField(field, value)}
                   label={t(labelKey)}
-                  className="w-full text-base lg:text-body"
+                  className="w-full text-input lg:text-body"
                 />
                 <span className="text-meta font-semibold text-ink-tertiary">
                   g

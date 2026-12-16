@@ -213,8 +213,8 @@ const RecipeViewLayout = ({
     />
   )
   const titleClass = desktop
-    ? 'text-2xl font-extrabold leading-[1.2]'
-    : 'text-[26px] font-extrabold leading-[1.2] tracking-snug [text-wrap:balance]'
+    ? 'text-title font-extrabold leading-[1.2]'
+    : 'text-display font-extrabold leading-[1.2] tracking-snug [text-wrap:balance]'
   const infoPanel = (
     <>
       <div className="flex flex-col gap-2">
@@ -345,7 +345,7 @@ const RecipeViewLayout = ({
         </aside>
         <div className="flex min-h-0 flex-col">
           <header className="flex items-center gap-4 border-b border-line px-7 py-5">
-            <h2 className="flex-1 text-lg font-extrabold">
+            <h2 className="flex-1 text-subtitle font-extrabold">
               {t('recipes.recipeHeading')}
             </h2>
             <button
@@ -438,7 +438,7 @@ const RecipeViewLayout = ({
         <button
           type="button"
           onClick={() => setIngredientsOpen(true)}
-          className="flex h-(--size-control) flex-1 items-center justify-center gap-2 rounded-control border border-line bg-surface-raised text-base font-extrabold shadow-button"
+          className="flex h-(--size-control) flex-1 items-center justify-center gap-2 rounded-control border border-line bg-surface-raised text-body font-extrabold shadow-button"
         >
           <ListIcon size={17} />
           {t('recipes.sectionIngredients')}
@@ -448,7 +448,7 @@ const RecipeViewLayout = ({
           type="button"
           onClick={onOpenCookMode}
           disabled={!hasSteps}
-          className="flex h-(--size-control) flex-1 items-center justify-center gap-2 rounded-control bg-action text-base font-extrabold text-action-foreground shadow-[0_4px_14px_rgba(232,137,74,0.35)] disabled:opacity-50"
+          className="flex h-(--size-control) flex-1 items-center justify-center gap-2 rounded-control bg-action text-body font-extrabold text-action-foreground shadow-[0_4px_14px_rgba(232,137,74,0.35)] disabled:opacity-50"
         >
           <PlayIcon size={15} />
           {t('cookMode.start')}

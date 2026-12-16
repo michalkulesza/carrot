@@ -11,12 +11,10 @@ interface StatTileProps {
 
 const StatTile = ({ value, label }: StatTileProps) => (
   <div className="flex flex-col gap-0.5 rounded-2xl bg-control px-4 py-3">
-    <span className="text-2xl font-extrabold tracking-title text-ink tabular-nums">
+    <span className="text-title font-extrabold tracking-title text-ink tabular-nums">
       {value ?? '–'}
     </span>
-    <span className="text-caption-lg font-semibold text-ink-tertiary">
-      {label}
-    </span>
+    <span className="text-xs font-semibold text-ink-tertiary">{label}</span>
   </div>
 )
 
@@ -36,17 +34,15 @@ const ProfileCard = ({ user, stats, onEditProfile }: ProfileCardProps) => {
       <div className="flex items-center gap-4">
         <span
           aria-hidden="true"
-          className="flex size-14 shrink-0 items-center justify-center rounded-full bg-action text-lg font-extrabold text-action-foreground"
+          className="flex size-14 shrink-0 items-center justify-center rounded-full bg-action text-subtitle font-extrabold text-action-foreground"
         >
           {getInitials(name)}
         </span>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-lg font-extrabold tracking-snug text-ink">
+          <p className="truncate text-subtitle font-extrabold tracking-snug text-ink">
             {name}
           </p>
-          <p className="truncate text-meta-lg text-ink-tertiary">
-            {user?.email}
-          </p>
+          <p className="truncate text-meta text-ink-tertiary">{user?.email}</p>
         </div>
         <RowButton onClick={onEditProfile}>
           {t('settingsPage.editProfile')}

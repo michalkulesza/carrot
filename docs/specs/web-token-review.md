@@ -685,6 +685,18 @@ Proof: 118 before/after screenshots (5 viewports x light/dark, signed in and out
 
 Stacking: the sidebar moving from 69 to 50 changes nothing because no other layer sat between 50 and 69 except the duplicate-recipe dialog (was `z-50`, below the sidebar and above the phone nav and FAB). It becomes `z-anchored` (45) so it still sits above `nav` 40 and below `sidebar` 50. HeroUI's own 50s (`.toast-region`, `.alert-dialog__backdrop`, `.drawer__*`) are either overridden (`z-toast`, `.modal__backdrop`) or unused. The 20-versus-30 merge of sticky headers is safe because those elements never overlap; the two real 30s (`RecipeIngredientsSheet`, Auth card) became `overlay`.
 
+### Stage 2 (partly done)
+
+| Step | State |
+|---|---|
+| Aisle and platform colours missing in light mode | Done: `@theme static`, `tests/dynamicTokens.test.cjs`, contrast pairs added |
+| 15 and the one-theme colour merges | Done: colour tokens 119 -> 104 |
+| 4, 13 text sizes | Done: rem-based scale with paired line heights, no arbitrary or default sizes left. Editable fields are 16px below `md` (`tests/fieldFontSize.test.cjs`) |
+| 7 motion, 8 radii, 10 letter spacing and arbitrary leading, 11 breakpoints, 12 shadows | Not started |
+| Lint rule | Not started |
+
+The "Left for stage 2" list below was written before this and is kept as the stage 1 record.
+
 ### Left for stage 2
 
 - Equal in both themes but not merged: `ink-inverse` = `action-foreground` = `member-ink`, and `input-border` = `toggle-off` (kept on purpose, section decisions). `platform-website-*` = `aisle-dairy-*`: merging them makes Tailwind emit the aisle variables in light mode, which today it does not (see the bug below), so it changes the Dairy aisle's colour.

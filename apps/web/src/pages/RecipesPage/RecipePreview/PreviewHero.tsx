@@ -35,7 +35,7 @@ const PreviewHero = ({ recipe, onClose }: PreviewHeroProps) => {
         {photo ? (
           <NetworkImage src={photo} alt="" className="h-full w-full" />
         ) : (
-          <span className="text-6xl text-ink-placeholder" aria-hidden="true">
+          <span className="text-cook text-ink-tertiary" aria-hidden="true">
             🍽
           </span>
         )}
@@ -45,7 +45,7 @@ const PreviewHero = ({ recipe, onClose }: PreviewHeroProps) => {
           {tags.map((entry) => (
             <span
               key={`${entry.group}:${entry.slug}`}
-              className="rounded-full bg-surface-raised/75 px-2.75 py-1.25 text-[12.5px] font-[650] text-ink-body backdrop-blur-[10px]"
+              className="rounded-full bg-surface-raised/75 px-2.75 py-1.25 text-xs font-semibold text-ink-body backdrop-blur-[10px]"
             >
               {taxonomyLabel(t, entry.group, entry.slug)}
             </span>

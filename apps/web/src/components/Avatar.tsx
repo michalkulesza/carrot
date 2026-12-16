@@ -18,7 +18,7 @@ interface AvatarProps {
 }
 
 const SIZE_CLASSES: Record<AvatarSize, string> = {
-  xs: 'h-5 w-5 text-[8px] font-extrabold',
+  xs: 'h-5 w-5 text-micro font-extrabold',
   sm: 'h-6 w-6 text-micro font-bold',
   md: 'h-7 w-7 text-label font-bold',
   lg: 'h-8.5 w-8.5 text-xs font-extrabold',

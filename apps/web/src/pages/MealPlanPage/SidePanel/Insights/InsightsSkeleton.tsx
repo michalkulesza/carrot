@@ -14,7 +14,7 @@ const InsightsSkeleton = () => (
       <div key={section} className="flex flex-col gap-2">
         <div className="h-3 w-24 rounded bg-control" />
         {[0, 1, 2, 3].map((row) => (
-          <div key={row} className="h-2.5 rounded-[5px] bg-bar-track" />
+          <div key={row} className="h-2.5 rounded-[5px] bg-row-active" />
         ))}
       </div>
     ))}

@@ -280,7 +280,7 @@ const AssignToMealPlanModal = ({
               <ModalTitle className="sr-only">
                 {t('mealPlan.addToMealPlan')}
               </ModalTitle>
-              <span aria-live="polite" className="text-base font-semibold">
+              <span aria-live="polite" className="text-body font-semibold">
                 {formatMonthYear(visibleMonth, i18n.language)}
               </span>
               <MonthNavButton

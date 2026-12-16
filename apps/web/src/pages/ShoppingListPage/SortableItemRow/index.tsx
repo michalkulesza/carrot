@@ -182,7 +182,7 @@ const ShoppingItemRow = ({
         transform: isDragging ? undefined : CSS.Translate.toString(transform),
         transition,
       }}
-      className={`group relative flex items-center gap-3 border-b border-divider -mx-3 px-3.5 py-3 last:border-b-0 hover:bg-surface-card md:py-2 ${
+      className={`group relative flex items-center gap-3 border-b border-line -mx-3 px-3.5 py-3 last:border-b-0 hover:bg-surface-card md:py-2 ${
         done ? 'opacity-75' : ''
       } ${isDragging ? 'opacity-0' : ''}`}
     >
@@ -229,7 +229,7 @@ const ShoppingItemRow = ({
             onChange={(event) => setDraft(event.target.value)}
             onBlur={handleEditEnd}
             onKeyDown={handleDraftKeyDown}
-            className={`w-full border-b border-action bg-transparent text-base md:text-body ${FIELD_FOCUS_RING}`}
+            className={`w-full border-b border-action bg-transparent text-input md:text-body ${FIELD_FOCUS_RING}`}
           />
         ) : (
           // The checkbox beside it does the same thing and is the keyboard and screen-reader
@@ -239,13 +239,13 @@ const ShoppingItemRow = ({
             tabIndex={-1}
             aria-hidden="true"
             onClick={locked ? undefined : onToggle}
-            className={`w-full text-left text-base md:text-body ${
-              done ? 'text-ink-placeholder line-through' : 'text-ink'
+            className={`w-full text-left text-body ${
+              done ? 'text-ink-tertiary line-through' : 'text-ink'
             }`}
           >
             {amount && (
               <b
-                className={`font-extrabold ${done ? 'text-ink-placeholder' : 'text-ink'}`}
+                className={`font-extrabold ${done ? 'text-ink-tertiary' : 'text-ink'}`}
               >
                 {amount}{' '}
               </b>
@@ -286,7 +286,7 @@ const ShoppingItemRow = ({
           />
           {sortable &&
             (locked ? (
-              <div className="flex h-7 w-7 items-center justify-center text-ink-placeholder">
+              <div className="flex h-7 w-7 items-center justify-center text-ink-tertiary">
                 <LockIcon />
               </div>
             ) : (
@@ -295,7 +295,7 @@ const ShoppingItemRow = ({
                 {...attributes}
                 {...listeners}
                 aria-label={`${t('recipes.dragToReorder')}: ${displayText}`}
-                className={`flex h-7 w-7 cursor-grab items-center justify-center rounded text-ink-placeholder transition-colors hover:text-ink-secondary active:cursor-grabbing motion-reduce:transition-none ${FOCUS_RING}`}
+                className={`flex h-7 w-7 cursor-grab items-center justify-center rounded text-ink-tertiary transition-colors hover:text-ink-secondary active:cursor-grabbing motion-reduce:transition-none ${FOCUS_RING}`}
               >
                 <GripIcon />
               </button>

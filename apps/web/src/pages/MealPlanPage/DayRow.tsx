@@ -107,7 +107,7 @@ const DayRow = ({
       onDragOver={handleDragOver}
       onDragLeave={handleDragLeave}
       onDrop={handleDrop}
-      className={`flex min-h-(--size-control) cursor-pointer items-center gap-2 rounded-2xl border-b border-divider py-2 pl-1.5 pr-3 transition-colors last:border-b-0 motion-reduce:transition-none ${rowTone(isSelected, isToday, isOver, isFlashing)}`}
+      className={`flex min-h-(--size-control) cursor-pointer items-center gap-2 rounded-2xl border-b border-line py-2 pl-1.5 pr-3 transition-colors last:border-b-0 motion-reduce:transition-none ${rowTone(isSelected, isToday, isOver, isFlashing)}`}
     >
       <div
         aria-current={isToday ? 'date' : undefined}
@@ -120,7 +120,7 @@ const DayRow = ({
         </span>
         {/* Today is a filled disc, not only a colour change, so it reads without colour. */}
         <span
-          className={`text-xl font-extrabold leading-tight ${
+          className={`text-title font-extrabold leading-tight ${
             isToday
               ? 'flex h-8 w-8 items-center justify-center rounded-full bg-action text-action-foreground'
               : 'text-ink'
@@ -131,7 +131,7 @@ const DayRow = ({
         {isToday && <span className="sr-only">{t('mealPlan.today')}</span>}
       </div>
       {entries.length === 0 ? (
-        <span className="min-w-0 flex-1 text-[13.5px] text-ink-tertiary">
+        <span className="min-w-0 flex-1 text-meta text-ink-tertiary">
           {t('mealPlan.free')}
         </span>
       ) : (

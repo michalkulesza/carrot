@@ -49,7 +49,7 @@ const BrandMark = () => (
         <path d="M5 4h11a3 3 0 0 1 3 3v13H8a3 3 0 0 1-3-3zM5 17a3 3 0 0 1 3-3h11" />
       </svg>
     </span>
-    <span className="text-[21px] font-extrabold tracking-title text-white">
+    <span className="text-title font-extrabold tracking-title text-white">
       carrot
     </span>
   </div>
@@ -143,7 +143,7 @@ const GetAppScreen = () => {
       <div className="absolute inset-x-3 bottom-[max(0.75rem,env(safe-area-inset-bottom))] flex flex-col gap-3.5 rounded-[30px] bg-[rgba(30,22,17,0.55)] px-5 pb-4.5 pt-5.5 shadow-[inset_0_0_0_1px_rgba(255,255,255,0.12)] backdrop-blur-[22px] backdrop-saturate-[1.4]">
         <h1
           id="get-app-title"
-          className="text-balance text-[30px] font-extrabold leading-[1.08] tracking-display"
+          className="text-balance text-display font-extrabold leading-[1.08] tracking-display"
         >
           {t('getApp.title')}
         </h1>
@@ -162,7 +162,7 @@ const GetAppScreen = () => {
             <span className="text-label opacity-70">
               {t('getApp.downloadOn')}
             </span>
-            <span className="text-base font-bold">App Store</span>
+            <span className="text-body font-bold">App Store</span>
           </span>
           <span className="sr-only">({t('a11y.opensInNewTab')})</span>
         </a>

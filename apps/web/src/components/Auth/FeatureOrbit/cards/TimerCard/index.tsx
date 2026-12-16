@@ -55,7 +55,7 @@ const TimerCard = () => {
           />
         </svg>
         <div className="flex flex-col gap-0.5">
-          <span className="text-2xl font-extrabold tabular-nums">
+          <span className="text-title font-extrabold tabular-nums">
             {formatClock(remaining)}
           </span>
           <span className="text-xs font-bold text-ink-tertiary">

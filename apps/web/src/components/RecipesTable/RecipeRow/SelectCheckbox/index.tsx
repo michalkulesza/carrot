@@ -42,7 +42,7 @@ const SelectCheckbox = ({
       className={`${BOX_CLASS} ${
         checked
           ? 'border-fill-strong bg-fill-strong text-fill-strong-ink'
-          : 'border-ink-placeholder bg-surface-raised hover:border-ink-secondary hover:bg-control'
+          : 'border-ink-tertiary bg-surface-raised hover:border-ink-secondary hover:bg-control'
       } ${className}`}
     >
       {checked && (

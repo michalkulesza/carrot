@@ -120,11 +120,11 @@ const HouseholdInviteCard = ({
 
   return (
     <section className="flex flex-col gap-2.5">
-      <h2 className="px-1 text-label-lg font-extrabold uppercase tracking-caps text-ink-tertiary">
+      <h2 className="px-1 text-label font-extrabold uppercase tracking-caps text-ink-tertiary">
         {t('settings.inviteSomeone')}
       </h2>
       <div className="flex flex-col gap-4 rounded-card border border-line bg-surface-raised p-5 shadow-segment">
-        <p className="text-meta-lg text-ink-secondary">
+        <p className="text-meta text-ink-secondary">
           {t('settings.inviteSomeoneDesc')}
         </p>
         <SegmentedControl
@@ -165,7 +165,7 @@ const HouseholdInviteCard = ({
               )}
             </div>
             {isAdmin && (
-              <p className="text-caption-lg text-ink-tertiary">
+              <p className="text-xs text-ink-tertiary">
                 {t('settings.regenerateHint')}
               </p>
             )}
@@ -194,7 +194,7 @@ const HouseholdInviteCard = ({
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') void handleSend()
                 }}
-                className={`h-10 min-w-0 flex-1 rounded-field border bg-surface-raised px-3 text-sm text-ink placeholder:text-ink-placeholder ${FIELD_FOCUS_RING} ${emailError ? 'border-danger' : 'border-input-border'}`}
+                className={`h-10 min-w-0 flex-1 rounded-field border bg-surface-raised px-3 text-input md:text-sm text-ink placeholder:text-ink-tertiary ${FIELD_FOCUS_RING} ${emailError ? 'border-danger' : 'border-input-border'}`}
               />
               <RowButton
                 tone="accent"

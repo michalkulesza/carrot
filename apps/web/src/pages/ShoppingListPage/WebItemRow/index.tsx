@@ -224,7 +224,7 @@ const WebItemRow = ({
             onChange={(event) => setDraft(event.target.value)}
             onBlur={finishEdit}
             onKeyDown={handleDraftKeyDown}
-            className={`min-w-0 flex-1 border-b border-action bg-transparent text-body text-ink ${FIELD_FOCUS_RING}`}
+            className={`min-w-0 flex-1 border-b border-action bg-transparent text-input md:text-body text-ink ${FIELD_FOCUS_RING}`}
           />
         </div>
       ) : (
@@ -246,7 +246,7 @@ const WebItemRow = ({
           {checkbox}
           <span
             className={`min-w-0 flex-1 text-body ${
-              done ? 'text-ink-placeholder line-through' : 'text-ink'
+              done ? 'text-ink-tertiary line-through' : 'text-ink'
             }`}
           >
             {amount && <b className="font-extrabold">{amount} </b>}

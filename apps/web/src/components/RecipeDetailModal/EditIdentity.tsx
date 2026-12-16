@@ -133,7 +133,7 @@ const EditIdentity = ({
           rows={2}
           placeholder={t('recipes.recipeNamePlaceholder')}
           aria-label={t('recipes.recipeNamePlaceholder')}
-          className={`resize-none rounded-xl border-[1.5px] border-input-border bg-surface-raised px-3 py-2.5 text-2xl font-extrabold leading-[1.2] text-ink ${FIELD_FOCUS_RING} lg:-mx-2.25 lg:rounded-field lg:border-transparent lg:bg-transparent lg:px-2 lg:py-1.5 lg:hover:bg-surface-card lg:focus:bg-surface-raised`}
+          className={`resize-none rounded-xl border-[1.5px] border-input-border bg-surface-raised px-3 py-2.5 text-title font-extrabold leading-[1.2] text-ink ${FIELD_FOCUS_RING} lg:-mx-2.25 lg:rounded-field lg:border-transparent lg:bg-transparent lg:px-2 lg:py-1.5 lg:hover:bg-surface-card lg:focus:bg-surface-raised`}
         />
         <TaxonomyRow taxonomy={taxonomy} onChange={onTaxonomyChange} />
       </div>

@@ -48,16 +48,16 @@ const HouseholdPage = () => {
       <div className="flex items-center gap-4 rounded-card border border-line bg-surface-raised p-5 shadow-segment">
         <span
           aria-hidden="true"
-          className="flex size-14 shrink-0 items-center justify-center rounded-2xl text-lg font-extrabold"
+          className="flex size-14 shrink-0 items-center justify-center rounded-2xl text-subtitle font-extrabold"
           style={colorTileStyle(household.color)}
         >
           {getInitials(household.name)}
         </span>
         <div className="min-w-0">
-          <p className="truncate text-lg font-extrabold tracking-snug">
+          <p className="truncate text-subtitle font-extrabold tracking-snug">
             {household.name}
           </p>
-          <p className="text-meta-lg text-ink-tertiary">
+          <p className="text-meta text-ink-tertiary">
             {getHouseholdSubline(
               household,
               household.id === activeHouseholdId,

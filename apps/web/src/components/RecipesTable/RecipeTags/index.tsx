@@ -8,7 +8,7 @@ interface RecipeTagsProps {
 }
 
 const CHIP_CLASS =
-  'shrink-0 whitespace-nowrap rounded-full bg-control px-2 py-0.75 text-[11.5px] font-semibold leading-snug text-ink-secondary'
+  'shrink-0 whitespace-nowrap rounded-full bg-control px-2 py-0.75 text-label font-semibold leading-snug text-ink-secondary'
 
 const RecipeTags = ({ taxonomy }: RecipeTagsProps) => {
   const { t } = useTranslation()

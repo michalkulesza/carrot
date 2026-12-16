@@ -5,9 +5,9 @@ const TONES = {
   instagram: 'bg-platform-instagram-bg text-platform-instagram-fg',
   tiktok: 'bg-platform-tiktok-bg text-platform-tiktok-fg',
   youtube: 'bg-platform-youtube-bg text-platform-youtube-fg',
-  web: 'bg-platform-website-bg text-platform-website-fg',
-  text: 'bg-platform-website-bg text-platform-website-fg',
-  image: 'bg-platform-website-bg text-platform-website-fg',
+  web: 'bg-aisle-dairy-bg text-aisle-dairy-fg',
+  text: 'bg-aisle-dairy-bg text-aisle-dairy-fg',
+  image: 'bg-aisle-dairy-bg text-aisle-dairy-fg',
 } as const
 
 interface SourceBadgeProps {

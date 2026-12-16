@@ -11,7 +11,7 @@ interface PopoverFooterProps {
   onAdd: () => void
 }
 
-const BUTTON = `flex h-10 cursor-pointer items-center gap-2 rounded-xl text-sm font-[650] transition-colors motion-reduce:transition-none ${FOCUS_RING}`
+const BUTTON = `flex h-10 cursor-pointer items-center gap-2 rounded-xl text-sm font-semibold transition-colors motion-reduce:transition-none ${FOCUS_RING}`
 
 const PopoverFooter = ({
   listName,
@@ -26,7 +26,7 @@ const PopoverFooter = ({
   return (
     <div className="mt-1.5 flex items-center justify-end gap-2">
       {listName && (
-        <span className="min-w-0 flex-1 truncate text-[12.5px] text-ink-tertiary">
+        <span className="min-w-0 flex-1 truncate text-xs text-ink-tertiary">
           {t('addToList.to')}{' '}
           <b className="text-ink-body">
             {t('addToList.listName', { name: listName })}

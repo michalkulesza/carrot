@@ -73,7 +73,7 @@ const IngredientRow = ({
           field: t('units.qtyLabel'),
           n: number,
         })}
-        className={`${CELL} px-1.5 text-center text-base font-extrabold lg:px-2.5 lg:text-body`}
+        className={`${CELL} px-1.5 text-center text-input font-extrabold lg:px-2.5 lg:text-body`}
       />
       <MenuSelect
         label={t('a11y.recipe.ingredientField', {
@@ -85,7 +85,7 @@ const IngredientRow = ({
         variant="bare"
         minMenuWidth={96}
         className={`${CELL} flex cursor-pointer items-center justify-between gap-0.5 px-1.5 text-left text-body font-bold transition-colors hover:bg-control motion-reduce:transition-none lg:px-2 lg:text-sm ${
-          parts.unit ? '' : 'text-ink-placeholder'
+          parts.unit ? '' : 'text-ink-tertiary'
         }`}
         onChange={(unit) => update('unit', unit)}
       />
@@ -98,7 +98,7 @@ const IngredientRow = ({
             field: t('recipes.ingredientPlaceholder'),
             n: number,
           })}
-          className={`${CELL} w-full px-2.5 text-base lg:px-3 lg:text-body`}
+          className={`${CELL} w-full px-2.5 text-input lg:px-3 lg:text-body`}
         />
         <div className="absolute top-1/2 right-2 -translate-y-1/2">
           <AnimatePresence initial={false}>
@@ -110,7 +110,7 @@ const IngredientRow = ({
         type="button"
         onClick={onRemove}
         aria-label={t('a11y.recipe.removeIngredient', { n: number })}
-        className={`flex h-11 w-8 items-center justify-center rounded-lg text-ink-placeholder hover:bg-danger-tint hover:text-danger-ink lg:h-8 ${FOCUS_RING}`}
+        className={`flex h-11 w-8 items-center justify-center rounded-lg text-ink-tertiary hover:bg-danger-tint hover:text-danger-ink lg:h-8 ${FOCUS_RING}`}
       >
         <CloseGlyph size={14} />
       </button>
@@ -143,7 +143,7 @@ const PasteArea = ({
           )
         }}
         aria-label={t('recipes.sectionIngredients')}
-        className={`min-h-90 w-full resize-none rounded-xl border border-input-border px-3.5 py-3 text-base leading-[1.65] text-ink ${FIELD_FOCUS_RING} lg:min-h-85 lg:resize-y lg:px-4 lg:py-3.5 lg:text-body lg:leading-[1.7]`}
+        className={`min-h-90 w-full resize-none rounded-xl border border-input-border px-3.5 py-3 text-input leading-[1.65] text-ink ${FIELD_FOCUS_RING} lg:min-h-85 lg:resize-y lg:px-4 lg:py-3.5 lg:text-body lg:leading-[1.7]`}
       />
       <span className="text-meta font-semibold text-ink-tertiary">
         {t('recipes.pasteTextHint')}

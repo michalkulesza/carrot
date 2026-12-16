@@ -51,7 +51,7 @@ const ShareRecipeDialogSurface = ({
       aria-labelledby={titleId}
     >
       <PopupSurface className="w-full max-w-sm rounded-xl bg-surface-raised p-5 shadow-xl">
-        <h2 id={titleId} className="text-lg font-semibold">
+        <h2 id={titleId} className="text-subtitle font-semibold">
           {t('publicShare.title')}
         </h2>
         <p className="mt-2 text-sm text-ink-secondary">
@@ -68,7 +68,7 @@ const ShareRecipeDialogSurface = ({
             value={shareUrl}
             aria-label={t('publicShare.link')}
             onFocus={(event) => event.currentTarget.select()}
-            className={`mt-3 w-full rounded border p-2 text-xs ${FIELD_FOCUS_RING}`}
+            className={`mt-3 w-full rounded border p-2 text-input md:text-xs ${FIELD_FOCUS_RING}`}
           />
         )}
         {shareExpiry && (

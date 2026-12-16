@@ -140,13 +140,13 @@ html {
   --accent-foreground: var(--color-action-foreground);
   --field-background: var(--color-surface-raised);
   --field-foreground: var(--color-ink);
-  --field-placeholder: var(--color-ink-placeholder);
+  --field-placeholder: var(--color-ink-tertiary);
   --field-border: var(--color-input-border);
   --field-border-width: 1px;
   --segment: var(--color-surface-raised);
   --segment-foreground: var(--color-ink);
   --border: var(--color-line);
-  --separator: var(--color-divider);
+  --separator: var(--color-line);
   --danger: var(--color-danger-ink);
   --success: var(--color-success-check);
   --backdrop: rgba(20, 15, 10, 0.4);
@@ -194,10 +194,8 @@ html {
   --color-ink-body: #d8d0c8;
   --color-ink-secondary: #a39a92;
   --color-ink-tertiary: #9a918a;
-  --color-ink-placeholder: #948b84;
   --color-ink-inverse: #1c1511;
 
-  --color-divider: rgba(255, 255, 255, 0.08);
   --color-line: rgba(255, 255, 255, 0.1);
   --color-line-strong: rgba(255, 255, 255, 0.16);
   --color-input-border: #7a716a;
@@ -221,9 +219,7 @@ html {
   --color-sidebar-to: #17120f;
   --color-sidebar-ink: #ede6df;
   --color-sidebar-icon: #9c928a;
-  --color-sidebar-border: rgba(255, 255, 255, 0.06);
   --color-sidebar-card: rgba(255, 255, 255, 0.06);
-  --color-sidebar-ring: #1d1814;
   --color-tonight: #2a221c;
   --color-tonight-ink: #f2ede7;
   --color-tonight-muted: #a39a92;
@@ -235,26 +231,18 @@ html {
   --color-panel-to: #1e1915;
   --color-overlay-hover: rgba(255, 255, 255, 0.06);
   --color-search-highlight: rgba(207, 101, 40, 0.22);
-  --color-search-field: #211b17;
   --color-search-skeleton: #2a231f;
   --color-search-skeleton-shine: #3a312b;
-  --color-menu-from: #2a2420;
-  --color-menu-to: #211c18;
   --color-menu-ink: #f2ede7;
-  --color-menu-muted: #a8a099;
-  --color-menu-hover: rgba(255, 255, 255, 0.08);
-  --color-menu-separator: rgba(255, 255, 255, 0.08);
   --color-menu-segment: rgba(255, 255, 255, 0.14);
   --color-menu-danger: #ff8a7a;
   --color-row-hover: rgba(207, 101, 40, 0.1);
-  --color-bar-track: rgba(255, 255, 255, 0.08);
   --color-row-active: rgba(255, 255, 255, 0.08);
   --color-row-active-ring: rgba(255, 255, 255, 0.4);
   --color-toggle-off: #7a716a;
   --color-scrollbar-thumb: rgba(255, 255, 255, 0.18);
   --color-scrollbar-thumb-hover: rgba(255, 255, 255, 0.32);
   --color-tonight-danger: #ff8a80;
-  --color-dialog-tile: rgba(255, 255, 255, 0.05);
   --color-dialog-tile-hover: rgba(255, 255, 255, 0.09);
   --color-fill-strong: #f2ede7;
   --color-fill-strong-ink: #1c1511;
@@ -289,7 +277,6 @@ html {
   --color-aisle-other-fg: #c4c2d0;
   --color-aisle-other-dot: #a09eae;
 
-  --color-source-url-title: #f3a673;
   --color-source-text-title: #7dd69a;
   --color-source-image-tile: rgba(124, 106, 224, 0.2);
   --color-source-image-title: #cfc6fa;
@@ -305,8 +292,6 @@ html {
   --color-platform-tiktok-fg: #e4e2ee;
   --color-platform-youtube-bg: rgba(229, 83, 75, 0.2);
   --color-platform-youtube-fg: #f5a0a0;
-  --color-platform-website-bg: rgba(74, 123, 224, 0.2);
-  --color-platform-website-fg: #9bb8f5;
 
   --elevation-auth-card: 0 30px 70px rgba(0, 0, 0, 0.55);
   --elevation-orbit-card: 0 18px 40px rgba(0, 0, 0, 0.45);
@@ -349,13 +334,13 @@ html {
   --accent-foreground: var(--color-action-foreground);
   --field-background: var(--color-surface-raised);
   --field-foreground: var(--color-ink);
-  --field-placeholder: var(--color-ink-placeholder);
+  --field-placeholder: var(--color-ink-tertiary);
   --field-border: var(--color-input-border);
   --field-border-width: 1px;
   --segment: #3a312b;
   --segment-foreground: var(--color-ink);
   --border: var(--color-line);
-  --separator: var(--color-divider);
+  --separator: var(--color-line);
   --danger: #e5534b;
   --success: var(--color-success-check);
   --backdrop: rgba(0, 0, 0, 0.55);
@@ -389,6 +374,10 @@ html {
   --font-sans:
     -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Helvetica Neue',
     system-ui, sans-serif;
+  --font-serif: ui-serif, Georgia, Cambria, 'Times New Roman', Times, serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+    'Courier New', monospace;
 
   --radius-card: 20px;
   --radius-control: 14px;
@@ -399,19 +388,39 @@ html {
   --radius-panel: 15px;
   --radius-hero: 22px;
 
-  --text-micro: 10px;
-  --text-label: 11px;
-  --text-label-lg: 11.5px;
-  --text-caption: 12px;
-  --text-caption-lg: 12.5px;
-  --text-meta: 13px;
-  --text-meta-lg: 13.5px;
-  --text-body-sm: 14px;
-  --text-body-sm-lg: 14.5px;
-  --text-body: 15px;
-  --text-subtitle: 17px;
-  --text-title: 22px;
-  --text-display: 28px;
+  /* Type scale in rem so it follows the browser's font-size setting. xs and sm are Tailwind's own
+     steps, restated here so the whole scale reads in one place. Every step names its line height:
+     1.5 for text, 1.2 and 1.1 for headings (also available as leading-heading / leading-display). */
+  --text-micro: 0.625rem;
+  --text-micro--line-height: 1.5;
+  --text-label: 0.6875rem;
+  --text-label--line-height: 1.5;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: calc(1 / 0.75);
+  --text-meta: 0.8125rem;
+  --text-meta--line-height: 1.5;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: calc(1.25 / 0.875);
+  --text-body: 0.9375rem;
+  --text-body--line-height: 1.5;
+  /* Editable fields: iOS Safari zooms the page when a focused field is under 16px, so every
+     input, textarea and select uses this below the md breakpoint (tests/fieldFontSize.test.cjs). */
+  --text-input: 1rem;
+  --text-input--line-height: 1.5;
+  --text-subtitle: 1.0625rem;
+  --text-subtitle--line-height: 1.5;
+  --text-title: 1.375rem;
+  --text-title--line-height: 1.2;
+  --text-display: 1.75rem;
+  --text-display--line-height: 1.1;
+  /* Cook mode reads from across the kitchen: step text and timer digits only. */
+  --text-cook: 2.25rem;
+  --text-cook--line-height: 1.25;
+  --text-cook-wide: 3.75rem;
+  --text-cook-wide--line-height: 1.1;
+
+  --leading-display: 1.1;
+  --leading-heading: 1.2;
 
   --tracking-caps: 0.08em;
   --tracking-brand: 0.28em;
@@ -442,10 +451,8 @@ html {
   --color-ink-body: #3a332e;
   --color-ink-secondary: #6b625b;
   --color-ink-tertiary: #6f665f;
-  --color-ink-placeholder: var(--color-ink-tertiary);
   --color-ink-inverse: #ffffff;
 
-  --color-divider: #e6dfd6;
   --color-line: #e8e2db;
   --color-line-strong: #d6cec5;
   /* Resting border of text inputs and checkboxes (>= 3:1 on page and raised); HeroUI already owns --color-field-border. */
@@ -471,9 +478,7 @@ html {
   --color-sidebar-to: #e3dfda;
   --color-sidebar-ink: #26201c;
   --color-sidebar-icon: #776e67;
-  --color-sidebar-border: rgba(28, 28, 30, 0.06);
   --color-sidebar-card: rgba(255, 255, 255, 0.6);
-  --color-sidebar-ring: #ffffff;
   --color-tonight: #1c1511;
   --color-tonight-ink: #f7f2ec;
   --color-tonight-muted: #b3a99f;
@@ -485,26 +490,18 @@ html {
   --color-panel-to: #ece9e5;
   --color-overlay-hover: rgba(28, 21, 17, 0.06);
   --color-search-highlight: rgba(207, 101, 40, 0.22);
-  --color-search-field: #ffffff;
   --color-search-skeleton: #e0d9d1;
   --color-search-skeleton-shine: #eee8e1;
-  --color-menu-from: #f4f2ef;
-  --color-menu-to: #ece9e5;
   --color-menu-ink: #26201c;
-  --color-menu-muted: #6f665f;
-  --color-menu-hover: rgba(28, 21, 17, 0.07);
-  --color-menu-separator: rgba(28, 28, 30, 0.08);
   --color-menu-segment: #ffffff;
   --color-menu-danger: #b3261e;
   --color-row-hover: #fff8f2;
-  --color-bar-track: #f1ece6;
   --color-row-active: #f1eeea;
   --color-row-active-ring: #1c1511;
   --color-toggle-off: #8f857c;
   --color-scrollbar-thumb: rgba(28, 21, 17, 0.2);
   --color-scrollbar-thumb-hover: rgba(28, 21, 17, 0.38);
   --color-tonight-danger: #ff8a80;
-  --color-dialog-tile: rgba(255, 255, 255, 0.7);
   --color-dialog-tile-hover: #ffffff;
   --color-fill-strong: #1c1511;
   --color-fill-strong-ink: #f7f2ec;
@@ -531,26 +528,6 @@ html {
 
   --color-step-highlight: oklch(0.97 0.05 85);
 
-  --color-aisle-produce-bg: #e5f4ea;
-  --color-aisle-produce-fg: #2f7a4a;
-  --color-aisle-produce-dot: #3f9b62;
-  --color-aisle-meat-bg: #fde8e8;
-  --color-aisle-meat-fg: #a83434;
-  --color-aisle-meat-dot: #d45454;
-  --color-aisle-dairy-bg: #e6eefd;
-  --color-aisle-dairy-fg: #2b5bc4;
-  --color-aisle-dairy-dot: #4a7be0;
-  --color-aisle-pantry-bg: #fef3dc;
-  --color-aisle-pantry-fg: #9a5508;
-  --color-aisle-pantry-dot: #f0a43a;
-  --color-aisle-frozen-bg: #e3f5f8;
-  --color-aisle-frozen-fg: #1b6b7b;
-  --color-aisle-frozen-dot: #3bafc4;
-  --color-aisle-other-bg: #f1eff5;
-  --color-aisle-other-fg: #4a4858;
-  --color-aisle-other-dot: #8c8a99;
-
-  --color-source-url-title: #7a3a12;
   --color-source-text-title: #1e5634;
   --color-source-image-tile: #eeeafe;
   --color-source-image-solid: #6a58d0;
@@ -560,15 +537,6 @@ html {
   --color-source-image-surface-hover: #f6f4fe;
   --color-source-image-border: #e4dff7;
   --color-source-image-border-strong: #c9c0f0;
-
-  --color-platform-instagram-bg: #fce7f1;
-  --color-platform-instagram-fg: #b4236a;
-  --color-platform-tiktok-bg: #e9e8ee;
-  --color-platform-tiktok-fg: #1f1d2b;
-  --color-platform-youtube-bg: #fde8e8;
-  --color-platform-youtube-fg: #c53030;
-  --color-platform-website-bg: #e6eefd;
-  --color-platform-website-fg: #2b5bc4;
 
   --animate-search-shimmer: search-shimmer 1.2s linear infinite;
   --animate-search-dot: search-dot 1s ease-in-out infinite;
@@ -605,6 +573,35 @@ html {
       transform: translateY(-2px);
     }
   }
+}
+
+/* Colours whose names are built from template strings (aisles.ts, importSources.ts). Tailwind only emits theme variables it sees used literally, so these are static; tests/dynamicTokens.test.cjs keeps the list honest. */
+@theme static {
+  --color-aisle-produce-bg: #e5f4ea;
+  --color-aisle-produce-fg: #2f7a4a;
+  --color-aisle-produce-dot: #3f9b62;
+  --color-aisle-meat-bg: #fde8e8;
+  --color-aisle-meat-fg: #a83434;
+  --color-aisle-meat-dot: #d45454;
+  --color-aisle-dairy-bg: #e6eefd;
+  --color-aisle-dairy-fg: #2b5bc4;
+  --color-aisle-dairy-dot: #4a7be0;
+  --color-aisle-pantry-bg: #fef3dc;
+  --color-aisle-pantry-fg: #9a5508;
+  --color-aisle-pantry-dot: #f0a43a;
+  --color-aisle-frozen-bg: #e3f5f8;
+  --color-aisle-frozen-fg: #1b6b7b;
+  --color-aisle-frozen-dot: #3bafc4;
+  --color-aisle-other-bg: #f1eff5;
+  --color-aisle-other-fg: #4a4858;
+  --color-aisle-other-dot: #8c8a99;
+
+  --color-platform-instagram-bg: #fce7f1;
+  --color-platform-instagram-fg: #b4236a;
+  --color-platform-tiktok-bg: #e9e8ee;
+  --color-platform-tiktok-fg: #1f1d2b;
+  --color-platform-youtube-bg: #fde8e8;
+  --color-platform-youtube-fg: #c53030;
 }
 
 /* Thin, rounded, themed scrollbars app-wide (no arrow buttons). */

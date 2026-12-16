@@ -94,7 +94,7 @@ const TimerSettingsSection = () => {
       </h2>
       <div className="rounded-xl border border-line bg-surface-raised p-4 flex flex-col gap-4">
         {timerList.length > 0 ? (
-          <ul className="flex flex-col divide-y divide-divider">
+          <ul className="flex flex-col divide-y divide-line">
             {timerList.map((timer) => (
               <TimerRow
                 key={timer.id}
@@ -110,7 +110,7 @@ const TimerSettingsSection = () => {
         )}
 
         {'wakeLock' in navigator && (
-          <div className="flex items-center justify-between gap-2 pt-3 border-t border-divider">
+          <div className="flex items-center justify-between gap-2 pt-3 border-t border-line">
             <div>
               <p className="text-sm font-medium">{t('timers.keepScreenOn')}</p>
               <p className="text-xs text-ink-tertiary">

@@ -19,7 +19,7 @@ const Stat = ({
     <span className="text-label font-bold uppercase tracking-caps text-ink-tertiary">
       {label}
     </span>
-    <span className="truncate text-xl font-extrabold tracking-title tabular-nums text-ink">
+    <span className="truncate text-subtitle font-extrabold tracking-title tabular-nums text-ink">
       {value ?? <EmptyDash />}
     </span>
   </div>

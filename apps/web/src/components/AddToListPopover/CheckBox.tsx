@@ -13,7 +13,7 @@ const CheckBox = ({ checked, mixed = false }: CheckBoxProps) => (
     className={`flex h-5 w-5 shrink-0 items-center justify-center rounded-md border-[1.6px] transition-colors motion-reduce:transition-none ${
       checked
         ? 'border-action bg-action text-action-foreground'
-        : 'border-ink-placeholder bg-surface-overlay'
+        : 'border-ink-tertiary bg-surface-overlay'
     }`}
   >
     {checked && (

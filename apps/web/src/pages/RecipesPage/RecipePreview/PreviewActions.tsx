@@ -10,7 +10,7 @@ interface PreviewActionsProps {
 }
 
 const BASE =
-  'flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-control text-sm font-[650] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action disabled:cursor-default motion-reduce:transition-none'
+  'flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-control text-sm font-semibold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action disabled:cursor-default motion-reduce:transition-none'
 const SECONDARY = `${BASE} border border-line bg-surface-raised text-ink hover:bg-control disabled:opacity-60 disabled:hover:bg-surface-raised`
 const PRIMARY = `${BASE} bg-action text-action-foreground hover:bg-action-hover`
 

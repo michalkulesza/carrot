@@ -58,7 +58,7 @@ const DayStrip = ({ days, locale, onSelectDay }: DayStripProps) => {
           )
         })}
       </div>
-      <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-[11.5px] text-ink-secondary">
+      <ul className="mt-2 flex flex-wrap gap-x-3 gap-y-1 text-label text-ink-secondary">
         {LEGEND.map((cell) => (
           <li key={cell} className="flex items-center gap-1.5">
             <span

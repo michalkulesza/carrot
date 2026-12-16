@@ -89,7 +89,7 @@ const ManageHouseholdModal = ({
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className={`px-3 py-1.5 text-sm rounded-lg border border-input-border ${FIELD_FOCUS_RING}`}
+                className={`px-3 py-1.5 text-input md:text-sm rounded-lg border border-input-border ${FIELD_FOCUS_RING}`}
               />
             </div>
 
@@ -119,7 +119,7 @@ const ManageHouseholdModal = ({
                 {t('settings.inviteCode')}
               </h3>
               <div className="flex items-center gap-2">
-                <span className="font-mono text-lg tracking-widest px-3 py-1.5 rounded-lg bg-control flex-1 text-center">
+                <span className="font-mono text-subtitle tracking-widest px-3 py-1.5 rounded-lg bg-control flex-1 text-center">
                   {inviteCode}
                 </span>
                 <Button
@@ -177,7 +177,7 @@ const ManageHouseholdModal = ({
                     inviteError ? 'manage-household-invite-error' : undefined
                   }
                   onChange={(e) => setInviteEmail(e.target.value)}
-                  className={`flex-1 px-3 py-1.5 text-sm rounded-lg border ${inviteError ? 'border-danger' : 'border-input-border'} ${FIELD_FOCUS_RING}`}
+                  className={`flex-1 px-3 py-1.5 text-input md:text-sm rounded-lg border ${inviteError ? 'border-danger' : 'border-input-border'} ${FIELD_FOCUS_RING}`}
                 />
                 <Button
                   size="sm"

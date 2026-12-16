@@ -242,7 +242,7 @@ const VerifyPage = () => {
           className={`rounded-md font-extrabold tabular-nums ${FOCUS_RING} ${
             canResend
               ? 'cursor-pointer text-action-ink hover:underline'
-              : 'cursor-default text-ink-placeholder'
+              : 'cursor-default text-ink-tertiary'
           }`}
         >
           {secondsLeft > 0

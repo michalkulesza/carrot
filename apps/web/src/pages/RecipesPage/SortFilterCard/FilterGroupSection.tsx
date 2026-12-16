@@ -36,7 +36,7 @@ const FilterGroupSection = ({
           const stateClass = isSelected
             ? 'cursor-pointer bg-fill-strong text-fill-strong-ink'
             : unavailable
-              ? 'cursor-default bg-control text-ink-placeholder opacity-60'
+              ? 'cursor-default bg-control text-ink-tertiary opacity-60'
               : 'cursor-pointer bg-control text-ink-body hover:bg-control-hover'
 
           return (

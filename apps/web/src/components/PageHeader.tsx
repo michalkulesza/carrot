@@ -54,7 +54,9 @@ const PageHeader = ({ title, action, searchSlot }: PageHeaderProps) => {
             would erase the heading). The button's ::after stretches over the title so the
             whole block still opens the switcher on tap. */}
         <div className="relative flex-1 min-w-0 text-left md:hidden">
-          <h1 className="text-xl font-bold leading-tight truncate">{title}</h1>
+          <h1 className="text-title font-bold leading-tight truncate">
+            {title}
+          </h1>
           <button
             type="button"
             aria-haspopup="dialog"
@@ -72,7 +74,7 @@ const PageHeader = ({ title, action, searchSlot }: PageHeaderProps) => {
             />
           </button>
         </div>
-        <h1 className="hidden md:block text-xl font-bold leading-tight truncate shrink-0">
+        <h1 className="hidden md:block text-title font-bold leading-tight truncate shrink-0">
           {title}
         </h1>
         {searchSlot && (

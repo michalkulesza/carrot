@@ -91,7 +91,7 @@ const RecipeRow = ({
       .slice(0, 2)
       .map((entry) => taxonomyLabel(t, entry.group, entry.slug)),
   ])
-  const favouriteClassName = `${ABOVE_HIT_AREA} flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action ${recipe.is_favourite ? 'text-action hover:text-action-hover' : 'text-ink-placeholder hover:bg-control hover:text-action focus-visible:text-action'}`
+  const favouriteClassName = `${ABOVE_HIT_AREA} flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action ${recipe.is_favourite ? 'text-action hover:text-action-hover' : 'text-ink-tertiary hover:bg-control hover:text-action focus-visible:text-action'}`
   const favouriteAriaLabel = recipe.is_favourite
     ? t('recipes.removeFromFavourites')
     : t('recipes.addToFavourites')
@@ -150,7 +150,7 @@ const RecipeRow = ({
             </button>
           </div>
           {compact ? (
-            <p className="mt-0.75 truncate text-[12.5px] text-ink-secondary">
+            <p className="mt-0.75 truncate text-xs text-ink-secondary">
               {subtitle}
             </p>
           ) : (
@@ -192,7 +192,7 @@ const RecipeRow = ({
           <div role="cell" className="tabular-nums text-ink-body">
             {recipe.servings ?? <EmptyDash />}
           </div>
-          <div role="cell" className="font-[650] tabular-nums text-ink">
+          <div role="cell" className="font-semibold tabular-nums text-ink">
             {recipe.kcal_per_serving ?? <EmptyDash />}
           </div>
           <div role="cell">

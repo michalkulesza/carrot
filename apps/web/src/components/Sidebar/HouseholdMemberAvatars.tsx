@@ -12,7 +12,7 @@ const MEMBER_COLORS = [
   'bg-member-b text-member-ink',
   'bg-member-c text-member-ink',
 ]
-const AVATAR_CLASS = 'border-2 border-sidebar-ring'
+const AVATAR_CLASS = 'border-2 border-surface-raised'
 
 const getMemberName = (member: MemberOut) => member.nickname ?? member.email
 

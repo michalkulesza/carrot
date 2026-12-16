@@ -244,7 +244,7 @@ const RecipeEditLayout = ({
   const status = dirty
     ? `● ${t('recipes.unsavedChanges')}`
     : t('recipes.noChangesYet')
-  const statusColor = dirty ? 'text-action-ink' : 'text-ink-placeholder'
+  const statusColor = dirty ? 'text-action-ink' : 'text-ink-tertiary'
   const errorBanner = error && (
     <p
       role="alert"
@@ -323,12 +323,12 @@ const RecipeEditLayout = ({
           type="button"
           onClick={() => !busy && onCancel()}
           aria-disabled={busy || undefined}
-          className="justify-self-start px-3 py-2.5 text-base font-bold text-ink-body aria-disabled:opacity-60"
+          className="justify-self-start px-3 py-2.5 text-body font-bold text-ink-body aria-disabled:opacity-60"
         >
           {t('common.cancel')}
         </button>
         <div className="flex flex-col items-center">
-          <div className="text-base font-extrabold">
+          <div className="text-body font-extrabold">
             <RecipeHeading>{t('recipes.editRecipe')}</RecipeHeading>
           </div>
           <span role="status" className={`text-xs font-bold ${statusColor}`}>
@@ -339,7 +339,7 @@ const RecipeEditLayout = ({
           type="button"
           onClick={() => canSave && onSave()}
           aria-disabled={!canSave || undefined}
-          className="justify-self-end px-3 py-2.5 text-base font-extrabold text-action-ink aria-disabled:text-ink-placeholder"
+          className="justify-self-end px-3 py-2.5 text-body font-extrabold text-action-ink aria-disabled:text-ink-tertiary"
         >
           {busy ? t('common.saving') : t('common.save')}
         </button>

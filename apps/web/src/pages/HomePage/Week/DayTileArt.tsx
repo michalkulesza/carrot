@@ -40,7 +40,7 @@ const DayTileArt = ({ entry }: DayTileArtProps) => {
     <span
       aria-hidden="true"
       data-initial={entryTitle(entry).charAt(0)}
-      className={`flex items-center justify-center bg-[repeating-linear-gradient(135deg,var(--color-control)_0_6px,var(--color-control-hover)_6px_12px)] text-4xl font-extrabold uppercase text-ink-secondary after:content-[attr(data-initial)] ${AREA}`}
+      className={`flex items-center justify-center bg-[repeating-linear-gradient(135deg,var(--color-control)_0_6px,var(--color-control-hover)_6px_12px)] text-display font-extrabold uppercase text-ink-secondary after:content-[attr(data-initial)] ${AREA}`}
     />
   )
 }

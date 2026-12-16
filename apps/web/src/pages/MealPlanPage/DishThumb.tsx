@@ -22,7 +22,7 @@ const DishThumb = ({ entry }: DishThumbProps) => {
   return (
     <span
       aria-hidden="true"
-      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-[repeating-linear-gradient(135deg,var(--color-control)_0_6px,var(--color-control-hover)_6px_12px)] text-base font-extrabold uppercase text-ink-secondary"
+      className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[11px] bg-[repeating-linear-gradient(135deg,var(--color-control)_0_6px,var(--color-control-hover)_6px_12px)] text-body font-extrabold uppercase text-ink-secondary"
     >
       {entryTitle(entry).charAt(0)}
     </span>

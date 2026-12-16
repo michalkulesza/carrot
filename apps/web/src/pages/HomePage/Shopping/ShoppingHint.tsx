@@ -34,7 +34,7 @@ const ShoppingHint = ({ entry, locale }: ShoppingHintProps) => {
   const close = useCallback(() => setAnchor(null), [])
 
   return (
-    <p className="text-caption-lg leading-snug text-ink-secondary">
+    <p className="text-xs leading-snug text-ink-secondary">
       <span title={text}>{text}</span>
       {' · '}
       <button

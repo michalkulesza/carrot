@@ -213,7 +213,7 @@ const RecipeHeroSection = ({
                 className={`mt-0.5 shrink-0 p-1 transition-colors ${
                   r.is_favourite
                     ? 'text-fat'
-                    : 'text-ink-placeholder hover:text-fat'
+                    : 'text-ink-tertiary hover:text-fat'
                 }`}
               >
                 <Star
@@ -227,12 +227,12 @@ const RecipeHeroSection = ({
               <EditLine
                 value={draft.title}
                 onChange={onTitleChange}
-                className="flex-1 text-2xl font-bold leading-snug"
+                className="flex-1 text-title font-bold leading-snug"
                 multiline
               />
             ) : r.source_url ? (
               <>
-                <h1 className="text-2xl font-bold leading-snug">
+                <h1 className="text-title font-bold leading-snug">
                   <a
                     href={r.source_url}
                     target="_blank"
@@ -250,7 +250,7 @@ const RecipeHeroSection = ({
                 <NewTabNotice id={newTabNoticeId} />
               </>
             ) : (
-              <h1 className="text-2xl font-bold leading-snug">{r.title}</h1>
+              <h1 className="text-title font-bold leading-snug">{r.title}</h1>
             )}
           </div>
           {tagRow}

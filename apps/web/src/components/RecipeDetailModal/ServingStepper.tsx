@@ -27,7 +27,7 @@ const ServingStepper = ({
           onClick={canDecrease ? onDecrease : undefined}
           aria-disabled={!canDecrease || undefined}
           aria-label={t('recipes.decreaseServings')}
-          className={`flex h-11 w-11 cursor-pointer items-center justify-center text-action-ink transition-colors hover:bg-control-hover aria-disabled:cursor-default aria-disabled:text-ink-placeholder aria-disabled:hover:bg-transparent ${FOCUS_RING}`}
+          className={`flex h-11 w-11 cursor-pointer items-center justify-center text-action-ink transition-colors hover:bg-control-hover aria-disabled:cursor-default aria-disabled:text-ink-tertiary aria-disabled:hover:bg-transparent ${FOCUS_RING}`}
         >
           <Minus size={20} aria-hidden="true" />
         </button>
@@ -35,7 +35,7 @@ const ServingStepper = ({
           role="status"
           aria-live="polite"
           aria-label={servingCountLabel}
-          className="min-w-11 text-center text-base font-semibold text-ink"
+          className="min-w-11 text-center text-body font-semibold text-ink"
         >
           {servings}
         </span>
@@ -44,7 +44,7 @@ const ServingStepper = ({
           onClick={canIncrease ? onIncrease : undefined}
           aria-disabled={!canIncrease || undefined}
           aria-label={t('recipes.increaseServings')}
-          className={`flex h-11 w-11 cursor-pointer items-center justify-center text-action-ink transition-colors hover:bg-control-hover aria-disabled:cursor-default aria-disabled:text-ink-placeholder aria-disabled:hover:bg-transparent ${FOCUS_RING}`}
+          className={`flex h-11 w-11 cursor-pointer items-center justify-center text-action-ink transition-colors hover:bg-control-hover aria-disabled:cursor-default aria-disabled:text-ink-tertiary aria-disabled:hover:bg-transparent ${FOCUS_RING}`}
         >
           <Plus size={20} aria-hidden="true" />
         </button>

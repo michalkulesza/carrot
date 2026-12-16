@@ -43,7 +43,7 @@ const ModalTextField = ({
           id={id}
           aria-invalid={error ? true : undefined}
           aria-describedby={describedByIds}
-          className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-sm text-ink placeholder:text-ink-placeholder ${FIELD_FOCUS_RING} disabled:opacity-60 ${error ? 'border-danger' : 'border-input-border'} ${trailing ? 'pr-16' : ''} ${className}`}
+          className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-input md:text-sm text-ink placeholder:text-ink-tertiary ${FIELD_FOCUS_RING} disabled:opacity-60 ${error ? 'border-danger' : 'border-input-border'} ${trailing ? 'pr-16' : ''} ${className}`}
           {...inputProps}
         />
         {trailing && <div className="absolute right-1.5 flex">{trailing}</div>}

@@ -105,7 +105,7 @@ const CategoriesPage = () => {
 
   return (
     <SubPageLayout title={t('settings.shoppingCategories')}>
-      <p className="text-meta-lg text-ink-secondary">
+      <p className="text-meta text-ink-secondary">
         {t('settingsPage.categories.intro')}
       </p>
       <SettingsCard as="ul">
@@ -126,11 +126,11 @@ const CategoriesPage = () => {
                 style={{ backgroundColor: AISLE_STYLES[category].dot }}
               />
               <span className="min-w-0 flex-1">
-                <span className="block text-body-sm-lg font-semibold text-ink">
+                <span className="block text-sm font-semibold text-ink">
                   {title}
                 </span>
                 {locked && (
-                  <span className="mt-0.5 block text-caption-lg text-ink-tertiary">
+                  <span className="mt-0.5 block text-xs text-ink-tertiary">
                     {t('settings.shoppingCategoryOtherDesc')}
                   </span>
                 )}

@@ -34,7 +34,7 @@ interface AddToListPopoverProps {
   onAdded?: () => void
 }
 
-const DIVIDER = <div className="h-px bg-divider" />
+const DIVIDER = <div className="h-px bg-line" />
 
 /**
  * "Add to shopping list" popover (design L1): pick the ingredients and servings, then add them to

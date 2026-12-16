@@ -92,7 +92,7 @@ const EditDeleteZone = ({
           ref={deleteRef}
           onClick={guard(onRequestDelete)}
           aria-disabled={busy || undefined}
-          className="flex h-(--size-control) w-full items-center justify-center gap-2 rounded-control bg-danger-tint text-base font-extrabold text-danger-ink aria-disabled:opacity-60 lg:h-auto lg:justify-start lg:rounded-none lg:bg-transparent lg:py-2 lg:text-sm"
+          className="flex h-(--size-control) w-full items-center justify-center gap-2 rounded-control bg-danger-tint text-body font-extrabold text-danger-ink aria-disabled:opacity-60 lg:h-auto lg:justify-start lg:rounded-none lg:bg-transparent lg:py-2 lg:text-sm"
         >
           <svg
             width="16"

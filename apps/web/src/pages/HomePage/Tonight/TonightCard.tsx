@@ -55,7 +55,7 @@ const TonightCard = ({ pick, todayIso, weekStartDay }: TonightCardProps) => {
           {kicker}
         </p>
         <h2
-          className="line-clamp-2 text-2xl font-bold leading-tight lg:text-display"
+          className="line-clamp-2 text-title font-bold leading-tight lg:text-display"
           title={title}
         >
           {title}

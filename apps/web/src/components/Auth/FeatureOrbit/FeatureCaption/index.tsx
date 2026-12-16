@@ -26,7 +26,7 @@ const FeatureCaption = ({
         <span className="text-xs font-extrabold tracking-caps text-action-ink">
           {position} / {total}
         </span>
-        <span className="text-2xl leading-[1.15] font-extrabold text-ink">
+        <span className="text-title leading-[1.15] font-extrabold text-ink">
           {t(`${active.translationPrefix}.title`)}
         </span>
         <span className="min-h-11 text-body leading-[1.45] font-semibold text-pretty text-ink-secondary">

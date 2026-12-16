@@ -10,7 +10,7 @@ export interface SourceStyle {
 export const SOURCE_STYLES: Record<ImportMode, SourceStyle> = {
   url: {
     tile: 'var(--color-action-tint)',
-    title: 'var(--color-source-url-title)',
+    title: 'var(--color-action-tint-ink)',
   },
   image: {
     tile: 'var(--color-source-image-tile)',
@@ -23,16 +23,17 @@ export const SOURCE_STYLES: Record<ImportMode, SourceStyle> = {
 }
 
 const platformColors = (token: string) => ({
-  bg: `var(--color-platform-${token}-bg)`,
-  fg: `var(--color-platform-${token}-fg)`,
+  bg: `var(--color-${token}-bg)`,
+  fg: `var(--color-${token}-fg)`,
 })
 
 export const PLATFORM_COLORS: Record<LinkPlatform, { bg: string; fg: string }> =
   {
-    Instagram: platformColors('instagram'),
-    TikTok: platformColors('tiktok'),
-    YouTube: platformColors('youtube'),
-    Website: platformColors('website'),
+    Instagram: platformColors('platform-instagram'),
+    TikTok: platformColors('platform-tiktok'),
+    YouTube: platformColors('platform-youtube'),
+    // Websites share the Dairy aisle's blue.
+    Website: platformColors('aisle-dairy'),
   }
 
 export const detectPlatform = (value: string): LinkPlatform | null => {

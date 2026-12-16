@@ -25,7 +25,7 @@ const PublicSidebar = () => {
         className={`mb-5 flex cursor-pointer items-center gap-2 rounded-lg px-1 ${FOCUS_RING}`}
       >
         <img src="/favicon.svg" alt="" className="h-7 w-7 rounded-lg" />
-        <span className="text-lg font-bold tracking-tight">Carrot</span>
+        <span className="text-subtitle font-bold tracking-tight">Carrot</span>
         {newTabHint}
       </Link>
       <nav

@@ -31,7 +31,7 @@ const RecipeIngredientsCard = ({
   return (
     <section className="flex flex-col gap-1.5 rounded-control border border-line px-4.5 pb-2.5 pt-4">
       <div className="flex items-baseline gap-2">
-        <h2 className="text-lg font-extrabold">
+        <h2 className="text-subtitle font-extrabold">
           {t('recipes.sectionIngredients')}
         </h2>
         <span className="text-sm font-semibold text-ink-tertiary">

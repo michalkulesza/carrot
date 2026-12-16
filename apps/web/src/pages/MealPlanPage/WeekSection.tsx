@@ -46,7 +46,7 @@ const WeekSection = ({
           {labelKey ? t(labelKey) : range}
         </h2>
         {labelKey && (
-          <span className="text-[12.5px] text-ink-secondary">{range}</span>
+          <span className="text-xs text-ink-secondary">{range}</span>
         )}
       </div>
       <ul>

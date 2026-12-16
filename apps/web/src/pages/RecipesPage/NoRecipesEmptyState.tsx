@@ -102,7 +102,9 @@ const NoRecipesEmptyState = ({
           </span>
         ))}
       </div>
-      <h2 className="text-xl font-bold text-ink">{t('recipes.empty.title')}</h2>
+      <h2 className="text-title font-bold text-ink">
+        {t('recipes.empty.title')}
+      </h2>
       <div className="flex flex-wrap items-center justify-center gap-2">
         <button
           type="button"

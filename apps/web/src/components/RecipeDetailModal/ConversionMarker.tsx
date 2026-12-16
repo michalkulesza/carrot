@@ -83,7 +83,7 @@ const ConversionMarker = ({
           aria-label={t('conversion.sheetLabel')}
           className="flex w-72 max-w-[calc(100vw-2rem)] flex-col gap-3 p-4 text-sm text-ink"
         >
-          <h3 className="text-base font-extrabold">{title}</h3>
+          <h3 className="text-body font-extrabold">{title}</h3>
           <div className="flex flex-col gap-0.5">
             <span className="text-xs font-bold uppercase tracking-wide text-ink-tertiary">
               {t('conversion.originalLabel')}

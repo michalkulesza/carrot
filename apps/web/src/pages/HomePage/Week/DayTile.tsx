@@ -78,7 +78,7 @@ const DayTile = ({
         <DayTileArt entry={entry} />{' '}
         <span
           title={name}
-          className={`truncate text-caption-lg font-bold ${
+          className={`truncate text-xs font-bold ${
             entry ? 'text-ink' : 'text-ink-secondary'
           }`}
         >

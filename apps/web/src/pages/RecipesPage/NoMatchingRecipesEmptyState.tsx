@@ -12,7 +12,7 @@ interface NoMatchingRecipesEmptyStateProps {
 }
 
 const BUTTON_CLASS =
-  'flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-thumb px-4 text-[14px] font-semibold cursor-pointer transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fill-strong'
+  'flex h-10 items-center justify-center gap-2 whitespace-nowrap rounded-thumb px-4 text-sm font-semibold cursor-pointer transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fill-strong'
 
 const NoMatchingRecipesEmptyState = ({
   activeFilterCount = 0,
@@ -44,7 +44,7 @@ const NoMatchingRecipesEmptyState = ({
 
   return (
     <div className="flex flex-col items-center justify-center py-20 px-4 text-center gap-5">
-      <h2 className="text-xl font-bold text-ink">
+      <h2 className="text-title font-bold text-ink">
         {t('recipes.noMatch.title', { count: activeFilterCount })}
       </h2>
       <div className="flex flex-wrap items-center justify-center gap-2">

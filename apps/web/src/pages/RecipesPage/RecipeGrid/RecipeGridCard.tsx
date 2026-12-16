@@ -81,7 +81,7 @@ const RecipeGridCard = ({
           <NetworkImage src={imageUrl} alt="" className={IMAGE_CLASS} />
         ) : (
           <div
-            className={`${IMAGE_CLASS} flex items-center justify-center bg-control text-4xl text-ink-placeholder`}
+            className={`${IMAGE_CLASS} flex items-center justify-center bg-control text-display text-ink-tertiary`}
             aria-hidden="true"
           >
             🍽
@@ -117,7 +117,7 @@ const RecipeGridCard = ({
         </button>
 
         {recipe.total_time_minutes != null && (
-          <span className="absolute bottom-2.5 left-2.5 flex items-center gap-1 rounded-full bg-white/90 px-2.25 py-1 text-xs font-[650] tabular-nums text-[#3A332E]">
+          <span className="absolute bottom-2.5 left-2.5 flex items-center gap-1 rounded-full bg-white/90 px-2.25 py-1 text-xs font-semibold tabular-nums text-[#3A332E]">
             <Clock size={12} aria-hidden="true" />
             {formatCookingTime(recipe.total_time_minutes, t)}
           </span>
@@ -142,7 +142,7 @@ const RecipeGridCard = ({
             data-recipe-primary=""
             aria-pressed={isSelecting ? isSelected : undefined}
             onClick={activate}
-            className={`min-w-0 flex-1 cursor-pointer text-left text-[15.5px] font-bold text-ink focus-visible:outline-none ${STRETCHED_HIT_AREA}`}
+            className={`min-w-0 flex-1 cursor-pointer text-left text-body font-bold text-ink focus-visible:outline-none ${STRETCHED_HIT_AREA}`}
           >
             <span className="block truncate">{recipe.title}</span>
           </button>
@@ -153,7 +153,7 @@ const RecipeGridCard = ({
             <RecipeTags taxonomy={recipe.taxonomy} />
           </div>
           {recipe.kcal_per_serving != null && (
-            <span className="shrink-0 text-[12.5px] text-ink-tertiary">
+            <span className="shrink-0 text-xs text-ink-tertiary">
               <b className="font-bold text-ink">{recipe.kcal_per_serving}</b>{' '}
               {t('recipes.kcalUnit')}
             </span>

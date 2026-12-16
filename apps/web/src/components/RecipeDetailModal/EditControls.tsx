@@ -8,7 +8,7 @@ export const GripIcon = ({ className = '' }: { className?: string }) => (
     viewBox="0 0 12 16"
     fill="currentColor"
     aria-hidden="true"
-    className={`shrink-0 text-ink-placeholder ${className}`}
+    className={`shrink-0 text-ink-tertiary ${className}`}
   >
     <circle cx="3" cy="3" r="1.5" />
     <circle cx="9" cy="3" r="1.5" />
@@ -65,7 +65,7 @@ export const SectionHeading = ({
   children?: ReactNode
 }) => (
   <div className="flex items-center gap-2 lg:gap-2.5">
-    <h2 className="text-xl font-extrabold lg:text-lg">{title}</h2>
+    <h2 className="text-title font-extrabold lg:text-subtitle">{title}</h2>
     <span className="flex-1 text-sm font-semibold text-ink-tertiary">
       {count}
     </span>

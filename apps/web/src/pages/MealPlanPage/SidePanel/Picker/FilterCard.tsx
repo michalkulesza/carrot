@@ -47,7 +47,7 @@ const FilterCard = ({
           />
         ))}
       </div>
-      <div className="mt-3 flex items-center justify-between border-t border-divider pt-3">
+      <div className="mt-3 flex items-center justify-between border-t border-line pt-3">
         <button
           type="button"
           onClick={browse.clearAll}

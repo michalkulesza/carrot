@@ -20,7 +20,7 @@ const PresenceBar = ({
   return (
     <div
       className={`flex items-center gap-1.5 ${
-        compact ? '' : 'border-b border-divider px-4 py-2 md:px-6'
+        compact ? '' : 'border-b border-line px-4 py-2 md:px-6'
       }`}
     >
       {otherUsers.map((user) => (

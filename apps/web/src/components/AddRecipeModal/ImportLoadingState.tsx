@@ -30,7 +30,10 @@ const ImportLoadingState = ({ mode }: ImportLoadingStateProps) => {
         className="h-11 w-11 animate-spin rounded-full border-4 border-surface-raised/80 motion-reduce:animate-none"
         style={{ borderTopColor: style.title }}
       />
-      <span className="text-xl font-extrabold" style={{ color: style.title }}>
+      <span
+        className="text-title font-extrabold"
+        style={{ color: style.title }}
+      >
         {t('importJobs.running')}
       </span>
     </div>

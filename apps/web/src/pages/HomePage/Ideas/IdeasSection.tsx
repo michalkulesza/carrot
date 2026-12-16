@@ -54,7 +54,7 @@ const IdeasSection = ({
         id={headingId}
         title={title}
         aside={
-          <p className="flex min-w-0 items-center gap-1 text-caption-lg text-ink-secondary">
+          <p className="flex min-w-0 items-center gap-1 text-xs text-ink-secondary">
             <SparkleIcon className="size-3.5 shrink-0 text-action-ink" />
             <span className="truncate">{t('webHome.ideas.caption')}</span>
           </p>

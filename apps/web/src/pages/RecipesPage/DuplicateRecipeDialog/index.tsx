@@ -137,14 +137,14 @@ const DuplicateRecipeDialog = ({
       aria-modal="true"
       aria-label={t('recipes.duplicateDialog.title')}
       onKeyDown={handleKeyDown}
-      className={`${position ? '' : 'invisible '}fixed z-anchored flex w-95 max-w-[calc(100vw-16px)] flex-col gap-3 rounded-popup bg-surface-overlay p-4 shadow-dialog ring-1 ring-divider motion-safe:animate-duplicate-dialog-in`}
+      className={`${position ? '' : 'invisible '}fixed z-anchored flex w-95 max-w-[calc(100vw-16px)] flex-col gap-3 rounded-popup bg-surface-overlay p-4 shadow-dialog ring-1 ring-line motion-safe:animate-duplicate-dialog-in`}
       style={anchoredStyle(position)}
     >
       <div className="flex flex-col">
-        <b className="text-[15.5px] text-ink">
+        <b className="text-body text-ink">
           {t('recipes.duplicateDialog.title')}
         </b>
-        <span className="text-[12.5px] text-ink-secondary">
+        <span className="text-xs text-ink-secondary">
           {t('recipes.duplicateDialog.subtitle')}
         </span>
       </div>
@@ -157,7 +157,7 @@ const DuplicateRecipeDialog = ({
           disabled={busy}
           aria-label={t('recipes.duplicateDialog.nameAria')}
           onChange={(e) => setName(e.target.value)}
-          className="h-11 rounded-xl border-none bg-surface-card px-3 text-body text-ink caret-action shadow-[inset_0_0_0_2px_var(--color-action)] outline-none selection:bg-action-tint disabled:opacity-60"
+          className="h-11 rounded-xl border-none bg-surface-card px-3 text-input md:text-body text-ink caret-action shadow-[inset_0_0_0_2px_var(--color-action)] outline-none selection:bg-action-tint disabled:opacity-60"
         />
       </label>
       {households.length > 1 && (

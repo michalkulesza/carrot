@@ -36,7 +36,7 @@ const AllergiesPage = ({
 
   return (
     <SubPageLayout title={t('settings.allergiesTitle')}>
-      <p className="rounded-2xl bg-allergen px-4 py-3 text-meta-lg leading-relaxed text-allergen-ink">
+      <p className="rounded-2xl bg-allergen px-4 py-3 text-meta leading-relaxed text-allergen-ink">
         {activeHousehold ? (
           <Trans
             i18nKey="settings.allergenNoticeHousehold"

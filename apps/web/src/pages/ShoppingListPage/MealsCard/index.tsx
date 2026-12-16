@@ -22,10 +22,10 @@ const MealsCard = ({
   return (
     <section className="flex flex-col gap-3 rounded-card border border-line bg-surface-raised p-4 shadow-grid-card">
       <div>
-        <h2 className="text-base font-bold text-ink">
+        <h2 className="text-body font-bold text-ink">
           {t('shoppingList.mealsTitle')}
         </h2>
-        <p className="mt-0.5 text-caption-lg text-ink-secondary">
+        <p className="mt-0.5 text-xs text-ink-secondary">
           {t('shoppingList.mealsHint')}
         </p>
       </div>

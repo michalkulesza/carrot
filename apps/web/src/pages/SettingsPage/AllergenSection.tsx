@@ -39,7 +39,7 @@ const AllergenSection = ({
     <div className="flex flex-col gap-4">
       <p className="text-xs text-ink-tertiary">{scopeLabel}</p>
 
-      <div className="flex flex-col divide-y divide-divider">
+      <div className="flex flex-col divide-y divide-line">
         <Disclosure>
           <Disclosure.Heading>
             <Disclosure.Trigger className="w-full flex items-center justify-between py-2 text-sm font-medium text-ink-body">

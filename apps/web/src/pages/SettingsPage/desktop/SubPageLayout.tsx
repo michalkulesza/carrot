@@ -17,7 +17,7 @@ const SubPageLayout = ({ title, children }: SubPageLayoutProps) => {
       <div className="flex flex-col gap-1.5">
         <Link
           to="/settings"
-          className="-ml-1.5 inline-flex w-fit cursor-pointer items-center gap-0.5 rounded-lg px-1.5 py-1 text-meta-lg font-bold text-action-ink transition-colors hover:bg-action-tint focus-visible:outline-2 focus-visible:outline-action motion-reduce:transition-none"
+          className="-ml-1.5 inline-flex w-fit cursor-pointer items-center gap-0.5 rounded-lg px-1.5 py-1 text-meta font-bold text-action-ink transition-colors hover:bg-action-tint focus-visible:outline-2 focus-visible:outline-action motion-reduce:transition-none"
         >
           <span className="rotate-180">
             <ContextMenuIcon path="M9 18l6-6-6-6" size={16} />

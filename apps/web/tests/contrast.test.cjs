@@ -34,7 +34,11 @@ const declarations = (bodies) => {
   return tokens
 }
 
-const light = declarations([...blocksFor(':root,'), ...blocksFor('@theme {')])
+const light = declarations([
+  ...blocksFor(':root,'),
+  ...blocksFor('@theme {'),
+  ...blocksFor('@theme static {'),
+])
 const dark = { ...light, ...declarations(blocksFor("[data-theme='dark'] {")) }
 const modes = { light, dark }
 
@@ -96,11 +100,12 @@ const INK_TOKENS = ['ink', 'ink-body', 'ink-secondary', 'ink-tertiary']
 // [foreground, background, minimum ratio]
 const PAIRS = [
   ...INK_TOKENS.flatMap((ink) => SURFACES.map((s) => [ink, s, TEXT])),
-  ['ink-placeholder', 'surface-page', TEXT],
-  ['ink-placeholder', 'surface-raised', TEXT],
   ['ink-secondary', 'control-hover', TEXT],
-  ['menu-muted', 'menu-from', TEXT],
-  ['menu-muted', 'menu-to', TEXT],
+  // Menu hints and shortcuts (ink-secondary) on the panel gradient.
+  ['ink-secondary', 'panel-from', TEXT],
+  ['ink-secondary', 'panel-to', TEXT],
+  ['ink-tertiary', 'panel-from', TEXT],
+  ['ink-tertiary', 'panel-to', TEXT],
   ['fat-ink', 'surface-raised', TEXT],
   ['protein-ink', 'surface-raised', TEXT],
   ['action-foreground', 'action', TEXT],
@@ -115,13 +120,28 @@ const PAIRS = [
   ['input-border', 'surface-page', NON_TEXT],
   ['input-border', 'surface-raised', NON_TEXT],
   ['input-border', 'surface-card', NON_TEXT],
-  ['input-border', 'search-field', NON_TEXT],
   // Field errors (text-danger resolves to danger-ink in light mode).
   ['danger-ink', 'surface-raised', TEXT],
   ['danger-ink', 'surface-page', TEXT],
   ['danger-ink', 'panel-to', TEXT],
   ['toggle-off', 'surface-raised', NON_TEXT],
   ['toggle-off', 'surface-page', NON_TEXT],
+  // Aisle chips and import-platform badges (colours built from template strings, see
+  // dynamicTokens.test.cjs; they only exist in light mode because of `@theme static`).
+  ...['produce', 'meat', 'dairy', 'pantry', 'frozen', 'other'].flatMap(
+    (aisle) => [
+      [`aisle-${aisle}-fg`, `aisle-${aisle}-bg`, TEXT],
+      // The aisle title also sits on the plain white card.
+      [`aisle-${aisle}-fg`, 'surface-raised', TEXT],
+      [`aisle-${aisle}-fg`, 'surface-page', TEXT],
+    ]
+  ),
+  ...['instagram', 'tiktok', 'youtube'].map((platform) => [
+    `platform-${platform}-fg`,
+    `platform-${platform}-bg`,
+    TEXT,
+  ]),
+  // Website links reuse the Dairy aisle pair (covered above).
 ]
 
 for (const [mode, tokens] of Object.entries(modes)) {
@@ -141,9 +161,9 @@ for (const [mode, tokens] of Object.entries(modes)) {
 test('placeholder resolves to a concrete colour in both modes', () => {
   for (const [mode, tokens] of Object.entries(modes)) {
     assert.match(
-      resolve(tokens, 'color-ink-placeholder'),
+      resolve(tokens, 'field-placeholder'),
       /^#[0-9a-f]{6}$/i,
-      `${mode}: ink-placeholder`
+      `${mode}: field-placeholder`
     )
   }
 })

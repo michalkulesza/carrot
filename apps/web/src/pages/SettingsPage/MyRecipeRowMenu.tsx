@@ -20,7 +20,7 @@ interface MyRecipeRowMenuProps {
 }
 
 const TRIGGER_CLASS =
-  'flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-base leading-none text-ink-tertiary transition-colors motion-reduce:transition-none hover:bg-control hover:text-ink-secondary focus-visible:bg-control focus-visible:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action aria-disabled:cursor-default aria-disabled:opacity-50'
+  'flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg text-body leading-none text-ink-tertiary transition-colors motion-reduce:transition-none hover:bg-control hover:text-ink-secondary focus-visible:bg-control focus-visible:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action aria-disabled:cursor-default aria-disabled:opacity-50'
 
 const MyRecipeRowMenu = ({
   busy,

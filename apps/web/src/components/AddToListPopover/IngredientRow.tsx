@@ -28,7 +28,7 @@ const IngredientRow = ({ row, checked, onToggle }: IngredientRowProps) => {
       </span>
       <span className="min-w-0 flex-1 text-sm text-ink">{row.name}</span>
       {row.inList !== null && (
-        <span className="whitespace-nowrap rounded-full bg-success-tint px-1.75 py-0.5 text-[11.5px] font-[650] text-success-ink">
+        <span className="whitespace-nowrap rounded-full bg-success-tint px-1.75 py-0.5 text-label font-semibold text-success-ink">
           {row.inList
             ? t('addToList.inListAmount', { amount: row.inList })
             : t('addToList.inList')}

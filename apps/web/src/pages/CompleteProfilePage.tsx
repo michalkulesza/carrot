@@ -122,7 +122,7 @@ const CompleteProfilePage = () => {
         </AuthSubmitButton>
       </form>
 
-      <p className="text-center text-xs font-semibold leading-normal text-ink-placeholder">
+      <p className="text-center text-xs font-semibold leading-normal text-ink-tertiary">
         <Trans
           i18nKey="onboarding.welcome.legal"
           components={{

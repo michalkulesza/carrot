@@ -54,7 +54,9 @@ const RecipeStepList = ({
         className={`flex flex-col gap-2 ${desktop ? 'px-0.5 pb-1 pt-3' : 'pt-1.5'}`}
       >
         <div className="flex items-baseline gap-2">
-          <h2 className={`font-extrabold ${desktop ? 'text-lg' : 'text-xl'}`}>
+          <h2
+            className={`font-extrabold ${desktop ? 'text-subtitle' : 'text-title'}`}
+          >
             {t('recipes.method')}
           </h2>
           <span className="text-sm font-semibold text-ink-tertiary">
@@ -100,7 +102,7 @@ const RecipeStepList = ({
                     desktop ? 'gap-4 px-4.5 py-4' : 'gap-3 p-3.5'
                   } ${
                     isDone
-                      ? 'border-divider bg-surface-card opacity-60'
+                      ? 'border-line bg-surface-card opacity-60'
                       : 'border-line bg-surface-raised'
                   }`}
                 >
@@ -119,7 +121,7 @@ const RecipeStepList = ({
                   </button>
                   <div className="flex flex-1 flex-col gap-2.5">
                     <span
-                      className={`text-base [text-wrap:pretty] ${
+                      className={`text-body [text-wrap:pretty] ${
                         desktop ? 'leading-[1.55]' : 'leading-[1.5]'
                       } ${isDone ? 'line-through' : ''}`}
                     >

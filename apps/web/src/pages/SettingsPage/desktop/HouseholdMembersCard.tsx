@@ -78,7 +78,7 @@ const HouseholdMembersCard = ({ householdId }: HouseholdMembersCardProps) => {
 
   return (
     <section className="flex flex-col gap-2.5">
-      <h2 className="px-1 text-label-lg font-extrabold uppercase tracking-caps text-ink-tertiary">
+      <h2 className="px-1 text-label font-extrabold uppercase tracking-caps text-ink-tertiary">
         {t('settings.members')}
       </h2>
       <SettingsCard as="ul">

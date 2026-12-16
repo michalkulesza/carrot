@@ -99,7 +99,7 @@ const IngredientChecklist = ({
           return (
             <li
               key={key}
-              className={`flex items-center border-b border-divider ${
+              className={`flex items-center border-b border-line ${
                 desktop ? 'gap-3 py-2' : 'min-h-(--size-control) gap-3.5'
               }`}
             >
@@ -131,9 +131,9 @@ const IngredientChecklist = ({
               </button>
               <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
                 <span
-                  className={`${desktop ? 'text-body' : 'text-base'} ${
+                  className={`${desktop ? 'text-body' : 'text-body'} ${
                     done && !shoppingMode
-                      ? 'text-ink-placeholder line-through'
+                      ? 'text-ink-tertiary line-through'
                       : 'text-ink'
                   }`}
                 >

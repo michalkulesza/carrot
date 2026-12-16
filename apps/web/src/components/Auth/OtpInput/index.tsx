@@ -165,7 +165,7 @@ const OtpInput = ({
             onKeyDown={(event) => handleKeyDown(index, event)}
             onPaste={(event) => handlePaste(index, event)}
             onFocus={(event) => event.target.select()}
-            className={`h-14.5 w-full min-w-0 rounded-xl border-[1.5px] p-0 text-center text-2xl font-extrabold text-ink transition-colors placeholder:text-ink-placeholder focus:border-action ${FIELD_FOCUS_RING} disabled:opacity-60 ${getBoxClasses(Boolean(value[index]), effectiveState)}`}
+            className={`h-14.5 w-full min-w-0 rounded-xl border-[1.5px] p-0 text-center text-title font-extrabold text-ink transition-colors placeholder:text-ink-tertiary focus:border-action ${FIELD_FOCUS_RING} disabled:opacity-60 ${getBoxClasses(Boolean(value[index]), effectiveState)}`}
           />
         ))}
       </div>

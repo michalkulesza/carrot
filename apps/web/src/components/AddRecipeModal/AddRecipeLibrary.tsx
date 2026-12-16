@@ -96,7 +96,7 @@ const AddRecipeLibrary = ({
               aria-label={t('recipes.searchPlaceholder')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className={`w-full rounded-lg bg-surface-raised ring-1 ring-inset ring-input-border py-1.5 pl-9 pr-3 text-sm ${FIELD_FOCUS_RING}`}
+              className={`w-full rounded-lg bg-surface-raised ring-1 ring-inset ring-input-border py-1.5 pl-9 pr-3 text-input md:text-sm ${FIELD_FOCUS_RING}`}
             />
           </div>
           <ul className="flex max-h-44 flex-col gap-0.5 overflow-y-auto">

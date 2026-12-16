@@ -83,7 +83,7 @@ const SearchPanel = ({
             </div>
           )}
           {matches.length > 0 && showAiSection && (
-            <div className="h-px bg-divider mx-2.5 my-1.5" />
+            <div className="h-px bg-line mx-2.5 my-1.5" />
           )}
           {showAiSection && (
             <CarrotAiSection isLoading={isAiLoading} recipeCount={recipeCount}>

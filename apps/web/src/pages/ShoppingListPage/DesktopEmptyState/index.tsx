@@ -22,7 +22,7 @@ const DesktopEmptyState = () => {
           <path d="M6 2 3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0" />
         </svg>
       </span>
-      <h2 className="text-xl font-extrabold text-ink">
+      <h2 className="text-title font-extrabold text-ink">
         {t('shoppingList.emptyTitle')}
       </h2>
       <p className="max-w-narrow text-sm text-ink-secondary">

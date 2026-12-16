@@ -56,7 +56,7 @@ const MoveHouseholdConfirmModal = ({
     <Modal isOpen={isOpen} onOpenChange={handleOpenChange}>
       <ModalContainer size="sm" className="!rounded-xl">
         <ModalDialog>
-          <ModalHeader className="text-base font-semibold">
+          <ModalHeader className="text-body font-semibold">
             <ModalTitle>
               {t('recipes.moveConfirmTitle', {
                 count: recipes.length,

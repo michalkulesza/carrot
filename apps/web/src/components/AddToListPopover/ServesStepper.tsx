@@ -8,7 +8,7 @@ interface ServesStepperProps {
 }
 
 const STEP =
-  'flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg font-bold text-ink transition-colors hover:bg-control-hover focus-visible:outline-2 focus-visible:outline-action aria-disabled:cursor-default aria-disabled:text-ink-placeholder aria-disabled:hover:bg-transparent motion-reduce:transition-none'
+  'flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg font-bold text-ink transition-colors hover:bg-control-hover focus-visible:outline-2 focus-visible:outline-action aria-disabled:cursor-default aria-disabled:text-ink-tertiary aria-disabled:hover:bg-transparent motion-reduce:transition-none'
 
 const ServesStepper = ({ servings, onChange }: ServesStepperProps) => {
   const { t } = useTranslation()

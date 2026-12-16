@@ -104,7 +104,7 @@ const CookMode = ({
         <header className="flex items-center gap-3">
           <h1
             id={titleId}
-            className="min-w-0 flex-1 truncate font-serif text-xl font-semibold tracking-tight sm:text-2xl"
+            className="min-w-0 flex-1 truncate font-serif text-subtitle font-semibold tracking-tight sm:text-title"
           >
             {recipe.title}
           </h1>
@@ -158,7 +158,7 @@ const CookMode = ({
             <p className="mb-5 text-sm font-semibold uppercase tracking-[0.18em] text-ink-secondary">
               {t('cookMode.stepTitle', { number: index + 1 })}
             </p>
-            <p className="max-w-3xl font-serif text-4xl leading-tight sm:text-6xl">
+            <p className="max-w-3xl font-serif text-cook leading-tight sm:text-cook-wide">
               {step.text}
             </p>
           </div>
@@ -182,7 +182,7 @@ const CookMode = ({
           >
             <ChevronLeft aria-hidden="true" />
           </button>
-          <p className="text-lg font-semibold">{stepProgress}</p>
+          <p className="text-subtitle font-semibold">{stepProgress}</p>
           <button
             type="button"
             aria-disabled={index === steps.length - 1 || undefined}

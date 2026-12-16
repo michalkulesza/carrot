@@ -43,7 +43,7 @@ const InsightsPanel = ({ householdName, onSelectDay }: InsightsPanelProps) => {
         <h2 className="text-subtitle font-bold text-ink">
           {t('mealPlan.panel.insightsTitle')}
         </h2>
-        <p className="text-[12.5px] text-ink-tertiary">
+        <p className="text-xs text-ink-tertiary">
           {t(`mealPlan.panel.insightsSub.${period}`, {
             household: householdName,
           })}

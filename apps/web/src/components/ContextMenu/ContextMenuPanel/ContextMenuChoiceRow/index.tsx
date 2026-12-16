@@ -8,9 +8,9 @@ interface ContextMenuChoiceRowProps {
 }
 
 const SEGMENT_CLASS =
-  'h-6 cursor-pointer rounded-[7px] px-2.25 text-xs font-[650] transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-action'
+  'h-6 cursor-pointer rounded-[7px] px-2.25 text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-action'
 const SEGMENT_ACTIVE = 'bg-menu-segment text-ink shadow-segment'
-const SEGMENT_IDLE = 'text-menu-muted hover:text-menu-ink'
+const SEGMENT_IDLE = 'text-ink-secondary hover:text-menu-ink'
 
 /** Row with a segmented control. Left/Right change the option; Up/Down leave the row. */
 const ContextMenuChoiceRow = ({ choice }: ContextMenuChoiceRowProps) => {
@@ -47,7 +47,10 @@ const ContextMenuChoiceRow = ({ choice }: ContextMenuChoiceRowProps) => {
       className="flex items-center gap-2.5 rounded-badge px-2.5 py-2"
     >
       {choice.iconPath && (
-        <ContextMenuIcon path={choice.iconPath} className="text-menu-muted" />
+        <ContextMenuIcon
+          path={choice.iconPath}
+          className="text-ink-secondary"
+        />
       )}
       <span className="min-w-0 flex-1 truncate text-sm font-medium text-menu-ink">
         {choice.label}
@@ -55,7 +58,7 @@ const ContextMenuChoiceRow = ({ choice }: ContextMenuChoiceRowProps) => {
       <div
         role="group"
         aria-label={choice.label}
-        className="flex shrink-0 gap-0.5 rounded-badge bg-menu-separator p-0.5"
+        className="flex shrink-0 gap-0.5 rounded-badge bg-overlay-hover p-0.5"
       >
         {options.map((option, index) => (
           <button

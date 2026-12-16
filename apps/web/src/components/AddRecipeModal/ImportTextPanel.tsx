@@ -53,7 +53,7 @@ const ImportTextPanel = ({
           placeholder={t('addRecipe.pasteTextPlaceholder')}
           aria-label={t('addRecipe.methodText')}
           data-refocus=""
-          className="h-65 w-full resize-none bg-surface-raised p-4 text-base leading-[1.55] text-ink outline-none placeholder:text-ink-placeholder sm:h-55"
+          className="h-65 w-full resize-none bg-surface-raised p-4 text-input leading-[1.55] text-ink outline-none placeholder:text-ink-tertiary sm:h-55"
         />
         <div className="flex items-center border-t border-control px-4 py-2">
           <span className="flex-1 text-meta font-semibold text-ink-tertiary">
@@ -63,7 +63,7 @@ const ImportTextPanel = ({
                 ? t('addRecipe.hintReady')
                 : t('addRecipe.hintMissing')}
           </span>
-          <span className="text-xs font-semibold text-ink-placeholder">
+          <span className="text-xs font-semibold text-ink-tertiary">
             {parsed.chars
               ? t('addRecipe.charCount', { count: parsed.chars })
               : ''}

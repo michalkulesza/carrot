@@ -48,7 +48,7 @@ const WeekStepper = ({
         })}
         className={`flex h-9 min-w-29 cursor-pointer flex-col items-center justify-center rounded-badge bg-surface-raised shadow-sm transition-colors hover:bg-surface-card motion-reduce:transition-none ${FOCUS_RING}`}
       >
-        <span className="text-[13.5px] font-bold leading-tight text-ink">
+        <span className="text-meta font-bold leading-tight text-ink">
           {range}
         </span>{' '}
         <span className="min-h-3.25 text-label leading-tight text-ink-tertiary">

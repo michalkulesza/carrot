@@ -27,12 +27,10 @@ const PopoverHeader = ({
         )}
       </span>
       <div className="flex min-w-0 flex-1 flex-col">
-        <b id="add-to-list-title" className="text-[15.5px] text-ink">
+        <b id="add-to-list-title" className="text-body text-ink">
           {t('addToList.title')}
         </b>
-        <span className="truncate text-[12.5px] text-ink-secondary">
-          {subtitle}
-        </span>
+        <span className="truncate text-xs text-ink-secondary">{subtitle}</span>
       </div>
       {servings !== null && (
         <ServesStepper servings={servings} onChange={onServingsChange} />

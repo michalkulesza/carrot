@@ -66,12 +66,12 @@ const SettingsRow = ({
       </span>
       <span className="min-w-0 flex-1">
         <span
-          className={`block truncate text-body-sm-lg font-semibold ${TITLE_CLASSES[tone]}`}
+          className={`block truncate text-sm font-semibold ${TITLE_CLASSES[tone]}`}
         >
           {title}
         </span>
         {sub && (
-          <span className="mt-0.5 block text-caption-lg leading-snug text-ink-tertiary">
+          <span className="mt-0.5 block text-xs leading-snug text-ink-tertiary">
             {sub}
           </span>
         )}
@@ -82,7 +82,7 @@ const SettingsRow = ({
         <ContextMenuIcon
           path={ICON_CHEVRON}
           size={16}
-          className="text-ink-placeholder"
+          className="text-ink-tertiary"
         />
       )}
     </>

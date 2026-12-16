@@ -48,7 +48,7 @@ const ImportCard = ({
       <div className="flex items-center gap-2.5">
         <SourceBadge job={job} />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-meta-lg font-bold text-ink" title={title}>
+          <p className="truncate text-meta font-bold text-ink" title={title}>
             {title}
           </p>
           <p

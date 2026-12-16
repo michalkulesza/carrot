@@ -30,7 +30,7 @@ const HouseholdSelect = ({
             color={household.color}
             size="xs"
             shape="square"
-            className="!h-5.5 !w-5.5 !rounded-[7px] !text-[9.5px]"
+            className="!h-5.5 !w-5.5 !rounded-[7px] !text-micro"
             decorative
           />
         ),

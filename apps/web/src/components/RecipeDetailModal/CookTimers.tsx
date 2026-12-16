@@ -66,7 +66,7 @@ const CookTimers = ({ recipe, step }: CookTimersProps) => {
                     : t('cookMode.timerPaused')
                   : t('a11y.recipe.readyToStart')}
             </span>
-            <span className="mt-1 block font-serif text-4xl tabular-nums">
+            <span className="mt-1 block font-serif text-cook tabular-nums">
               {timer
                 ? formatCountdown(remaining)
                 : formatDurationLabel(duration.seconds)}

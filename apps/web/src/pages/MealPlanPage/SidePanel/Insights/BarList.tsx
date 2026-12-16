@@ -20,13 +20,13 @@ const BarList = ({ items, fillClass }: BarListProps) => {
             <span className="truncate text-meta text-ink-body">
               {item.label}
             </span>
-            <span className="h-2.5 overflow-hidden rounded-[5px] bg-bar-track">
+            <span className="h-2.5 overflow-hidden rounded-[5px] bg-row-active">
               <span
                 className={`block h-full rounded-[5px] ${fillClass}`}
                 style={{ width: `${(item.count / max) * 100}%` }}
               />
             </span>
-            <span className="text-right text-[12.5px] font-bold text-ink">
+            <span className="text-right text-xs font-bold text-ink">
               {item.count}
             </span>
           </div>

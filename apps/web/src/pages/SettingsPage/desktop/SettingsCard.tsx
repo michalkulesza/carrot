@@ -14,7 +14,7 @@ const SettingsCard = ({
   as: Tag = 'div',
 }: SettingsCardProps) => (
   <Tag
-    className={`overflow-hidden rounded-card border border-line bg-surface-raised shadow-segment [&>*+*]:border-t [&>*+*]:border-divider ${className}`}
+    className={`overflow-hidden rounded-card border border-line bg-surface-raised shadow-segment [&>*+*]:border-t [&>*+*]:border-line ${className}`}
   >
     {children}
   </Tag>

@@ -24,7 +24,7 @@ const PeriodControl = ({ value, onChange }: PeriodControlProps) => {
             type="button"
             aria-pressed={active}
             onClick={() => onChange(period)}
-            className={`h-8 flex-1 rounded-lg text-[12.5px] font-bold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action ${
+            className={`h-8 flex-1 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action ${
               active
                 ? 'bg-menu-segment text-ink shadow-segment'
                 : 'text-ink-secondary hover:bg-control-hover hover:text-ink'

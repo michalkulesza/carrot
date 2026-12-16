@@ -71,7 +71,7 @@ const AddItemRow = ({ categories, onAdd }: AddItemRowProps) => {
                 : t('shoppingList.addItemShort')
             }
             aria-label={t('shoppingList.addItemShort')}
-            className="min-w-0 flex-1 bg-transparent text-base text-ink outline-none placeholder:text-ink-placeholder"
+            className="min-w-0 flex-1 bg-transparent text-input text-ink outline-none placeholder:text-ink-tertiary"
           />
         </div>
         <div className="hidden items-center gap-2.5 md:flex">
@@ -84,7 +84,7 @@ const AddItemRow = ({ categories, onAdd }: AddItemRowProps) => {
           className={`flex h-13 w-13 shrink-0 items-center justify-center rounded-full font-extrabold transition-all duration-150 md:h-10 md:w-auto md:gap-1.5 md:rounded-field md:pl-3 md:pr-4 md:text-sm ${
             trimmed
               ? 'bg-action text-action-foreground'
-              : 'bg-control text-ink-placeholder'
+              : 'bg-control text-ink-tertiary'
           }`}
         >
           <svg

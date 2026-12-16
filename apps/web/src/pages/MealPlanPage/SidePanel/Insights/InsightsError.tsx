@@ -16,7 +16,7 @@ const InsightsError = ({ onRetry }: InsightsErrorProps) => {
       <button
         type="button"
         onClick={onRetry}
-        className="cursor-pointer rounded-lg px-2.5 py-1 text-[12.5px] font-bold text-action-ink transition-colors hover:bg-control-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action motion-reduce:transition-none"
+        className="cursor-pointer rounded-lg px-2.5 py-1 text-xs font-bold text-action-ink transition-colors hover:bg-control-hover focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action motion-reduce:transition-none"
       >
         {t('mealPlan.panel.retry')}
       </button>

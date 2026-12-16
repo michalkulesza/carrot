@@ -43,7 +43,7 @@ const ShoppingItemPreview = ({ item }: { item: ShoppingListItem }) => {
         className="h-6 w-6 shrink-0 rounded-full border-2 bg-surface-raised md:h-5 md:w-5"
         style={{ borderColor: style.dot }}
       />
-      <span className="min-w-0 flex-1 truncate text-base text-ink md:text-body">
+      <span className="min-w-0 flex-1 truncate text-body text-ink">
         {amount && <b className="font-extrabold">{amount} </b>}
         {name}
       </span>

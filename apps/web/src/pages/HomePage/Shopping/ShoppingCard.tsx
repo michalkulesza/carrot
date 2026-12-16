@@ -77,10 +77,7 @@ const ShoppingCard = ({ week, locale }: ShoppingCardProps) => {
           <h3 className="truncate text-body font-bold text-ink">
             {t('webHome.shopping.title')}
           </h3>
-          <p
-            className="truncate text-caption-lg text-ink-secondary"
-            title={summary}
-          >
+          <p className="truncate text-xs text-ink-secondary" title={summary}>
             {summary}
           </p>
         </div>
@@ -101,7 +98,7 @@ const ShoppingCard = ({ week, locale }: ShoppingCardProps) => {
       </div>
       {hint && <ShoppingHint entry={hint} locale={locale} />}
       {!hint && allSet && (
-        <p className="text-caption-lg text-ink-secondary">
+        <p className="text-xs text-ink-secondary">
           {t('webHome.shopping.allSet')}
         </p>
       )}

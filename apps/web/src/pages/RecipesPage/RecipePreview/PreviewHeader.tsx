@@ -19,7 +19,7 @@ const PreviewHeader = ({ recipe }: PreviewHeaderProps) => {
 
   return (
     <div className="flex flex-col gap-1">
-      <h2 className="text-[30px] font-extrabold leading-[1.1] tracking-display text-ink">
+      <h2 className="text-display font-extrabold leading-[1.1] tracking-display text-ink">
         {recipe.title}
       </h2>
       {credit && <p className="text-sm text-ink-secondary">{credit}</p>}

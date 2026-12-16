@@ -38,7 +38,7 @@ const DeleteRecipeModal = ({
     <Modal isOpen={!!request} onOpenChange={handleOpenChange}>
       <ModalContainer size="sm" className="!rounded-xl">
         <ModalDialog>
-          <ModalHeader className="text-base font-semibold">
+          <ModalHeader className="text-body font-semibold">
             <ModalTitle>
               {current?.kind === 'bulk'
                 ? t('recipes.bulkDeleteConfirm', {

@@ -75,7 +75,7 @@ const RecipeSpecSheet = ({
   ]
   const macroTotal = macros.reduce((sum, macro) => sum + (macro.grams ?? 0), 0)
   const hasServings = recipe.servings !== null && recipe.servings > 0
-  const value = desktop ? 'text-body' : 'text-base'
+  const value = desktop ? 'text-body' : 'text-body'
 
   return (
     <div className="flex flex-col border-t border-line">

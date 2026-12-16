@@ -21,7 +21,7 @@ const AddRecipeHeader = ({
     <div className="flex items-start gap-3">
       {leading}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
-        <h2 className="text-title font-[750] leading-7 text-ink">{title}</h2>
+        <h2 className="text-title font-bold leading-7 text-ink">{title}</h2>
         {subtitle && <p className="text-sm text-ink-secondary">{subtitle}</p>}
       </div>
       <button

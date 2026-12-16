@@ -16,7 +16,7 @@ const SidebarLogo = ({ folded }: SidebarLogoProps) => (
     </span>
     <span
       aria-hidden={folded}
-      className={`text-xl font-extrabold tracking-tight text-sidebar-ink ${getFadeClass(folded)}`}
+      className={`text-title font-extrabold tracking-tight text-sidebar-ink ${getFadeClass(folded)}`}
     >
       carrot
     </span>

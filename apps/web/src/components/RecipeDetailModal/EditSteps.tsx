@@ -12,7 +12,7 @@ interface EditStepsProps {
   onRemove: (ci: number, si: number) => void
 }
 
-const REMOVE_BUTTON = `flex shrink-0 items-center justify-center rounded-lg text-ink-placeholder hover:bg-danger-tint hover:text-danger-ink ${FOCUS_RING}`
+const REMOVE_BUTTON = `flex shrink-0 items-center justify-center rounded-lg text-ink-tertiary hover:bg-danger-tint hover:text-danger-ink ${FOCUS_RING}`
 
 const StepCard = ({
   index,
@@ -34,7 +34,7 @@ const StepCard = ({
       rows={Math.max(2, Math.ceil(value.length / 34))}
       placeholder={t('recipes.stepPlaceholder')}
       aria-label={t('recipes.stepLabel', { n: number })}
-      className={`w-full resize-none rounded-lg border border-transparent bg-transparent px-1 py-0.5 text-base leading-normal text-ink hover:bg-surface-card focus:bg-surface-raised ${FIELD_FOCUS_RING} lg:-my-0.75 lg:flex-1 lg:px-2 lg:py-0.75 lg:text-body lg:leading-[1.55]`}
+      className={`w-full resize-none rounded-lg border border-transparent bg-transparent px-1 py-0.5 text-input leading-normal text-ink hover:bg-surface-card focus:bg-surface-raised ${FIELD_FOCUS_RING} lg:-my-0.75 lg:flex-1 lg:px-2 lg:py-0.75 lg:text-body lg:leading-[1.55]`}
     />
   )
   const badge = (

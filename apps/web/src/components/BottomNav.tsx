@@ -67,7 +67,7 @@ const AddRecipeButton = ({ onAddRecipe, label }: AddRecipeButtonProps) => (
   <div className="flex flex-col items-center flex-1 -mt-6 pb-2">
     <button
       onClick={onAddRecipe}
-      className="w-14 h-14 rounded-full bg-action text-action-foreground shadow-lg flex items-center justify-center text-2xl active:scale-95 transition-transform"
+      className="w-14 h-14 rounded-full bg-action text-action-foreground shadow-lg flex items-center justify-center text-title active:scale-95 transition-transform"
       aria-label={label}
     >
       <Plus aria-hidden="true" size={20} strokeWidth={2.5} />
@@ -89,7 +89,7 @@ const BottomNav = ({ onAddRecipe }: BottomNavProps) => {
   return (
     <nav
       aria-label={t('nav.mainNavigation')}
-      className="md:hidden fixed bottom-0 inset-x-0 z-nav bg-surface-raised/95 backdrop-blur-md border-t border-divider pb-[env(safe-area-inset-bottom)]"
+      className="md:hidden fixed bottom-0 inset-x-0 z-nav bg-surface-raised/95 backdrop-blur-md border-t border-line pb-[env(safe-area-inset-bottom)]"
     >
       <div className="flex h-[calc(var(--bottom-nav-height)-1px)] items-end max-w-lg mx-auto">
         {!gated && (

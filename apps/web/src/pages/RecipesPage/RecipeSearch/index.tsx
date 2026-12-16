@@ -174,7 +174,7 @@ const RecipeSearch = ({
         placeholder={t('search.placeholder')}
         autoComplete="off"
         spellCheck={false}
-        className={`w-full h-11 pl-10 pr-10 text-body text-ink rounded-panel bg-search-field shadow-search-field ${FIELD_FOCUS_RING} placeholder:text-body-sm placeholder:text-ink-placeholder`}
+        className={`w-full h-11 pl-10 pr-10 text-input md:text-body text-ink rounded-panel bg-surface-raised shadow-search-field ${FIELD_FOCUS_RING} placeholder:text-sm placeholder:text-ink-tertiary`}
       />
       {hasQuery && (
         <button

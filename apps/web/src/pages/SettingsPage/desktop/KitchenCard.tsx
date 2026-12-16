@@ -47,7 +47,7 @@ const KitchenCard = ({
           to="/settings/allergies"
           trailing={
             avoided > 0 ? (
-              <span className="shrink-0 rounded-full bg-allergen px-2.5 py-0.5 text-caption font-bold text-allergen-ink">
+              <span className="shrink-0 rounded-full bg-allergen px-2.5 py-0.5 text-xs font-bold text-allergen-ink">
                 {t('settings.avoidedCount', { count: avoided })}
               </span>
             ) : undefined

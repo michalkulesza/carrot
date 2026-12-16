@@ -114,7 +114,7 @@ const RecipeCard = ({
         <button
           type="button"
           onClick={onToggleFavourite}
-          className={`w-8 h-8 flex items-center justify-center rounded-lg transition-colors motion-reduce:transition-none cursor-pointer ${FOCUS_RING} ${recipe.is_favourite ? 'text-action' : 'text-ink-placeholder hover:text-action'}`}
+          className={`w-8 h-8 flex items-center justify-center rounded-lg transition-colors motion-reduce:transition-none cursor-pointer ${FOCUS_RING} ${recipe.is_favourite ? 'text-action' : 'text-ink-tertiary hover:text-action'}`}
           aria-label={favouriteLabel}
         >
           <Star

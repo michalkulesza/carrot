@@ -26,7 +26,7 @@ const CODE_BOX_IDLE_COLORS = {
   backgroundImage: 'none',
 }
 const CODE_LABEL_VALID_COLOR = { color: 'var(--color-action-foreground)' }
-const CODE_LABEL_IDLE_COLOR = { color: 'var(--color-ink-placeholder)' }
+const CODE_LABEL_IDLE_COLOR = { color: 'var(--color-ink-tertiary)' }
 // Two soft radial highlights floating independently over a flat orange base —
 // their positions are driven by CSS custom properties so GSAP can tween them.
 const FLUID_GRADIENT =
@@ -240,7 +240,9 @@ const HouseholdGate = ({ children }: { children: ReactNode }) => {
     <div className="flex items-center justify-center px-4 py-10 min-h-[calc(100vh-4rem)]">
       <div className="w-full max-w-sm flex flex-col gap-6 py-10">
         <div className="text-center">
-          <h1 className="text-xl font-semibold">{t('households.gateTitle')}</h1>
+          <h1 className="text-title font-semibold">
+            {t('households.gateTitle')}
+          </h1>
           <p className="text-sm text-ink-secondary mt-1">
             {t('households.gateSubtitle')}
           </p>
@@ -274,7 +276,7 @@ const HouseholdGate = ({ children }: { children: ReactNode }) => {
               aria-describedby={
                 joinError ? 'gate-invite-code-error' : undefined
               }
-              className={`flex-1 px-3 py-2 text-sm rounded-lg border border-input-border bg-surface-raised text-ink ${FIELD_FOCUS_RING} font-mono tracking-widest uppercase`}
+              className={`flex-1 px-3 py-2 text-input md:text-sm rounded-lg border border-input-border bg-surface-raised text-ink ${FIELD_FOCUS_RING} font-mono tracking-widest uppercase`}
             />
             <Button
               type="submit"

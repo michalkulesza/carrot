@@ -77,7 +77,7 @@ const AddRecipeLinkField = ({
         aria-label={t('addRecipe.recipeUrl')}
         aria-describedby={hintId}
         data-refocus=""
-        className="min-w-0 flex-1 bg-transparent text-body text-ink outline-none placeholder:text-ink-placeholder"
+        className="min-w-0 flex-1 bg-transparent text-input md:text-body text-ink outline-none placeholder:text-ink-tertiary"
       />
       <span id={hintId} className="sr-only">
         {t('a11y.library.pasteImportHint')}

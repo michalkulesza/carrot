@@ -26,7 +26,7 @@ const RouteMessage = ({
           aria-live="polite"
           className="w-full max-w-sm rounded-xl bg-surface-raised p-6 text-center shadow-xl"
         >
-          <h2 className="text-lg font-semibold">{t(title)}</h2>
+          <h2 className="text-subtitle font-semibold">{t(title)}</h2>
           <div className="mt-5 flex justify-center gap-3">
             {retry && (
               <button

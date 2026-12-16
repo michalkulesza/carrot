@@ -58,7 +58,7 @@ const PickerPanel = ({
           <h2 className="truncate text-subtitle font-bold text-ink">
             {t('mealPlan.addToDay', { day: dayLabel })}
           </h2>
-          <p className="text-[12.5px] text-ink-tertiary">
+          <p className="text-xs text-ink-tertiary">
             {t('mealPlan.panel.switchDayHint')}
           </p>
         </div>

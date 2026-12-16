@@ -23,7 +23,7 @@ const TonightEmpty = () => {
           <p className="text-xs font-extrabold uppercase tracking-widest text-action-ink">
             {t('tonight.kicker')}
           </p>
-          <h2 className="text-2xl font-bold leading-tight">
+          <h2 className="text-title font-bold leading-tight">
             {t('webHome.tonight.empty')}
           </h2>
         </div>

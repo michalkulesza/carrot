@@ -44,7 +44,7 @@ interface RecipeMetaBarProps {
   twoColumn?: boolean
 }
 
-const TEXT_SIZES = [14, 16, 17, 20, 22] as const
+const TEXT_SIZES = [14, 15, 17, 22, 28] as const
 
 const RecipeMetaBar = ({
   recipe,

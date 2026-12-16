@@ -60,7 +60,7 @@ const HouseholdsCard = () => {
             {t('settings.noHouseholds')}
           </p>
         ) : (
-          <ul className="[&>*+*]:border-t [&>*+*]:border-divider">
+          <ul className="[&>*+*]:border-t [&>*+*]:border-line">
             {households.map((household) => (
               <li key={household.id}>
                 <HouseholdRow

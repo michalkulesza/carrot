@@ -53,7 +53,7 @@ const HouseholdNameCard = ({ household }: HouseholdNameCardProps) => {
 
   return (
     <section className="flex flex-col gap-2.5">
-      <h2 className="px-1 text-label-lg font-extrabold uppercase tracking-caps text-ink-tertiary">
+      <h2 className="px-1 text-label font-extrabold uppercase tracking-caps text-ink-tertiary">
         {t('settingsPage.household.nameAndColour')}
       </h2>
       <div className="flex flex-col gap-4 rounded-card border border-line bg-surface-raised p-5 shadow-segment">
@@ -66,7 +66,7 @@ const HouseholdNameCard = ({ household }: HouseholdNameCardProps) => {
           onKeyDown={(e) => {
             if (e.key === 'Enter') void handleSave()
           }}
-          className={`h-10 rounded-field border border-input-border bg-surface-raised px-3 text-sm text-ink ${FIELD_FOCUS_RING}`}
+          className={`h-10 rounded-field border border-input-border bg-surface-raised px-3 text-input md:text-sm text-ink ${FIELD_FOCUS_RING}`}
         />
         <ColorSwatchPicker
           value={color}

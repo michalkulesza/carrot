@@ -144,7 +144,7 @@ const ImportPhotoPanel = ({
               type="button"
               data-refocus=""
               onClick={() => cameraInputRef.current?.click()}
-              className="flex h-37.5 flex-col items-center justify-center gap-2.5 rounded-popup bg-source-image-solid text-lg font-extrabold text-white cursor-pointer transition-[filter] motion-reduce:transition-none hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-source-image-solid"
+              className="flex h-37.5 flex-col items-center justify-center gap-2.5 rounded-popup bg-source-image-solid text-subtitle font-extrabold text-white cursor-pointer transition-[filter] motion-reduce:transition-none hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-source-image-solid"
             >
               <span className="flex h-14 w-14 items-center justify-center rounded-full bg-surface-raised/20">
                 <CameraIcon />
@@ -154,7 +154,7 @@ const ImportPhotoPanel = ({
             <button
               type="button"
               onClick={() => fileInputRef.current?.click()}
-              className="flex h-(--size-control) items-center justify-center rounded-control border-[1.5px] border-source-image-border-strong bg-source-image-surface text-base font-extrabold text-source-image-hint cursor-pointer transition-colors motion-reduce:transition-none hover:bg-source-image-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-source-image-solid"
+              className="flex h-(--size-control) items-center justify-center rounded-control border-[1.5px] border-source-image-border-strong bg-source-image-surface text-body font-extrabold text-source-image-hint cursor-pointer transition-colors motion-reduce:transition-none hover:bg-source-image-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-source-image-solid"
             >
               {t('addRecipe.chooseFile')}
             </button>

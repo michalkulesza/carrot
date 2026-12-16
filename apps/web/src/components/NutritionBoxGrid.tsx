@@ -34,7 +34,7 @@ const NutritionBoxEditable = ({
       onChange={(e) => onChangeValue(e.target.value)}
       placeholder="—"
       aria-label={item.accessibilityLabel}
-      className="w-full bg-transparent text-ink font-semibold text-base text-center focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+      className="w-full bg-transparent text-ink font-semibold text-input text-center focus:outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
     />
     <span className="mt-1 text-xs text-ink-secondary truncate max-w-full">
       {item.label}
@@ -61,7 +61,7 @@ const NutritionBoxDisplay = ({
     return (
       <div className="flex flex-col items-center justify-center rounded-field bg-control px-2 py-2 min-w-0">
         <span
-          className={`text-base font-semibold text-ink ${item.blurred ? 'blur-[4px] select-none' : ''}`}
+          className={`text-body font-semibold text-ink ${item.blurred ? 'blur-[4px] select-none' : ''}`}
         >
           {displayValue}
         </span>
@@ -82,7 +82,7 @@ const NutritionBoxDisplay = ({
       className={`w-full flex cursor-pointer flex-col items-center justify-center rounded-field bg-control px-2 py-2 min-w-0 hover:bg-control-hover transition-colors motion-reduce:transition-none ${FOCUS_RING}`}
     >
       <span
-        className={`text-base font-semibold text-ink ${item.blurred ? 'blur-[4px] select-none' : ''}`}
+        className={`text-body font-semibold text-ink ${item.blurred ? 'blur-[4px] select-none' : ''}`}
       >
         {displayValue}
       </span>

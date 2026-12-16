@@ -20,10 +20,10 @@ import { resolveStepAnchors } from '@carrot/shared/utils/stepAnchors'
 
 export const TEXT_SIZE_CLASSES = [
   'text-sm',
-  'text-base',
+  'text-body',
   'text-subtitle',
-  'text-xl',
-  'text-2xl',
+  'text-title',
+  'text-display',
 ] as const
 
 export const INTERNAL_COMPONENT_NAMES = new Set([

@@ -108,7 +108,7 @@ const CookIngredientRail = ({
               ) : (
                 <li
                   key={row.key}
-                  className="flex items-center truncate text-base text-ink"
+                  className="flex items-center truncate text-body text-ink"
                   style={{ height: RAIL_ROW_H }}
                 >
                   {row.conversion ? (

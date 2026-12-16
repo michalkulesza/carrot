@@ -45,7 +45,7 @@ const PopupSourceNotes = ({ notes, desktop }: PopupSourceNotesProps) => {
         ref={bodyRef}
         id={bodyId}
         className={`whitespace-pre-line break-words text-ink ${clampClass} ${
-          desktop ? 'text-sm' : 'text-base'
+          desktop ? 'text-sm' : 'text-body'
         }`}
       >
         {notes}

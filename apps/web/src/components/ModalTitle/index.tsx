@@ -6,7 +6,7 @@ interface ModalTitleProps {
   children: ReactNode
 }
 
-// HeroUI's heading adds `text-base font-medium text-foreground`. Existing dialog titles were
+// HeroUI's heading adds `text-body font-medium text-foreground`. Existing dialog titles were
 // plain text inside ModalHeader, so inherit instead and the look stays as it was. Set size,
 // weight and colour on a wrapping element; `className` is for layout (`truncate`, `min-w-0`).
 const INHERIT_LOOK =

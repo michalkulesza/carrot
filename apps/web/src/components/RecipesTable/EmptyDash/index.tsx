@@ -4,7 +4,7 @@ const EmptyDash = () => {
   const { t } = useTranslation()
 
   return (
-    <span className="text-ink-placeholder">
+    <span className="text-ink-tertiary">
       <span aria-hidden="true">—</span>
       <span className="sr-only">{t('a11y.library.notAvailable')}</span>
     </span>

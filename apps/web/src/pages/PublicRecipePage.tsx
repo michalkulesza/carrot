@@ -62,7 +62,7 @@ const PublicRecipePage = ({
     return (
       <div className="min-h-screen grid place-items-center p-6 text-center">
         <div>
-          <h1 className="text-3xl font-bold text-action-ink">Carrot</h1>
+          <h1 className="text-display font-bold text-action-ink">Carrot</h1>
           <p className="mt-3 text-ink-secondary">
             {t('publicShare.marketing')}
           </p>
@@ -129,7 +129,7 @@ const PublicRecipePage = ({
     </div>
   ) : undefined
   const publicHeader = !signedIn && (
-    <header className="sticky top-0 z-sticky flex items-center justify-between border-b border-divider bg-surface-raised px-5 py-4 md:px-8">
+    <header className="sticky top-0 z-sticky flex items-center justify-between border-b border-line bg-surface-raised px-5 py-4 md:px-8">
       <Link
         to="/marketing"
         target="_blank"
@@ -137,7 +137,7 @@ const PublicRecipePage = ({
         className={`flex items-center gap-2 rounded-lg ${FOCUS_RING}`}
       >
         <img src="/favicon.svg" alt="" className="h-7 w-7 rounded-lg" />
-        <span className="text-lg font-bold tracking-tight">Carrot</span>
+        <span className="text-subtitle font-bold tracking-tight">Carrot</span>
         <span className="sr-only"> ({t('a11y.opensInNewTab')})</span>
       </Link>
       <Link

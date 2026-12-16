@@ -22,10 +22,10 @@ import LinkedRecipeLink from './LinkedRecipeLink'
 
 const TEXT_SIZE_CLASSES = [
   'text-sm',
-  'text-base',
+  'text-body',
   'text-subtitle',
-  'text-xl',
-  'text-2xl',
+  'text-title',
+  'text-display',
 ] as const
 
 interface UnifiedIngredient {
@@ -136,7 +136,7 @@ const UnifiedIngredientList = ({
             type="button"
             onClick={onAddAllIngredients}
             disabled={allIngredientsAdded}
-            className="text-sm font-medium text-action-ink hover:underline cursor-pointer disabled:text-ink-placeholder disabled:no-underline disabled:cursor-default px-1 py-0.5"
+            className="text-sm font-medium text-action-ink hover:underline cursor-pointer disabled:text-ink-tertiary disabled:no-underline disabled:cursor-default px-1 py-0.5"
           >
             {allIngredientsAdded
               ? t('shoppingList.addedToList')

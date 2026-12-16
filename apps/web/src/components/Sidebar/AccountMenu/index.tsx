@@ -78,7 +78,7 @@ const AccountMenu = ({
         icon: (
           <span
             aria-hidden="true"
-            className="flex size-7 items-center justify-center rounded-lg bg-action text-[10.5px] font-extrabold text-action-foreground"
+            className="flex size-7 items-center justify-center rounded-lg bg-action text-micro font-extrabold text-action-foreground"
           >
             {getInitials(displayName)}
           </span>

@@ -68,7 +68,7 @@ const SearchLauncher = () => {
     <form
       role="search"
       onSubmit={handleSubmit}
-      className="group relative flex h-12.5 items-center gap-3 rounded-panel bg-search-field px-4 shadow-search-field transition-shadow duration-200 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-action hover:shadow-[inset_0_0_0_1px_var(--color-input-border),var(--elevation-grid-card)] motion-reduce:transition-none"
+      className="group relative flex h-12.5 items-center gap-3 rounded-panel bg-surface-raised px-4 shadow-search-field transition-shadow duration-200 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-action hover:shadow-[inset_0_0_0_1px_var(--color-input-border),var(--elevation-grid-card)] motion-reduce:transition-none"
     >
       <SparkleIcon className="size-5 shrink-0 text-action-ink" />
       <input
@@ -81,7 +81,7 @@ const SearchLauncher = () => {
         placeholder={t('webHome.search.placeholder')}
         autoComplete="off"
         enterKeyHint="search"
-        className="min-w-0 flex-1 bg-transparent text-body text-ink outline-none placeholder:text-ink-placeholder"
+        className="min-w-0 flex-1 bg-transparent text-input md:text-body text-ink outline-none placeholder:text-ink-tertiary"
       />
       <kbd
         aria-hidden="true"

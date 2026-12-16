@@ -29,7 +29,9 @@ const RecipesHeader = ({
   return (
     <header className="sticky top-0 z-sticky hidden h-18 shrink-0 items-center gap-4 border-b border-line bg-background/80 px-6 backdrop-blur-md md:flex md:rounded-t-xl">
       <div className="flex shrink-0 items-baseline gap-2">
-        <h1 className="text-xl font-bold leading-tight">{t('nav.recipes')}</h1>
+        <h1 className="text-title font-bold leading-tight">
+          {t('nav.recipes')}
+        </h1>
         <span className="text-sm font-semibold text-ink-tertiary">
           {totalCount}
         </span>
