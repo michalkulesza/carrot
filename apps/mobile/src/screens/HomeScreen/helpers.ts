@@ -5,6 +5,7 @@ import type { BrowsePreset } from '../BrowseScreen/helpers'
 import type { RecentActivity } from '../../storage/recentActivity'
 
 export const TONIGHT_ROW_THUMB = 44
+export const TONIGHT_ROW_GLYPH = 22
 export const SHELF_TILE_SIZE = 148
 export const SHELF_GAP = 12
 export const SHELF_LIMIT = 10
