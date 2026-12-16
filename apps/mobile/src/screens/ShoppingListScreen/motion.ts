@@ -14,6 +14,7 @@ export const CLEAR_MS = 450
 export const CLEAR_MUTATION_DELAY_MS = 490
 export const COMPLETED_GRACE_MS = 10_000
 export const FRESH_WINDOW_MS = 1600
+export const SWIPE_AUTO_CLOSE_MS = 4000
 export const STRIKE_MIN_MS = 150
 export const STRIKE_MAX_MS = 250
 export const STRIKE_MS_PER_PT = 0.75

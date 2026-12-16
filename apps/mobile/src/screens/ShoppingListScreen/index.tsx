@@ -38,7 +38,7 @@ import {
   type RowPhase,
   type ShoppingAisle,
 } from './helpers'
-import { FRESH_WINDOW_MS } from './motion'
+import { FRESH_WINDOW_MS, SWIPE_AUTO_CLOSE_MS } from './motion'
 import { styles } from './styles'
 import { useAisleCollapse } from './useAisleCollapse'
 import { useClearDone } from './useClearDone'
@@ -82,7 +82,7 @@ const ShoppingListScreen = () => {
   const addingCategoryRef = useRef<ShoppingCategory | null>(null)
   const toggleActionRef = useRef(new Map<string, number>())
 
-  const swipeCoordinator = useCreateSwipeRowCoordinator()
+  const swipeCoordinator = useCreateSwipeRowCoordinator(SWIPE_AUTO_CLOSE_MS)
   const { closeAll: closeSwipeRows } = swipeCoordinator
 
   useShoppingListHeader()

@@ -1,4 +1,4 @@
-import { useRef, useState, type FormEvent } from 'react'
+import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ShoppingCategory } from '@carrot/shared/types'
 import { useMediaQuery } from '../../../hooks/useMediaQuery'
@@ -14,6 +14,8 @@ const AddItemRow = ({ categories, onAdd }: AddItemRowProps) => {
   const { t, i18n } = useTranslation()
   const [text, setText] = useState('')
   const wide = useMediaQuery('(min-width: 768px)')
+  const isTouch = useMediaQuery('(pointer: coarse)')
+  const inputRef = useRef<HTMLInputElement>(null)
   const submittedRef = useRef(false)
   const [picked, setPicked] = useState<ShoppingCategory | null>(null)
   const trimmed = text.trim()
@@ -30,6 +32,13 @@ const AddItemRow = ({ categories, onAdd }: AddItemRowProps) => {
     onAdd(trimmed, category)
     setText('')
     setPicked(null)
+    // Close the on-screen keyboard on touch devices; with a mouse focus stays for the next item.
+    if (isTouch) inputRef.current?.blur()
+  }
+
+  // The submit button is disabled while empty, so the browser won't submit; Enter then just closes the keyboard.
+  const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
+    if (event.key === 'Enter' && !trimmed && isTouch) inputRef.current?.blur()
   }
 
   const renderChips = () =>
@@ -57,6 +66,7 @@ const AddItemRow = ({ categories, onAdd }: AddItemRowProps) => {
       <div className="flex items-center gap-2 md:contents">
         <div className="flex h-13 flex-1 items-center rounded-full bg-control px-4.5 ring-1 ring-inset ring-input-border md:h-auto md:bg-transparent md:p-0 md:ring-0">
           <input
+            ref={inputRef}
             type="text"
             data-shopping-add=""
             value={text}
@@ -65,6 +75,7 @@ const AddItemRow = ({ categories, onAdd }: AddItemRowProps) => {
               setText(event.target.value)
               if (!event.target.value.trim()) setPicked(null)
             }}
+            onKeyDown={handleKeyDown}
             placeholder={
               wide
                 ? t('shoppingList.addItemHint')

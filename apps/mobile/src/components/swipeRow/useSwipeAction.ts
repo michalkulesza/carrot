@@ -58,7 +58,7 @@ export const useSwipeAction = ({
 
   useEffect(() => coordinator.register(id, {
     close: () => {
-      if (openRef.current) swipeableRef.current?.close()
+      if (openRef.current && !actionRequestedRef.current) swipeableRef.current?.close()
     },
   }), [coordinator, id])
 
@@ -141,19 +141,24 @@ export const useSwipeAction = ({
     coordinator.notifyOpening(id)
   }, [coordinator, id])
 
-  const handleCloseStartDrag = useCallback(() => { swipeActiveRef.current = true }, [])
+  const handleCloseStartDrag = useCallback(() => {
+    swipeActiveRef.current = true
+    coordinator.notifyClosing(id)
+  }, [coordinator, id])
 
   const handleWillOpen = useCallback(() => {
     const wasOpen = openRef.current
     openRef.current = true
     open.value = true
+    coordinator.notifyOpened(id)
     if (!wasOpen && !armed.value) onReveal?.()
-  }, [open, armed, onReveal])
+  }, [coordinator, id, open, armed, onReveal])
 
   const handleWillClose = useCallback(() => {
     openRef.current = false
     open.value = false
-  }, [open])
+    coordinator.notifyClosing(id)
+  }, [coordinator, id, open])
 
   const handleClose = useCallback(() => { swipeActiveRef.current = false }, [])
 

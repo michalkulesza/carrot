@@ -10,10 +10,11 @@ interface ItemTextEditorProps {
   id: string
   initialText: string
   accessibilityLabel: string
+  onFocus: () => void
   onEnd: (id: string, initialText: string, nextText: string) => void
 }
 
-const ItemTextEditor = ({ id, initialText, accessibilityLabel, onEnd }: ItemTextEditorProps) => {
+const ItemTextEditor = ({ id, initialText, accessibilityLabel, onFocus, onEnd }: ItemTextEditorProps) => {
   const [value, setValue] = useState(initialText)
   const endedRef = useRef(false)
   const focus = useSharedValue(0)
@@ -26,7 +27,8 @@ const ItemTextEditor = ({ id, initialText, accessibilityLabel, onEnd }: ItemText
   const handleFocus = useCallback(() => {
     focus.value = withTiming(1, { duration: FOCUS_UNDERLINE_MS })
     tracker.onFocus(wrapRef)
-  }, [focus, tracker])
+    onFocus()
+  }, [focus, onFocus, tracker])
 
   const handleLayout = useCallback(() => tracker.onLayout(wrapRef), [tracker])
 
@@ -69,7 +71,6 @@ const ItemTextEditor = ({ id, initialText, accessibilityLabel, onEnd }: ItemText
         ref={inputRef}
         style={styles.editInput}
         value={value}
-        submitBehavior="blurAndSubmit"
         onChangeText={setValue}
         onFocus={handleFocus}
         onSubmitEditing={handleEnd}

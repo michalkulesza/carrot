@@ -49,7 +49,10 @@ const ShoppingItemRow = ({
 }: ShoppingItemRowProps) => {
   const { t } = useTranslation()
   const reduceMotion = useReducedMotion()
-  const { handleLayout, wrapperStyle, contentStyle } = useRowCollapse({ phase, ticked: completed && !editing })
+  const [editorFocused, setEditorFocused] = useState(false)
+  // A closing editor stays mounted until it blurs, so focus passes straight to the next input and the keyboard stays up.
+  const showEditor = editing || editorFocused
+  const { handleLayout, wrapperStyle, contentStyle } = useRowCollapse({ phase, ticked: completed && !showEditor })
   const { layout: strikeLayout, progress: strikeProgress, handleTextLayout } = useStrike({ completed, phase })
 
   const displayText = useMemo(() => displayItemText(text, t), [text, t])
@@ -57,7 +60,7 @@ const ShoppingItemRow = ({
   // Emptying the text deletes the row; stay blank while it collapses instead of flashing the saved text.
   const [blanked, setBlanked] = useState(false)
   const previousCollapsingRef = useRef(collapsing)
-  const locked = lockName !== undefined && !editing
+  const locked = lockName !== undefined && !showEditor
   const interactive = !locked
   const {
     swipeableRef,
@@ -86,7 +89,10 @@ const ShoppingItemRow = ({
 
   const handleToggle = useCallback(() => onToggle(id), [id, onToggle])
 
+  const handleEditorFocus = useCallback(() => setEditorFocused(true), [])
+
   const handleEditEnd = useCallback((itemId: string, initialText: string, nextText: string) => {
+    setEditorFocused(false)
     if (!nextText.trim()) setBlanked(true)
     onEditEnd(itemId, initialText, nextText)
   }, [onEditEnd])
@@ -149,11 +155,12 @@ const ShoppingItemRow = ({
                     disabled={locked}
                   />
                   <DraxHandle style={styles.textArea}>
-                    {editing ? (
+                    {showEditor ? (
                       <ItemTextEditor
                         id={id}
                         initialText={text}
                         accessibilityLabel={t('shoppingList.itemField')}
+                        onFocus={handleEditorFocus}
                         onEnd={handleEditEnd}
                       />
                     ) : (
