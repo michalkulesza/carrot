@@ -1,4 +1,5 @@
 import type { PresenceUser } from '@carrot/shared/types'
+import { colorTileStyle } from '../../../utils/readableColor'
 
 interface PresenceBarProps {
   users: PresenceUser[]
@@ -25,9 +26,11 @@ const PresenceBar = ({
       {otherUsers.map((user) => (
         <div
           key={user.user_id}
+          role="img"
+          aria-label={user.nickname}
           title={user.nickname}
-          className="w-6 h-6 rounded-full flex items-center justify-center text-label font-semibold text-white shrink-0"
-          style={{ backgroundColor: user.color }}
+          className="w-6 h-6 rounded-full flex items-center justify-center text-label font-semibold shrink-0"
+          style={colorTileStyle(user.color)}
         >
           {user.nickname.charAt(0).toUpperCase()}
         </div>

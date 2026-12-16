@@ -10,6 +10,7 @@ import { useTranslation } from 'react-i18next'
 import { useRecipePlannedDays } from '@carrot/shared/hooks/useRecipePlannedDays'
 import type { HouseholdOut, RecipeOut } from '@carrot/shared/types'
 import Modal from '../../../components/AnimatedModal'
+import ModalTitle from '../../../components/ModalTitle'
 import { countRecipesWithPlannedDays } from '../RecipeActions/helpers'
 import { useLookupGrace } from './useLookupGrace'
 
@@ -56,10 +57,12 @@ const MoveHouseholdConfirmModal = ({
       <ModalContainer size="sm" className="!rounded-xl">
         <ModalDialog>
           <ModalHeader className="text-base font-semibold">
-            {t('recipes.moveConfirmTitle', {
-              count: recipes.length,
-              household: target?.name ?? '',
-            })}
+            <ModalTitle>
+              {t('recipes.moveConfirmTitle', {
+                count: recipes.length,
+                household: target?.name ?? '',
+              })}
+            </ModalTitle>
           </ModalHeader>
           <ModalBody className="gap-2">
             <p className="text-sm text-ink-secondary">

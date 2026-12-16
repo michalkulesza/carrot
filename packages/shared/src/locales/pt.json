@@ -401,7 +401,66 @@
     "imageUnavailableFor": "Imagem indisponível para {{name}}",
     "alreadyPlanned": "Já planejado",
     "opensInNewTab": "abre em uma nova guia",
-    "accountMenu": "Menu da conta de {{name}}"
+    "accountMenu": "Menu da conta de {{name}}",
+    "account": {
+      "showPasswordLabel": "Mostrar senha",
+      "hidePasswordLabel": "Ocultar senha",
+      "copyFailed": "Não foi possível copiar. Copie manualmente.",
+      "codeNewEmail": "Código enviado para o novo endereço de e-mail",
+      "codeCurrentEmail": "Código enviado para o endereço de e-mail atual",
+      "householdNameMin": "Comprimento mínimo: {{min}} caracteres",
+      "codeResent": "Foi enviado um novo código para {{email}}.",
+      "pauseFeatureAnimation": "Pausar a animação das funcionalidades",
+      "colors": {
+        "6366f1": "Índigo",
+        "ec4899": "Rosa",
+        "14b8a6": "Verde-azulado",
+        "22c55e": "Verde",
+        "ef4444": "Vermelho",
+        "8b5cf6": "Roxo",
+        "06b6d4": "Ciano"
+      }
+    },
+    "library": {
+      "filterByTag": "Filtrar por {{tag}}",
+      "actionsFor": "Ações para {{title}}",
+      "planRecipe": "Planear {{title}}",
+      "macroGrams": "{{name}}: {{value}} g",
+      "notAvailable": "Indisponível",
+      "searchResults_one": "{{count}} resultado",
+      "searchResults_other": "{{count}} resultados",
+      "pasteImportHint": "Colar um link de receita compatível inicia a importação de imediato.",
+      "pasteImportStarted": "Link colado. Importando a receita."
+    },
+    "planning": {
+      "weekButton": "{{range}}: ir para esta semana",
+      "moveToDay": "Mover para o dia…",
+      "dishAdded": "{{title}} adicionado a {{day}}",
+      "dishMoved": "{{title}} movido para {{day}}",
+      "weekShown": "A mostrar {{range}}",
+      "moveUp": "Subir",
+      "moveDown": "Descer",
+      "reorderItem": "Arrastar para reordenar {{name}}",
+      "itemMoved": "{{name}} na posição {{position}} de {{total}}"
+    },
+    "recipe": {
+      "readyToStart": "Pronto para começar",
+      "startTimer": "Iniciar temporizador",
+      "stepDone": "Passo {{n}} concluído",
+      "ingredientField": "{{field}}, ingrediente {{n}}",
+      "removeIngredient": "Remover ingrediente {{n}}",
+      "removeStepN": "Remover passo {{n}}"
+    },
+    "dnd": {
+      "sortable": "ordenável",
+      "instructions": "Para pegar um item, pressione Espaço ou Enter. Durante o arrasto, use as setas para movê-lo. Pressione Espaço ou Enter novamente para soltá-lo, ou Esc para cancelar.",
+      "pickedUp": "{{name}} pego.",
+      "movedOver": "{{name}} está sobre {{target}}.",
+      "movedOverNothing": "{{name}} não está mais sobre uma área de destino.",
+      "dropped": "{{name}} foi solto sobre {{target}}.",
+      "droppedNothing": "{{name}} foi solto.",
+      "cancelled": "Arrasto cancelado. {{name}} voltou à posição original."
+    }
   },
   "nav": {
     "recipes": "Receitas",
@@ -415,7 +474,8 @@
     "newHousehold": "Nova casa",
     "addRecipe": "Adicionar",
     "helpFeedback": "Ajuda e feedback",
-    "mainNavigation": "Navegação principal"
+    "mainNavigation": "Navegação principal",
+    "sidebar": "Barra lateral"
   },
   "nextMeal": {
     "title": "Próxima refeição planejada",
@@ -936,7 +996,8 @@
       "empty": "Planeie algumas refeições e as suas estatísticas aparecerão aqui.",
       "loadError": "Não foi possível carregar as suas estatísticas.",
       "retry": "Tentar novamente"
-    }
+    },
+    "sidePanel": "Detalhes da semana"
   },
   "households": {
     "switchContext": "Trocar de casa",
@@ -1205,7 +1266,7 @@
     "emptyBody": "Adicione o que precisa para as refeições desta semana, escolha algo que compra com frequência ou escreva acima.",
     "loadFailed": "Não foi possível carregar a sua lista de compras.",
     "aisleEmpty": "Vazio",
-    "aisleToggle": "{{aisle}}, {{done}} de {{total}} no carrinho"
+    "sidePanel": "Refeições e sugestões"
   },
   "languages": {
     "en": "English",
@@ -1794,8 +1855,7 @@
     },
     "week": {
       "plan": "Planejar",
-      "free": "Livre",
-      "planDay": "Planejar {{day}}"
+      "free": "Livre"
     },
     "shopping": {
       "title": "Lista de compras",

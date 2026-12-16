@@ -9,7 +9,7 @@ interface SelectCheckboxProps {
 }
 
 const BOX_CLASS =
-  'flex h-5 w-5 shrink-0 cursor-pointer items-center justify-center rounded-md border-[1.5px] transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action'
+  'flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md border-[1.5px] transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action'
 
 // Keep Space/Enter from reaching the row's own key handler. Everything else (notably Escape, which the
 // bulk bar and preview listen for on window) must still bubble, or Escape does nothing while this has focus.
@@ -17,7 +17,7 @@ const stopActivationKeys = (e: React.KeyboardEvent) => {
   if (e.key === ' ' || e.key === 'Enter') e.stopPropagation()
 }
 
-// 20px checkbox from the M2 design: dark filled with a check when selected, outlined otherwise.
+// 24px checkbox (2.5.8) from the M2 design: dark filled with a check when selected, outlined otherwise.
 const SelectCheckbox = ({
   checked,
   title,

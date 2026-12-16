@@ -1,9 +1,10 @@
 import { AnimatePresence } from 'framer-motion'
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SaveComponent } from '@carrot/shared/types'
 import { isAllergenUnchecked } from '@carrot/shared/utils/allergenKeys'
 import { UNITS } from '../../api/client'
+import { FIELD_FOCUS_RING, FOCUS_RING } from '../../utils/focusRing'
 import {
   parseIngredient,
   serializeIngredient,
@@ -24,8 +25,7 @@ interface EditIngredientsProps {
   onReplaceAll: (ci: number, lines: string[]) => void
 }
 
-const CELL =
-  'h-11 min-w-0 rounded-[10px] border border-input-border bg-surface-raised text-ink outline-none focus:border-action focus:ring-[3px] focus:ring-action-tint lg:h-[38px] lg:rounded-lg'
+const CELL = `h-11 min-w-0 rounded-[10px] border border-input-border bg-surface-raised text-ink ${FIELD_FOCUS_RING} lg:h-[38px] lg:rounded-lg`
 
 const UNIT_OPTIONS: MenuSelectOption[] = [
   { id: '', label: '—' },
@@ -33,11 +33,13 @@ const UNIT_OPTIONS: MenuSelectOption[] = [
 ]
 
 const IngredientRow = ({
+  number,
   value,
   checking,
   onChange,
   onRemove,
 }: {
+  number: number
   value: string
   checking: boolean
   onChange: (value: string) => void
@@ -67,16 +69,22 @@ const IngredientRow = ({
         value={parts.qty}
         onChange={(event) => update('qty', event.target.value)}
         placeholder="—"
-        aria-label={t('units.qtyLabel')}
+        aria-label={t('a11y.recipe.ingredientField', {
+          field: t('units.qtyLabel'),
+          n: number,
+        })}
         className={`${CELL} px-1.5 text-center text-base font-extrabold lg:px-2.5 lg:text-[15px]`}
       />
       <MenuSelect
-        label={t('units.unitLabel')}
+        label={t('a11y.recipe.ingredientField', {
+          field: t('units.unitLabel'),
+          n: number,
+        })}
         value={parts.unit}
         options={UNIT_OPTIONS}
         variant="bare"
         minMenuWidth={96}
-        className={`${CELL} flex cursor-pointer items-center justify-between gap-0.5 px-1.5 text-left text-[15px] font-bold transition-colors hover:bg-control focus-visible:border-action focus-visible:ring-[3px] focus-visible:ring-action-tint motion-reduce:transition-none lg:px-2 lg:text-sm ${
+        className={`${CELL} flex cursor-pointer items-center justify-between gap-0.5 px-1.5 text-left text-[15px] font-bold transition-colors hover:bg-control motion-reduce:transition-none lg:px-2 lg:text-sm ${
           parts.unit ? '' : 'text-ink-placeholder'
         }`}
         onChange={(unit) => update('unit', unit)}
@@ -86,7 +94,10 @@ const IngredientRow = ({
           value={parts.name}
           onChange={(event) => update('name', event.target.value)}
           placeholder={t('recipes.ingredientPlaceholder')}
-          aria-label={t('recipes.ingredientPlaceholder')}
+          aria-label={t('a11y.recipe.ingredientField', {
+            field: t('recipes.ingredientPlaceholder'),
+            n: number,
+          })}
           className={`${CELL} w-full px-2.5 text-base lg:px-3 lg:text-[15px]`}
         />
         <div className="absolute top-1/2 right-2 -translate-y-1/2">
@@ -98,8 +109,8 @@ const IngredientRow = ({
       <button
         type="button"
         onClick={onRemove}
-        aria-label={t('common.remove')}
-        className="flex h-11 w-8 items-center justify-center rounded-lg text-ink-placeholder hover:bg-danger-tint hover:text-danger-ink lg:h-8"
+        aria-label={t('a11y.recipe.removeIngredient', { n: number })}
+        className={`flex h-11 w-8 items-center justify-center rounded-lg text-ink-placeholder hover:bg-danger-tint hover:text-danger-ink lg:h-8 ${FOCUS_RING}`}
       >
         <CloseGlyph size={14} />
       </button>
@@ -131,7 +142,8 @@ const PasteArea = ({
               .map((line) => serializeIngredient(parseIngredient(line)))
           )
         }}
-        className="min-h-[360px] w-full resize-none rounded-xl border border-input-border px-3.5 py-3 text-base leading-[1.65] text-ink outline-none focus:border-action focus:ring-[3px] focus:ring-action-tint lg:min-h-[340px] lg:resize-y lg:px-4 lg:py-3.5 lg:text-[15px] lg:leading-[1.7]"
+        aria-label={t('recipes.sectionIngredients')}
+        className={`min-h-[360px] w-full resize-none rounded-xl border border-input-border px-3.5 py-3 text-base leading-[1.65] text-ink ${FIELD_FOCUS_RING} lg:min-h-[340px] lg:resize-y lg:px-4 lg:py-3.5 lg:text-[15px] lg:leading-[1.7]`}
       />
       <span className="text-[13px] font-semibold text-ink-tertiary">
         {t('recipes.pasteTextHint')}
@@ -151,6 +163,7 @@ const EditIngredients = ({
   onReplaceAll,
 }: EditIngredientsProps) => {
   const { t } = useTranslation()
+  const addRef = useRef<HTMLButtonElement>(null)
 
   if (textMode) {
     return (
@@ -172,10 +185,16 @@ const EditIngredients = ({
             isAllergenUnchecked(component.ingredient_flags?.[index])
           }
           onChange={(value) => onChange(componentIndex, index, value)}
-          onRemove={() => onRemove(componentIndex, index)}
+          number={index + 1}
+          onRemove={() => {
+            // The row (and the focused button in it) is about to unmount.
+            addRef.current?.focus()
+            onRemove(componentIndex, index)
+          }}
         />
       ))}
       <AddRowButton
+        buttonRef={addRef}
         onClick={() => onAdd(componentIndex)}
         className="h-12 lg:ml-7 lg:mr-10 lg:h-10 lg:rounded-[10px]"
       >

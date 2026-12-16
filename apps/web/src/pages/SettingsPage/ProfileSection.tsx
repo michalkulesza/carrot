@@ -11,7 +11,10 @@ const ProfileSection = ({
 }: ProfileSectionProps) => {
   return (
     <div className="flex items-center gap-4">
-      <div className="w-12 h-12 rounded-full bg-control-hover flex items-center justify-center text-lg font-bold uppercase shrink-0">
+      <div
+        aria-hidden="true"
+        className="w-12 h-12 rounded-full bg-control-hover flex items-center justify-center text-lg font-bold uppercase shrink-0"
+      >
         {displayName[0] ?? '?'}
       </div>
       <div className="min-w-0">

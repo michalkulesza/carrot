@@ -25,6 +25,7 @@ import type { ImportMode } from './importSources'
 import { useFocusLibrary } from './useFocusLibrary'
 import type { AddRecipeFocus } from '../../routing/routeState'
 import Modal from '../AnimatedModal'
+import { announce } from '../LiveAnnouncer/announcer'
 
 interface AddRecipeModalProps {
   isOpen: boolean
@@ -210,6 +211,7 @@ const AddRecipeModal = ({
   const handleBack = () => handleModeChange('url')
 
   const handleLinkPasted = (value: string) => {
+    announce(t('a11y.library.pasteImportStarted'))
     setUrl(value)
     void enqueue('url', { url: value })
   }

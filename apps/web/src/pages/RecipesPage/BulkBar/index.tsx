@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import ContextMenuIcon from '../../../components/ContextMenu/ContextMenuIcon'
 import type { RecipeActions } from '../RecipeActions/useRecipeActions'
 import { shouldClearOnEscape } from './helpers'
+import { useDebouncedAnnounce } from '../useDebouncedAnnounce'
 import BulkBarButton from './BulkBarButton'
 import BulkMoveButton from './BulkMoveButton'
 
@@ -40,6 +41,12 @@ const BulkBar = ({ active, previewOpen, bulk }: BulkBarProps) => {
 
     return () => window.removeEventListener('keydown', handleKeyDown)
   }, [active, clear, previewOpen])
+
+  useDebouncedAnnounce(
+    active && bulk.count > 0
+      ? t('recipes.selectedCount', { count: bulk.count })
+      : null
+  )
 
   const disabled = bulk.busy || bulk.count === 0
 

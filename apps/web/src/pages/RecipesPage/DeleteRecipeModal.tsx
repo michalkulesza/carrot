@@ -9,6 +9,7 @@ import {
 } from '@heroui/react'
 import { useTranslation } from 'react-i18next'
 import Modal from '../../components/AnimatedModal'
+import ModalTitle from '../../components/ModalTitle'
 import type { DeleteRequest } from './RecipeActions/useDeleteRecipes'
 
 interface DeleteRecipeModalProps {
@@ -38,11 +39,13 @@ const DeleteRecipeModal = ({
       <ModalContainer size="sm" className="!rounded-xl">
         <ModalDialog>
           <ModalHeader className="text-base font-semibold">
-            {current?.kind === 'bulk'
-              ? t('recipes.bulkDeleteConfirm', {
-                  count: current.recipes.length,
-                })
-              : t('recipes.deleteTitle')}
+            <ModalTitle>
+              {current?.kind === 'bulk'
+                ? t('recipes.bulkDeleteConfirm', {
+                    count: current.recipes.length,
+                  })
+                : t('recipes.deleteTitle')}
+            </ModalTitle>
           </ModalHeader>
           <ModalBody>
             <p className="text-sm text-ink-secondary">

@@ -10,6 +10,8 @@ import AuthHeading from '../components/Auth/AuthHeading'
 import OtpInput from '../components/Auth/OtpInput'
 import AuthError from '../components/Auth/AuthError'
 import AuthSubmitButton from '../components/Auth/AuthSubmitButton'
+import { useAnnounce } from '../hooks/useAnnounce'
+import { FOCUS_RING } from '../utils/focusRing'
 import { isSafeReturnPath } from '../routing/routeState'
 
 const CODE_LENGTH = 6
@@ -35,6 +37,7 @@ const VerifyPage = () => {
     clearPendingSignup,
   } = useAuth()
   const { t } = useTranslation()
+  const announce = useAnnounce()
   const navigate = useNavigate()
   const routeState = useLocation().state as VerifyRouteState | null
   const fromLogin = routeState?.origin === 'login'
@@ -45,6 +48,7 @@ const VerifyPage = () => {
 
   const [code, setCode] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [codeError, setCodeError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [isVerified, setIsVerified] = useState(false)
   const [resendAvailableAt, setResendAvailableAt] = useState(() =>
@@ -78,6 +82,7 @@ const VerifyPage = () => {
 
   const handleCodeChange = useCallback((value: string) => {
     setError(null)
+    setCodeError(null)
     setCode(value)
   }, [])
 
@@ -86,6 +91,7 @@ const VerifyPage = () => {
 
     verifyInProgressRef.current = true
     setError(null)
+    setCodeError(null)
     setLoading(true)
 
     try {
@@ -100,11 +106,9 @@ const VerifyPage = () => {
       leavingRef.current = false
       const msg = err instanceof Error ? err.message : ''
       const rateLimit = getRateLimitMessage(err)
-      setError(
-        rateLimit
-          ? t(rateLimit.key, rateLimit.params)
-          : t(ERROR_KEYS[msg] ?? 'auth.invalidCode')
-      )
+      // A wrong, expired or exhausted code belongs to the code field; a rate limit is general.
+      if (rateLimit) setError(t(rateLimit.key, rateLimit.params))
+      else setCodeError(t(ERROR_KEYS[msg] ?? 'auth.invalidCode'))
       setCode('')
     } finally {
       setLoading(false)
@@ -133,6 +137,7 @@ const VerifyPage = () => {
 
     resendInProgressRef.current = true
     setError(null)
+    setCodeError(null)
     setResending(true)
 
     try {
@@ -140,6 +145,7 @@ const VerifyPage = () => {
       setCode('')
       setNow(Date.now())
       setResendAvailableAt(Date.now() + RESEND_COOLDOWN_MS)
+      announce(t('a11y.account.codeResent', { email: signupEmail }))
     } catch (err) {
       const rateLimit = getRateLimitMessage(err)
       setError(
@@ -153,7 +159,7 @@ const VerifyPage = () => {
       setResending(false)
       resendInProgressRef.current = false
     }
-  }, [signupEmail, secondsLeft, requestSignupCode, t])
+  }, [signupEmail, secondsLeft, requestSignupCode, announce, t])
 
   const handleChangeEmail = useCallback(() => {
     if (leavingRef.current) return
@@ -164,7 +170,7 @@ const VerifyPage = () => {
   }, [clearPendingSignup, entryPath, navigate])
 
   const canResend = secondsLeft === 0 && !resending
-  const otpState = isVerified ? 'verified' : error ? 'error' : 'default'
+  const otpState = isVerified ? 'verified' : 'default'
 
   let submitVariant: 'ready' | 'muted' | 'success' = 'muted'
   if (isVerified) submitVariant = 'success'
@@ -193,7 +199,7 @@ const VerifyPage = () => {
           <button
             type="button"
             onClick={handleChangeEmail}
-            className="font-extrabold text-action-ink"
+            className={`cursor-pointer rounded-md font-extrabold text-action-ink hover:underline ${FOCUS_RING}`}
           >
             {t('auth.useDifferentEmail')}
           </button>
@@ -207,6 +213,7 @@ const VerifyPage = () => {
           onSubmit={handleVerify}
           disabled={loading || isVerified}
           state={otpState}
+          error={codeError}
         />
 
         <AuthError message={error} />
@@ -222,9 +229,9 @@ const VerifyPage = () => {
           type="button"
           onClick={handleResend}
           aria-disabled={!canResend}
-          className={`font-extrabold tabular-nums ${
+          className={`rounded-md font-extrabold tabular-nums ${FOCUS_RING} ${
             canResend
-              ? 'text-action-ink'
+              ? 'cursor-pointer text-action-ink hover:underline'
               : 'cursor-default text-ink-placeholder'
           }`}
         >

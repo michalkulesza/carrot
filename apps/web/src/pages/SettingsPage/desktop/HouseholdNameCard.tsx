@@ -4,7 +4,8 @@ import { toast } from '@heroui/react'
 import type { HouseholdOut } from '@carrot/shared/types'
 import { updateHousehold } from '../../../api/client'
 import { useHousehold } from '../../../context/HouseholdContext'
-import { buildColorSwatchStyle, PRESET_COLORS } from '../helpers'
+import { FIELD_FOCUS_RING } from '../../../utils/focusRing'
+import ColorSwatchPicker from '../ColorSwatchPicker'
 import RowButton from './RowButton'
 
 const MAX_NAME_LENGTH = 100
@@ -65,26 +66,14 @@ const HouseholdNameCard = ({ household }: HouseholdNameCardProps) => {
           onKeyDown={(e) => {
             if (e.key === 'Enter') void handleSave()
           }}
-          className="h-10 rounded-field border border-input-border bg-surface-raised px-3 text-sm text-ink focus:outline-none focus:ring-2 focus:ring-action/30"
+          className={`h-10 rounded-field border border-input-border bg-surface-raised px-3 text-sm text-ink ${FIELD_FOCUS_RING}`}
         />
-        <div
-          role="radiogroup"
-          aria-label={t('settings.colorLabel')}
-          className="flex flex-wrap gap-2.5"
-        >
-          {PRESET_COLORS.map((candidate) => (
-            <button
-              key={candidate}
-              type="button"
-              role="radio"
-              aria-checked={candidate === color}
-              aria-label={candidate}
-              className="size-8 cursor-pointer rounded-full border-2 transition-transform hover:scale-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action motion-reduce:transition-none"
-              style={buildColorSwatchStyle(candidate, color)}
-              onClick={() => setColor(candidate)}
-            />
-          ))}
-        </div>
+        <ColorSwatchPicker
+          value={color}
+          onChange={setColor}
+          ariaLabel={t('settings.colorLabel')}
+          className="gap-2.5"
+        />
         <RowButton
           tone="accent"
           onClick={handleSave}

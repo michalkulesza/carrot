@@ -40,6 +40,7 @@ const HouseholdsSection = ({
               className="rounded-xl border border-line bg-surface-raised p-3 flex items-center gap-3"
             >
               <span
+                aria-hidden="true"
                 className="w-4 h-4 rounded-full shrink-0"
                 style={{ backgroundColor: h.color }}
               />
@@ -51,7 +52,12 @@ const HouseholdsSection = ({
                   </p>
                 )}
               </div>
-              <Button size="sm" variant="secondary" onPress={() => onManage(h)}>
+              <Button
+                size="sm"
+                variant="secondary"
+                onPress={() => onManage(h)}
+                aria-label={`${t('settings.manage')}: ${h.name}`}
+              >
                 {t('settings.manage')}
               </Button>
             </li>

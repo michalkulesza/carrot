@@ -11,11 +11,18 @@ import {
 } from '@heroui/react'
 import { changePassword, requestAccountCode } from '../../../api/client'
 import Modal from '../../../components/AnimatedModal'
+import ModalTitle from '../../../components/ModalTitle'
 import OtpInput from '../../../components/Auth/OtpInput'
 import PasswordStrength from '../../../components/Auth/PasswordStrength'
 import { useAuth } from '../../../context/AuthContext'
-import { accountErrorMessage } from './accountErrors'
-import ModalTextField from './ModalTextField'
+import {
+  accountFailure,
+  fieldErrorFor,
+  generalErrorFor,
+  type AccountErrorField,
+  type AccountFailure,
+} from './accountErrors'
+import ModalPasswordField from './ModalPasswordField'
 
 const CODE_LENGTH = 6
 const MIN_PASSWORD_LENGTH = 8
@@ -34,7 +41,7 @@ const ChangePasswordModal = ({ isOpen, onClose }: ChangePasswordModalProps) => {
   const [code, setCode] = useState('')
   const [codeSent, setCodeSent] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [failure, setFailure] = useState<AccountFailure | null>(null)
   const busyRef = useRef(false)
   const hasPassword = user?.has_password ?? false
   const mismatch = confirm.length > 0 && confirm !== next
@@ -51,7 +58,7 @@ const ChangePasswordModal = ({ isOpen, onClose }: ChangePasswordModalProps) => {
     setConfirm('')
     setCode('')
     setCodeSent(false)
-    setError(null)
+    setFailure(null)
   }, [isOpen])
 
   const run = useCallback(
@@ -60,11 +67,11 @@ const ChangePasswordModal = ({ isOpen, onClose }: ChangePasswordModalProps) => {
 
       busyRef.current = true
       setBusy(true)
-      setError(null)
+      setFailure(null)
       try {
         await action()
       } catch (e) {
-        setError(accountErrorMessage(e, t))
+        setFailure(accountFailure(e, t))
       } finally {
         busyRef.current = false
         setBusy(false)
@@ -106,15 +113,22 @@ const ChangePasswordModal = ({ isOpen, onClose }: ChangePasswordModalProps) => {
   )
 
   const showFields = hasPassword || codeSent
+  const visibleFields: AccountErrorField[] = []
+  if (hasPassword) visibleFields.push('currentPassword')
+  else if (codeSent) visibleFields.push('code')
+  if (showFields) visibleFields.push('newPassword')
+  const generalError = generalErrorFor(failure, visibleFields)
 
   return (
     <Modal isOpen={isOpen} onOpenChange={handleOpenChange}>
       <ModalContainer size="sm" className="!rounded-xl overflow-hidden">
         <ModalDialog>
           <ModalHeader>
-            {hasPassword
-              ? t('settingsPage.account.changePasswordTitle')
-              : t('settingsPage.account.setPasswordTitle')}
+            <ModalTitle>
+              {hasPassword
+                ? t('settingsPage.account.changePasswordTitle')
+                : t('settingsPage.account.setPasswordTitle')}
+            </ModalTitle>
           </ModalHeader>
           <ModalBody className="flex flex-col gap-4">
             {!hasPassword && !codeSent && (
@@ -126,61 +140,63 @@ const ChangePasswordModal = ({ isOpen, onClose }: ChangePasswordModalProps) => {
             )}
             {!hasPassword && codeSent && (
               <>
-                <p className="text-sm text-ink-secondary">
+                <p
+                  id="change-password-code-help"
+                  className="text-sm text-ink-secondary"
+                >
                   {t('settingsPage.account.codeSentTo', { email: user?.email })}
                 </p>
                 <OtpInput
                   value={code}
                   onChange={setCode}
                   disabled={busy}
-                  state={error ? 'error' : 'default'}
+                  describedBy="change-password-code-help"
+                  error={fieldErrorFor(failure, 'code')}
                 />
               </>
             )}
             {hasPassword && (
-              <ModalTextField
+              <ModalPasswordField
                 id="change-password-current"
-                type="password"
                 label={t('settingsPage.account.currentPassword')}
                 value={current}
                 autoComplete="current-password"
+                autoFocus
+                error={fieldErrorFor(failure, 'currentPassword')}
                 onChange={(e) => setCurrent(e.target.value)}
               />
             )}
             {showFields && (
               <>
                 <div className="flex flex-col gap-2">
-                  <ModalTextField
+                  <ModalPasswordField
                     id="change-password-new"
-                    type="password"
                     label={t('settingsPage.account.newPassword')}
                     value={next}
                     autoComplete="new-password"
+                    error={fieldErrorFor(failure, 'newPassword')}
                     onChange={(e) => setNext(e.target.value)}
                   />
                   <PasswordStrength password={next} />
                 </div>
-                <ModalTextField
+                <ModalPasswordField
                   id="change-password-confirm"
-                  type="password"
                   label={t('settingsPage.account.confirmPassword')}
                   value={confirm}
                   autoComplete="new-password"
+                  error={
+                    mismatch ? t('settingsPage.account.passwordMismatch') : null
+                  }
                   onChange={(e) => setConfirm(e.target.value)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' && canSave) void handleSave()
                   }}
                 />
-                {mismatch && (
-                  <p className="text-sm text-danger-ink" role="alert">
-                    {t('settingsPage.account.passwordMismatch')}
-                  </p>
-                )}
               </>
             )}
-            {error && (
+            {generalError && (
               <p className="text-sm text-danger-ink" role="alert">
-                {error}
+                {generalError}
               </p>
             )}
           </ModalBody>
@@ -192,7 +208,8 @@ const ChangePasswordModal = ({ isOpen, onClose }: ChangePasswordModalProps) => {
               <Button
                 variant="primary"
                 onPress={handleSave}
-                isDisabled={busy || !canSave}
+                isPending={busy}
+                isDisabled={!canSave}
               >
                 {t('common.save')}
               </Button>
@@ -200,7 +217,7 @@ const ChangePasswordModal = ({ isOpen, onClose }: ChangePasswordModalProps) => {
               <Button
                 variant="primary"
                 onPress={handleSendCode}
-                isDisabled={busy}
+                isPending={busy}
               >
                 {t('settingsPage.account.sendCode')}
               </Button>

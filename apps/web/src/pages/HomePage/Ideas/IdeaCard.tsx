@@ -80,11 +80,13 @@ const IdeaCard = ({
       </button>
       <button
         type="button"
-        onClick={() => onPlan(recipe)}
-        disabled={planDisabled}
+        onClick={() => {
+          if (!planDisabled) onPlan(recipe)
+        }}
+        aria-disabled={planDisabled || undefined}
         aria-label={planLabel}
         title={planLabel}
-        className={`absolute right-3 flex size-7.5 items-center justify-center rounded-full border border-line-strong bg-surface-raised text-ink hover:border-action hover:bg-action-tint hover:text-action-tint-ink disabled:cursor-default disabled:opacity-50 disabled:hover:border-line-strong disabled:hover:bg-surface-raised disabled:hover:text-ink ${HOVER_TRANSITION} ${FOCUS_RING}`}
+        className={`absolute right-3 flex size-7.5 items-center justify-center rounded-full border border-line-strong bg-surface-raised text-ink hover:border-action hover:bg-action-tint hover:text-action-tint-ink aria-disabled:cursor-default aria-disabled:opacity-50 aria-disabled:hover:border-line-strong aria-disabled:hover:bg-surface-raised aria-disabled:hover:text-ink ${HOVER_TRANSITION} ${FOCUS_RING}`}
       >
         <Plus size={16} aria-hidden="true" />
       </button>

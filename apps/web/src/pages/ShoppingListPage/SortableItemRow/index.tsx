@@ -6,26 +6,38 @@ import {
   type PointerEvent,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Edit2, Trash2 } from 'react-feather'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
 import type { PresenceUser, ShoppingListItem } from '@carrot/shared/types'
+import RowMenu from '../../../components/RecipesTable/RowMenu'
+import { useRowMenu } from '../../../components/RecipesTable/useRowMenu'
+import type { ContextMenuEntry } from '../../../components/ContextMenu/types'
 import { AISLE_STYLES } from '../aisles'
 import { GripIcon, LockIcon } from '../Icons'
 import { useItemDisplay } from '../ShoppingItemPreview'
+import { FIELD_FOCUS_RING, FOCUS_RING } from '../../../utils/focusRing'
 
 const TOOLBAR_HOVER_DELAY_MS = 600
+const ICON_EDIT = 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'
+const ICON_UP = 'M12 19V5M5 12l7-7 7 7'
+const ICON_DOWN = 'M12 5v14M19 12l-7 7-7-7'
+const ICON_TRASH = 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6'
 
 interface ShoppingItemRowProps {
   item: ShoppingListItem
   locked: boolean
   editor?: PresenceUser
   sortable: boolean
+  /** Position among the aisle's open rows, and how many there are (for Move up / Move down). */
+  index: number
+  openCount: number
   onToggle: () => void
   onEditText: (text: string) => void
   onEditStart: () => void
   onEditEnd: () => void
   onDelete: () => void
+  /** Moves the row one place within its aisle: the tap alternative to dragging. */
+  onReorder: (direction: 'up' | 'down') => void
 }
 
 const ShoppingItemRow = ({
@@ -33,11 +45,14 @@ const ShoppingItemRow = ({
   locked,
   editor,
   sortable,
+  index,
+  openCount,
   onToggle,
   onEditText,
   onEditStart,
   onEditEnd,
   onDelete,
+  onReorder,
 }: ShoppingItemRowProps) => {
   const { t } = useTranslation()
   const style = AISLE_STYLES[item.category]
@@ -47,6 +62,9 @@ const ShoppingItemRow = ({
   const hoverTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
   const [isEditing, setIsEditing] = useState(false)
   const [draft, setDraft] = useState(item.text)
+  const { menu, toggleFromButton, close } = useRowMenu()
+  const toolsRef = useRef<HTMLDivElement>(null)
+  const refocusMenu = useRef(false)
   const {
     attributes,
     listeners,
@@ -54,7 +72,11 @@ const ShoppingItemRow = ({
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: item.id, disabled: !sortable })
+  } = useSortable({
+    id: item.id,
+    disabled: !sortable,
+    attributes: { roleDescription: t('a11y.dnd.sortable') },
+  })
 
   const clearHoverTimer = () => {
     if (hoverTimer.current) clearTimeout(hoverTimer.current)
@@ -63,7 +85,7 @@ const ShoppingItemRow = ({
 
   // The toolbar only appears after the pointer has rested on the row, so it
   // does not flash while moving across the list.
-  const handleHoverStart = (event: PointerEvent<HTMLDivElement>) => {
+  const handleHoverStart = (event: PointerEvent<HTMLLIElement>) => {
     if (event.pointerType !== 'mouse') return
     clearHoverTimer()
     hoverTimer.current = setTimeout(
@@ -78,6 +100,22 @@ const ShoppingItemRow = ({
   }
 
   useEffect(() => clearHoverTimer, [])
+
+  // A row that moves is re-inserted by React, which drops focus: put it back on the row's menu
+  // button, where the user just chose Move up / Move down.
+  useEffect(() => {
+    if (!refocusMenu.current) return
+
+    refocusMenu.current = false
+    toolsRef.current
+      ?.querySelector<HTMLElement>('button[aria-haspopup="menu"]')
+      ?.focus()
+  }, [index])
+
+  const reorder = (direction: 'up' | 'down') => {
+    refocusMenu.current = true
+    onReorder(direction)
+  }
 
   const handleEditStart = () => {
     if (locked) return
@@ -103,8 +141,40 @@ const ShoppingItemRow = ({
     }
   }
 
+  const menuItems: ContextMenuEntry[] = [
+    {
+      id: 'edit',
+      label: t('shoppingList.editAmountOrName'),
+      iconPath: ICON_EDIT,
+      disabled: done || locked,
+      onSelect: handleEditStart,
+    },
+    {
+      id: 'move-up',
+      label: t('a11y.planning.moveUp'),
+      iconPath: ICON_UP,
+      disabled: done || locked || index <= 0,
+      onSelect: () => reorder('up'),
+    },
+    {
+      id: 'move-down',
+      label: t('a11y.planning.moveDown'),
+      iconPath: ICON_DOWN,
+      disabled: done || locked || index < 0 || index >= openCount - 1,
+      onSelect: () => reorder('down'),
+    },
+    { id: 'separator', separator: true },
+    {
+      id: 'remove',
+      label: t('shoppingList.removeItem'),
+      iconPath: ICON_TRASH,
+      destructive: true,
+      onSelect: onDelete,
+    },
+  ]
+
   return (
-    <div
+    <li
       ref={setNodeRef}
       onPointerEnter={handleHoverStart}
       onPointerLeave={handleHoverEnd}
@@ -119,12 +189,13 @@ const ShoppingItemRow = ({
       <button
         type="button"
         role="checkbox"
+        data-shopping-item={item.id}
         aria-checked={done}
         aria-label={displayText}
         aria-disabled={locked}
         disabled={locked}
         onClick={locked ? undefined : onToggle}
-        className={`flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-200 md:h-5 md:w-5 ${
+        className={`relative flex h-6 w-6 shrink-0 items-center justify-center rounded-full border-2 transition-all duration-200 before:absolute before:-inset-1 before:content-[''] motion-reduce:transition-none md:h-5 md:w-5 ${FOCUS_RING} ${
           locked ? 'cursor-not-allowed opacity-40' : ''
         }`}
         style={{
@@ -158,11 +229,15 @@ const ShoppingItemRow = ({
             onChange={(event) => setDraft(event.target.value)}
             onBlur={handleEditEnd}
             onKeyDown={handleDraftKeyDown}
-            className="w-full border-b border-action bg-transparent text-base focus:outline-none md:text-body"
+            className={`w-full border-b border-action bg-transparent text-base md:text-body ${FIELD_FOCUS_RING}`}
           />
         ) : (
+          // The checkbox beside it does the same thing and is the keyboard and screen-reader
+          // control; this larger tap target would only be a second, identical tab stop.
           <button
             type="button"
+            tabIndex={-1}
+            aria-hidden="true"
             onClick={locked ? undefined : onToggle}
             className={`w-full text-left text-base md:text-body ${
               done ? 'text-ink-placeholder line-through' : 'text-ink'
@@ -176,47 +251,39 @@ const ShoppingItemRow = ({
               </b>
             )}
             {name}
-            {locked && editor && (
-              <span className="mt-0.5 flex items-center gap-1 no-underline">
-                <span
-                  className="h-1.5 w-1.5 shrink-0 rounded-full"
-                  style={{ backgroundColor: editor.color }}
-                />
-                <span className="text-label text-ink-tertiary">
-                  {t('shoppingList.presenceEditing', { name: editor.nickname })}
-                </span>
-              </span>
-            )}
           </button>
+        )}
+        {/* Outside the aria-hidden button above, so "Ann is editing" is announced. */}
+        {locked && editor && (
+          <span className="mt-0.5 flex items-center gap-1">
+            <span
+              aria-hidden="true"
+              className="h-1.5 w-1.5 shrink-0 rounded-full"
+              style={{ backgroundColor: editor.color }}
+            />
+            <span className="text-label text-ink-tertiary">
+              {t('shoppingList.presenceEditing', { name: editor.nickname })}
+            </span>
+          </span>
         )}
       </div>
 
       {!isEditing && (
         <div
+          ref={toolsRef}
           className={`absolute right-2.5 top-1/2 flex -translate-y-1/2 items-center gap-0.5 rounded-lg border border-line bg-surface-raised px-1 py-0.5 shadow-row-actions transition-opacity duration-150 focus-within:pointer-events-auto focus-within:opacity-100 [@media(hover:none)]:pointer-events-auto [@media(hover:none)]:opacity-100 ${
             toolsVisible
               ? 'pointer-events-auto opacity-100'
               : 'pointer-events-none opacity-0'
           }`}
         >
-          {!done && !locked && (
-            <button
-              type="button"
-              onClick={handleEditStart}
-              aria-label={t('shoppingList.editItem')}
-              className="flex h-7 w-7 items-center justify-center rounded text-ink-placeholder transition-colors hover:bg-control hover:text-ink-secondary"
-            >
-              <Edit2 size={13} />
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={onDelete}
-            aria-label={t('common.delete')}
-            className="flex h-7 w-7 items-center justify-center rounded text-ink-placeholder transition-colors hover:bg-danger-tint hover:text-danger"
-          >
-            <Trash2 size={13} />
-          </button>
+          <RowMenu
+            title={displayText}
+            items={menuItems}
+            menu={menu}
+            onToggle={toggleFromButton}
+            onClose={close}
+          />
           {sortable &&
             (locked ? (
               <div className="flex h-7 w-7 items-center justify-center text-ink-placeholder">
@@ -227,15 +294,15 @@ const ShoppingItemRow = ({
                 type="button"
                 {...attributes}
                 {...listeners}
-                aria-label={t('recipes.dragToReorder')}
-                className="flex h-7 w-7 cursor-grab items-center justify-center rounded text-ink-placeholder transition-colors hover:text-ink-secondary active:cursor-grabbing"
+                aria-label={`${t('recipes.dragToReorder')}: ${displayText}`}
+                className={`flex h-7 w-7 cursor-grab items-center justify-center rounded text-ink-placeholder transition-colors hover:text-ink-secondary active:cursor-grabbing motion-reduce:transition-none ${FOCUS_RING}`}
               >
                 <GripIcon />
               </button>
             ))}
         </div>
       )}
-    </div>
+    </li>
   )
 }
 

@@ -12,6 +12,7 @@ import {
 import type { HouseholdOut } from '@carrot/shared/types'
 import { leaveHousehold } from '../../../api/client'
 import Modal from '../../../components/AnimatedModal'
+import ModalTitle from '../../../components/ModalTitle'
 import { useAuth } from '../../../context/AuthContext'
 import { useHousehold } from '../../../context/HouseholdContext'
 
@@ -71,19 +72,27 @@ const LeaveHouseholdModal = ({
       <ModalContainer size="sm" className="!rounded-xl overflow-hidden">
         <ModalDialog>
           <ModalHeader>
-            {t('settingsPage.household.leaveTitle', { name: household?.name })}
+            <ModalTitle>
+              {t('settingsPage.household.leaveTitle', {
+                name: household?.name,
+              })}
+            </ModalTitle>
           </ModalHeader>
           <ModalBody className="flex flex-col gap-2">
             <p className="text-sm text-ink-secondary">
               {t('settingsPage.household.leaveBody')}
             </p>
-            {error && <p className="text-sm text-danger-ink">{error}</p>}
+            {error && (
+              <p role="alert" className="text-sm text-danger-ink">
+                {error}
+              </p>
+            )}
           </ModalBody>
           <ModalFooter>
             <Button variant="tertiary" onPress={onClose}>
               {t('common.cancel')}
             </Button>
-            <Button variant="danger" onPress={handleConfirm} isDisabled={busy}>
+            <Button variant="danger" onPress={handleConfirm} isPending={busy}>
               {t('settings.leaveHousehold')}
             </Button>
           </ModalFooter>

@@ -13,9 +13,11 @@ const QuickMealRow = ({ text, disabled, onAdd }: QuickMealRowProps) => {
   return (
     <button
       type="button"
-      onClick={onAdd}
-      disabled={disabled}
-      className="flex w-full items-center gap-3 rounded-[14px] bg-row-hover p-2 text-left transition-colors motion-reduce:transition-none enabled:hover:bg-action-tint focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action disabled:opacity-60"
+      onClick={() => {
+        if (!disabled) onAdd()
+      }}
+      aria-disabled={disabled || undefined}
+      className={`flex w-full items-center gap-3 rounded-[14px] bg-row-hover p-2 text-left transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action ${disabled ? 'opacity-60' : 'hover:bg-action-tint'}`}
     >
       <span className="flex h-[42px] w-[42px] shrink-0 items-center justify-center rounded-xl bg-action text-action-foreground">
         <Plus size={20} aria-hidden="true" />

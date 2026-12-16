@@ -18,6 +18,7 @@ import {
 import ConversionLegend from './ConversionLegend'
 import ConversionMarker from './ConversionMarker'
 import { formatIngredientParts } from '../../utils/ingredientDisplay'
+import { FOCUS_RING } from '../../utils/focusRing'
 import StepText from './StepText'
 
 interface ViewComponentProps {
@@ -39,6 +40,26 @@ interface ViewComponentProps {
   collapsible?: boolean
   showIngredients?: boolean
   showGroupHeader?: boolean
+}
+
+const SubHeading = ({
+  nested,
+  className = '',
+  children,
+}: {
+  nested: boolean
+  className?: string
+  children: string
+}) => {
+  const Tag = nested ? 'h3' : 'h2'
+
+  return (
+    <Tag
+      className={`text-xs font-semibold uppercase text-ink-tertiary ${className}`.trim()}
+    >
+      {children}
+    </Tag>
+  )
 }
 
 const ViewComponent = ({
@@ -88,38 +109,42 @@ const ViewComponent = ({
   )
 
   if (!showIngredients && steps.length === 0) return null
+  const hasGroupHeading =
+    showGroupHeader && (collapsible || (!single && Boolean(displayName)))
 
   return (
     <div className="mb-5">
       {showGroupHeader && collapsible ? (
-        <button
-          type="button"
-          onClick={() => setIngredientsExpanded((current) => !current)}
-          aria-expanded={ingredientsExpanded}
-          className="w-full min-h-11 flex items-center justify-between text-left text-sm font-semibold text-ink-secondary"
-        >
-          <span>{displayName || t('recipes.sectionIngredients')}</span>
-          {ingredientsExpanded ? (
-            <ChevronUp size={20} />
-          ) : (
-            <ChevronDown size={20} />
-          )}
-        </button>
+        <h2>
+          <button
+            type="button"
+            onClick={() => setIngredientsExpanded((current) => !current)}
+            aria-expanded={ingredientsExpanded}
+            className={`w-full min-h-11 flex items-center justify-between text-left text-sm font-semibold text-ink-secondary ${FOCUS_RING}`}
+          >
+            <span>{displayName || t('recipes.sectionIngredients')}</span>
+            {ingredientsExpanded ? (
+              <ChevronUp size={20} aria-hidden="true" />
+            ) : (
+              <ChevronDown size={20} aria-hidden="true" />
+            )}
+          </button>
+        </h2>
       ) : (
         showGroupHeader &&
         !single &&
         displayName && (
-          <h3 className="text-sm font-semibold text-ink-secondary mb-2">
+          <h2 className="text-sm font-semibold text-ink-secondary mb-2">
             {displayName}
-          </h3>
+          </h2>
         )
       )}
       {showIngredients && ingredientsExpanded && ingredients.length > 0 && (
         <>
           <div className="flex items-center justify-between mb-1">
-            <p className="text-xs font-semibold uppercase text-ink-tertiary">
+            <SubHeading nested={hasGroupHeading}>
               {t('recipes.sectionIngredients')}
-            </p>
+            </SubHeading>
             {addMode && (
               <button
                 type="button"
@@ -153,13 +178,15 @@ const ViewComponent = ({
                   className={`flex items-start gap-2 ${TEXT_SIZE_CLASSES[fontSizeIndex]}`}
                 >
                   <input
+                    id={`${recipeId}-ing-${key}`}
                     type="checkbox"
                     checked={checked}
                     onChange={() => onToggleIngredient(key)}
                     aria-label={formatIngredient(ing)}
                     className="mt-1 h-4 w-4 shrink-0 accent-action"
                   />
-                  <span
+                  <label
+                    htmlFor={`${recipeId}-ing-${key}`}
                     className={`flex-1 transition-colors ${
                       checked ? 'text-ink-tertiary line-through' : ''
                     }`}
@@ -179,12 +206,12 @@ const ViewComponent = ({
                     ) : (
                       formatIngredient(ing)
                     )}
-                  </span>
+                  </label>
                   {addMode && (
                     <button
                       type="button"
                       onClick={added ? undefined : () => onAddIngredient?.(i)}
-                      aria-label={addButtonLabel}
+                      aria-label={`${addButtonLabel}: ${formatIngredient(ing)}`}
                       className={`shrink-0 -mt-0.5 -mr-1 flex items-center justify-center w-7 h-7 rounded-full transition-colors ${
                         added
                           ? 'text-success-check cursor-default'
@@ -199,6 +226,7 @@ const ViewComponent = ({
                           fill="none"
                           stroke="currentColor"
                           strokeWidth="2.5"
+                          aria-hidden="true"
                         >
                           <path d="M20 6 9 17l-5-5" />
                         </svg>
@@ -210,6 +238,7 @@ const ViewComponent = ({
                           fill="none"
                           stroke="currentColor"
                           strokeWidth="2"
+                          aria-hidden="true"
                         >
                           <path d="M12 5v14M5 12h14" />
                         </svg>
@@ -224,9 +253,9 @@ const ViewComponent = ({
       )}
       {steps.length > 0 && (
         <>
-          <p className="text-xs font-semibold uppercase text-ink-tertiary mb-1">
+          <SubHeading nested={hasGroupHeading} className="mb-1">
             {t('recipes.steps')}
-          </p>
+          </SubHeading>
           <ol className="space-y-2">
             {steps.map((step, i) => {
               const timerId = `${recipeId}-c${componentIndex}-s${i}`

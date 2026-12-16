@@ -11,6 +11,7 @@ import {
 } from '@heroui/react'
 import { useHouseholds } from '@carrot/shared/hooks/useHouseholds'
 import Modal from '../../../components/AnimatedModal'
+import ModalTitle from '../../../components/ModalTitle'
 import { useAuth } from '../../../context/AuthContext'
 import ModalTextField from './ModalTextField'
 
@@ -68,12 +69,15 @@ const JoinHouseholdModal = ({ isOpen, onClose }: JoinHouseholdModalProps) => {
     <Modal isOpen={isOpen} onOpenChange={handleOpenChange}>
       <ModalContainer size="sm" className="!rounded-xl overflow-hidden">
         <ModalDialog>
-          <ModalHeader>{t('settings.joinWithCode')}</ModalHeader>
+          <ModalHeader>
+            <ModalTitle>{t('settings.joinWithCode')}</ModalTitle>
+          </ModalHeader>
           <ModalBody className="flex flex-col gap-3">
             <ModalTextField
               id="join-household-code"
               label={t('households.haveACode')}
               placeholder={t('households.codePlaceholder')}
+              error={error}
               value={code}
               autoCapitalize="characters"
               autoComplete="off"
@@ -84,7 +88,6 @@ const JoinHouseholdModal = ({ isOpen, onClose }: JoinHouseholdModalProps) => {
                 if (e.key === 'Enter') void handleJoin()
               }}
             />
-            {error && <p className="text-sm text-danger-ink">{error}</p>}
           </ModalBody>
           <ModalFooter>
             <Button variant="tertiary" onPress={onClose}>
@@ -93,7 +96,8 @@ const JoinHouseholdModal = ({ isOpen, onClose }: JoinHouseholdModalProps) => {
             <Button
               variant="primary"
               onPress={handleJoin}
-              isDisabled={busy || !isValid}
+              isPending={busy}
+              isDisabled={!isValid}
             >
               {t('households.join')}
             </Button>

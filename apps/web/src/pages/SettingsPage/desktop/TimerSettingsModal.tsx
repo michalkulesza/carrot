@@ -9,6 +9,7 @@ import {
   ModalHeader,
 } from '@heroui/react'
 import Modal from '../../../components/AnimatedModal'
+import ModalTitle from '../../../components/ModalTitle'
 import TimerSettingsSection from '../TimerSettingsSection'
 
 interface TimerSettingsModalProps {
@@ -31,7 +32,9 @@ const TimerSettingsModal = ({ isOpen, onClose }: TimerSettingsModalProps) => {
     <Modal isOpen={isOpen} onOpenChange={handleOpenChange}>
       <ModalContainer size="sm" className="!rounded-xl overflow-hidden">
         <ModalDialog>
-          <ModalHeader>{t('settings.timers')}</ModalHeader>
+          <ModalHeader>
+            <ModalTitle>{t('settings.timers')}</ModalTitle>
+          </ModalHeader>
           <ModalBody>
             <TimerSettingsSection />
           </ModalBody>

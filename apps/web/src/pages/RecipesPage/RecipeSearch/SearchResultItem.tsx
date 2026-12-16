@@ -12,35 +12,30 @@ interface SearchResultItemProps {
   id: string
   result: SearchResult
   query: string
-  index: number
   active: boolean
   showAddedBy: boolean
   onSelect: (result: SearchResult) => void
-  onHover: (index: number) => void
 }
 
 const SearchResultItem = ({
   id,
   result,
   query,
-  index,
   active,
   showAddedBy,
   onSelect,
-  onHover,
 }: SearchResultItemProps) => {
   const { t } = useTranslation()
   const { recipe, kind } = result
 
   const handleClick = useCallback(() => onSelect(result), [onSelect, result])
-  const handleMouseEnter = useCallback(() => onHover(index), [onHover, index])
 
   const titleParts =
     kind === 'match'
       ? highlightTitle(recipe.title, query)
       : [{ text: recipe.title, highlighted: false }]
   const meta = buildMetaLine(result, t, showAddedBy)
-  const rowClassName = `flex items-center gap-3 px-2.5 py-2 rounded-xl cursor-pointer transition-colors motion-reduce:transition-none ${active ? 'bg-search-row-active' : ''}`
+  const rowClassName = `flex items-center gap-3 px-2.5 py-2 rounded-xl cursor-pointer transition-colors motion-reduce:transition-none hover:bg-search-row-active ${active ? 'bg-search-row-active' : ''}`
 
   return (
     <div
@@ -48,7 +43,6 @@ const SearchResultItem = ({
       role="option"
       aria-selected={active}
       onMouseDown={keepInputFocus}
-      onMouseEnter={handleMouseEnter}
       onClick={handleClick}
       className={rowClassName}
     >

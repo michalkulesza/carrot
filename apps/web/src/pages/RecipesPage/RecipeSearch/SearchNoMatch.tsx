@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { FOCUS_RING } from '../../../utils/focusRing'
 import SparkleIcon from './SparkleIcon'
 import { keepInputFocus } from './helpers'
 
@@ -27,7 +28,7 @@ const SearchNoMatch = ({ query, aiFailed, onRetryAi }: SearchNoMatchProps) => {
             type="button"
             onMouseDown={keepInputFocus}
             onClick={onRetryAi}
-            className="h-9 rounded-xl bg-control px-4 text-meta font-semibold text-ink cursor-pointer transition-colors motion-reduce:transition-none hover:bg-control-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+            className={`h-9 rounded-xl bg-control px-4 text-meta font-semibold text-ink cursor-pointer transition-colors motion-reduce:transition-none hover:bg-control-hover ${FOCUS_RING}`}
           >
             {t('search.tryAgain')}
           </button>

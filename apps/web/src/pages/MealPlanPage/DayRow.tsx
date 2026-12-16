@@ -6,6 +6,7 @@ import DishChip from './DishChip'
 import type { DishActions } from './dishActions'
 import { ENTRY_DRAG_TYPE, RECIPE_DRAG_TYPE, isPlanDrag } from './dragTypes'
 import { formatDayLabel } from './helpers'
+import { FOCUS_RING } from '../../utils/focusRing'
 import { dayOfMonth, formatWeekdayShort } from './weekUtils'
 
 interface DayRowProps {
@@ -54,7 +55,7 @@ const DayRow = ({
   const { t } = useTranslation()
   const [isOver, setIsOver] = useState(false)
   const [isFlashing, setIsFlashing] = useState(false)
-  const rowRef = useRef<HTMLDivElement>(null)
+  const rowRef = useRef<HTMLLIElement>(null)
 
   // Scroll the row into view and flash it; a repeated request restarts the flash.
   useEffect(() => {
@@ -100,7 +101,7 @@ const DayRow = ({
   }
 
   return (
-    <div
+    <li
       ref={rowRef}
       onClick={handleOpen}
       onDragOver={handleDragOver}
@@ -108,31 +109,43 @@ const DayRow = ({
       onDrop={handleDrop}
       className={`flex min-h-[52px] cursor-pointer items-center gap-2 rounded-2xl border-b border-divider py-2 pl-1.5 pr-3 transition-colors last:border-b-0 motion-reduce:transition-none ${rowTone(isSelected, isToday, isOver, isFlashing)}`}
     >
-      <div className="flex w-[58px] shrink-0 flex-col items-center">
+      <div
+        aria-current={isToday ? 'date' : undefined}
+        className="flex w-[58px] shrink-0 flex-col items-center"
+      >
         <span
           className={`text-[11px] font-extrabold uppercase tracking-[0.08em] ${isToday ? 'text-action-ink' : 'text-ink-tertiary'}`}
         >
           {formatWeekdayShort(date, locale)}
         </span>
+        {/* Today is a filled disc, not only a colour change, so it reads without colour. */}
         <span
-          className={`text-xl font-extrabold leading-tight ${isToday ? 'text-action' : 'text-ink'}`}
+          className={`text-xl font-extrabold leading-tight ${
+            isToday
+              ? 'flex h-8 w-8 items-center justify-center rounded-full bg-action text-action-foreground'
+              : 'text-ink'
+          }`}
         >
           {dayOfMonth(date)}
         </span>
+        {isToday && <span className="sr-only">{t('mealPlan.today')}</span>}
       </div>
-      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-        {entries.length === 0 ? (
-          <span className="text-[13.5px] text-ink-tertiary">
-            {t('mealPlan.free')}
-          </span>
-        ) : (
-          entries.map((entry) => (
-            <DishChip key={entry.id} entry={entry} actions={actions} />
-          ))
-        )}
-      </div>
+      {entries.length === 0 ? (
+        <span className="min-w-0 flex-1 text-[13.5px] text-ink-tertiary">
+          {t('mealPlan.free')}
+        </span>
+      ) : (
+        <ul className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+          {entries.map((entry) => (
+            <li key={entry.id} className="min-w-0">
+              <DishChip entry={entry} actions={actions} />
+            </li>
+          ))}
+        </ul>
+      )}
       <button
         type="button"
+        data-day-add={date}
         onClick={(event) => {
           event.stopPropagation()
           handleOpen()
@@ -141,7 +154,7 @@ const DayRow = ({
           day: formatDayLabel(date, locale),
         })}
         aria-pressed={isSelected}
-        className={`flex h-[34px] w-[34px] shrink-0 cursor-pointer items-center justify-center rounded-[11px] transition-colors focus-visible:outline-2 focus-visible:outline-action motion-reduce:transition-none ${
+        className={`flex h-[34px] w-[34px] shrink-0 cursor-pointer items-center justify-center rounded-[11px] transition-colors ${FOCUS_RING} motion-reduce:transition-none ${
           isSelected
             ? 'bg-action text-action-foreground hover:bg-action-hover'
             : 'bg-control text-ink hover:bg-control-hover'
@@ -149,7 +162,7 @@ const DayRow = ({
       >
         <ContextMenuIcon path="M12 5v14M5 12h14" size={18} strokeWidth={2.4} />
       </button>
-    </div>
+    </li>
   )
 }
 

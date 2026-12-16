@@ -7,10 +7,11 @@ interface DayStripProps {
   onSelectDay: (date: string) => void
 }
 
+// Each state differs by shape as well as colour: solid, diagonal stripes, hollow outline.
 const CELL_CLASS: Record<StripCell, string> = {
   r: 'bg-action',
-  q: 'bg-fat',
-  n: 'bg-control',
+  q: 'bg-[repeating-linear-gradient(135deg,var(--color-fat)_0_2px,transparent_2px_4px)] ring-1 ring-inset ring-fat',
+  n: 'ring-1 ring-inset ring-input-border',
 }
 
 const LEGEND: readonly StripCell[] = ['r', 'q', 'n']
@@ -20,6 +21,12 @@ const LEGEND_KEY: Record<StripCell, string> = {
   n: 'mealPlan.panel.legend.nothing',
 }
 
+/**
+ * Each cell is a button. 30 cells cannot be 24px wide in the 360px panel (about 9px each), so the
+ * WCAG 2.5.8 spacing exception does not hold either (neighbours are 12px apart). The cells rely
+ * on the "equivalent control" exception instead: every date is also reachable with the week
+ * stepper and the day rows, which do the same thing (open that day in the plan).
+ */
 const DayStrip = ({ days, locale, onSelectDay }: DayStripProps) => {
   const { t } = useTranslation()
 

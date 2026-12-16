@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
+import { useTranslation } from 'react-i18next'
 import ContextMenuIcon from '../../../components/ContextMenu/ContextMenuIcon'
+import { colorTileStyle } from '../../../utils/readableColor'
 import { ICON_CHEVRON } from './icons'
 
 type RowTone = 'default' | 'danger'
@@ -52,11 +54,12 @@ const SettingsRow = ({
   onClick,
   href,
 }: SettingsRowProps) => {
+  const { t } = useTranslation()
   const content = (
     <>
       <span
-        className={`flex size-8.5 shrink-0 items-center justify-center rounded-field text-xs font-extrabold ${tileColor ? 'text-white' : TILE_CLASSES[tone]}`}
-        style={tileColor ? { backgroundColor: tileColor } : undefined}
+        className={`flex size-8.5 shrink-0 items-center justify-center rounded-field text-xs font-extrabold ${tileColor ? '' : TILE_CLASSES[tone]}`}
+        style={tileColor ? colorTileStyle(tileColor) : undefined}
         aria-hidden="true"
       >
         {tile ?? (iconPath && <ContextMenuIcon path={iconPath} size={17} />)}
@@ -74,6 +77,7 @@ const SettingsRow = ({
         )}
       </span>
       {trailing}
+      {href && <span className="sr-only">{t('a11y.opensInNewTab')}</span>}
       {(to || onClick || href) && (
         <ContextMenuIcon
           path={ICON_CHEVRON}

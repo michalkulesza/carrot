@@ -28,8 +28,8 @@ const RecipeRailBar = ({
         type="button"
         onClick={onBackToTop}
         aria-label={t('recipes.backToTop')}
-        tabIndex={visible ? 0 : -1}
-        className={`absolute inset-x-0 top-0 flex items-center gap-2.5 border-b border-line bg-surface-raised/95 py-2.5 pl-3.5 pr-3 text-left shadow-rail transition-[opacity,transform] duration-200 ${
+        inert={!visible || undefined}
+        className={`absolute inset-x-0 top-0 flex items-center gap-2.5 border-b border-line bg-surface-raised/95 py-2.5 pl-3.5 pr-3 text-left shadow-rail transition-[opacity,transform] duration-200 motion-reduce:transition-none ${
           visible
             ? 'translate-y-0 opacity-100'
             : 'pointer-events-none -translate-y-2 opacity-0'

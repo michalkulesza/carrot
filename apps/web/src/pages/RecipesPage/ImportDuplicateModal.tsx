@@ -8,6 +8,7 @@ import {
   ModalHeader,
 } from '@heroui/react'
 import Modal from '../../components/AnimatedModal'
+import ModalTitle from '../../components/ModalTitle'
 
 interface ImportDuplicateModalProps {
   isOpen: boolean
@@ -32,7 +33,9 @@ const ImportDuplicateModal = ({
     <Modal isOpen={isOpen} onOpenChange={(open) => !open && onClose()}>
       <ModalContainer size="sm">
         <ModalDialog>
-          <ModalHeader>{t('importJobs.failure.duplicate_recipe')}</ModalHeader>
+          <ModalHeader>
+            <ModalTitle>{t('importJobs.failure.duplicate_recipe')}</ModalTitle>
+          </ModalHeader>
           <ModalBody>{t('importJobs.duplicate.message')}</ModalBody>
           <ModalFooter>
             <Button variant="tertiary" onPress={onDontImport}>

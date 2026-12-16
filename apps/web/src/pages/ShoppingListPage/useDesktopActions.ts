@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   destinationShoppingCategory,
@@ -7,7 +7,8 @@ import {
 } from '@carrot/shared/types'
 import type { ItemActions } from './itemActions'
 import type { ShoppingBoard } from './useShoppingBoard'
-import { useShoppingUndo } from './useShoppingUndo'
+import { useRemoveWithUndo } from './useRemoveWithUndo'
+import { itemsInAisle, useReorderItem } from './useReorderItem'
 
 /** Wires every item / aisle / header action of the desktop layout to the shopping list mutations. */
 export const useDesktopActions = (board: ShoppingBoard) => {
@@ -19,30 +20,20 @@ export const useDesktopActions = (board: ShoppingBoard) => {
     addItems,
     toggle,
     editText,
-    remove,
     reorder,
-    clearCompleted,
     setEditing,
   } = board
-  const offerUndo = useShoppingUndo(board)
+  const { removeItems, clearCompletedItems } = useRemoveWithUndo(board)
+  const reorderItem = useReorderItem(board)
+  const clearedMessage = useCallback(
+    (removed: ShoppingListItem[]) =>
+      t('shoppingList.clearedAnnouncement', { count: removed.length }),
+    [t]
+  )
 
   const itemActions = useMemo<ItemActions>(() => {
     const inAisle = (items: ShoppingListItem[], category: ShoppingCategory) =>
-      items.filter(
-        (item) =>
-          destinationShoppingCategory(
-            item.category,
-            category,
-            categoryOrder
-          ) === item.category
-      )
-    const removeItems = (items: ShoppingListItem[]) => {
-      for (const item of items) remove.mutate(item.id)
-      offerUndo(
-        t('shoppingList.clearedAnnouncement', { count: items.length }),
-        items
-      )
-    }
+      itemsInAisle(items, category, categoryOrder)
 
     return {
       categories: categoryOrder,
@@ -51,10 +42,10 @@ export const useDesktopActions = (board: ShoppingBoard) => {
       onRename: (item, text) => editText.mutate({ id: item.id, text }),
       onEditStart: (item) => setEditing(item.id),
       onEditEnd: () => setEditing(null),
-      onRemove: (item) => {
-        remove.mutate(item.id)
-        offerUndo(t('shoppingList.removedItem', { name: item.text }), [item])
-      },
+      onRemove: (item) =>
+        void removeItems([item], () =>
+          t('shoppingList.removedItem', { name: item.text })
+        ),
       onMove: (item, category) => {
         const destination = destinationShoppingCategory(
           item.category,
@@ -66,6 +57,7 @@ export const useDesktopActions = (board: ShoppingBoard) => {
           .map((other) => other.id)
         reorder.mutate({ [destination]: [...siblings, item.id] })
       },
+      onReorder: reorderItem,
       onAddToAisle: (category, text) =>
         addItems.mutate([{ id: crypto.randomUUID(), text, category }]),
       onSetAisleDone: (category, done) => {
@@ -74,7 +66,7 @@ export const useDesktopActions = (board: ShoppingBoard) => {
           toggle.mutate({ id: item.id, completed: item.completed })
       },
       onClearAisleDone: (category) =>
-        removeItems(inAisle(completedItems, category)),
+        void removeItems(inAisle(completedItems, category), clearedMessage),
     }
   }, [
     t,
@@ -84,22 +76,14 @@ export const useDesktopActions = (board: ShoppingBoard) => {
     addItems,
     toggle,
     editText,
-    remove,
     reorder,
     setEditing,
-    offerUndo,
+    removeItems,
+    reorderItem,
+    clearedMessage,
   ])
 
-  const clearDone = () => {
-    const cleared = completedItems
-    if (cleared.length === 0) return
-
-    clearCompleted.mutate()
-    offerUndo(
-      t('shoppingList.clearedAnnouncement', { count: cleared.length }),
-      cleared
-    )
-  }
+  const clearDone = () => void clearCompletedItems(clearedMessage)
 
   const uncheckAll = () => {
     for (const item of completedItems)
@@ -107,9 +91,7 @@ export const useDesktopActions = (board: ShoppingBoard) => {
   }
 
   const clearAll = () => {
-    const all = [...incompleteItems, ...completedItems]
-    for (const item of all) remove.mutate(item.id)
-    offerUndo(t('shoppingList.clearedAnnouncement', { count: all.length }), all)
+    void removeItems([...incompleteItems, ...completedItems], clearedMessage)
   }
 
   return { itemActions, clearDone, uncheckAll, clearAll }

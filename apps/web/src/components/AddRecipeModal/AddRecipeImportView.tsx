@@ -1,4 +1,4 @@
-import type { FormEvent } from 'react'
+import { useRef, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import AddRecipeError from './AddRecipeError'
 import AddRecipeHeader from './AddRecipeHeader'
@@ -8,6 +8,7 @@ import ImportLoadingState from './ImportLoadingState'
 import ImportPhotoPanel from './ImportPhotoPanel'
 import ImportTextPanel from './ImportTextPanel'
 import type { ImportMode } from './importSources'
+import { useRefocusAfterLoading } from './useRefocusAfterLoading'
 
 interface AddRecipeImportViewProps {
   mode: Exclude<ImportMode, 'url'>
@@ -41,6 +42,8 @@ const AddRecipeImportView = ({
   onClose,
 }: AddRecipeImportViewProps) => {
   const { t } = useTranslation()
+  const bodyRef = useRef<HTMLDivElement>(null)
+  useRefocusAfterLoading(bodyRef, loading)
   const title =
     mode === 'text' ? t('addRecipe.pasteText') : t('addRecipe.fromPhoto')
 
@@ -65,7 +68,10 @@ const AddRecipeImportView = ({
       onSubmit={handleSubmit}
       className="flex min-h-0 flex-1 flex-col gap-4 text-ink"
     >
-      <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-5 [scrollbar-width:none] sm:p-0">
+      <div
+        ref={bodyRef}
+        className="flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-5 [scrollbar-width:none] sm:p-0"
+      >
         <AddRecipeHeader title={title} leading={backButton} onClose={onClose} />
 
         {loading ? (

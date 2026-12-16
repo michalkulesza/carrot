@@ -14,11 +14,12 @@ import { trackAllergenCheckingSeen } from '@carrot/shared/analytics'
 import { isAllergenUnchecked } from '@carrot/shared/utils/allergenKeys'
 import type { RecipeTaxonomy } from '@carrot/shared/taxonomy'
 import type { RecipeOut } from '@carrot/shared/types'
-import type { EditState } from './helpers'
+import { scrollBehavior, type EditState } from './helpers'
 import type { useRecipeDraft } from './useRecipeDraft'
 import AllergenStatusNotice from './AllergenStatusNotice'
 import EditDeleteZone from './EditDeleteZone'
 import { SectionHeading } from './EditControls'
+import RecipeHeading from './RecipeHeading'
 import RecipeRailBar from './RecipeRailBar'
 import EditIdentity from './EditIdentity'
 import EditIngredients from './EditIngredients'
@@ -266,7 +267,7 @@ const RecipeEditLayout = ({
             className="-mx-[22px] -mb-[18px]"
             visible={photoHidden}
             onBackToTop={() =>
-              railRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
+              railRef.current?.scrollTo({ top: 0, behavior: scrollBehavior() })
             }
           />
           {identity}
@@ -278,24 +279,29 @@ const RecipeEditLayout = ({
         </aside>
         <div className="flex min-h-0 flex-col">
           <header className="flex shrink-0 items-center gap-3 border-b border-line py-4 pl-7 pr-6">
+            <RecipeHeading className="sr-only">
+              {t('recipes.editRecipe')}
+            </RecipeHeading>
             <span className="flex items-center gap-1.5 rounded-full bg-action-tint px-3 py-1.5 text-[13px] font-extrabold text-action-ink">
               {t('recipes.editingBadge')}
             </span>
-            <span className={`text-sm font-bold ${statusColor}`}>{status}</span>
+            <span role="status" className={`text-sm font-bold ${statusColor}`}>
+              {status}
+            </span>
             <div className="flex-1" />
             <button
               type="button"
-              onClick={onCancel}
-              disabled={busy}
-              className="rounded-xl bg-control px-[18px] py-2.5 text-[15px] font-extrabold hover:bg-line disabled:opacity-60"
+              onClick={() => !busy && onCancel()}
+              aria-disabled={busy || undefined}
+              className="rounded-xl bg-control px-[18px] py-2.5 text-[15px] font-extrabold hover:bg-line aria-disabled:opacity-60"
             >
               {t('common.cancel')}
             </button>
             <button
               type="button"
-              onClick={onSave}
-              disabled={!canSave}
-              className="rounded-xl bg-action px-[22px] py-2.5 text-[15px] font-extrabold text-action-foreground transition-colors disabled:cursor-default disabled:bg-action/40"
+              onClick={() => canSave && onSave()}
+              aria-disabled={!canSave || undefined}
+              className="rounded-xl bg-action px-[22px] py-2.5 text-[15px] font-extrabold text-action-foreground transition-colors aria-disabled:cursor-default aria-disabled:bg-action/40"
             >
               {busy ? t('common.saving') : t('common.save')}
             </button>
@@ -315,23 +321,25 @@ const RecipeEditLayout = ({
       <header className="grid shrink-0 grid-cols-[1fr_auto_1fr] items-center border-b border-line px-2 pb-2.5 pt-[max(0.25rem,env(safe-area-inset-top))]">
         <button
           type="button"
-          onClick={onCancel}
-          disabled={busy}
-          className="justify-self-start px-3 py-2.5 text-base font-bold text-ink-body disabled:opacity-60"
+          onClick={() => !busy && onCancel()}
+          aria-disabled={busy || undefined}
+          className="justify-self-start px-3 py-2.5 text-base font-bold text-ink-body aria-disabled:opacity-60"
         >
           {t('common.cancel')}
         </button>
         <div className="flex flex-col items-center">
-          <span className="text-base font-extrabold">
-            {t('recipes.editRecipe')}
+          <div className="text-base font-extrabold">
+            <RecipeHeading>{t('recipes.editRecipe')}</RecipeHeading>
+          </div>
+          <span role="status" className={`text-xs font-bold ${statusColor}`}>
+            {status}
           </span>
-          <span className={`text-xs font-bold ${statusColor}`}>{status}</span>
         </div>
         <button
           type="button"
-          onClick={onSave}
-          disabled={!canSave}
-          className="justify-self-end px-3 py-2.5 text-base font-extrabold text-action-ink disabled:text-ink-placeholder"
+          onClick={() => canSave && onSave()}
+          aria-disabled={!canSave || undefined}
+          className="justify-self-end px-3 py-2.5 text-base font-extrabold text-action-ink aria-disabled:text-ink-placeholder"
         >
           {busy ? t('common.saving') : t('common.save')}
         </button>

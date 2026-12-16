@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { FIELD_FOCUS_RING, FOCUS_RING } from '../../../utils/focusRing'
 
 interface AddToAisleRowProps {
   aisleName: string
@@ -30,7 +31,7 @@ const AddToAisleRow = ({ aisleName, onAdd }: AddToAisleRowProps) => {
       <button
         type="button"
         onClick={() => setIsOpen(true)}
-        className="flex w-full cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 text-left text-body-sm font-bold text-action-ink transition-colors hover:bg-surface-card focus-visible:outline-2 focus-visible:outline-action motion-reduce:transition-none"
+        className={`flex w-full cursor-pointer items-center gap-3 rounded-xl px-2.5 py-2 text-left text-body-sm font-bold text-action-ink transition-colors hover:bg-surface-card motion-reduce:transition-none ${FOCUS_RING}`}
       >
         <span
           aria-hidden="true"
@@ -65,7 +66,7 @@ const AddToAisleRow = ({ aisleName, onAdd }: AddToAisleRowProps) => {
         onKeyDown={(event) => {
           if (event.key === 'Escape') setIsOpen(false)
         }}
-        className="min-w-0 flex-1 border-b border-action bg-transparent text-body text-ink placeholder:text-ink-placeholder focus:outline-none"
+        className={`min-w-0 flex-1 border-b border-action bg-transparent text-body text-ink placeholder:text-ink-placeholder ${FIELD_FOCUS_RING}`}
       />
     </form>
   )

@@ -5,6 +5,7 @@ import type { MealPlanEntry } from '@carrot/shared/types'
 import type { ContextMenuEntry } from '../../components/ContextMenu/types'
 import { buildDishMenu } from '../MealPlanPage/buildDishMenu'
 import { useMealPlanActions } from '../MealPlanPage/useMealPlanActions'
+import { entryTitle } from '../MealPlanPage/dishEntry'
 import { addDays, startOfWeek } from '../MealPlanPage/weekUtils'
 import { planPath } from './helpers'
 import { useRepeatGuard } from './useRepeatGuard'
@@ -44,7 +45,10 @@ export const useDishMenu = ({
           onView: NOOP,
           onCook: NOOP,
           onMoveToNextDay: (item) =>
-            void moveDish(item.id, addDays(item.date, 1)),
+            void moveDish(item.id, addDays(item.date, 1), entryTitle(item)),
+          onMoveToDay: (item, date) =>
+            void moveDish(item.id, date, entryTitle(item)),
+          weekStartDay,
           onSwap: (item) => {
             if (swapRepeated()) return
 

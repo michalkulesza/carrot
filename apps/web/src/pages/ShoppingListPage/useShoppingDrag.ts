@@ -1,4 +1,5 @@
-import { useState } from 'react'
+import { useCallback, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import {
   KeyboardSensor,
   PointerSensor,
@@ -20,6 +21,7 @@ import {
   type ShoppingCategoryOrders,
   type ShoppingListItem,
 } from '@carrot/shared/types'
+import { useDndAccessibility } from '../../hooks/useDndAccessibility'
 import { AISLE_DROP_PREFIX } from './aisleDrop'
 import type { Aisle } from './shoppingTypes'
 import type { ShoppingBoard } from './useShoppingBoard'
@@ -39,6 +41,7 @@ const nonEmpty = (orders: Record<string, string[]>) =>
  */
 export const useShoppingDrag = (board: ShoppingBoard, shownAisles: Aisle[]) => {
   const { incompleteItems, completedItems, categoryOrder, reorder } = board
+  const { t } = useTranslation()
   const sensors = useSensors(
     useSensor(PointerSensor, {
       activationConstraint: { distance: DRAG_START_DISTANCE_PX },
@@ -54,6 +57,17 @@ export const useShoppingDrag = (board: ShoppingBoard, shownAisles: Aisle[]) => {
   const itemsById = new Map(
     [...incompleteItems, ...completedItems].map((item) => [item.id, item])
   )
+
+  // Words for the drag announcements: an item's text, or the name of the aisle it is over.
+  const describe = useCallback(
+    (id: string) =>
+      id.startsWith(AISLE_DROP_PREFIX)
+        ? t(`shoppingList.categories.${id.slice(AISLE_DROP_PREFIX.length)}`)
+        : [...incompleteItems, ...completedItems].find((item) => item.id === id)
+            ?.text,
+    [t, incompleteItems, completedItems]
+  )
+  const accessibility = useDndAccessibility(describe)
 
   const displayedCategory = (item: ShoppingListItem) =>
     displayedShoppingCategory(item.category, categoryOrder)
@@ -213,6 +227,7 @@ export const useShoppingDrag = (board: ShoppingBoard, shownAisles: Aisle[]) => {
 
   return {
     sensors,
+    accessibility,
     collisionDetection,
     handleDragStart,
     handleDragOver,

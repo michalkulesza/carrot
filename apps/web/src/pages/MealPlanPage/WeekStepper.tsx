@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import ContextMenuIcon from '../../components/ContextMenu/ContextMenuIcon'
+import { FOCUS_RING } from '../../utils/focusRing'
 import { weekLabelKey } from './weekLabel'
 import { formatWeekRange } from './weekUtils'
 
@@ -12,8 +13,7 @@ interface WeekStepperProps {
   onToday: () => void
 }
 
-const STEP_BUTTON =
-  'flex h-9 w-[34px] cursor-pointer items-center justify-center rounded-[9px] text-ink-secondary transition-colors hover:bg-control-hover hover:text-ink focus-visible:outline-2 focus-visible:outline-action motion-reduce:transition-none'
+const STEP_BUTTON = `flex h-9 w-[34px] cursor-pointer items-center justify-center rounded-[9px] text-ink-secondary transition-colors hover:bg-control-hover hover:text-ink motion-reduce:transition-none ${FOCUS_RING}`
 
 /** ‹ 7 – 13 Dec › on a control track; the centre pill jumps back to this week. */
 const WeekStepper = ({
@@ -26,6 +26,9 @@ const WeekStepper = ({
 }: WeekStepperProps) => {
   const { t } = useTranslation()
   const labelKey = weekLabelKey(offset)
+  const range = formatWeekRange(start, locale)
+  // Everything printed on the button ("14 – 20 Dec" and "This week") leads the spoken name.
+  const visibleLabel = labelKey ? `${range} ${t(labelKey)}` : range
 
   return (
     <div className="flex items-center rounded-xl bg-control p-[3px]">
@@ -40,12 +43,14 @@ const WeekStepper = ({
       <button
         type="button"
         onClick={onToday}
-        aria-label={t('mealPlan.goToThisWeek')}
-        className="flex h-9 min-w-[116px] cursor-pointer flex-col items-center justify-center rounded-[9px] bg-surface-raised shadow-sm transition-colors hover:bg-surface-card focus-visible:outline-2 focus-visible:outline-action motion-reduce:transition-none"
+        aria-label={t('a11y.planning.weekButton', {
+          range: visibleLabel,
+        })}
+        className={`flex h-9 min-w-[116px] cursor-pointer flex-col items-center justify-center rounded-[9px] bg-surface-raised shadow-sm transition-colors hover:bg-surface-card motion-reduce:transition-none ${FOCUS_RING}`}
       >
         <span className="text-[13.5px] font-bold leading-tight text-ink">
-          {formatWeekRange(start, locale)}
-        </span>
+          {range}
+        </span>{' '}
         <span className="min-h-[13px] text-[11px] leading-tight text-ink-tertiary">
           {labelKey ? t(labelKey) : ''}
         </span>

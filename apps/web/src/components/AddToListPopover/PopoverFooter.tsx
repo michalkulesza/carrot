@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { FOCUS_RING } from '../../utils/focusRing'
 import ContextMenuIcon from '../ContextMenu/ContextMenuIcon'
 
 interface PopoverFooterProps {
@@ -10,8 +11,7 @@ interface PopoverFooterProps {
   onAdd: () => void
 }
 
-const BUTTON =
-  'flex h-10 cursor-pointer items-center gap-2 rounded-xl text-sm font-[650] transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action motion-reduce:transition-none'
+const BUTTON = `flex h-10 cursor-pointer items-center gap-2 rounded-xl text-sm font-[650] transition-colors motion-reduce:transition-none ${FOCUS_RING}`
 
 const PopoverFooter = ({
   listName,
@@ -42,10 +42,12 @@ const PopoverFooter = ({
       </button>
       <button
         type="button"
-        onClick={onAdd}
-        disabled={disabled}
+        onClick={() => {
+          if (!disabled) onAdd()
+        }}
+        aria-disabled={disabled || undefined}
         aria-busy={pending}
-        className={`${BUTTON} bg-action px-4 text-action-foreground hover:bg-action-hover disabled:cursor-default disabled:opacity-60 disabled:hover:bg-action`}
+        className={`${BUTTON} bg-action px-4 text-action-foreground hover:bg-action-hover aria-disabled:cursor-default aria-disabled:opacity-60 aria-disabled:hover:bg-action`}
       >
         <ContextMenuIcon
           path="M3 4h2l2.4 11h10.2L20 8H6.2M9 20h.01M17 20h.01"

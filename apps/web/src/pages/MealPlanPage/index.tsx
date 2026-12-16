@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { getLocalTimeZone, today } from '@internationalized/date'
@@ -12,6 +12,7 @@ import {
   DESKTOP_QUERY,
   useMediaQuery,
 } from '../../components/Auth/FeatureOrbit/useMediaQuery'
+import { useAnnounce } from '../../hooks/useAnnounce'
 import { useRouteNavigation } from '../../routing/RouteNavigationContext'
 import MealPlanHeader from './MealPlanHeader'
 import PickerSheet from './PickerSheet'
@@ -19,6 +20,7 @@ import WeekList from './WeekList'
 import { MealPlanSidePanel, type SidePanelMode } from './SidePanel'
 import { exportMealPlan } from './helpers'
 import { printMealPlan } from './printMealPlan'
+import { entryTitle } from './dishEntry'
 import { useDishActions } from './useDishActions'
 import { useMealPlanActions } from './useMealPlanActions'
 import { useWeekEntries } from './useWeekEntries'
@@ -27,6 +29,7 @@ import {
   DAYS_PER_WEEK,
   VISIBLE_WEEKS,
   addDays,
+  formatWeekRange,
   startOfWeek,
   weeksBetween,
 } from './weekUtils'
@@ -65,6 +68,18 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
   useEffect(() => {
     if (canonical) navigate(canonical, { replace: true })
   }, [canonical, navigate])
+
+  // Changing week swaps the list in place, so say which week is showing (not on first load).
+  const announce = useAnnounce()
+  const shownWeek = useRef(start)
+  useEffect(() => {
+    if (shownWeek.current === start) return
+
+    shownWeek.current = start
+    announce(
+      t('a11y.planning.weekShown', { range: formatWeekRange(start, locale) })
+    )
+  }, [start, locale, announce, t])
 
   const { entries, isLoading } = useWeekEntries(start)
   const { addDish, moveDish, removeDish, removeWithUndo } = useMealPlanActions()
@@ -125,7 +140,16 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
     moveDish,
     removeWithUndo,
     openPicker: setMode,
+    weekStartDay,
   })
+
+  const handleDropEntry = useCallback(
+    (entryId: string, date: string) => {
+      const dropped = entries.find((entry) => entry.id === entryId)
+      void moveDish(entryId, date, dropped ? entryTitle(dropped) : undefined)
+    },
+    [entries, moveDish]
+  )
 
   const handleAddRecipe = useCallback(
     (recipe: RecipeOut) => {
@@ -253,11 +277,14 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
           entriesByDate={entriesByDate}
           actions={dishActions}
           onOpenPicker={openPicker}
-          onDropEntry={moveDish}
+          onDropEntry={handleDropEntry}
           onDropRecipe={handleDropRecipe}
         />
         {isLarge && (
-          <aside className="flex w-[400px] shrink-0 flex-col overflow-hidden rounded-t-[20px] bg-surface-raised">
+          <aside
+            aria-label={t('mealPlan.sidePanel')}
+            className="flex w-[400px] shrink-0 flex-col overflow-hidden rounded-t-[20px] bg-surface-raised"
+          >
             {panel}
           </aside>
         )}

@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { RecipeOut } from '@carrot/shared/types'
 import SparkleIcon from '../../RecipesPage/RecipeSearch/SparkleIcon'
@@ -24,6 +25,7 @@ const IdeasSection = ({
   locale,
 }: IdeasSectionProps) => {
   const { t } = useTranslation()
+  const headingId = useId()
   const { freeDay, ideas, counts, planningId, open, plan } = useIdeas(
     week,
     recipes,
@@ -47,8 +49,9 @@ const IdeasSection = ({
       : t('webHome.ideas.title', { day })
 
   return (
-    <section aria-label={title} className="flex flex-col gap-3">
+    <section aria-labelledby={headingId} className="flex flex-col gap-3">
       <SectionHeader
+        id={headingId}
         title={title}
         aside={
           <p className="flex min-w-0 items-center gap-1 text-caption-lg text-ink-secondary">

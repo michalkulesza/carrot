@@ -55,6 +55,7 @@ const AllergiesPage = ({
         </h2>
         <AllergenChips
           keys={ALLERGEN_KEYS}
+          groupLabel={t('settings.allergensEu14')}
           namespace="allergens"
           selected={predefined}
           onToggle={toggle}
@@ -71,6 +72,7 @@ const AllergiesPage = ({
         </p>
         <AllergenChips
           keys={INTOLERANCE_KEYS}
+          groupLabel={t('settings.intolerances')}
           namespace="intolerances"
           selected={predefined}
           onToggle={toggle}

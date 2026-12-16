@@ -5,6 +5,7 @@ import type { RecipeOut } from '@carrot/shared/types'
 import Avatar from '../../Avatar'
 import type { ContextMenuEntry } from '../../ContextMenu/types'
 import { formatCookingTime } from '../../../utils/formatCookingTime'
+import { FOCUS_RING } from '../../../utils/focusRing'
 import StarIcon from './StarIcon'
 import ThumbCell from './ThumbCell'
 import EmptyDash from '../EmptyDash'
@@ -14,9 +15,12 @@ import RowMenu from '../RowMenu'
 import SelectCheckbox from './SelectCheckbox'
 import { useRowMenu } from '../useRowMenu'
 import {
+  ABOVE_HIT_AREA,
   DETAIL_COLUMNS,
   DETAIL_GRID_WIDTH_PX,
   PLAN_SLOT_CLASS,
+  SHOW_ON_TOUCH,
+  STRETCHED_HIT_AREA,
   getDetailBlockClass,
   joinSubtitle,
 } from '../helpers'
@@ -43,12 +47,9 @@ export interface RecipeSelectionProps {
 }
 
 const ROW_CLASS =
-  'group relative flex h-[68px] cursor-pointer select-none items-center border-t border-line px-[18px] text-sm transition-[background-color,border-radius,box-shadow] motion-reduce:transition-none hover:bg-row-hover data-[menu-open=true]:bg-row-hover focus-visible:bg-row-hover focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action data-[selected=true]:bg-control data-[selected=true]:hover:bg-control data-[active=true]:bg-row-active data-[active=true]:shadow-[inset_0_0_0_1.5px_var(--color-row-active-ring)] data-[active=true]:hover:bg-row-active'
+  'group relative flex h-[68px] cursor-pointer select-none items-center border-t border-line px-[18px] text-sm transition-[background-color,border-radius,box-shadow] motion-reduce:transition-none hover:bg-row-hover data-[menu-open=true]:bg-row-hover has-[[data-primary-action]:focus-visible]:bg-row-hover has-[[data-primary-action]:focus-visible]:outline-2 has-[[data-primary-action]:focus-visible]:-outline-offset-2 has-[[data-primary-action]:focus-visible]:outline-action data-[selected=true]:bg-control data-[selected=true]:hover:bg-control data-[active=true]:bg-row-active data-[active=true]:shadow-[inset_0_0_0_1.5px_var(--color-row-active-ring)] data-[active=true]:hover:bg-row-active'
 const COMPACT_ROW_CLASS = 'rounded-2xl border-transparent'
-const PLAN_BUTTON_CLASS =
-  'cursor-pointer rounded-lg bg-action px-2 py-1 text-xs font-bold text-action-foreground opacity-0 transition-[opacity,background-color] duration-150 motion-reduce:transition-none hover:bg-action-hover focus-visible:opacity-100 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action group-hover:opacity-100 group-focus-within:opacity-100 group-data-[menu-open=true]:opacity-100'
-
-const stopPropagation = (e: React.SyntheticEvent) => e.stopPropagation()
+const PLAN_BUTTON_CLASS = `${ABOVE_HIT_AREA} min-h-6 cursor-pointer rounded-lg bg-action px-2 py-1 text-xs font-bold text-action-foreground opacity-0 transition-[opacity,background-color] duration-150 motion-reduce:transition-none hover:bg-action-hover focus-visible:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100 group-data-[menu-open=true]:opacity-100 ${SHOW_ON_TOUCH} ${FOCUS_RING}`
 
 const RecipeRow = ({
   recipe,
@@ -73,32 +74,12 @@ const RecipeRow = ({
     else onRowClick()
   }, [selecting, onToggleSelection, onRowClick])
 
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      if (e.target !== e.currentTarget) return
-      if (e.key === 'Enter' || (selecting && e.key === ' ')) {
-        e.preventDefault()
-        handleRowClick()
-      }
-    },
-    [selecting, handleRowClick]
-  )
-
   const handleFavouriteClick = useCallback(
-    (e: React.MouseEvent) => {
-      e.stopPropagation()
-      onToggleFavourite()
-    },
+    () => onToggleFavourite(),
     [onToggleFavourite]
   )
 
-  const handlePlanClick = useCallback(
-    (e: React.MouseEvent) => {
-      e.stopPropagation()
-      onPlan()
-    },
-    [onPlan]
-  )
+  const handlePlanClick = useCallback(() => onPlan(), [onPlan])
 
   const authorName = recipe.added_by ?? recipe.creator_handle
   const subtitle = joinSubtitle([
@@ -110,14 +91,14 @@ const RecipeRow = ({
       .slice(0, 2)
       .map((entry) => taxonomyLabel(t, entry.group, entry.slug)),
   ])
-  const favouriteClassName = `flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action ${recipe.is_favourite ? 'text-action hover:text-action-hover' : 'text-ink-placeholder hover:bg-control hover:text-action focus-visible:text-action'}`
+  const favouriteClassName = `${ABOVE_HIT_AREA} flex h-6 w-6 shrink-0 cursor-pointer items-center justify-center rounded-md transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action ${recipe.is_favourite ? 'text-action hover:text-action-hover' : 'text-ink-placeholder hover:bg-control hover:text-action focus-visible:text-action'}`
   const favouriteAriaLabel = recipe.is_favourite
     ? t('recipes.removeFromFavourites')
     : t('recipes.addToFavourites')
 
   return (
     <div
-      tabIndex={0}
+      role="row"
       className={compact ? `${ROW_CLASS} ${COMPACT_ROW_CLASS}` : ROW_CLASS}
       data-recipe-id={recipe.id}
       data-menu-open={menu ? 'true' : undefined}
@@ -125,39 +106,45 @@ const RecipeRow = ({
       data-active={active ? 'true' : undefined}
       aria-current={active ? 'true' : undefined}
       aria-selected={selecting ? selected : undefined}
-      onClick={handleRowClick}
-      onKeyDown={handleKeyDown}
       onContextMenu={openAtCursor}
     >
       {selecting && onToggleSelection && (
-        <SelectCheckbox
-          checked={selected}
-          title={recipe.title}
-          onToggle={onToggleSelection}
-          className="mr-3"
-        />
+        <div role="cell" className="mr-3 flex shrink-0">
+          <SelectCheckbox
+            checked={selected}
+            title={recipe.title}
+            onToggle={onToggleSelection}
+            className={ABOVE_HIT_AREA}
+          />
+        </div>
       )}
-      {!selecting && onToggleSelection && (
-        <SelectCheckbox
-          checked={false}
-          title={recipe.title}
-          onToggle={onToggleSelection}
-          className="absolute left-[22px] top-[14px] z-[1] opacity-0 shadow-sm group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100"
-        />
-      )}
-      <div className="flex min-w-0 flex-1 items-center gap-3.5">
-        <ThumbCell url={recipe.thumbnail_url} title={recipe.title} />
+      <div role="cell" className="flex min-w-0 flex-1 items-center gap-3.5">
+        {!selecting && onToggleSelection && (
+          <SelectCheckbox
+            checked={false}
+            title={recipe.title}
+            onToggle={onToggleSelection}
+            className={`absolute left-[22px] top-[14px] z-10 opacity-0 shadow-sm group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 ${SHOW_ON_TOUCH}`}
+          />
+        )}
+        <ThumbCell url={recipe.thumbnail_url} />
         <div className="min-w-0">
           <div className="flex min-w-0 items-center gap-1">
-            <p className="truncate text-[15px] font-bold leading-snug">
-              {recipe.title}
-            </p>
+            <button
+              type="button"
+              data-primary-action=""
+              data-recipe-primary=""
+              aria-pressed={selecting ? selected : undefined}
+              onClick={handleRowClick}
+              className={`min-w-0 cursor-pointer text-left text-[15px] font-bold leading-snug focus-visible:outline-none ${STRETCHED_HIT_AREA}`}
+            >
+              <span className="block truncate">{recipe.title}</span>
+            </button>
             <button
               type="button"
               onClick={handleFavouriteClick}
               className={favouriteClassName}
               aria-label={favouriteAriaLabel}
-              aria-pressed={recipe.is_favourite}
             >
               <StarIcon filled={recipe.is_favourite} />
             </button>
@@ -172,15 +159,23 @@ const RecipeRow = ({
         </div>
       </div>
 
-      <div className={getDetailBlockClass(compact)} inert={compact}>
+      <div
+        role="presentation"
+        className={getDetailBlockClass(compact)}
+        inert={compact}
+      >
         <div
+          role="presentation"
           className="grid shrink-0 items-center gap-3"
           style={{
             gridTemplateColumns: DETAIL_COLUMNS,
             width: DETAIL_GRID_WIDTH_PX,
           }}
         >
-          <div className="flex items-center gap-[5px] tabular-nums text-ink-body">
+          <div
+            role="cell"
+            className="flex items-center gap-[5px] tabular-nums text-ink-body"
+          >
             {recipe.total_time_minutes != null ? (
               <>
                 <Clock
@@ -194,18 +189,20 @@ const RecipeRow = ({
               <EmptyDash />
             )}
           </div>
-          <div className="tabular-nums text-ink-body">
+          <div role="cell" className="tabular-nums text-ink-body">
             {recipe.servings ?? <EmptyDash />}
           </div>
-          <div className="font-[650] tabular-nums text-ink">
+          <div role="cell" className="font-[650] tabular-nums text-ink">
             {recipe.kcal_per_serving ?? <EmptyDash />}
           </div>
-          <MacrosCell
-            protein={recipe.protein_per_serving}
-            fat={recipe.fat_per_serving}
-            carbs={recipe.carbs_per_serving}
-          />
-          <div>
+          <div role="cell">
+            <MacrosCell
+              protein={recipe.protein_per_serving}
+              fat={recipe.fat_per_serving}
+              carbs={recipe.carbs_per_serving}
+            />
+          </div>
+          <div role="cell">
             {authorName ? (
               <Avatar name={authorName} size="md" />
             ) : (
@@ -213,10 +210,11 @@ const RecipeRow = ({
             )}
           </div>
         </div>
-        <div className={PLAN_SLOT_CLASS} onClick={stopPropagation}>
+        <div role="cell" className={PLAN_SLOT_CLASS}>
           <button
             type="button"
             onClick={handlePlanClick}
+            aria-label={t('a11y.library.planRecipe', { title: recipe.title })}
             className={PLAN_BUTTON_CLASS}
           >
             {t('recipes.plan')}
@@ -225,10 +223,11 @@ const RecipeRow = ({
       </div>
 
       <div
-        className="ml-3 flex shrink-0 items-center"
-        onClick={stopPropagation}
+        role="cell"
+        className={`${ABOVE_HIT_AREA} ml-3 flex shrink-0 items-center`}
       >
         <RowMenu
+          title={recipe.title}
           items={menuItems}
           menu={menu}
           onToggle={toggleFromButton}

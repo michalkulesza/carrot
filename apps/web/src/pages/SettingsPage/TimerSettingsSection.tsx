@@ -6,6 +6,7 @@ import {
   useTimers,
   type TimerEntry,
 } from '../../context/TimerContext'
+import { FOCUS_RING } from '../../utils/focusRing'
 import { timerStatusColorClass, truncateStepText } from './helpers'
 
 const TimerRow = ({
@@ -22,9 +23,10 @@ const TimerRow = ({
   const { t } = useTranslation()
   const remaining = getRemainingSeconds(timer)
   const statusClass = timerStatusColorClass(timer.status)
+  const actionClass = `flex size-7 cursor-pointer items-center justify-center rounded transition-colors hover:bg-control motion-reduce:transition-none ${FOCUS_RING}`
 
   return (
-    <div className="flex items-center gap-3 py-2.5">
+    <li className="flex items-center gap-3 py-2.5">
       <div className="flex-1 min-w-0">
         <p className="text-sm font-medium truncate">{timer.recipeTitle}</p>
         <p className="text-xs text-ink-tertiary truncate">
@@ -44,32 +46,32 @@ const TimerRow = ({
           <button
             type="button"
             onClick={() => onPause(timer.id)}
-            className="w-7 h-7 flex items-center justify-center rounded hover:bg-control text-ink-tertiary hover:text-ink-body"
-            title={t('common.pause')}
+            className={`${actionClass} text-ink-tertiary hover:text-ink-body`}
+            aria-label={`${t('common.pause')}: ${timer.recipeTitle}`}
           >
-            ⏸
+            <span aria-hidden="true">⏸</span>
           </button>
         )}
         {timer.status === 'paused' && (
           <button
             type="button"
             onClick={() => onResume(timer.id)}
-            className="w-7 h-7 flex items-center justify-center rounded hover:bg-control text-ink-tertiary hover:text-allergen-ink"
-            title={t('common.resume')}
+            className={`${actionClass} text-ink-tertiary hover:text-allergen-ink`}
+            aria-label={`${t('common.resume')}: ${timer.recipeTitle}`}
           >
-            ▶
+            <span aria-hidden="true">▶</span>
           </button>
         )}
         <button
           type="button"
           onClick={() => onCancel(timer.id)}
-          className="w-7 h-7 flex items-center justify-center rounded hover:bg-control text-ink-tertiary hover:text-danger-ink"
-          title={t('common.cancel')}
+          className={`${actionClass} text-ink-tertiary hover:text-danger-ink`}
+          aria-label={`${t('common.cancel')}: ${timer.recipeTitle}`}
         >
-          ✕
+          <span aria-hidden="true">✕</span>
         </button>
       </div>
-    </div>
+    </li>
   )
 }
 
@@ -92,7 +94,7 @@ const TimerSettingsSection = () => {
       </h2>
       <div className="rounded-xl border border-line bg-surface-raised p-4 flex flex-col gap-4">
         {timerList.length > 0 ? (
-          <div className="flex flex-col divide-y divide-divider">
+          <ul className="flex flex-col divide-y divide-divider">
             {timerList.map((timer) => (
               <TimerRow
                 key={timer.id}
@@ -102,7 +104,7 @@ const TimerSettingsSection = () => {
                 onCancel={cancelTimer}
               />
             ))}
-          </div>
+          </ul>
         ) : (
           <p className="text-sm text-ink-tertiary">{t('timers.noTimers')}</p>
         )}
@@ -117,6 +119,7 @@ const TimerSettingsSection = () => {
             </div>
             <Switch
               size="sm"
+              aria-label={t('timers.keepScreenOn')}
               isSelected={wakeLockTimersEnabled}
               onChange={setWakeLockTimersEnabled}
             >

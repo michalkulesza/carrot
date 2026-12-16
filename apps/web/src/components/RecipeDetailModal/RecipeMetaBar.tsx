@@ -224,7 +224,7 @@ const RecipeMetaBar = ({
           disabled={!hasSteps}
           className="my-4 flex w-full cursor-pointer items-center justify-center gap-2 rounded-xl bg-action px-4 py-3 text-sm font-semibold text-action-foreground shadow-sm transition hover:brightness-95"
         >
-          <PlayCircle size={18} /> {t('cookMode.start')}
+          <PlayCircle size={18} aria-hidden="true" /> {t('cookMode.start')}
         </button>
       )}
       {!readOnly && mode === 'view' && !hasSteps && (
@@ -239,7 +239,7 @@ const RecipeMetaBar = ({
             onClick={onCancelMode}
             className="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1 rounded-full bg-allergen text-allergen-ink hover:bg-note transition-colors"
           >
-            ✎ {t('recipes.editingTapToCancel')}
+            <span aria-hidden="true">✎</span> {t('recipes.editingTapToCancel')}
           </button>
         </div>
       )}

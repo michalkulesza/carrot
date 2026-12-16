@@ -61,15 +61,16 @@ const RecipeRow = ({ recipe, added, onAdd }: RecipeRowProps) => {
       <button
         type="button"
         onClick={handleAdd}
-        disabled={pending}
-        aria-label={t(
-          added ? 'mealPlan.alreadyOnDay' : 'mealPlan.panel.addRecipe',
-          { title: recipe.title }
-        )}
-        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action disabled:opacity-60 ${
+        aria-disabled={pending || undefined}
+        aria-label={
+          added
+            ? `${recipe.title}: ${t('mealPlan.alreadyOnDay')}`
+            : t('mealPlan.panel.addRecipe', { title: recipe.title })
+        }
+        className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action ${pending ? 'opacity-60' : ''} ${
           added
             ? 'bg-action-tint text-action-ink'
-            : 'bg-control text-ink-body enabled:hover:bg-control-hover enabled:hover:text-ink'
+            : `bg-control text-ink-body ${pending ? '' : 'hover:bg-control-hover hover:text-ink'}`
         }`}
       >
         {added ? (

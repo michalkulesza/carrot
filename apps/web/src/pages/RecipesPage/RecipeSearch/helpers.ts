@@ -43,6 +43,22 @@ export const highlightTitle = (title: string, query: string): TitlePart[] => {
     .filter((part) => part.text.length > 0)
 }
 
+/** Which parts of the results panel show: the listbox only exists while there is something to pick. */
+export const getSearchPanelState = (
+  matchCount: number,
+  aiMatchCount: number,
+  isAiEnabled: boolean,
+  isAiLoading: boolean
+) => {
+  const showAiSection = isAiEnabled && (isAiLoading || aiMatchCount > 0)
+
+  return {
+    showAiSection,
+    hasListbox: matchCount > 0 || showAiSection,
+    isEmpty: matchCount === 0 && !showAiSection,
+  }
+}
+
 export const keepInputFocus = (e: MouseEvent) => e.preventDefault()
 
 export const buildMetaLine = (

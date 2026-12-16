@@ -8,7 +8,7 @@ interface ServesStepperProps {
 }
 
 const STEP =
-  'flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg font-bold text-ink transition-colors hover:bg-control-hover focus-visible:outline-2 focus-visible:outline-action disabled:cursor-default disabled:text-ink-placeholder disabled:hover:bg-transparent motion-reduce:transition-none'
+  'flex h-7 w-7 cursor-pointer items-center justify-center rounded-lg font-bold text-ink transition-colors hover:bg-control-hover focus-visible:outline-2 focus-visible:outline-action aria-disabled:cursor-default aria-disabled:text-ink-placeholder aria-disabled:hover:bg-transparent motion-reduce:transition-none'
 
 const ServesStepper = ({ servings, onChange }: ServesStepperProps) => {
   const { t } = useTranslation()
@@ -24,7 +24,7 @@ const ServesStepper = ({ servings, onChange }: ServesStepperProps) => {
         <button
           type="button"
           onClick={handleDecrease}
-          disabled={servings <= MIN_SERVINGS}
+          aria-disabled={servings <= MIN_SERVINGS || undefined}
           aria-label={t('recipes.decreaseServings')}
           className={STEP}
         >
@@ -41,7 +41,7 @@ const ServesStepper = ({ servings, onChange }: ServesStepperProps) => {
         <button
           type="button"
           onClick={handleIncrease}
-          disabled={servings >= MAX_SERVINGS}
+          aria-disabled={servings >= MAX_SERVINGS || undefined}
           aria-label={t('recipes.increaseServings')}
           className={STEP}
         >

@@ -1,6 +1,7 @@
-import { useEffect, type ReactNode } from 'react'
+import { useRef, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
+import { useDialogFocus } from '../../hooks/useDialogFocus'
 
 interface PickerSheetProps {
   children: ReactNode
@@ -10,29 +11,26 @@ interface PickerSheetProps {
 /** Right-hand sheet that hosts the picker below lg, where the side panel column is hidden. */
 const PickerSheet = ({ children, onClose }: PickerSheetProps) => {
   const { t } = useTranslation()
+  const sheetRef = useRef<HTMLDivElement>(null)
 
-  useEffect(() => {
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') onClose()
-    }
-    document.addEventListener('keydown', handleKeyDown)
-
-    return () => document.removeEventListener('keydown', handleKeyDown)
-  }, [onClose])
+  // Escape closes only the topmost layer: with a menu open on top of the sheet, the menu closes
+  // first. The page behind is inert while the sheet is open, and focus returns to the opener.
+  useDialogFocus(sheetRef, { isOpen: true, onClose })
 
   return createPortal(
-    <div className="fixed inset-0 z-modal flex justify-end">
+    <div
+      ref={sheetRef}
+      role="dialog"
+      aria-modal="true"
+      aria-label={t('mealPlan.addDish')}
+      className="fixed inset-0 z-modal flex justify-end"
+    >
       <div
         aria-hidden="true"
         onClick={onClose}
         className="absolute inset-0 bg-black/40"
       />
-      <div
-        role="dialog"
-        aria-modal="true"
-        aria-label={t('mealPlan.addDish')}
-        className="relative flex h-full w-[min(420px,100vw)] flex-col overflow-hidden bg-surface-raised shadow-sheet"
-      >
+      <div className="relative flex h-full w-[min(420px,100vw)] flex-col overflow-hidden bg-surface-raised shadow-sheet">
         {children}
       </div>
     </div>,

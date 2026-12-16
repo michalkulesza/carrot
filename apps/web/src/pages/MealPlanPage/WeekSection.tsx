@@ -49,21 +49,23 @@ const WeekSection = ({
           <span className="text-[12.5px] text-ink-secondary">{range}</span>
         )}
       </div>
-      {weekDays(start).map((date) => (
-        <DayRow
-          key={date}
-          date={date}
-          locale={locale}
-          entries={entriesByDate.get(date) ?? NO_ENTRIES}
-          isToday={date === today}
-          isSelected={date === selectedDate}
-          focusId={focus?.date === date ? focus.id : null}
-          actions={actions}
-          onOpenPicker={onOpenPicker}
-          onDropEntry={onDropEntry}
-          onDropRecipe={onDropRecipe}
-        />
-      ))}
+      <ul>
+        {weekDays(start).map((date) => (
+          <DayRow
+            key={date}
+            date={date}
+            locale={locale}
+            entries={entriesByDate.get(date) ?? NO_ENTRIES}
+            isToday={date === today}
+            isSelected={date === selectedDate}
+            focusId={focus?.date === date ? focus.id : null}
+            actions={actions}
+            onOpenPicker={onOpenPicker}
+            onDropEntry={onDropEntry}
+            onDropRecipe={onDropRecipe}
+          />
+        ))}
+      </ul>
     </section>
   )
 }

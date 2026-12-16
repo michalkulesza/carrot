@@ -49,6 +49,7 @@ const WebAisleCard = ({
   const { setNodeRef } = useDroppable({ id: `${AISLE_DROP_PREFIX}${category}` })
   const open = items.filter((item) => !item.completed)
   const done = items.length - open.length
+  const openIndex = new Map(open.map((item, index) => [item.id, index]))
   const ordered = [...open, ...items.filter((item) => item.completed)]
   const aisleName = t(`shoppingList.categories.${category}`)
 
@@ -112,18 +113,22 @@ const WebAisleCard = ({
             items={open.map((item) => item.id)}
             strategy={verticalListSortingStrategy}
           >
-            {ordered.map((item) => (
-              <WebItemRow
-                key={item.id}
-                item={item}
-                aisle={category}
-                editor={presence.find(
-                  (user) =>
-                    user.item_id === item.id && user.user_id !== currentUserId
-                )}
-                actions={actions}
-              />
-            ))}
+            <ul>
+              {ordered.map((item) => (
+                <WebItemRow
+                  key={item.id}
+                  item={item}
+                  aisle={category}
+                  index={openIndex.get(item.id) ?? -1}
+                  openCount={open.length}
+                  editor={presence.find(
+                    (user) =>
+                      user.item_id === item.id && user.user_id !== currentUserId
+                  )}
+                  actions={actions}
+                />
+              ))}
+            </ul>
           </SortableContext>
           <AddToAisleRow
             aisleName={aisleName}

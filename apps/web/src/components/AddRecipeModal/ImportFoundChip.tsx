@@ -16,7 +16,8 @@ const ImportFoundChip = ({
         : 'bg-control text-ink-tertiary'
     }`}
   >
-    {found ? '✓' : '·'} {found ? label : missingLabel}
+    <span aria-hidden="true">{found ? '✓' : '·'}</span>{' '}
+    {found ? label : missingLabel}
   </span>
 )
 

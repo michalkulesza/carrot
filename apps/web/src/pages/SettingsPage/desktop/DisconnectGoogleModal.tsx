@@ -11,6 +11,7 @@ import {
 } from '@heroui/react'
 import { disconnectGoogle } from '../../../api/client'
 import Modal from '../../../components/AnimatedModal'
+import ModalTitle from '../../../components/ModalTitle'
 import { useAuth } from '../../../context/AuthContext'
 import { accountErrorMessage } from './accountErrors'
 
@@ -66,7 +67,9 @@ const DisconnectGoogleModal = ({
       <ModalContainer size="sm" className="!rounded-xl overflow-hidden">
         <ModalDialog>
           <ModalHeader>
-            {t('settingsPage.account.disconnectGoogleTitle')}
+            <ModalTitle>
+              {t('settingsPage.account.disconnectGoogleTitle')}
+            </ModalTitle>
           </ModalHeader>
           <ModalBody className="flex flex-col gap-3">
             <p className="text-sm text-ink-secondary">
@@ -82,7 +85,7 @@ const DisconnectGoogleModal = ({
             <Button variant="tertiary" onPress={onClose}>
               {t('common.cancel')}
             </Button>
-            <Button variant="danger" onPress={handleConfirm} isDisabled={busy}>
+            <Button variant="danger" onPress={handleConfirm} isPending={busy}>
               {t('settingsPage.account.disconnect')}
             </Button>
           </ModalFooter>

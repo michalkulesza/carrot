@@ -1,4 +1,4 @@
-import type { InputHTMLAttributes } from 'react'
+import type { InputHTMLAttributes, ReactNode } from 'react'
 import { FIELD_FOCUS_RING } from '../../../utils/focusRing'
 
 interface ModalTextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
@@ -11,6 +11,8 @@ interface ModalTextFieldProps extends InputHTMLAttributes<HTMLInputElement> {
    * (`role="alert"`) tied to the input by `aria-describedby`.
    */
   error?: string | null
+  /** Control shown inside the right edge of the input (the show/hide password toggle). */
+  trailing?: ReactNode
 }
 
 /** Labelled input in the style of the household modals. */
@@ -19,6 +21,7 @@ const ModalTextField = ({
   label,
   hint,
   error,
+  trailing,
   className = '',
   'aria-describedby': describedBy,
   ...inputProps
@@ -35,13 +38,16 @@ const ModalTextField = ({
       <label className="text-sm font-medium" htmlFor={id}>
         {label}
       </label>
-      <input
-        id={id}
-        aria-invalid={error ? true : undefined}
-        aria-describedby={describedByIds}
-        className={`rounded-lg border bg-surface-raised px-3 py-2 text-sm text-ink placeholder:text-ink-placeholder ${FIELD_FOCUS_RING} disabled:opacity-60 ${error ? 'border-danger' : 'border-input-border'} ${className}`}
-        {...inputProps}
-      />
+      <div className="relative flex items-center">
+        <input
+          id={id}
+          aria-invalid={error ? true : undefined}
+          aria-describedby={describedByIds}
+          className={`w-full rounded-lg border bg-surface-raised px-3 py-2 text-sm text-ink placeholder:text-ink-placeholder ${FIELD_FOCUS_RING} disabled:opacity-60 ${error ? 'border-danger' : 'border-input-border'} ${trailing ? 'pr-16' : ''} ${className}`}
+          {...inputProps}
+        />
+        {trailing && <div className="absolute right-1.5 flex">{trailing}</div>}
+      </div>
       {error && (
         <p id={errorId} role="alert" className="text-xs text-danger">
           {error}

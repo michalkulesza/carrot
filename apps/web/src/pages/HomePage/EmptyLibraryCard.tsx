@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Plus } from 'react-feather'
 import { useRouteNavigation } from '../../routing/RouteNavigationContext'
@@ -6,15 +7,16 @@ import { CARD, FOCUS_RING, HOVER_TRANSITION } from './styles'
 /** Shown instead of Ideas when the library has no recipes yet. */
 const EmptyLibraryCard = () => {
   const { t } = useTranslation()
+  const headingId = useId()
   const { openAddRecipe } = useRouteNavigation()
 
   return (
     <section
-      aria-label={t('webHome.emptyLibrary.title')}
+      aria-labelledby={headingId}
       className={`flex flex-wrap items-center gap-4 p-5 ${CARD}`}
     >
       <div className="min-w-0 flex-1">
-        <h2 className="text-subtitle font-bold text-ink">
+        <h2 id={headingId} className="text-subtitle font-bold text-ink">
           {t('webHome.emptyLibrary.title')}
         </h2>
         <p className="mt-0.5 text-meta text-ink-secondary">

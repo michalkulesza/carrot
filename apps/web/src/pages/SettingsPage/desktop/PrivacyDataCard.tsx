@@ -1,6 +1,8 @@
+import { useEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAnalyticsConsent } from '@carrot/shared/hooks/useAnalyticsConsent'
 import type { ChangeEvent, RefObject } from 'react'
+import { useAnnounce } from '../../../hooks/useAnnounce'
 import { ICON_CHART, ICON_DOWNLOAD, ICON_UPLOAD } from './icons'
 import RowButton from './RowButton'
 import RowSwitch from './RowSwitch'
@@ -31,6 +33,12 @@ const PrivacyDataCard = ({
 }: PrivacyDataCardProps) => {
   const { t } = useTranslation()
   const { isLoaded, consent, setConsent } = useAnalyticsConsent()
+  const announce = useAnnounce()
+
+  // The result replaces the row's description, which is not a live region.
+  useEffect(() => {
+    if (importResult) announce(importResult)
+  }, [importResult, announce])
 
   return (
     <SettingsSection id="privacy" label={t('settingsPage.privacyData')}>

@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { FOCUS_RING } from '../../utils/focusRing'
 
 interface PopupSourceNotesProps {
   notes: string
@@ -34,12 +35,12 @@ const PopupSourceNotes = ({ notes, desktop }: PopupSourceNotesProps) => {
       aria-labelledby={`${bodyId}-title`}
       className={`flex flex-col gap-2 ${desktop ? '' : 'pt-1.5'}`}
     >
-      <h3
+      <h2
         id={`${bodyId}-title`}
         className="text-xs font-bold uppercase tracking-[0.07em] text-ink-tertiary"
       >
         {t('recipes.sourceNotes')}
-      </h3>
+      </h2>
       <p
         ref={bodyRef}
         id={bodyId}
@@ -55,7 +56,7 @@ const PopupSourceNotes = ({ notes, desktop }: PopupSourceNotesProps) => {
           aria-expanded={expanded}
           aria-controls={bodyId}
           onClick={() => setExpanded((prev) => !prev)}
-          className="self-start rounded text-sm font-bold text-action-ink hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-action/40"
+          className={`self-start rounded text-sm font-bold text-action-ink hover:underline ${FOCUS_RING}`}
         >
           {toggleLabel}
         </button>

@@ -9,8 +9,14 @@ import {
 } from '@carrot/shared/taxonomy'
 import type { RecipeOut } from '@carrot/shared/types'
 import { proxyUrl } from '../../utils/imageUtils'
+import { FOCUS_RING } from '../../utils/focusRing'
 import RecipeThumb from './RecipeThumb'
 import RowMenu from '../../components/RecipesTable/RowMenu'
+import {
+  ABOVE_HIT_AREA,
+  STRETCHED_HIT_AREA,
+  SURFACE_FOCUS_RING,
+} from '../../components/RecipesTable/helpers'
 import { buildRowMenuItems } from '../../components/RecipesTable/rowMenuItems'
 import { useRowMenu } from '../../components/RecipesTable/useRowMenu'
 
@@ -39,17 +45,6 @@ const RecipeCard = ({
     [t, onView, onEdit, onDelete]
   )
 
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      if (e.key === 'Enter' || e.key === ' ') onView()
-    },
-    [onView]
-  )
-
-  const handleFavouriteAreaClick = useCallback((e: React.MouseEvent) => {
-    e.stopPropagation()
-  }, [])
-
   const entries = taxonomyEntries(recipe.taxonomy)
 
   const favouriteLabel = recipe.is_favourite
@@ -58,18 +53,19 @@ const RecipeCard = ({
 
   return (
     <div
-      role="button"
-      tabIndex={0}
-      onClick={onView}
-      onKeyDown={handleKeyDown}
       onContextMenu={openAtCursor}
-      className="flex gap-3 items-start p-3 rounded-xl bg-surface-raised shadow-sm w-full text-left active:opacity-70 transition-opacity cursor-pointer"
+      className={`relative flex gap-3 items-start p-3 rounded-xl bg-surface-raised shadow-sm w-full text-left active:opacity-70 transition-opacity cursor-pointer ${SURFACE_FOCUS_RING}`}
     >
-      {thumb && <RecipeThumb src={thumb} alt={recipe.title} />}
+      {thumb && <RecipeThumb src={thumb} />}
       <div className="flex-1 min-w-0">
-        <p className="font-semibold text-sm leading-snug line-clamp-2">
+        <button
+          type="button"
+          data-primary-action=""
+          onClick={onView}
+          className={`block text-left font-semibold text-sm leading-snug line-clamp-2 cursor-pointer focus-visible:outline-none ${STRETCHED_HIT_AREA}`}
+        >
           {recipe.title}
-        </p>
+        </button>
         {recipe.creator_handle && (
           <p className="text-xs text-ink-tertiary mt-0.5">
             @{recipe.creator_handle}
@@ -114,14 +110,11 @@ const RecipeCard = ({
           </div>
         )}
       </div>
-      <div
-        className="flex items-center gap-1 self-center"
-        onClick={handleFavouriteAreaClick}
-      >
+      <div className={`${ABOVE_HIT_AREA} flex items-center gap-1 self-center`}>
         <button
           type="button"
           onClick={onToggleFavourite}
-          className={`w-8 h-8 flex items-center justify-center rounded-lg transition-colors ${recipe.is_favourite ? 'text-action' : 'text-ink-placeholder hover:text-action'}`}
+          className={`w-8 h-8 flex items-center justify-center rounded-lg transition-colors motion-reduce:transition-none cursor-pointer ${FOCUS_RING} ${recipe.is_favourite ? 'text-action' : 'text-ink-placeholder hover:text-action'}`}
           aria-label={favouriteLabel}
         >
           <Star
@@ -131,6 +124,7 @@ const RecipeCard = ({
           />
         </button>
         <RowMenu
+          title={recipe.title}
           items={menuItems}
           menu={menu}
           onToggle={toggleFromButton}
@@ -150,33 +144,20 @@ const RecipeCardTag = ({ entry, onToggleTag }: RecipeCardTagProps) => {
   const { t } = useTranslation()
 
   const handleClick = useCallback(
-    (e: React.MouseEvent) => {
-      e.stopPropagation()
-      onToggleTag(entry.group, entry.slug)
-    },
+    () => onToggleTag(entry.group, entry.slug),
     [onToggleTag, entry]
   )
-
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      if (e.key === 'Enter' || e.key === ' ') {
-        e.stopPropagation()
-        onToggleTag(entry.group, entry.slug)
-      }
-    },
-    [onToggleTag, entry]
-  )
+  const label = taxonomyLabel(t, entry.group, entry.slug)
 
   return (
-    <span
-      role="button"
-      tabIndex={0}
+    <button
+      type="button"
       onClick={handleClick}
-      onKeyDown={handleKeyDown}
-      className="text-xs font-medium px-2 py-0.5 rounded-full bg-action-tint/15 text-action-tint-ink cursor-pointer hover:bg-action-tint/25 transition-colors"
+      aria-label={t('a11y.library.filterByTag', { tag: label })}
+      className={`${ABOVE_HIT_AREA} inline-flex min-h-6 items-center text-xs font-medium px-2 py-0.5 rounded-full bg-action-tint/15 text-action-tint-ink cursor-pointer hover:bg-action-tint/25 transition-colors motion-reduce:transition-none ${FOCUS_RING}`}
     >
-      {taxonomyLabel(t, entry.group, entry.slug)}
-    </span>
+      {label}
+    </button>
   )
 }
 

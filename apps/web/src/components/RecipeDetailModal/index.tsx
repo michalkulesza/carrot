@@ -18,6 +18,7 @@ import type { RecipeOut, SaveComponent } from '@carrot/shared/types'
 import { updateRecipe } from '../../api/client'
 import { getConflictInfo } from '@carrot/shared/api/errors'
 import { useAuth } from '../../context/AuthContext'
+import { usePageTitle } from '../../hooks/usePageTitle'
 import { useHousehold } from '../../context/HouseholdContext'
 import AssignToMealPlanModal from '../AssignToMealPlanModal'
 import { buildRecipeUpdateFromDraft, toEditState, type Mode } from './helpers'
@@ -75,6 +76,7 @@ const RecipeDetailModal = ({
   onCloseCookMode,
 }: RecipeDetailModalProps) => {
   const { t } = useTranslation()
+  usePageTitle(recipe?.title)
   const wakeLock = useScreenWakeLock(Boolean(recipe))
   const { preferences } = usePreferences()
   const { user } = useAuth()

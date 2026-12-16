@@ -1,6 +1,7 @@
-import type { ChangeEvent, RefObject } from 'react'
+import { useEffect, type ChangeEvent, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@heroui/react'
+import { useAnnounce } from '../../hooks/useAnnounce'
 
 interface DataSectionProps {
   exporting: boolean
@@ -22,6 +23,11 @@ const DataSection = ({
   onFileChange,
 }: DataSectionProps) => {
   const { t } = useTranslation()
+  const announce = useAnnounce()
+
+  useEffect(() => {
+    if (importResult) announce(importResult)
+  }, [importResult, announce])
 
   return (
     <section className="flex flex-col gap-3">
@@ -36,7 +42,7 @@ const DataSection = ({
           size="sm"
           variant="secondary"
           onPress={onExport}
-          isDisabled={exporting}
+          isPending={exporting}
           className="self-start"
         >
           {exporting ? t('settings.exporting') : t('settings.exportCSV')}
@@ -57,13 +63,13 @@ const DataSection = ({
           size="sm"
           variant="secondary"
           onPress={onChooseFile}
-          isDisabled={importing}
+          isPending={importing}
           className="self-start"
         >
           {importing ? t('settings.importing') : t('settings.chooseCSV')}
         </Button>
         {importResult && (
-          <p className="text-xs text-success font-medium">{importResult}</p>
+          <p className="text-xs font-medium text-success-ink">{importResult}</p>
         )}
       </div>
     </section>

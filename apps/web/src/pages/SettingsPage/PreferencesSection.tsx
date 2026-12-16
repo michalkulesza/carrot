@@ -85,9 +85,9 @@ const PreferencesSection = ({
       </h2>
       <div className="rounded-xl border border-line bg-surface-raised p-4 flex flex-col gap-4">
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium">
+          <span className="text-sm font-medium">
             {t('settings.weekStartsOn')}
-          </label>
+          </span>
           <MenuSelect
             label={t('settings.weekStartsOn')}
             value={weekStartDayKey}
@@ -97,9 +97,9 @@ const PreferencesSection = ({
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium">
+          <span className="text-sm font-medium">
             {t('settings.unitSystem')}
-          </label>
+          </span>
           <MenuSelect
             label={t('settings.unitSystem')}
             value={unitSystemKey}
@@ -109,9 +109,7 @@ const PreferencesSection = ({
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <label className="text-sm font-medium">
-            {t('settings.language')}
-          </label>
+          <span className="text-sm font-medium">{t('settings.language')}</span>
           <MenuSelect
             label={t('settings.language')}
             value={languageKey}
@@ -132,6 +130,7 @@ const PreferencesSection = ({
             </div>
             <Switch
               size="sm"
+              aria-label={t('settings.keepScreenOnDefault')}
               isSelected={wakeLockDefault}
               onChange={handleWakeLockDefaultChange}
             >

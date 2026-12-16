@@ -44,6 +44,7 @@ const RecipeNotices = ({
       )}
       {error && (
         <div
+          role="alert"
           className={`bg-danger-tint text-danger-ink rounded-lg p-3 text-sm ${spacingClassName}`}
         >
           {error}

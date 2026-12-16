@@ -1,4 +1,6 @@
+import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { FIELD_FOCUS_RING, FOCUS_RING } from '../../utils/focusRing'
 import type { SaveComponent } from '@carrot/shared/types'
 import { AddRowButton, CloseGlyph, GripIcon } from './EditControls'
 
@@ -10,8 +12,7 @@ interface EditStepsProps {
   onRemove: (ci: number, si: number) => void
 }
 
-const REMOVE_BUTTON =
-  'flex shrink-0 items-center justify-center rounded-lg text-ink-placeholder hover:bg-danger-tint hover:text-danger-ink'
+const REMOVE_BUTTON = `flex shrink-0 items-center justify-center rounded-lg text-ink-placeholder hover:bg-danger-tint hover:text-danger-ink ${FOCUS_RING}`
 
 const StepCard = ({
   index,
@@ -33,7 +34,7 @@ const StepCard = ({
       rows={Math.max(2, Math.ceil(value.length / 34))}
       placeholder={t('recipes.stepPlaceholder')}
       aria-label={t('recipes.stepLabel', { n: number })}
-      className="w-full resize-none rounded-lg border border-transparent bg-transparent px-1 py-0.5 text-base leading-normal text-ink outline-none hover:bg-surface-card focus:border-action focus:bg-surface-raised focus:ring-[3px] focus:ring-action-tint lg:-my-[3px] lg:flex-1 lg:px-2 lg:py-[3px] lg:text-[15px] lg:leading-[1.55]"
+      className={`w-full resize-none rounded-lg border border-transparent bg-transparent px-1 py-0.5 text-base leading-normal text-ink hover:bg-surface-card focus:bg-surface-raised ${FIELD_FOCUS_RING} lg:-my-[3px] lg:flex-1 lg:px-2 lg:py-[3px] lg:text-[15px] lg:leading-[1.55]`}
     />
   )
   const badge = (
@@ -53,7 +54,7 @@ const StepCard = ({
         <button
           type="button"
           onClick={onRemove}
-          aria-label={t('recipes.removeStep')}
+          aria-label={t('a11y.recipe.removeStepN', { n: number })}
           className={`-my-1.5 h-11 w-11 ${REMOVE_BUTTON}`}
         >
           <CloseGlyph size={15} />
@@ -66,7 +67,7 @@ const StepCard = ({
         <button
           type="button"
           onClick={onRemove}
-          aria-label={t('recipes.removeStep')}
+          aria-label={t('a11y.recipe.removeStepN', { n: number })}
           className={`hidden h-[30px] w-[30px] lg:flex ${REMOVE_BUTTON}`}
         >
           <CloseGlyph size={14} />
@@ -84,6 +85,7 @@ const EditSteps = ({
   onRemove,
 }: EditStepsProps) => {
   const { t } = useTranslation()
+  const addRef = useRef<HTMLButtonElement>(null)
 
   return (
     <div className="flex flex-col gap-2.5">
@@ -93,10 +95,15 @@ const EditSteps = ({
           index={index}
           value={step}
           onChange={(value) => onChange(componentIndex, index, value)}
-          onRemove={() => onRemove(componentIndex, index)}
+          onRemove={() => {
+            // The card (and the focused button in it) is about to unmount.
+            addRef.current?.focus()
+            onRemove(componentIndex, index)
+          }}
         />
       ))}
       <AddRowButton
+        buttonRef={addRef}
         onClick={() => onAdd(componentIndex)}
         className="h-12 lg:h-11"
       >

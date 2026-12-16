@@ -2,6 +2,7 @@ import type { RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { RecipeTaxonomy } from '@carrot/shared/taxonomy'
 import type { RecipeOut } from '@carrot/shared/types'
+import { FIELD_FOCUS_RING, FOCUS_RING } from '../../utils/focusRing'
 import { normalizeAllergenKey } from '../../pages/SettingsPage/helpers'
 import { proxyUrl } from '../../utils/imageUtils'
 import NetworkImage from '../NetworkImage'
@@ -20,8 +21,7 @@ interface EditIdentityProps {
   onRemovePhoto: () => void
 }
 
-const PHOTO_BUTTON =
-  'flex items-center justify-center rounded-full bg-surface-raised/95 disabled:opacity-60'
+const PHOTO_BUTTON = `flex items-center justify-center rounded-full bg-surface-raised/95 aria-disabled:opacity-60 ${FOCUS_RING}`
 
 const Trash = () => (
   <svg
@@ -79,7 +79,7 @@ const EditIdentity = ({
         {thumbnail && (
           <NetworkImage
             src={thumbnail}
-            alt={recipe.title}
+            alt=""
             className="h-full w-full object-cover"
           />
         )}
@@ -87,8 +87,8 @@ const EditIdentity = ({
         <div className="absolute inset-x-2.5 bottom-2.5 flex gap-1.5">
           <button
             type="button"
-            onClick={pickPhoto}
-            disabled={imgUploading}
+            onClick={imgUploading ? undefined : pickPhoto}
+            aria-disabled={imgUploading || undefined}
             className={`${PHOTO_BUTTON} h-11 gap-1.5 whitespace-nowrap px-4 text-sm font-extrabold lg:h-auto lg:px-3 lg:py-2 lg:text-[13px]`}
           >
             <Camera />
@@ -119,7 +119,7 @@ const EditIdentity = ({
                 key={allergen}
                 className="rounded-full bg-control px-[9px] py-[3px] text-xs font-bold text-ink-tertiary"
               >
-                ⚠{' '}
+                <span aria-hidden="true">⚠</span>{' '}
                 {t(`allergens.${normalizeAllergenKey(allergen)}`, {
                   defaultValue: allergen,
                 })}
@@ -133,7 +133,7 @@ const EditIdentity = ({
           rows={2}
           placeholder={t('recipes.recipeNamePlaceholder')}
           aria-label={t('recipes.recipeNamePlaceholder')}
-          className="resize-none rounded-xl border-[1.5px] border-input-border bg-surface-raised px-3 py-2.5 text-2xl font-extrabold leading-[1.2] text-ink outline-none focus:border-action focus:ring-[3px] focus:ring-action-tint lg:-mx-[9px] lg:rounded-[10px] lg:border-transparent lg:bg-transparent lg:px-2 lg:py-1.5 lg:hover:bg-surface-card lg:focus:bg-surface-raised"
+          className={`resize-none rounded-xl border-[1.5px] border-input-border bg-surface-raised px-3 py-2.5 text-2xl font-extrabold leading-[1.2] text-ink ${FIELD_FOCUS_RING} lg:-mx-[9px] lg:rounded-[10px] lg:border-transparent lg:bg-transparent lg:px-2 lg:py-1.5 lg:hover:bg-surface-card lg:focus:bg-surface-raised`}
         />
         <TaxonomyRow taxonomy={taxonomy} onChange={onTaxonomyChange} />
       </div>

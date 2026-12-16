@@ -7,6 +7,8 @@ interface AllergenChipsProps {
   namespace: 'allergens' | 'intolerances'
   selected: string[]
   onToggle: (key: string) => void
+  /** Names the group of chips (the section heading). */
+  groupLabel: string
 }
 
 /** Toggle chips; a chip is pressed when the allergen or intolerance is avoided. */
@@ -15,11 +17,12 @@ const AllergenChips = ({
   namespace,
   selected,
   onToggle,
+  groupLabel,
 }: AllergenChipsProps) => {
   const { t } = useTranslation()
 
   return (
-    <div className="flex flex-wrap gap-2">
+    <div role="group" aria-label={groupLabel} className="flex flex-wrap gap-2">
       {keys.map((key) => {
         const pressed = selected.includes(key)
 

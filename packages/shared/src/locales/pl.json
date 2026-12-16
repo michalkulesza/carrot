@@ -431,7 +431,68 @@
     "imageUnavailableFor": "Obraz niedostępny: {{name}}",
     "alreadyPlanned": "Już zaplanowane",
     "opensInNewTab": "otwiera się w nowej karcie",
-    "accountMenu": "Menu konta: {{name}}"
+    "accountMenu": "Menu konta: {{name}}",
+    "account": {
+      "showPasswordLabel": "Pokaż hasło",
+      "hidePasswordLabel": "Ukryj hasło",
+      "copyFailed": "Nie udało się skopiować. Skopiuj ręcznie.",
+      "codeNewEmail": "Kod wysłany na nowy adres e-mail",
+      "codeCurrentEmail": "Kod wysłany na obecny adres e-mail",
+      "householdNameMin": "Co najmniej {{min}} znaków",
+      "codeResent": "Nowy kod został wysłany na adres {{email}}.",
+      "pauseFeatureAnimation": "Wstrzymaj animację funkcji",
+      "colors": {
+        "6366f1": "Indygo",
+        "ec4899": "Różowy",
+        "14b8a6": "Morski",
+        "22c55e": "Zielony",
+        "ef4444": "Czerwony",
+        "8b5cf6": "Fioletowy",
+        "06b6d4": "Błękitny"
+      }
+    },
+    "library": {
+      "filterByTag": "Filtruj według: {{tag}}",
+      "actionsFor": "Akcje dla: {{title}}",
+      "planRecipe": "Zaplanuj: {{title}}",
+      "macroGrams": "{{name}}: {{value}} g",
+      "notAvailable": "Brak danych",
+      "searchResults_one": "{{count}} wynik",
+      "searchResults_few": "{{count}} wyniki",
+      "searchResults_many": "{{count}} wyników",
+      "searchResults_other": "{{count}} wyniku",
+      "pasteImportHint": "Wklejenie obsługiwanego linku do przepisu od razu rozpoczyna import.",
+      "pasteImportStarted": "Wklejono link. Importowanie przepisu."
+    },
+    "planning": {
+      "weekButton": "{{range}}: przejdź do tego tygodnia",
+      "moveToDay": "Przenieś na dzień…",
+      "dishAdded": "Dodano „{{title}}” na {{day}}",
+      "dishMoved": "Przeniesiono „{{title}}” na {{day}}",
+      "weekShown": "Wyświetlany tydzień: {{range}}",
+      "moveUp": "Przesuń w górę",
+      "moveDown": "Przesuń w dół",
+      "reorderItem": "Przeciągnij, aby zmienić kolejność: {{name}}",
+      "itemMoved": "{{name}}: pozycja {{position}} z {{total}}"
+    },
+    "recipe": {
+      "readyToStart": "Gotowy do uruchomienia",
+      "startTimer": "Uruchom minutnik",
+      "stepDone": "Krok {{n}} wykonany",
+      "ingredientField": "{{field}}, składnik {{n}}",
+      "removeIngredient": "Usuń składnik {{n}}",
+      "removeStepN": "Usuń krok {{n}}"
+    },
+    "dnd": {
+      "sortable": "sortowalny",
+      "instructions": "Aby podnieść element, naciśnij spację lub Enter. Podczas przeciągania przesuwaj go klawiszami strzałek. Naciśnij ponownie spację lub Enter, aby go upuścić, albo Escape, aby anulować.",
+      "pickedUp": "Podniesiono: {{name}}.",
+      "movedOver": "{{name}} jest nad: {{target}}.",
+      "movedOverNothing": "{{name}} nie jest już nad żadnym miejscem upuszczenia.",
+      "dropped": "{{name}} upuszczono nad: {{target}}.",
+      "droppedNothing": "Upuszczono: {{name}}.",
+      "cancelled": "Anulowano przeciąganie. Element {{name}} wrócił na początkowe miejsce."
+    }
   },
   "nav": {
     "recipes": "Przepisy",
@@ -445,7 +506,8 @@
     "newHousehold": "Nowe gospodarstwo domowe",
     "addRecipe": "Dodaj",
     "helpFeedback": "Pomoc i opinie",
-    "mainNavigation": "Nawigacja główna"
+    "mainNavigation": "Nawigacja główna",
+    "sidebar": "Panel boczny"
   },
   "nextMeal": {
     "title": "Następny zaplanowany posiłek",
@@ -982,7 +1044,8 @@
       "empty": "Zaplanuj kilka posiłków, a statystyki pojawią się tutaj.",
       "loadError": "Nie udało się wczytać statystyk.",
       "retry": "Spróbuj ponownie"
-    }
+    },
+    "sidePanel": "Szczegóły tygodnia"
   },
   "households": {
     "switchContext": "Przełącz gospodarstwo domowe",
@@ -1200,7 +1263,7 @@
     "emptyBody": "Dodaj to, czego potrzebujesz na posiłki z tego tygodnia, wybierz coś, co często kupujesz, albo wpisz powyżej.",
     "loadFailed": "Nie udało się wczytać listy zakupów.",
     "aisleEmpty": "Pusto",
-    "aisleToggle": "{{aisle}}, {{done}} z {{total}} w koszyku"
+    "sidePanel": "Posiłki i propozycje"
   },
   "importJobs": {
     "openLink": "Otwórz link",
@@ -1875,8 +1938,7 @@
     },
     "week": {
       "plan": "Zaplanuj",
-      "free": "Wolne",
-      "planDay": "Zaplanuj: {{day}}"
+      "free": "Wolne"
     },
     "shopping": {
       "title": "Lista zakupów",

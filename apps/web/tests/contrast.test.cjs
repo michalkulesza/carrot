@@ -120,6 +120,10 @@ const PAIRS = [
   ['input-border', 'surface-raised', NON_TEXT],
   ['input-border', 'surface-card', NON_TEXT],
   ['input-border', 'search-field', NON_TEXT],
+  // Field errors (text-danger resolves to danger-ink in light mode).
+  ['danger-ink', 'surface-raised', TEXT],
+  ['danger-ink', 'surface-page', TEXT],
+  ['danger-ink', 'dialog-to', TEXT],
   ['toggle-off', 'surface-raised', NON_TEXT],
   ['toggle-off', 'surface-page', NON_TEXT],
 ]

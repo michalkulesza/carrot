@@ -6,6 +6,7 @@ import {
   formatDurationLabel,
   type TimerEntry,
 } from '../../context/TimerContext'
+import { FOCUS_RING } from '../../utils/focusRing'
 
 interface StepTimerChipProps {
   timerId: string
@@ -44,17 +45,16 @@ const StepTimerChip = ({
       totalSeconds,
     })
 
-  const popupChip =
-    'inline-flex items-center rounded-full bg-action-tint px-2.5 py-1 text-[13px] font-bold text-action-tint-ink'
+  const popupChip = `inline-flex items-center rounded-full bg-action-tint px-2.5 py-1 text-[13px] font-bold text-action-tint-ink ${FOCUS_RING}`
+  const startLabel = t('recipes.startTimerLabel', {
+    duration: formatDurationLabel(totalSeconds),
+  })
 
   if (!timer) {
     if (popup)
       return (
         <button type="button" onClick={handleStart} className={popupChip}>
-          ⏱{' '}
-          {t('recipes.startTimerLabel', {
-            duration: formatDurationLabel(totalSeconds),
-          })}
+          <span aria-hidden="true">⏱</span> {startLabel}
         </button>
       )
 
@@ -62,10 +62,11 @@ const StepTimerChip = ({
       <button
         type="button"
         onClick={handleStart}
-        className="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-control hover:bg-allergen hover:text-allergen-ink text-ink-secondary text-xs font-medium transition-colors"
-        title="Start timer"
+        className={`shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-control hover:bg-allergen hover:text-allergen-ink text-ink-secondary text-xs font-medium transition-colors ${FOCUS_RING}`}
+        aria-label={startLabel}
+        title={startLabel}
       >
-        ⏱ {formatDurationLabel(totalSeconds)}
+        <span aria-hidden="true">⏱</span> {formatDurationLabel(totalSeconds)}
       </button>
     )
   }
@@ -83,19 +84,20 @@ const StepTimerChip = ({
             : 'shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-success-tint text-success-ink text-xs font-medium'
         }
       >
-        ✓ Done
+        <span aria-hidden="true">✓</span> {t('cookMode.timerDone')}
       </span>
     )
   }
 
   const handleToggle = () =>
     isRunning ? pauseTimer(timerId) : resumeTimer(timerId)
+  const toggleLabel = `${isRunning ? t('common.pause') : t('common.resume')} ${formatCountdown(remaining)}`
 
   return (
     <button
       type="button"
       onClick={handleToggle}
-      className={`shrink-0 inline-flex items-center gap-1 transition-colors ${
+      className={`shrink-0 inline-flex items-center gap-1 transition-colors ${FOCUS_RING} ${
         popup
           ? 'rounded-full px-2.5 py-1 text-[13px] font-bold ' +
             (isRunning
@@ -106,9 +108,12 @@ const StepTimerChip = ({
               ? 'bg-allergen text-allergen-ink hover:bg-allergen'
               : 'bg-control text-ink-secondary hover:bg-allergen hover:text-allergen-ink')
       }`}
+      aria-label={toggleLabel}
       title={isRunning ? t('common.pause') : t('common.resume')}
     >
-      ⏱ {formatCountdown(remaining)} {isRunning ? '⏸' : '▶'}
+      <span aria-hidden="true">
+        ⏱ {formatCountdown(remaining)} {isRunning ? '⏸' : '▶'}
+      </span>
     </button>
   )
 }

@@ -11,13 +11,23 @@ import {
 } from '@heroui/react'
 import { confirmEmailChange, requestEmailChange } from '../../../api/client'
 import Modal from '../../../components/AnimatedModal'
+import ModalTitle from '../../../components/ModalTitle'
 import OtpInput from '../../../components/Auth/OtpInput'
 import { useAuth } from '../../../context/AuthContext'
-import { accountErrorMessage } from './accountErrors'
+import {
+  accountFailure,
+  fieldErrorFor,
+  generalErrorFor,
+  type AccountErrorField,
+  type AccountFailure,
+} from './accountErrors'
+import ModalPasswordField from './ModalPasswordField'
 import ModalTextField from './ModalTextField'
 
 const CODE_LENGTH = 6
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+const FORM_FIELDS: AccountErrorField[] = ['email', 'currentPassword']
+const CODE_FIELDS: AccountErrorField[] = ['code']
 
 type Step = 'form' | 'code'
 
@@ -36,7 +46,7 @@ const ChangeEmailModal = ({ isOpen, onClose }: ChangeEmailModalProps) => {
   const [currentCode, setCurrentCode] = useState('')
   const [needsCurrentCode, setNeedsCurrentCode] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [failure, setFailure] = useState<AccountFailure | null>(null)
   const busyRef = useRef(false)
   const hasPassword = user?.has_password ?? false
   const email = newEmail.trim().toLowerCase()
@@ -54,7 +64,7 @@ const ChangeEmailModal = ({ isOpen, onClose }: ChangeEmailModalProps) => {
     setCode('')
     setCurrentCode('')
     setNeedsCurrentCode(false)
-    setError(null)
+    setFailure(null)
   }, [isOpen])
 
   const run = useCallback(
@@ -63,11 +73,11 @@ const ChangeEmailModal = ({ isOpen, onClose }: ChangeEmailModalProps) => {
 
       busyRef.current = true
       setBusy(true)
-      setError(null)
+      setFailure(null)
       try {
         await action()
       } catch (e) {
-        setError(accountErrorMessage(e, t))
+        setFailure(accountFailure(e, t))
       } finally {
         busyRef.current = false
         setBusy(false)
@@ -108,8 +118,14 @@ const ChangeEmailModal = ({ isOpen, onClose }: ChangeEmailModalProps) => {
 
   const handleBack = useCallback(() => {
     setStep('form')
-    setError(null)
+    setFailure(null)
   }, [])
+
+  const generalError = generalErrorFor(
+    failure,
+    step === 'form' ? FORM_FIELDS : CODE_FIELDS
+  )
+  const codeError = fieldErrorFor(failure, 'code')
 
   const handleOpenChange = useCallback(
     (open: boolean) => {
@@ -123,7 +139,9 @@ const ChangeEmailModal = ({ isOpen, onClose }: ChangeEmailModalProps) => {
       <ModalContainer size="sm" className="!rounded-xl overflow-hidden">
         <ModalDialog>
           <ModalHeader>
-            {t('settingsPage.account.changeEmailTitle')}
+            <ModalTitle>
+              {t('settingsPage.account.changeEmailTitle')}
+            </ModalTitle>
           </ModalHeader>
           <ModalBody className="flex flex-col gap-4">
             {step === 'form' ? (
@@ -139,15 +157,17 @@ const ChangeEmailModal = ({ isOpen, onClose }: ChangeEmailModalProps) => {
                   label={t('settingsPage.account.newEmail')}
                   value={newEmail}
                   autoComplete="email"
+                  autoFocus
+                  error={fieldErrorFor(failure, 'email')}
                   onChange={(e) => setNewEmail(e.target.value)}
                 />
                 {hasPassword && (
-                  <ModalTextField
+                  <ModalPasswordField
                     id="change-email-password"
-                    type="password"
                     label={t('settingsPage.account.currentPassword')}
                     value={password}
                     autoComplete="current-password"
+                    error={fieldErrorFor(failure, 'currentPassword')}
                     onChange={(e) => setPassword(e.target.value)}
                     onKeyDown={(e) => {
                       if (e.key === 'Enter' && canSend) void handleSend()
@@ -157,7 +177,10 @@ const ChangeEmailModal = ({ isOpen, onClose }: ChangeEmailModalProps) => {
               </>
             ) : (
               <>
-                <p className="text-sm text-ink-secondary">
+                <p
+                  id="change-email-code-help"
+                  className="text-sm text-ink-secondary"
+                >
                   {t('settingsPage.account.codeSentTo', { email })}
                 </p>
                 <OtpInput
@@ -165,11 +188,16 @@ const ChangeEmailModal = ({ isOpen, onClose }: ChangeEmailModalProps) => {
                   onChange={setCode}
                   onSubmit={handleConfirm}
                   disabled={busy}
-                  state={error ? 'error' : 'default'}
+                  label={t('a11y.account.codeNewEmail')}
+                  describedBy="change-email-code-help"
+                  error={codeError}
                 />
                 {needsCurrentCode && (
                   <>
-                    <p className="text-sm text-ink-secondary">
+                    <p
+                      id="change-email-current-code-help"
+                      className="text-sm text-ink-secondary"
+                    >
                       {t('settingsPage.account.codeSentToCurrent', {
                         email: user?.email,
                       })}
@@ -179,15 +207,17 @@ const ChangeEmailModal = ({ isOpen, onClose }: ChangeEmailModalProps) => {
                       onChange={setCurrentCode}
                       onSubmit={handleConfirm}
                       disabled={busy || code.length < CODE_LENGTH}
-                      state={error ? 'error' : 'default'}
+                      label={t('a11y.account.codeCurrentEmail')}
+                      describedBy="change-email-current-code-help"
+                      state={codeError ? 'error' : 'default'}
                     />
                   </>
                 )}
               </>
             )}
-            {error && (
+            {generalError && (
               <p className="text-sm text-danger-ink" role="alert">
-                {error}
+                {generalError}
               </p>
             )}
           </ModalBody>
@@ -200,7 +230,8 @@ const ChangeEmailModal = ({ isOpen, onClose }: ChangeEmailModalProps) => {
                 <Button
                   variant="primary"
                   onPress={handleSend}
-                  isDisabled={busy || !canSend}
+                  isPending={busy}
+                  isDisabled={!canSend}
                 >
                   {t('settingsPage.account.sendCode')}
                 </Button>
@@ -210,14 +241,15 @@ const ChangeEmailModal = ({ isOpen, onClose }: ChangeEmailModalProps) => {
                 <Button
                   variant="tertiary"
                   onPress={handleBack}
-                  isDisabled={busy}
+                  isPending={busy}
                 >
                   {t('common.back')}
                 </Button>
                 <Button
                   variant="primary"
                   onPress={handleConfirm}
-                  isDisabled={busy || !canConfirm}
+                  isPending={busy}
+                  isDisabled={!canConfirm}
                 >
                   {t('settingsPage.account.confirmChange')}
                 </Button>

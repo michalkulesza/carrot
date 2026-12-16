@@ -1,4 +1,5 @@
-import type { ReactNode } from 'react'
+import type { ReactNode, Ref } from 'react'
+import { FOCUS_RING } from '../../utils/focusRing'
 
 export const GripIcon = ({ className = '' }: { className?: string }) => (
   <svg
@@ -36,16 +37,19 @@ export const CloseGlyph = ({ size = 14 }: { size?: number }) => (
 export const AddRowButton = ({
   onClick,
   className = '',
+  buttonRef,
   children,
 }: {
   onClick: () => void
   className?: string
+  buttonRef?: Ref<HTMLButtonElement>
   children: ReactNode
 }) => (
   <button
+    ref={buttonRef}
     type="button"
     onClick={onClick}
-    className={`flex items-center justify-center rounded-xl border-[1.5px] border-dashed border-line text-[15px] font-extrabold text-action-ink hover:border-action/40 hover:bg-action-tint lg:text-sm ${className}`}
+    className={`flex items-center justify-center rounded-xl border-[1.5px] border-dashed border-line text-[15px] font-extrabold text-action-ink hover:border-action/40 hover:bg-action-tint lg:text-sm ${FOCUS_RING} ${className}`}
   >
     {children}
   </button>
@@ -61,7 +65,7 @@ export const SectionHeading = ({
   children?: ReactNode
 }) => (
   <div className="flex items-center gap-2 lg:gap-2.5">
-    <span className="text-xl font-extrabold lg:text-lg">{title}</span>
+    <h2 className="text-xl font-extrabold lg:text-lg">{title}</h2>
     <span className="flex-1 text-sm font-semibold text-ink-tertiary">
       {count}
     </span>

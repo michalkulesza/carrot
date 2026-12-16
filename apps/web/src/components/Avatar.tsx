@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { getInitials } from '@carrot/shared/utils/initials'
+import { textOnColor } from '../utils/readableColor'
 
 type AvatarSize = 'xs' | 'sm' | 'md' | 'lg'
 type AvatarShape = 'circle' | 'square'
@@ -41,25 +42,33 @@ const Avatar = ({
   title = name,
   decorative = false,
 }: AvatarProps) => {
-  // colorClassName supplies both background and text classes; the inline color path keeps white text.
-  const colorClasses =
-    colorClassName ?? (color ? 'text-white' : FALLBACK_COLOR_CLASS)
-  const style = useMemo(
-    () => (color ? { backgroundColor: color } : undefined),
-    [color]
-  )
+  // colorClassName supplies both background and text classes. A user's own colour gets white or
+  // dark text, whichever reads better (the fill moves a hair if neither quite reaches AA).
+  const colorClasses = colorClassName ?? (color ? '' : FALLBACK_COLOR_CLASS)
+  const style = useMemo(() => {
+    if (!color) return undefined
+    const { color: text, background } = textOnColor(color)
+
+    return { backgroundColor: background, color: text }
+  }, [color])
+  const initials = label ?? getInitials(name)
+  // A decorative avatar sits inside a button that already has its name. Painting the initials
+  // from CSS keeps them out of the button's visible text, which must be part of its name.
   const accessibilityProps = decorative
-    ? { 'aria-hidden': true as const }
+    ? {
+        'aria-hidden': true as const,
+        'data-initials': initials,
+      }
     : { role: 'img', 'aria-label': name }
 
   return (
     <span
-      className={`inline-flex shrink-0 items-center justify-center ${SIZE_CLASSES[size]} ${SHAPE_CLASSES[shape]} ${colorClasses} ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center ${SIZE_CLASSES[size]} ${SHAPE_CLASSES[shape]} ${colorClasses} ${decorative ? 'after:content-[attr(data-initials)]' : ''} ${className}`}
       style={style}
       title={title}
       {...accessibilityProps}
     >
-      {label ?? getInitials(name)}
+      {decorative ? null : initials}
     </span>
   )
 }

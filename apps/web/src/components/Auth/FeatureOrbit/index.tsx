@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import FeatureCaption from './FeatureCaption'
 import { FEATURES } from './features'
 import { DESKTOP_QUERY, useMediaQuery } from './useMediaQuery'
@@ -12,9 +13,11 @@ const CARD_CLASS =
  */
 const FeatureOrbit = () => {
   const isDesktop = useMediaQuery(DESKTOP_QUERY)
+  const [isPaused, setIsPaused] = useState(false)
   const { containerRef, setCardRef, activeIndex, jumpTo } = useFeatureOrbit(
     FEATURES.length,
-    isDesktop
+    isDesktop,
+    isPaused
   )
 
   if (!isDesktop) return null
@@ -28,7 +31,12 @@ const FeatureOrbit = () => {
           </div>
         ))}
       </div>
-      <FeatureCaption activeIndex={activeIndex} onSelect={jumpTo} />
+      <FeatureCaption
+        activeIndex={activeIndex}
+        onSelect={jumpTo}
+        isPaused={isPaused}
+        onTogglePause={() => setIsPaused((current) => !current)}
+      />
     </div>
   )
 }

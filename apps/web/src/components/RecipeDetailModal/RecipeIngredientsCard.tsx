@@ -31,9 +31,9 @@ const RecipeIngredientsCard = ({
   return (
     <section className="flex flex-col gap-1.5 rounded-[14px] border border-line px-[18px] pb-2.5 pt-4">
       <div className="flex items-baseline gap-2">
-        <h3 className="text-lg font-extrabold">
+        <h2 className="text-lg font-extrabold">
           {t('recipes.sectionIngredients')}
-        </h3>
+        </h2>
         <span className="text-sm font-semibold text-ink-tertiary">
           {count}
           {servings !== null &&
@@ -66,7 +66,7 @@ const RecipeIngredientsCard = ({
         <ConversionLegend unitSystem={checklist.unitSystem} className="pb-1" />
       )}
       <div
-        className={`relative overflow-hidden transition-[max-height] duration-300 ${
+        className={`relative overflow-hidden transition-[max-height] duration-300 motion-reduce:transition-none ${
           collapsed ? 'max-h-[122px]' : 'max-h-[600px]'
         }`}
       >
@@ -86,7 +86,7 @@ const RecipeIngredientsCard = ({
             ? t('common.showLess')
             : t('recipes.showAllIngredients', { count })}
           <ChevronDownIcon
-            className={`transition-transform duration-200 ${expanded ? 'rotate-180' : ''}`}
+            className={`transition-transform duration-200 motion-reduce:transition-none ${expanded ? 'rotate-180' : ''}`}
           />
         </button>
       )}

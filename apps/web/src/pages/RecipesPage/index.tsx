@@ -33,6 +33,8 @@ import { useRecipeSelection } from './useRecipeSelection'
 import { useRecipePreviewParam } from './useRecipePreviewParam'
 import { usePreviewSidebarFold } from './usePreviewSidebarFold'
 import { useFavouriteOverrides } from './useFavouriteOverrides'
+import { usePreviewFocusReturn } from './usePreviewFocusReturn'
+import { useAnnounceResultCount } from './useAnnounceResultCount'
 import { useRecipeBrowseState } from './useRecipeBrowseState'
 import { useMediaQuery } from '../../components/Auth/FeatureOrbit/useMediaQuery'
 import { useRouteNavigation } from '../../routing/RouteNavigationContext'
@@ -78,6 +80,7 @@ const RecipesPage = ({
     []
   )
   usePreviewSidebarFold(previewOpen)
+  usePreviewFocusReturn(previewOpen ? previewId : null)
 
   const { favouriteOverrides, handleToggleFavourite } =
     useFavouriteOverrides(onRecipeUpdated)
@@ -104,6 +107,13 @@ const RecipesPage = ({
     recipes,
     searchQuery,
     activeHouseholdId ?? 'personal'
+  )
+
+  useAnnounceResultCount(
+    displayed.length,
+    recipes.length,
+    activeFilterCount,
+    loading
   )
 
   useEmptyStateTracking(
@@ -349,7 +359,7 @@ const RecipesPage = ({
               </div>
 
               {view === 'grid' && !previewOpen ? (
-                <div className="hidden md:block md:min-h-0 md:flex-1 md:overflow-y-auto">
+                <div className="hidden md:block md:min-h-0 md:flex-1 md:overflow-y-auto md:scroll-pb-24">
                   <RecipeGrid
                     recipes={displayed}
                     getMenuItems={actions.buildMenuItems}

@@ -35,12 +35,13 @@ const DayTileArt = ({ entry }: DayTileArtProps) => {
   }
 
   return (
+    // The letter is painted from CSS so it is not part of the tile's visible text, which must be
+    // contained in the button's name ("Thu 17: Pizza").
     <span
       aria-hidden="true"
-      className={`flex items-center justify-center bg-[repeating-linear-gradient(135deg,var(--color-control)_0_6px,var(--color-control-hover)_6px_12px)] text-4xl font-extrabold uppercase text-ink-secondary ${AREA}`}
-    >
-      {entryTitle(entry).charAt(0)}
-    </span>
+      data-initial={entryTitle(entry).charAt(0)}
+      className={`flex items-center justify-center bg-[repeating-linear-gradient(135deg,var(--color-control)_0_6px,var(--color-control-hover)_6px_12px)] text-4xl font-extrabold uppercase text-ink-secondary after:content-[attr(data-initial)] ${AREA}`}
+    />
   )
 }
 

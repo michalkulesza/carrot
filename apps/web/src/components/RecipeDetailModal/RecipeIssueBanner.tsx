@@ -79,6 +79,7 @@ const RecipeIssueBanner = ({
           rel="noreferrer"
         >
           {t('recipes.viewRecipeSource')}
+          <span className="sr-only"> ({t('a11y.opensInNewTab')})</span>
         </a>
       )}
     </section>

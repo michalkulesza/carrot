@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import RegionErrorBoundary from '../../../components/RegionErrorBoundary'
@@ -24,16 +25,27 @@ const RecipePreview = ({
 }: RecipePreviewProps) => {
   const { t } = useTranslation()
   const reduceMotion = useReducedMotion()
+  const panelRef = useRef<HTMLElement>(null)
   const { ease, widthSeconds, fadeSeconds, fadeDelaySeconds, slideOffsetPx } =
     PREVIEW_LAYOUT
   const slide = reduceMotion ? 0 : slideOffsetPx
   const duration = reduceMotion ? 0 : widthSeconds
   const fade = reduceMotion ? 0 : fadeSeconds
 
+  // Opening from a grid card unmounts that card, which drops focus to <body>: bring it to the panel.
+  useEffect(() => {
+    const active = document.activeElement
+    if (active && active !== document.body && active.isConnected) return
+    panelRef.current?.focus({ preventScroll: true })
+  }, [])
+
   return (
     <motion.aside
+      ref={panelRef}
+      tabIndex={-1}
+      data-recipe-preview=""
       aria-label={t('preview.panelLabel')}
-      className="h-full min-w-0 basis-0 overflow-hidden border-l border-line bg-surface-page"
+      className="h-full min-w-0 basis-0 overflow-hidden border-l focus:outline-none border-line bg-surface-page"
       initial={{ flexGrow: 0 }}
       animate={{ flexGrow: 1 }}
       exit={{ flexGrow: 0 }}

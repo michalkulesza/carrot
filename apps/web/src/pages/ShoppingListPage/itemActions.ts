@@ -9,6 +9,12 @@ export interface ItemActions {
   onEditEnd: () => void
   onRemove: (item: ShoppingListItem) => void
   onMove: (item: ShoppingListItem, category: ShoppingCategory) => void
+  /** Moves an open item one place up or down within `aisle` (the keyboard alternative to dragging). */
+  onReorder: (
+    item: ShoppingListItem,
+    aisle: ShoppingCategory,
+    direction: 'up' | 'down'
+  ) => void
   onAddToAisle: (category: ShoppingCategory, text: string) => void
   onSetAisleDone: (category: ShoppingCategory, done: boolean) => void
   onClearAisleDone: (category: ShoppingCategory) => void

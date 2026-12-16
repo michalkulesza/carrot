@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import SectionError from '../SectionError'
 import SectionHeader from '../SectionHeader'
@@ -14,6 +15,7 @@ interface WeekCardProps {
 const WeekCard = ({ week, locale }: WeekCardProps) => {
   const { t } = useTranslation()
   const { dates, entriesByDate, todayIso } = week
+  const headingId = useId()
 
   const renderTiles = () => {
     if (week.hasError) return <SectionError onRetry={week.retry} />
@@ -49,10 +51,11 @@ const WeekCard = ({ week, locale }: WeekCardProps) => {
 
   return (
     <section
-      aria-label={t('mealPlan.thisWeek')}
+      aria-labelledby={headingId}
       className="flex min-w-0 flex-1 flex-col gap-3"
     >
       <SectionHeader
+        id={headingId}
         title={t('mealPlan.thisWeek')}
         aside={<SeeAllLink to="/plan" />}
       />

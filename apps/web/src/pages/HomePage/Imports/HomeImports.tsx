@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import ImportAttentionModals from '../../../components/Sidebar/ActivityCards/ImportAttentionModals'
 import type { ImportActions } from '../../../components/Sidebar/ActivityCards/ImportsCard'
@@ -14,6 +15,7 @@ interface HomeImportsProps {
 /** The latest import jobs as a row of cards; renders nothing when there are none. */
 const HomeImports = ({ imports }: HomeImportsProps) => {
   const { t } = useTranslation()
+  const headingId = useId()
   const { jobs, ...handlers } = imports
   const actions = useImportJobActions(handlers)
   const { total, done } = useImportBatch(jobs)
@@ -23,8 +25,9 @@ const HomeImports = ({ imports }: HomeImportsProps) => {
   const summary = t('activity.importsProgress', { done, total })
 
   return (
-    <section aria-label={t('activity.imports')} className="flex flex-col gap-3">
+    <section aria-labelledby={headingId} className="flex flex-col gap-3">
       <SectionHeader
+        id={headingId}
         title={t('activity.imports')}
         aside={
           <p role="status" className="shrink-0 text-meta text-ink-secondary">

@@ -1,5 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { toast } from '@heroui/react'
 import { useRecipes } from '@carrot/shared/hooks/useRecipes'
 import { useRelatedRecipes } from '@carrot/shared/hooks/useRelatedRecipes'
 import PopupRelated from './PopupRelated'
@@ -20,6 +21,9 @@ const PopupRelatedSection = ({
   const { relatedRecipes, save } = useRelatedRecipes(recipeId)
   const [picking, setPicking] = useState(false)
   const [selected, setSelected] = useState<string[]>([])
+  const pickerRef = useRef<HTMLDivElement>(null)
+  const linkButtonRef = useRef<HTMLButtonElement>(null)
+  const wasPicking = useRef(false)
   const candidates = useMemo(
     () => recipes.filter((recipe) => recipe.id !== recipeId),
     [recipeId, recipes]
@@ -35,8 +39,21 @@ const PopupRelatedSection = ({
     )
   const handleDone = () => {
     if (save.isPending) return
-    void save.mutateAsync(selected).then(() => setPicking(false))
+    save
+      .mutateAsync(selected)
+      .then(() => setPicking(false))
+      .catch(() => toast.danger(t('common.somethingWentWrong')))
   }
+
+  // The "Link" button stays put while the picker opens below it, so move focus in and back out.
+  useEffect(() => {
+    if (picking)
+      pickerRef.current
+        ?.querySelector<HTMLElement>('input, button')
+        ?.focus({ preventScroll: false })
+    else if (wasPicking.current) linkButtonRef.current?.focus()
+    wasPicking.current = picking
+  }, [picking])
 
   return (
     <div className="flex flex-col gap-2">
@@ -44,10 +61,22 @@ const PopupRelatedSection = ({
         items={relatedRecipes}
         onOpen={onOpen}
         onLink={openPicker}
+        linkButtonRef={linkButtonRef}
         desktop={desktop}
       />
       {picking && (
-        <div className="rounded-xl border border-line p-3">
+        <div
+          ref={pickerRef}
+          role="group"
+          aria-label={t('relatedRecipes.linkRecipe')}
+          onKeyDown={(event) => {
+            if (event.key !== 'Escape') return
+            event.preventDefault()
+            event.stopPropagation()
+            setPicking(false)
+          }}
+          className="rounded-xl border border-line p-3"
+        >
           <div className="max-h-44 space-y-2 overflow-y-auto">
             {candidates.map((recipe) => (
               <label key={recipe.id} className="flex gap-2 text-sm">
@@ -67,9 +96,9 @@ const PopupRelatedSection = ({
             </button>
             <button
               type="button"
-              disabled={save.isPending}
+              aria-disabled={save.isPending || undefined}
               onClick={handleDone}
-              className="text-action-ink disabled:opacity-50"
+              className="text-action-ink aria-disabled:opacity-50"
             >
               {t('common.done')}
             </button>

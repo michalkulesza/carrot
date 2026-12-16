@@ -26,7 +26,7 @@ const ImportTextPanel = ({
   return (
     <div className="flex flex-col gap-3">
       <div
-        className="flex flex-col overflow-hidden rounded-popup border-[1.5px] transition-colors"
+        className="flex flex-col overflow-hidden rounded-popup border-[1.5px] transition-colors motion-reduce:transition-none focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-action"
         style={{
           borderColor: text.trim()
             ? 'var(--color-success-check)'
@@ -52,6 +52,7 @@ const ImportTextPanel = ({
           onChange={(event) => onTextChange(event.target.value)}
           placeholder={t('addRecipe.pasteTextPlaceholder')}
           aria-label={t('addRecipe.methodText')}
+          data-refocus=""
           className="h-[260px] w-full resize-none bg-surface-raised p-4 text-base leading-[1.55] text-ink outline-none placeholder:text-ink-placeholder sm:h-[220px]"
         />
         <div className="flex items-center border-t border-control px-4 py-2">

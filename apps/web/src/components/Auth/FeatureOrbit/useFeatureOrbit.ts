@@ -66,14 +66,20 @@ const easingFactor = (perFrame: number, elapsedMs: number) =>
 
 export const useFeatureOrbit = (
   count: number,
-  isEnabled: boolean
+  isEnabled: boolean,
+  isPaused = false
 ): UseFeatureOrbitResult => {
   const prefersReducedMotion = useMediaQuery(REDUCED_MOTION_QUERY)
   const containerRef = useRef<HTMLDivElement | null>(null)
   const cardElements = useRef<(HTMLDivElement | null)[]>([])
   const stateRef = useRef<OrbitState>(createInitialState())
   const drawRef = useRef<(now: number) => void>(() => {})
+  const isPausedRef = useRef(isPaused)
   const [activeIndex, setActiveIndex] = useState(0)
+
+  useEffect(() => {
+    isPausedRef.current = isPaused
+  }, [isPaused])
 
   const setCardRef = useCallback(
     (index: number) => (element: HTMLDivElement | null) => {
@@ -116,7 +122,7 @@ export const useFeatureOrbit = (
       if (!state.lastAdvanceAt) state.lastAdvanceAt = now
 
       if (!prefersReducedMotion) {
-        if (state.isPointerInside) {
+        if (state.isPointerInside || isPausedRef.current) {
           state.lastAdvanceAt = Math.max(
             state.lastAdvanceAt,
             now - HOVER_HOLD_MS
@@ -133,8 +139,17 @@ export const useFeatureOrbit = (
         const wanderX = 0.6 * Math.sin(now * 0.0003)
         const wanderY = 0.5 * Math.sin(now * 0.00047 + 1)
         const cursorEasing = easingFactor(CURSOR_EASING, elapsed)
-        const goalX = state.isPointerInside ? state.pointerX : wanderX
-        const goalY = state.isPointerInside ? state.pointerY : wanderY
+        const isWandering = !state.isPointerInside && !isPausedRef.current
+        const goalX = state.isPointerInside
+          ? state.pointerX
+          : isWandering
+            ? wanderX
+            : 0
+        const goalY = state.isPointerInside
+          ? state.pointerY
+          : isWandering
+            ? wanderY
+            : 0
         state.smoothX += (goalX - state.smoothX) * cursorEasing
         state.smoothY += (goalY - state.smoothY) * cursorEasing
       }

@@ -8,6 +8,7 @@ import SegmentedControl, {
   type SegmentedControlOption,
 } from '../../../components/SegmentedControl'
 import { useHousehold } from '../../../context/HouseholdContext'
+import { FIELD_FOCUS_RING } from '../../../utils/focusRing'
 import { ICON_COPY, ICON_REFRESH, ICON_SHARE } from './icons'
 import RowButton from './RowButton'
 
@@ -29,6 +30,7 @@ const HouseholdInviteCard = ({
   const [tab, setTab] = useState<InviteTab>('link')
   const [email, setEmail] = useState('')
   const [sending, setSending] = useState(false)
+  const [emailError, setEmailError] = useState<string | null>(null)
   const [rotating, setRotating] = useState(false)
   const sendingRef = useRef(false)
   const rotatingRef = useRef(false)
@@ -48,7 +50,7 @@ const HouseholdInviteCard = ({
       await navigator.clipboard.writeText(household.invite_code)
       toast.success(t('settings.codeCopied'), { timeout: 2000 })
     } catch {
-      /* clipboard permission denied */
+      toast.danger(t('a11y.account.copyFailed'))
     }
   }, [household.invite_code, t])
 
@@ -69,7 +71,7 @@ const HouseholdInviteCard = ({
       await navigator.clipboard.writeText(message)
       toast.success(t('settings.codeCopied'), { timeout: 2000 })
     } catch {
-      /* clipboard permission denied */
+      toast.danger(t('a11y.account.copyFailed'))
     }
   }, [household.invite_code, t])
 
@@ -99,6 +101,7 @@ const HouseholdInviteCard = ({
 
     sendingRef.current = true
     setSending(true)
+    setEmailError(null)
     try {
       await inviteUser(household.id, trimmedEmail)
       toast.success(t('settings.inviteSentTo', { email: trimmedEmail }), {
@@ -106,9 +109,8 @@ const HouseholdInviteCard = ({
       })
       setEmail('')
     } catch (e) {
-      toast.danger(
-        e instanceof Error ? e.message : t('settings.invitationFailed'),
-        { timeout: 3000 }
+      setEmailError(
+        e instanceof Error ? e.message : t('settings.invitationFailed')
       )
     } finally {
       sendingRef.current = false
@@ -133,11 +135,13 @@ const HouseholdInviteCard = ({
           className="w-fit"
         />
         {tab === 'link' ? (
-          <div className="flex flex-col gap-3">
-            <div
-              className="rounded-2xl bg-control px-4 py-4 text-center font-mono text-display font-bold tracking-brand text-ink"
-              aria-label={t('settings.inviteCode')}
-            >
+          <div
+            role="group"
+            aria-label={t('settings.inviteTabLink')}
+            className="flex flex-col gap-3"
+          >
+            <div className="rounded-2xl bg-control px-4 py-4 text-center font-mono text-display font-bold tracking-brand text-ink">
+              <span className="sr-only">{t('settings.inviteCode')}: </span>
               {household.invite_code}
             </div>
             <div className="flex flex-wrap items-center gap-2">
@@ -167,26 +171,49 @@ const HouseholdInviteCard = ({
             )}
           </div>
         ) : (
-          <div className="flex gap-2">
-            <input
-              type="email"
-              aria-label={t('settings.inviteByEmail')}
-              placeholder={t('settings.inviteEmailPlaceholder')}
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              onKeyDown={(e) => {
-                if (e.key === 'Enter') void handleSend()
-              }}
-              className="h-10 min-w-0 flex-1 rounded-field border border-input-border bg-surface-raised px-3 text-sm text-ink placeholder:text-ink-placeholder focus:outline-none focus:ring-2 focus:ring-action/30"
-            />
-            <RowButton
-              tone="accent"
-              onClick={handleSend}
-              disabled={sending || !emailValid}
-              className="h-10"
-            >
-              {t('settings.send')}
-            </RowButton>
+          <div
+            role="group"
+            aria-label={t('settings.inviteTabEmail')}
+            className="flex flex-col gap-1.5"
+          >
+            <div className="flex gap-2">
+              <input
+                id="household-invite-email"
+                type="email"
+                aria-label={t('settings.inviteByEmail')}
+                aria-invalid={emailError ? true : undefined}
+                aria-describedby={
+                  emailError ? 'household-invite-email-error' : undefined
+                }
+                placeholder={t('settings.inviteEmailPlaceholder')}
+                value={email}
+                onChange={(e) => {
+                  setEmail(e.target.value)
+                  setEmailError(null)
+                }}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') void handleSend()
+                }}
+                className={`h-10 min-w-0 flex-1 rounded-field border bg-surface-raised px-3 text-sm text-ink placeholder:text-ink-placeholder ${FIELD_FOCUS_RING} ${emailError ? 'border-danger' : 'border-input-border'}`}
+              />
+              <RowButton
+                tone="accent"
+                onClick={handleSend}
+                disabled={sending || !emailValid}
+                className="h-10"
+              >
+                {t('settings.send')}
+              </RowButton>
+            </div>
+            {emailError && (
+              <p
+                id="household-invite-email-error"
+                role="alert"
+                className="text-xs text-danger"
+              >
+                {emailError}
+              </p>
+            )}
           </div>
         )}
       </div>

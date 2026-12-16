@@ -1,4 +1,4 @@
-import { useState, type ChangeEvent, type RefObject } from 'react'
+import { useId, useState, type ChangeEvent, type RefObject } from 'react'
 import {
   Calendar,
   Edit2,
@@ -12,6 +12,7 @@ import type { RecipeTaxonomy } from '@carrot/shared/taxonomy'
 import type { RecipeOut } from '@carrot/shared/types'
 import { proxyUrl } from '../../utils/imageUtils'
 import NetworkImage from '../NetworkImage'
+import NewTabNotice from '../NewTabNotice'
 import TaxonomyRow from '../TaxonomyRow'
 import AllergenBadges from './AllergenBadges'
 import {
@@ -63,6 +64,7 @@ const RecipeHeroSection = ({
   renderFileInput = true,
 }: RecipeHeroSectionProps) => {
   const { t } = useTranslation()
+  const newTabNoticeId = useId()
   const r = recipe
   const displayThumb =
     mode === 'editing' ? draft.thumbnail_url : r.thumbnail_url
@@ -99,7 +101,7 @@ const RecipeHeroSection = ({
             : 'w-8 h-8 flex items-center justify-center rounded-full bg-surface-raised/90 text-ink-secondary hover:bg-surface-raised shadow-sm transition-colors'
         }
       >
-        <Share2 className="w-4 h-4" />
+        <Share2 className="w-4 h-4" aria-hidden="true" />
         {desktopToolbar && t('publicShare.open')}
       </button>
       <button
@@ -115,7 +117,7 @@ const RecipeHeroSection = ({
               : 'bg-surface-raised/90 text-ink-secondary hover:bg-surface-raised shadow-sm'
         }`}
       >
-        <ShoppingCart className="w-4 h-4" />
+        <ShoppingCart className="w-4 h-4" aria-hidden="true" />
         {desktopToolbar && t('shoppingList.addToList')}
       </button>
       <button
@@ -128,7 +130,7 @@ const RecipeHeroSection = ({
             : 'w-8 h-8 flex items-center justify-center rounded-full bg-surface-raised/90 text-ink-secondary hover:bg-surface-raised shadow-sm transition-colors'
         }
       >
-        <Calendar className="w-4 h-4" />
+        <Calendar className="w-4 h-4" aria-hidden="true" />
         {desktopToolbar && t('mealPlan.addToMealPlan')}
       </button>
       <button
@@ -141,7 +143,7 @@ const RecipeHeroSection = ({
             : 'w-8 h-8 flex items-center justify-center rounded-full bg-surface-raised/90 text-ink-secondary hover:bg-surface-raised shadow-sm transition-colors'
         }
       >
-        <Edit2 className="w-4 h-4" />
+        <Edit2 className="w-4 h-4" aria-hidden="true" />
         {desktopToolbar && t('common.edit')}
       </button>
     </div>
@@ -164,7 +166,7 @@ const RecipeHeroSection = ({
           {part !== 'details' && proxied && (
             <NetworkImage
               src={proxied}
-              alt={r.title}
+              alt=""
               className="w-full h-64 object-cover"
             />
           )}
@@ -215,6 +217,7 @@ const RecipeHeroSection = ({
                 }`}
               >
                 <Star
+                  aria-hidden="true"
                   className="w-6 h-6"
                   fill={r.is_favourite ? 'currentColor' : 'none'}
                 />
@@ -228,17 +231,26 @@ const RecipeHeroSection = ({
                 multiline
               />
             ) : r.source_url ? (
-              <a
-                href={r.source_url}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="flex items-start gap-1.5 text-2xl font-bold leading-snug text-ink hover:text-action-ink transition-colors"
-              >
-                <span>{r.title}</span>
-                <Link className="mt-1.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              </a>
+              <>
+                <h1 className="text-2xl font-bold leading-snug">
+                  <a
+                    href={r.source_url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-describedby={newTabNoticeId}
+                    className="flex items-start gap-1.5 text-ink hover:text-action-ink transition-colors"
+                  >
+                    <span>{r.title}</span>
+                    <Link
+                      className="mt-1.5 h-4 w-4 shrink-0"
+                      aria-hidden="true"
+                    />
+                  </a>
+                </h1>
+                <NewTabNotice id={newTabNoticeId} />
+              </>
             ) : (
-              <h2 className="text-2xl font-bold leading-snug">{r.title}</h2>
+              <h1 className="text-2xl font-bold leading-snug">{r.title}</h1>
             )}
           </div>
           {tagRow}

@@ -8,6 +8,7 @@ import RecipeTags from '../../../components/RecipesTable/RecipeTags'
 import RowMenu from '../../../components/RecipesTable/RowMenu'
 import { useRowMenu } from '../../../components/RecipesTable/useRowMenu'
 import type { ContextMenuEntry } from '../../../components/ContextMenu/types'
+import { STRETCHED_HIT_AREA } from '../../../components/RecipesTable/helpers'
 import { formatCookingTime } from '../../../utils/formatCookingTime'
 import { proxyUrl } from '../../../utils/imageUtils'
 import {
@@ -49,13 +50,6 @@ const RecipeGridCard = ({
     else onOpen(recipe)
   }, [isSelecting, onToggleSelected, onOpen, recipe])
 
-  const handleKeyDown = useCallback(
-    (e: React.KeyboardEvent) => {
-      if (e.key === 'Enter' && e.target === e.currentTarget) activate()
-    },
-    [activate]
-  )
-
   const handleFavouriteClick = useCallback(
     (e: React.MouseEvent) => {
       e.stopPropagation()
@@ -72,34 +66,23 @@ const RecipeGridCard = ({
     [onToggleSelected, recipe.id]
   )
 
-  const stopPropagation = useCallback(
-    (e: React.SyntheticEvent) => e.stopPropagation(),
-    []
-  )
-
   const imageUrl = proxyUrl(recipe.thumbnail_url)
   const authorName = recipe.added_by ?? recipe.creator_handle
 
   return (
     <div
-      tabIndex={0}
       className={getCardClass(isSelected || isActive)}
       data-recipe-id={recipe.id}
       data-menu-open={menu ? 'true' : undefined}
-      onClick={activate}
-      onKeyDown={handleKeyDown}
       onContextMenu={openAtCursor}
     >
       <div className="relative">
         {imageUrl ? (
-          <NetworkImage
-            src={imageUrl}
-            alt={recipe.title}
-            className={IMAGE_CLASS}
-          />
+          <NetworkImage src={imageUrl} alt="" className={IMAGE_CLASS} />
         ) : (
           <div
             className={`${IMAGE_CLASS} flex items-center justify-center bg-control text-4xl text-ink-placeholder`}
+            aria-hidden="true"
           >
             🍽
           </div>
@@ -124,8 +107,7 @@ const RecipeGridCard = ({
               ? t('recipes.removeFromFavourites')
               : t('recipes.addToFavourites')
           }
-          aria-pressed={recipe.is_favourite}
-          className={`absolute right-2.5 top-2.5 ${FAVOURITE_BUTTON_CLASS} ${recipe.is_favourite ? 'text-action' : ''}`}
+          className={`absolute right-2.5 top-2.5 z-10 ${FAVOURITE_BUTTON_CLASS} ${recipe.is_favourite ? 'text-action' : ''}`}
         >
           <Star
             size={16}
@@ -141,8 +123,9 @@ const RecipeGridCard = ({
           </span>
         )}
 
-        <div className={MENU_WRAPPER_CLASS} onClick={stopPropagation}>
+        <div className={MENU_WRAPPER_CLASS}>
           <RowMenu
+            title={recipe.title}
             items={menuItems}
             menu={menu}
             onToggle={toggleFromButton}
@@ -153,9 +136,16 @@ const RecipeGridCard = ({
 
       <div className="flex min-w-0 flex-col gap-2 px-3.5 pb-3.5 pt-3">
         <div className="flex items-center gap-2">
-          <p className="min-w-0 flex-1 truncate text-[15.5px] font-bold text-ink">
-            {recipe.title}
-          </p>
+          <button
+            type="button"
+            data-primary-action=""
+            data-recipe-primary=""
+            aria-pressed={isSelecting ? isSelected : undefined}
+            onClick={activate}
+            className={`min-w-0 flex-1 cursor-pointer text-left text-[15.5px] font-bold text-ink focus-visible:outline-none ${STRETCHED_HIT_AREA}`}
+          >
+            <span className="block truncate">{recipe.title}</span>
+          </button>
           {authorName && <Avatar name={authorName} size="sm" />}
         </div>
         <div className="flex items-center gap-1.5">

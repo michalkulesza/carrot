@@ -60,16 +60,19 @@ const HouseholdsCard = () => {
             {t('settings.noHouseholds')}
           </p>
         ) : (
-          households.map((household) => (
-            <HouseholdRow
-              key={household.id}
-              household={household}
-              isCurrent={household.id === activeHouseholdId}
-              switching={switchMutation.isPending}
-              onSwitch={handleSwitch}
-              onLeave={setLeaving}
-            />
-          ))
+          <ul className="[&>*+*]:border-t [&>*+*]:border-divider">
+            {households.map((household) => (
+              <li key={household.id}>
+                <HouseholdRow
+                  household={household}
+                  isCurrent={household.id === activeHouseholdId}
+                  switching={switchMutation.isPending}
+                  onSwitch={handleSwitch}
+                  onLeave={setLeaving}
+                />
+              </li>
+            ))}
+          </ul>
         )}
         <div className="flex flex-wrap items-center gap-2 px-4.5 py-3">
           <RowButton onClick={() => setCreateOpen(true)}>

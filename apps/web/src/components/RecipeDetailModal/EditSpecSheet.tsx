@@ -2,6 +2,7 @@ import { MAX_SERVINGS, MIN_SERVINGS } from '@carrot/shared/utils/servings'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { EditState } from './helpers'
+import { FOCUS_RING } from '../../utils/focusRing'
 import type { DraftTextField } from './useRecipeDraft'
 
 interface EditSpecSheetProps {
@@ -16,7 +17,7 @@ const MACROS = [
 ] as const
 
 const FIELD_FOCUS =
-  'focus-within:border-action focus-within:ring-[3px] focus-within:ring-action-tint'
+  'focus-within:outline-2 focus-within:outline-action focus-within:outline-offset-0'
 
 // Number-only text so typing stays free-form; the draft keeps it as a string.
 const sanitizeNumber = (value: string) => value.replace(/[^\d.]/g, '')
@@ -94,8 +95,7 @@ const ServesStepper = ({
 }) => {
   const { t } = useTranslation()
   const servings = Number(value) || 0
-  const button =
-    'flex h-11 w-11 items-center justify-center rounded-[10px] text-[22px] font-extrabold text-action-ink hover:bg-action-tint lg:h-8 lg:w-8 lg:rounded-lg lg:text-lg'
+  const button = `flex h-11 w-11 items-center justify-center rounded-[10px] text-[22px] font-extrabold text-action-ink hover:bg-action-tint lg:h-8 lg:w-8 lg:rounded-lg lg:text-lg ${FOCUS_RING}`
 
   return (
     <div className="flex items-center">
@@ -169,7 +169,10 @@ const EditSpecSheet = ({ draft, onField }: EditSpecSheetProps) => {
           {MACROS.map(({ field, labelKey, color }) => (
             <label key={field} className="flex flex-col gap-1">
               <span className="flex items-center gap-[5px] text-xs font-bold text-ink-body">
-                <span className={`h-2 w-2 rounded-full ${color}`} />
+                <span
+                  aria-hidden="true"
+                  className={`h-2 w-2 rounded-full ${color}`}
+                />
                 {t(labelKey)}
               </span>
               <div

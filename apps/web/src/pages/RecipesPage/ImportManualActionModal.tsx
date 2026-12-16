@@ -8,6 +8,7 @@ import {
   ModalHeader,
 } from '@heroui/react'
 import Modal from '../../components/AnimatedModal'
+import ModalTitle from '../../components/ModalTitle'
 
 interface ImportManualActionModalProps {
   isOpen: boolean
@@ -28,7 +29,9 @@ const ImportManualActionModal = ({
     <Modal isOpen={isOpen} onOpenChange={(open) => !open && onClose()}>
       <ModalContainer size="sm">
         <ModalDialog>
-          <ModalHeader>{t('importJobs.userActionRequired.title')}</ModalHeader>
+          <ModalHeader>
+            <ModalTitle>{t('importJobs.userActionRequired.title')}</ModalTitle>
+          </ModalHeader>
           <ModalBody>{t('importJobs.userActionRequired.body')}</ModalBody>
           <ModalFooter>
             <Button variant="tertiary" onPress={onRemove}>

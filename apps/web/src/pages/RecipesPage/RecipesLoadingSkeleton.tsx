@@ -1,3 +1,4 @@
+import { useTranslation } from 'react-i18next'
 import { GRID_CLASS } from './RecipeGrid/helpers'
 
 const MOBILE_SKELETON_ROWS = [1, 2, 3]
@@ -55,33 +56,40 @@ interface RecipesLoadingSkeletonProps {
 
 const RecipesLoadingSkeleton = ({
   view = 'list',
-}: RecipesLoadingSkeletonProps) => (
-  <div aria-busy="true" aria-hidden="true">
-    <div className="md:hidden flex flex-col gap-3 px-4 mt-4">
-      {MOBILE_SKELETON_ROWS.map((i) => (
-        <div
-          key={i}
-          className="h-20 rounded-xl bg-control animate-pulse motion-reduce:animate-none"
-        />
-      ))}
-    </div>
-    {view === 'list' ? (
-      <div className="hidden md:block mx-6">
-        <div className="overflow-hidden rounded-t-card bg-surface-raised">
-          <div className="h-10" />
-          {LIST_SKELETON_ROWS.map((i) => (
-            <ListRow key={i} />
+}: RecipesLoadingSkeletonProps) => {
+  const { t } = useTranslation()
+
+  return (
+    <div role="status" aria-busy="true">
+      <span className="sr-only">{t('common.loading')}</span>
+      <div aria-hidden="true">
+        <div className="md:hidden flex flex-col gap-3 px-4 mt-4">
+          {MOBILE_SKELETON_ROWS.map((i) => (
+            <div
+              key={i}
+              className="h-20 rounded-xl bg-control animate-pulse motion-reduce:animate-none"
+            />
           ))}
         </div>
+        {view === 'list' ? (
+          <div className="hidden md:block mx-6">
+            <div className="overflow-hidden rounded-t-card bg-surface-raised">
+              <div className="h-10" />
+              {LIST_SKELETON_ROWS.map((i) => (
+                <ListRow key={i} />
+              ))}
+            </div>
+          </div>
+        ) : (
+          <div className={`hidden md:grid ${GRID_CLASS}`}>
+            {GRID_SKELETON_CARDS.map((i) => (
+              <GridCard key={i} />
+            ))}
+          </div>
+        )}
       </div>
-    ) : (
-      <div className={`hidden md:grid ${GRID_CLASS}`}>
-        {GRID_SKELETON_CARDS.map((i) => (
-          <GridCard key={i} />
-        ))}
-      </div>
-    )}
-  </div>
-)
+    </div>
+  )
+}
 
 export default RecipesLoadingSkeleton

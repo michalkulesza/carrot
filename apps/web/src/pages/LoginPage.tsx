@@ -6,6 +6,7 @@ import { useAuth } from '../context/AuthContext'
 import AuthLayout from '../components/Auth/AuthLayout'
 import AuthHeading from '../components/Auth/AuthHeading'
 import AuthTextField from '../components/Auth/AuthTextField'
+import PasswordToggle from '../components/Auth/PasswordToggle'
 import AuthSubmitButton from '../components/Auth/AuthSubmitButton'
 import AuthError from '../components/Auth/AuthError'
 import OrDivider from '../components/Auth/OrDivider'
@@ -28,6 +29,9 @@ const LoginPage = () => {
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [emailError, setEmailError] = useState<string | null>(null)
+  const [passwordError, setPasswordError] = useState<string | null>(null)
+  const [showPassword, setShowPassword] = useState(false)
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
   const signInInProgressRef = useRef(false)
@@ -36,11 +40,18 @@ const LoginPage = () => {
   const isCodeMode = mode === 'code'
 
   const handleCodeRequest = useCallback(async () => {
+    if (signInInProgressRef.current) return
+
     const trimmedEmail = email.trim()
-    if (!EMAIL_PATTERN.test(trimmedEmail) || signInInProgressRef.current) return
+    if (!EMAIL_PATTERN.test(trimmedEmail)) {
+      setEmailError(t('auth.emailInvalid'))
+
+      return
+    }
 
     signInInProgressRef.current = true
     setError(null)
+    setEmailError(null)
     setLoading(true)
 
     try {
@@ -69,10 +80,19 @@ const LoginPage = () => {
 
         return
       }
-      if (!email || !password || signInInProgressRef.current) return
+      if (signInInProgressRef.current) return
+
+      if (!email || !password) {
+        setEmailError(email ? null : t('auth.emailInvalid'))
+        setPasswordError(password ? null : t('auth.passwordRequired'))
+
+        return
+      }
 
       signInInProgressRef.current = true
       setError(null)
+      setEmailError(null)
+      setPasswordError(null)
       setLoading(true)
 
       try {
@@ -87,11 +107,12 @@ const LoginPage = () => {
         }
         const fallbackMessage =
           err instanceof Error ? err.message : t('auth.loginFailed')
-        const displayMessage =
-          fallbackMessage === 'LOGIN_USER_NOT_VERIFIED'
-            ? t('auth.notVerifiedError')
-            : fallbackMessage
-        setError(displayMessage)
+        if (fallbackMessage === 'LOGIN_USER_NOT_VERIFIED') {
+          setEmailError(t('auth.notVerifiedError'))
+
+          return
+        }
+        setError(fallbackMessage)
       } finally {
         setLoading(false)
         signInInProgressRef.current = false
@@ -135,7 +156,11 @@ const LoginPage = () => {
   }, [t])
 
   const toggleMode = useCallback(() => {
+    if (signInInProgressRef.current) return
+
     setError(null)
+    setEmailError(null)
+    setPasswordError(null)
     setMode((current) => (current === 'code' ? 'password' : 'code'))
   }, [])
 
@@ -153,20 +178,38 @@ const LoginPage = () => {
             type="email"
             label={t('auth.email')}
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => {
+              setEmail(e.target.value)
+              setEmailError(null)
+            }}
             autoComplete="email"
             placeholder="you@example.com"
-            disabled={isSigningIn}
+            readOnly={isSigningIn}
+            className="read-only:opacity-60"
+            error={emailError}
           />
           {!isCodeMode && (
             <AuthTextField
               id="password"
-              type="password"
+              type={showPassword ? 'text' : 'password'}
               label={t('auth.password')}
               value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              onChange={(e) => {
+                setPassword(e.target.value)
+                setPasswordError(null)
+              }}
               autoComplete="current-password"
-              disabled={isSigningIn}
+              readOnly={isSigningIn}
+              className="read-only:opacity-60"
+              error={passwordError}
+              trailing={
+                <PasswordToggle
+                  shown={showPassword}
+                  onToggle={() => setShowPassword((current) => !current)}
+                  disabled={isSigningIn}
+                />
+              }
+              trailingSize="text"
             />
           )}
         </div>
@@ -186,8 +229,8 @@ const LoginPage = () => {
         <button
           type="button"
           onClick={toggleMode}
-          disabled={isSigningIn}
-          className="cursor-pointer self-center rounded-md text-sm font-extrabold text-action-ink transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action disabled:cursor-default disabled:no-underline motion-reduce:transition-none"
+          aria-disabled={isSigningIn || undefined}
+          className="cursor-pointer self-center rounded-md text-sm font-extrabold text-action-ink transition-colors hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action aria-disabled:cursor-default aria-disabled:no-underline motion-reduce:transition-none"
         >
           {isCodeMode ? t('auth.usePasswordInstead') : t('auth.useCodeInstead')}
         </button>

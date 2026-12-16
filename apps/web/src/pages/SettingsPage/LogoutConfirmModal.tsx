@@ -8,6 +8,7 @@ import {
   ModalHeader,
 } from '@heroui/react'
 import Modal from '../../components/AnimatedModal'
+import ModalTitle from '../../components/ModalTitle'
 
 interface LogoutConfirmModalProps {
   isOpen: boolean
@@ -33,7 +34,9 @@ const LogoutConfirmModal = ({
     <Modal isOpen={isOpen} onOpenChange={handleOpenChange}>
       <ModalContainer size="sm" className="!rounded-xl overflow-hidden">
         <ModalDialog>
-          <ModalHeader>{t('settings.logOutConfirmTitle')}</ModalHeader>
+          <ModalHeader>
+            <ModalTitle>{t('settings.logOutConfirmTitle')}</ModalTitle>
+          </ModalHeader>
           <ModalFooter>
             <Button variant="tertiary" onPress={onClose}>
               {t('common.cancel')}

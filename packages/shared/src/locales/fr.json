@@ -401,7 +401,66 @@
     "imageUnavailableFor": "Image indisponible pour {{name}}",
     "alreadyPlanned": "Déjà planifié",
     "opensInNewTab": "s’ouvre dans un nouvel onglet",
-    "accountMenu": "Menu du compte de {{name}}"
+    "accountMenu": "Menu du compte de {{name}}",
+    "account": {
+      "showPasswordLabel": "Afficher le mot de passe",
+      "hidePasswordLabel": "Masquer le mot de passe",
+      "copyFailed": "Copie impossible. Copiez-le à la main.",
+      "codeNewEmail": "Code envoyé à la nouvelle adresse e-mail",
+      "codeCurrentEmail": "Code envoyé à l'adresse e-mail actuelle",
+      "householdNameMin": "Longueur minimale : {{min}} caractères",
+      "codeResent": "Un nouveau code a été envoyé à {{email}}.",
+      "pauseFeatureAnimation": "Mettre en pause l'animation des fonctionnalités",
+      "colors": {
+        "6366f1": "Indigo",
+        "ec4899": "Rose",
+        "14b8a6": "Sarcelle",
+        "22c55e": "Vert",
+        "ef4444": "Rouge",
+        "8b5cf6": "Violet",
+        "06b6d4": "Cyan"
+      }
+    },
+    "library": {
+      "filterByTag": "Filtrer par {{tag}}",
+      "actionsFor": "Actions pour {{title}}",
+      "planRecipe": "Planifier {{title}}",
+      "macroGrams": "{{name}} : {{value}} g",
+      "notAvailable": "Non disponible",
+      "searchResults_one": "{{count}} résultat",
+      "searchResults_other": "{{count}} résultats",
+      "pasteImportHint": "Coller un lien de recette pris en charge lance l’import immédiatement.",
+      "pasteImportStarted": "Lien collé. Import de la recette en cours."
+    },
+    "planning": {
+      "weekButton": "{{range}} : aller à cette semaine",
+      "moveToDay": "Déplacer vers un jour…",
+      "dishAdded": "{{title}} ajouté à {{day}}",
+      "dishMoved": "{{title}} déplacé vers {{day}}",
+      "weekShown": "Affichage : {{range}}",
+      "moveUp": "Monter",
+      "moveDown": "Descendre",
+      "reorderItem": "Faire glisser pour réorganiser {{name}}",
+      "itemMoved": "{{name}} à la position {{position}} sur {{total}}"
+    },
+    "recipe": {
+      "readyToStart": "Prêt à démarrer",
+      "startTimer": "Démarrer le minuteur",
+      "stepDone": "Étape {{n}} terminée",
+      "ingredientField": "{{field}}, ingrédient {{n}}",
+      "removeIngredient": "Supprimer l'ingrédient {{n}}",
+      "removeStepN": "Supprimer l'étape {{n}}"
+    },
+    "dnd": {
+      "sortable": "triable",
+      "instructions": "Pour saisir un élément, appuyez sur Espace ou Entrée. Pendant le déplacement, utilisez les flèches. Appuyez de nouveau sur Espace ou Entrée pour le déposer, ou sur Échap pour annuler.",
+      "pickedUp": "{{name}} saisi.",
+      "movedOver": "{{name}} est au-dessus de {{target}}.",
+      "movedOverNothing": "{{name}} n'est plus au-dessus d'une zone de dépôt.",
+      "dropped": "{{name}} a été déposé sur {{target}}.",
+      "droppedNothing": "{{name}} a été déposé.",
+      "cancelled": "Déplacement annulé. {{name}} est revenu à sa place d'origine."
+    }
   },
   "nav": {
     "recipes": "Recettes",
@@ -415,7 +474,8 @@
     "newHousehold": "Nouveau foyer",
     "addRecipe": "Ajouter",
     "helpFeedback": "Aide et commentaires",
-    "mainNavigation": "Navigation principale"
+    "mainNavigation": "Navigation principale",
+    "sidebar": "Barre latérale"
   },
   "nextMeal": {
     "title": "Prochain repas prévu",
@@ -936,7 +996,8 @@
       "empty": "Planifiez quelques repas et vos statistiques apparaîtront ici.",
       "loadError": "Impossible de charger vos statistiques.",
       "retry": "Réessayer"
-    }
+    },
+    "sidePanel": "Détails de la semaine"
   },
   "households": {
     "switchContext": "Changer de foyer",
@@ -1150,7 +1211,7 @@
     "emptyBody": "Ajoutez ce qu’il faut pour les repas de la semaine, choisissez un article habituel ou saisissez-le ci-dessus.",
     "loadFailed": "Impossible de charger votre liste de courses.",
     "aisleEmpty": "Vide",
-    "aisleToggle": "{{aisle}}, {{done}} sur {{total}} au panier"
+    "sidePanel": "Repas et suggestions"
   },
   "importJobs": {
     "openLink": "Ouvrir le lien",
@@ -1794,8 +1855,7 @@
     },
     "week": {
       "plan": "Planifier",
-      "free": "Libre",
-      "planDay": "Planifier {{day}}"
+      "free": "Libre"
     },
     "shopping": {
       "title": "Liste de courses",

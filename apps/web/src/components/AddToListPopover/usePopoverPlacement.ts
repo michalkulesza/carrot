@@ -30,14 +30,23 @@ export const usePopoverPlacement = (
     place()
     const observer = new ResizeObserver(place)
     observer.observe(panel)
+    // A resize (rotation, the mobile keyboard) re-places the popover; it never closes it.
+    window.addEventListener('resize', place)
 
-    return () => observer.disconnect()
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('resize', place)
+    }
   }, [panelRef, anchor, placement])
 
-  // Focus the dialog once placed so Tab starts inside it.
+  // Focus the dialog once placed so Tab starts inside it. Before that the panel is `invisible`,
+  // and a browser refuses to focus an invisible element, so this waits for the first position.
+  const placed = position !== null
   useLayoutEffect(() => {
-    panelRef.current?.focus({ preventScroll: true })
-  }, [panelRef])
+    const panel = panelRef.current
+    if (placed && panel && !panel.contains(document.activeElement))
+      panel.focus({ preventScroll: true })
+  }, [panelRef, placed])
 
   return position
 }

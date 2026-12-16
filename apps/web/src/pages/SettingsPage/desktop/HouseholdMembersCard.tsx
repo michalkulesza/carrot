@@ -81,46 +81,49 @@ const HouseholdMembersCard = ({ householdId }: HouseholdMembersCardProps) => {
       <h2 className="px-1 text-label-lg font-extrabold uppercase tracking-caps text-ink-tertiary">
         {t('settings.members')}
       </h2>
-      <SettingsCard>
+      <SettingsCard as="ul">
         {isLoading ? (
-          <p className="px-4.5 py-4 text-sm text-ink-tertiary">
-            {t('common.loading')}
-          </p>
+          <li>
+            <p role="status" className="px-4.5 py-4 text-sm text-ink-tertiary">
+              {t('common.loading')}
+            </p>
+          </li>
         ) : (
           members.map((member) => {
             const name = member.nickname || member.email.split('@')[0]
             const isYou = member.user_id === user?.id
 
             return (
-              <SettingsRow
-                key={member.user_id}
-                tile={getInitials(name)}
-                title={
-                  <>
-                    {name}
-                    {isYou && (
-                      <span className="ml-1.5 font-medium text-ink-tertiary">
-                        {t('settings.memberYou')}
-                      </span>
-                    )}
-                  </>
-                }
-                sub={
-                  member.role === 'admin'
-                    ? t('settings.roleAdmin')
-                    : t('settings.roleMember')
-                }
-                trailing={
-                  isAdmin && !isYou ? (
-                    <MoreMenuButton
-                      label={t('settingsPage.household.memberActions', {
-                        name,
-                      })}
-                      items={menuFor(member)}
-                    />
-                  ) : undefined
-                }
-              />
+              <li key={member.user_id}>
+                <SettingsRow
+                  tile={getInitials(name)}
+                  title={
+                    <>
+                      {name}
+                      {isYou && (
+                        <span className="ml-1.5 font-medium text-ink-tertiary">
+                          {t('settings.memberYou')}
+                        </span>
+                      )}
+                    </>
+                  }
+                  sub={
+                    member.role === 'admin'
+                      ? t('settings.roleAdmin')
+                      : t('settings.roleMember')
+                  }
+                  trailing={
+                    isAdmin && !isYou ? (
+                      <MoreMenuButton
+                        label={t('settingsPage.household.memberActions', {
+                          name,
+                        })}
+                        items={menuFor(member)}
+                      />
+                    ) : undefined
+                  }
+                />
+              </li>
             )
           })
         )}

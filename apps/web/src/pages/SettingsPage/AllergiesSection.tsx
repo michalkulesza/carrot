@@ -84,6 +84,7 @@ const AllergiesSection = ({
           </div>
           <Switch
             size="sm"
+            aria-label={t('settings.autoApplySubstitutes')}
             isSelected={autoSubstitute}
             onChange={handleAutoSubstituteChange}
           >

@@ -1,3 +1,4 @@
+import type { Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { proxyUrl } from '../../utils/imageUtils'
 import NetworkImage from '../NetworkImage'
@@ -12,6 +13,7 @@ interface PopupRelatedProps {
   items: PopupRelatedItem[]
   onOpen: (id: string) => void
   onLink: () => void
+  linkButtonRef?: Ref<HTMLButtonElement>
   desktop: boolean
 }
 
@@ -19,6 +21,7 @@ const PopupRelated = ({
   items,
   onOpen,
   onLink,
+  linkButtonRef,
   desktop,
 }: PopupRelatedProps) => {
   const { t } = useTranslation()
@@ -27,9 +30,9 @@ const PopupRelated = ({
 
   return (
     <div className="flex flex-col gap-2">
-      <span className="text-xs font-bold uppercase tracking-[0.07em] text-ink-tertiary">
+      <h2 className="text-xs font-bold uppercase tracking-[0.07em] text-ink-tertiary">
         {t('relatedRecipes.title')}
-      </span>
+      </h2>
       <div className={`flex overflow-x-auto ${desktop ? 'gap-2' : 'gap-2.5'}`}>
         {items.map((item) => (
           <button
@@ -40,7 +43,7 @@ const PopupRelated = ({
           >
             <NetworkImage
               src={proxyUrl(item.thumbnail_url)}
-              alt={item.title}
+              alt=""
               className={`${image} w-full bg-control`}
             />
             <span
@@ -51,6 +54,7 @@ const PopupRelated = ({
           </button>
         ))}
         <button
+          ref={linkButtonRef}
           type="button"
           onClick={onLink}
           className={`flex shrink-0 items-center justify-center border-[1.5px] border-dashed border-line font-extrabold text-action-ink hover:bg-action-tint ${tile} ${

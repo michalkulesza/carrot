@@ -52,6 +52,7 @@ const HouseholdRow = ({
           <>
             <RowButton
               onClick={() => navigate(`/settings/household/${household.id}`)}
+              ariaLabel={`${t('settings.manage')}: ${household.name}`}
             >
               {t('settings.manage')}
             </RowButton>
@@ -63,7 +64,11 @@ const HouseholdRow = ({
             />
           </>
         ) : (
-          <RowButton onClick={() => onSwitch(household)} disabled={switching}>
+          <RowButton
+            onClick={() => onSwitch(household)}
+            disabled={switching}
+            ariaLabel={`${t('settings.switchHousehold')}: ${household.name}`}
+          >
             {t('settings.switchHousehold')}
           </RowButton>
         )

@@ -11,6 +11,7 @@ import {
 } from '@heroui/react'
 import { updateNickname } from '../../../api/client'
 import Modal from '../../../components/AnimatedModal'
+import ModalTitle from '../../../components/ModalTitle'
 import { useAuth } from '../../../context/AuthContext'
 import { accountErrorMessage } from './accountErrors'
 import ModalTextField from './ModalTextField'
@@ -69,12 +70,15 @@ const EditProfileModal = ({ isOpen, onClose }: EditProfileModalProps) => {
     <Modal isOpen={isOpen} onOpenChange={handleOpenChange}>
       <ModalContainer size="sm" className="!rounded-xl overflow-hidden">
         <ModalDialog>
-          <ModalHeader>{t('settingsPage.editProfile')}</ModalHeader>
+          <ModalHeader>
+            <ModalTitle>{t('settingsPage.editProfile')}</ModalTitle>
+          </ModalHeader>
           <ModalBody className="flex flex-col gap-3">
             <ModalTextField
               id="profile-nickname"
               label={t('auth.nickname')}
               hint={t('auth.nicknameHint')}
+              error={error}
               value={nickname}
               maxLength={MAX_NICKNAME_LENGTH}
               autoComplete="nickname"
@@ -83,7 +87,6 @@ const EditProfileModal = ({ isOpen, onClose }: EditProfileModalProps) => {
                 if (e.key === 'Enter') void handleSave()
               }}
             />
-            {error && <p className="text-sm text-danger-ink">{error}</p>}
           </ModalBody>
           <ModalFooter>
             <Button variant="tertiary" onPress={onClose}>
@@ -92,7 +95,8 @@ const EditProfileModal = ({ isOpen, onClose }: EditProfileModalProps) => {
             <Button
               variant="primary"
               onPress={handleSave}
-              isDisabled={busy || unchanged}
+              isPending={busy}
+              isDisabled={unchanged}
             >
               {t('common.save')}
             </Button>

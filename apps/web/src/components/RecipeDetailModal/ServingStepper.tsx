@@ -1,5 +1,6 @@
 import { Minus, Plus } from 'react-feather'
 import { useTranslation } from 'react-i18next'
+import { FOCUS_RING } from '../../utils/focusRing'
 
 interface ServingStepperProps {
   servings: number
@@ -23,10 +24,10 @@ const ServingStepper = ({
       <div className="flex items-center overflow-hidden rounded-[10px] bg-control">
         <button
           type="button"
-          onClick={onDecrease}
-          disabled={!canDecrease}
+          onClick={canDecrease ? onDecrease : undefined}
+          aria-disabled={!canDecrease || undefined}
           aria-label={t('recipes.decreaseServings')}
-          className="flex h-11 w-11 cursor-pointer items-center justify-center text-action-ink transition-colors hover:bg-control-hover disabled:cursor-default disabled:text-ink-placeholder disabled:hover:bg-transparent"
+          className={`flex h-11 w-11 cursor-pointer items-center justify-center text-action-ink transition-colors hover:bg-control-hover aria-disabled:cursor-default aria-disabled:text-ink-placeholder aria-disabled:hover:bg-transparent ${FOCUS_RING}`}
         >
           <Minus size={20} aria-hidden="true" />
         </button>
@@ -40,10 +41,10 @@ const ServingStepper = ({
         </span>
         <button
           type="button"
-          onClick={onIncrease}
-          disabled={!canIncrease}
+          onClick={canIncrease ? onIncrease : undefined}
+          aria-disabled={!canIncrease || undefined}
           aria-label={t('recipes.increaseServings')}
-          className="flex h-11 w-11 cursor-pointer items-center justify-center text-action-ink transition-colors hover:bg-control-hover disabled:cursor-default disabled:text-ink-placeholder disabled:hover:bg-transparent"
+          className={`flex h-11 w-11 cursor-pointer items-center justify-center text-action-ink transition-colors hover:bg-control-hover aria-disabled:cursor-default aria-disabled:text-ink-placeholder aria-disabled:hover:bg-transparent ${FOCUS_RING}`}
         >
           <Plus size={20} aria-hidden="true" />
         </button>

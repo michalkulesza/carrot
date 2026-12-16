@@ -16,7 +16,7 @@ const AllergenBadges = ({ allergens }: AllergenBadgesProps) => {
           key={allergen}
           className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md border border-allergen-ink/40 bg-allergen text-allergen-ink text-xs font-medium"
         >
-          ⚠{' '}
+          <span aria-hidden="true">⚠</span>{' '}
           {t(`allergens.${normalizeAllergenKey(allergen)}`, {
             defaultValue: allergen,
           })}

@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { FIELD_FOCUS_RING } from '../../utils/focusRing'
 
 interface EditLineProps {
   value: string
@@ -13,8 +14,7 @@ const EditLine = ({
   className = '',
   multiline = false,
 }: EditLineProps) => {
-  const base =
-    'w-full bg-transparent border-b border-transparent hover:border-line-strong focus:border-action focus:outline-none transition-colors resize-none'
+  const base = `w-full bg-transparent border-b border-transparent hover:border-line-strong transition-colors resize-none ${FIELD_FOCUS_RING}`
   const ref = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {

@@ -16,6 +16,8 @@ import { webClient } from './api/client'
 import { useAuth } from './context/AuthContext'
 import PublicRecipePage from './pages/PublicRecipePage'
 import PublicSidebar from './components/PublicSidebar'
+import SkipLink from './components/SkipLink'
+import { MAIN_ID } from './utils/mainLandmark'
 import GetAppScreen from './components/GetAppScreen'
 import { TimerProvider } from './context/TimerContext'
 import DocumentTitle from './components/DocumentTitle'
@@ -34,11 +36,17 @@ const PublicRecipeRoute = () => {
 const PublicRecipeLayout = () => (
   <TimerProvider>
     <div className="min-h-screen bg-background md:bg-control">
+      <SkipLink />
       <div className="md:mx-auto md:flex md:min-h-screen md:max-w-screen-2xl">
         <PublicSidebar />
-        <div className="min-w-0 flex-1 pb-[env(safe-area-inset-bottom)] md:my-2 md:mr-2 md:rounded-xl md:bg-background md:shadow-sm">
+        {/* The page's single <main>; PublicRecipePage renders a plain root. */}
+        <main
+          id={MAIN_ID}
+          tabIndex={-1}
+          className="min-w-0 flex-1 pb-[env(safe-area-inset-bottom)] outline-none md:my-2 md:mr-2 md:rounded-xl md:bg-background md:shadow-sm"
+        >
           <PublicRecipePage />
-        </div>
+        </main>
       </div>
     </div>
   </TimerProvider>

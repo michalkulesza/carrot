@@ -1,6 +1,7 @@
 import { useState, type ReactNode, type Ref } from 'react'
 import { Search } from 'react-feather'
 import { useTranslation } from 'react-i18next'
+import { FIELD_FOCUS_RING } from '../../utils/focusRing'
 import type { RecipeOut } from '@carrot/shared/types'
 import { proxyUrl } from '../../utils/imageUtils'
 import NetworkImage from '../NetworkImage'
@@ -79,17 +80,23 @@ const AddRecipeLibrary = ({
       <p className="text-xs font-bold uppercase tracking-[0.07em] text-ink-tertiary">
         {t('addRecipe.fromPersonalLibrary')}
       </p>
-      {status ?? (
+      <div role="status" className="empty:hidden">
+        {status}
+      </div>
+      {!status && (
         <>
           <div className="relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 shrink-0 -translate-y-1/2 text-ink-tertiary" />
+            <Search
+              aria-hidden="true"
+              className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 shrink-0 -translate-y-1/2 text-ink-tertiary"
+            />
             <input
               type="text"
               placeholder={t('recipes.searchPlaceholder')}
               aria-label={t('recipes.searchPlaceholder')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full rounded-lg bg-surface-raised ring-1 ring-inset ring-input-border py-1.5 pl-9 pr-3 text-sm focus:outline-none focus:ring-2 focus:ring-action/30"
+              className={`w-full rounded-lg bg-surface-raised ring-1 ring-inset ring-input-border py-1.5 pl-9 pr-3 text-sm ${FIELD_FOCUS_RING}`}
             />
           </div>
           <ul className="flex max-h-44 flex-col gap-0.5 overflow-y-auto">

@@ -71,52 +71,74 @@ const RecipesTable = ({
 
   return (
     <div
-      className={`mx-6 h-full min-h-0 min-w-0 flex-1 overflow-y-auto rounded-t-card bg-surface-raised text-ink ${lockWidth ? 'overflow-x-hidden' : 'overflow-x-auto'}`}
+      className={`mx-6 h-full min-h-0 min-w-0 flex-1 overflow-y-auto rounded-t-card bg-surface-raised text-ink scroll-pb-24 ${lockWidth ? 'overflow-x-hidden' : 'overflow-x-auto'}`}
     >
-      <div className={lockWidth ? undefined : FULL_LIST_MIN_WIDTH_CLASS}>
-        <div className="sticky top-0 z-10 flex h-10 items-center bg-surface-raised px-[18px]">
-          {selecting && <div className="mr-3 w-5 shrink-0" />}
-          <div className="min-w-0 flex-1">
-            {renderSortable('recipe', t('recipes.colRecipe'))}
-          </div>
-          <div className={getDetailBlockClass(compact)} inert={compact}>
-            <div
-              className="grid shrink-0 items-center gap-3"
-              style={{
-                gridTemplateColumns: DETAIL_COLUMNS,
-                width: DETAIL_GRID_WIDTH_PX,
-              }}
-            >
-              {renderSortable('time', t('recipes.totalTime'))}
-              <ColumnHeader label={t('recipes.serves')} />
-              {renderSortable('kcal', t('recipes.colKcal'))}
-              <ColumnHeader label={t('recipes.colMacrosPerServing')} />
-              <ColumnHeader label={t('recipes.colBy')} />
+      <div
+        role="table"
+        aria-label={t('nav.recipes')}
+        aria-rowcount={recipes.length + 1}
+        className={lockWidth ? undefined : FULL_LIST_MIN_WIDTH_CLASS}
+      >
+        <div role="rowgroup" className="sticky top-0 z-10 bg-surface-raised">
+          <div role="row" className="flex h-10 items-center px-[18px]">
+            {selecting && (
+              <div role="columnheader" className="mr-3 w-6 shrink-0">
+                <span className="sr-only">{t('recipes.select')}</span>
+              </div>
+            )}
+            <div role="presentation" className="min-w-0 flex-1">
+              {renderSortable('recipe', t('recipes.colRecipe'))}
             </div>
-            <div className={PLAN_SLOT_CLASS} />
+            <div
+              role="presentation"
+              className={getDetailBlockClass(compact)}
+              inert={compact}
+            >
+              <div
+                role="presentation"
+                className="grid shrink-0 items-center gap-3"
+                style={{
+                  gridTemplateColumns: DETAIL_COLUMNS,
+                  width: DETAIL_GRID_WIDTH_PX,
+                }}
+              >
+                {renderSortable('time', t('recipes.totalTime'))}
+                <ColumnHeader label={t('recipes.serves')} />
+                {renderSortable('kcal', t('recipes.colKcal'))}
+                <ColumnHeader label={t('recipes.colMacrosPerServing')} />
+                <ColumnHeader label={t('recipes.colBy')} />
+              </div>
+              <div role="columnheader" className={PLAN_SLOT_CLASS}>
+                <span className="sr-only">{t('recipes.plan')}</span>
+              </div>
+            </div>
+            <div role="columnheader" className="ml-3 w-[30px] shrink-0">
+              <span className="sr-only">{t('recipes.rowActions')}</span>
+            </div>
           </div>
-          <div className="ml-3 w-[30px] shrink-0" />
         </div>
 
-        {recipes.map((recipe) => (
-          <RecipeRow
-            key={recipe.id}
-            recipe={recipe}
-            compact={compact}
-            active={recipe.id === activeRecipeId}
-            menuItems={getMenuItems(recipe)}
-            selection={
-              selection && {
-                active: selecting,
-                selected: selection.selectedIds.has(recipe.id),
-                onToggle: () => selection.onToggle(recipe),
+        <div role="rowgroup">
+          {recipes.map((recipe) => (
+            <RecipeRow
+              key={recipe.id}
+              recipe={recipe}
+              compact={compact}
+              active={recipe.id === activeRecipeId}
+              menuItems={getMenuItems(recipe)}
+              selection={
+                selection && {
+                  active: selecting,
+                  selected: selection.selectedIds.has(recipe.id),
+                  onToggle: () => selection.onToggle(recipe),
+                }
               }
-            }
-            onRowClick={() => onRowClick(recipe)}
-            onPlan={() => onPlan(recipe)}
-            onToggleFavourite={() => onToggleFavourite(recipe)}
-          />
-        ))}
+              onRowClick={() => onRowClick(recipe)}
+              onPlan={() => onPlan(recipe)}
+              onToggleFavourite={() => onToggleFavourite(recipe)}
+            />
+          ))}
+        </div>
       </div>
     </div>
   )

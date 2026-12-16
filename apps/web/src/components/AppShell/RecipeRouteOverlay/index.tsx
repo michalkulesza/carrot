@@ -12,6 +12,7 @@ import {
 } from '../../RecipeDetailModal/cookStart'
 import RouteMessage from '../RouteMessage'
 import { useHousehold } from '../../../context/HouseholdContext'
+import { useFocusMainOnUnmount } from '../../../hooks/useFocusMainOnUnmount'
 import { usePageTitle } from '../../../hooks/usePageTitle'
 import { useRouteNavigation } from '../../../routing/RouteNavigationContext'
 import { isRecipeId, parseStep } from '../../../routing/routeState'
@@ -31,6 +32,7 @@ const RecipeRouteOverlay = ({
   onDeleted,
 }: RecipeRouteOverlayProps) => {
   const isPresent = useIsPresent()
+  useFocusMainOnUnmount()
   const navigate = useNavigate()
   const { activeHouseholdId, activeHousehold } = useHousehold()
   const { preferences } = usePreferences()

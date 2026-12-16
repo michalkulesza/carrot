@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Button,
@@ -11,8 +11,11 @@ import {
 } from '@heroui/react'
 import { createHousehold } from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
-import { buildColorSwatchStyle, PRESET_COLORS } from './helpers'
 import Modal from '../../components/AnimatedModal'
+import ModalTitle from '../../components/ModalTitle'
+import ColorSwatchPicker from './ColorSwatchPicker'
+import ModalTextField from './desktop/ModalTextField'
+import { PRESET_COLORS } from './helpers'
 
 const MIN_NAME_LENGTH = 3
 
@@ -33,10 +36,13 @@ const CreateHouseholdModal = ({
   const [color, setColor] = useState(PRESET_COLORS[0])
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
+  const busyRef = useRef(false)
   const isNameValid = name.trim().length >= MIN_NAME_LENGTH
 
   const handleCreate = useCallback(async () => {
-    if (!isNameValid) return
+    if (!isNameValid || busyRef.current) return
+
+    busyRef.current = true
     setBusy(true)
     setError(null)
     try {
@@ -55,6 +61,7 @@ const CreateHouseholdModal = ({
         e instanceof Error ? e.message : t('settings.createHouseholdFailed')
       )
     } finally {
+      busyRef.current = false
       setBusy(false)
     }
   }, [name, color, isNameValid, onCreated, onClose, refreshUser, t])
@@ -70,38 +77,39 @@ const CreateHouseholdModal = ({
     <Modal isOpen={isOpen} onOpenChange={handleOpenChange}>
       <ModalContainer size="sm" className="!rounded-xl overflow-hidden">
         <ModalDialog>
-          <ModalHeader>{t('settings.newHouseholdTitle')}</ModalHeader>
+          <ModalHeader>
+            <ModalTitle>{t('settings.newHouseholdTitle')}</ModalTitle>
+          </ModalHeader>
           <ModalBody className="flex flex-col gap-4">
-            <div className="flex flex-col gap-1">
-              <label className="text-sm font-medium" htmlFor="household-name">
-                {t('settings.householdNameOptional')}
-              </label>
-              <input
-                id="household-name"
-                type="text"
-                placeholder={t('settings.householdNamePlaceholder')}
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="px-3 py-2 text-sm rounded-lg border border-input-border focus:outline-none focus:ring-2 focus:ring-action/30"
+            <ModalTextField
+              id="household-name"
+              type="text"
+              label={t('settings.householdNameOptional')}
+              hint={t('a11y.account.householdNameMin', {
+                min: MIN_NAME_LENGTH,
+              })}
+              placeholder={t('settings.householdNamePlaceholder')}
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter') void handleCreate()
+              }}
+            />
+            <div className="flex flex-col gap-2">
+              <h3 className="text-sm font-medium">
+                {t('settings.colorLabel')}
+              </h3>
+              <ColorSwatchPicker
+                value={color}
+                onChange={setColor}
+                ariaLabel={t('settings.colorLabel')}
               />
             </div>
-            <div>
-              <p className="text-sm font-medium mb-2">
-                {t('settings.colorLabel')}
+            {error && (
+              <p role="alert" className="text-sm text-danger-ink">
+                {error}
               </p>
-              <div className="flex gap-2 flex-wrap">
-                {PRESET_COLORS.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    className="w-8 h-8 rounded-full border-2 transition-transform hover:scale-110 cursor-pointer"
-                    style={buildColorSwatchStyle(c, color)}
-                    onClick={() => setColor(c)}
-                  />
-                ))}
-              </div>
-            </div>
-            {error && <p className="text-sm text-danger-ink">{error}</p>}
+            )}
           </ModalBody>
           <ModalFooter>
             <Button variant="tertiary" onPress={onClose}>
@@ -110,7 +118,8 @@ const CreateHouseholdModal = ({
             <Button
               variant="primary"
               onPress={handleCreate}
-              isDisabled={busy || !isNameValid}
+              isPending={busy}
+              isDisabled={!isNameValid}
             >
               {t('common.create')}
             </Button>

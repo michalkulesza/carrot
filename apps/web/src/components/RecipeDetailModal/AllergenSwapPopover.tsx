@@ -80,7 +80,9 @@ const AllergenSwapPopover = ({
       )
         setOpen(false)
     }
-    const handleScroll = () => {
+    // Scrolling the page closes the popover; scrolling inside it must not.
+    const handleScroll = (e: Event) => {
+      if (panelRef.current?.contains(e.target as Node)) return
       setOpen(false)
     }
     const handleEscape = (e: KeyboardEvent) => {
@@ -106,6 +108,16 @@ const AllergenSwapPopover = ({
   const loading = substitute.isFetching && !substitute.data
   const failed = substitute.isError && !substitute.isFetching
   const noSubstitute = failed && getErrorStatus(substitute.error) === NOT_FOUND
+
+  // Close and hand focus back to the button, so it is not lost when the panel's own button unmounts.
+  const closeAndRefocus = () => {
+    setOpen(false)
+    btnRef.current?.focus()
+  }
+
+  useEffect(() => {
+    if (open) panelRef.current?.focus({ preventScroll: true })
+  }, [open])
 
   const handleOpen = () => {
     if (btnRef.current) {
@@ -139,14 +151,14 @@ const AllergenSwapPopover = ({
   const handleRestoreClick = () => {
     analytics.track('allergen_substitute_restored', {})
     onRestore()
-    setOpen(false)
+    closeAndRefocus()
   }
 
   const handleReplaceClick = () => {
     if (!substitute.data) return
     analytics.track('allergen_substitute_applied', { auto: false })
     onReplace(substitute.data)
-    setOpen(false)
+    closeAndRefocus()
   }
 
   const handleRetryClick = () => {
@@ -166,7 +178,7 @@ const AllergenSwapPopover = ({
         <Button size="sm" variant="primary" onPress={handleReplaceClick}>
           {t('recipes.replace')}
         </Button>
-        <Button size="sm" variant="tertiary" onPress={() => setOpen(false)}>
+        <Button size="sm" variant="tertiary" onPress={closeAndRefocus}>
           {t('recipes.keepOriginal')}
         </Button>
       </div>
@@ -214,11 +226,15 @@ const AllergenSwapPopover = ({
         }
         title={buttonTitle}
       >
-        {applied
-          ? '✓'
-          : pill
-            ? allergenNames.toLowerCase()
-            : `⚠ ${allergenNames}`}
+        {applied ? (
+          <span aria-hidden="true">✓</span>
+        ) : pill ? (
+          allergenNames.toLowerCase()
+        ) : (
+          <>
+            <span aria-hidden="true">⚠</span> {allergenNames}
+          </>
+        )}
       </button>
       <AnimatePresence>
         {open && (
@@ -226,8 +242,9 @@ const AllergenSwapPopover = ({
             ref={panelRef}
             role="dialog"
             aria-label={buttonTitle}
+            tabIndex={-1}
             style={panelStyle}
-            className="bg-surface-raised border border-line rounded-xl shadow-lg p-3 min-w-[220px] max-w-[330px] text-sm"
+            className="bg-surface-raised border border-line rounded-xl shadow-lg p-3 min-w-[220px] max-w-[330px] text-sm focus:outline-none"
           >
             {applied && flag.original_display ? (
               <>

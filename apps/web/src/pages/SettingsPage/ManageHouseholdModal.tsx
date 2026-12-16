@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Button,
@@ -7,95 +7,21 @@ import {
   ModalDialog,
   ModalFooter,
   ModalHeader,
-  toast,
 } from '@heroui/react'
 import { Copy, RefreshCw } from 'react-feather'
-import type { HouseholdOut, MemberOut } from '@carrot/shared/types'
-import { useMembers } from '@carrot/shared/hooks/useMembers'
-import {
-  inviteUser,
-  leaveHousehold,
-  rotateInviteCode,
-  updateHousehold,
-} from '../../api/client'
-import { useAuth } from '../../context/AuthContext'
-import { buildColorSwatchStyle, PRESET_COLORS } from './helpers'
+import type { HouseholdOut } from '@carrot/shared/types'
 import Modal from '../../components/AnimatedModal'
+import ModalTitle from '../../components/ModalTitle'
+import { FIELD_FOCUS_RING } from '../../utils/focusRing'
+import ColorSwatchPicker from './ColorSwatchPicker'
+import ManageHouseholdMembersList from './ManageHouseholdMembersList'
+import { useManageHousehold } from './useManageHousehold'
 
 interface ManageHouseholdModalProps {
   household: HouseholdOut
   isOpen: boolean
   onClose: () => void
   onChanged: () => void
-}
-
-interface MembersListProps {
-  loading: boolean
-  members: MemberOut[]
-  isAdmin: boolean
-  currentUserId: string | undefined
-  busyUserId: string | null
-  onRemove: (userId: string) => void
-  onPromote: (userId: string) => void
-}
-
-const MembersList = ({
-  loading,
-  members,
-  isAdmin,
-  currentUserId,
-  busyUserId,
-  onRemove,
-  onPromote,
-}: MembersListProps) => {
-  const { t } = useTranslation()
-
-  if (loading) {
-    return <p className="text-sm text-ink-tertiary">{t('common.loading')}</p>
-  }
-
-  return (
-    <ul className="flex flex-col gap-1">
-      {members.map((m) => (
-        <li
-          key={m.user_id.toString()}
-          className="text-sm flex items-center gap-2"
-        >
-          <span className="w-6 h-6 rounded-full bg-control-hover flex items-center justify-center text-xs font-semibold uppercase shrink-0">
-            {(m.nickname || m.email)[0]}
-          </span>
-          <span className="truncate">{m.nickname || m.email}</span>
-          {m.role === 'admin' && (
-            <span className="text-micro font-semibold uppercase tracking-wide text-action-ink bg-action-tint rounded-full px-2 py-0.5 shrink-0">
-              {t('settings.admin')}
-            </span>
-          )}
-          {isAdmin && m.user_id !== currentUserId && (
-            <div className="ml-auto flex items-center gap-1 shrink-0">
-              {m.role !== 'admin' && (
-                <Button
-                  size="sm"
-                  variant="tertiary"
-                  isDisabled={busyUserId === m.user_id}
-                  onPress={() => onPromote(m.user_id)}
-                >
-                  {t('settings.makeAdmin')}
-                </Button>
-              )}
-              <Button
-                size="sm"
-                variant="danger-soft"
-                isDisabled={busyUserId === m.user_id}
-                onPress={() => onRemove(m.user_id)}
-              >
-                {t('common.remove')}
-              </Button>
-            </div>
-          )}
-        </li>
-      ))}
-    </ul>
-  )
 }
 
 const ManageHouseholdModal = ({
@@ -105,38 +31,37 @@ const ManageHouseholdModal = ({
   onChanged,
 }: ManageHouseholdModalProps) => {
   const { t } = useTranslation()
-  const { user } = useAuth()
   const {
+    membersLoading,
     members,
-    isLoading: membersLoading,
-    remove,
-    promote,
-  } = useMembers(isOpen ? household.id : null)
-  const [name, setName] = useState(household.name)
-  const [color, setColor] = useState(household.color)
-  const [inviteCode, setInviteCode] = useState(household.invite_code)
-  const [inviteEmail, setInviteEmail] = useState('')
-  const [inviting, setInviting] = useState(false)
-  const [saving, setSaving] = useState(false)
-  const [rotating, setRotating] = useState(false)
-  const [leaving, setLeaving] = useState(false)
-  const [confirmLeave, setConfirmLeave] = useState(false)
-  const [busyUserId, setBusyUserId] = useState<string | null>(null)
-  const [error, setError] = useState<string | null>(null)
-
-  const currentMember = members.find((m) => m.user_id === user?.id)
-  const isAdmin = currentMember?.role === 'admin'
-
-  useEffect(() => {
-    if (!isOpen) return
-    setName(household.name)
-    setColor(household.color)
-    setInviteCode(household.invite_code)
-    setInviteEmail('')
-    setError(null)
-    setConfirmLeave(false)
-  }, [isOpen, household.name, household.color, household.invite_code])
-
+    isAdmin,
+    currentUserId,
+    name,
+    setName,
+    color,
+    setColor,
+    inviteCode,
+    inviteEmail,
+    setInviteEmail,
+    inviting,
+    saving,
+    rotating,
+    leaving,
+    confirmLeave,
+    setConfirmLeave,
+    busyUserId,
+    error,
+    inviteError,
+    leaveButtonRef,
+    cancelLeaveRef,
+    handleSave,
+    handleInvite,
+    handleCopyCode,
+    handleRotateCode,
+    handleRemoveMember,
+    handlePromoteMember,
+    handleLeave,
+  } = useManageHousehold({ household, isOpen, onClose, onChanged })
   const handleOpenChange = useCallback(
     (open: boolean) => {
       if (!open) onClose()
@@ -144,179 +69,90 @@ const ManageHouseholdModal = ({
     [onClose]
   )
 
-  const handleSave = useCallback(async () => {
-    setSaving(true)
-    setError(null)
-    try {
-      await updateHousehold(household.id, {
-        name: name.trim() || household.name,
-        color,
-      })
-      toast.success(t('settings.saved'), { timeout: 2000 })
-      onChanged()
-    } catch (e) {
-      setError(e instanceof Error ? e.message : t('settings.failedToSave'))
-    } finally {
-      setSaving(false)
-    }
-  }, [household.id, household.name, name, color, onChanged, t])
-
-  const handleInvite = useCallback(async () => {
-    if (!inviteEmail.trim()) return
-    setInviting(true)
-    setError(null)
-    try {
-      await inviteUser(household.id, inviteEmail.trim())
-      toast.success(t('settings.invitationSent'), { timeout: 3000 })
-      setInviteEmail('')
-    } catch (e) {
-      setError(e instanceof Error ? e.message : t('settings.invitationFailed'))
-    } finally {
-      setInviting(false)
-    }
-  }, [household.id, inviteEmail, t])
-
-  const handleCopyCode = useCallback(async () => {
-    try {
-      await navigator.clipboard.writeText(inviteCode)
-      toast.success(t('settings.codeCopied'), { timeout: 2000 })
-    } catch {
-      /* clipboard permission denied */
-    }
-  }, [inviteCode, t])
-
-  const handleRotateCode = useCallback(async () => {
-    setRotating(true)
-    setError(null)
-    try {
-      const updated = await rotateInviteCode(household.id)
-      setInviteCode(updated.invite_code)
-      onChanged()
-    } catch (e) {
-      setError(e instanceof Error ? e.message : t('settings.failedToSave'))
-    } finally {
-      setRotating(false)
-    }
-  }, [household.id, onChanged, t])
-
-  const handleRemoveMember = useCallback(
-    async (userId: string) => {
-      setBusyUserId(userId)
-      try {
-        await remove.mutateAsync(userId)
-      } catch (e) {
-        setError(e instanceof Error ? e.message : t('settings.failedToSave'))
-      } finally {
-        setBusyUserId(null)
-      }
-    },
-    [remove, t]
-  )
-
-  const handlePromoteMember = useCallback(
-    async (userId: string) => {
-      setBusyUserId(userId)
-      try {
-        await promote.mutateAsync(userId)
-      } catch (e) {
-        setError(e instanceof Error ? e.message : t('settings.failedToSave'))
-      } finally {
-        setBusyUserId(null)
-      }
-    },
-    [promote, t]
-  )
-
-  const handleLeave = useCallback(async () => {
-    setLeaving(true)
-    try {
-      await leaveHousehold(household.id)
-      toast(t('settings.leftHousehold'), { timeout: 3000 })
-      onChanged()
-      onClose()
-    } catch (e) {
-      setError(e instanceof Error ? e.message : t('settings.leaveFailed'))
-      setLeaving(false)
-    }
-  }, [household.id, onChanged, onClose, t])
-
   return (
     <Modal isOpen={isOpen} onOpenChange={handleOpenChange}>
       <ModalContainer size="sm" className="!rounded-xl overflow-hidden">
         <ModalDialog>
-          <ModalHeader>{t('settings.manageHousehold')}</ModalHeader>
+          <ModalHeader>
+            <ModalTitle>{t('settings.manageHousehold')}</ModalTitle>
+          </ModalHeader>
           <ModalBody className="flex flex-col gap-5">
             <div className="flex flex-col gap-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary">
+              <label
+                htmlFor="manage-household-name"
+                className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary"
+              >
                 {t('settings.nameLabel')}
-              </p>
+              </label>
               <input
+                id="manage-household-name"
                 type="text"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
-                className="px-3 py-1.5 text-sm rounded-lg border border-input-border focus:outline-none focus:ring-2 focus:ring-action/30"
+                className={`px-3 py-1.5 text-sm rounded-lg border border-input-border ${FIELD_FOCUS_RING}`}
               />
             </div>
 
             <div className="flex flex-col gap-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary">
                 {t('settings.colorLabel')}
-              </p>
-              <div className="flex gap-2 flex-wrap">
-                {PRESET_COLORS.map((c) => (
-                  <button
-                    key={c}
-                    type="button"
-                    className="w-7 h-7 rounded-full border-2 transition-transform hover:scale-110"
-                    style={buildColorSwatchStyle(c, color)}
-                    onClick={() => setColor(c)}
-                  />
-                ))}
-              </div>
+              </h3>
+              <ColorSwatchPicker
+                value={color}
+                onChange={setColor}
+                ariaLabel={t('settings.colorLabel')}
+                size="sm"
+              />
             </div>
 
             <Button
               size="sm"
               variant="secondary"
               onPress={handleSave}
-              isDisabled={saving}
+              isPending={saving}
             >
               {t('settings.saveChanges')}
             </Button>
 
             <div className="flex flex-col gap-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary">
                 {t('settings.inviteCode')}
-              </p>
+              </h3>
               <div className="flex items-center gap-2">
                 <span className="font-mono text-lg tracking-widest px-3 py-1.5 rounded-lg bg-control flex-1 text-center">
                   {inviteCode}
                 </span>
-                <Button size="sm" variant="secondary" onPress={handleCopyCode}>
-                  <Copy size={14} />
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onPress={handleCopyCode}
+                  aria-label={t('common.copy')}
+                >
+                  <Copy size={14} aria-hidden="true" />
                 </Button>
                 {isAdmin && (
                   <Button
                     size="sm"
                     variant="secondary"
-                    isDisabled={rotating}
+                    isPending={rotating}
                     onPress={handleRotateCode}
+                    aria-label={t('settingsPage.household.newCode')}
                   >
-                    <RefreshCw size={14} />
+                    <RefreshCw size={14} aria-hidden="true" />
                   </Button>
                 )}
               </div>
             </div>
 
             <div className="flex flex-col gap-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary">
+              <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary">
                 {t('settings.members')}
-              </p>
-              <MembersList
+              </h3>
+              <ManageHouseholdMembersList
                 loading={membersLoading}
                 members={members}
                 isAdmin={isAdmin}
-                currentUserId={user?.id}
+                currentUserId={currentUserId}
                 busyUserId={busyUserId}
                 onRemove={handleRemoveMember}
                 onPromote={handlePromoteMember}
@@ -324,33 +160,55 @@ const ManageHouseholdModal = ({
             </div>
 
             <div className="flex flex-col gap-2">
-              <p className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary">
+              <label
+                htmlFor="manage-household-invite-email"
+                className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary"
+              >
                 {t('settings.inviteByEmail')}
-              </p>
+              </label>
               <div className="flex gap-2">
                 <input
+                  id="manage-household-invite-email"
                   type="email"
                   placeholder={t('settings.inviteEmailPlaceholder')}
                   value={inviteEmail}
+                  aria-invalid={inviteError ? true : undefined}
+                  aria-describedby={
+                    inviteError ? 'manage-household-invite-error' : undefined
+                  }
                   onChange={(e) => setInviteEmail(e.target.value)}
-                  className="flex-1 px-3 py-1.5 text-sm rounded-lg border border-input-border focus:outline-none focus:ring-2 focus:ring-action/30"
+                  className={`flex-1 px-3 py-1.5 text-sm rounded-lg border ${inviteError ? 'border-danger' : 'border-input-border'} ${FIELD_FOCUS_RING}`}
                 />
                 <Button
                   size="sm"
                   variant="secondary"
-                  isDisabled={inviting}
+                  isPending={inviting}
                   onPress={handleInvite}
                 >
                   {t('common.invite')}
                 </Button>
               </div>
+              {inviteError && (
+                <p
+                  id="manage-household-invite-error"
+                  role="alert"
+                  className="text-sm text-danger-ink"
+                >
+                  {inviteError}
+                </p>
+              )}
             </div>
 
-            {error && <p className="text-sm text-danger-ink">{error}</p>}
+            {error && (
+              <p role="alert" className="text-sm text-danger-ink">
+                {error}
+              </p>
+            )}
 
             <div className="border-t border-line pt-3">
               {!confirmLeave ? (
                 <Button
+                  ref={leaveButtonRef}
                   size="sm"
                   variant="danger-soft"
                   onPress={() => setConfirmLeave(true)}
@@ -365,12 +223,13 @@ const ManageHouseholdModal = ({
                   <Button
                     size="sm"
                     variant="danger"
-                    isDisabled={leaving}
+                    isPending={leaving}
                     onPress={handleLeave}
                   >
                     {t('settings.leaveHousehold')}
                   </Button>
                   <Button
+                    ref={cancelLeaveRef}
                     size="sm"
                     variant="tertiary"
                     onPress={() => setConfirmLeave(false)}

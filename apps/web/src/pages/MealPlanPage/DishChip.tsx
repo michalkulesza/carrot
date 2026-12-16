@@ -14,6 +14,7 @@ import type { DishActions } from './dishActions'
 import { dishMeta } from './dishMeta'
 import { ENTRY_DRAG_TYPE } from './dragTypes'
 import { formatDayLabel } from './helpers'
+import { FOCUS_RING } from '../../utils/focusRing'
 
 interface DishChipProps {
   entry: MealPlanEntry
@@ -32,7 +33,11 @@ const DishChip = ({ entry, actions }: DishChipProps) => {
   const title = entryTitle(entry)
 
   const closeMenu = useCallback(() => setMenuAnchor(null), [])
-  const closeList = useCallback(() => setListAnchor(null), [])
+  // The popover opens from a menu row that has already unmounted, so hand focus back to the chip.
+  const closeList = useCallback(() => {
+    setListAnchor(null)
+    chipRef.current?.focus()
+  }, [])
   const openList = useCallback(
     () => setListAnchor(lastChipAnchor),
     [lastChipAnchor]
@@ -71,6 +76,7 @@ const DishChip = ({ entry, actions }: DishChipProps) => {
       <button
         ref={chipRef}
         type="button"
+        data-dish-entry={entry.id}
         draggable
         {...{ [CONTEXT_MENU_TRIGGER_ATTRIBUTE]: '' }}
         aria-haspopup="menu"
@@ -79,7 +85,7 @@ const DishChip = ({ entry, actions }: DishChipProps) => {
         onContextMenu={handleContextMenu}
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
-        className={`flex max-w-[260px] min-w-0 cursor-pointer items-center gap-2.5 rounded-[14px] py-1.5 pl-1.5 pr-2.5 text-left transition-colors focus-visible:outline-2 focus-visible:outline-action motion-reduce:transition-none ${
+        className={`flex max-w-[260px] min-w-0 cursor-pointer items-center gap-2.5 rounded-[14px] py-1.5 pl-1.5 pr-2.5 text-left transition-colors motion-reduce:transition-none ${FOCUS_RING} ${
           menuAnchor ? 'bg-control' : 'bg-surface-card hover:bg-control'
         } ${dragging ? 'opacity-40' : ''}`}
       >

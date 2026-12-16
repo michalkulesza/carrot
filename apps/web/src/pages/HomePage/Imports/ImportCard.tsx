@@ -21,9 +21,9 @@ interface ImportCardProps {
   onFinishManually: (sourceUrl: string | null) => void
 }
 
-const PILL = `h-7 rounded-badge px-3 text-xs font-bold disabled:cursor-default disabled:opacity-50 ${HOVER_TRANSITION} ${FOCUS_RING}`
-const PRIMARY_PILL = `${PILL} bg-action-tint text-action-tint-ink hover:bg-action hover:text-action-foreground disabled:hover:bg-action-tint disabled:hover:text-action-tint-ink`
-const NEUTRAL_PILL = `${PILL} bg-control text-ink hover:bg-control-hover disabled:hover:bg-control`
+const PILL = `h-7 rounded-badge px-3 text-xs font-bold aria-disabled:cursor-default aria-disabled:opacity-50 ${HOVER_TRANSITION} ${FOCUS_RING}`
+const PRIMARY_PILL = `${PILL} bg-action-tint text-action-tint-ink hover:bg-action hover:text-action-foreground aria-disabled:hover:bg-action-tint aria-disabled:hover:text-action-tint-ink`
+const NEUTRAL_PILL = `${PILL} bg-control text-ink hover:bg-control-hover aria-disabled:hover:bg-control`
 
 const ImportCard = ({
   job,
@@ -60,11 +60,16 @@ const ImportCard = ({
         </div>
         <button
           type="button"
-          disabled={actionPending}
-          onClick={() => (failed ? onDismiss(job.id) : onCancel(job.id))}
+          aria-disabled={actionPending || undefined}
+          onClick={() => {
+            if (actionPending) return
+
+            if (failed) onDismiss(job.id)
+            else onCancel(job.id)
+          }}
           aria-label={closeLabel}
           title={closeLabel}
-          className={`flex size-7 shrink-0 items-center justify-center rounded-lg text-ink-secondary hover:bg-control hover:text-ink disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent ${HOVER_TRANSITION} ${FOCUS_RING}`}
+          className={`flex size-7 shrink-0 items-center justify-center rounded-lg text-ink-secondary hover:bg-control hover:text-ink aria-disabled:cursor-default aria-disabled:opacity-50 aria-disabled:hover:bg-transparent ${HOVER_TRANSITION} ${FOCUS_RING}`}
         >
           <X size={14} aria-hidden="true" />
         </button>
@@ -76,8 +81,10 @@ const ImportCard = ({
         <div className="flex gap-2">
           <button
             type="button"
-            disabled={actionPending}
-            onClick={() => onOpenAttention(job)}
+            aria-disabled={actionPending || undefined}
+            onClick={() => {
+              if (!actionPending) onOpenAttention(job)
+            }}
             className={PRIMARY_PILL}
           >
             {t('importJobs.userActionRequired.continue')}
@@ -88,16 +95,20 @@ const ImportCard = ({
         <div className="flex flex-wrap gap-2">
           <button
             type="button"
-            disabled={actionPending}
-            onClick={() => onRetry(job.id)}
+            aria-disabled={actionPending || undefined}
+            onClick={() => {
+              if (!actionPending) onRetry(job.id)
+            }}
             className={PRIMARY_PILL}
           >
             {t('importJobs.retry')}
           </button>
           <button
             type="button"
-            disabled={actionPending}
-            onClick={() => onFinishManually(job.source_url)}
+            aria-disabled={actionPending || undefined}
+            onClick={() => {
+              if (!actionPending) onFinishManually(job.source_url)
+            }}
             className={NEUTRAL_PILL}
           >
             {t('webHome.imports.finishMyself')}

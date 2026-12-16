@@ -1,8 +1,21 @@
 # Web accessibility audit (apps/web, branch web-redesign)
 
-Date: 2026-12-16. Target: WCAG 2.1 AA, plus WCAG 2.2 2.5.8 Target Size (Minimum) and 2.4.11 Focus Not Obscured (Minimum) where they can be checked from the code. This is a report only: no code was changed.
+Date: 2026-12-16. Target: WCAG 2.1 AA, plus WCAG 2.2 2.5.8 Target Size (Minimum) and 2.4.11 Focus Not Obscured (Minimum) where they can be checked from the code. The audit itself changed no code.
 
 Paths are relative to `apps/web/`. Line numbers are from the review and may drift by a few lines.
+
+## Status: fixed (2026-12-16)
+
+All findings below were worked through; see `web-a11y-fixes-plan.md`. The findings are kept as written, so they describe the app before the fixes.
+
+Checked in Chrome with mocked API data: axe on 15 screens in light and dark at 1280px and 390px (60 runs), keyboard flows for the main dialogs, menus, cook mode, meal plan and shopping, and page overflow at 320px.
+
+Accepted exceptions:
+- DayStrip cells ("Your cooking", 30 days) stay under 24px (2.5.8). Every day can also be reached through the week stepper and day rows.
+- Aisle dots and decorative dividers stay below 3:1. They carry no information on their own.
+- After cook mode closes, focus goes to the recipe dialog, not the Cook button.
+
+Still needs a person: NVDA / VoiceOver / TalkBack, Safari and iOS, 400% zoom, contrast of text over real photos, and flows against a real backend.
 
 ## How it was checked
 

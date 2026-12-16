@@ -1,10 +1,12 @@
-import type { ReactNode } from 'react'
+import { useId, useRef, type ReactNode } from 'react'
+import { useIsPresent } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import ConversionLegend from './ConversionLegend'
 import IngredientChecklist, {
   type IngredientChecklistProps,
 } from './IngredientChecklist'
 import PopupStepper from './PopupStepper'
+import { useDialogFocus } from '../../hooks/useDialogFocus'
 import PopupSurface from '../PopupSurface'
 
 interface RecipeIngredientsSheetProps extends IngredientChecklistProps {
@@ -30,33 +32,32 @@ const RecipeIngredientsSheet = ({
   ...checklist
 }: RecipeIngredientsSheetProps) => {
   const { t } = useTranslation()
+  const dialogRef = useRef<HTMLDivElement>(null)
+  const titleId = useId()
+  const isPresent = useIsPresent()
+  // Esc closes only this sheet: the hook stops the key before the recipe modal underneath sees it.
+  useDialogFocus(dialogRef, { isOpen: isPresent, onClose })
 
   return (
     <PopupSurface
+      ref={dialogRef}
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby={titleId}
       className="absolute inset-0 z-30"
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       exit={{ opacity: 0 }}
     >
-      <button
-        type="button"
-        aria-label={t('common.close')}
-        onClick={onClose}
-        className="absolute inset-0 bg-[rgba(20,16,24,0.45)]"
-      />
-      <PopupSurface
-        role="dialog"
-        aria-label={t('recipes.sectionIngredients')}
-        className="absolute inset-x-0 bottom-0 flex max-h-[78%] flex-col rounded-t-3xl bg-surface-raised shadow-sheet"
-      >
+      <PopupSurface className="absolute inset-x-0 bottom-0 z-10 flex max-h-[78%] flex-col rounded-t-3xl bg-surface-raised shadow-sheet">
         <div className="flex justify-center pb-1 pt-2.5">
           <div className="h-[5px] w-10 rounded-full bg-line-strong" />
         </div>
         <div className="flex items-center gap-2.5 border-b border-divider px-5 pb-3 pt-2">
           <div className="flex flex-1 flex-col">
-            <span className="text-xl font-extrabold">
+            <h2 id={titleId} className="text-xl font-extrabold">
               {t('recipes.sectionIngredients')}
-            </span>
+            </h2>
             {servings !== null && (
               <span className="text-[13px] font-semibold text-ink-tertiary">
                 {t('recipes.ingredientsForServings', { count: servings })}
@@ -106,6 +107,13 @@ const RecipeIngredientsSheet = ({
           </button>
         </div>
       </PopupSurface>
+      {/* Last in tab order so focus lands in the sheet first; a tap outside the sheet closes it. */}
+      <button
+        type="button"
+        aria-label={t('common.close')}
+        onClick={onClose}
+        className="absolute inset-0 bg-[rgba(20,16,24,0.45)]"
+      />
     </PopupSurface>
   )
 }

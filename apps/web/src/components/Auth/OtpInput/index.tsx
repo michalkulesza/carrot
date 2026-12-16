@@ -3,9 +3,11 @@ import {
   type ClipboardEvent,
   type KeyboardEvent,
   useEffect,
+  useId,
   useRef,
 } from 'react'
 import { useTranslation } from 'react-i18next'
+import { FIELD_FOCUS_RING } from '../../../utils/focusRing'
 
 const OTP_LENGTH = 6
 const BOX_INDEXES = [0, 1, 2, 3, 4, 5]
@@ -18,6 +20,12 @@ interface OtpInputProps {
   onSubmit?: () => void
   disabled?: boolean
   state?: OtpState
+  /** Accessible name of the group; defaults to the generic "code" label. Set it when two groups share a form. */
+  label?: string
+  /** Id of text that explains the code (where it was sent), read with the first digit. */
+  describedBy?: string
+  /** Error for this field: shown under the boxes, tied to them, and turns the boxes red. */
+  error?: string | null
 }
 
 const toDigits = (raw: string) => raw.replace(/\D/g, '')
@@ -37,8 +45,14 @@ const OtpInput = ({
   onSubmit,
   disabled = false,
   state = 'default',
+  label,
+  describedBy,
+  error,
 }: OtpInputProps) => {
   const { t } = useTranslation()
+  const errorId = useId()
+  const effectiveState: OtpState =
+    error && state === 'default' ? 'error' : state
   const boxRefs = useRef<Array<HTMLInputElement | null>>([])
 
   useEffect(() => {
@@ -116,35 +130,50 @@ const OtpInput = ({
   }
 
   return (
-    <div
-      role="group"
-      aria-label={t('auth.codePlaceholder')}
-      className="grid grid-cols-6 gap-2"
-    >
-      {BOX_INDEXES.map((index) => (
-        <input
-          key={index}
-          ref={(element) => {
-            boxRefs.current[index] = element
-          }}
-          type="text"
-          inputMode="numeric"
-          autoComplete={index === 0 ? 'one-time-code' : 'off'}
-          aria-label={t('auth.codeDigit', {
-            index: index + 1,
-            total: OTP_LENGTH,
-          })}
-          aria-invalid={state === 'error'}
-          placeholder="·"
-          disabled={disabled}
-          value={value[index] ?? ''}
-          onChange={(event) => handleChange(index, event)}
-          onKeyDown={(event) => handleKeyDown(index, event)}
-          onPaste={(event) => handlePaste(index, event)}
-          onFocus={(event) => event.target.select()}
-          className={`h-[58px] w-full min-w-0 rounded-xl border-[1.5px] p-0 text-center text-2xl font-extrabold text-ink transition-colors placeholder:text-ink-placeholder focus:border-action focus:outline-none focus:ring-3 focus:ring-action-tint disabled:opacity-60 ${getBoxClasses(Boolean(value[index]), state)}`}
-        />
-      ))}
+    <div className="flex flex-col gap-1.5">
+      <div
+        role="group"
+        aria-label={label ?? t('auth.codePlaceholder')}
+        className="grid grid-cols-6 gap-2"
+      >
+        {BOX_INDEXES.map((index) => (
+          <input
+            key={index}
+            ref={(element) => {
+              boxRefs.current[index] = element
+            }}
+            type="text"
+            inputMode="numeric"
+            autoComplete={index === 0 ? 'one-time-code' : 'off'}
+            aria-label={t('auth.codeDigit', {
+              index: index + 1,
+              total: OTP_LENGTH,
+            })}
+            aria-invalid={effectiveState === 'error'}
+            aria-describedby={
+              [
+                index === 0 ? describedBy : undefined,
+                error ? errorId : undefined,
+              ]
+                .filter(Boolean)
+                .join(' ') || undefined
+            }
+            placeholder="·"
+            disabled={disabled}
+            value={value[index] ?? ''}
+            onChange={(event) => handleChange(index, event)}
+            onKeyDown={(event) => handleKeyDown(index, event)}
+            onPaste={(event) => handlePaste(index, event)}
+            onFocus={(event) => event.target.select()}
+            className={`h-[58px] w-full min-w-0 rounded-xl border-[1.5px] p-0 text-center text-2xl font-extrabold text-ink transition-colors placeholder:text-ink-placeholder focus:border-action ${FIELD_FOCUS_RING} disabled:opacity-60 ${getBoxClasses(Boolean(value[index]), effectiveState)}`}
+          />
+        ))}
+      </div>
+      {error && (
+        <p id={errorId} role="alert" className="text-sm text-danger">
+          {error}
+        </p>
+      )}
     </div>
   )
 }

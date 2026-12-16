@@ -22,6 +22,7 @@ const RegisterPage = () => {
   const navigate = useNavigate()
   const [email, setEmail] = useState('')
   const [error, setError] = useState<string | null>(null)
+  const [emailError, setEmailError] = useState<string | null>(null)
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
   const requestInProgressRef = useRef(false)
@@ -35,6 +36,7 @@ const RegisterPage = () => {
 
       requestInProgressRef.current = true
       setError(null)
+      setEmailError(null)
       setLoading(true)
 
       try {
@@ -44,15 +46,17 @@ const RegisterPage = () => {
         const rateLimit = getRateLimitMessage(err)
         if (rateLimit) {
           setError(t(rateLimit.key, rateLimit.params))
+
           return
         }
         const fallbackMessage =
           err instanceof Error ? err.message : t('auth.registrationError')
-        const displayMessage =
-          fallbackMessage === ACCOUNT_EXISTS
-            ? t('auth.accountExistsError')
-            : fallbackMessage || t('auth.registrationError')
-        setError(displayMessage)
+        if (fallbackMessage === ACCOUNT_EXISTS) {
+          setEmailError(t('auth.accountExistsError'))
+
+          return
+        }
+        setError(fallbackMessage || t('auth.registrationError'))
       } finally {
         setLoading(false)
         requestInProgressRef.current = false
@@ -86,15 +90,16 @@ const RegisterPage = () => {
     setError(t('auth.googleSignInError'))
   }, [t])
 
-  const validBadge = isValidEmail ? (
-    <span
-      role="img"
-      aria-label={t('auth.emailLooksValid')}
-      className="flex h-[22px] w-[22px] items-center justify-center rounded-full bg-success-check text-xs font-extrabold text-white"
-    >
-      ✓
-    </span>
-  ) : null
+  const validBadge =
+    isValidEmail && !emailError ? (
+      <span
+        role="img"
+        aria-label={t('auth.emailLooksValid')}
+        className="flex h-[22px] w-[22px] items-center justify-center rounded-full bg-success-check text-xs font-extrabold text-white"
+      >
+        ✓
+      </span>
+    ) : null
 
   return (
     <AuthLayout>
@@ -111,12 +116,17 @@ const RegisterPage = () => {
           type="email"
           label={t('auth.email')}
           value={email}
-          onChange={(e) => setEmail(e.target.value)}
+          onChange={(e) => {
+            setEmail(e.target.value)
+            setEmailError(null)
+          }}
+          error={emailError}
           autoComplete="email"
           placeholder="you@example.com"
           required
-          disabled={isBusy}
-          tone={isValidEmail ? 'valid' : 'default'}
+          readOnly={isBusy}
+          className="read-only:opacity-60"
+          tone={isValidEmail && !emailError ? 'valid' : 'default'}
           trailing={validBadge}
         />
 

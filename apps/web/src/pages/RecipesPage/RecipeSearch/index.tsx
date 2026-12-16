@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type ChangeEvent,
+  type FocusEvent,
   type KeyboardEvent,
 } from 'react'
 import { X } from 'react-feather'
@@ -14,7 +15,13 @@ import { useTranslation } from 'react-i18next'
 import SearchPanel from './SearchPanel'
 import SearchFieldIcon from './SearchFieldIcon'
 import type { RecipeSearchState } from './useRecipeSearch'
-import { keepInputFocus, type SearchResult } from './helpers'
+import { FIELD_FOCUS_RING } from '../../../utils/focusRing'
+import { useDebouncedAnnounce } from '../useDebouncedAnnounce'
+import {
+  getSearchPanelState,
+  keepInputFocus,
+  type SearchResult,
+} from './helpers'
 
 interface RecipeSearchProps {
   search: RecipeSearchState
@@ -58,6 +65,22 @@ const RecipeSearch = ({
 
   const hasQuery = searchQuery.trim().length > 0
   const panelVisible = open && hasQuery
+  const { hasListbox } = getSearchPanelState(
+    matches.length,
+    aiMatches.length,
+    isAiEnabled,
+    isAiLoading
+  )
+  // Said once typing pauses and the results have settled, not on every keystroke.
+  useDebouncedAnnounce(
+    !panelVisible || isAiLoading
+      ? null
+      : options.length > 0
+        ? t('a11y.library.searchResults', { count: options.length })
+        : t('search.noRecipeCalled', { query: searchQuery.trim() }),
+    undefined,
+    searchQuery.trim()
+  )
   const activeOption = panelVisible ? options[activeIndex] : undefined
   const activeDescendant = activeOption
     ? `${optionIdPrefix}-${activeIndex}`
@@ -78,7 +101,26 @@ const RecipeSearch = ({
   }, [onSearchQueryChange])
 
   const handleFocus = useCallback(() => setOpen(true), [])
-  const handleBlur = useCallback(() => setOpen(false), [])
+  // The panel stays open while focus moves within the widget, e.g. onto "Try again".
+  const handleBlur = useCallback((e: FocusEvent<HTMLDivElement>) => {
+    if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false)
+  }, [])
+
+  const handleRetry = useCallback(() => {
+    // The button unmounts while the retry loads; keep focus (and the panel) on the input.
+    inputRef.current?.focus()
+    retryAi()
+  }, [retryAi])
+
+  const handleWidgetKeyDown = useCallback(
+    (e: KeyboardEvent<HTMLDivElement>) => {
+      if (e.key !== 'Escape' || e.target === inputRef.current) return
+      e.preventDefault()
+      setOpen(false)
+      inputRef.current?.focus()
+    },
+    []
+  )
 
   const handleKeyDown = useCallback(
     (e: KeyboardEvent<HTMLInputElement>) => {
@@ -110,26 +152,29 @@ const RecipeSearch = ({
   )
 
   return (
-    <div className="relative flex items-center w-full">
+    <div
+      className="relative flex items-center w-full"
+      onBlur={handleBlur}
+      onKeyDown={handleWidgetKeyDown}
+    >
       <SearchFieldIcon hasQuery={hasQuery} />
       <input
         ref={inputRef}
         type="text"
         role="combobox"
         aria-label={t('search.label')}
-        aria-expanded={panelVisible}
-        aria-controls={listboxId}
+        aria-expanded={panelVisible && hasListbox}
+        aria-controls={panelVisible && hasListbox ? listboxId : undefined}
         aria-autocomplete="list"
         aria-activedescendant={activeDescendant}
         value={searchQuery}
         onChange={handleChange}
         onFocus={handleFocus}
-        onBlur={handleBlur}
         onKeyDown={handleKeyDown}
         placeholder={t('search.placeholder')}
         autoComplete="off"
         spellCheck={false}
-        className="w-full h-11 pl-10 pr-10 text-body text-ink rounded-panel bg-search-field shadow-search-field focus:outline-none focus-visible:ring-2 focus-visible:ring-action/30 placeholder:text-body-sm placeholder:text-ink-placeholder"
+        className={`w-full h-11 pl-10 pr-10 text-body text-ink rounded-panel bg-search-field shadow-search-field ${FIELD_FOCUS_RING} placeholder:text-body-sm placeholder:text-ink-placeholder`}
       />
       {hasQuery && (
         <button
@@ -137,9 +182,9 @@ const RecipeSearch = ({
           onMouseDown={keepInputFocus}
           onClick={handleClear}
           aria-label={t('search.clear')}
-          className="absolute right-3 flex items-center justify-center w-5.5 h-5.5 rounded-full bg-control text-ink-secondary cursor-pointer hover:bg-control-hover hover:text-ink transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+          className="absolute right-3 flex items-center justify-center w-6 h-6 rounded-full bg-control text-ink-secondary cursor-pointer hover:bg-control-hover hover:text-ink transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
         >
-          <X className="w-2.75 h-2.75" strokeWidth={3} />
+          <X className="w-2.75 h-2.75" strokeWidth={3} aria-hidden="true" />
         </button>
       )}
       <AnimatePresence>
@@ -152,13 +197,12 @@ const RecipeSearch = ({
             isAiEnabled={isAiEnabled}
             isAiLoading={isAiLoading}
             isAiError={isAiError}
-            onRetryAi={retryAi}
+            onRetryAi={handleRetry}
             recipeCount={recipeCount}
             query={searchQuery}
             activeIndex={activeIndex}
             showAddedBy={showAddedBy}
             onSelect={onSelectResult}
-            onHover={setActiveIndex}
           />
         )}
       </AnimatePresence>

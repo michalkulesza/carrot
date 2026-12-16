@@ -1,10 +1,12 @@
 import type { ReactNode } from 'react'
 import { Spinner } from '@heroui/react'
+import { FOCUS_RING } from '../../utils/focusRing'
 
 interface RecipeActionButtonProps {
   icon: ReactNode
   label: string
-  ariaLabel: string
+  ariaLabel?: string
+  pressed?: boolean
   onClick: () => void
   desktop: boolean
   colorClassName?: string
@@ -19,6 +21,7 @@ const RecipeActionButton = ({
   icon,
   label,
   ariaLabel,
+  pressed,
   onClick,
   desktop,
   colorClassName = 'text-ink-body',
@@ -30,11 +33,12 @@ const RecipeActionButton = ({
   return (
     <button
       type="button"
-      onClick={onClick}
+      onClick={pending ? undefined : onClick}
       aria-label={ariaLabel}
-      disabled={pending}
+      aria-pressed={pressed}
+      aria-disabled={pending || undefined}
       aria-busy={pending}
-      className={`${layoutClassName} ${colorClassName} disabled:cursor-wait`}
+      className={`${layoutClassName} ${colorClassName} cursor-pointer aria-disabled:cursor-wait ${FOCUS_RING}`}
     >
       <span className="flex">{icon}</span>
       <span className="relative text-center leading-tight">

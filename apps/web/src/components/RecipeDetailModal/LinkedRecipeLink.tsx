@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { IngredientLinkKind } from '@carrot/shared/types'
 import UnresolvedLinkMenu from './UnresolvedLinkMenu'
 
@@ -22,6 +23,7 @@ const LinkedRecipeLink = ({
   className,
   children,
 }: LinkedRecipeLinkProps) => {
+  const { t } = useTranslation()
   const isExternal = kind === 'external'
 
   if (recipeId && onOpenRecipe && !isExternal)
@@ -55,6 +57,7 @@ const LinkedRecipeLink = ({
       className={className}
     >
       {children}
+      <span className="sr-only"> ({t('a11y.opensInNewTab')})</span>
     </a>
   )
 }

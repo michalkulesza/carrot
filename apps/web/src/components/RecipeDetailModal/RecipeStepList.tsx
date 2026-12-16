@@ -5,6 +5,7 @@ import {
   resolveUnitMode,
 } from '@carrot/shared/utils/unitConversions'
 import { parseDurationMatch } from '../../context/TimerContext'
+import { FOCUS_RING } from '../../utils/focusRing'
 import { INTERNAL_COMPONENT_NAMES } from './helpers'
 import StepTimerChip from './StepTimerChip'
 
@@ -53,22 +54,24 @@ const RecipeStepList = ({
         className={`flex flex-col gap-2 ${desktop ? 'px-0.5 pb-1 pt-3' : 'pt-1.5'}`}
       >
         <div className="flex items-baseline gap-2">
-          <h3 className={`font-extrabold ${desktop ? 'text-lg' : 'text-xl'}`}>
+          <h2 className={`font-extrabold ${desktop ? 'text-lg' : 'text-xl'}`}>
             {t('recipes.method')}
-          </h3>
+          </h2>
           <span className="text-sm font-semibold text-ink-tertiary">
             {t('recipes.stepsDone', { done, total })}
           </span>
         </div>
         <div
           role="progressbar"
+          aria-label={t('recipes.method')}
           aria-valuemin={0}
           aria-valuemax={total}
           aria-valuenow={done}
+          aria-valuetext={t('recipes.stepsDone', { done, total })}
           className="h-1.5 overflow-hidden rounded-full bg-control"
         >
           <div
-            className="h-full rounded-full bg-action transition-[width] duration-300"
+            className="h-full rounded-full bg-action transition-[width] duration-300 motion-reduce:transition-none"
             style={{ width: `${(done / total) * 100}%` }}
           />
         </div>
@@ -79,76 +82,70 @@ const RecipeStepList = ({
           className={`flex flex-col ${desktop ? 'gap-3' : 'gap-2.5'}`}
         >
           {group.name && groups.length > 1 && group.steps.length > 0 && (
-            <h4 className="text-sm font-bold text-ink-secondary">
+            <h3 className="text-sm font-bold text-ink-secondary">
               {group.name}
-            </h4>
+            </h3>
           )}
-          {group.steps.map((step, i) => {
-            const key = `${group.componentIndex}-${i}`
-            const isDone = doneSteps.has(key)
-            const timer = parseDurationMatch(step)
+          <ol className={`flex flex-col ${desktop ? 'gap-3' : 'gap-2.5'}`}>
+            {group.steps.map((step, i) => {
+              const key = `${group.componentIndex}-${i}`
+              const isDone = doneSteps.has(key)
+              const timer = parseDurationMatch(step)
 
-            return (
-              <div
-                key={key}
-                id={`timer-step-${group.componentIndex}-${i}`}
-                role="button"
-                tabIndex={0}
-                aria-pressed={isDone}
-                onClick={(event) => {
-                  if ((event.target as HTMLElement).closest('button')) return
-                  onToggleStep(key)
-                }}
-                onKeyDown={(event) => {
-                  if (event.target !== event.currentTarget) return
-                  if (event.key === 'Enter' || event.key === ' ') {
-                    event.preventDefault()
-                    onToggleStep(key)
-                  }
-                }}
-                className={`flex rounded-[14px] border transition-colors duration-300 ${
-                  desktop ? 'gap-4 px-[18px] py-4' : 'gap-3 p-3.5'
-                } ${
-                  isDone
-                    ? 'border-divider bg-surface-card opacity-60'
-                    : 'border-line bg-surface-raised'
-                }`}
-              >
-                <div
-                  className={`flex shrink-0 items-center justify-center rounded-full font-extrabold ${
-                    desktop
-                      ? 'h-[30px] w-[30px] text-sm'
-                      : 'h-7 w-7 text-[13px]'
-                  } ${isDone ? 'bg-action text-action-foreground' : 'bg-control text-ink-body'}`}
+              return (
+                <li
+                  key={key}
+                  id={`timer-step-${group.componentIndex}-${i}`}
+                  className={`relative flex rounded-[14px] border transition-colors duration-300 motion-reduce:transition-none ${
+                    desktop ? 'gap-4 px-[18px] py-4' : 'gap-3 p-3.5'
+                  } ${
+                    isDone
+                      ? 'border-divider bg-surface-card opacity-60'
+                      : 'border-line bg-surface-raised'
+                  }`}
                 >
-                  {isDone ? '✓' : i + 1}
-                </div>
-                <div className="flex flex-1 flex-col gap-2.5">
-                  <span
-                    className={`text-base [text-wrap:pretty] ${
-                      desktop ? 'leading-[1.55]' : 'leading-[1.5]'
-                    } ${isDone ? 'line-through' : ''}`}
+                  {/* The checkbox's ::after covers the whole row, so a mouse click anywhere marks the step; the timer sits above it. */}
+                  <button
+                    type="button"
+                    role="checkbox"
+                    aria-checked={isDone}
+                    aria-label={t('a11y.recipe.stepDone', { n: i + 1 })}
+                    onClick={() => onToggleStep(key)}
+                    className={`flex shrink-0 cursor-pointer items-center justify-center self-start rounded-full font-extrabold after:absolute after:inset-0 after:rounded-[14px] after:content-[''] ${FOCUS_RING} ${
+                      desktop
+                        ? 'h-[30px] w-[30px] text-sm'
+                        : 'h-7 w-7 text-[13px]'
+                    } ${isDone ? 'bg-action text-action-foreground' : 'bg-control text-ink-body'}`}
                   >
-                    {step}
-                  </span>
-                  {timer && (
-                    <div className="flex flex-wrap gap-1.5">
-                      <StepTimerChip
-                        popup
-                        timerId={`${recipeId}-c${group.componentIndex}-s${i}`}
-                        totalSeconds={timer.seconds}
-                        stepText={step}
-                        recipeId={recipeId}
-                        recipeTitle={recipeTitle}
-                        componentIndex={group.componentIndex}
-                        stepIndex={i}
-                      />
-                    </div>
-                  )}
-                </div>
-              </div>
-            )
-          })}
+                    <span aria-hidden="true">{isDone ? '✓' : i + 1}</span>
+                  </button>
+                  <div className="flex flex-1 flex-col gap-2.5">
+                    <span
+                      className={`text-base [text-wrap:pretty] ${
+                        desktop ? 'leading-[1.55]' : 'leading-[1.5]'
+                      } ${isDone ? 'line-through' : ''}`}
+                    >
+                      {step}
+                    </span>
+                    {timer && (
+                      <div className="relative z-10 flex flex-wrap gap-1.5">
+                        <StepTimerChip
+                          popup
+                          timerId={`${recipeId}-c${group.componentIndex}-s${i}`}
+                          totalSeconds={timer.seconds}
+                          stepText={step}
+                          recipeId={recipeId}
+                          recipeTitle={recipeTitle}
+                          componentIndex={group.componentIndex}
+                          stepIndex={i}
+                        />
+                      </div>
+                    )}
+                  </div>
+                </li>
+              )
+            })}
+          </ol>
         </div>
       ))}
     </section>

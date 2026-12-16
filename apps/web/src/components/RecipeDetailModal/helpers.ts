@@ -325,3 +325,10 @@ export const resolveRailTargets = (components: SaveComponent[]): number[] => {
       : 0
   )
 }
+
+/** Smooth scrolling unless the user asked for reduced motion. */
+export const scrollBehavior = (): ScrollBehavior =>
+  typeof window !== 'undefined' &&
+  window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    ? 'auto'
+    : 'smooth'

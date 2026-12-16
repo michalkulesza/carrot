@@ -8,6 +8,9 @@ import { addPublicRecipeToLibrary, fetchPublicRecipe } from '../api/client'
 import PublicRecipeDetailContent from '../components/RecipeDetailModal/PublicRecipeDetailContent'
 import Modal from '../components/AnimatedModal'
 import MenuSelect from '../components/ContextMenu/MenuSelect'
+import ModalTitle from '../components/ModalTitle'
+import { usePageTitle } from '../hooks/usePageTitle'
+import { FOCUS_RING } from '../utils/focusRing'
 
 interface PublicRecipePageProps {
   token?: string
@@ -43,6 +46,7 @@ const PublicRecipePage = ({
     retry: false,
     enabled: Boolean(token),
   })
+  usePageTitle(recipe?.title)
   const handleAdd = useCallback(async () => {
     if (adding || !householdId) return
     setAdding(true)
@@ -56,24 +60,27 @@ const PublicRecipePage = ({
 
   if (!token)
     return (
-      <main className="min-h-screen grid place-items-center p-6 text-center">
+      <div className="min-h-screen grid place-items-center p-6 text-center">
         <div>
           <h1 className="text-3xl font-bold text-action-ink">Carrot</h1>
           <p className="mt-3 text-ink-secondary">
             {t('publicShare.marketing')}
           </p>
         </div>
-      </main>
+      </div>
     )
   if (isLoading)
     return (
-      <div className="min-h-screen grid place-items-center">
+      <div role="status" className="min-h-screen grid place-items-center">
         {t('common.loading')}
       </div>
     )
   if (isError || !recipe)
     return (
-      <div className="min-h-screen grid place-items-center p-6 text-center">
+      <div
+        role="alert"
+        className="min-h-screen grid place-items-center p-6 text-center"
+      >
         {t('publicShare.unavailable')}
       </div>
     )
@@ -115,7 +122,7 @@ const PublicRecipePage = ({
         type="button"
         disabled={adding || !householdId}
         onClick={() => void handleAdd()}
-        className="shrink-0 cursor-pointer rounded-lg bg-action px-4 py-2 text-sm font-medium text-action-foreground disabled:cursor-default disabled:opacity-60"
+        className={`shrink-0 cursor-pointer rounded-lg bg-action px-4 py-2 text-sm font-medium text-action-foreground disabled:cursor-default disabled:opacity-60 ${FOCUS_RING}`}
       >
         {adding ? t('common.loading') : t('publicShare.addToLibrary')}
       </button>
@@ -127,18 +134,20 @@ const PublicRecipePage = ({
         to="/marketing"
         target="_blank"
         rel="noreferrer"
-        className="flex items-center gap-2"
+        className={`flex items-center gap-2 rounded-lg ${FOCUS_RING}`}
       >
         <img src="/favicon.svg" alt="" className="h-7 w-7 rounded-lg" />
         <span className="text-lg font-bold tracking-tight">Carrot</span>
+        <span className="sr-only"> ({t('a11y.opensInNewTab')})</span>
       </Link>
       <Link
         to="/register"
         target="_blank"
         rel="noreferrer"
-        className="rounded-lg bg-action px-3 py-2 text-sm font-medium text-action-foreground hover:brightness-95"
+        className={`rounded-lg bg-action px-3 py-2 text-sm font-medium text-action-foreground hover:brightness-95 ${FOCUS_RING}`}
       >
         {t('publicShare.register')}
+        <span className="sr-only"> ({t('a11y.opensInNewTab')})</span>
       </Link>
     </header>
   )
@@ -155,9 +164,7 @@ const PublicRecipePage = ({
   )
   if (!signedIn)
     return (
-      <main className="w-full md:my-2 md:rounded-xl md:shadow-sm">
-        {content}
-      </main>
+      <div className="w-full md:my-2 md:rounded-xl md:shadow-sm">{content}</div>
     )
 
   return (
@@ -173,6 +180,7 @@ const PublicRecipePage = ({
         className="!rounded-xl overflow-hidden"
       >
         <ModalDialog className="!max-w-[712px] !p-0 max-h-[calc(100dvh-2rem)] sm:max-h-[1000px] rounded-xl">
+          <ModalTitle className="sr-only">{recipe.title}</ModalTitle>
           <ModalBody className="!p-0">{content}</ModalBody>
         </ModalDialog>
       </ModalContainer>

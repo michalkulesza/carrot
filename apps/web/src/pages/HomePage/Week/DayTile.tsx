@@ -43,9 +43,9 @@ const DayTile = ({
   const day = formatDayShort(date, locale)
   const name = entry ? entryTitle(entry) : t('webHome.week.free')
   const more = pick && pick.moreCount > 0 ? ` +${pick.moreCount}` : ''
-  const label = entry
-    ? `${day}: ${name}${more}`
-    : t('webHome.week.planDay', { day })
+  // A free day has no label: its name comes from its visible text ("Mon 14 + Plan Free"), so
+  // the name always contains what is on screen.
+  const label = entry ? `${day}: ${name}${more}` : undefined
 
   const handleClick = () => {
     if (repeated()) return
@@ -74,7 +74,8 @@ const DayTile = ({
         >
           {day}
         </span>
-        <DayTileArt entry={entry} />
+        {/* Spaces between the parts keep the tile's printed text readable as words ("Thu 17 Pizza"). */}{' '}
+        <DayTileArt entry={entry} />{' '}
         <span
           title={name}
           className={`truncate text-caption-lg font-bold ${

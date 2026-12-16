@@ -66,5 +66,6 @@ Each fixes every A, AA and best-practice finding that names its files, plus the 
 
 - [x] S8 contrast
 - [x] Phase 1
-- [ ] Phase 2: recipe, library, account, planning
-- [ ] Phase 3
+- [x] Phase 2: recipe, library, account, planning
+- [x] Phase 3: automated and browser checks
+- [ ] Manual check by a person (list in the audit), then move both files to `completed/`

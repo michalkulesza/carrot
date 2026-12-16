@@ -1,4 +1,5 @@
 import { DndContext, DragOverlay } from '@dnd-kit/core'
+import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../../../context/AuthContext'
 import AddBar from '../AddBar'
@@ -22,6 +23,7 @@ const SHOPPING_LIST_KEY = ['shopping-list'] as const
 
 /** Desktop layout: add bar, progress and aisle cards on the left; this week's meals and Buy again on the right. */
 const DesktopLayout = () => {
+  const { t } = useTranslation()
   const { user } = useAuth()
   const qc = useQueryClient()
   const board = useShoppingBoard()
@@ -60,6 +62,7 @@ const DesktopLayout = () => {
         )}
         <DndContext
           sensors={drag.sensors}
+          accessibility={drag.accessibility}
           collisionDetection={drag.collisionDetection}
           onDragStart={drag.handleDragStart}
           onDragOver={drag.handleDragOver}
@@ -110,7 +113,10 @@ const DesktopLayout = () => {
       <div className="flex items-start gap-6">
         {/* A div, not <main>: the app shell already provides the page's single <main>. */}
         <div className="flex min-w-0 flex-1 flex-col gap-4">{renderMain()}</div>
-        <aside className="flex w-rail shrink-0 flex-col gap-4">
+        <aside
+          aria-label={t('shoppingList.sidePanel')}
+          className="flex w-rail shrink-0 flex-col gap-4"
+        >
           <MealsCard
             entries={meals.entries}
             todayIso={meals.todayIso}

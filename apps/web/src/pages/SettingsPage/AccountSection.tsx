@@ -19,7 +19,7 @@ const AccountSection = ({ loggingOut, onLogoutClick }: AccountSectionProps) => {
           size="sm"
           variant="danger-soft"
           onPress={onLogoutClick}
-          isDisabled={loggingOut}
+          isPending={loggingOut}
         >
           {loggingOut ? t('settings.loggingOut') : t('settings.logOut')}
         </Button>

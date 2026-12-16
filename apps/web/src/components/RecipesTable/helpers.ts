@@ -111,3 +111,32 @@ export const getColumnSortDirection = (
   sortDir: SortDirection
 ): SortDirection | null =>
   COLUMN_SORT_KEYS[column] === sortKey ? sortDir : null
+
+/** The `aria-sort` value for a column header. */
+export const getAriaSort = (
+  direction: SortDirection | null
+): 'ascending' | 'descending' | 'none' => {
+  if (direction === null) return 'none'
+
+  return direction === 'asc' ? 'ascending' : 'descending'
+}
+
+/**
+ * A card or row has one real button (its title) and every other control beside it. Put this on
+ * that primary button: its `::after` stretches over the nearest positioned ancestor, so a click
+ * anywhere on the surface reaches the button, and the surface is not itself interactive.
+ */
+export const STRETCHED_HIT_AREA = 'after:absolute after:inset-0'
+
+/** Lifts a secondary control (favourite, menu, tag) above the stretched hit area. */
+export const ABOVE_HIT_AREA = 'relative z-10'
+
+/**
+ * Focus ring for a surface whose primary button (marked `data-primary-action`) has keyboard
+ * focus. The ring is drawn on the surface, since the button itself is only the title.
+ */
+export const SURFACE_FOCUS_RING =
+  'has-[[data-primary-action]:focus-visible]:outline-2 has-[[data-primary-action]:focus-visible]:outline-offset-2 has-[[data-primary-action]:focus-visible]:outline-action'
+
+/** Reveals a hover-only control on touch screens, where nothing can be hovered. */
+export const SHOW_ON_TOUCH = '[@media(hover:none)]:opacity-100'

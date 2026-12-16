@@ -62,7 +62,11 @@ const DishMenuButton = ({
     setMenuAnchor((current) => (current ? null : anchor))
   }
   const closeMenu = useCallback(() => setMenuAnchor(null), [])
-  const closeList = useCallback(() => setListAnchor(null), [])
+  // The popover opens from a menu row that has already unmounted, so hand focus back to the button.
+  const closeList = useCallback(() => {
+    setListAnchor(null)
+    buttonRef.current?.focus()
+  }, [])
 
   return (
     <>

@@ -1,4 +1,4 @@
-import { useState, type KeyboardEvent } from 'react'
+import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
@@ -8,6 +8,8 @@ import { useRowMenu } from '../../../components/RecipesTable/useRowMenu'
 import type { ContextMenuEntry } from '../../../components/ContextMenu/types'
 import { AISLE_STYLES } from '../aisles'
 import type { ItemActions } from '../itemActions'
+import { FIELD_FOCUS_RING, FOCUS_RING } from '../../../utils/focusRing'
+import { GripIcon } from '../Icons'
 import { useItemDisplay } from '../ShoppingItemPreview'
 
 interface WebItemRowProps {
@@ -16,14 +18,26 @@ interface WebItemRowProps {
   aisle: ShoppingListItem['category']
   editor?: PresenceUser
   actions: ItemActions
+  /** Position among the aisle's open rows, and how many there are (for Move up / Move down). */
+  index: number
+  openCount: number
 }
 
 const ICON_EDIT = 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'
 const ICON_MOVE = 'M3 7h13M3 12h9M3 17h13M19 9l3 3-3 3'
 const ICON_CHECK = 'M5 12l5 5 9-10'
+const ICON_UP = 'M12 19V5M5 12l7-7 7 7'
+const ICON_DOWN = 'M12 5v14M19 12l-7 7-7-7'
 const ICON_TRASH = 'M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6M10 11v6M14 11v6'
 
-const WebItemRow = ({ item, aisle, editor, actions }: WebItemRowProps) => {
+const WebItemRow = ({
+  item,
+  aisle,
+  editor,
+  actions,
+  index,
+  openCount,
+}: WebItemRowProps) => {
   const { t } = useTranslation()
   const done = item.completed
   const locked = Boolean(editor)
@@ -31,14 +45,37 @@ const WebItemRow = ({ item, aisle, editor, actions }: WebItemRowProps) => {
   const { menu, toggleFromButton, openAtCursor, close } = useRowMenu()
   const [isEditing, setIsEditing] = useState(false)
   const [draft, setDraft] = useState(item.text)
+  const menuWrapRef = useRef<HTMLDivElement>(null)
+  const refocusMenu = useRef(false)
   const {
     attributes,
     listeners,
     setNodeRef,
+    setActivatorNodeRef,
     transform,
     transition,
     isDragging,
-  } = useSortable({ id: item.id, disabled: done || locked || isEditing })
+  } = useSortable({
+    id: item.id,
+    disabled: done || locked || isEditing,
+    attributes: { roleDescription: t('a11y.dnd.sortable') },
+  })
+
+  // A row that moves up or down is re-inserted by React, which drops focus: put it back on the
+  // row's menu button, where the keyboard user just chose Move up / Move down.
+  useEffect(() => {
+    if (!refocusMenu.current) return
+
+    refocusMenu.current = false
+    menuWrapRef.current
+      ?.querySelector<HTMLElement>('button[aria-haspopup="menu"]')
+      ?.focus()
+  }, [index])
+
+  const reorder = (direction: 'up' | 'down') => {
+    refocusMenu.current = true
+    actions.onReorder(item, aisle, direction)
+  }
 
   const startEdit = () => {
     if (locked) return
@@ -97,6 +134,20 @@ const WebItemRow = ({ item, aisle, editor, actions }: WebItemRowProps) => {
       })),
     },
     {
+      id: 'move-up',
+      label: t('a11y.planning.moveUp'),
+      iconPath: ICON_UP,
+      disabled: done || locked || index <= 0,
+      onSelect: () => reorder('up'),
+    },
+    {
+      id: 'move-down',
+      label: t('a11y.planning.moveDown'),
+      iconPath: ICON_DOWN,
+      disabled: done || locked || index < 0 || index >= openCount - 1,
+      onSelect: () => reorder('down'),
+    },
+    {
       id: 'toggle',
       label: done
         ? t('shoppingList.markNotInCart')
@@ -115,7 +166,11 @@ const WebItemRow = ({ item, aisle, editor, actions }: WebItemRowProps) => {
     },
   ]
 
+  const canDrag = !done && !locked
+
   // Only the pointer drag is wired to the row: keyboard Space/Enter must stay "toggle".
+  // The row is a checkbox, so none of dnd-kit's "sortable" button attributes go on it (they would
+  // announce it as a draggable button). Dragging by keyboard lives on the grip button instead.
   const pointerListeners = Object.fromEntries(
     Object.entries(listeners ?? {}).filter(([key]) => key === 'onPointerDown')
   )
@@ -147,7 +202,7 @@ const WebItemRow = ({ item, aisle, editor, actions }: WebItemRowProps) => {
   )
 
   return (
-    <div
+    <li
       ref={setNodeRef}
       onContextMenu={isEditing ? undefined : openAtCursor}
       style={{
@@ -169,21 +224,22 @@ const WebItemRow = ({ item, aisle, editor, actions }: WebItemRowProps) => {
             onChange={(event) => setDraft(event.target.value)}
             onBlur={finishEdit}
             onKeyDown={handleDraftKeyDown}
-            className="min-w-0 flex-1 border-b border-action bg-transparent text-body text-ink focus:outline-none"
+            className={`min-w-0 flex-1 border-b border-action bg-transparent text-body text-ink ${FIELD_FOCUS_RING}`}
           />
         </div>
       ) : (
         <button
           type="button"
-          {...attributes}
+          tabIndex={attributes.tabIndex}
           role="checkbox"
+          data-shopping-item={item.id}
           aria-checked={done}
           aria-label={displayText}
           aria-disabled={locked}
           disabled={locked}
           {...pointerListeners}
           onClick={() => actions.onToggle(item)}
-          className={`flex w-full touch-none items-center gap-3 rounded-xl px-2.5 py-2 pr-11 text-left focus-visible:outline-2 focus-visible:outline-action ${
+          className={`flex w-full touch-none items-center gap-3 rounded-xl px-2.5 py-2 text-left ${FOCUS_RING} ${canDrag ? 'pr-[4.75rem]' : 'pr-11'} ${
             locked ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
           }`}
         >
@@ -211,11 +267,25 @@ const WebItemRow = ({ item, aisle, editor, actions }: WebItemRowProps) => {
       )}
       {!isEditing && (
         <div
-          className={`absolute right-1.5 top-1/2 -translate-y-1/2 transition-opacity focus-within:opacity-100 group-hover:opacity-100 motion-reduce:transition-none ${
+          ref={menuWrapRef}
+          className={`absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center transition-opacity focus-within:opacity-100 group-hover:opacity-100 motion-reduce:transition-none ${
             menu ? 'opacity-100' : 'opacity-0'
           }`}
         >
+          {canDrag && (
+            <button
+              type="button"
+              ref={setActivatorNodeRef}
+              {...attributes}
+              {...listeners}
+              aria-label={t('a11y.planning.reorderItem', { name })}
+              className={`flex h-[30px] w-[30px] cursor-grab items-center justify-center rounded-[9px] text-ink-secondary transition-colors hover:bg-control hover:text-ink active:cursor-grabbing motion-reduce:transition-none ${FOCUS_RING}`}
+            >
+              <GripIcon />
+            </button>
+          )}
           <RowMenu
+            title={displayText}
             items={items}
             menu={menu}
             onToggle={toggleFromButton}
@@ -223,7 +293,7 @@ const WebItemRow = ({ item, aisle, editor, actions }: WebItemRowProps) => {
           />
         </div>
       )}
-    </div>
+    </li>
   )
 }
 

@@ -4,6 +4,7 @@ import type { RecipeOut } from '@carrot/shared/types'
 import PublicRecipePage from '../../../pages/PublicRecipePage'
 import { RECIPES_PATH } from '../../../routing/routeState'
 import { useHousehold } from '../../../context/HouseholdContext'
+import { useFocusMainOnUnmount } from '../../../hooks/useFocusMainOnUnmount'
 
 const PublicRecipeOverlay = ({
   onAdded,
@@ -14,6 +15,7 @@ const PublicRecipeOverlay = ({
 }) => {
   const { households, activeHouseholdId } = useHousehold()
   const navigate = useNavigate()
+  useFocusMainOnUnmount()
   useEffect(() => {
     console.log('[PublicShare] authenticated recipe overlay mounted')
   }, [])

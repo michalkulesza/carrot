@@ -1,8 +1,9 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import type { HouseholdOut, RecipeOut } from '@carrot/shared/types'
 import { useMyRecipes } from '@carrot/shared/hooks/useRecipes'
+import { FOCUS_RING } from '../../utils/focusRing'
 import MyRecipeRow from './MyRecipeRow'
 import { useRouteNavigation } from '../../routing/RouteNavigationContext'
 
@@ -25,6 +26,8 @@ const MyRecipesSection = ({
   const { data: myRecipes = [] } = useMyRecipes()
   const { openRecipe } = useRouteNavigation()
   const [expanded, setExpanded] = useState(false)
+  const listId = useId()
+  const sectionRef = useRef<HTMLElement>(null)
 
   const invalidateMyRecipes = useCallback(
     () => qc.invalidateQueries({ queryKey: ['recipes', 'mine'] }),
@@ -39,6 +42,8 @@ const MyRecipesSection = ({
         old.filter((r) => r.id !== id)
       )
       invalidateMyRecipes()
+      // The deleted row held focus; park it on the section so keyboard users keep their place.
+      requestAnimationFrame(() => sectionRef.current?.focus())
     },
     [qc, invalidateMyRecipes]
   )
@@ -50,7 +55,11 @@ const MyRecipesSection = ({
     expanded || showAll ? myRecipes : myRecipes.slice(0, DEFAULT_VISIBLE_COUNT)
 
   return (
-    <section className="flex flex-col gap-3">
+    <section
+      ref={sectionRef}
+      tabIndex={-1}
+      className="flex flex-col gap-3 focus:outline-none"
+    >
       {!showAll && (
         <h2 className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary">
           {t('settings.myRecipes')}
@@ -64,6 +73,7 @@ const MyRecipesSection = ({
       ) : (
         <>
           <ul
+            id={listId}
             className={`flex flex-col gap-2 ${expanded && !showAll ? 'max-h-96 overflow-y-auto pr-1' : ''}`}
           >
             {visibleRecipes.map((recipe: RecipeOut) => (
@@ -82,7 +92,9 @@ const MyRecipesSection = ({
             <button
               type="button"
               onClick={handleToggleExpanded}
-              className="self-start text-sm font-medium text-action-ink hover:underline"
+              aria-expanded={expanded}
+              aria-controls={listId}
+              className={`self-start cursor-pointer rounded-md text-sm font-medium text-action-ink hover:underline ${FOCUS_RING}`}
             >
               {expanded ? t('common.showLess') : t('common.showMore')}
             </button>

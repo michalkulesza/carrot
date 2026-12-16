@@ -141,8 +141,11 @@ const WeekAddToListPopover = ({
       {DIVIDER}
       <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
         {groups.map(({ recipe, rows: groupRows }) => (
-          <section key={recipe.id} aria-label={recipe.title}>
-            <h3 className="truncate px-1 pb-0.5 pt-2.5 text-[11px] font-extrabold uppercase tracking-[0.08em] text-ink-tertiary">
+          <section key={recipe.id} aria-labelledby={`add-week-${recipe.id}`}>
+            <h3
+              id={`add-week-${recipe.id}`}
+              className="truncate px-1 pb-0.5 pt-2.5 text-[11px] font-extrabold uppercase tracking-[0.08em] text-ink-tertiary"
+            >
               {recipe.title}
             </h3>
             {groupRows.map((row) => (

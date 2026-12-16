@@ -1,12 +1,20 @@
 import { useTranslation } from 'react-i18next'
+import { FOCUS_RING } from '../../../../utils/focusRing'
 import { FEATURES } from '../features'
 
 interface FeatureCaptionProps {
   activeIndex: number
   onSelect: (index: number) => void
+  isPaused: boolean
+  onTogglePause: () => void
 }
 
-const FeatureCaption = ({ activeIndex, onSelect }: FeatureCaptionProps) => {
+const FeatureCaption = ({
+  activeIndex,
+  onSelect,
+  isPaused,
+  onTogglePause,
+}: FeatureCaptionProps) => {
   const { t } = useTranslation()
   const active = FEATURES[activeIndex]
   const total = String(FEATURES.length).padStart(2, '0')
@@ -25,7 +33,29 @@ const FeatureCaption = ({ activeIndex, onSelect }: FeatureCaptionProps) => {
           {t(`${active.translationPrefix}.description`)}
         </span>
       </div>
-      <div className="flex items-center gap-1.5">
+      <div className="flex items-center">
+        <button
+          type="button"
+          onClick={onTogglePause}
+          aria-pressed={isPaused}
+          aria-label={t('a11y.account.pauseFeatureAnimation')}
+          className={`mr-1 flex size-6 cursor-pointer items-center justify-center rounded-full text-ink-secondary transition-colors hover:bg-control hover:text-ink motion-reduce:transition-none ${FOCUS_RING}`}
+        >
+          <svg
+            aria-hidden="true"
+            width="12"
+            height="12"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+          >
+            {isPaused ? (
+              <path d="M7 4.5v15l12-7.5z" />
+            ) : (
+              <path d="M6 4h4v16H6zM14 4h4v16h-4z" />
+            )}
+          </svg>
+        </button>
+        {/* Each dot sits in its own 24px square (the target), so neighbours never overlap. */}
         {FEATURES.map(({ key }, index) => {
           const isActive = index === activeIndex
 
@@ -36,10 +66,17 @@ const FeatureCaption = ({ activeIndex, onSelect }: FeatureCaptionProps) => {
               onClick={() => onSelect(index)}
               aria-label={t('auth.features.dotLabel', { index: index + 1 })}
               aria-current={isActive ? 'true' : undefined}
-              className={`h-2 cursor-pointer rounded-full transition-all duration-300 ${
-                isActive ? 'w-6 bg-action' : 'w-2 bg-line-strong'
-              }`}
-            />
+              className={`group flex size-6 cursor-pointer items-center justify-center rounded-full ${FOCUS_RING}`}
+            >
+              <span
+                aria-hidden="true"
+                className={`block h-2 rounded-full transition-all duration-300 motion-reduce:transition-none ${
+                  isActive
+                    ? 'w-6 bg-action group-hover:bg-action-hover'
+                    : 'w-2 bg-line-strong group-hover:bg-ink-tertiary'
+                }`}
+              />
+            </button>
           )
         })}
       </div>

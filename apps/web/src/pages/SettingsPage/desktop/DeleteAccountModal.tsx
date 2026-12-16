@@ -11,9 +11,17 @@ import {
 } from '@heroui/react'
 import { deleteAccount, requestAccountCode } from '../../../api/client'
 import Modal from '../../../components/AnimatedModal'
+import ModalTitle from '../../../components/ModalTitle'
 import OtpInput from '../../../components/Auth/OtpInput'
 import { useAuth } from '../../../context/AuthContext'
-import { accountErrorMessage } from './accountErrors'
+import {
+  accountFailure,
+  fieldErrorFor,
+  generalErrorFor,
+  type AccountErrorField,
+  type AccountFailure,
+} from './accountErrors'
+import ModalPasswordField from './ModalPasswordField'
 import ModalTextField from './ModalTextField'
 import { useDeletionImpact } from './useDeletionImpact'
 
@@ -46,7 +54,7 @@ const DeleteAccountModal = ({ isOpen, onClose }: DeleteAccountModalProps) => {
   const [codeSent, setCodeSent] = useState(false)
   const [typedEmail, setTypedEmail] = useState('')
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string | null>(null)
+  const [failure, setFailure] = useState<AccountFailure | null>(null)
   const busyRef = useRef(false)
   const hasPassword = user?.has_password ?? false
   const emailMatches =
@@ -55,6 +63,12 @@ const DeleteAccountModal = ({ isOpen, onClose }: DeleteAccountModalProps) => {
     ? password.length > 0
     : code.length === CODE_LENGTH
   const canDelete = emailMatches && reauthReady
+  const visibleFields: AccountErrorField[] = hasPassword
+    ? ['currentPassword']
+    : codeSent
+      ? ['code']
+      : []
+  const generalError = generalErrorFor(failure, visibleFields)
 
   useEffect(() => {
     if (!isOpen) return
@@ -62,7 +76,7 @@ const DeleteAccountModal = ({ isOpen, onClose }: DeleteAccountModalProps) => {
     setCode('')
     setCodeSent(false)
     setTypedEmail('')
-    setError(null)
+    setFailure(null)
   }, [isOpen])
 
   const run = useCallback(
@@ -71,11 +85,11 @@ const DeleteAccountModal = ({ isOpen, onClose }: DeleteAccountModalProps) => {
 
       busyRef.current = true
       setBusy(true)
-      setError(null)
+      setFailure(null)
       try {
         await action()
       } catch (e) {
-        setError(accountErrorMessage(e, t))
+        setFailure(accountFailure(e, t))
         busyRef.current = false
         setBusy(false)
       }
@@ -120,7 +134,9 @@ const DeleteAccountModal = ({ isOpen, onClose }: DeleteAccountModalProps) => {
       <ModalContainer size="sm" className="!rounded-xl overflow-hidden">
         <ModalDialog>
           <ModalHeader>
-            {t('settingsPage.account.deleteAccountTitle')}
+            <ModalTitle>
+              {t('settingsPage.account.deleteAccountTitle')}
+            </ModalTitle>
           </ModalHeader>
           <ModalBody className="flex flex-col gap-4">
             <div className="flex flex-col gap-2">
@@ -138,31 +154,35 @@ const DeleteAccountModal = ({ isOpen, onClose }: DeleteAccountModalProps) => {
             </div>
 
             {hasPassword ? (
-              <ModalTextField
+              <ModalPasswordField
                 id="delete-account-password"
-                type="password"
                 label={t('settingsPage.account.currentPassword')}
                 value={password}
                 autoComplete="current-password"
+                error={fieldErrorFor(failure, 'currentPassword')}
                 onChange={(e) => setPassword(e.target.value)}
               />
             ) : codeSent ? (
               <div className="flex flex-col gap-2">
-                <p className="text-sm text-ink-secondary">
+                <p
+                  id="delete-account-code-help"
+                  className="text-sm text-ink-secondary"
+                >
                   {t('settingsPage.account.codeSentTo', { email: user?.email })}
                 </p>
                 <OtpInput
                   value={code}
                   onChange={setCode}
                   disabled={busy}
-                  state={error ? 'error' : 'default'}
+                  describedBy="delete-account-code-help"
+                  error={fieldErrorFor(failure, 'code')}
                 />
               </div>
             ) : (
               <Button
                 variant="secondary"
                 onPress={handleSendCode}
-                isDisabled={busy}
+                isPending={busy}
               >
                 {t('settingsPage.account.emailMeCode')}
               </Button>
@@ -178,20 +198,21 @@ const DeleteAccountModal = ({ isOpen, onClose }: DeleteAccountModalProps) => {
               autoComplete="off"
               onChange={(e) => setTypedEmail(e.target.value)}
             />
-            {error && (
+            {generalError && (
               <p className="text-sm text-danger-ink" role="alert">
-                {error}
+                {generalError}
               </p>
             )}
           </ModalBody>
           <ModalFooter>
-            <Button variant="tertiary" onPress={onClose} isDisabled={busy}>
+            <Button variant="tertiary" onPress={onClose} isPending={busy}>
               {t('common.cancel')}
             </Button>
             <Button
               variant="danger"
               onPress={handleDelete}
-              isDisabled={busy || !canDelete}
+              isPending={busy}
+              isDisabled={!canDelete}
             >
               {t('settingsPage.account.deleteAccountConfirm')}
             </Button>

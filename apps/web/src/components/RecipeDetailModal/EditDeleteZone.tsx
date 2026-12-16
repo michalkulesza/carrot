@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { getFullDeleteLabel } from '@carrot/shared/utils/recipeDeleteLabels'
 
@@ -14,7 +15,7 @@ interface EditDeleteZoneProps {
 }
 
 const CONFIRM_BUTTON =
-  'flex h-12 w-full items-center justify-center rounded-xl px-3 text-center text-[15px] font-extrabold disabled:opacity-60 lg:h-auto lg:py-[9px] lg:text-sm'
+  'flex h-12 w-full items-center justify-center rounded-xl px-3 text-center text-[15px] font-extrabold aria-disabled:opacity-60 lg:h-auto lg:py-[9px] lg:text-sm'
 
 const EditDeleteZone = ({
   confirming,
@@ -28,21 +29,37 @@ const EditDeleteZone = ({
   onDeleteEverywhere,
 }: EditDeleteZoneProps) => {
   const { t } = useTranslation()
+  const deleteRef = useRef<HTMLButtonElement>(null)
+  const cancelRef = useRef<HTMLButtonElement>(null)
+  const wasConfirming = useRef(confirming)
+  // The button that was focused is replaced when the panel swaps, so move focus to its successor.
+  useEffect(() => {
+    if (wasConfirming.current === confirming) return
+    wasConfirming.current = confirming
+    if (confirming) cancelRef.current?.focus()
+    else deleteRef.current?.focus()
+  }, [confirming])
+  const guard = (action: () => void) => () => {
+    if (!busy) action()
+  }
   if (!canDelete && !confirming) return null
 
   return (
     <div className="border-t border-line pt-3 lg:pt-3.5">
       {confirming ? (
         <div className="flex flex-col gap-2.5 rounded-[14px] bg-danger-tint p-3.5 lg:rounded-xl lg:px-3.5 lg:py-3">
-          <span className="text-[15px] font-extrabold text-danger-ink lg:text-sm">
+          <span
+            role="alert"
+            className="text-[15px] font-extrabold text-danger-ink lg:text-sm"
+          >
             {t('recipes.deleteThisRecipe')}
           </span>
           <div className="flex flex-col gap-2">
             {householdName && (
               <button
                 type="button"
-                onClick={onRemoveFromHousehold}
-                disabled={busy}
+                onClick={guard(onRemoveFromHousehold)}
+                aria-disabled={busy || undefined}
                 className={`${CONFIRM_BUTTON} bg-surface-raised text-danger-ink`}
               >
                 {t('recipes.deleteFromHousehold', { name: householdName })}
@@ -51,8 +68,8 @@ const EditDeleteZone = ({
             {isAuthor && (
               <button
                 type="button"
-                onClick={onDeleteEverywhere}
-                disabled={busy}
+                onClick={guard(onDeleteEverywhere)}
+                aria-disabled={busy || undefined}
                 className={`${CONFIRM_BUTTON} bg-danger-ink text-ink-inverse`}
               >
                 {getFullDeleteLabel(t, householdName)}
@@ -60,8 +77,9 @@ const EditDeleteZone = ({
             )}
             <button
               type="button"
-              onClick={onCancelDelete}
-              disabled={busy}
+              ref={cancelRef}
+              onClick={guard(onCancelDelete)}
+              aria-disabled={busy || undefined}
               className={`${CONFIRM_BUTTON} bg-surface-raised text-ink`}
             >
               {t('common.cancel')}
@@ -71,9 +89,10 @@ const EditDeleteZone = ({
       ) : (
         <button
           type="button"
-          onClick={onRequestDelete}
-          disabled={busy}
-          className="flex h-[52px] w-full items-center justify-center gap-2 rounded-[14px] bg-danger-tint text-base font-extrabold text-danger-ink disabled:opacity-60 lg:h-auto lg:justify-start lg:rounded-none lg:bg-transparent lg:py-2 lg:text-sm"
+          ref={deleteRef}
+          onClick={guard(onRequestDelete)}
+          aria-disabled={busy || undefined}
+          className="flex h-[52px] w-full items-center justify-center gap-2 rounded-[14px] bg-danger-tint text-base font-extrabold text-danger-ink aria-disabled:opacity-60 lg:h-auto lg:justify-start lg:rounded-none lg:bg-transparent lg:py-2 lg:text-sm"
         >
           <svg
             width="16"

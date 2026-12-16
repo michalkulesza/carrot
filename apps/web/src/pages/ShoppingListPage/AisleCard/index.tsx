@@ -22,6 +22,7 @@ interface AisleCardProps {
   onEditStart: (item: ShoppingListItem) => void
   onEditEnd: () => void
   onDelete: (item: ShoppingListItem) => void
+  onReorder: (item: ShoppingListItem, direction: 'up' | 'down') => void
 }
 
 const AisleCard = ({
@@ -35,6 +36,7 @@ const AisleCard = ({
   onEditStart,
   onEditEnd,
   onDelete,
+  onReorder,
 }: AisleCardProps) => {
   const { t } = useTranslation()
   const style = AISLE_STYLES[category]
@@ -55,15 +57,16 @@ const AisleCard = ({
       <div className="flex flex-col gap-1.5 px-1 pb-2 pt-0.5">
         <div className="flex items-center gap-2">
           <span
+            aria-hidden="true"
             className="h-2.5 w-2.5 rounded-full"
             style={{ background: style.dot }}
           />
-          <h3
+          <h2
             className="flex-1 text-base font-extrabold md:text-body"
             style={{ color: style.fg }}
           >
             {t(`shoppingList.categories.${category}`)}
-          </h3>
+          </h2>
           <span className="text-xs font-bold text-ink-secondary">
             {items.length === 0
               ? t('shoppingList.dropHere')
@@ -87,26 +90,32 @@ const AisleCard = ({
         strategy={verticalListSortingStrategy}
       >
         {items.length === 0 && <div className="h-8" />}
-        {ordered.map((item) => {
-          const editor = presence.find(
-            (user) => user.item_id === item.id && user.user_id !== currentUserId
-          )
+        <ul>
+          {ordered.map((item) => {
+            const editor = presence.find(
+              (user) =>
+                user.item_id === item.id && user.user_id !== currentUserId
+            )
 
-          return (
-            <SortableItemRow
-              key={item.id}
-              item={item}
-              sortable={!item.completed}
-              locked={Boolean(editor)}
-              editor={editor}
-              onToggle={() => onToggle(item)}
-              onEditText={(text) => onEditText(item, text)}
-              onEditStart={() => onEditStart(item)}
-              onEditEnd={onEditEnd}
-              onDelete={() => onDelete(item)}
-            />
-          )
-        })}
+            return (
+              <SortableItemRow
+                key={item.id}
+                item={item}
+                sortable={!item.completed}
+                index={open.indexOf(item)}
+                openCount={open.length}
+                locked={Boolean(editor)}
+                editor={editor}
+                onToggle={() => onToggle(item)}
+                onEditText={(text) => onEditText(item, text)}
+                onEditStart={() => onEditStart(item)}
+                onEditEnd={onEditEnd}
+                onDelete={() => onDelete(item)}
+                onReorder={(direction) => onReorder(item, direction)}
+              />
+            )
+          })}
+        </ul>
       </SortableContext>
     </section>
   )

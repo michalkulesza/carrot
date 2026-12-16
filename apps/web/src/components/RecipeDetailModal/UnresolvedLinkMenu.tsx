@@ -76,7 +76,8 @@ const UnresolvedLinkMenu = ({
       <button
         type="button"
         {...triggerProps}
-        disabled={linkedImport.isPending}
+        onClick={linkedImport.isPending ? undefined : triggerProps.onClick}
+        aria-disabled={linkedImport.isPending || undefined}
         className={className}
       >
         {children}

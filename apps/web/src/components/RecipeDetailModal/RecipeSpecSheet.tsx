@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { RecipeOut } from '@carrot/shared/types'
+import { FOCUS_RING } from '../../utils/focusRing'
 import PopupStepper from './PopupStepper'
 
 interface RecipeSpecSheetProps {
@@ -118,6 +119,7 @@ const RecipeSpecSheet = ({
             {macros.map((macro, i) => (
               <span key={macro.label} className="flex items-center gap-[5px]">
                 <span
+                  aria-hidden="true"
                   className="h-2 w-2 rounded-full"
                   style={{ background: MACRO_COLORS[i] }}
                 />
@@ -165,12 +167,12 @@ const RecipeSpecSheet = ({
             aria-checked={wakeLockActive}
             aria-label={t('settings.screenAwake')}
             onClick={onToggleWakeLock}
-            className={`relative shrink-0 rounded-full transition-colors duration-200 ${
+            className={`relative shrink-0 cursor-pointer rounded-full transition-colors duration-200 motion-reduce:transition-none before:absolute before:-inset-y-px before:inset-x-0 before:content-[''] ${FOCUS_RING} ${
               desktop ? 'h-[22px] w-10' : 'h-7 w-12'
             } ${wakeLockActive ? 'bg-action' : 'bg-toggle-off'}`}
           >
             <span
-              className={`absolute left-0.5 top-0.5 rounded-full bg-surface-raised shadow-[0_1px_3px_rgba(0,0,0,0.2)] transition-transform duration-200 ${
+              className={`absolute left-0.5 top-0.5 rounded-full bg-surface-raised shadow-[0_1px_3px_rgba(0,0,0,0.2)] transition-transform duration-200 motion-reduce:transition-none ${
                 desktop ? 'h-[18px] w-[18px]' : 'h-6 w-6'
               } ${
                 wakeLockActive

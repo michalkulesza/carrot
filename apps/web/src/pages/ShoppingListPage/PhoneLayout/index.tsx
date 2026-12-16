@@ -12,7 +12,12 @@ import LoadingState from '../LoadingState'
 import PresenceBar from '../PresenceBar'
 import ShoppingItemPreview from '../ShoppingItemPreview'
 import { useShoppingBoard } from '../useShoppingBoard'
+import { useRemoveWithUndo } from '../useRemoveWithUndo'
+import { useReorderItem } from '../useReorderItem'
 import { useShoppingDrag } from '../useShoppingDrag'
+import { useAnnounce } from '../../../hooks/useAnnounce'
+import { FOCUS_RING } from '../../../utils/focusRing'
+import type { ShoppingListItem } from '@carrot/shared/types'
 
 /** Phone and tablet layout: the original single-column list with a docked add bar. */
 const PhoneLayout = () => {
@@ -31,7 +36,6 @@ const PhoneLayout = () => {
     addItems,
     toggle,
     editText,
-    remove,
     clearCompleted,
     total,
     done,
@@ -50,6 +54,11 @@ const PhoneLayout = () => {
     aisle.items.every((item) => item.completed)
   )
   const drag = useShoppingDrag(board, shownAisles)
+  const { removeItems, clearCompletedItems } = useRemoveWithUndo(board)
+  const reorderItem = useReorderItem(board)
+  const announce = useAnnounce()
+  const clearedMessage = (removed: ShoppingListItem[]) =>
+    t('shoppingList.clearedAnnouncement', { count: removed.length })
 
   return (
     <>
@@ -72,7 +81,7 @@ const PhoneLayout = () => {
                     type="button"
                     onClick={() => setShowCompletedOverride(!showCompleted)}
                     aria-pressed={showCompleted}
-                    className="text-meta font-bold text-action-ink hover:underline"
+                    className={`text-meta font-bold text-action-ink hover:underline ${FOCUS_RING}`}
                   >
                     {showCompleted
                       ? t('shoppingList.hideCompleted')
@@ -82,9 +91,9 @@ const PhoneLayout = () => {
                 {done > 0 && (
                   <button
                     type="button"
-                    onClick={() => clearCompleted.mutate()}
-                    disabled={clearCompleted.isPending}
-                    className="text-meta font-bold text-action-ink hover:underline disabled:opacity-50"
+                    onClick={() => void clearCompletedItems(clearedMessage)}
+                    aria-disabled={clearCompleted.isPending || undefined}
+                    className={`text-meta font-bold text-action-ink hover:underline ${FOCUS_RING} ${clearCompleted.isPending ? 'opacity-50' : ''}`}
                   >
                     {t('shoppingList.clearCompleted')}
                   </button>
@@ -102,9 +111,15 @@ const PhoneLayout = () => {
               <PresenceBar users={presence} currentUserId={user?.id} />
               <AddItemRow
                 categories={categoryOrder}
-                onAdd={(text, category) =>
+                onAdd={(text, category) => {
                   addItems.mutate([{ id: crypto.randomUUID(), text, category }])
-                }
+                  announce(
+                    t('shoppingList.itemAddedAnnouncement', {
+                      item: text,
+                      aisle: t(`shoppingList.categories.${category}`),
+                    })
+                  )
+                }}
               />
 
               {buyAgain.hasAny && (
@@ -128,7 +143,8 @@ const PhoneLayout = () => {
                         color: AISLE_STYLES[category].fg,
                       }}
                     >
-                      ✓ {t(`shoppingList.categories.${category}`)}
+                      <span aria-hidden="true">✓ </span>
+                      {t(`shoppingList.categories.${category}`)}
                     </span>
                   ))}
                 </div>
@@ -136,6 +152,7 @@ const PhoneLayout = () => {
 
               <DndContext
                 sensors={drag.sensors}
+                accessibility={drag.accessibility}
                 collisionDetection={drag.collisionDetection}
                 onDragStart={drag.handleDragStart}
                 onDragOver={drag.handleDragOver}
@@ -168,7 +185,14 @@ const PhoneLayout = () => {
                       }
                       onEditStart={(item) => setEditing(item.id)}
                       onEditEnd={() => setEditing(null)}
-                      onDelete={(item) => remove.mutate(item.id)}
+                      onReorder={(item, direction) =>
+                        reorderItem(item, category, direction)
+                      }
+                      onDelete={(item) =>
+                        void removeItems([item], () =>
+                          t('shoppingList.removedItem', { name: item.text })
+                        )
+                      }
                     />
                   ))}
                 </div>

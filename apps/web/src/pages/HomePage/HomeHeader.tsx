@@ -24,10 +24,7 @@ const HomeHeader = ({ todayIso }: HomeHeaderProps) => {
   return (
     <header className="flex min-w-0 flex-col gap-1">
       <p className="text-meta text-ink-secondary">{date}</p>
-      <h1
-        className="truncate text-display font-extrabold leading-tight tracking-display text-ink"
-        title={greeting}
-      >
+      <h1 className="line-clamp-2 break-words text-display font-extrabold leading-tight tracking-display text-ink">
         {greeting}
       </h1>
     </header>

@@ -44,7 +44,8 @@ const CategoryChip = ({ category, categories, onPick }: CategoryChipProps) => {
         className="flex cursor-pointer items-center gap-1 whitespace-nowrap rounded-full px-2.25 py-1 text-xs font-extrabold transition hover:brightness-95 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action motion-reduce:transition-none"
         style={{ background: style.bg, color: style.fg }}
       >
-        → {t(`shoppingList.categories.${category}`)}
+        <span aria-hidden="true">→ </span>
+        {t(`shoppingList.categories.${category}`)}
         <svg
           width="10"
           height="10"

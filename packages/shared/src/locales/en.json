@@ -398,7 +398,66 @@
     "imageUnavailableFor": "Image unavailable for {{name}}",
     "alreadyPlanned": "Already planned",
     "opensInNewTab": "opens in a new tab",
-    "accountMenu": "Account menu for {{name}}"
+    "accountMenu": "Account menu for {{name}}",
+    "account": {
+      "showPasswordLabel": "Show password",
+      "hidePasswordLabel": "Hide password",
+      "copyFailed": "Couldn't copy. Copy it by hand instead.",
+      "codeNewEmail": "Code sent to the new email address",
+      "codeCurrentEmail": "Code sent to the current email address",
+      "householdNameMin": "Minimum length: {{min}} characters",
+      "codeResent": "A new code was sent to {{email}}.",
+      "pauseFeatureAnimation": "Pause feature animation",
+      "colors": {
+        "6366f1": "Indigo",
+        "ec4899": "Pink",
+        "14b8a6": "Teal",
+        "22c55e": "Green",
+        "ef4444": "Red",
+        "8b5cf6": "Purple",
+        "06b6d4": "Cyan"
+      }
+    },
+    "library": {
+      "filterByTag": "Filter by {{tag}}",
+      "actionsFor": "Actions for {{title}}",
+      "planRecipe": "Plan {{title}}",
+      "macroGrams": "{{name}}: {{value}} g",
+      "notAvailable": "Not available",
+      "searchResults_one": "{{count}} result",
+      "searchResults_other": "{{count}} results",
+      "pasteImportHint": "Pasting a supported recipe link starts the import right away.",
+      "pasteImportStarted": "Link pasted. Importing the recipe."
+    },
+    "planning": {
+      "weekButton": "{{range}}: go to this week",
+      "moveToDay": "Move to day…",
+      "dishAdded": "{{title}} added to {{day}}",
+      "dishMoved": "{{title}} moved to {{day}}",
+      "weekShown": "Showing {{range}}",
+      "moveUp": "Move up",
+      "moveDown": "Move down",
+      "reorderItem": "Drag to reorder {{name}}",
+      "itemMoved": "{{name}} moved to position {{position}} of {{total}}"
+    },
+    "recipe": {
+      "readyToStart": "Ready to start",
+      "startTimer": "Start timer",
+      "stepDone": "Step {{n}} done",
+      "ingredientField": "{{field}}, ingredient {{n}}",
+      "removeIngredient": "Remove ingredient {{n}}",
+      "removeStepN": "Remove step {{n}}"
+    },
+    "dnd": {
+      "sortable": "sortable",
+      "instructions": "To pick up an item, press Space or Enter. While dragging, use the arrow keys to move it. Press Space or Enter again to drop it, or Escape to cancel.",
+      "pickedUp": "Picked up {{name}}.",
+      "movedOver": "{{name}} is over {{target}}.",
+      "movedOverNothing": "{{name}} is no longer over a drop area.",
+      "dropped": "{{name}} was dropped over {{target}}.",
+      "droppedNothing": "{{name}} was dropped.",
+      "cancelled": "Dragging cancelled. {{name}} was returned to where it started."
+    }
   },
   "nav": {
     "recipes": "Recipes",
@@ -412,7 +471,8 @@
     "newHousehold": "New household",
     "addRecipe": "Add",
     "helpFeedback": "Help & feedback",
-    "mainNavigation": "Main navigation"
+    "mainNavigation": "Main navigation",
+    "sidebar": "Sidebar"
   },
   "nextMeal": {
     "title": "Next planned meal",
@@ -933,7 +993,8 @@
       "empty": "Plan a few meals and your stats show up here.",
       "loadError": "Couldn't load your stats.",
       "retry": "Retry"
-    }
+    },
+    "sidePanel": "Week details"
   },
   "households": {
     "switchContext": "Switch household",
@@ -1196,7 +1257,7 @@
     "emptyBody": "Add what you need for this week’s meals, pick something you buy often, or type it in above.",
     "loadFailed": "Couldn’t load your shopping list.",
     "aisleEmpty": "Empty",
-    "aisleToggle": "{{aisle}}, {{done}} of {{total}} in cart"
+    "sidePanel": "Meals and suggestions"
   },
   "languages": {
     "en": "English",
@@ -1782,8 +1843,7 @@
     },
     "week": {
       "plan": "Plan",
-      "free": "Free",
-      "planDay": "Plan {{day}}"
+      "free": "Free"
     },
     "shopping": {
       "title": "Shopping list",

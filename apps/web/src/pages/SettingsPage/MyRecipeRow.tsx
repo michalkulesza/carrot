@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, toast } from '@heroui/react'
 import type { HouseholdOut, RecipeOut } from '@carrot/shared/types'
@@ -25,12 +25,15 @@ const MyRecipeRow = ({
 }: MyRecipeRowProps) => {
   const { t } = useTranslation()
   const [busy, setBusy] = useState(false)
+  const busyRef = useRef(false)
   const linkedToActiveHousehold =
     !!activeHouseholdId && recipe.household_ids.includes(activeHouseholdId)
   const activeHousehold = households.find((h) => h.id === activeHouseholdId)
 
   const handleRemoveFromHousehold = useCallback(async () => {
-    if (!activeHouseholdId) return
+    if (!activeHouseholdId || busyRef.current) return
+
+    busyRef.current = true
     setBusy(true)
     try {
       await removeRecipeFromHousehold(recipe.id, activeHouseholdId)
@@ -43,11 +46,15 @@ const MyRecipeRow = ({
           timeout: 3000,
         }
       )
+      busyRef.current = false
       setBusy(false)
     }
   }, [recipe.id, activeHouseholdId, onDeleted, t])
 
   const handleDeleteEverywhere = useCallback(async () => {
+    if (busyRef.current) return
+
+    busyRef.current = true
     setBusy(true)
     try {
       await deleteRecipe(recipe.id)
@@ -60,6 +67,7 @@ const MyRecipeRow = ({
           timeout: 3000,
         }
       )
+      busyRef.current = false
       setBusy(false)
     }
   }, [recipe.id, onDeleted, t])
@@ -84,11 +92,17 @@ const MyRecipeRow = ({
             className="mt-1"
           />
         </div>
-        <Button size="sm" variant="secondary" onPress={handleView}>
+        <Button
+          size="sm"
+          variant="secondary"
+          onPress={handleView}
+          aria-label={`${t('common.view')}: ${recipe.title}`}
+        >
           {t('common.view')}
         </Button>
         <MyRecipeRowMenu
           busy={busy}
+          recipeTitle={recipe.title}
           showDeleteFromHousehold={linkedToActiveHousehold && !!activeHousehold}
           householdName={activeHousehold?.name}
           onDeleteFromHousehold={handleRemoveFromHousehold}

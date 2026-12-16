@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useId, useMemo, useState } from 'react'
 import { ChevronDown, ChevronUp } from 'react-feather'
 import { useTranslation } from 'react-i18next'
 import type { SaveComponent } from '@carrot/shared/types'
@@ -15,6 +15,7 @@ import {
 import ConversionLegend from './ConversionLegend'
 import ConversionMarker from './ConversionMarker'
 import { formatIngredientParts } from '../../utils/ingredientDisplay'
+import { FOCUS_RING } from '../../utils/focusRing'
 import { effectiveAllergenFlag } from '@carrot/shared/utils/allergenKeys'
 import LinkedAllergenBadges from './LinkedAllergenBadges'
 import LinkedRecipeLink from './LinkedRecipeLink'
@@ -68,6 +69,7 @@ const UnifiedIngredientList = ({
   recipeId?: string
 }) => {
   const { t } = useTranslation()
+  const listId = useId()
   const [expanded, setExpanded] = useState(!collapsible)
   const mode = resolveUnitMode(unitSystem, showOriginal)
   const translateUnit = (unit: string, qty: string) =>
@@ -109,19 +111,25 @@ const UnifiedIngredientList = ({
     <section className="mt-8 mb-5">
       <div className="flex items-center justify-between mb-1">
         {collapsible ? (
-          <button
-            type="button"
-            onClick={() => setExpanded((current) => !current)}
-            aria-expanded={expanded}
-            className="flex min-h-11 flex-1 items-center justify-between text-left text-sm font-semibold text-ink-secondary"
-          >
-            <span>{t('recipes.allIngredients')}</span>
-            {expanded ? <ChevronUp size={20} /> : <ChevronDown size={20} />}
-          </button>
+          <h2 className="flex-1">
+            <button
+              type="button"
+              onClick={() => setExpanded((current) => !current)}
+              aria-expanded={expanded}
+              className={`flex min-h-11 w-full items-center justify-between text-left text-sm font-semibold text-ink-secondary ${FOCUS_RING}`}
+            >
+              <span>{t('recipes.allIngredients')}</span>
+              {expanded ? (
+                <ChevronUp size={20} aria-hidden="true" />
+              ) : (
+                <ChevronDown size={20} aria-hidden="true" />
+              )}
+            </button>
+          </h2>
         ) : (
-          <p className="text-xs font-semibold uppercase text-ink-tertiary">
+          <h2 className="text-xs font-semibold uppercase text-ink-tertiary">
             {t('recipes.sectionIngredients')}
-          </p>
+          </h2>
         )}
         {expanded && addMode && (
           <button
@@ -172,13 +180,15 @@ const UnifiedIngredientList = ({
                   className={`flex items-start gap-2 ${TEXT_SIZE_CLASSES[fontSizeIndex]}`}
                 >
                   <input
+                    id={`${listId}-ing-${key}`}
                     type="checkbox"
                     checked={checked}
                     onChange={() => onToggleIngredient(key)}
                     aria-label={formatIngredient(ingredient)}
                     className="mt-1 h-4 w-4 shrink-0 accent-action"
                   />
-                  <span
+                  <label
+                    htmlFor={`${listId}-ing-${key}`}
                     className={`flex-1 transition-colors ${
                       checked ? 'text-ink-tertiary line-through' : ''
                     }`}
@@ -198,7 +208,7 @@ const UnifiedIngredientList = ({
                     ) : (
                       formatIngredient(ingredient)
                     )}
-                  </span>
+                  </label>
                   {link && (
                     <LinkedRecipeLink
                       url={link}
@@ -224,14 +234,14 @@ const UnifiedIngredientList = ({
                           : () =>
                               onAddIngredient(componentIndex, ingredientIndex)
                       }
-                      aria-label={addButtonLabel}
+                      aria-label={`${addButtonLabel}: ${formatIngredient(ingredient)}`}
                       className={`shrink-0 -mt-0.5 -mr-1 flex items-center justify-center w-7 h-7 rounded-full transition-colors ${
                         added
                           ? 'text-success-check cursor-default'
                           : 'text-action-ink hover:bg-action/10 hover:text-action-hover cursor-pointer'
                       }`}
                     >
-                      {added ? '✓' : '+'}
+                      <span aria-hidden="true">{added ? '✓' : '+'}</span>
                     </button>
                   )}
                 </li>

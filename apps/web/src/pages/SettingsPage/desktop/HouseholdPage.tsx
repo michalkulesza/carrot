@@ -5,6 +5,7 @@ import { useMembers } from '@carrot/shared/hooks/useMembers'
 import { getInitials } from '@carrot/shared/utils/initials'
 import { useAuth } from '../../../context/AuthContext'
 import { useHousehold } from '../../../context/HouseholdContext'
+import { colorTileStyle } from '../../../utils/readableColor'
 import HouseholdInviteCard from './HouseholdInviteCard'
 import HouseholdMembersCard from './HouseholdMembersCard'
 import HouseholdNameCard from './HouseholdNameCard'
@@ -47,8 +48,8 @@ const HouseholdPage = () => {
       <div className="flex items-center gap-4 rounded-card border border-line bg-surface-raised p-5 shadow-segment">
         <span
           aria-hidden="true"
-          className="flex size-14 shrink-0 items-center justify-center rounded-2xl text-lg font-extrabold text-white"
-          style={{ backgroundColor: household.color }}
+          className="flex size-14 shrink-0 items-center justify-center rounded-2xl text-lg font-extrabold"
+          style={colorTileStyle(household.color)}
         >
           {getInitials(household.name)}
         </span>

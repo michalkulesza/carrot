@@ -9,28 +9,40 @@ import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import SparkleIcon from '../RecipesPage/RecipeSearch/SparkleIcon'
 
-const SHORTCUT_KEY = '/'
+const SHORTCUT_KEY = 'k'
 
-const isEditable = (target: EventTarget | null) =>
-  target instanceof HTMLElement &&
-  (target.isContentEditable ||
-    ['INPUT', 'TEXTAREA', 'SELECT'].includes(target.tagName))
+/** Cmd on Apple devices, Ctrl everywhere else. */
+const isApplePlatform = () =>
+  /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent)
 
-/** Focuses the field on "/" unless the user is typing somewhere or holding a modifier. */
-const useSlashFocus = (input: RefObject<HTMLInputElement | null>) => {
+const isShortcut = (event: KeyboardEvent, apple: boolean) =>
+  event.key.toLowerCase() === SHORTCUT_KEY &&
+  !event.altKey &&
+  !event.shiftKey &&
+  (apple ? event.metaKey && !event.ctrlKey : event.ctrlKey && !event.metaKey)
+
+/**
+ * Focuses the field on Ctrl+K (Cmd+K on Apple devices). A modifier keeps it clear of WCAG 2.1.4
+ * (single-character shortcuts), and preventDefault stops the browser's own Ctrl+K (its search
+ * bar). It does nothing while a modal has made this page inert.
+ */
+const useSearchShortcut = (
+  input: RefObject<HTMLInputElement | null>,
+  apple: boolean
+) => {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key !== SHORTCUT_KEY || event.defaultPrevented) return
-      if (event.ctrlKey || event.metaKey || event.altKey) return
-      if (isEditable(event.target)) return
+      if (event.defaultPrevented || !isShortcut(event, apple)) return
+      if (!input.current || input.current.closest('[inert]')) return
 
       event.preventDefault()
-      input.current?.focus()
+      input.current.focus()
+      input.current.select()
     }
     window.addEventListener('keydown', onKeyDown)
 
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [input])
+  }, [input, apple])
 }
 
 /** A real input that hands the query to the Recipes search (which opens its results panel). */
@@ -39,7 +51,8 @@ const SearchLauncher = () => {
   const navigate = useNavigate()
   const inputRef = useRef<HTMLInputElement>(null)
   const [text, setText] = useState('')
-  useSlashFocus(inputRef)
+  const [apple] = useState(isApplePlatform)
+  useSearchShortcut(inputRef, apple)
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
@@ -64,7 +77,7 @@ const SearchLauncher = () => {
         value={text}
         onChange={(event) => setText(event.target.value)}
         aria-label={t('webHome.search.label')}
-        aria-keyshortcuts={SHORTCUT_KEY}
+        aria-keyshortcuts={apple ? 'Meta+K' : 'Control+K'}
         placeholder={t('webHome.search.placeholder')}
         autoComplete="off"
         enterKeyHint="search"
@@ -72,9 +85,9 @@ const SearchLauncher = () => {
       />
       <kbd
         aria-hidden="true"
-        className="shrink-0 rounded-md bg-control px-2 py-0.5 font-sans text-xs font-bold text-ink-secondary"
+        className="hidden shrink-0 rounded-md bg-control px-2 py-0.5 font-sans text-xs font-bold text-ink-secondary sm:pointer-fine:inline-block"
       >
-        {SHORTCUT_KEY}
+        {apple ? '⌘K' : 'Ctrl K'}
       </kbd>
     </form>
   )

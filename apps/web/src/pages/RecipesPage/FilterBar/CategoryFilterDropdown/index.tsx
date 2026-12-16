@@ -42,6 +42,7 @@ const CategoryFilterDropdown = ({
         id: slug,
         label: taxonomyLabel(t, group, slug),
         checked: selected.includes(slug),
+        selection: 'checkbox',
         keepOpen: true,
         onSelect: () => onToggle(group, slug),
       })),

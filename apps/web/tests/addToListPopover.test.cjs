@@ -3,7 +3,17 @@ const path = require('node:path')
 const { test } = require('node:test')
 const { loadTs } = require('./loadTs.cjs')
 
-const load = (relative) => loadTs(path.resolve(__dirname, relative))
+// `ShoppingListPage/itemQuantity.ts` re-exports `@carrot/shared/utils/itemQuantity`, a package
+// specifier that loadTs cannot resolve on its own, so hand it the source file as an alias.
+const aliases = {
+  '@carrot/shared/utils/itemQuantity': loadTs(
+    path.resolve(
+      __dirname,
+      '../../../packages/shared/src/utils/itemQuantity.ts'
+    )
+  ),
+}
+const load = (relative) => loadTs(path.resolve(__dirname, relative), aliases)
 
 const matching = load('../src/components/AddToListPopover/listMatching.ts')
 const placement = load('../src/components/AddToListPopover/placement.ts')

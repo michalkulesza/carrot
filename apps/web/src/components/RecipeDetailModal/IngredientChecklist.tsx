@@ -107,9 +107,13 @@ const IngredientChecklist = ({
                 type="button"
                 role="checkbox"
                 aria-checked={done}
-                aria-label={showPlus ? t('shoppingList.addToList') : formatted}
+                aria-label={
+                  showPlus
+                    ? `${t('shoppingList.addToList')}: ${formatted}`
+                    : formatted
+                }
                 onClick={handleClick}
-                className={`flex shrink-0 items-center justify-center border-[1.5px] ${box} ${
+                className={`relative flex shrink-0 items-center justify-center border-[1.5px] before:absolute before:-inset-1 before:content-[''] ${box} ${
                   showPlus
                     ? 'border-action bg-action-tint text-action-ink'
                     : done

@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import HouseholdSwitcher from './HouseholdSwitcher'
 import { FOCUS_RING } from '../utils/focusRing'
 import { useHousehold } from '../context/HouseholdContext'
+import { householdNameColors } from '../utils/readableColor'
 
 interface PageHeaderProps {
   title: string
@@ -32,6 +33,17 @@ const PageHeader = ({ title, action, searchSlot }: PageHeaderProps) => {
       }
     : { paddingTop: 'env(safe-area-inset-top)' }
 
+  // The household's own colour as text, adjusted per theme so it reads on the tinted header.
+  const nameColors = bandColor ? householdNameColors(bandColor) : null
+  const nameStyle = nameColors
+    ? ({
+        '--household-name-light':
+          nameColors.light ?? 'var(--color-ink-secondary)',
+        '--household-name-dark':
+          nameColors.dark ?? 'var(--color-ink-secondary)',
+      } as React.CSSProperties)
+    : undefined
+
   const handleOpenSwitcher = useCallback(() => setSwitcherOpen(true), [])
   const handleCloseSwitcher = useCallback(() => setSwitcherOpen(false), [])
 
@@ -47,8 +59,8 @@ const PageHeader = ({ title, action, searchSlot }: PageHeaderProps) => {
             type="button"
             aria-haspopup="dialog"
             aria-label={`${t('households.switchContext')}: ${householdName}`}
-            className={`flex max-w-full cursor-pointer items-center gap-0.5 rounded-sm text-[11px] font-semibold uppercase tracking-wide leading-tight after:absolute after:inset-0 after:content-[''] ${FOCUS_RING}`}
-            style={{ color: bandColor ?? undefined }}
+            className={`${bandColor ? 'text-(--household-name-light) dark:text-(--household-name-dark)' : ''} flex max-w-full cursor-pointer items-center gap-0.5 rounded-sm text-[11px] font-semibold uppercase tracking-wide leading-tight after:absolute after:inset-0 after:content-[''] ${FOCUS_RING}`}
+            style={nameStyle}
             onClick={handleOpenSwitcher}
           >
             <span className="truncate">{householdName}</span>

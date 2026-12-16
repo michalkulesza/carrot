@@ -4,7 +4,10 @@ const LoadingState = () => {
   const { t } = useTranslation()
 
   return (
-    <div className="flex items-center justify-center py-24 text-ink-tertiary">
+    <div
+      role="status"
+      className="flex items-center justify-center py-24 text-ink-tertiary"
+    >
       <p className="text-sm">{t('common.loading')}</p>
     </div>
   )

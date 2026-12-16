@@ -1,4 +1,4 @@
-import type { FormEvent, ReactNode } from 'react'
+import { useRef, type FormEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import AddRecipeError from './AddRecipeError'
 import AddRecipeHeader from './AddRecipeHeader'
@@ -8,6 +8,7 @@ import AddRecipeTile from './AddRecipeTile'
 import ImportLoadingState from './ImportLoadingState'
 import { ListIcon, PlusIcon, CameraIcon } from './Icons'
 import type { ImportMode } from './importSources'
+import { useRefocusAfterLoading } from './useRefocusAfterLoading'
 
 interface AddRecipeLinkViewProps {
   url: string
@@ -40,6 +41,8 @@ const AddRecipeLinkView = ({
 }: AddRecipeLinkViewProps) => {
   const { t } = useTranslation()
   const busy = loading || creating
+  const bodyRef = useRef<HTMLDivElement>(null)
+  useRefocusAfterLoading(bodyRef, loading)
 
   const handleSubmit = (event: FormEvent) => {
     event.preventDefault()
@@ -50,7 +53,10 @@ const AddRecipeLinkView = ({
   const handlePhotoTile = () => onModeChange('image')
 
   return (
-    <div className="flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-5 text-ink [scrollbar-width:none] sm:p-0">
+    <div
+      ref={bodyRef}
+      className="flex min-h-0 flex-1 flex-col gap-4 overflow-auto p-5 text-ink [scrollbar-width:none] sm:p-0"
+    >
       <AddRecipeHeader
         title={t('addRecipe.title')}
         subtitle={t('addRecipe.subtitle')}

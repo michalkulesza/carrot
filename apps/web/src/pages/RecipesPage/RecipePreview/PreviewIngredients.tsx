@@ -54,7 +54,7 @@ const PreviewIngredients = ({
           onClick={onOpenFull}
           className="cursor-pointer rounded-md px-1 text-[13px] font-[650] text-action-ink transition-colors hover:text-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action motion-reduce:transition-none"
         >
-          {t('preview.openFull')} →
+          {t('preview.openFull')} <span aria-hidden="true">→</span>
         </button>
       </div>
       <ul className="grid grid-cols-2 gap-x-5">

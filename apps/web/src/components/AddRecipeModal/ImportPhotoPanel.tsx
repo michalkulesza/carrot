@@ -1,6 +1,7 @@
-import { useRef } from 'react'
+import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { CloseIcon, CameraIcon, UploadIcon } from './Icons'
+import { ABOVE_HIT_AREA, STRETCHED_HIT_AREA } from '../RecipesTable/helpers'
 
 interface ImportPhotoPanelProps {
   photo: File | null
@@ -19,13 +20,41 @@ const ImportPhotoPanel = ({
   const fileInputRef = useRef<HTMLInputElement>(null)
   const cameraInputRef = useRef<HTMLInputElement>(null)
 
+  const panelRef = useRef<HTMLDivElement>(null)
+  const removeRef = useRef<HTMLButtonElement>(null)
+  const hadPhoto = useRef(photo !== null)
+
+  // Choosing or removing a photo swaps the drop zone and the preview: the focused control
+  // unmounts, so hand focus to its counterpart.
+  useEffect(() => {
+    const hasPhoto = photo !== null
+    if (hasPhoto === hadPhoto.current) return
+    hadPhoto.current = hasPhoto
+
+    const active = document.activeElement
+    if (
+      active &&
+      active !== document.body &&
+      panelRef.current?.contains(active)
+    )
+      return
+
+    if (hasPhoto) removeRef.current?.focus({ preventScroll: true })
+    else
+      Array.from(
+        panelRef.current?.querySelectorAll<HTMLElement>('[data-refocus]') ?? []
+      )
+        .find((element) => element.getClientRects().length > 0)
+        ?.focus({ preventScroll: true })
+  }, [photo])
+
   const handleFiles = (files: FileList | null) => {
     const file = files?.[0]
     if (file) onPhotoChange(file)
   }
 
   return (
-    <div className="flex flex-col gap-3">
+    <div ref={panelRef} className="flex flex-col gap-3">
       <input
         ref={fileInputRef}
         type="file"
@@ -60,6 +89,7 @@ const ImportPhotoPanel = ({
             {photo.name}
           </span>
           <button
+            ref={removeRef}
             type="button"
             onClick={() => onPhotoChange(null)}
             aria-label={t('addRecipe.removePhoto')}
@@ -71,21 +101,12 @@ const ImportPhotoPanel = ({
       ) : (
         <>
           <div
-            role="button"
-            tabIndex={0}
-            onClick={() => fileInputRef.current?.click()}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter' || event.key === ' ') {
-                event.preventDefault()
-                fileInputRef.current?.click()
-              }
-            }}
             onDragOver={(event) => event.preventDefault()}
             onDrop={(event) => {
               event.preventDefault()
               handleFiles(event.dataTransfer.files)
             }}
-            className="hidden cursor-pointer flex-col items-center gap-3.5 rounded-popup border-2 border-dashed border-source-image-border-strong bg-source-image-surface px-5 py-7 text-center hover:border-source-image-solid hover:bg-source-image-surface-hover sm:flex"
+            className="relative hidden cursor-pointer flex-col items-center gap-3.5 rounded-popup border-2 border-dashed border-source-image-border-strong bg-source-image-surface px-5 py-7 text-center hover:border-source-image-solid hover:bg-source-image-surface-hover has-[[data-primary-action]:focus-visible]:outline-2 has-[[data-primary-action]:focus-visible]:outline-offset-2 has-[[data-primary-action]:focus-visible]:outline-source-image-solid sm:flex"
           >
             <span className="flex h-14 w-14 items-center justify-center rounded-2xl bg-source-image-tile text-source-image-solid dark:text-source-image-hint">
               <UploadIcon />
@@ -99,16 +120,20 @@ const ImportPhotoPanel = ({
               </span>
             </span>
             <span className="flex gap-2">
-              <span className="flex items-center gap-1.5 rounded-xl bg-source-image-solid px-4 py-2.5 text-sm font-extrabold text-white">
-                {t('addRecipe.chooseFile')}
-              </span>
+              {/* The drop zone's one primary control: its hit area covers the whole zone. */}
               <button
                 type="button"
-                onClick={(event) => {
-                  event.stopPropagation()
-                  cameraInputRef.current?.click()
-                }}
-                className="flex items-center gap-1.5 rounded-xl border-[1.5px] border-source-image-border-strong bg-surface-raised px-4 py-2.5 text-sm font-extrabold text-source-image-hint cursor-pointer transition-colors motion-reduce:transition-none hover:bg-source-image-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-source-image-solid"
+                data-primary-action=""
+                data-refocus=""
+                onClick={() => fileInputRef.current?.click()}
+                className={`flex cursor-pointer items-center gap-1.5 rounded-xl bg-source-image-solid px-4 py-2.5 text-sm font-extrabold text-white focus-visible:outline-none ${STRETCHED_HIT_AREA}`}
+              >
+                {t('addRecipe.chooseFile')}
+              </button>
+              <button
+                type="button"
+                onClick={() => cameraInputRef.current?.click()}
+                className={`${ABOVE_HIT_AREA} flex items-center gap-1.5 rounded-xl border-[1.5px] border-source-image-border-strong bg-surface-raised px-4 py-2.5 text-sm font-extrabold text-source-image-hint cursor-pointer transition-colors motion-reduce:transition-none hover:bg-source-image-surface-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-source-image-solid`}
               >
                 {t('addRecipe.takePhoto')}
               </button>
@@ -117,6 +142,7 @@ const ImportPhotoPanel = ({
           <div className="flex flex-col gap-2.5 sm:hidden">
             <button
               type="button"
+              data-refocus=""
               onClick={() => cameraInputRef.current?.click()}
               className="flex h-[150px] flex-col items-center justify-center gap-2.5 rounded-popup bg-source-image-solid text-lg font-extrabold text-white cursor-pointer transition-[filter] motion-reduce:transition-none hover:brightness-110 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-source-image-solid"
             >

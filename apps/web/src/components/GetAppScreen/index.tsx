@@ -164,6 +164,7 @@ const GetAppScreen = () => {
             </span>
             <span className="text-base font-bold">App Store</span>
           </span>
+          <span className="sr-only">({t('a11y.opensInNewTab')})</span>
         </a>
         <button
           type="button"

@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useId,
   useRef,
   useState,
   type FocusEventHandler,
@@ -15,7 +16,9 @@ import { isAllergenUnchecked } from '@carrot/shared/utils/allergenKeys'
 import { normalizeAllergenKey } from '../../pages/SettingsPage/helpers'
 import { proxyUrl } from '../../utils/imageUtils'
 import NetworkImage from '../NetworkImage'
-import { getRecipeAllergens } from './helpers'
+import NewTabNotice from '../NewTabNotice'
+import { getRecipeAllergens, scrollBehavior } from './helpers'
+import RecipeHeading from './RecipeHeading'
 import PopupNotes from './PopupNotes'
 import PopupSourceNotes from './PopupSourceNotes'
 import {
@@ -127,6 +130,7 @@ const RecipeViewLayout = ({
   onOpenRecipe,
 }: RecipeViewLayoutProps) => {
   const { t } = useTranslation()
+  const newTabNoticeId = useId()
   const desktop = useIsDesktop()
   const railRef = useRef<HTMLElement>(null)
   const photoRef = useRef<HTMLDivElement>(null)
@@ -222,25 +226,31 @@ const RecipeViewLayout = ({
           ))}
           {allergens.map((allergen) => (
             <Chip key={allergen} tone="allergen">
-              ⚠{' '}
+              <span aria-hidden="true">⚠</span>{' '}
               {t(`allergens.${normalizeAllergenKey(allergen)}`, {
                 defaultValue: allergen,
               })}
             </Chip>
           ))}
         </div>
-        {recipe.source_url ? (
-          <a
-            href={recipe.source_url}
-            target="_blank"
-            rel="noopener noreferrer"
-            className={`${titleClass} hover:text-action-ink`}
-          >
-            {recipe.title}
-          </a>
-        ) : (
-          <h2 className={titleClass}>{recipe.title}</h2>
-        )}
+        <div className={titleClass}>
+          <RecipeHeading>
+            {recipe.source_url ? (
+              <a
+                href={recipe.source_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-describedby={newTabNoticeId}
+                className="hover:text-action-ink"
+              >
+                {recipe.title}
+              </a>
+            ) : (
+              recipe.title
+            )}
+          </RecipeHeading>
+          {recipe.source_url && <NewTabNotice id={newTabNoticeId} />}
+        </div>
         {(recipe.creator_handle || recipe.added_by) && (
           <p className="text-[13px] font-semibold text-ink-tertiary">
             {[
@@ -311,19 +321,17 @@ const RecipeViewLayout = ({
             thumbnailUrl={recipe.thumbnail_url}
             visible={photoHidden}
             onBackToTop={() =>
-              railRef.current?.scrollTo({ top: 0, behavior: 'smooth' })
+              railRef.current?.scrollTo({ top: 0, behavior: scrollBehavior() })
             }
           />
           <div
             ref={photoRef}
             className="mx-3 mt-3 h-[200px] shrink-0 overflow-hidden rounded-[14px] bg-control"
-            role="img"
-            aria-label={recipe.title}
           >
             {thumbnail && (
               <NetworkImage
                 src={thumbnail}
-                alt={recipe.title}
+                alt=""
                 className="h-full w-full object-cover"
               />
             )}
@@ -337,9 +345,9 @@ const RecipeViewLayout = ({
         </aside>
         <div className="flex min-h-0 flex-col">
           <header className="flex items-center gap-4 border-b border-line px-7 py-5">
-            <div className="flex-1 text-lg font-extrabold">
+            <h2 className="flex-1 text-lg font-extrabold">
               {t('recipes.recipeHeading')}
-            </div>
+            </h2>
             <button
               type="button"
               onClick={onOpenCookMode}
@@ -385,7 +393,7 @@ const RecipeViewLayout = ({
           {thumbnail && (
             <NetworkImage
               src={thumbnail}
-              alt={recipe.title}
+              alt=""
               className="h-full w-full object-cover"
             />
           )}

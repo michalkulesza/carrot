@@ -35,9 +35,6 @@ const RecipeActionRow = ({
 }: RecipeActionRowProps) => {
   const { t } = useTranslation()
 
-  const favouriteAriaLabel = isFavourite
-    ? t('recipes.removeFromFavourites')
-    : t('recipes.addToFavourites')
   const favouriteColor = isFavourite ? 'text-action' : 'text-ink-body'
   const favouriteFill = isFavourite ? 'var(--color-action)' : 'none'
   const unitsLabel = t(
@@ -52,7 +49,7 @@ const RecipeActionRow = ({
       <RecipeActionButton
         icon={<StarIcon size={17} fill={favouriteFill} />}
         label={t('recipes.favouriteShort')}
-        ariaLabel={favouriteAriaLabel}
+        pressed={isFavourite}
         onClick={onToggleFavourite}
         colorClassName={favouriteColor}
         desktop={desktop}
@@ -60,14 +57,13 @@ const RecipeActionRow = ({
       <RecipeActionButton
         icon={<ShareIcon />}
         label={t('publicShare.share')}
-        ariaLabel={t('publicShare.open')}
         onClick={onShare}
         desktop={desktop}
       />
       <RecipeActionButton
         icon={<PlanIcon />}
         label={t('recipes.planShort')}
-        ariaLabel={t('mealPlan.addToMealPlan')}
+        ariaLabel={`${t('recipes.planShort')}: ${t('mealPlan.addToMealPlan')}`}
         onClick={onOpenMealPlan}
         desktop={desktop}
       />
@@ -75,7 +71,6 @@ const RecipeActionRow = ({
         <RecipeActionButton
           icon={<UnitsIcon />}
           label={unitsLabel}
-          ariaLabel={unitsLabel}
           onClick={onToggleShowOriginal}
           desktop={desktop}
         />
@@ -83,7 +78,6 @@ const RecipeActionRow = ({
       <RecipeActionButton
         icon={<EditIcon />}
         label={t('common.edit')}
-        ariaLabel={t('common.edit')}
         onClick={onEdit}
         pending={editPending}
         desktop={desktop}

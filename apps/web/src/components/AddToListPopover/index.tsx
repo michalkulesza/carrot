@@ -146,8 +146,8 @@ const AddToListPopover = ({
         </p>
       ) : isLoading && !recipe ? (
         <div
+          role="status"
           className="flex flex-col gap-3 px-1 py-3"
-          aria-busy="true"
           aria-label={t('common.loading')}
         >
           {[0, 1, 2, 3].map((index) => (

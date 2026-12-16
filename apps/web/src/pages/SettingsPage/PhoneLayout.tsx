@@ -169,7 +169,10 @@ const PhoneLayout = ({
         </section>
 
         {data.error && (
-          <div className="bg-danger-tint text-danger-ink rounded-lg p-3 text-sm">
+          <div
+            role="alert"
+            className="bg-danger-tint text-danger-ink rounded-lg p-3 text-sm"
+          >
             {data.error}
           </div>
         )}

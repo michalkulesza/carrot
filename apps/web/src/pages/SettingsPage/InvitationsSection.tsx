@@ -44,7 +44,7 @@ const InvitationRow = ({
       <Button
         size="sm"
         variant="secondary"
-        isDisabled={busy}
+        isPending={busy}
         onPress={handleDecline}
         aria-label={`${t('common.decline')}: ${invitation.household_name}`}
       >
@@ -53,7 +53,7 @@ const InvitationRow = ({
       <Button
         size="sm"
         variant="primary"
-        isDisabled={busy}
+        isPending={busy}
         onPress={handleAccept}
         aria-label={`${t('common.accept')}: ${invitation.household_name}`}
       >

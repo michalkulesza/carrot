@@ -45,6 +45,7 @@ const AddBar = ({ onAdd }: AddBarProps) => {
       </svg>
       <input
         type="text"
+        data-shopping-add=""
         value={text}
         onChange={(event) => setText(event.target.value)}
         placeholder={t('shoppingList.addBarHint')}
@@ -59,7 +60,8 @@ const AddBar = ({ onAdd }: AddBarProps) => {
             color: AISLE_STYLES[category].fg,
           }}
         >
-          ✦ {t(`shoppingList.categories.${category}`)}
+          <span aria-hidden="true">✦ </span>
+          {t(`shoppingList.categories.${category}`)}
         </span>
       )}
       <button

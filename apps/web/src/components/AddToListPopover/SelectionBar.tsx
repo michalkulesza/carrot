@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { FOCUS_RING } from '../../utils/focusRing'
 import CheckBox from './CheckBox'
 
 interface SelectionBarProps {
@@ -8,8 +9,7 @@ interface SelectionBarProps {
   onSelectNone: () => void
 }
 
-const LINK =
-  'cursor-pointer rounded text-[13px] font-[650] text-action-ink transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-action motion-reduce:transition-none'
+const LINK = `inline-flex min-h-6 cursor-pointer items-center rounded px-1 text-[13px] font-[650] text-action-ink transition-colors hover:text-ink motion-reduce:transition-none ${FOCUS_RING}`
 
 const SelectionBar = ({
   selected,
@@ -30,9 +30,9 @@ const SelectionBar = ({
         }
         aria-label={t('addToList.selectedCount', { selected, total })}
         onClick={handleToggleAll}
-        className="cursor-pointer rounded-md focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+        className={`cursor-pointer rounded-md ${FOCUS_RING}`}
       >
-        <CheckBox checked={selected > 0} />
+        <CheckBox checked={selected > 0} mixed={selected < total} />
       </button>
       <b className="flex-1 text-sm text-ink">
         {t('addToList.selectedCount', { selected, total })}

@@ -31,10 +31,19 @@ const getTabbables = (container: HTMLElement) =>
 // Safari does not focus a button on click, so activeElement stays on <body>. Remember the last
 // pointer target so focus can still return to the control that opened the layer.
 let lastPointerTarget: Element | null = null
-let trackingPointer = false
+// A child can pull focus into the layer before this hook runs (an autofocused input), so the
+// element that lost focus a moment ago is remembered too.
+const RECENT_BLUR_MS = 1000
+let lastBlurred: { element: Element; at: number } | null = null
 const trackPointer = () => {
-  if (trackingPointer) return
-  trackingPointer = true
+  document.addEventListener(
+    'focusout',
+    (event) => {
+      if (event.target instanceof Element)
+        lastBlurred = { element: event.target, at: performance.now() }
+    },
+    true
+  )
   document.addEventListener(
     'pointerdown',
     (event) => {
@@ -51,6 +60,9 @@ const trackPointer = () => {
     true
   )
 }
+// At module load, so the click that opens the very first layer is already recorded. The guard
+// lets node tests import this file.
+if (typeof document !== 'undefined') trackPointer()
 
 const findOpener = (container: HTMLElement): HTMLElement | null => {
   const active = document.activeElement
@@ -62,8 +74,20 @@ const findOpener = (container: HTMLElement): HTMLElement | null => {
     return active
 
   const clicked = lastPointerTarget?.closest<HTMLElement>(FOCUSABLE) ?? null
+  if (clicked && !container.contains(clicked)) return clicked
 
-  return clicked && !container.contains(clicked) ? clicked : null
+  const blurred = lastBlurred
+  if (
+    blurred &&
+    performance.now() - blurred.at < RECENT_BLUR_MS &&
+    blurred.element instanceof HTMLElement &&
+    blurred.element !== document.body &&
+    blurred.element.isConnected &&
+    !container.contains(blurred.element)
+  )
+    return blurred.element
+
+  return null
 }
 
 const focusIn = (container: HTMLElement) => {
@@ -119,7 +143,6 @@ export const useDialogFocus = (
     const container = ref.current
     if (!isOpen || !container) return
 
-    trackPointer()
     // A previous close (or StrictMode's simulated unmount) leaves the element inert.
     container.inert = false
     const opener = findOpener(container)

@@ -72,7 +72,8 @@ const CompleteProfilePage = () => {
             onChange={(e) => setNickname(e.target.value)}
             autoComplete="nickname"
             placeholder={t('auth.nicknamePlaceholder')}
-            disabled={loading}
+            readOnly={loading}
+            className="read-only:opacity-60"
           >
             <div className="flex items-center gap-2 text-[13px] font-semibold text-ink-tertiary">
               <span

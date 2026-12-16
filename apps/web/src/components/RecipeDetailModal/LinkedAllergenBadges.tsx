@@ -29,6 +29,8 @@ const LinkedAllergenBadges = ({
       <span
         key={allergen}
         title={`${t('recipes.fromLinkedRecipe')}: ${label}`}
+        role="img"
+        aria-label={`${t('recipes.fromLinkedRecipe')}: ${label}`}
         className={
           pill
             ? 'flex shrink-0 items-center rounded-full bg-note px-2 py-0.5 text-xs font-bold whitespace-nowrap text-allergen-ink'

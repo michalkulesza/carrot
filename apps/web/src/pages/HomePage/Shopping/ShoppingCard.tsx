@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useId, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ShoppingBag } from 'react-feather'
@@ -23,13 +23,14 @@ const ShoppingCard = ({ week, locale }: ShoppingCardProps) => {
   const qc = useQueryClient()
   const { items, isLoading, error } = useShoppingList()
   const { dates, entriesByDate, todayIso } = week
+  const headingId = useId()
 
   const wrap = (body: ReactNode) => (
     <section
-      aria-label={t('nav.shopping')}
+      aria-labelledby={headingId}
       className="flex min-w-0 flex-1 flex-col gap-3"
     >
-      <SectionHeader title={t('nav.shopping')} />
+      <SectionHeader id={headingId} title={t('nav.shopping')} />
       {body}
     </section>
   )
@@ -73,9 +74,9 @@ const ShoppingCard = ({ week, locale }: ShoppingCardProps) => {
           <ShoppingBag size={18} />
         </span>
         <div className="min-w-0 flex-1">
-          <h2 className="truncate text-body font-bold text-ink">
+          <h3 className="truncate text-body font-bold text-ink">
             {t('webHome.shopping.title')}
-          </h2>
+          </h3>
           <p
             className="truncate text-caption-lg text-ink-secondary"
             title={summary}

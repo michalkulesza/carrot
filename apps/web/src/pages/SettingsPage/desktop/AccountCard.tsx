@@ -58,7 +58,10 @@ const AccountCard = () => {
           title={t('auth.email')}
           sub={user?.email}
           trailing={
-            <RowButton onClick={() => setOpenModal('email')}>
+            <RowButton
+              onClick={() => setOpenModal('email')}
+              ariaLabel={`${t('settingsPage.account.change')}: ${t('auth.email')}`}
+            >
               {t('settingsPage.account.change')}
             </RowButton>
           }
@@ -68,7 +71,14 @@ const AccountCard = () => {
           title={t('auth.password')}
           sub={passwordSub}
           trailing={
-            <RowButton onClick={() => setOpenModal('password')}>
+            <RowButton
+              onClick={() => setOpenModal('password')}
+              ariaLabel={`${
+                hasPassword
+                  ? t('settingsPage.account.change')
+                  : t('settingsPage.account.setPassword')
+              }: ${t('auth.password')}`}
+            >
               {hasPassword
                 ? t('settingsPage.account.change')
                 : t('settingsPage.account.setPassword')}
