@@ -85,7 +85,6 @@ export const printMealPlan = (entries: MealPlanEntry[], start: string) => {
   <thead><tr>${headerCells}</tr></thead>
   <tbody>${dataRows}</tbody>
 </table>
-<script>window.onload = () => { window.print(); window.onafterprint = () => window.close(); }</script>
 </body>
 </html>`
 
@@ -93,5 +92,8 @@ export const printMealPlan = (entries: MealPlanEntry[], start: string) => {
   if (win) {
     win.document.write(html)
     win.document.close()
+    // Inline scripts in the written document are blocked by the CSP, so print from here.
+    win.onafterprint = () => win.close()
+    win.addEventListener('load', () => win.print())
   }
 }

@@ -8,6 +8,7 @@ import {
 } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
+import { safeHttpUrl } from '@carrot/shared/utils/safeHttpUrl'
 import { trackAllergenCheckingSeen } from '@carrot/shared/analytics'
 import { taxonomyEntries, taxonomyLabel } from '@carrot/shared/taxonomy'
 import type { RecipeOut, SaveComponent } from '@carrot/shared/types'
@@ -146,6 +147,7 @@ const RecipeViewLayout = ({
     servingScale
   )
   const thumbnail = proxyUrl(recipe.thumbnail_url)
+  const sourceHref = safeHttpUrl(recipe.source_url)
   const hasSteps = components.some((component) => component.steps.length > 0)
   const allAdded =
     items.length > 0 && items.every(({ key }) => sessionAdded.has(key))
@@ -235,9 +237,9 @@ const RecipeViewLayout = ({
         </div>
         <div className={titleClass}>
           <RecipeHeading>
-            {recipe.source_url ? (
+            {sourceHref ? (
               <a
-                href={recipe.source_url}
+                href={sourceHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-describedby={newTabNoticeId}
@@ -249,7 +251,7 @@ const RecipeViewLayout = ({
               recipe.title
             )}
           </RecipeHeading>
-          {recipe.source_url && <NewTabNotice id={newTabNoticeId} />}
+          {sourceHref && <NewTabNotice id={newTabNoticeId} />}
         </div>
         {(recipe.creator_handle || recipe.added_by) && (
           <p className="text-meta font-semibold text-ink-tertiary">

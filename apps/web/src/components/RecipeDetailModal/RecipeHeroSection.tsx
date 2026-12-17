@@ -10,6 +10,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import type { RecipeTaxonomy } from '@carrot/shared/taxonomy'
 import type { RecipeOut } from '@carrot/shared/types'
+import { safeHttpUrl } from '@carrot/shared/utils/safeHttpUrl'
 import { proxyUrl } from '../../utils/imageUtils'
 import NetworkImage from '../NetworkImage'
 import NewTabNotice from '../NewTabNotice'
@@ -66,6 +67,7 @@ const RecipeHeroSection = ({
   const { t } = useTranslation()
   const newTabNoticeId = useId()
   const r = recipe
+  const sourceHref = safeHttpUrl(r.source_url)
   const displayThumb =
     mode === 'editing' ? draft.thumbnail_url : r.thumbnail_url
   const proxied = proxyUrl(displayThumb)
@@ -230,11 +232,11 @@ const RecipeHeroSection = ({
                 className="flex-1 text-title font-bold leading-snug"
                 multiline
               />
-            ) : r.source_url ? (
+            ) : sourceHref ? (
               <>
                 <h1 className="text-title font-bold leading-snug">
                   <a
-                    href={r.source_url}
+                    href={sourceHref}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-describedby={newTabNoticeId}

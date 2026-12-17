@@ -10,6 +10,7 @@ import { useQueryClient as useQC } from '@tanstack/react-query'
 import type { HouseholdOut, InvitationOut } from '@carrot/shared/types'
 import { useHouseholds } from '@carrot/shared/hooks/useHouseholds'
 import { useInvitations } from '@carrot/shared/hooks/useInvitations'
+import { HOUSEHOLD_SCOPED_QUERY_KEYS } from '@carrot/shared/utils/householdScopedQueryKeys'
 import { useAuth } from './AuthContext'
 import { mobileClient } from '../api/client'
 
@@ -52,18 +53,20 @@ export const HouseholdProvider = ({ children }: { children: ReactNode }) => {
     void qc.invalidateQueries({ queryKey: ['invitations'] })
   }, [qc])
 
-  // Invalidate all household-scoped data when the active household changes
+  // Reset all household-scoped data when the active household changes
   const userId = user?.id ?? null
   const prevScope = useRef({ userId, activeHouseholdId })
   useEffect(() => {
     const prev = prevScope.current
     prevScope.current = { userId, activeHouseholdId }
     if (prev.userId !== userId || prev.activeHouseholdId === activeHouseholdId) return
-    void qc.invalidateQueries({ queryKey: ['recipes'] })
-    void qc.invalidateQueries({ queryKey: ['recipes', 'stats'] })
+    // Reset (not just invalidate) so the previous household's data is dropped, in-flight fetches are cancelled
+    // (no stale response from a rapid earlier switch can win) and screens show loading.
+    for (const queryKey of HOUSEHOLD_SCOPED_QUERY_KEYS) {
+      void qc.resetQueries({ queryKey })
+    }
+    // Preferences are per-user: refresh only.
     void qc.invalidateQueries({ queryKey: ['preferences'] })
-    void qc.invalidateQueries({ queryKey: ['mealPlan'] })
-    void qc.invalidateQueries({ queryKey: ['shopping-list'] })
   }, [userId, activeHouseholdId, qc])
 
   const switchHousehold = useCallback(async (id: string | null) => {

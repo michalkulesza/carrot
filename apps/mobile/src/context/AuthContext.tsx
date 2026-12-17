@@ -116,6 +116,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
             setSignupToken(pending.token ?? null)
           }
         }
+      } catch {
+        // Server/network failure: keep the stored token so the next launch can retry.
       } finally {
         setLoading(false)
       }
@@ -267,9 +269,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [clearUserData, finishOnboarding])
 
   const refreshUser = useCallback(async (): Promise<void> => {
-    const me = await mobileClient.getMe()
-    setUser(me)
-    syncAnalyticsUser(me)
+    try {
+      const me = await mobileClient.getMe()
+      setUser(me)
+      syncAnalyticsUser(me)
+    } catch {
+      // Keep the previous user on a transient failure.
+    }
   }, [])
 
   return (

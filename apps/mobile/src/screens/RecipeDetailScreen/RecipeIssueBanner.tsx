@@ -1,6 +1,7 @@
 import { useCallback, useState } from 'react'
 import { Linking, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
+import { safeHttpUrl } from '@carrot/shared/utils/safeHttpUrl'
 import type { RecipeIssueCode } from '@carrot/shared/types'
 import { AppText, Button, Card } from '../../components/ui'
 import { styles } from './styles'
@@ -11,7 +12,8 @@ interface RecipeIssueBannerProps {
   onDismiss: (issueCode: RecipeIssueCode) => Promise<void>
 }
 
-const RecipeIssueBanner = ({ issueCodes, sourceUrl, onDismiss }: RecipeIssueBannerProps) => {
+const RecipeIssueBanner = ({ issueCodes, sourceUrl: rawSourceUrl, onDismiss }: RecipeIssueBannerProps) => {
+  const sourceUrl = safeHttpUrl(rawSourceUrl)
   const { t } = useTranslation()
   const [busyCode, setBusyCode] = useState<RecipeIssueCode | null>(null)
   const [dismissed, setDismissed] = useState<Set<RecipeIssueCode>>(new Set())

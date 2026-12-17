@@ -12,6 +12,7 @@ from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID as PG_UUID
 
 from api.database import Base
+from api.safe_url import HttpUrlStr
 from api.taxonomy import LLMTaxonomy, RecipeTaxonomy
 from api.services.stated_equivalents import valid_equivalent
 from api.services.recipe_payloads import slim_components, slim_nutrition_provenance, slim_total_time_provenance
@@ -495,7 +496,7 @@ class RecipeEnrichment(BaseModel):
 # ── API request / response ────────────────────────────────────────────────────
 
 class ImportRequest(BaseModel):
-    url: str
+    url: HttpUrlStr
 
 
 class ImportMetadata(BaseModel):
@@ -556,7 +557,7 @@ class SaveComponent(BaseModel):
     ingredient_flags: list[AllergenFlag] | None = None
     step_ingredient_line: list[int | None] | None = None
     step_ingredient_component: list[int | None] | None = None
-    ingredient_links: list[str | None] = []
+    ingredient_links: list[HttpUrlStr | None] = []
     linked_recipe_ids: list[str | None] = []
     ingredient_link_kinds: list[str | None] = []
     ingredient_evidence: list[dict[str, Any]] = []
@@ -590,7 +591,7 @@ class RecipeSaveRequest(BaseModel):
     carbs_per_serving: int | None = None
     thumbnail_url: str | None = None
     creator_handle: str | None = None
-    source_url: str | None = None
+    source_url: HttpUrlStr | None = None
     overview: str | None = None
     notes: str | None = None
     components: list[SaveComponent]
@@ -684,7 +685,7 @@ class RelatedRecipeRequest(BaseModel):
 
 
 class LinkedRecipeImportRequest(BaseModel):
-    url: str = Field(max_length=2048)
+    url: HttpUrlStr
 
 
 class LinkedRecipeImportOut(BaseModel):

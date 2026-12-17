@@ -11,6 +11,7 @@
     "invite": "Zaproś",
     "ok": "OK",
     "loading": "Ładuję…",
+    "serverUnreachable": "Nie można połączyć się z serwerem",
     "step": "Krok",
     "pause": "Pauza",
     "resume": "Wznów",

@@ -16,11 +16,13 @@ export default defineConfig(({ mode }) => {
     authToken: env.SENTRY_AUTH_TOKEN,
     release: { name: env.SENTRY_RELEASE || undefined },
     telemetry: false,
+    sourcemaps: { filesToDeleteAfterUpload: ['./dist/**/*.map'] },
   });
 
   return {
     build: {
-      sourcemap: true,
+      // 'hidden' emits maps for the Sentry upload without a public sourceMappingURL.
+      sourcemap: 'hidden',
     },
     plugins: [themeBootPlugin(), tailwindcss(), react(), sentryPlugin],
     server: {

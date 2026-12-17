@@ -1,6 +1,7 @@
 import { memo, useCallback } from 'react'
 import { Linking, Pressable, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
+import { safeHttpUrl } from '@carrot/shared/utils/safeHttpUrl'
 import type { RecipeOut } from '@carrot/shared/types'
 import { IconButton } from '../../components/ui'
 import Byline from './Byline'
@@ -15,7 +16,8 @@ interface TitleBlockProps {
 const TitleBlock = ({ recipe, onToggleFavourite, onDeleteRecipe }: TitleBlockProps) => {
   const { t } = useTranslation()
 
-  const { title, source_url: sourceUrl, is_favourite: favourite } = recipe
+  const { title, is_favourite: favourite } = recipe
+  const sourceUrl = safeHttpUrl(recipe.source_url)
 
   const favouriteLabel = favourite ? t('recipes.removeFromFavourites') : t('recipes.addToFavourites')
 

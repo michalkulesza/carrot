@@ -10,25 +10,25 @@ Paths: `W` = `apps/web/src`, `S` = `packages/shared/src`.
 
 ## 1. Fix first (real risk, small fixes)
 
-- [ ] **Unsafe URL schemes stored and opened (verified).** `source_url` and `ingredient_links` are plain `str` with no scheme check (`services/api/src/api/models.py:416, 559, 593`; `ImportRequest.url` at ~498). Sinks: `W/components/RecipeDetailModal/UnresolvedLinkMenu.tsx:48` (`window.open(url)`, **not** protected by React), plus `href` in `LinkedRecipeLink.tsx:52`, `RecipeHeroSection.tsx:232`, `RecipeViewLayout.tsx:234`, `RecipeIssueBanner.tsx:77` (React 19 blocks `javascript:` in `href`, but don't rely on it). Reaches signed-out visitors via public share pages.
+- [x] **Unsafe URL schemes stored and opened (verified).** `source_url` and `ingredient_links` are plain `str` with no scheme check (`services/api/src/api/models.py:416, 559, 593`; `ImportRequest.url` at ~498). Sinks: `W/components/RecipeDetailModal/UnresolvedLinkMenu.tsx:48` (`window.open(url)`, **not** protected by React), plus `href` in `LinkedRecipeLink.tsx:52`, `RecipeHeroSection.tsx:232`, `RecipeViewLayout.tsx:234`, `RecipeIssueBanner.tsx:77` (React 19 blocks `javascript:` in `href`, but don't rely on it). Reaches signed-out visitors via public share pages.
   - Fix: pydantic validator allowing only `http`/`https` (+ length cap) on all URL fields; shared `safeHttpUrl(u): string | null` in `S` (reuse parsing in `S/utils/importSource.ts:16`) applied at every sink, falling back to plain text.
-- [ ] **Public source maps (verified).** `apps/web/vite.config.ts:23` `sourcemap: true`; `.map` (~9.9 MB) ships in the nginx image.
+- [x] **Public source maps (verified).** `apps/web/vite.config.ts:23` `sourcemap: true`; `.map` (~9.9 MB) ships in the nginx image.
   - Fix: `sourcemap: 'hidden'` + `sentryVitePlugin({ sourcemaps: { filesToDeleteAfterUpload: ['./dist/**/*.map'] } })`. Sentry symbolication is unaffected (matches by debug ID). After the first deploy, open one Sentry error and confirm it shows original source; if the CI token is wrong there is no public-map fallback any more.
-- [ ] **No security headers (verified: none in `apps/web/nginx.conf`, no `header` lines in prod Caddyfile).**
+- [x] **No security headers (verified: none in `apps/web/nginx.conf`, no `header` lines in prod Caddyfile).**
   - Fix in nginx (`add_header ... always`; repeat in locations that declare their own headers, or use an include): `X-Content-Type-Options nosniff`, `Referrer-Policy strict-origin-when-cross-origin`, `Permissions-Policy "camera=(), microphone=(), geolocation=()"`, `X-Frame-Options DENY`, `server_tokens off`.
   - CSP with `frame-ancestors 'none'`, `script-src 'self' https://accounts.google.com`, `connect-src` for Sentry + Mixpanel EU + R2, `img-src` for R2. Roll out as `Content-Security-Policy-Report-Only` first (HeroUI / framer-motion / Sentry feedback inject inline styles).
   - HSTS in Caddy: `header Strict-Transport-Security "max-age=31536000; includeSubDomains"`.
-- [ ] **Placeholder AdSense script on every page (verified).** `apps/web/index.html:16` loads `adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX` before consent; `W/components/AdUnit.tsx` is never imported.
+- [x] **Placeholder AdSense script on every page (verified).** `apps/web/index.html:16` loads `adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX` before consent; `W/components/AdUnit.tsx` is never imported.
   - Fix: delete the script tag and `AdUnit.tsx`.
-- [ ] **App stuck on spinner if startup `getMe` fails (verified).** `W/context/AuthContext.tsx:109` — `getMe().then(...)` has no catch; network error leaves `loading` true forever.
+- [x] **App stuck on spinner if startup `getMe` fails (verified).** `W/context/AuthContext.tsx:109` — `getMe().then(...)` has no catch; network error leaves `loading` true forever.
   - Fix: try/catch/finally so `setLoading(false)` always runs; on network error show a retry state, not a login redirect.
-- [ ] **Previous household's data shown after switching (verified).** `W/components/AppShell/index.tsx:57-65` uses `invalidateQueries`, so old recipes / meal plan / shopping list stay visible and editable while refetching.
+- [x] **Previous household's data shown after switching (verified).** `W/components/AppShell/index.tsx:57-65` uses `invalidateQueries`, so old recipes / meal plan / shopping list stay visible and editable while refetching.
   - Fix: `resetQueries`/`removeQueries` for those keys on switch, or include `activeHouseholdId` in the query keys. (Drop the redundant `['recipes','stats']` invalidation.)
-- [ ] **Logout leaves user data in localStorage (verified).** `W/context/AuthContext.tsx:228` — `pk-timers`, `wakelock-timers`, `cook-mode-ingredient-rail`, `carrot.recipes.view`, `shopping.collapsedAisles` survive logout; next user on a shared browser sees previous user's timers (recipe titles, step text) and notifications may fire.
+- [x] **Logout leaves user data in localStorage (verified).** `W/context/AuthContext.tsx:228` — `pk-timers`, `wakelock-timers`, `cook-mode-ingredient-rail`, `carrot.recipes.view`, `shopping.collapsedAisles` survive logout; next user on a shared browser sees previous user's timers (recipe titles, step text) and notifications may fire.
   - Fix: clear user-data keys in `logout` and `handleUnauthorized`, or key them by `user.id`.
-- [ ] **Pending-signup token in localStorage.** `W/context/AuthContext.tsx:48-50, 162, 191` stores `{email, token}` indefinitely; the token is a bearer for `completeSignup`.
+- [x] **Pending-signup token in localStorage.** `W/context/AuthContext.tsx:48-50, 162, 191` stores `{email, token}` indefinitely; the token is a bearer for `completeSignup`.
   - Fix: `sessionStorage` with an expiry, or keep the token in memory only and re-verify after reload.
-- [ ] **Allergen change lost if you leave within 500 ms (verified).** `W/pages/SettingsPage/useAllergenAutosave.ts:41-65` cleanup clears the timeout without saving. Also: `editRevision !== 0` stops re-syncing from server; rapid saves can land out of order.
+- [x] **Allergen change lost if you leave within 500 ms (verified).** `W/pages/SettingsPage/useAllergenAutosave.ts:41-65` cleanup clears the timeout without saving. Also: `editRevision !== 0` stops re-syncing from server; rapid saves can land out of order.
   - Fix: flush pending save in cleanup when dirty; serialize saves (mutation + `onSettled` invalidation).
 
 ---

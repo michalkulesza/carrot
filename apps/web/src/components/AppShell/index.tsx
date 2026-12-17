@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
+import { HOUSEHOLD_SCOPED_QUERY_KEYS } from '@carrot/shared/utils/householdScopedQueryKeys'
+import { safeHttpUrl } from '@carrot/shared/utils/safeHttpUrl'
 import { useRecipes, useRecipeStats } from '@carrot/shared/hooks/useRecipes'
 import { useHouseholds } from '@carrot/shared/hooks/useHouseholds'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
@@ -54,17 +56,17 @@ const AppShell = () => {
   useEffect(() => {
     if (prevHouseholdId.current === user?.active_household_id) return
     prevHouseholdId.current = user?.active_household_id
-    void qc.invalidateQueries({ queryKey: ['recipes'] })
-    void qc.invalidateQueries({ queryKey: ['recipes', 'stats'] })
+    // Reset (not just invalidate) so the previous household's data is dropped and the UI shows loading.
+    for (const queryKey of HOUSEHOLD_SCOPED_QUERY_KEYS) {
+      void qc.resetQueries({ queryKey })
+    }
     void qc.invalidateQueries({ queryKey: ['preferences'] })
-    void qc.invalidateQueries({ queryKey: ['mealPlan'] })
-    void qc.invalidateQueries({ queryKey: ['shopping-list'] })
   }, [user?.active_household_id, qc])
 
   const handleRecipeUpdated = useCallback(
     (updated: RecipeOut) => {
-      qc.setQueryData<RecipeOut[]>(['recipes'], (old = []) =>
-        old.map((r) => (r.id === updated.id ? updated : r))
+      qc.setQueryData<RecipeOut[]>(['recipes'], (old) =>
+        old?.map((r) => (r.id === updated.id ? updated : r))
       )
       // The open recipe popup reads its own detail query, so update that too.
       qc.setQueriesData<RecipeOut>(
@@ -78,8 +80,8 @@ const AppShell = () => {
 
   const handleRecipeDeleted = useCallback(
     (id: string) => {
-      qc.setQueryData<RecipeOut[]>(['recipes'], (old = []) =>
-        old.filter((r) => r.id !== id)
+      qc.setQueryData<RecipeOut[]>(['recipes'], (old) =>
+        old?.filter((r) => r.id !== id)
       )
       void qc.invalidateQueries({ queryKey: ['recipes', 'stats'] })
     },
@@ -106,7 +108,8 @@ const AppShell = () => {
   const openTextImport = useCallback(
     (sourceUrl: string | null) => {
       navigate('/recipe/new?mode=text')
-      if (sourceUrl) window.open(sourceUrl, '_blank', 'noopener,noreferrer')
+      const safeUrl = safeHttpUrl(sourceUrl)
+      if (safeUrl) window.open(safeUrl, '_blank', 'noopener,noreferrer')
     },
     [navigate]
   )

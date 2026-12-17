@@ -237,7 +237,9 @@ export const createAuthApi = (
 
   const getMe = async (): Promise<AuthUser | null> => {
     const res = await apiFetch("/api/users/me");
-    if (!res.ok) return null;
+    // Only a 401 means "not signed in"; a 5xx (deploy restart, gateway error) must not log the user out.
+    if (res.status === 401) return null;
+    await throwOnError(res, "Failed to load current user");
     return res.json() as Promise<AuthUser>;
   };
 

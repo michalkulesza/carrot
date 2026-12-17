@@ -22,6 +22,12 @@ import {
   type AuthUser,
 } from '../api/auth'
 import { setUnauthorizedHandler } from '../api/client'
+import { clearUserStorage } from '../utils/userStorage'
+import {
+  clearPendingSignupStorage,
+  loadPendingSignup,
+  savePendingSignup,
+} from '../utils/pendingSignup'
 
 const syncSentryUser = (u: AuthUser | null) => {
   Sentry.setUser(u ? { id: u.id, email: u.email } : null)
@@ -38,13 +44,6 @@ const syncAnalyticsUser = (u: AuthUser | null) => {
   })
 }
 
-const PENDING_SIGNUP_KEY = 'pk_pending_signup'
-
-interface PendingSignup {
-  email: string
-  token: string | null
-}
-
 const CLEARING_VERIFY_ERRORS = [
   'SIGNUP_CODE_EXPIRED',
   'SIGNUP_CODE_TOO_MANY_ATTEMPTS',
@@ -53,6 +52,8 @@ const CLEARING_VERIFY_ERRORS = [
 interface AuthContextValue {
   user: AuthUser | null
   loading: boolean
+  loadError: boolean
+  retryLoad: () => void
   signupEmail: string | null
   signupToken: string | null
   signupCodePending: boolean
@@ -71,26 +72,21 @@ interface AuthContextValue {
 
 const AuthContext = createContext<AuthContextValue | null>(null)
 
-const loadPendingSignup = (): PendingSignup | null => {
-  const raw = localStorage.getItem(PENDING_SIGNUP_KEY)
-  if (!raw) return null
-  try {
-    return JSON.parse(raw) as PendingSignup
-  } catch {
-    return null
-  }
-}
-
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<AuthUser | null>(null)
   const [loading, setLoading] = useState(true)
+  const [loadError, setLoadError] = useState(false)
+  const [loadAttempt, setLoadAttempt] = useState(0)
   const [signupEmail, setSignupEmail] = useState<string | null>(null)
   const [signupToken, setSignupToken] = useState<string | null>(null)
   const [signupCodePending, setSignupCodePending] = useState(false)
   const queryClient = useQueryClient()
 
   // Query keys aren't scoped by user, so the next account would see this one's cached data.
-  const clearUserData = useCallback(() => queryClient.clear(), [queryClient])
+  const clearUserData = useCallback(() => {
+    queryClient.clear()
+    clearUserStorage()
+  }, [queryClient])
 
   useEffect(() => {
     const handleUnauthorized = () => {
@@ -106,27 +102,52 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [clearUserData])
 
   useEffect(() => {
-    getMe().then((u) => {
-      setUser(u)
-      syncSentryUser(u)
-      syncAnalyticsUser(u)
+    let cancelled = false
+    const load = async () => {
+      try {
+        const u = await getMe()
+        if (cancelled) return
+        setUser(u)
+        syncSentryUser(u)
+        syncAnalyticsUser(u)
 
-      if (!u) {
-        const pending = loadPendingSignup()
-        if (pending) {
-          setSignupEmail(pending.email)
-          setSignupToken(pending.token ?? null)
+        if (!u) {
+          const pending = loadPendingSignup()
+          if (pending) {
+            setSignupEmail(pending.email)
+            setSignupToken(pending.token)
+          }
         }
+        setLoadError(false)
+      } catch {
+        // Network/server failure is not "signed out": offer a retry instead of redirecting to login.
+        if (!cancelled) setLoadError(true)
+      } finally {
+        if (!cancelled) setLoading(false)
       }
-      setLoading(false)
-    })
+    }
+    void load()
+
+    return () => {
+      cancelled = true
+    }
+  }, [loadAttempt])
+
+  const retryLoad = useCallback(() => {
+    setLoadError(false)
+    setLoading(true)
+    setLoadAttempt((n) => n + 1)
   }, [])
 
   const refreshUser = useCallback(async () => {
-    const u = await getMe()
-    setUser(u)
-    syncSentryUser(u)
-    syncAnalyticsUser(u)
+    try {
+      const u = await getMe()
+      setUser(u)
+      syncSentryUser(u)
+      syncAnalyticsUser(u)
+    } catch {
+      // Keep the previous user on a transient failure; a real 401 is handled by the unauthorized handler.
+    }
   }, [])
 
   const login = useCallback(async (email: string, password: string) => {
@@ -158,8 +179,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setSignupEmail(email)
       setSignupToken(null)
       setSignupCodePending(codePending)
-      const pending: PendingSignup = { email, token: null }
-      localStorage.setItem(PENDING_SIGNUP_KEY, JSON.stringify(pending))
+      savePendingSignup({ email, token: null })
 
       return { codePending }
     },
@@ -172,7 +192,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
       if (result.status === 'signed_in') {
         // The email already had an account: the response set the auth cookie.
-        localStorage.removeItem(PENDING_SIGNUP_KEY)
+        clearPendingSignupStorage()
         const u = await getMe()
         setUser(u)
         syncSentryUser(u)
@@ -187,14 +207,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setSignupEmail(email)
       setSignupToken(result.token)
       setSignupCodePending(false)
-      const pending: PendingSignup = { email, token: result.token }
-      localStorage.setItem(PENDING_SIGNUP_KEY, JSON.stringify(pending))
+      savePendingSignup({ email, token: result.token })
 
       return 'signup_required'
     } catch (err) {
       const message = err instanceof Error ? err.message : ''
       if (CLEARING_VERIFY_ERRORS.includes(message)) {
-        localStorage.removeItem(PENDING_SIGNUP_KEY)
+        clearPendingSignupStorage()
       }
       throw err
     }
@@ -204,7 +223,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     async (nickname?: string) => {
       if (!signupToken) throw new Error('No pending signup')
       await apiCompleteSignup(signupToken, undefined, nickname)
-      localStorage.removeItem(PENDING_SIGNUP_KEY)
+      clearPendingSignupStorage()
       setSignupEmail(null)
       setSignupToken(null)
       setSignupCodePending(false)
@@ -222,7 +241,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setSignupEmail(null)
     setSignupToken(null)
     setSignupCodePending(false)
-    localStorage.removeItem(PENDING_SIGNUP_KEY)
+    clearPendingSignupStorage()
   }, [])
 
   const logout = useCallback(async () => {
@@ -237,6 +256,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     () => ({
       user,
       loading,
+      loadError,
+      retryLoad,
       signupEmail,
       signupToken,
       signupCodePending,
@@ -252,6 +273,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     [
       user,
       loading,
+      loadError,
+      retryLoad,
       signupEmail,
       signupToken,
       signupCodePending,

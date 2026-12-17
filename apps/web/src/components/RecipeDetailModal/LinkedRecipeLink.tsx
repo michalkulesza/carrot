@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { IngredientLinkKind } from '@carrot/shared/types'
+import { safeHttpUrl } from '@carrot/shared/utils/safeHttpUrl'
 import UnresolvedLinkMenu from './UnresolvedLinkMenu'
 
 interface LinkedRecipeLinkProps {
@@ -37,10 +38,13 @@ const LinkedRecipeLink = ({
       </button>
     )
 
+  const safeUrl = safeHttpUrl(url)
+  if (!safeUrl) return <span className={className}>{children}</span>
+
   if (parentRecipeId && !isExternal)
     return (
       <UnresolvedLinkMenu
-        url={url}
+        url={safeUrl}
         parentRecipeId={parentRecipeId}
         onOpenRecipe={onOpenRecipe}
         className={className}
@@ -51,7 +55,7 @@ const LinkedRecipeLink = ({
 
   return (
     <a
-      href={url}
+      href={safeUrl}
       target="_blank"
       rel="noopener noreferrer"
       className={className}

@@ -16,6 +16,7 @@ import {
   type DurationMatch,
 } from '@carrot/shared/utils/timerUtils'
 import i18n from '../i18n'
+import { USER_DATA_CLEARED_EVENT } from '../utils/userStorage'
 
 export {
   formatCountdown,
@@ -421,6 +422,20 @@ export const TimerProvider = ({ children }: { children: ReactNode }) => {
     setResumeInfo(null)
     setExpiredQueue([])
   }, [])
+
+  // Logout / 401: drop in-memory timers so no notification fires for the previous user.
+  useEffect(() => {
+    const reset = () => {
+      timers.forEach((_, id) => closeNotif(`timer-${id}`))
+      setTimers(new Map())
+      setResumeInfo(null)
+      setExpiredQueue([])
+      setWakeLockTimersEnabledState(true)
+    }
+    window.addEventListener(USER_DATA_CLEARED_EVENT, reset)
+
+    return () => window.removeEventListener(USER_DATA_CLEARED_EVENT, reset)
+  }, [timers])
 
   const dismissExpired = useCallback(() => {
     setExpiredQueue([])
