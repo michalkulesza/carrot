@@ -12,7 +12,6 @@ import OrDivider from '../components/Auth/OrDivider'
 import GoogleSection from '../components/Auth/GoogleSection'
 import AuthSwitchPrompt from '../components/Auth/AuthSwitchPrompt'
 
-const ACCOUNT_EXISTS = 'ACCOUNT_EXISTS'
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 const RegisterPage = () => {
@@ -48,14 +47,7 @@ const RegisterPage = () => {
 
           return
         }
-        const fallbackMessage =
-          err instanceof Error ? err.message : t('auth.registrationError')
-        if (fallbackMessage === ACCOUNT_EXISTS) {
-          setEmailError(t('auth.accountExistsError'))
-
-          return
-        }
-        setError(fallbackMessage || t('auth.registrationError'))
+        setError(t('auth.registrationError'))
       } finally {
         setLoading(false)
         requestInProgressRef.current = false

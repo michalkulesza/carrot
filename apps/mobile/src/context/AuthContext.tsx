@@ -6,7 +6,7 @@ import * as Sentry from '@sentry/react-native'
 import { mobileClient, setToken, setUnauthorizedHandler, updateMyNickname } from '../api/client'
 import { signInWithApple } from '../utils/appleAuth'
 import { revokeGoogleSignin, signInWithGoogle } from '../utils/googleAuth'
-import { analytics } from '@carrot/shared/analytics'
+import { analytics, isAnalyticsConsentGranted, subscribeAnalyticsConsent } from '@carrot/shared/analytics'
 import type { AuthUser } from '@carrot/shared/types'
 import i18n from '../i18n'
 import { clearSharedToken, writeSharedToken } from '../utils/sharedAuthToken'
@@ -73,8 +73,15 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   // Query keys aren't scoped by user, so the next account would see this one's cached (and persisted) data.
   const clearUserData = useCallback(() => queryClient.clear(), [queryClient])
 
+  // Email is PII: it reaches Sentry only with analytics consent (id only otherwise).
   useEffect(() => {
-    Sentry.setUser(user ? { id: user.id, email: user.email } : null)
+    const apply = () => {
+      if (!user) return Sentry.setUser(null)
+      Sentry.setUser(isAnalyticsConsentGranted() ? { id: user.id, email: user.email } : { id: user.id })
+    }
+    apply()
+
+    return subscribeAnalyticsConsent(apply)
   }, [user])
 
   useEffect(() => {

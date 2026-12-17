@@ -28,6 +28,7 @@ const sentryOptions: Sentry.BrowserOptions = {
       autoInject: false,
       showName: false,
       showEmail: false,
+      // Reads the Sentry user at open time; AuthContext only sets `email` there with analytics consent.
       useSentryUser: { email: 'email' },
       enableScreenshot: true,
       colorScheme: 'system',

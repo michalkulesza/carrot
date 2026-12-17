@@ -59,11 +59,7 @@ const LoginPage = () => {
     } catch (err) {
       const rateLimit = getRateLimitMessage(err)
       setError(
-        rateLimit
-          ? t(rateLimit.key, rateLimit.params)
-          : err instanceof Error && err.message
-            ? err.message
-            : t('auth.loginFailed')
+        rateLimit ? t(rateLimit.key, rateLimit.params) : t('auth.genericError')
       )
     } finally {
       setLoading(false)
@@ -104,14 +100,17 @@ const LoginPage = () => {
 
           return
         }
-        const fallbackMessage =
-          err instanceof Error ? err.message : t('auth.loginFailed')
-        if (fallbackMessage === 'LOGIN_USER_NOT_VERIFIED') {
+        const code = err instanceof Error ? err.message : ''
+        if (code === 'LOGIN_USER_NOT_VERIFIED') {
           setEmailError(t('auth.notVerifiedError'))
 
           return
         }
-        setError(fallbackMessage)
+        setError(
+          code === 'LOGIN_BAD_CREDENTIALS'
+            ? t('auth.invalidCredentials')
+            : t('auth.loginFailed')
+        )
       } finally {
         setLoading(false)
         signInInProgressRef.current = false

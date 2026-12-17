@@ -27,6 +27,10 @@ import { useFocusLibrary } from './useFocusLibrary'
 import type { AddRecipeFocus } from '../../routing/routeState'
 import Modal from '../AnimatedModal'
 import { announce } from '../LiveAnnouncer/announcer'
+import {
+  MAX_PHOTO_UPLOAD_BYTES,
+  preparePhotoForUpload,
+} from '../../utils/uploadValidation'
 
 interface AddRecipeModalProps {
   isOpen: boolean
@@ -172,16 +176,25 @@ const AddRecipeModal = ({
 
   const enqueuePhoto = (file: File) => {
     if (submittingRef.current || creatingRef.current) return
-    const reader = new FileReader()
-    reader.onerror = () => setError(t('importJobs.enqueueFailed'))
-    reader.onload = () => {
-      const dataUrl = reader.result as string
-      void enqueue('image', {
-        image_base64: dataUrl.slice(dataUrl.indexOf(',') + 1),
-        mime_type: file.type || 'image/jpeg',
+    submittingRef.current = true
+    setLoading(true)
+    preparePhotoForUpload(file)
+      .then(({ base64, mimeType }) => {
+        // enqueue() takes the submit lock itself.
+        submittingRef.current = false
+        void enqueue('image', { image_base64: base64, mime_type: mimeType })
       })
-    }
-    reader.readAsDataURL(file)
+      .catch((err: unknown) => {
+        submittingRef.current = false
+        setLoading(false)
+        setError(
+          err instanceof Error && err.message === 'size'
+            ? t('addRecipe.photoTooLarge', {
+                max: MAX_PHOTO_UPLOAD_BYTES / (1024 * 1024),
+              })
+            : t('importJobs.enqueueFailed')
+        )
+      })
   }
 
   const canSubmit = getCanSubmit(importMode, url, pastedText, photo)

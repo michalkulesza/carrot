@@ -10,7 +10,11 @@ import {
 } from 'react'
 import * as Sentry from '@sentry/react'
 import { useQueryClient } from '@tanstack/react-query'
-import { analytics } from '@carrot/shared/analytics'
+import {
+  analytics,
+  isAnalyticsConsentGranted,
+  subscribeAnalyticsConsent,
+} from '@carrot/shared/analytics'
 import i18n from '../i18n'
 import {
   getMe,
@@ -49,8 +53,27 @@ const broadcastAuthChange = (message: AuthBroadcast) => {
   }
 }
 
+let sentryUser: AuthUser | null = null
+
+// Email is PII: it reaches Sentry (and the feedback widget prefill) only with analytics consent.
+const applySentryUser = () => {
+  if (!sentryUser) {
+    Sentry.setUser(null)
+
+    return
+  }
+  Sentry.setUser(
+    isAnalyticsConsentGranted()
+      ? { id: sentryUser.id, email: sentryUser.email }
+      : { id: sentryUser.id }
+  )
+}
+
+subscribeAnalyticsConsent(applySentryUser)
+
 const syncSentryUser = (u: AuthUser | null) => {
-  Sentry.setUser(u ? { id: u.id, email: u.email } : null)
+  sentryUser = u
+  applySentryUser()
 }
 
 const syncAnalyticsUser = (u: AuthUser | null) => {

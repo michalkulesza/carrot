@@ -134,12 +134,12 @@ Paths: `W` = `apps/web/src`, `S` = `packages/shared/src`.
 
 ## 5. Smaller security / privacy items
 
-- [ ] **Email enumeration on register**: `ACCOUNT_EXISTS` shown (`W/pages/RegisterPage.tsx:13, 60-66`). Return the same "check your email" response for both cases (as code login does). Raw server `err.message` rendered in Login/Register (`LoginPage.tsx:45, 66-72`, `RegisterPage.tsx:148`) — map to fixed strings.
-- [ ] **PII to Sentry**: `Sentry.setUser({ id, email })` and `useSentryUser: { email }` (`W/context/AuthContext.tsx:27`, `W/lib/sentry.ts:24-27`), initialized without consent. Send `{ id }` only; decide on consent.
-- [ ] **Google sign-in without nonce** (`W/components/GoogleSignInButton.tsx:63-72`); poll `setTimeout` not cleared.
-- [ ] **Upload validation**: CSV import (`W/pages/SettingsPage/useDataTransfer.ts:30-57`) and photo import (`W/components/AddRecipeModal/ImportPhotoPanel.tsx:22-25, 84-87`, base64 in JSON at `index.tsx:169-181`) — check type and size, downscale photos to ~2000 px.
-- [ ] **nginx container**: runs as root, image not pinned by digest (`apps/web/Dockerfile`). Use `nginx-unprivileged`.
-- [ ] Mixpanel token hardcoded in `.github/workflows/deploy-web.yml:56` — move to `vars.VITE_MIXPANEL_TOKEN` (not a secret; consistency).
+- [x] **Email enumeration on register**: `ACCOUNT_EXISTS` shown (`W/pages/RegisterPage.tsx:13, 60-66`). Return the same "check your email" response for both cases (as code login does). Raw server `err.message` rendered in Login/Register (`LoginPage.tsx:45, 66-72`, `RegisterPage.tsx:148`) — map to fixed strings.
+- [x] **PII to Sentry**: `Sentry.setUser({ id, email })` and `useSentryUser: { email }` (`W/context/AuthContext.tsx:27`, `W/lib/sentry.ts:24-27`), initialized without consent. Send `{ id }` only; decide on consent.
+- [x] **Google sign-in without nonce** (`W/components/GoogleSignInButton.tsx:63-72`); poll `setTimeout` not cleared.
+- [x] **Upload validation**: CSV import (`W/pages/SettingsPage/useDataTransfer.ts:30-57`) and photo import (`W/components/AddRecipeModal/ImportPhotoPanel.tsx:22-25, 84-87`, base64 in JSON at `index.tsx:169-181`) — check type and size, downscale photos to ~2000 px.
+- [x] **nginx container**: runs as root, image not pinned by digest (`apps/web/Dockerfile`). Use `nginx-unprivileged`.
+- [x] Mixpanel token hardcoded in `.github/workflows/deploy-web.yml:56` — move to `vars.VITE_MIXPANEL_TOKEN` (not a secret; consistency).
 
 ---
 

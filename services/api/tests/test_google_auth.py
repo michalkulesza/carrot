@@ -1,3 +1,4 @@
+import json
 from types import SimpleNamespace
 
 import pytest
@@ -5,7 +6,9 @@ from fastapi import HTTPException
 from fastapi_users.authentication import JWTStrategy
 
 from api.config import settings
+from api import google_nonce
 from api.routes import google_auth
+from api.routes import google_nonce as google_nonce_route
 from api.routes.google_auth import GoogleLoginRequest, google_login
 
 
@@ -57,3 +60,89 @@ async def test_empty_or_unknown_aud_rejected(monkeypatch, aud):
         await _login()
 
     assert exc.value.detail == "GOOGLE_TOKEN_INVALID"
+
+
+# --- web nonce -------------------------------------------------------------------------------
+
+
+def _nonce_idinfo(nonce):
+    return {**_idinfo("web-id"), "nonce": nonce}
+
+
+async def _login_with_cookie(cookie):
+    return await google_login(GoogleLoginRequest(id_token="t"), FakeSession(), None, cookie)
+
+
+def _setup_web(monkeypatch, nonce):
+    monkeypatch.setattr(settings, "google_web_client_id", "web-id")
+    _patch(monkeypatch, _nonce_idinfo(nonce))
+
+
+@pytest.mark.asyncio
+async def test_valid_nonce_accepted_and_cookie_cleared(monkeypatch):
+    nonce = google_nonce.new_nonce()
+    _setup_web(monkeypatch, nonce)
+
+    response = await _login_with_cookie(google_nonce.cookie_value(nonce))
+
+    assert response.status_code == 200
+    assert any(google_nonce.COOKIE_NAME in h.decode() and "Max-Age=0" in h.decode() for _, h in response.raw_headers)
+
+
+@pytest.mark.asyncio
+async def test_token_nonce_without_cookie_rejected(monkeypatch):
+    _setup_web(monkeypatch, google_nonce.new_nonce())
+
+    with pytest.raises(HTTPException) as exc:
+        await _login_with_cookie(None)
+
+    assert exc.value.detail == "GOOGLE_TOKEN_INVALID"
+
+
+@pytest.mark.asyncio
+async def test_mismatched_nonce_rejected(monkeypatch):
+    _setup_web(monkeypatch, google_nonce.new_nonce())
+
+    with pytest.raises(HTTPException):
+        await _login_with_cookie(google_nonce.cookie_value(google_nonce.new_nonce()))
+
+
+@pytest.mark.asyncio
+async def test_tampered_or_expired_cookie_rejected(monkeypatch):
+    nonce = google_nonce.new_nonce()
+    _setup_web(monkeypatch, nonce)
+
+    with pytest.raises(HTTPException):
+        await _login_with_cookie(google_nonce.cookie_value(nonce) + "x")
+    with pytest.raises(HTTPException):
+        await _login_with_cookie(google_nonce.cookie_value(nonce, now=0))
+
+
+@pytest.mark.asyncio
+async def test_reused_nonce_rejected(monkeypatch):
+    nonce = google_nonce.new_nonce()
+    _setup_web(monkeypatch, nonce)
+    cookie = google_nonce.cookie_value(nonce)
+
+    assert (await _login_with_cookie(cookie)).status_code == 200
+    with pytest.raises(HTTPException):
+        await _login_with_cookie(cookie)
+
+
+@pytest.mark.asyncio
+async def test_token_without_nonce_still_accepted_for_native(monkeypatch):
+    monkeypatch.setattr(settings, "google_web_client_id", "web-id")
+    _patch(monkeypatch, _idinfo("web-id"))
+
+    assert (await _login_with_cookie(None)).status_code == 200
+
+
+@pytest.mark.asyncio
+async def test_nonce_endpoint_sets_signed_cookie():
+    response = await google_nonce_route.google_nonce()
+
+    body = json.loads(response.body)
+    cookie = next(h.decode() for k, h in response.raw_headers if k == b"set-cookie")
+    value = cookie.split(";")[0].split("=", 1)[1]
+    assert google_nonce.nonce_from_cookie(value) == body["nonce"]
+    assert "HttpOnly" in cookie and "SameSite=lax" in cookie

@@ -18,6 +18,7 @@ declare global {
         id: {
           initialize: (config: {
             client_id: string
+            nonce?: string
             callback: (response: GoogleCredentialResponse) => void
           }) => void
           renderButton: (
@@ -42,6 +43,7 @@ const GoogleSignInButton = ({
   const { i18n } = useTranslation()
   const containerRef = useRef<HTMLDivElement>(null)
   const [ready, setReady] = useState(false)
+  const [nonce, setNonce] = useState<string | null>(null)
 
   // Refs avoid re-running the load-poll/init effects on new callback identities.
   const onCredentialRef = useRef(onCredential)
@@ -107,10 +109,34 @@ const GoogleSignInButton = ({
     []
   )
 
+  // The API issues a one-time nonce (and a signed cookie holding it); Google embeds it in the ID
+  // token and the sign-in endpoint requires the two to match.
   useEffect(() => {
-    if (!ready || !containerRef.current || !window.google) return
+    if (!ready) return
+
+    const controller = new AbortController()
+    fetch('/api/auth/google/nonce', {
+      credentials: 'same-origin',
+      signal: controller.signal,
+    })
+      .then((res) => {
+        if (!res.ok) throw new Error('nonce')
+
+        return res.json() as Promise<{ nonce: string }>
+      })
+      .then(({ nonce }) => setNonce(nonce))
+      .catch(() => {
+        if (!controller.signal.aborted) onErrorRef.current()
+      })
+
+    return () => controller.abort()
+  }, [ready])
+
+  useEffect(() => {
+    if (!nonce || !containerRef.current || !window.google) return
     window.google.accounts.id.initialize({
       client_id: GOOGLE_CLIENT_ID,
+      nonce,
       callback: handleCredentialResponse,
     })
     containerRef.current.innerHTML = ''
@@ -123,7 +149,7 @@ const GoogleSignInButton = ({
       locale: i18n.language,
       text: 'continue_with',
     })
-  }, [ready, i18n.language, handleCredentialResponse])
+  }, [nonce, i18n.language, handleCredentialResponse])
 
   if (!GOOGLE_CLIENT_ID) return null
 

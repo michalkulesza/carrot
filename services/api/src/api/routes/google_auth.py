@@ -1,8 +1,9 @@
 from __future__ import annotations
 
 import secrets
+from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Cookie, Depends, HTTPException
 from fastapi.responses import JSONResponse
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token as google_id_token
@@ -12,6 +13,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.config import settings
 from api.database import get_async_session
+from api.google_nonce import COOKIE_NAME as NONCE_COOKIE_NAME
+from api.google_nonce import clear_nonce_cookie, consume_nonce, nonce_from_cookie
 from api.services.invitations import claim_email_invitations
 from api.users import (
     User,
@@ -35,6 +38,7 @@ async def google_login(
     body: GoogleLoginRequest,
     session: AsyncSession = Depends(get_async_session),
     user_manager: UserManager = Depends(get_user_manager),
+    nonce_cookie: Annotated[str | None, Cookie(alias=NONCE_COOKIE_NAME)] = None,
 ) -> JSONResponse:
     try:
         idinfo = google_id_token.verify_oauth2_token(body.id_token, google_requests.Request())
@@ -58,6 +62,19 @@ async def google_login(
     if not idinfo.get("email_verified"):
         raise HTTPException(status_code=400, detail="GOOGLE_TOKEN_INVALID")
 
+    # Web tokens carry the nonce issued by /google/nonce; native Google SDKs cannot set one, so a
+    # token without a nonce claim is accepted as before. When a claim is present it must match
+    # the signed cookie and can be used only once.
+    token_nonce = idinfo.get("nonce")
+    if token_nonce:
+        cookie_nonce = nonce_from_cookie(nonce_cookie)
+        if (
+            not cookie_nonce
+            or not secrets.compare_digest(str(token_nonce), cookie_nonce)
+            or not consume_nonce(cookie_nonce)
+        ):
+            raise HTTPException(status_code=400, detail="GOOGLE_TOKEN_INVALID")
+
     email = idinfo["email"].lower()
 
     existing_user = await session.execute(select(User).where(User.email == email))
@@ -77,4 +94,7 @@ async def google_login(
         await claim_email_invitations(session, user)
         await session.commit()
 
-    return await issue_auth_response(user, {"is_new_user": is_new_user})
+    response = await issue_auth_response(user, {"is_new_user": is_new_user})
+    if token_nonce:
+        clear_nonce_cookie(response)
+    return response

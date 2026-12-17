@@ -21,6 +21,7 @@ from api.routes.events import router as events_router
 from api.routes.export import router as export_router
 from api.routes.apple_auth import router as apple_auth_router
 from api.routes.google_auth import router as google_auth_router
+from api.routes.google_nonce import router as google_nonce_router
 from api.routes.households import router as households_router
 from api.routes.images import router as images_router
 from api.routes.live_activity import router as live_activity_router
@@ -336,6 +337,7 @@ app.add_middleware(AuthCookieRenewalMiddleware)
 app.include_router(auth_verify_router, prefix="/api/auth", tags=["auth"])
 app.include_router(signup_router, prefix="/api/auth", tags=["auth"])
 app.include_router(google_auth_router, prefix="/api/auth", tags=["auth"])
+app.include_router(google_nonce_router, prefix="/api/auth", tags=["auth"])
 app.include_router(apple_auth_router, prefix="/api/auth", tags=["auth"])
 app.include_router(events_router, prefix="/api")
 app.include_router(export_router, prefix="/api")

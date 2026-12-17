@@ -1,5 +1,10 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { toast } from '@heroui/react'
+import {
+  MAX_PHOTO_INPUT_BYTES,
+  validatePhotoFile,
+} from '../../utils/uploadValidation'
 import { CloseIcon, CameraIcon, UploadIcon } from './Icons'
 import { ABOVE_HIT_AREA, STRETCHED_HIT_AREA } from '../RecipesTable/helpers'
 
@@ -50,7 +55,22 @@ const ImportPhotoPanel = ({
 
   const handleFiles = (files: FileList | null) => {
     const file = files?.[0]
-    if (file) onPhotoChange(file)
+    if (!file) return
+
+    const rejection = validatePhotoFile(file)
+    if (rejection) {
+      toast.danger(
+        rejection === 'type'
+          ? t('addRecipe.photoUnsupported')
+          : t('addRecipe.photoTooLarge', {
+              max: MAX_PHOTO_INPUT_BYTES / (1024 * 1024),
+            }),
+        { timeout: 4000 }
+      )
+
+      return
+    }
+    onPhotoChange(file)
   }
 
   return (
