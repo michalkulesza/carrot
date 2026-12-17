@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react'
+import { useCallback, useEffect, useMemo } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useApiClient } from '@carrot/shared/api/context'
 import type { MealPlanEntry } from '@carrot/shared/types'
@@ -46,5 +46,21 @@ export const useWeekEntries = (start: string) => {
     return merged
   }, [first.entries, last.entries, start, end])
 
-  return { entries, isLoading: first.isLoading || last.isLoading }
+  // A failed load with nothing cached must not look like an empty plan (users would re-add dishes).
+  const loadFailed = Boolean(first.error ?? last.error) && entries.length === 0
+  const retry = useCallback(
+    () =>
+      void queryClient.refetchQueries({
+        queryKey: ['mealPlan'],
+        type: 'active',
+      }),
+    [queryClient]
+  )
+
+  return {
+    entries,
+    isLoading: first.isLoading || last.isLoading,
+    loadFailed,
+    retry,
+  }
 }

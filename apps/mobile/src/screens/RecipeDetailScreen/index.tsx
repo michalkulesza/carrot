@@ -7,7 +7,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useLocalSearchParams, useRouter } from "expo-router";
 import { useApiClient } from "@carrot/shared/api/context";
 import { getConflictInfo } from "@carrot/shared/api/errors";
-import { useRecipes } from "@carrot/shared/hooks/useRecipes";
+import { useDismissRecipeIssue, useRecipes } from "@carrot/shared/hooks/useRecipes";
 import { usePreferences, useRecipeServingPreference } from "@carrot/shared/hooks/usePreferences";
 import type { RecipeIssueCode, RecipeOut } from "@carrot/shared/types";
 import { unionAllergens } from "@carrot/shared/utils/unionAllergens";
@@ -78,7 +78,6 @@ const RecipeDetailScreen = () => {
     refetch,
     error,
     toggleFavourite,
-    dismissIssue,
     remove,
     setHouseholds,
     removeFromHousehold,
@@ -171,6 +170,7 @@ const RecipeDetailScreen = () => {
   const { selectedServings, setServings } = useRecipeServingPreference(
     recipe?.id,
     recipe?.servings ?? null,
+    () => Alert.alert(t('common.somethingWentWrong')),
   );
 
   const handleEditSaveSuccess = useCallback((updated: RecipeOut) => {
@@ -349,7 +349,7 @@ const RecipeDetailScreen = () => {
     [activeHousehold?.allergens, preferences?.personal_allergens],
   );
 
-  const { mutateAsync: dismissIssueAsync } = dismissIssue;
+  const { mutateAsync: dismissIssueAsync } = useDismissRecipeIssue();
   const handleDismissIssue = useCallback(
     (issueCode: RecipeIssueCode) =>
       dismissIssueAsync({ id: recipeId, issueCode }).then(() => undefined),

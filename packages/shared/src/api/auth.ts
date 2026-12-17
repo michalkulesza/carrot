@@ -2,7 +2,7 @@ import type {
   AuthUser,
 } from "../types";
 import type { ApiCore } from "./core";
-import { rateLimitErrorFromResponse } from "./errors";
+import { ApiError, rateLimitErrorFromResponse } from "./errors";
 
 export type VerifyEmailCodeResult =
   | { status: "signed_in"; accessToken: string }
@@ -131,7 +131,7 @@ export const createAuthApi = (
     );
     if (!res.ok) {
       const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
-      throw new Error(parseAuthError(err.detail));
+      throw new ApiError(parseAuthError(err.detail), res.status);
     }
     return res.json() as Promise<{ access_token: string; token_type: string }>;
   };
@@ -151,7 +151,7 @@ export const createAuthApi = (
     );
     if (!res.ok) {
       const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
-      throw new Error(parseAuthError(err.detail));
+      throw new ApiError(parseAuthError(err.detail), res.status);
     }
     return res.json() as Promise<{ access_token: string; token_type: string; is_new_user?: boolean }>;
   };
@@ -174,7 +174,7 @@ export const createAuthApi = (
     );
     if (!res.ok) {
       const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
-      throw new Error(parseAuthError(err.detail));
+      throw new ApiError(parseAuthError(err.detail), res.status);
     }
     return res.json() as Promise<{ access_token: string; token_type: string; is_new_user?: boolean }>;
   };
@@ -195,7 +195,7 @@ export const createAuthApi = (
   const throwCodeFlowError = async (res: Response): Promise<never> => {
     if (res.status === 429) throw rateLimitErrorFromResponse(res);
     const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
-    throw new Error(parseAuthError(err.detail));
+    throw new ApiError(parseAuthError(err.detail), res.status);
   };
 
   const login = async (
@@ -216,7 +216,7 @@ export const createAuthApi = (
     if (res.status === 429) throw rateLimitErrorFromResponse(res);
     if (!res.ok) {
       const data = (await res.json().catch(() => ({}))) as { detail?: unknown };
-      throw new Error(parseAuthError(data.detail));
+      throw new ApiError(parseAuthError(data.detail), res.status);
     }
     const text = await res.text();
     if (!text) return null;

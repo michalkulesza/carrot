@@ -35,6 +35,7 @@
     "changePhoto": "Trocar foto",
     "uploading": "Enviando…",
     "uploadFailed": "Não foi possível enviar a foto. Tente novamente.",
+    "requestTimedOut": "Isto está a demorar demasiado. Verifique a ligação e tente novamente.",
     "photoWrongType": "Use uma imagem JPEG, PNG, WebP ou HEIC.",
     "photoTooLarge": "A foto é demasiado grande (máx. 15 MB).",
     "favouriteFailed": "Não foi possível atualizar o favorito. Tente novamente.",
@@ -48,7 +49,9 @@
     "showMore": "Ver mais",
     "showLess": "Ver menos",
     "or": "ou",
-    "copy": "Copiar"
+    "copy": "Copiar",
+    "backToRecipes": "Voltar às receitas",
+    "stillConnecting": "Ainda a tentar ligar…"
   },
   "cookMode": {
     "start": "Modo de cozinha",
@@ -396,7 +399,9 @@
     },
     "moveToHouseholdMenu": "Mover para uma casa",
     "moveToHeading": "Mover para",
-    "bulkMoveButton": "Mover"
+    "bulkMoveButton": "Mover",
+    "draftRestored": "As alterações não guardadas foram restauradas.",
+    "draftDiscard": "Descartar"
   },
   "quickActions": {
     "shoppingList": "Lista de compras",
@@ -634,7 +639,8 @@
         "listReady": "lista pronta"
       }
     },
-    "googleDisconnectedError": "O login com o Google está desconectado nesta conta. Entre com um código por e-mail e volte a conectar o Google nas Configurações."
+    "googleDisconnectedError": "O login com o Google está desconectado nesta conta. Entre com um código por e-mail e volte a conectar o Google nas Configurações.",
+    "sessionExpired": "A sua sessão expirou — inicie sessão novamente."
   },
   "timers": {
     "timerDone_one": "Timer concluído",
@@ -1021,7 +1027,8 @@
       "loadError": "Não foi possível carregar as suas estatísticas.",
       "retry": "Tentar novamente"
     },
-    "sidePanel": "Detalhes da semana"
+    "sidePanel": "Detalhes da semana",
+    "loadFailed": "Não foi possível carregar o plano de refeições."
   },
   "households": {
     "switchContext": "Trocar de casa",
@@ -1380,7 +1387,9 @@
     "stopTitle": "Parar de partilhar esta receita?",
     "stopBody": "A ligação pública deixa de funcionar de imediato.",
     "stopped": "Partilha terminada.",
-    "stopError": "Não foi possível parar a partilha. Tenta novamente."
+    "stopError": "Não foi possível parar a partilha. Tenta novamente.",
+    "noLongerShared": "Esta receita já não está partilhada.",
+    "loadError": "Não foi possível carregar a receita. Verifique a ligação e tente novamente."
   },
   "invitations": {
     "title": "Convite para entrar na casa {{name}}",
@@ -1935,5 +1944,10 @@
     "dishMenu": {
       "moreFor": "Mais opções para {{title}}"
     }
+  },
+  "notFound": {
+    "title": "Página não encontrada",
+    "body": "Não encontrámos a página que procurava.",
+    "home": "Ir para o início"
   }
 }

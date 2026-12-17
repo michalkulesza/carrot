@@ -35,6 +35,7 @@
     "changePhoto": "Foto ändern",
     "uploading": "Hochladen…",
     "uploadFailed": "Foto konnte nicht hochgeladen werden. Bitte erneut versuchen.",
+    "requestTimedOut": "Das dauert zu lange. Prüfe deine Verbindung und versuche es erneut.",
     "photoWrongType": "Verwende ein JPEG-, PNG-, WebP- oder HEIC-Bild.",
     "photoTooLarge": "Das Foto ist zu groß (max. 15 MB).",
     "favouriteFailed": "Favorit konnte nicht aktualisiert werden. Bitte erneut versuchen.",
@@ -48,7 +49,9 @@
     "showLess": "Weniger anzeigen",
     "remove": "Entfernen",
     "or": "oder",
-    "copy": "Kopieren"
+    "copy": "Kopieren",
+    "backToRecipes": "Zurück zu den Rezepten",
+    "stillConnecting": "Verbindung wird weiter versucht …"
   },
   "cookMode": {
     "start": "Kochmodus",
@@ -393,7 +396,9 @@
     },
     "moveToHouseholdMenu": "In Haushalt verschieben",
     "moveToHeading": "Verschieben nach",
-    "bulkMoveButton": "Verschieben"
+    "bulkMoveButton": "Verschieben",
+    "draftRestored": "Deine nicht gespeicherten Änderungen wurden wiederhergestellt.",
+    "draftDiscard": "Verwerfen"
   },
   "quickActions": {
     "shoppingList": "Einkaufsliste",
@@ -631,7 +636,8 @@
         "listReady": "Liste bereit"
       }
     },
-    "googleDisconnectedError": "Die Google-Anmeldung ist für dieses Konto getrennt. Melde dich mit einem E-Mail-Code an und verbinde Google dann in den Einstellungen erneut."
+    "googleDisconnectedError": "Die Google-Anmeldung ist für dieses Konto getrennt. Melde dich mit einem E-Mail-Code an und verbinde Google dann in den Einstellungen erneut.",
+    "sessionExpired": "Deine Sitzung ist abgelaufen – bitte melde dich erneut an."
   },
   "timers": {
     "startTimer": "Timer starten",
@@ -1018,7 +1024,8 @@
       "loadError": "Statistiken konnten nicht geladen werden.",
       "retry": "Erneut versuchen"
     },
-    "sidePanel": "Wochendetails"
+    "sidePanel": "Wochendetails",
+    "loadFailed": "Der Essensplan konnte nicht geladen werden."
   },
   "households": {
     "switchContext": "Haushalt wechseln",
@@ -1371,7 +1378,9 @@
     "stopTitle": "Teilen dieses Rezepts beenden?",
     "stopBody": "Der öffentliche Link funktioniert sofort nicht mehr.",
     "stopped": "Teilen beendet.",
-    "stopError": "Teilen konnte nicht beendet werden. Bitte versuche es erneut."
+    "stopError": "Teilen konnte nicht beendet werden. Bitte versuche es erneut.",
+    "noLongerShared": "Dieses Rezept wird nicht mehr geteilt.",
+    "loadError": "Das Rezept konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut."
   },
   "invitations": {
     "title": "Einladung zum Haushalt {{name}}",
@@ -1923,5 +1932,10 @@
     "dishMenu": {
       "moreFor": "Weitere Optionen für {{title}}"
     }
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "body": "Die gesuchte Seite wurde nicht gefunden.",
+    "home": "Zur Startseite"
   }
 }

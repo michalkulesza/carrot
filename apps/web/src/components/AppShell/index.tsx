@@ -8,6 +8,7 @@ import { useHouseholds } from '@carrot/shared/hooks/useHouseholds'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
 import { useImportJobs } from '@carrot/shared/hooks/useImportJobs'
 import type { RecipeOut, UserPreferences } from '@carrot/shared/types'
+import { restartLiveEvents } from '../../api/client'
 import i18n from '../../i18n'
 import AnalyticsConsentBanner from '../AnalyticsConsentBanner'
 import RoutedAppShell from './RoutedAppShell'
@@ -66,6 +67,7 @@ const AppShell = () => {
   useEffect(() => {
     if (prevHouseholdId.current === user?.active_household_id) return
     prevHouseholdId.current = user?.active_household_id
+    restartLiveEvents()
     // Reset (not just invalidate) so the previous household's data is dropped and the UI shows loading.
     for (const queryKey of HOUSEHOLD_SCOPED_QUERY_KEYS) {
       void qc.resetQueries({ queryKey })

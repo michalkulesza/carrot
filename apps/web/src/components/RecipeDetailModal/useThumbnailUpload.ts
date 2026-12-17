@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from '@heroui/react'
-import { getRateLimitMessage } from '@carrot/shared/api/errors'
+import { getRateLimitMessage, isTimeoutError } from '@carrot/shared/api/errors'
 import { uploadThumbnail } from '../../api/client'
 
 const MAX_UPLOAD_BYTES = 15 * 1024 * 1024
@@ -55,7 +55,9 @@ export const useThumbnailUpload = (
         toast.danger(
           rateLimit
             ? t(rateLimit.key, rateLimit.params)
-            : t('common.uploadFailed'),
+            : isTimeoutError(err)
+              ? t('common.requestTimedOut')
+              : t('common.uploadFailed'),
           { timeout: 4000 }
         )
       } finally {

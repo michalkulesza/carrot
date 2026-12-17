@@ -1,3 +1,4 @@
+import { createUuid } from '@carrot/shared/utils/randomId'
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from '@heroui/react'
@@ -25,7 +26,7 @@ export const useShoppingBoard = () => {
     items: incompleteItems,
     onAdd: (s) =>
       addItems.mutateAsync([
-        { id: crypto.randomUUID(), text: s.name, category: s.category },
+        { id: createUuid(), text: s.name, category: s.category },
       ]),
   })
 

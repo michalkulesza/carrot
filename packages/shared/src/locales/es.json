@@ -35,6 +35,7 @@
     "changePhoto": "Cambiar foto",
     "uploading": "Subiendo…",
     "uploadFailed": "No se pudo subir la foto. Por favor, inténtalo de nuevo.",
+    "requestTimedOut": "Esto está tardando demasiado. Comprueba tu conexión e inténtalo de nuevo.",
     "photoWrongType": "Usa una imagen JPEG, PNG, WebP o HEIC.",
     "photoTooLarge": "La foto es demasiado grande (máx. 15 MB).",
     "favouriteFailed": "No se pudo actualizar el favorito. Por favor, inténtalo de nuevo.",
@@ -48,7 +49,9 @@
     "showLess": "Mostrar menos",
     "remove": "Eliminar",
     "or": "o",
-    "copy": "Copiar"
+    "copy": "Copiar",
+    "backToRecipes": "Volver a las recetas",
+    "stillConnecting": "Seguimos intentando conectar…"
   },
   "cookMode": {
     "start": "Modo cocina",
@@ -396,7 +399,9 @@
     },
     "moveToHouseholdMenu": "Mover a un hogar",
     "moveToHeading": "Mover a",
-    "bulkMoveButton": "Mover"
+    "bulkMoveButton": "Mover",
+    "draftRestored": "Se han restaurado tus cambios sin guardar.",
+    "draftDiscard": "Descartar"
   },
   "quickActions": {
     "shoppingList": "Lista de la compra",
@@ -634,7 +639,8 @@
         "listReady": "lista preparada"
       }
     },
-    "googleDisconnectedError": "El inicio de sesión con Google está desconectado en esta cuenta. Inicia sesión con un código por correo y vuelve a conectar Google en Ajustes."
+    "googleDisconnectedError": "El inicio de sesión con Google está desconectado en esta cuenta. Inicia sesión con un código por correo y vuelve a conectar Google en Ajustes.",
+    "sessionExpired": "Tu sesión ha caducado — vuelve a iniciar sesión."
   },
   "timers": {
     "startTimer": "Iniciar temporizador",
@@ -1021,7 +1027,8 @@
       "loadError": "No se pudieron cargar tus estadísticas.",
       "retry": "Reintentar"
     },
-    "sidePanel": "Detalles de la semana"
+    "sidePanel": "Detalles de la semana",
+    "loadFailed": "No se pudo cargar tu plan de comidas."
   },
   "households": {
     "switchContext": "Cambiar de hogar",
@@ -1380,7 +1387,9 @@
     "stopTitle": "¿Dejar de compartir esta receta?",
     "stopBody": "El enlace público dejará de funcionar de inmediato.",
     "stopped": "Se dejó de compartir.",
-    "stopError": "No se pudo dejar de compartir. Inténtalo de nuevo."
+    "stopError": "No se pudo dejar de compartir. Inténtalo de nuevo.",
+    "noLongerShared": "Esta receta ya no se comparte.",
+    "loadError": "No se pudo cargar la receta. Comprueba tu conexión e inténtalo de nuevo."
   },
   "invitations": {
     "title": "Invitación para unirte al hogar {{name}}",
@@ -1935,5 +1944,10 @@
     "dishMenu": {
       "moreFor": "Más opciones para {{title}}"
     }
+  },
+  "notFound": {
+    "title": "Página no encontrada",
+    "body": "No hemos encontrado la página que buscabas.",
+    "home": "Ir al inicio"
   }
 }

@@ -2,6 +2,23 @@ import type {
   UserPreferences,
   HouseholdOut,
 } from "../types";
+
+/** The fields PUT /api/preferences accepts (the server ignores everything else, e.g. the per-recipe overrides). */
+export type UserPreferencesUpdate = Partial<
+  Pick<
+    UserPreferences,
+    | "week_start_day"
+    | "auto_substitute"
+    | "personal_allergens"
+    | "language"
+    | "unit_system"
+    | "shopping_categories"
+    | "show_completed_shopping_items"
+    | "analytics_consent"
+    | "ai_consent"
+    | "notify_household_activity"
+  >
+>;
 import type { ApiCore } from "./core";
 
 export const createPreferencesApi = (
@@ -9,19 +26,19 @@ export const createPreferencesApi = (
 ) => {
   const getPreferences = async (): Promise<UserPreferences> => {
     const res = await apiFetch("/api/preferences");
-    if (!res.ok) throw new Error("Failed to load preferences");
+    await throwOnError(res, "Failed to load preferences");
     return res.json() as Promise<UserPreferences>;
   };
 
   const updatePreferences = async (
-    data: Partial<UserPreferences>,
+    data: UserPreferencesUpdate,
   ): Promise<UserPreferences> => {
     const res = await apiFetch("/api/preferences", {
       method: "PUT",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
     });
-    if (!res.ok) throw new Error("Failed to update preferences");
+    await throwOnError(res, "Failed to update preferences");
     return res.json() as Promise<UserPreferences>;
   };
 
@@ -34,7 +51,7 @@ export const createPreferencesApi = (
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ servings }),
     });
-    if (!res.ok) throw new Error("Failed to save recipe serving preference");
+    await throwOnError(res, "Failed to save recipe serving preference");
     return res.json() as Promise<UserPreferences>;
   };
 
@@ -47,7 +64,7 @@ export const createPreferencesApi = (
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ recipe_id: recipeId }),
     });
-    if (!res.ok) throw new Error("Failed to save dish type tile");
+    await throwOnError(res, "Failed to save dish type tile");
     return res.json() as Promise<UserPreferences>;
   };
 

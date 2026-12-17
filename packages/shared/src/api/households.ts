@@ -24,7 +24,7 @@ export const createHouseholdsApi = (
 
   const listHouseholds = async (): Promise<HouseholdOut[]> => {
     const res = await apiFetch("/api/households");
-    if (!res.ok) throw new Error("Failed to load households");
+    await throwOnError(res, "Failed to load households");
     return res.json() as Promise<HouseholdOut[]>;
   };
 
@@ -72,7 +72,7 @@ export const createHouseholdsApi = (
 
   const listMembers = async (householdId: string): Promise<MemberOut[]> => {
     const res = await apiFetch(`/api/households/${householdId}/members`);
-    if (!res.ok) throw new Error("Failed to load members");
+    await throwOnError(res, "Failed to load members");
     return res.json() as Promise<MemberOut[]>;
   };
 
@@ -135,7 +135,7 @@ export const createHouseholdsApi = (
 
   const listInvitations = async (): Promise<InvitationOut[]> => {
     const res = await apiFetch("/api/invitations");
-    if (!res.ok) throw new Error("Failed to load invitations");
+    await throwOnError(res, "Failed to load invitations");
     return res.json() as Promise<InvitationOut[]>;
   };
 
@@ -145,7 +145,7 @@ export const createHouseholdsApi = (
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ token }),
     });
-    if (!res.ok) throw new Error("Failed to load invitations");
+    await throwOnError(res, "Failed to load invitations");
     return res.json() as Promise<InvitationOut[]>;
   };
 
@@ -153,14 +153,14 @@ export const createHouseholdsApi = (
     const res = await apiFetch(`/api/invitations/${id}/accept`, {
       method: "POST",
     });
-    if (!res.ok) throw new Error("Failed to accept invitation");
+    await throwOnError(res, "Failed to accept invitation");
   };
 
   const declineInvitation = async (id: string): Promise<void> => {
     const res = await apiFetch(`/api/invitations/${id}/decline`, {
       method: "POST",
     });
-    if (!res.ok) throw new Error("Failed to decline invitation");
+    await throwOnError(res, "Failed to decline invitation");
   };
 
   return {

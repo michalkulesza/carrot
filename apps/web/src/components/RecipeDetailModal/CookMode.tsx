@@ -5,6 +5,7 @@ import type { RecipeOut } from '@carrot/shared/types'
 import { useWakeLock } from '../../hooks/useWakeLock'
 import { useDialogFocus } from '../../hooks/useDialogFocus'
 import { FOCUS_RING } from '../../utils/focusRing'
+import { safeGet, safeSet } from '../../utils/safeStorage'
 import { RAIL_VISIBLE_STORAGE_KEY } from './helpers'
 import type { StepRequest } from './cookStart'
 import CookIngredientRail from './CookIngredientRail'
@@ -13,21 +14,11 @@ import { useCookSteps } from './useCookSteps'
 
 const SWIPE_DISTANCE_PX = 70
 
-const readRailVisible = () => {
-  try {
-    return localStorage.getItem(RAIL_VISIBLE_STORAGE_KEY) !== '0'
-  } catch {
-    return true
-  }
-}
+const readRailVisible = () => safeGet(RAIL_VISIBLE_STORAGE_KEY) !== '0'
 
-const writeRailVisible = (visible: boolean) => {
-  try {
-    localStorage.setItem(RAIL_VISIBLE_STORAGE_KEY, visible ? '1' : '0')
-  } catch {
-    // Storage unavailable (private mode / quota) — preference just isn't kept.
-  }
-}
+// Storage unavailable (private mode / quota): the preference just isn't kept.
+const writeRailVisible = (visible: boolean) =>
+  safeSet(RAIL_VISIBLE_STORAGE_KEY, visible ? '1' : '0')
 
 const CookMode = ({
   recipe,

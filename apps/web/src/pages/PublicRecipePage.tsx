@@ -4,6 +4,7 @@ import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { ModalBody, ModalContainer, ModalDialog, toast } from '@heroui/react'
 import type { HouseholdOut, RecipeOut } from '@carrot/shared/types'
+import { ApiError } from '@carrot/shared/api/errors'
 import { addPublicRecipeToLibrary, fetchPublicRecipe } from '../api/client'
 import PublicRecipeDetailContent from '../components/RecipeDetailModal/PublicRecipeDetailContent'
 import Modal from '../components/AnimatedModal'
@@ -11,6 +12,9 @@ import MenuSelect from '../components/ContextMenu/MenuSelect'
 import ModalTitle from '../components/ModalTitle'
 import { usePageTitle } from '../hooks/usePageTitle'
 import { FOCUS_RING } from '../utils/focusRing'
+
+/** The share link was revoked or never existed. */
+const GONE_STATUSES = new Set([404, 410])
 
 interface PublicRecipePageProps {
   token?: string
@@ -40,7 +44,9 @@ const PublicRecipePage = ({
   const {
     data: recipe,
     isLoading,
+    error,
     isError,
+    refetch,
   } = useQuery({
     queryKey: ['public-recipe', token],
     queryFn: () => fetchPublicRecipe(token),
@@ -80,13 +86,29 @@ const PublicRecipePage = ({
         {t('common.loading')}
       </div>
     )
-  if (isError || !recipe)
+  if (isError && error instanceof ApiError && GONE_STATUSES.has(error.status))
     return (
       <div
         role="alert"
         className="min-h-screen grid place-items-center p-6 text-center"
       >
-        {t('publicShare.unavailable')}
+        {t('publicShare.noLongerShared')}
+      </div>
+    )
+  if (isError || !recipe)
+    return (
+      <div
+        role="alert"
+        className="min-h-screen flex flex-col items-center justify-center gap-3 p-6 text-center"
+      >
+        <p>{t('publicShare.loadError')}</p>
+        <button
+          type="button"
+          onClick={() => void refetch()}
+          className={`cursor-pointer rounded-lg bg-action px-4 py-2 text-sm font-medium text-action-foreground transition-colors hover:bg-action-hover motion-reduce:transition-none ${FOCUS_RING}`}
+        >
+          {t('common.tryAgain')}
+        </button>
       </div>
     )
   const needsHouseholdChoice = signedIn && households.length > 0

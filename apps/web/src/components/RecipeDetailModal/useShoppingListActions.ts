@@ -1,3 +1,4 @@
+import { createUuid } from '@carrot/shared/utils/randomId'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from '@heroui/react'
@@ -44,7 +45,7 @@ export const useShoppingListActions = (
     component: SaveComponent,
     ingredientIndex: number
   ): ShoppingListItemInput => ({
-    id: crypto.randomUUID(),
+    id: createUuid(),
     text: getShoppingListIngredient(
       component,
       ingredientIndex,

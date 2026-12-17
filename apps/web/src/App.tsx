@@ -1,4 +1,4 @@
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { QueryClientProvider } from '@tanstack/react-query'
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route } from 'react-router-dom'
 import SentryRoutes from './routing/SentryRoutes'
@@ -19,6 +19,7 @@ import { TimerProvider } from './context/TimerContext'
 import DocumentTitle from './components/DocumentTitle'
 import LiveAnnouncer from './components/LiveAnnouncer'
 import RouteFallback from './components/RouteFallback'
+import { createQueryClient } from './lib/queryClient'
 
 const AuthLayout = lazy(() => import('./components/Auth/AuthLayout'))
 const LoginPage = lazy(() => import('./pages/LoginPage'))
@@ -27,9 +28,7 @@ const VerifyPage = lazy(() => import('./pages/VerifyPage'))
 const CompleteProfilePage = lazy(() => import('./pages/CompleteProfilePage'))
 const PublicRecipePage = lazy(() => import('./pages/PublicRecipePage'))
 
-const queryClient = new QueryClient({
-  defaultOptions: { queries: { staleTime: 30_000, retry: 1 } },
-})
+const queryClient = createQueryClient()
 
 // These are kept fresh by the server-sent event stream, so refocusing the tab must not refetch.
 for (const queryKey of [['recipes'], ['mealPlan'], ['shopping-list']]) {

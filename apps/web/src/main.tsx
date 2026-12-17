@@ -1,4 +1,5 @@
 import { StrictMode } from 'react'
+import * as Sentry from '@sentry/react'
 import { createRoot } from 'react-dom/client'
 import './index.css'
 import { i18nReady } from './i18n'
@@ -51,7 +52,12 @@ window.addEventListener('load', () => {
 
 // Render once the detected locale's bundle is in, so non-English users never see an English flash.
 void i18nReady.then(() => {
-  createRoot(document.getElementById('root')!).render(
+  createRoot(document.getElementById('root')!, {
+    // React 19 no longer rethrows render errors to window.onerror, so hand them to Sentry explicitly.
+    // (Caught errors are reported by the error boundaries themselves.)
+    onUncaughtError: Sentry.reactErrorHandler(),
+    onRecoverableError: Sentry.reactErrorHandler(),
+  }).render(
     <StrictMode>
       <ErrorBoundary>
         <App />

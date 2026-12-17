@@ -16,6 +16,7 @@ import { useAnnounce } from '../../hooks/useAnnounce'
 import { useRouteNavigation } from '../../routing/useRouteNavigation'
 import MealPlanHeader from './MealPlanHeader'
 import PickerSheet from './PickerSheet'
+import { FOCUS_RING } from '../../utils/focusRing'
 import WeekList from './WeekList'
 import { MealPlanSidePanel, type SidePanelMode } from './SidePanel'
 import { exportMealPlan } from './helpers'
@@ -110,7 +111,7 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
     )
   }, [start, locale, announce, t])
 
-  const { entries, isLoading } = useWeekEntries(start)
+  const { entries, isLoading, loadFailed, retry } = useWeekEntries(start)
   const { addDish, moveDish, removeDish, removeWithUndo } = useMealPlanActions()
   const [mode, setMode] = useState<SidePanelMode>(INSIGHTS)
   const [focus, setFocus] = useState<DayFocus | null>(null)
@@ -306,7 +307,7 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
         offset={weeksBetween(currentWeek, start)}
         locale={locale}
         weekRecipes={weekRecipes}
-        exportDisabled={isLoading || entries.length === 0}
+        exportDisabled={isLoading || loadFailed || entries.length === 0}
         onPrev={handlePrev}
         onNext={handleNext}
         onToday={handleToday}
@@ -314,20 +315,38 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
         onExport={handleExport}
       />
       <div className="flex min-h-0 flex-1 gap-4">
-        <WeekList
-          start={start}
-          currentWeek={currentWeek}
-          locale={locale}
-          today={todayIso}
-          loading={isLoading}
-          selectedDate={selectedDate}
-          focus={focus}
-          entriesByDate={entriesByDate}
-          actions={dishActions}
-          onOpenPicker={openPicker}
-          onDropEntry={handleDropEntry}
-          onDropRecipe={handleDropRecipe}
-        />
+        {loadFailed ? (
+          <div
+            role="alert"
+            className="flex min-w-0 flex-1 flex-col items-center justify-center gap-3 rounded-t-card bg-surface-raised p-8 text-center"
+          >
+            <p className="text-sm text-ink-secondary">
+              {t('mealPlan.loadFailed')}
+            </p>
+            <button
+              type="button"
+              onClick={retry}
+              className={`cursor-pointer rounded-xl bg-action px-5 py-2.5 text-sm font-extrabold text-action-foreground transition-colors hover:bg-action-hover motion-reduce:transition-none ${FOCUS_RING}`}
+            >
+              {t('common.tryAgain')}
+            </button>
+          </div>
+        ) : (
+          <WeekList
+            start={start}
+            currentWeek={currentWeek}
+            locale={locale}
+            today={todayIso}
+            loading={isLoading}
+            selectedDate={selectedDate}
+            focus={focus}
+            entriesByDate={entriesByDate}
+            actions={dishActions}
+            onOpenPicker={openPicker}
+            onDropEntry={handleDropEntry}
+            onDropRecipe={handleDropRecipe}
+          />
+        )}
         {isLarge && (
           <aside
             aria-label={t('mealPlan.sidePanel')}

@@ -1,6 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useApiClient } from '../api/context'
+import { captureFieldChanges, revertFieldChanges } from '../utils/preferenceRollback'
+import { createServingSaveQueue } from '../utils/servingSaveQueue'
+import type { UserPreferencesUpdate } from '../api/preferences'
 import type { UserPreferences } from '../types'
 
 export const PREFERENCES_MUTATION_KEY = ['preferences', 'update']
@@ -18,20 +21,24 @@ export const usePreferences = ({ enabled = true }: UsePreferencesOptions = {}) =
 
   const update = useMutation({
     mutationKey: PREFERENCES_MUTATION_KEY,
-    mutationFn: (data: Partial<UserPreferences>) => api.updatePreferences(data),
+    mutationFn: (data: UserPreferencesUpdate) => api.updatePreferences(data),
     onMutate: async (data) => {
       await qc.cancelQueries({ queryKey: ['preferences'] })
-      const previous = qc.getQueryData<UserPreferences>(['preferences'])
-      if (previous) qc.setQueryData<UserPreferences>(['preferences'], { ...previous, ...data })
+      const current = qc.getQueryData<UserPreferences>(['preferences'])
+      // Only the fields this mutation touches are tracked, so a failure can't restore a stale whole-object snapshot.
+      const changes = captureFieldChanges(current, data)
+      if (current) qc.setQueryData<UserPreferences>(['preferences'], { ...current, ...data })
 
-      return { previous }
+      return { changes }
     },
     onSuccess: (updated) => {
       // A newer in-flight update's optimistic value must not be overwritten by this older response.
       if (qc.isMutating({ mutationKey: PREFERENCES_MUTATION_KEY }) === 1) qc.setQueryData(['preferences'], updated)
     },
     onError: (_error, _data, context) => {
-      if (context?.previous) qc.setQueryData(['preferences'], context.previous)
+      const current = qc.getQueryData<UserPreferences>(['preferences'])
+      if (!current || !context) return
+      qc.setQueryData<UserPreferences>(['preferences'], revertFieldChanges(current, context.changes))
     },
   })
 
@@ -47,6 +54,7 @@ export const usePreferences = ({ enabled = true }: UsePreferencesOptions = {}) =
 export const useRecipeServingPreference = (
   recipeId: string | undefined,
   originalServings: number | null,
+  onError?: (error: unknown) => void,
 ) => {
   const api = useApiClient()
   const queryClient = useQueryClient()
@@ -57,42 +65,50 @@ export const useRecipeServingPreference = (
   const [selectedServings, setSelectedServings] = useState<number | null>(
     preferredServings ?? originalServings,
   )
-  const pendingServingsRef = useRef<number | null>(null)
-  const isSavingRef = useRef(false)
+  const [error, setError] = useState<unknown>(null)
+  const latestRef = useRef({ recipeId, originalServings, onError })
+  latestRef.current = { recipeId, originalServings, onError }
+
+  const queue = useMemo(
+    () =>
+      createServingSaveQueue({
+        save: api.updateRecipeServingPreference,
+        onSaved: (_recipeId, updated) => queryClient.setQueryData(['preferences'], updated),
+        onFailed: (failedRecipeId, caught) => {
+          const latest = latestRef.current
+          if (latest.recipeId !== failedRecipeId) return
+          // Roll back to the last saved value and surface the failure.
+          const saved = queryClient.getQueryData<UserPreferences>(['preferences'])?.recipe_serving_overrides?.[failedRecipeId]
+          setSelectedServings(saved ?? latest.originalServings)
+          setError(caught)
+          latest.onError?.(caught)
+        },
+      }),
+    [api, queryClient],
+  )
+
+  // A pending save belongs to the recipe it was made for; drop it when the recipe changes or goes away.
+  useEffect(() => {
+    queue.clear()
+    setError(null)
+  }, [queue, recipeId])
 
   useEffect(() => {
-    if (pendingServingsRef.current !== null) return
+    if (queue.hasPendingFor(recipeId)) return
     setSelectedServings(preferredServings ?? originalServings)
-  }, [recipeId, originalServings, preferredServings])
-
-  const savePendingServings = useCallback(async () => {
-    if (!recipeId || isSavingRef.current || pendingServingsRef.current === null) return
-
-    const servings = pendingServingsRef.current
-    isSavingRef.current = true
-    try {
-      const updated = await api.updateRecipeServingPreference(recipeId, servings)
-      queryClient.setQueryData(['preferences'], updated)
-    } catch {} finally {
-      isSavingRef.current = false
-      if (pendingServingsRef.current !== servings) {
-        void savePendingServings()
-      } else {
-        pendingServingsRef.current = null
-      }
-    }
-  }, [api, queryClient, recipeId])
+  }, [queue, recipeId, originalServings, preferredServings])
 
   const setServings = useCallback(
     (servings: number) => {
       setSelectedServings(servings)
-      pendingServingsRef.current = servings
-      void savePendingServings()
+      setError(null)
+      const currentRecipeId = latestRef.current.recipeId
+      if (currentRecipeId) queue.request(currentRecipeId, servings)
     },
-    [savePendingServings],
+    [queue],
   )
 
-  return { selectedServings, setServings }
+  return { selectedServings, setServings, error }
 }
 
 interface DishTypeTileVariables {

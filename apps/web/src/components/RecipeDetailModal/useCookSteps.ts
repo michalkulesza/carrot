@@ -8,6 +8,7 @@ import {
   type StepRequest,
 } from './cookStart'
 import { leavesArrowKeysAlone } from './cookKeys'
+import { safeGetJSON, safeRemove, safeSetJSON } from '../../utils/safeStorage'
 
 export interface CookStep {
   componentIndex: number
@@ -15,7 +16,42 @@ export interface CookStep {
   text: string
 }
 
-const sessionKey = (recipeId: string) => `cook-mode:${recipeId}`
+const KEY_PREFIX = 'cook-mode:'
+const sessionKey = (recipeId: string) => `${KEY_PREFIX}${recipeId}`
+const MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000
+const MAX_KEYS = 20
+
+interface StoredProgress {
+  index: number
+  savedAt?: number
+}
+
+const isStoredProgress = (value: unknown): value is StoredProgress =>
+  typeof value === 'object' &&
+  value !== null &&
+  typeof (value as { index?: unknown }).index === 'number' &&
+  Number.isFinite((value as { index: number }).index)
+
+// Drops progress older than 30 days and keeps only the newest MAX_KEYS recipes.
+const pruneProgress = () => {
+  try {
+    const entries: { key: string; savedAt: number }[] = []
+    for (let i = 0; i < localStorage.length; i++) {
+      const key = localStorage.key(i)
+      if (!key?.startsWith(KEY_PREFIX)) continue
+      const stored = safeGetJSON(key, isStoredProgress)
+      entries.push({ key, savedAt: stored?.savedAt ?? 0 })
+    }
+    const now = Date.now()
+    entries
+      .sort((a, b) => b.savedAt - a.savedAt)
+      .forEach(({ key, savedAt }, i) => {
+        if (i >= MAX_KEYS || now - savedAt > MAX_AGE_MS) safeRemove(key)
+      })
+  } catch {
+    // Storage unavailable: nothing to prune.
+  }
+}
 
 /**
  * The steps of a recipe and which one cook mode is on: remembered per recipe, moved by the arrow
@@ -41,19 +77,9 @@ export const useCookSteps = (
     [recipe]
   )
   const initial = useMemo((): { index?: number } => {
-    try {
-      const parsed: unknown = JSON.parse(
-        localStorage.getItem(sessionKey(recipe.id)) ?? '{}'
-      )
-      if (parsed === null || typeof parsed !== 'object') return {}
-      const stored = (parsed as { index?: unknown }).index
+    const stored = safeGetJSON(sessionKey(recipe.id), isStoredProgress)
 
-      return typeof stored === 'number' && Number.isFinite(stored)
-        ? { index: stored }
-        : {}
-    } catch {
-      return {}
-    }
+    return stored ? { index: stored.index } : {}
   }, [recipe.id])
   const [index, setIndex] = useState(() =>
     chooseCookStartIndex(steps, stepRequest, initial.index)
@@ -68,12 +94,12 @@ export const useCookSteps = (
     onStepHandled?.()
   }, [stepRequest, steps, onStepHandled])
   useEffect(() => {
-    try {
-      localStorage.setItem(sessionKey(recipe.id), JSON.stringify({ index }))
-    } catch {
-      // Storage unavailable (private mode / quota) — progress just isn't kept.
-    }
+    // Storage unavailable (private mode / quota): progress just isn't kept.
+    safeSetJSON(sessionKey(recipe.id), { index, savedAt: Date.now() })
   }, [recipe.id, index])
+  useEffect(() => {
+    pruneProgress()
+  }, [])
   const announcedIndex = useRef(index)
   useEffect(() => {
     if (announcedIndex.current === index) return

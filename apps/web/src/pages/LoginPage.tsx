@@ -12,6 +12,7 @@ import OrDivider from '../components/Auth/OrDivider'
 import GoogleSection from '../components/Auth/GoogleSection'
 import AuthSwitchPrompt from '../components/Auth/AuthSwitchPrompt'
 import { isSafeReturnPath } from '../routing/routeState'
+import { wasSessionExpired } from '../utils/sessionExpired'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
@@ -34,6 +35,7 @@ const LoginPage = () => {
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
   const signInInProgressRef = useRef(false)
+  const [sessionExpired] = useState(wasSessionExpired)
   const isSigningIn = loading || googleLoading
 
   const isCodeMode = mode === 'code'
@@ -216,6 +218,11 @@ const LoginPage = () => {
           )}
         </div>
 
+        {sessionExpired && !error && (
+          <p role="status" className="text-sm text-ink-secondary">
+            {t('auth.sessionExpired')}
+          </p>
+        )}
         <AuthError message={error} />
 
         <AuthSubmitButton variant="ready" isBusy={isSigningIn}>

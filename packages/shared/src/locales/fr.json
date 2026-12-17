@@ -35,6 +35,7 @@
     "changePhoto": "Changer la photo",
     "uploading": "Téléchargement…",
     "uploadFailed": "Impossible d'envoyer la photo. Veuillez réessayer.",
+    "requestTimedOut": "Cela prend trop de temps. Vérifiez votre connexion et réessayez.",
     "photoWrongType": "Utilisez une image JPEG, PNG, WebP ou HEIC.",
     "photoTooLarge": "La photo est trop volumineuse (max. 15 Mo).",
     "favouriteFailed": "Impossible de mettre à jour le favori. Veuillez réessayer.",
@@ -48,7 +49,9 @@
     "showLess": "Afficher moins",
     "remove": "Supprimer",
     "or": "ou",
-    "copy": "Copier"
+    "copy": "Copier",
+    "backToRecipes": "Retour aux recettes",
+    "stillConnecting": "Connexion toujours en cours…"
   },
   "cookMode": {
     "start": "Mode cuisine",
@@ -396,7 +399,9 @@
     },
     "moveToHouseholdMenu": "Déplacer vers un foyer",
     "moveToHeading": "Déplacer vers",
-    "bulkMoveButton": "Déplacer"
+    "bulkMoveButton": "Déplacer",
+    "draftRestored": "Vos modifications non enregistrées ont été restaurées.",
+    "draftDiscard": "Ignorer"
   },
   "quickActions": {
     "shoppingList": "Liste de courses",
@@ -634,7 +639,8 @@
         "listReady": "liste prête"
       }
     },
-    "googleDisconnectedError": "La connexion avec Google est désactivée pour ce compte. Connectez-vous avec un code reçu par e-mail, puis reconnectez Google dans les Réglages."
+    "googleDisconnectedError": "La connexion avec Google est désactivée pour ce compte. Connectez-vous avec un code reçu par e-mail, puis reconnectez Google dans les Réglages.",
+    "sessionExpired": "Votre session a expiré — veuillez vous reconnecter."
   },
   "timers": {
     "startTimer": "Démarrer le minuteur",
@@ -1021,7 +1027,8 @@
       "loadError": "Impossible de charger vos statistiques.",
       "retry": "Réessayer"
     },
-    "sidePanel": "Détails de la semaine"
+    "sidePanel": "Détails de la semaine",
+    "loadFailed": "Impossible de charger votre planning de repas."
   },
   "households": {
     "switchContext": "Changer de foyer",
@@ -1380,7 +1387,9 @@
     "stopTitle": "Arrêter le partage de cette recette ?",
     "stopBody": "Le lien public cessera de fonctionner immédiatement.",
     "stopped": "Partage arrêté.",
-    "stopError": "Impossible d'arrêter le partage. Réessaie."
+    "stopError": "Impossible d'arrêter le partage. Réessaie.",
+    "noLongerShared": "Cette recette n'est plus partagée.",
+    "loadError": "Impossible de charger cette recette. Vérifiez votre connexion et réessayez."
   },
   "invitations": {
     "title": "Invitation à rejoindre le foyer {{name}}",
@@ -1935,5 +1944,10 @@
     "dishMenu": {
       "moreFor": "Plus d’options pour {{title}}"
     }
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "body": "Nous n'avons pas trouvé la page que vous cherchiez.",
+    "home": "Aller à l'accueil"
   }
 }

@@ -35,6 +35,7 @@
     "changePhoto": "Change photo",
     "uploading": "Uploading…",
     "uploadFailed": "Couldn't upload the photo. Please try again.",
+    "requestTimedOut": "This is taking too long. Check your connection and try again.",
     "photoWrongType": "Use a JPEG, PNG, WebP or HEIC image.",
     "photoTooLarge": "The photo is too large (max 15 MB).",
     "favouriteFailed": "Couldn't update the favourite. Please try again.",
@@ -48,7 +49,9 @@
     "showMore": "Show more",
     "showLess": "Show less",
     "or": "or",
-    "copy": "Copy"
+    "copy": "Copy",
+    "backToRecipes": "Back to recipes",
+    "stillConnecting": "Still trying to connect…"
   },
   "cookMode": {
     "start": "Cook mode",
@@ -393,7 +396,9 @@
     },
     "moveToHouseholdMenu": "Move to household",
     "moveToHeading": "Move to",
-    "bulkMoveButton": "Move"
+    "bulkMoveButton": "Move",
+    "draftRestored": "Restored your unsaved changes.",
+    "draftDiscard": "Discard"
   },
   "quickActions": {
     "shoppingList": "Shopping list",
@@ -631,7 +636,8 @@
         "listReady": "list ready"
       }
     },
-    "googleDisconnectedError": "Google sign-in is disconnected for this account. Sign in with an email code, then reconnect Google in Settings."
+    "googleDisconnectedError": "Google sign-in is disconnected for this account. Sign in with an email code, then reconnect Google in Settings.",
+    "sessionExpired": "Your session expired — please sign in again."
   },
   "timers": {
     "timerDone_one": "Timer done",
@@ -1018,7 +1024,8 @@
       "loadError": "Couldn't load your stats.",
       "retry": "Retry"
     },
-    "sidePanel": "Week details"
+    "sidePanel": "Week details",
+    "loadFailed": "Couldn't load your meal plan."
   },
   "households": {
     "switchContext": "Switch household",
@@ -1371,7 +1378,9 @@
     "stopTitle": "Stop sharing this recipe?",
     "stopBody": "The public link will stop working immediately.",
     "stopped": "Sharing stopped.",
-    "stopError": "Could not stop sharing. Please try again."
+    "stopError": "Could not stop sharing. Please try again.",
+    "noLongerShared": "This recipe is no longer shared.",
+    "loadError": "Couldn't load this recipe. Check your connection and try again."
   },
   "invitations": {
     "title": "Invitation to join {{name}} household",
@@ -1923,5 +1932,10 @@
     "dishMenu": {
       "moreFor": "More options for {{title}}"
     }
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "We couldn't find the page you were looking for.",
+    "home": "Go to home"
   }
 }

@@ -1,4 +1,4 @@
-import { ApiError, rateLimitErrorFromResponse } from "./errors";
+import { ApiError, NetworkError, TimeoutError, rateLimitErrorFromResponse } from "./errors";
 import { createRandomId } from "../utils/randomId";
 
 export interface StreamFetchInit {
@@ -35,6 +35,10 @@ const GENERIC_NETWORK_ERROR =
 const REQUEST_TIMEOUT_MS = 20_000;
 /** A CSV of every recipe is parsed server-side before it responds. */
 export const IMPORT_TIMEOUT_MS = 120_000;
+/** Photo / thumbnail uploads over a slow mobile connection. */
+export const UPLOAD_TIMEOUT_MS = 120_000;
+/** Server-generated file downloads (recipes CSV, meal-plan XLSX). */
+export const EXPORT_TIMEOUT_MS = 60_000;
 
 interface ApiFetchInit extends RequestInit {
   timeoutMs?: number;
@@ -73,6 +77,7 @@ export const createApiCore = (config: ApiClientConfig) => {
     // AbortSignal.any isn't available on every runtime this client targets, so
     // chain the caller's signal onto ours by hand.
     const abortFromCaller = () => controller.abort();
+    if (init.signal?.aborted) controller.abort();
     init.signal?.addEventListener("abort", abortFromCaller);
 
     try {
@@ -84,8 +89,14 @@ export const createApiCore = (config: ApiClientConfig) => {
       // the error reporter. A timeout is a real failure and falls through.
       if (init.signal?.aborted && !timedOut) throw err;
 
+      if (timedOut) {
+        const timeout = new TimeoutError();
+        reportError?.(timeout, context);
+        throw timeout;
+      }
+
       reportError?.(err, context);
-      throw new Error(GENERIC_NETWORK_ERROR);
+      throw new NetworkError(GENERIC_NETWORK_ERROR);
     } finally {
       clearTimeout(timer);
       init.signal?.removeEventListener("abort", abortFromCaller);

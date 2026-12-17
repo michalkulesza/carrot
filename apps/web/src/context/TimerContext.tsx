@@ -19,6 +19,13 @@ import {
   type TimerStateValue,
 } from './useTimers'
 import { USER_DATA_CLEARED_EVENT } from '../utils/userStorage'
+import {
+  safeGet,
+  safeGetJSON,
+  safeRemove,
+  safeSet,
+  safeSetJSON,
+} from '../utils/safeStorage'
 
 const STORAGE_KEY = 'pk-timers'
 
@@ -101,8 +108,28 @@ const fireTimerStart = (t: TimerEntry) => {
   )
 }
 
+const isTimerEntry = (value: unknown): value is TimerEntry => {
+  if (typeof value !== 'object' || value === null) return false
+  const t = value as Record<string, unknown>
+
+  return (
+    typeof t.id === 'string' &&
+    typeof t.recipeId === 'string' &&
+    typeof t.recipeTitle === 'string' &&
+    typeof t.componentIndex === 'number' &&
+    typeof t.stepIndex === 'number' &&
+    typeof t.stepText === 'string' &&
+    typeof t.totalSeconds === 'number' &&
+    typeof t.remainingAtStart === 'number' &&
+    (t.startedAt === null || typeof t.startedAt === 'number') &&
+    (t.status === 'running' || t.status === 'paused' || t.status === 'done')
+  )
+}
+
+const isArray = (value: unknown): value is unknown[] => Array.isArray(value)
+
 const saveToStorage = (timers: Map<string, TimerEntry>) => {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify([...timers.values()]))
+  safeSetJSON(STORAGE_KEY, [...timers.values()])
 }
 
 const loadFromStorage = (): {
@@ -110,10 +137,10 @@ const loadFromStorage = (): {
   resumeInfo: ResumeInfo | null
 } => {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return { initialTimers: new Map(), resumeInfo: null }
+    const stored = safeGetJSON(STORAGE_KEY, isArray)
+    if (!stored) return { initialTimers: new Map(), resumeInfo: null }
     // Timers saved before `origin` existed were always started from Recipe details.
-    const arr: TimerEntry[] = (JSON.parse(raw) as TimerEntry[]).map((t) => ({
+    const arr: TimerEntry[] = stored.filter(isTimerEntry).map((t) => ({
       ...t,
       origin: t.origin ?? 'view',
     }))
@@ -175,7 +202,7 @@ export const TimerProvider = ({ children }: { children: ReactNode }) => {
     () => initial.resumeInfo?.expired ?? []
   )
   const [wakeLockTimersEnabled, setWakeLockTimersEnabledState] = useState(
-    () => localStorage.getItem('wakelock-timers') !== '0'
+    () => safeGet('wakelock-timers') !== '0'
   )
   // Deduplicates StrictMode's double-invocation of the "done" side-effects per timer id
   const processedDoneRef = useRef<Set<string>>(new Set())
@@ -286,7 +313,7 @@ export const TimerProvider = ({ children }: { children: ReactNode }) => {
   useWakeLock(wakeLockTimersEnabled && hasRunningTimers)
 
   const setWakeLockTimersEnabled = useCallback((v: boolean) => {
-    localStorage.setItem('wakelock-timers', v ? '1' : '0')
+    safeSet('wakelock-timers', v ? '1' : '0')
     setWakeLockTimersEnabledState(v)
   }, [])
 
@@ -362,7 +389,7 @@ export const TimerProvider = ({ children }: { children: ReactNode }) => {
     clearAllRemovalTimeouts()
     processedDoneRef.current.clear()
     setTimers(new Map())
-    localStorage.removeItem(STORAGE_KEY)
+    safeRemove(STORAGE_KEY)
     setResumeInfo(null)
     setExpiredQueue([])
   }, [clearAllRemovalTimeouts])

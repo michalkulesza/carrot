@@ -1,3 +1,4 @@
+import { createUuid } from '@carrot/shared/utils/randomId'
 import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { analytics } from '@carrot/shared/analytics'
@@ -6,6 +7,7 @@ import { ModalContainer, ModalDialog, toast } from '@heroui/react'
 import {
   getRateLimitMessage,
   isAiConsentRequiredError,
+  isTimeoutError,
 } from '@carrot/shared/api/errors'
 import type { ImportJob, RecipeOut } from '@carrot/shared/types'
 import {
@@ -164,7 +166,7 @@ const AddRecipeModal = ({
       /* A retry of the same input reuses its key so the API dedupes it. */
       const signature = JSON.stringify([kind, input])
       if (idempotencyRef.current?.signature !== signature)
-        idempotencyRef.current = { signature, key: crypto.randomUUID() }
+        idempotencyRef.current = { signature, key: createUuid() }
       const job = await enqueueImportJob({
         kind,
         input,
@@ -178,6 +180,7 @@ const AddRecipeModal = ({
       const rateLimit = getRateLimitMessage(err)
       if (isAiConsentRequiredError(err)) setError(t('aiConsent.required'))
       else if (rateLimit) setError(t(rateLimit.key, rateLimit.params))
+      else if (isTimeoutError(err)) setError(t('common.requestTimedOut'))
       else
         setError(
           err instanceof Error ? err.message : t('importJobs.enqueueFailed')

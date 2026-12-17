@@ -224,16 +224,6 @@ export const useRecipes = (enabled = true, staleTime?: number) => {
       ]),
   })
 
-  const dismissIssue = useMutation({
-    mutationFn: ({ id, issueCode }: { id: string; issueCode: string }) =>
-      api.dismissRecipeIssue(id, issueCode),
-    onSuccess: (updated) => {
-      qc.setQueryData<RecipeOut[]>(['recipes'], (old) => old?.map((recipe) => recipe.id === updated.id ? updated : recipe))
-      void qc.invalidateQueries({ queryKey: ['recipes'], exact: true })
-      void qc.invalidateQueries(recipeDetailFilter(updated.id))
-    },
-  })
-
   const importCsv = useMutation({
     mutationFn: api.importRecipes,
     onSuccess: invalidateRecipesAndHouseholds,
@@ -283,7 +273,6 @@ export const useRecipes = (enabled = true, staleTime?: number) => {
     removeMany,
     duplicate,
     toggleFavourite,
-    dismissIssue,
     importCsv,
     setHouseholds,
     removeFromHousehold,

@@ -1,3 +1,4 @@
+import { createUuid } from '@carrot/shared/utils/randomId'
 import { DndContext, DragOverlay } from '@dnd-kit/core'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
@@ -41,7 +42,7 @@ const DesktopLayout = () => {
   const handleAdd = (
     text: string,
     category: Parameters<typeof itemActions.onAddToAisle>[0]
-  ) => addItems.mutate([{ id: crypto.randomUUID(), text, category }])
+  ) => addItems.mutate([{ id: createUuid(), text, category }])
 
   const renderMain = () => {
     if (isLoading) return <DesktopSkeleton />

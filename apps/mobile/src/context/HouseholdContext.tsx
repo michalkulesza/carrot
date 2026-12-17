@@ -65,6 +65,7 @@ export const HouseholdProvider = ({ children }: { children: ReactNode }) => {
     for (const queryKey of HOUSEHOLD_SCOPED_QUERY_KEYS) {
       void qc.resetQueries({ queryKey })
     }
+    mobileClient.restartLiveEvents()
     // Preferences are per-user: refresh only.
     void qc.invalidateQueries({ queryKey: ['preferences'] })
   }, [userId, activeHouseholdId, qc])

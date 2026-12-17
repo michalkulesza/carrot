@@ -1,4 +1,6 @@
+import { createUuid } from '@carrot/shared/utils/randomId'
 import { useState } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
 import { DndContext, DragOverlay } from '@dnd-kit/core'
 import { useTranslation } from 'react-i18next'
 import PageHeader from '../../../components/PageHeader'
@@ -7,6 +9,7 @@ import { AISLE_STYLES } from '../aisles'
 import AddItemRow from '../AddItemRow'
 import AisleCard from '../AisleCard'
 import BuyAgainCard from '../BuyAgainCard'
+import DesktopError from '../DesktopError'
 import EmptyState from '../EmptyState'
 import LoadingState from '../LoadingState'
 import PresenceBar from '../PresenceBar'
@@ -19,6 +22,8 @@ import { useAnnounce } from '../../../hooks/useAnnounce'
 import { FOCUS_RING } from '../../../utils/focusRing'
 import type { ShoppingListItem } from '@carrot/shared/types'
 
+const SHOPPING_LIST_KEY = ['shopping-list'] as const
+
 /** Phone and tablet layout: the original single-column list with a docked add bar. */
 const PhoneLayout = () => {
   const { t } = useTranslation()
@@ -30,6 +35,7 @@ const PhoneLayout = () => {
     categoryOrder,
     buyAgain,
     isLoading,
+    error,
     presence,
     preferences,
     setEditing,
@@ -40,6 +46,8 @@ const PhoneLayout = () => {
     total,
     done,
   } = board
+  const qc = useQueryClient()
+  const hasLoadError = Boolean(error) && total === 0
   const [showCompletedOverride, setShowCompletedOverride] = useState<
     boolean | null
   >(null)
@@ -66,6 +74,14 @@ const PhoneLayout = () => {
       <div className="mx-auto max-w-wide pb-37.5 text-ink md:pb-7">
         {isLoading ? (
           <LoadingState />
+        ) : hasLoadError ? (
+          <div className="px-3.5 pt-3.5">
+            <DesktopError
+              onRetry={() =>
+                void qc.invalidateQueries({ queryKey: SHOPPING_LIST_KEY })
+              }
+            />
+          </div>
         ) : (
           <>
             <div className="sticky top-[calc(3.5rem+env(safe-area-inset-top))] z-sticky flex flex-col gap-2 border-b border-line bg-surface-raised px-5 pb-4 pt-3 md:static md:border-0 md:bg-transparent md:px-7 md:pb-0 md:pt-5.5">
@@ -112,7 +128,7 @@ const PhoneLayout = () => {
               <AddItemRow
                 categories={categoryOrder}
                 onAdd={(text, category) => {
-                  addItems.mutate([{ id: crypto.randomUUID(), text, category }])
+                  addItems.mutate([{ id: createUuid(), text, category }])
                   announce(
                     t('shoppingList.itemAddedAnnouncement', {
                       item: text,

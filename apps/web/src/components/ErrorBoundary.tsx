@@ -26,7 +26,9 @@ class ErrorBoundary extends Component<Props, State> {
   }
 
   handleRetry = () => {
-    window.location.reload()
+    // Reloading the same URL would crash again; go home, or reload if already there.
+    if (window.location.pathname === '/') window.location.reload()
+    else window.location.assign('/')
   }
 
   render() {

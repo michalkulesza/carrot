@@ -15,6 +15,8 @@ type LiveListener = {
 type LiveTransportHandlers = {
   onEvent: (event: LiveEvent, id?: number) => void
   onResubscribe: () => void
+  /** The transport gave up (forbidden/not found); it is closed until restart() or a new subscribe. */
+  onTerminated: () => void
 }
 
 export type LiveTransport = {
@@ -24,7 +26,12 @@ export type LiveTransport = {
 const IMPORT_SNAPSHOT_EVENT = 'import_jobs.snapshot'
 const REPLAYED_SHOPPING_TYPES = new Set(['list_snapshot', 'presence'])
 
-export const createLiveEventHub = (transport: LiveTransport) => {
+type LiveEventHubOptions = {
+  /** A listener threw; other listeners and the stream keep running. */
+  onListenerError?: (error: unknown) => void
+}
+
+export const createLiveEventHub = (transport: LiveTransport, { onListenerError }: LiveEventHubOptions = {}) => {
   const listeners: Record<LiveChannel, Set<LiveListener>> = {
     recipes: new Set(),
     mealPlan: new Set(),
@@ -50,15 +57,32 @@ export const createLiveEventHub = (transport: LiveTransport) => {
       replayedShoppingEvents.set(event.type, event)
     }
 
-    channelListeners.forEach((listener) => listener.onEvent(event, id))
+    channelListeners.forEach((listener) => guard(() => listener.onEvent(event, id)))
+  }
+
+  const guard = (fn: () => void) => {
+    try {
+      fn()
+    } catch (error) {
+      onListenerError?.(error)
+    }
   }
 
   const notifyResubscribe = () => {
-    Object.values(listeners).forEach((set) => set.forEach((listener) => listener.onResubscribe?.()))
+    Object.values(listeners).forEach((set) => set.forEach((listener) => guard(() => listener.onResubscribe?.())))
   }
 
   const open = () => {
-    closeTransport = transport.open({ onEvent: dispatch, onResubscribe: notifyResubscribe }, () => lastImportEventId)
+    closeTransport = transport.open(
+      { onEvent: dispatch, onResubscribe: notifyResubscribe, onTerminated: terminate },
+      () => lastImportEventId,
+    )
+  }
+
+  // Close the dead transport but keep listeners: the next subscribe (or restart) reopens it.
+  const terminate = () => {
+    closeTransport?.()
+    closeTransport = null
   }
 
   const shutdown = () => {
@@ -71,6 +95,18 @@ export const createLiveEventHub = (transport: LiveTransport) => {
 
   const restart = () => {
     closeTransport?.()
+    importSnapshotSeen = false
+    open()
+    notifyResubscribe()
+  }
+
+  /** Drops the connection and its resume state, then reconnects (e.g. after the active household changed). */
+  const restartStream = () => {
+    if (listenerCount() === 0) return
+    closeTransport?.()
+    closeTransport = null
+    replayedShoppingEvents.clear()
+    lastImportEventId = undefined
     importSnapshotSeen = false
     open()
     notifyResubscribe()
@@ -94,5 +130,5 @@ export const createLiveEventHub = (transport: LiveTransport) => {
     }
   }
 
-  return { subscribe }
+  return { subscribe, restart: restartStream }
 }

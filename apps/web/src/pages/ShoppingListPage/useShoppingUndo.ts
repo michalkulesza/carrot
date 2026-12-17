@@ -1,3 +1,4 @@
+import { createUuid } from '@carrot/shared/utils/randomId'
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from '@heroui/react'
@@ -19,7 +20,7 @@ export const useShoppingUndo = ({ addItems, toggleMany }: ShoppingBoard) => {
   const restore = useCallback(
     async (items: ShoppingListItem[]) => {
       const restored = items.map((item) => ({
-        id: crypto.randomUUID(),
+        id: createUuid(),
         text: item.text,
         category: item.category,
         completed: item.completed,

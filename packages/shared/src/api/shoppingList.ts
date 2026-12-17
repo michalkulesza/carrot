@@ -14,7 +14,7 @@ export const createShoppingListApi = (
 ) => {
   const listShoppingList = async (): Promise<ShoppingListItem[]> => {
     const res = await apiFetch("/api/shopping-list");
-    if (!res.ok) throw new Error("Failed to load shopping list");
+    await throwOnError(res, "Failed to load shopping list");
     return res.json() as Promise<ShoppingListItem[]>;
   };
 

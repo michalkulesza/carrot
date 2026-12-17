@@ -9,7 +9,6 @@ import {
 } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import {
-  Navigate,
   Route,
   useLocation,
   useNavigate,
@@ -39,6 +38,7 @@ import AddRecipeFab from '../AddRecipeFab'
 import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import SentryRoutes from '../../../routing/SentryRoutes'
 import HomePage from '../../../pages/HomePage'
+import NotFoundPage from '../../../pages/NotFoundPage'
 import { useHousehold } from '../../../context/useHousehold'
 import { useRouteNavigation } from '../../../routing/useRouteNavigation'
 import { getContentLocation } from '../../../routing/contentLocation'
@@ -64,6 +64,9 @@ const RecipeRouteOverlay = lazy(() => import('../RecipeRouteOverlay'))
 
 /** Matches Tailwind's `md` breakpoint, where the sidebar replaces the bottom nav. */
 const SIDEBAR_MEDIA_QUERY = '(min-width: 768px)'
+/** Overlay errors render as a centred card above the page. */
+const OVERLAY_FALLBACK_CLASS =
+  'fixed left-1/2 top-1/2 z-modal w-[min(90vw,24rem)] -translate-x-1/2 -translate-y-1/2 rounded-xl border border-line bg-surface-raised shadow-lg'
 const POLL_BASE_MS = 1000
 const POLL_MAX_MS = 15_000
 
@@ -295,62 +298,71 @@ const RoutedAppShell = ({
           >
             {(displayLocation) => (
               <Suspense fallback={<RouteFallback className="min-h-[60vh]" />}>
-                {displayLocation.pathname.startsWith('/r/') ? (
-                  recipesPage
-                ) : (
-                  <SentryRoutes location={displayLocation}>
-                    <Route
-                      path="/"
-                      element={
-                        <HouseholdGate>
-                          <HomePage
-                            recipes={recipes}
-                            recipesLoading={recipesLoading}
-                            recipesError={recipesError}
-                            onRetryRecipes={onRetryRecipes}
-                            imports={sidebarImports}
-                          />
-                        </HouseholdGate>
-                      }
-                    />
-                    <Route
-                      path={RECIPES_PATH}
-                      element={<HouseholdGate>{recipesPage}</HouseholdGate>}
-                    />
-                    <Route
-                      path="/plan"
-                      element={
-                        <HouseholdGate>
-                          <MealPlanPage
-                            recipes={recipes}
+                <RegionErrorBoundary
+                  region="page"
+                  showBackLink
+                  fallbackClassName="min-h-[60vh]"
+                  resetKeys={[displayLocation.pathname]}
+                >
+                  {displayLocation.pathname.startsWith('/r/') ? (
+                    recipesPage
+                  ) : (
+                    <SentryRoutes location={displayLocation}>
+                      <Route
+                        path="/"
+                        element={
+                          <HouseholdGate>
+                            <HomePage
+                              recipes={recipes}
+                              recipesLoading={recipesLoading}
+                              recipesError={recipesError}
+                              onRetryRecipes={onRetryRecipes}
+                              imports={sidebarImports}
+                            />
+                          </HouseholdGate>
+                        }
+                      />
+                      <Route
+                        path={RECIPES_PATH}
+                        element={<HouseholdGate>{recipesPage}</HouseholdGate>}
+                      />
+                      <Route
+                        path="/plan"
+                        element={
+                          <HouseholdGate>
+                            <MealPlanPage
+                              recipes={recipes}
+                              preferences={preferences}
+                            />
+                          </HouseholdGate>
+                        }
+                      />
+                      <Route
+                        path="/shopping"
+                        element={
+                          <HouseholdGate>
+                            <ShoppingListPage />
+                          </HouseholdGate>
+                        }
+                      />
+                      <Route
+                        path="/settings/*"
+                        element={
+                          <SettingsPage
+                            stats={stats}
+                            allergenRecheckStatus={
+                              allergenRecheckStatus ?? null
+                            }
+                            onStatsRefresh={onStatsRefresh}
                             preferences={preferences}
+                            onPreferencesChange={onPreferencesChange}
                           />
-                        </HouseholdGate>
-                      }
-                    />
-                    <Route
-                      path="/shopping"
-                      element={
-                        <HouseholdGate>
-                          <ShoppingListPage />
-                        </HouseholdGate>
-                      }
-                    />
-                    <Route
-                      path="/settings/*"
-                      element={
-                        <SettingsPage
-                          stats={stats}
-                          allergenRecheckStatus={allergenRecheckStatus ?? null}
-                          onStatsRefresh={onStatsRefresh}
-                          preferences={preferences}
-                          onPreferencesChange={onPreferencesChange}
-                        />
-                      }
-                    />
-                    <Route path="*" element={<Navigate to="/" replace />} />
-                  </SentryRoutes>
-                )}
+                        }
+                      />
+                      <Route path="*" element={<NotFoundPage />} />
+                    </SentryRoutes>
+                  )}
+                </RegionErrorBoundary>
               </Suspense>
             )}
           </PageTransition>
@@ -363,41 +375,62 @@ const RoutedAppShell = ({
       <AnimatePresence>
         {location.pathname.startsWith('/r/') && (
           <Suspense key="public-recipe-overlay" fallback={null}>
-            <PublicRecipeOverlay
-              location={location}
-              onAdded={onPublicRecipeAdded}
-            />
+            <RegionErrorBoundary
+              region="overlay"
+              showBackLink
+              fallbackClassName={OVERLAY_FALLBACK_CLASS}
+              resetKeys={[location.pathname]}
+            >
+              <PublicRecipeOverlay
+                location={location}
+                onAdded={onPublicRecipeAdded}
+              />
+            </RegionErrorBoundary>
           </Suspense>
         )}
         {isRecipeRoute && (
           <Suspense key="recipe-overlay" fallback={null}>
-            <RecipeRouteOverlay
-              location={location}
-              recipes={recipes}
-              onUpdated={onRecipeUpdated}
-              onDeleted={onRecipeDeleted}
-            />
+            <RegionErrorBoundary
+              region="overlay"
+              showBackLink
+              fallbackClassName={OVERLAY_FALLBACK_CLASS}
+              resetKeys={[location.pathname]}
+            >
+              <RecipeRouteOverlay
+                location={location}
+                recipes={recipes}
+                onUpdated={onRecipeUpdated}
+                onDeleted={onRecipeDeleted}
+              />
+            </RegionErrorBoundary>
           </Suspense>
         )}
       </AnimatePresence>
       {addModalMounted && (
         <Suspense fallback={null}>
-          <AddRecipeModal
-            isOpen={isAddRoute}
-            initialImportMode={importMode}
-            initialFocus={addRecipeFocus}
-            onImportModeChange={(mode) =>
-              navigate(addRecipePath(mode), {
-                replace: true,
-                state: location.state,
-              })
-            }
-            onClose={() => closeOverlay()}
-            onSaved={onRecipeSaved}
-            onImportEnqueued={(job) => {
-              seedImportJob(job)
-            }}
-          />
+          <RegionErrorBoundary
+            region="overlay"
+            showBackLink
+            fallbackClassName={OVERLAY_FALLBACK_CLASS}
+            resetKeys={[location.pathname]}
+          >
+            <AddRecipeModal
+              isOpen={isAddRoute}
+              initialImportMode={importMode}
+              initialFocus={addRecipeFocus}
+              onImportModeChange={(mode) =>
+                navigate(addRecipePath(mode), {
+                  replace: true,
+                  state: location.state,
+                })
+              }
+              onClose={() => closeOverlay()}
+              onSaved={onRecipeSaved}
+              onImportEnqueued={(job) => {
+                seedImportJob(job)
+              }}
+            />
+          </RegionErrorBoundary>
         </Suspense>
       )}
       <ResumeTimersModal />

@@ -35,6 +35,7 @@
     "changePhoto": "Cambia foto",
     "uploading": "Caricamento…",
     "uploadFailed": "Impossibile caricare la foto. Riprova.",
+    "requestTimedOut": "Ci sta mettendo troppo. Controlla la connessione e riprova.",
     "photoWrongType": "Usa un'immagine JPEG, PNG, WebP o HEIC.",
     "photoTooLarge": "La foto è troppo grande (max 15 MB).",
     "favouriteFailed": "Impossibile aggiornare il preferito. Riprova.",
@@ -48,7 +49,9 @@
     "showMore": "Mostra di più",
     "showLess": "Mostra meno",
     "or": "o",
-    "copy": "Copia"
+    "copy": "Copia",
+    "backToRecipes": "Torna alle ricette",
+    "stillConnecting": "Stiamo ancora cercando di connetterci…"
   },
   "cookMode": {
     "start": "Modalità cucina",
@@ -396,7 +399,9 @@
     },
     "moveToHouseholdMenu": "Sposta in una famiglia",
     "moveToHeading": "Sposta in",
-    "bulkMoveButton": "Sposta"
+    "bulkMoveButton": "Sposta",
+    "draftRestored": "Le modifiche non salvate sono state ripristinate.",
+    "draftDiscard": "Scarta"
   },
   "quickActions": {
     "shoppingList": "Lista della spesa",
@@ -634,7 +639,8 @@
         "listReady": "lista pronta"
       }
     },
-    "googleDisconnectedError": "L'accesso con Google è disconnesso per questo account. Accedi con un codice via e-mail, poi ricollega Google dalle Impostazioni."
+    "googleDisconnectedError": "L'accesso con Google è disconnesso per questo account. Accedi con un codice via e-mail, poi ricollega Google dalle Impostazioni.",
+    "sessionExpired": "La sessione è scaduta — accedi di nuovo."
   },
   "timers": {
     "timerDone_one": "Timer completato",
@@ -1021,7 +1027,8 @@
       "loadError": "Impossibile caricare le statistiche.",
       "retry": "Riprova"
     },
-    "sidePanel": "Dettagli della settimana"
+    "sidePanel": "Dettagli della settimana",
+    "loadFailed": "Impossibile caricare il piano pasti."
   },
   "households": {
     "switchContext": "Cambia famiglia",
@@ -1380,7 +1387,9 @@
     "stopTitle": "Interrompere la condivisione di questa ricetta?",
     "stopBody": "Il link pubblico smetterà di funzionare subito.",
     "stopped": "Condivisione interrotta.",
-    "stopError": "Impossibile interrompere la condivisione. Riprova."
+    "stopError": "Impossibile interrompere la condivisione. Riprova.",
+    "noLongerShared": "Questa ricetta non è più condivisa.",
+    "loadError": "Impossibile caricare la ricetta. Controlla la connessione e riprova."
   },
   "invitations": {
     "title": "Invito a unirti alla famiglia {{name}}",
@@ -1935,5 +1944,10 @@
     "dishMenu": {
       "moreFor": "Altre opzioni per {{title}}"
     }
+  },
+  "notFound": {
+    "title": "Pagina non trovata",
+    "body": "Non abbiamo trovato la pagina che cercavi.",
+    "home": "Vai alla home"
   }
 }

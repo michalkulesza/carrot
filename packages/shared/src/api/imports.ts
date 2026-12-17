@@ -6,6 +6,7 @@ import type {
   ImportJobsSnapshot,
 } from "../types";
 import type { ApiCore } from "./core";
+import { UPLOAD_TIMEOUT_MS } from "./core";
 import type { LiveEvents } from "./live";
 
 export const createImportsApi = (
@@ -19,6 +20,8 @@ export const createImportsApi = (
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(data),
+      // Photo imports carry the images inline.
+      timeoutMs: UPLOAD_TIMEOUT_MS,
     });
     await throwOnError(res, "Failed to enqueue import job");
     return res.json() as Promise<ImportJobOut>;

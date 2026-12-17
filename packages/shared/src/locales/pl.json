@@ -35,6 +35,7 @@
     "changePhoto": "Zmień zdjęcie",
     "uploading": "Przesyłam…",
     "uploadFailed": "Nie udało się przesłać zdjęcia. Spróbuj ponownie.",
+    "requestTimedOut": "To trwa zbyt długo. Sprawdź połączenie i spróbuj ponownie.",
     "photoWrongType": "Użyj obrazu JPEG, PNG, WebP lub HEIC.",
     "photoTooLarge": "Zdjęcie jest za duże (maks. 15 MB).",
     "favouriteFailed": "Nie udało się zaktualizować ulubionych. Spróbuj ponownie.",
@@ -48,7 +49,9 @@
     "showLess": "Pokaż mniej",
     "remove": "Usuń",
     "or": "lub",
-    "copy": "Kopiuj"
+    "copy": "Kopiuj",
+    "backToRecipes": "Wróć do przepisów",
+    "stillConnecting": "Nadal próbujemy się połączyć…"
   },
   "cookMode": {
     "start": "Tryb gotowania",
@@ -426,7 +429,9 @@
     },
     "moveToHouseholdMenu": "Przenieś do gospodarstwa",
     "moveToHeading": "Przenieś do",
-    "bulkMoveButton": "Przenieś"
+    "bulkMoveButton": "Przenieś",
+    "draftRestored": "Przywrócono niezapisane zmiany.",
+    "draftDiscard": "Odrzuć"
   },
   "quickActions": {
     "shoppingList": "Lista zakupów",
@@ -666,7 +671,8 @@
         "listReady": "lista gotowa"
       }
     },
-    "googleDisconnectedError": "Logowanie przez Google jest odłączone dla tego konta. Zaloguj się kodem z e-maila, a potem połącz Google ponownie w Ustawieniach."
+    "googleDisconnectedError": "Logowanie przez Google jest odłączone dla tego konta. Zaloguj się kodem z e-maila, a potem połącz Google ponownie w Ustawieniach.",
+    "sessionExpired": "Twoja sesja wygasła — zaloguj się ponownie."
   },
   "timers": {
     "startTimer": "Uruchom minutnik",
@@ -1069,7 +1075,8 @@
       "loadError": "Nie udało się wczytać statystyk.",
       "retry": "Spróbuj ponownie"
     },
-    "sidePanel": "Szczegóły tygodnia"
+    "sidePanel": "Szczegóły tygodnia",
+    "loadFailed": "Nie udało się wczytać planu posiłków."
   },
   "households": {
     "switchContext": "Przełącz gospodarstwo domowe",
@@ -1444,7 +1451,9 @@
     "stopTitle": "Przestać udostępniać ten przepis?",
     "stopBody": "Publiczny link natychmiast przestanie działać.",
     "stopped": "Udostępnianie zatrzymane.",
-    "stopError": "Nie udało się zatrzymać udostępniania. Spróbuj ponownie."
+    "stopError": "Nie udało się zatrzymać udostępniania. Spróbuj ponownie.",
+    "noLongerShared": "Ten przepis nie jest już udostępniany.",
+    "loadError": "Nie udało się wczytać przepisu. Sprawdź połączenie i spróbuj ponownie."
   },
   "invitations": {
     "title": "Zaproszenie do gospodarstwa {{name}}",
@@ -2018,5 +2027,10 @@
     "dishMenu": {
       "moreFor": "Więcej opcji: {{title}}"
     }
+  },
+  "notFound": {
+    "title": "Nie znaleziono strony",
+    "body": "Nie udało się znaleźć szukanej strony.",
+    "home": "Przejdź do strony głównej"
   }
 }

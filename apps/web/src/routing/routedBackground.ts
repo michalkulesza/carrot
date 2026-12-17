@@ -1,3 +1,4 @@
+import { createUuid } from '@carrot/shared/utils/randomId'
 import type { Location } from 'react-router-dom'
 
 export type RouteState = {
@@ -6,7 +7,7 @@ export type RouteState = {
   recipeMode?: 'editing'
 }
 
-export const documentMarker = crypto.randomUUID()
+export const documentMarker = createUuid()
 
 export const currentBackground = (location: Location): Location | undefined => {
   const state = location.state as RouteState | null

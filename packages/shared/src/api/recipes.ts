@@ -12,8 +12,27 @@ import type {
   UnitPreviewResponse,
 } from "../types";
 import type { ApiCore } from "./core";
-import { IMPORT_TIMEOUT_MS } from "./core";
+import { EXPORT_TIMEOUT_MS, IMPORT_TIMEOUT_MS, UPLOAD_TIMEOUT_MS } from "./core";
+import { PartialBulkError } from "./errors";
 import type { LiveEvents } from "./live";
+
+/** Matches the API's MAX_BULK_RECIPE_IDS (services/api/src/api/models.py). */
+export const BULK_RECIPE_ID_LIMIT = 500;
+
+/** Runs `send` over `ids` in sequential chunks; a failure reports how many ids were already applied. */
+export const sendInChunks = async (
+  ids: string[],
+  send: (chunk: string[]) => Promise<void>,
+): Promise<void> => {
+  for (let i = 0; i < ids.length; i += BULK_RECIPE_ID_LIMIT) {
+    try {
+      await send(ids.slice(i, i + BULK_RECIPE_ID_LIMIT));
+    } catch (err) {
+      if (i === 0) throw err;
+      throw new PartialBulkError(err, i, ids.length);
+    }
+  }
+};
 
 export const createRecipesApi = (
   { baseUrl, credentials, rawFetch, apiFetch, throwOnError }: ApiCore,
@@ -173,14 +192,15 @@ export const createRecipesApi = (
     await throwOnError(res, "Failed to delete recipe");
   };
 
-  const deleteRecipes = async (recipeIds: string[]): Promise<void> => {
-    const res = await apiFetch("/api/recipes/delete", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ recipe_ids: recipeIds }),
+  const deleteRecipes = (recipeIds: string[]): Promise<void> =>
+    sendInChunks(recipeIds, async (chunk) => {
+      const res = await apiFetch("/api/recipes/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ recipe_ids: chunk }),
+      });
+      await throwOnError(res, "Failed to delete recipes");
     });
-    await throwOnError(res, "Failed to delete recipes");
-  };
 
   const duplicateRecipe = async (
     id: string,
@@ -202,7 +222,7 @@ export const createRecipesApi = (
 
   const fetchStats = async (): Promise<RecipeStats> => {
     const res = await apiFetch("/api/recipes/stats");
-    if (!res.ok) throw new Error("Failed to load stats");
+    await throwOnError(res, "Failed to load stats");
     return res.json() as Promise<RecipeStats>;
   };
 
@@ -228,7 +248,7 @@ export const createRecipesApi = (
 
   const listRecipes = async (): Promise<RecipeOut[]> => {
     const res = await apiFetch("/api/recipes");
-    if (!res.ok) throw new Error("Failed to load recipes");
+    await throwOnError(res, "Failed to load recipes");
     return res.json() as Promise<RecipeOut[]>;
   };
 
@@ -246,13 +266,13 @@ export const createRecipesApi = (
     const res = await apiFetch(`/api/recipes/search?${params.toString()}`, {
       signal,
     });
-    if (!res.ok) throw new Error("Failed to search recipes");
+    await throwOnError(res, "Failed to search recipes");
     return res.json() as Promise<RecipeOut[]>;
   };
 
   const listMyRecipes = async (): Promise<RecipeOut[]> => {
     const res = await apiFetch("/api/recipes/mine");
-    if (!res.ok) throw new Error("Failed to load your recipes");
+    await throwOnError(res, "Failed to load your recipes");
     return res.json() as Promise<RecipeOut[]>;
   };
 
@@ -279,34 +299,36 @@ export const createRecipesApi = (
     await throwOnError(res, "Failed to remove recipe from household");
   };
 
-  const addRecipesToHousehold = async (
+  const addRecipesToHousehold = (
     recipeIds: string[],
     householdId: string,
-  ): Promise<void> => {
-    const res = await apiFetch("/api/recipes/households/add", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ recipe_ids: recipeIds, household_id: householdId }),
+  ): Promise<void> =>
+    sendInChunks(recipeIds, async (chunk) => {
+      const res = await apiFetch("/api/recipes/households/add", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ recipe_ids: chunk, household_id: householdId }),
+      });
+      await throwOnError(res, "Failed to add recipes to household");
     });
-    await throwOnError(res, "Failed to add recipes to household");
-  };
 
-  const moveRecipesToHousehold = async (
+  const moveRecipesToHousehold = (
     recipeIds: string[],
     fromHouseholdId: string,
     toHouseholdId: string,
-  ): Promise<void> => {
-    const res = await apiFetch("/api/recipes/households/move", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        recipe_ids: recipeIds,
-        from_household_id: fromHouseholdId,
-        to_household_id: toHouseholdId,
-      }),
+  ): Promise<void> =>
+    sendInChunks(recipeIds, async (chunk) => {
+      const res = await apiFetch("/api/recipes/households/move", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          recipe_ids: chunk,
+          from_household_id: fromHouseholdId,
+          to_household_id: toHouseholdId,
+        }),
+      });
+      await throwOnError(res, "Failed to move recipes to household");
     });
-    await throwOnError(res, "Failed to move recipes to household");
-  };
 
   const toggleFavourite = async (
     recipeId: string,
@@ -314,7 +336,7 @@ export const createRecipesApi = (
     const res = await apiFetch(`/api/recipes/${recipeId}/favourite`, {
       method: "POST",
     });
-    if (!res.ok) throw new Error("Failed to toggle favourite");
+    await throwOnError(res, "Failed to toggle favourite");
     return res.json() as Promise<{ is_favourite: boolean }>;
   };
 
@@ -341,10 +363,20 @@ export const createRecipesApi = (
       {
         method: "POST",
         body: form,
+        timeoutMs: UPLOAD_TIMEOUT_MS,
       },
     );
     await throwOnError(res, "Upload failed");
     return res.json() as Promise<{ url: string }>;
+  };
+
+  /** CSV of every recipe the user can see. */
+  const exportRecipesCsv = async (): Promise<Blob> => {
+    const res = await apiFetch("/api/recipes/export", {
+      timeoutMs: EXPORT_TIMEOUT_MS,
+    });
+    await throwOnError(res, "Export failed");
+    return res.blob();
   };
 
   const subscribeRecipes = (
@@ -390,6 +422,7 @@ export const createRecipesApi = (
     toggleFavourite,
     importRecipes,
     uploadThumbnail,
+    exportRecipesCsv,
     subscribeRecipes,
   };
 };

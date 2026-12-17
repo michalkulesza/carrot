@@ -8,6 +8,7 @@ import { useApiClient } from '@carrot/shared/api/context'
 import { useAuth } from '../../context/AuthContext'
 import { useAiConsentGuard } from '../../hooks/useAiConsentGuard'
 import { handleAiConsentError } from '../../lib/aiConsentScreen'
+import { isTimeoutError } from '@carrot/shared/api/errors'
 import { enqueueImport } from '../../utils/enqueueImport'
 import { usePersonalRecipesToLink } from './usePersonalRecipesToLink'
 
@@ -47,6 +48,12 @@ export const useAddRecipeActions = () => {
         return true
       } catch (err) {
         if (handleAiConsentError(err)) return false
+
+        if (isTimeoutError(err)) {
+          Alert.alert(t('common.whoops'), t('common.requestTimedOut'))
+
+          return false
+        }
 
         const offline = err instanceof TypeError || (err instanceof Error && /network|offline|fetch/i.test(err.message))
         Alert.alert(t('common.whoops'), offline ? t('common.deviceOffline') : t('common.somethingWentWrong'))

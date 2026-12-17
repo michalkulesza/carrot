@@ -14,6 +14,7 @@ import { useAuth } from '../context/AuthContext'
 import { useAiConsentGuard } from '../hooks/useAiConsentGuard'
 import { handleAiConsentError } from '../lib/aiConsentScreen'
 import { enqueueImport } from '../utils/enqueueImport'
+import { isTimeoutError } from '@carrot/shared/api/errors'
 
 // Keep well under the backend's extraction cap so the page text doesn't blow up route params.
 const MAX_EXTRACTED_CHARS = 8000
@@ -94,7 +95,7 @@ const WebViewImportScreen = () => {
         setExtracting(false)
         if (handleAiConsentError(err)) return
 
-        Alert.alert(t('addRecipe.importFailed'), err instanceof Error ? err.message : t('importJobs.enqueueFailed'))
+        Alert.alert(t('addRecipe.importFailed'), isTimeoutError(err) ? t('common.requestTimedOut') : err instanceof Error ? err.message : t('importJobs.enqueueFailed'))
       }
     },
     [api, qc, router, t, jobId, handleCaptureMessage, user]

@@ -29,6 +29,10 @@ import { setUnauthorizedHandler } from '../api/client'
 import { AuthContext } from './useAuth'
 import { clearUserStorage } from '../utils/userStorage'
 import {
+  clearSessionExpired,
+  markSessionExpired,
+} from '../utils/sessionExpired'
+import {
   clearPendingSignupStorage,
   loadPendingSignup,
   savePendingSignup,
@@ -108,8 +112,16 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     clearUserStorage()
   }, [queryClient])
 
+  // The 401 handler must know whether someone was actually signed in (a failed login also 401s).
+  const userRef = useRef<AuthUser | null>(null)
+  useEffect(() => {
+    userRef.current = user
+  }, [user])
+
   useEffect(() => {
     const handleUnauthorized = () => {
+      // Flag first: unmounting open editors reads it to keep their unsaved drafts.
+      if (userRef.current) markSessionExpired()
       setUser(null)
       clearUserData()
       syncSentryUser(null)
@@ -189,6 +201,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         await apiLogin(email, password)
 
         const u = await getMe()
+        clearSessionExpired()
         setUser(u)
         syncSentryUser(u)
         syncAnalyticsUser(u)
@@ -203,6 +216,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         const { isNewUser } = await apiLoginWithGoogle(idToken)
 
         const u = await getMe()
+        clearSessionExpired()
         setUser(u)
         syncSentryUser(u)
         syncAnalyticsUser(u)
@@ -237,6 +251,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         // The email already had an account: the response set the auth cookie.
         clearPendingSignupStorage()
         const u = await getMe()
+        clearSessionExpired()
         setUser(u)
         syncSentryUser(u)
         syncAnalyticsUser(u)
@@ -272,6 +287,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       setSignupCodePending(false)
 
       const u = await getMe()
+      clearSessionExpired()
       setUser(u)
       syncSentryUser(u)
       syncAnalyticsUser(u)

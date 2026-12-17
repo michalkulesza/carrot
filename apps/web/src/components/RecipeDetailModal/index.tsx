@@ -28,6 +28,8 @@ import { useThumbnailUpload } from './useThumbnailUpload'
 import { useRecipeFavourite } from './useRecipeFavourite'
 import { useRecipeDeletion } from './useRecipeDeletion'
 import { useRecipeDraft } from './useRecipeDraft'
+import { useDraftBackup } from './useDraftBackup'
+import { loadDraftBackup, clearDraftBackup } from '../../utils/draftBackup'
 import {
   useRecipeEditLock,
   type RecipeLockedConflict,
@@ -107,7 +109,8 @@ const RecipeDetailModal = ({
   const originalServings = recipe?.servings ?? null
   const { selectedServings, setServings } = useRecipeServingPreference(
     recipe?.id,
-    originalServings
+    originalServings,
+    () => toast.danger(t('common.somethingWentWrong'), { timeout: 4000 })
   )
   const servingScale =
     recipe?.servings && selectedServings
@@ -139,6 +142,10 @@ const RecipeDetailModal = ({
     },
   })
 
+  const userIdRef = useRef(user?.id)
+  useLayoutEffect(() => {
+    userIdRef.current = user?.id
+  })
   const recipeRef = useRef(recipe)
   useLayoutEffect(() => {
     recipeRef.current = recipe
@@ -197,12 +204,35 @@ const RecipeDetailModal = ({
     }
     if (recipeRef.current?.id !== latest.id) return
     if (latest.edit_version !== opened.edit_version) onUpdated?.(latest)
-    setDraft(toEditState(latest))
+    const fresh = toEditState(latest)
+    setDraft(fresh)
     setTaxonomy(latest.taxonomy ?? EMPTY_TAXONOMY)
     resetNotes(latest.notes ?? '')
     expectedVersionRef.current = latest.edit_version
     setMode('editing')
-  }, [setDraft, resetNotes, onUpdated, expectedVersionRef])
+
+    // Unsaved edits from a session that expired mid-edit: restore them, offering a discard.
+    const userId = userIdRef.current
+    const backup = userId ? loadDraftBackup(userId, latest.id) : null
+    if (userId && backup) {
+      if (
+        backup.editVersion !== latest.edit_version ||
+        JSON.stringify(backup.draft) === JSON.stringify(fresh)
+      ) {
+        clearDraftBackup(userId, latest.id)
+
+        return
+      }
+      setDraft(backup.draft)
+      toast(t('recipes.draftRestored'), {
+        timeout: 8000,
+        actionProps: {
+          children: t('recipes.draftDiscard'),
+          onPress: () => setDraft(fresh),
+        },
+      })
+    }
+  }, [setDraft, resetNotes, onUpdated, expectedVersionRef, t])
 
   const { editPending, enterEditMode } = useEnterEditMode(
     recipe?.id,
@@ -224,6 +254,14 @@ const RecipeDetailModal = ({
         JSON.stringify(taxonomy) !== JSON.stringify(recipe!.taxonomy)),
     [draft, recipe, taxonomy]
   )
+
+  useDraftBackup({
+    userId: user?.id,
+    recipeId: recipe?.id,
+    editVersion: recipe?.edit_version,
+    draft,
+    active: mode === 'editing' && dirty,
+  })
 
   const { resetSessionAdded } = shopping
 

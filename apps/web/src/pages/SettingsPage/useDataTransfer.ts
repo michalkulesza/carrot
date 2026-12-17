@@ -22,8 +22,8 @@ export const useDataTransfer = (onImported: () => void) => {
     setError(null)
     try {
       await exportRecipes()
-    } catch (e) {
-      setError(e instanceof Error ? e.message : t('settings.exportFailed'))
+    } catch {
+      setError(t('settings.exportFailed'))
     } finally {
       busyRef.current = false
       setExporting(false)

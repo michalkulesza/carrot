@@ -1,3 +1,4 @@
+import { createUuid } from '@carrot/shared/utils/randomId'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -72,7 +73,7 @@ export const useDesktopActions = (board: ShoppingBoard) => {
       },
       onReorder: reorderItem,
       onAddToAisle: (category, text) =>
-        addItem([{ id: crypto.randomUUID(), text, category }]),
+        addItem([{ id: createUuid(), text, category }]),
       onSetAisleDone: (category, done) => {
         const { incompleteItems: open, completedItems: closed } =
           listsRef.current

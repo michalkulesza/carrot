@@ -1,3 +1,4 @@
+import { createUuid } from '@carrot/shared/utils/randomId'
 import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from '@heroui/react'
@@ -27,7 +28,7 @@ export const useAddRecipesToList = () => {
       const built = buildShoppingItems(
         recipes,
         unitSystem,
-        () => crypto.randomUUID(),
+        () => createUuid(),
         servingOverrides
       )
       if (built.length === 0) {
