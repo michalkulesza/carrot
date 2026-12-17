@@ -1,5 +1,5 @@
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.database import get_async_session
@@ -12,8 +12,8 @@ router = APIRouter()
 
 
 class HouseholdCreate(BaseModel):
-    name: str
-    color: str = "#6366f1"
+    name: str = Field(max_length=100)
+    color: str = Field(default="#6366f1", max_length=20)
 
 
 @router.post("/households", response_model=HouseholdOut, status_code=201)

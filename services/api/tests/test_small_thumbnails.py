@@ -94,7 +94,7 @@ async def test_proxy_w_400_resizes_and_sets_cache_header(source) -> None:
     response = await proxy.proxy_image(URL, w=400)
 
     assert response.media_type == "image/jpeg"
-    assert response.headers["cache-control"] == "public, max-age=31536000"
+    assert response.headers["cache-control"] == "public, max-age=86400"
     assert _size(response.body) == (400, 200)
 
 
@@ -123,7 +123,7 @@ async def test_proxy_without_w_streams_original_bytes(source) -> None:
 
     body = b"".join([chunk async for chunk in response.body_iterator])
     assert body == source["body"]
-    assert response.headers["cache-control"] == "public, max-age=31536000, immutable"
+    assert response.headers["cache-control"] == "public, max-age=86400"
 
 
 @pytest.mark.asyncio

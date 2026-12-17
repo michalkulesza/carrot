@@ -36,7 +36,7 @@ async def get_public_recipe(
         carbs_per_serving=recipe.carbs_per_serving,
         nutrition_provenance=recipe.nutrition_provenance or {},
         nutrition_status=recipe.nutrition_status or "unknown",
-        allergen_status=await ai_consent.display_allergen_status(session, recipe), overview=recipe.overview, source_notes=recipe.source_notes,
+        allergen_status=await ai_consent.display_allergen_status(session, recipe), overview=recipe.overview,
         thumbnail_url=recipe.thumbnail_url,
         thumbnail_proxy_url=_thumbnail_proxy_url(recipe.thumbnail_url, share.expires_at),
         source_url=recipe.source_url, components=recipe.components, taxonomy=recipe.taxonomy,

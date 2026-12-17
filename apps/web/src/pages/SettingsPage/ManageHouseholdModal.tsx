@@ -64,6 +64,9 @@ const ManageHouseholdModal = ({
     handleRequestRemoveMember,
     handleConfirmRemoveMember,
     handlePromoteMember,
+    confirmStepDown,
+    setConfirmStepDown,
+    handleConfirmStepDown,
     handleLeft,
   } = useManageHousehold({ household, isOpen, onClose, onChanged })
   const busy = saving || inviting || rotating || busyUserId !== null
@@ -92,6 +95,14 @@ const ManageHouseholdModal = ({
   const handleRemoveClose = useCallback(
     () => setMemberToRemove(null),
     [setMemberToRemove]
+  )
+  const handleRequestStepDown = useCallback(
+    () => setConfirmStepDown(true),
+    [setConfirmStepDown]
+  )
+  const handleStepDownClose = useCallback(
+    () => setConfirmStepDown(false),
+    [setConfirmStepDown]
   )
   const removeName = memberToRemove?.nickname || memberToRemove?.email
 
@@ -182,6 +193,7 @@ const ManageHouseholdModal = ({
                 busyUserId={busyUserId}
                 onRemove={handleRequestRemoveMember}
                 onPromote={handlePromoteMember}
+                onStepDown={handleRequestStepDown}
               />
             </div>
 
@@ -257,6 +269,15 @@ const ManageHouseholdModal = ({
         busy={rotating}
         onConfirm={handleRotateCode}
         onClose={handleRotateClose}
+      />
+      <ConfirmDialog
+        isOpen={confirmStepDown}
+        title={t('settingsPage.household.stepDownTitle')}
+        body={t('settingsPage.household.stepDownBody')}
+        confirmLabel={t('settings.stepDownAdmin')}
+        busy={busyUserId !== null}
+        onConfirm={handleConfirmStepDown}
+        onClose={handleStepDownClose}
       />
       <ConfirmDialog
         isOpen={memberToRemove !== null}

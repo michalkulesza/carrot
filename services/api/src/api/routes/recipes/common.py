@@ -20,6 +20,16 @@ def _recipe_write_filter(household_id: uuid.UUID, recipe_id: uuid.UUID):
     return and_(Recipe.id == recipe_id, _recipe_filter(household_id))
 
 
+def _visible_to_user(user_id: uuid.UUID):
+    """Recipes the user authored or that sit in a household they belong to."""
+    in_member_household = exists(
+        select(HouseholdMember.user_id)
+        .join(recipe_households_table, recipe_households_table.c.household_id == HouseholdMember.household_id)
+        .where(HouseholdMember.user_id == user_id, recipe_households_table.c.recipe_id == Recipe.id)
+    )
+    return or_(Recipe.author_id == user_id, in_member_household)
+
+
 def _raise_if_locked_by_other(recipe_id: uuid.UUID, user: User, client_id: str | None) -> None:
     holder = recipe_edit_locks.holder_other_than(recipe_id, user.id, client_id)
     if holder is not None:

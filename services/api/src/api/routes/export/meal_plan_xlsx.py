@@ -21,6 +21,7 @@ from api.routes.export.common import (
     _range_week_mondays,
     _week_mondays,
 )
+from api.spreadsheet_safety import escape_cell
 from api.users import User, current_active_user
 
 router = APIRouter()
@@ -63,7 +64,7 @@ def _build_xlsx(by_date: dict[str, list[str]], weeks: list[DateType], row_count:
         for i in range(7):
             if monday:
                 ds = (monday + timedelta(days=i)).strftime("%Y-%m-%d")
-                row_data.append("\n".join(by_date[ds]) if ds in by_date else None)
+                row_data.append(escape_cell("\n".join(by_date[ds])) if ds in by_date else None)
             else:
                 row_data.append(None)
         ws.append(row_data)

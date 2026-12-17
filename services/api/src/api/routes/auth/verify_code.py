@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 from datetime import datetime
 
 from fastapi import APIRouter, Depends, HTTPException
@@ -45,7 +46,7 @@ async def verify_code(body: VerifyCodeRequest) -> dict:
             raise HTTPException(status_code=400, detail="Invalid or expired code")
 
         provided_hash = hashlib.sha256(body.code.strip().encode()).hexdigest()
-        if provided_hash != vc.code_hash:
+        if not hmac.compare_digest(provided_hash, vc.code_hash):
             attempts = await record_failed_attempt(session, VerificationCode, vc.id)
             if attempts is not None and attempts >= MAX_CODE_ATTEMPTS:
                 await session.execute(

@@ -24,7 +24,7 @@ def _order_by_sql(session: MagicMock) -> str:
     statement = session.execute.await_args.args[0]
     sql = str(statement.compile(dialect=postgresql.dialect()))
 
-    return sql.split("ORDER BY", 1)[1].strip()
+    return sql.split("ORDER BY", 1)[1].split(" LIMIT", 1)[0].strip().split("\nLIMIT", 1)[0].strip()
 
 
 @pytest.fixture
@@ -40,7 +40,7 @@ def stub_list_lookups(monkeypatch: pytest.MonkeyPatch) -> None:
 async def test_household_list_is_newest_first_and_ignores_manual_order() -> None:
     session = _empty_list_session()
 
-    await list_all.list_recipes(user=SimpleNamespace(id=uuid.uuid4()), session=session, household_id=uuid.uuid4())
+    await list_all.list_recipes(limit=None, offset=0, user=SimpleNamespace(id=uuid.uuid4()), session=session, household_id=uuid.uuid4())
 
     assert _order_by_sql(session) == "recipes.created_at DESC, recipes.id DESC"
 

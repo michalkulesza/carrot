@@ -630,7 +630,8 @@
         "summary": "3 Abendessen geplant",
         "listReady": "Liste bereit"
       }
-    }
+    },
+    "googleDisconnectedError": "Die Google-Anmeldung ist für dieses Konto getrennt. Melde dich mit einem E-Mail-Code an und verbinde Google dann in den Einstellungen erneut."
   },
   "timers": {
     "startTimer": "Timer starten",
@@ -733,6 +734,7 @@
     "myRecipesEmpty": "Du hast noch keine Rezepte hinzugefügt.",
     "admin": "Admin",
     "makeAdmin": "Zum Admin machen",
+    "stepDownAdmin": "Als Admin zurücktreten",
     "inviteCode": "Einladungscode",
     "codeCopied": "Code kopiert",
     "regenerate": "Neu generieren",
@@ -1364,7 +1366,12 @@
     "servings": "Portionen",
     "premiumNutrition": "Vollständige Nährwertangaben sind eine Carrot-Premiumfunktion.",
     "source": "Quelle ansehen",
-    "marketing": "Rezepte mit Carrot speichern, organisieren und kochen."
+    "marketing": "Rezepte mit Carrot speichern, organisieren und kochen.",
+    "stop": "Teilen beenden",
+    "stopTitle": "Teilen dieses Rezepts beenden?",
+    "stopBody": "Der öffentliche Link funktioniert sofort nicht mehr.",
+    "stopped": "Teilen beendet.",
+    "stopError": "Teilen konnte nicht beendet werden. Bitte versuche es erneut."
   },
   "invitations": {
     "title": "Einladung zum Haushalt {{name}}",
@@ -1790,7 +1797,8 @@
       "emailUnchanged": "Das ist bereits deine E-Mail-Adresse.",
       "passwordUnchanged": "Wähle ein anderes Passwort als das aktuelle.",
       "lastSignInMethod": "Lege zuerst ein Passwort fest. Google ist deine einzige Anmeldemethode.",
-      "showcaseProtected": "Das Demo-Konto kann nicht geändert werden."
+      "showcaseProtected": "Das Demo-Konto kann nicht geändert werden.",
+      "googleEmailMismatch": "Dieses Google-Konto verwendet eine andere E-Mail-Adresse als dieses Konto."
     },
     "kitchen": {
       "categoriesSub": "Reihenfolge und genutzte Abteilungen",
@@ -1813,6 +1821,8 @@
       "rotateBody": "Der alte Code funktioniert sofort nicht mehr. Wer noch nicht beigetreten ist, braucht den neuen Code.",
       "removeMemberTitle": "{{name}} entfernen?",
       "removeMemberBody": "Die Person verliert den Zugriff auf Rezepte, Wochenplan und Einkaufsliste dieses Haushalts.",
+      "stepDownTitle": "Als Admin zurücktreten?",
+      "stepDownBody": "Du wirst normales Mitglied und verlierst die Admin-Rechte. Ein anderer Admin muss sie wiederherstellen.",
       "nameAndColour": "Name und Farbe",
       "leaveRow": "{{name}} verlassen"
     },
@@ -1857,7 +1867,9 @@
       "deleteSub": "Entfernt deine Rezepte und verlässt alle Haushalte. Kann nicht rückgängig gemacht werden.",
       "passwordChangedOn": "Zuletzt geändert am {{date}}",
       "passwordIsSet": "Passwort festgelegt",
-      "passwordNotSet": "Nicht festgelegt"
+      "passwordNotSet": "Nicht festgelegt",
+      "connectGoogle": "Mit Google verbinden",
+      "googleConnected": "Google verbunden"
     }
   },
   "webHome": {

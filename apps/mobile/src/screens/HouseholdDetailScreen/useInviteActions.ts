@@ -2,6 +2,7 @@ import { useCallback, useRef, useState } from 'react'
 import { Alert, Share } from 'react-native'
 import * as Clipboard from 'expo-clipboard'
 import { useTranslation } from 'react-i18next'
+import { getRateLimitMessage } from '@carrot/shared/api/errors'
 import { useHouseholds } from '@carrot/shared/hooks/useHouseholds'
 import type { HouseholdOut } from '@carrot/shared/types'
 import { menuIcons, useContextMenu, type ContextMenuAnchor } from '../../components/ContextMenu'
@@ -96,7 +97,15 @@ export const useInviteActions = (household: HouseholdOut, isAdmin: boolean) => {
         setEmailMessage({ text: t('settings.inviteSentTo', { email }), success: true })
         return true
       } catch (e) {
-        setEmailMessage({ text: e instanceof Error ? e.message : t('settings.invitationFailed'), success: false })
+        const rateLimit = getRateLimitMessage(e)
+        setEmailMessage({
+          text: rateLimit
+            ? t(rateLimit.key, rateLimit.params)
+            : e instanceof Error
+              ? e.message
+              : t('settings.invitationFailed'),
+          success: false,
+        })
         return false
       } finally {
         invitingRef.current = false

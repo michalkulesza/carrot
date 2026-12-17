@@ -3,7 +3,10 @@ import { useQuery } from '@tanstack/react-query'
 import { analytics } from '@carrot/shared/analytics'
 import { useTranslation } from 'react-i18next'
 import { ModalContainer, ModalDialog, toast } from '@heroui/react'
-import { isAiConsentRequiredError } from '@carrot/shared/api/errors'
+import {
+  getRateLimitMessage,
+  isAiConsentRequiredError,
+} from '@carrot/shared/api/errors'
 import type { ImportJob, RecipeOut } from '@carrot/shared/types'
 import {
   enqueueImportJob,
@@ -172,7 +175,9 @@ const AddRecipeModal = ({
       toast.success(t('importJobs.queued'), { timeout: 3000 })
       onClose()
     } catch (err) {
+      const rateLimit = getRateLimitMessage(err)
       if (isAiConsentRequiredError(err)) setError(t('aiConsent.required'))
+      else if (rateLimit) setError(t(rateLimit.key, rateLimit.params))
       else
         setError(
           err instanceof Error ? err.message : t('importJobs.enqueueFailed')

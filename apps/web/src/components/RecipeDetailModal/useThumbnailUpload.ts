@@ -1,6 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from '@heroui/react'
+import { getRateLimitMessage } from '@carrot/shared/api/errors'
 import { uploadThumbnail } from '../../api/client'
 
 const MAX_UPLOAD_BYTES = 15 * 1024 * 1024
@@ -48,9 +49,15 @@ export const useThumbnailUpload = (
       try {
         const result = await uploadThumbnail(file, recipeId)
         onUploaded(result.url)
-      } catch {
+      } catch (err) {
         // keep existing thumbnail on failure
-        toast.danger(t('common.uploadFailed'), { timeout: 4000 })
+        const rateLimit = getRateLimitMessage(err)
+        toast.danger(
+          rateLimit
+            ? t(rateLimit.key, rateLimit.params)
+            : t('common.uploadFailed'),
+          { timeout: 4000 }
+        )
       } finally {
         uploadingRef.current = false
         setImgUploading(false)

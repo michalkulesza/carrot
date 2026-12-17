@@ -24,6 +24,8 @@ const ERROR_KEYS: Record<string, string> = {
   PASSWORD_TOO_SHORT: 'auth.passwordTooShort',
   PASSWORD_UNCHANGED: 'settingsPage.errors.passwordUnchanged',
   LAST_SIGN_IN_METHOD: 'settingsPage.errors.lastSignInMethod',
+  GOOGLE_EMAIL_MISMATCH: 'settingsPage.errors.googleEmailMismatch',
+  GOOGLE_TOKEN_INVALID: 'auth.googleSignInError',
   SHOWCASE_ACCOUNT_PROTECTED: 'settingsPage.errors.showcaseProtected',
 }
 

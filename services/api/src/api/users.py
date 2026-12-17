@@ -20,7 +20,8 @@ from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 from api.auth_cookie import (
     ABSOLUTE_SESSION_SECONDS,
     COOKIE_MAX_AGE,
-    COOKIE_NAME,
+    DualNameAuthCookie,
+    active_cookie_name,
     clear_auth_cookie,
     set_auth_cookie,
 )
@@ -40,6 +41,9 @@ class User(SQLAlchemyBaseUserTableUUID, Base):
     )
     last_activity_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     google_account: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    # Set when the user explicitly disconnects Google: Google sign-in then refuses the account
+    # (otherwise a verified Google email would sign into any account with that address).
+    google_disconnected: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false")
     apple_sub: Mapped[str | None] = mapped_column(String(255), unique=True, index=True, nullable=True)
     apple_refresh_token: Mapped[str | None] = mapped_column(Text, nullable=True)
     # Google/Apple/email-code accounts get a random password nobody knows, so hashed_password alone
@@ -188,7 +192,8 @@ class AuthCookieTransport(CookieTransport):
     """Routes fastapi-users' cookie login/logout through the shared auth_cookie helpers."""
 
     def __init__(self) -> None:
-        super().__init__(cookie_name=COOKIE_NAME, cookie_max_age=COOKIE_MAX_AGE)
+        super().__init__(cookie_name=active_cookie_name(), cookie_max_age=COOKIE_MAX_AGE)
+        self.scheme = DualNameAuthCookie()
 
     def _set_login_cookie(self, response: Response, token: str) -> Response:
         return set_auth_cookie(response, token)

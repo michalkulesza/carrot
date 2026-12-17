@@ -665,7 +665,8 @@
         "summary": "3 zaplanowane obiady",
         "listReady": "lista gotowa"
       }
-    }
+    },
+    "googleDisconnectedError": "Logowanie przez Google jest odłączone dla tego konta. Zaloguj się kodem z e-maila, a potem połącz Google ponownie w Ustawieniach."
   },
   "timers": {
     "startTimer": "Uruchom minutnik",
@@ -774,6 +775,7 @@
     "myRecipesEmpty": "Nie dodałeś jeszcze żadnych przepisów.",
     "admin": "Administrator",
     "makeAdmin": "Uczyń administratorem",
+    "stepDownAdmin": "Zrezygnuj z roli administratora",
     "inviteCode": "Kod zaproszenia",
     "codeCopied": "Kod skopiowany",
     "regenerate": "Wygeneruj ponownie",
@@ -1437,7 +1439,12 @@
     "servings": "Porcje",
     "premiumNutrition": "Pełne informacje żywieniowe są funkcją Carrot Premium.",
     "source": "Zobacz źródło",
-    "marketing": "Zapisuj, organizuj i gotuj przepisy z Carrot."
+    "marketing": "Zapisuj, organizuj i gotuj przepisy z Carrot.",
+    "stop": "Przestań udostępniać",
+    "stopTitle": "Przestać udostępniać ten przepis?",
+    "stopBody": "Publiczny link natychmiast przestanie działać.",
+    "stopped": "Udostępnianie zatrzymane.",
+    "stopError": "Nie udało się zatrzymać udostępniania. Spróbuj ponownie."
   },
   "invitations": {
     "title": "Zaproszenie do gospodarstwa {{name}}",
@@ -1879,7 +1886,8 @@
       "emailUnchanged": "To już Twój adres e-mail.",
       "passwordUnchanged": "Wybierz hasło inne niż obecne.",
       "lastSignInMethod": "Najpierw ustaw hasło. Google to Twój jedyny sposób logowania.",
-      "showcaseProtected": "Konta demo nie można zmienić."
+      "showcaseProtected": "Konta demo nie można zmienić.",
+      "googleEmailMismatch": "To konto Google używa innego adresu e-mail niż to konto."
     },
     "kitchen": {
       "categoriesSub": "Kolejność i używane działy",
@@ -1906,6 +1914,8 @@
       "rotateBody": "Stary kod przestanie działać od razu. Osoby, które jeszcze nie dołączyły, będą potrzebować nowego kodu.",
       "removeMemberTitle": "Usunąć użytkownika {{name}}?",
       "removeMemberBody": "Straci dostęp do przepisów, planu posiłków i listy zakupów tego gospodarstwa.",
+      "stepDownTitle": "Zrezygnować z roli administratora?",
+      "stepDownBody": "Staniesz się zwykłym członkiem i stracisz uprawnienia administratora. Przywrócić je może tylko inny administrator.",
       "nameAndColour": "Nazwa i kolor",
       "leaveRow": "Opuść {{name}}"
     },
@@ -1950,7 +1960,9 @@
       "deleteSub": "Usuwa Twoje przepisy i opuszcza wszystkie gospodarstwa. Nie można cofnąć.",
       "passwordChangedOn": "Ostatnia zmiana: {{date}}",
       "passwordIsSet": "Hasło ustawione",
-      "passwordNotSet": "Nie ustawiono"
+      "passwordNotSet": "Nie ustawiono",
+      "connectGoogle": "Połącz z Google",
+      "googleConnected": "Połączono z Google"
     }
   },
   "webHome": {

@@ -630,7 +630,8 @@
         "summary": "3 dinners planned",
         "listReady": "list ready"
       }
-    }
+    },
+    "googleDisconnectedError": "Google sign-in is disconnected for this account. Sign in with an email code, then reconnect Google in Settings."
   },
   "timers": {
     "timerDone_one": "Timer done",
@@ -733,6 +734,7 @@
     "myRecipesEmpty": "You haven't added any recipes yet.",
     "admin": "Admin",
     "makeAdmin": "Make admin",
+    "stepDownAdmin": "Step down as admin",
     "inviteCode": "Invite code",
     "codeCopied": "Code copied",
     "regenerate": "Regenerate",
@@ -1364,7 +1366,12 @@
     "servings": "Servings",
     "premiumNutrition": "Full nutrition information is a Carrot Premium feature.",
     "source": "View source",
-    "marketing": "Save, organize, and cook recipes with Carrot."
+    "marketing": "Save, organize, and cook recipes with Carrot.",
+    "stop": "Stop sharing",
+    "stopTitle": "Stop sharing this recipe?",
+    "stopBody": "The public link will stop working immediately.",
+    "stopped": "Sharing stopped.",
+    "stopError": "Could not stop sharing. Please try again."
   },
   "invitations": {
     "title": "Invitation to join {{name}} household",
@@ -1790,7 +1797,8 @@
       "emailUnchanged": "That's already your email address.",
       "passwordUnchanged": "Choose a password different from your current one.",
       "lastSignInMethod": "Set a password first. Google is your only way to sign in.",
-      "showcaseProtected": "The demo account can't be changed."
+      "showcaseProtected": "The demo account can't be changed.",
+      "googleEmailMismatch": "That Google account uses a different email than this account."
     },
     "kitchen": {
       "categoriesSub": "Order and which aisles you use",
@@ -1813,6 +1821,8 @@
       "rotateBody": "The old code stops working immediately. Anyone who hasn't joined yet will need the new code.",
       "removeMemberTitle": "Remove {{name}}?",
       "removeMemberBody": "They will lose access to this household's recipes, meal plan and shopping list.",
+      "stepDownTitle": "Step down as admin?",
+      "stepDownBody": "You will become a regular member and lose admin rights. Another admin must restore them.",
       "nameAndColour": "Name and colour",
       "leaveRow": "Leave {{name}}"
     },
@@ -1857,7 +1867,9 @@
       "deleteSub": "Removes your recipes and leaves all households. Can't be undone.",
       "passwordChangedOn": "Last changed {{date}}",
       "passwordIsSet": "Password set",
-      "passwordNotSet": "Not set"
+      "passwordNotSet": "Not set",
+      "connectGoogle": "Connect Google",
+      "googleConnected": "Google connected"
     }
   },
   "webHome": {

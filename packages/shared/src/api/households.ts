@@ -4,6 +4,7 @@ import type {
   InvitationOut,
 } from "../types";
 import type { ApiCore } from "./core";
+import { rateLimitErrorFromResponse } from "./errors";
 
 export const createHouseholdsApi = (
   { apiFetch, throwOnError }: ApiCore,
@@ -98,6 +99,18 @@ export const createHouseholdsApi = (
     return res.json() as Promise<MemberOut>;
   };
 
+  const demoteMember = async (
+    householdId: string,
+    userId: string,
+  ): Promise<MemberOut> => {
+    const res = await apiFetch(
+      `/api/households/${householdId}/members/${userId}/demote`,
+      { method: "POST" },
+    );
+    await throwOnError(res, "Failed to step down as admin");
+    return res.json() as Promise<MemberOut>;
+  };
+
   const switchHousehold = async (householdId: string | null): Promise<void> => {
     const res = await apiFetch("/api/me/active-household", {
       method: "PATCH",
@@ -116,6 +129,7 @@ export const createHouseholdsApi = (
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email }),
     });
+    if (res.status === 429) throw rateLimitErrorFromResponse(res);
     await throwOnError(res, "Failed to send invitation");
   };
 
@@ -159,6 +173,7 @@ export const createHouseholdsApi = (
     listMembers,
     removeMember,
     promoteMember,
+    demoteMember,
     switchHousehold,
     inviteUser,
     listInvitations,

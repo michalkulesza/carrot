@@ -6,6 +6,7 @@ import LogoutConfirmModal from '../LogoutConfirmModal'
 import LogoutEverywhereDialog from '../LogoutEverywhereDialog'
 import ChangeEmailModal from './ChangeEmailModal'
 import ChangePasswordModal from './ChangePasswordModal'
+import ConnectGoogleRow from './ConnectGoogleRow'
 import DeleteAccountModal from './DeleteAccountModal'
 import DisconnectGoogleModal from './DisconnectGoogleModal'
 import {
@@ -111,6 +112,7 @@ const AccountCard = () => {
             }
           />
         )}
+        {user && !user.google_account && <ConnectGoogleRow />}
         <SettingsRow
           iconPath={ICON_LOGOUT}
           title={t('settings.logOut')}

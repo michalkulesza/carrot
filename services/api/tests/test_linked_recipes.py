@@ -578,7 +578,7 @@ async def test_list_recipes_excludes_recipes_of_waiting_imports(monkeypatch) -> 
             statements.append(str(statement.compile(compile_kwargs={"literal_binds": True})))
             return Result()
 
-    await list_all.list_recipes(user=SimpleNamespace(id=uuid4()), session=Session(), household_id=uuid4())
+    await list_all.list_recipes(limit=None, offset=0, user=SimpleNamespace(id=uuid4()), session=Session(), household_id=uuid4())
 
     assert "awaiting_children" in statements[0]
 

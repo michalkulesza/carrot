@@ -103,6 +103,13 @@ export const createRecipesApi = (
     return res.json() as Promise<RecipePublicShare>;
   };
 
+  const revokePublicShare = async (id: string): Promise<void> => {
+    const res = await apiFetch(`/api/recipes/${id}/public-share`, {
+      method: "DELETE",
+    });
+    await throwOnError(res, "Failed to stop sharing");
+  };
+
   const fetchPublicRecipe = async (token: string): Promise<PublicRecipeOut> => {
     const res = await rawFetch(
       `${baseUrl}/api/public/recipes/${encodeURIComponent(token)}`,
@@ -360,6 +367,7 @@ export const createRecipesApi = (
     dismissRecipeIssue,
     fetchRecipeSourceEvidence,
     createPublicShare,
+    revokePublicShare,
     fetchPublicRecipe,
     addPublicRecipeToLibrary,
     listRelatedRecipes,

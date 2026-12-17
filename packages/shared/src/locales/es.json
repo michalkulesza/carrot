@@ -633,7 +633,8 @@
         "summary": "3 cenas planificadas",
         "listReady": "lista preparada"
       }
-    }
+    },
+    "googleDisconnectedError": "El inicio de sesión con Google está desconectado en esta cuenta. Inicia sesión con un código por correo y vuelve a conectar Google en Ajustes."
   },
   "timers": {
     "startTimer": "Iniciar temporizador",
@@ -736,6 +737,7 @@
     "myRecipesEmpty": "Todavía no has añadido ninguna receta.",
     "admin": "Administrador",
     "makeAdmin": "Hacer administrador",
+    "stepDownAdmin": "Dejar de ser administrador",
     "inviteCode": "Código de invitación",
     "codeCopied": "Código copiado",
     "regenerate": "Regenerar",
@@ -1373,7 +1375,12 @@
     "servings": "Porciones",
     "premiumNutrition": "La información nutricional completa es una función de Carrot Premium.",
     "source": "Ver fuente",
-    "marketing": "Guarda, organiza y cocina recetas con Carrot."
+    "marketing": "Guarda, organiza y cocina recetas con Carrot.",
+    "stop": "Dejar de compartir",
+    "stopTitle": "¿Dejar de compartir esta receta?",
+    "stopBody": "El enlace público dejará de funcionar de inmediato.",
+    "stopped": "Se dejó de compartir.",
+    "stopError": "No se pudo dejar de compartir. Inténtalo de nuevo."
   },
   "invitations": {
     "title": "Invitación para unirte al hogar {{name}}",
@@ -1802,7 +1809,8 @@
       "emailUnchanged": "Ese ya es tu correo electrónico.",
       "passwordUnchanged": "Elige una contraseña distinta de la actual.",
       "lastSignInMethod": "Primero crea una contraseña. Google es tu única forma de iniciar sesión.",
-      "showcaseProtected": "La cuenta de demostración no se puede cambiar."
+      "showcaseProtected": "La cuenta de demostración no se puede cambiar.",
+      "googleEmailMismatch": "Esa cuenta de Google usa un correo distinto al de esta cuenta."
     },
     "kitchen": {
       "categoriesSub": "Orden y pasillos que usas",
@@ -1825,6 +1833,8 @@
       "rotateBody": "El código anterior deja de funcionar al instante. Quien aún no se haya unido necesitará el código nuevo.",
       "removeMemberTitle": "¿Quitar a {{name}}?",
       "removeMemberBody": "Perderá el acceso a las recetas, el plan de comidas y la lista de la compra de este hogar.",
+      "stepDownTitle": "¿Dejar de ser administrador?",
+      "stepDownBody": "Pasarás a ser un miembro normal y perderás los permisos de administrador. Otro administrador tendrá que restaurarlos.",
       "nameAndColour": "Nombre y color",
       "leaveRow": "Salir de {{name}}"
     },
@@ -1869,7 +1879,9 @@
       "deleteSub": "Elimina tus recetas y sales de todos los hogares. No se puede deshacer.",
       "passwordChangedOn": "Último cambio: {{date}}",
       "passwordIsSet": "Contraseña creada",
-      "passwordNotSet": "Sin crear"
+      "passwordNotSet": "Sin crear",
+      "connectGoogle": "Conectar Google",
+      "googleConnected": "Google conectado"
     }
   },
   "webHome": {

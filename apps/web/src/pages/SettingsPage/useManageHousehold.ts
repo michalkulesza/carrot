@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from '@heroui/react'
 import type { HouseholdOut } from '@carrot/shared/types'
 import type { MemberOut } from '@carrot/shared/types'
+import { getRateLimitMessage } from '@carrot/shared/api/errors'
 import { useMembers } from '@carrot/shared/hooks/useMembers'
 import { inviteUser, rotateInviteCode, updateHousehold } from '../../api/client'
 import { useAuth } from '../../context/useAuth'
@@ -28,6 +29,7 @@ export const useManageHousehold = ({
     isLoading: membersLoading,
     remove,
     promote,
+    demote,
   } = useMembers(isOpen ? household.id : null)
   const [name, setName] = useState(household.name)
   const [color, setColor] = useState(household.color)
@@ -39,6 +41,7 @@ export const useManageHousehold = ({
   const [confirmLeave, setConfirmLeave] = useState(false)
   const [confirmRotate, setConfirmRotate] = useState(false)
   const [memberToRemove, setMemberToRemove] = useState<MemberOut | null>(null)
+  const [confirmStepDown, setConfirmStepDown] = useState(false)
   const [busyUserId, setBusyUserId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [inviteError, setInviteError] = useState<string | null>(null)
@@ -70,6 +73,7 @@ export const useManageHousehold = ({
       setConfirmLeave(false)
       setConfirmRotate(false)
       setMemberToRemove(null)
+      setConfirmStepDown(false)
     }
   }
 
@@ -105,8 +109,13 @@ export const useManageHousehold = ({
       toast.success(t('settings.invitationSent'), { timeout: 3000 })
       setInviteEmail('')
     } catch (e) {
+      const rateLimit = getRateLimitMessage(e)
       setInviteError(
-        e instanceof Error ? e.message : t('settings.invitationFailed')
+        rateLimit
+          ? t(rateLimit.key, rateLimit.params)
+          : e instanceof Error
+            ? e.message
+            : t('settings.invitationFailed')
       )
     } finally {
       invitingRef.current = false
@@ -181,6 +190,13 @@ export const useManageHousehold = ({
     [runMemberAction, promote]
   )
 
+  const handleConfirmStepDown = useCallback(async () => {
+    if (!user) return
+
+    await runMemberAction(user.id, () => demote.mutateAsync(user.id))
+    setConfirmStepDown(false)
+  }, [user, runMemberAction, demote])
+
   const handleLeft = useCallback(() => {
     onChanged()
     onClose()
@@ -217,6 +233,9 @@ export const useManageHousehold = ({
     handleRequestRemoveMember,
     handleConfirmRemoveMember,
     handlePromoteMember,
+    confirmStepDown,
+    setConfirmStepDown,
+    handleConfirmStepDown,
     handleLeft,
   }
 }

@@ -42,7 +42,13 @@ const WelcomeScreen = () => {
       if (isNewUser) router.replace('/(auth)/name')
     } catch (e) {
       const cancelled = e instanceof Error && /cancel/i.test(`${e.message} ${(e as { code?: string }).code ?? ''}`)
-      if (!cancelled) setError(t('auth.googleSignInError'))
+      if (cancelled) return
+
+      setError(
+        e instanceof Error && e.message === 'GOOGLE_DISCONNECTED'
+          ? t('auth.googleDisconnectedError')
+          : t('auth.googleSignInError'),
+      )
     } finally {
       googlePending.current = false
     }

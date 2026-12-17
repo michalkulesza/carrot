@@ -8,7 +8,7 @@ from datetime import datetime, timezone
 from urllib.parse import urlencode, urljoin
 
 import httpx
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import RedirectResponse, Response, StreamingResponse
 from starlette.background import BackgroundTask
 
@@ -21,11 +21,13 @@ from api.services.image_fetch import (
 from api.services import image_variants
 from api.services.image_resize import resize_jpeg
 from api.services.r2 import SMALL_QUALITY, SMALL_WIDTH
+from api.user_limits import IMAGE_PROXY, enforce_user_limits
 from api.users import User, fastapi_users_instance
 
 router = APIRouter(prefix="/proxy", tags=["proxy"])
 
-CACHE_CONTROL = "public, max-age=31536000"
+# Proxied external images can change at the source; only our own R2 variants are immutable.
+EXTERNAL_CACHE = "public, max-age=86400"
 IMMUTABLE_CACHE = "public, max-age=31536000, immutable"
 MAX_RESIZE_SOURCE_BYTES = 20 * 1024 * 1024
 MAX_STREAM_BYTES = 20 * 1024 * 1024
@@ -60,11 +62,13 @@ def _valid_signature(url: str, exp: int | None, sig: str | None) -> bool:
 
 
 async def _authorize(
-    url: str, exp: int | None = None, sig: str | None = None, user: User | None = Depends(_optional_user),
+    request: Request, url: str, exp: int | None = None, sig: str | None = None,
+    user: User | None = Depends(_optional_user),
 ) -> None:
     """Signed-in users (cookie or bearer) may proxy any public image; everyone else needs a server-issued signature."""
     if user is None and not _valid_signature(url, exp, sig):
         raise HTTPException(status_code=401, detail="Unauthorized")
+    enforce_user_limits(IMAGE_PROXY, request, user.id if user else None)
 
 
 @asynccontextmanager
@@ -143,7 +147,7 @@ async def _resized_response(url: str, probe: ImageProbe) -> Response:
     except Exception:
         raise HTTPException(status_code=422, detail="Unsupported image")
     return Response(
-        content=body, media_type="image/jpeg", headers={"Cache-Control": CACHE_CONTROL, **SAFE_HEADERS},
+        content=body, media_type="image/jpeg", headers={"Cache-Control": EXTERNAL_CACHE, **SAFE_HEADERS},
     )
 
 
@@ -168,7 +172,7 @@ async def _streamed_response(url: str, probe: ImageProbe) -> StreamingResponse:
     return StreamingResponse(
         body(),
         media_type=content_type,
-        headers={"Cache-Control": "public, max-age=31536000, immutable", **SAFE_HEADERS},
+        headers={"Cache-Control": EXTERNAL_CACHE, **SAFE_HEADERS},
         background=BackgroundTask(stack.aclose),
     )
 

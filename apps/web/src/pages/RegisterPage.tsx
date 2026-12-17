@@ -67,8 +67,12 @@ const RegisterPage = () => {
       try {
         await loginWithGoogle(idToken)
         navigate('/', { replace: true })
-      } catch {
-        setError(t('auth.googleSignInError'))
+      } catch (e) {
+        setError(
+          e instanceof Error && e.message === 'GOOGLE_DISCONNECTED'
+            ? t('auth.googleDisconnectedError')
+            : t('auth.googleSignInError')
+        )
       } finally {
         setGoogleLoading(false)
         requestInProgressRef.current = false

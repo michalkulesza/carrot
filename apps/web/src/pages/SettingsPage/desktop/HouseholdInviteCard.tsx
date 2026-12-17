@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from '@heroui/react'
 import type { HouseholdOut } from '@carrot/shared/types'
+import { getRateLimitMessage } from '@carrot/shared/api/errors'
 import { inviteUser, rotateInviteCode } from '../../../api/client'
 import ContextMenuIcon from '../../../components/ContextMenu/ContextMenuIcon'
 import SegmentedControl, {
@@ -117,8 +118,13 @@ const HouseholdInviteCard = ({
       })
       setEmail('')
     } catch (e) {
+      const rateLimit = getRateLimitMessage(e)
       setEmailError(
-        e instanceof Error ? e.message : t('settings.invitationFailed')
+        rateLimit
+          ? t(rateLimit.key, rateLimit.params)
+          : e instanceof Error
+            ? e.message
+            : t('settings.invitationFailed')
       )
     } finally {
       sendingRef.current = false

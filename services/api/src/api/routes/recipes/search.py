@@ -13,7 +13,8 @@ from api.routes.context import get_active_household_id
 from api.services import ai_consent
 from api.services.embeddings import _vector_literal, generate_embedding
 from api.services.monitoring import report_service_failure
-from api.showcase_limits import AI_BUCKET, showcase_quota
+from api.showcase_limits import AI_BUCKET
+from api.user_limits import SEARCH, user_quota
 from api.users import User, current_active_user
 from api.services.recipe_queries import (
     _build_recipe_out,
@@ -27,7 +28,7 @@ router = APIRouter()
 log = logging.getLogger(__name__)
 
 
-@router.get("/search", response_model=list[RecipeOut], dependencies=[Depends(showcase_quota(AI_BUCKET))])
+@router.get("/search", response_model=list[RecipeOut], dependencies=[Depends(user_quota(SEARCH, AI_BUCKET))])
 async def search_recipes(
     q: str = Query(min_length=3, max_length=300),
     limit: int | None = Query(default=None, ge=1, le=20),

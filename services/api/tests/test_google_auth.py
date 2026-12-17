@@ -7,6 +7,7 @@ from api.users import VersionedJWTStrategy
 
 from api.config import settings
 from api import google_nonce
+from api import google_verify
 from api.routes import google_auth
 from api.routes import google_nonce as google_nonce_route
 from api.routes.google_auth import GoogleLoginRequest, google_login
@@ -14,7 +15,7 @@ from api.routes.google_auth import GoogleLoginRequest, google_login
 
 class FakeResult:
     def scalar_one_or_none(self):
-        return SimpleNamespace(id=1, email="p@example.com")
+        return SimpleNamespace(id=1, email="p@example.com", google_disconnected=False)
 
 
 class FakeSession:
@@ -23,7 +24,7 @@ class FakeSession:
 
 
 def _patch(monkeypatch, idinfo):
-    monkeypatch.setattr(google_auth.google_id_token, "verify_oauth2_token", lambda token, req: idinfo)
+    monkeypatch.setattr(google_verify.google_id_token, "verify_oauth2_token", lambda token, req: idinfo)
 
     async def write_token(self, user):
         return "access-token"
@@ -146,3 +147,33 @@ async def test_nonce_endpoint_sets_signed_cookie():
     value = cookie.split(";")[0].split("=", 1)[1]
     assert google_nonce.nonce_from_cookie(value) == body["nonce"]
     assert "HttpOnly" in cookie and "SameSite=lax" in cookie
+
+
+@pytest.mark.asyncio
+async def test_disconnected_account_cannot_sign_in_with_google(monkeypatch):
+    monkeypatch.setattr(settings, "google_web_client_id", "web-id")
+    _patch(monkeypatch, _idinfo("web-id"))
+
+    class DisconnectedResult:
+        def scalar_one_or_none(self):
+            return SimpleNamespace(id=1, email="p@example.com", google_disconnected=True)
+
+    class DisconnectedSession:
+        async def execute(self, stmt):
+            return DisconnectedResult()
+
+    with pytest.raises(HTTPException) as exc:
+        await google_login(GoogleLoginRequest(id_token="t"), Request({"type": "http", "headers": []}), DisconnectedSession(), None)  # type: ignore[arg-type]
+
+    assert exc.value.status_code == 403
+    assert exc.value.detail == "GOOGLE_DISCONNECTED"
+
+
+@pytest.mark.asyncio
+async def test_never_linked_account_still_signs_in_with_google(monkeypatch):
+    monkeypatch.setattr(settings, "google_web_client_id", "web-id")
+    _patch(monkeypatch, _idinfo("web-id"))
+
+    response = await _login()
+
+    assert response.status_code == 200

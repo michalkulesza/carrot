@@ -58,13 +58,17 @@ export const useMemberActions = (householdId: string) => {
           onPress: () => void runExclusive(member.user_id, () => promote.mutateAsync(member.user_id)),
         })
       }
-      items.push({
-        key: 'remove',
-        label: t('settings.removeFromHousehold'),
-        icon: menuIcons.removePerson,
-        destructive: true,
-        onPress: () => confirmRemove(member),
-      })
+      // Admins have equal standing: they can't be removed by another admin.
+      if (member.role !== 'admin') {
+        items.push({
+          key: 'remove',
+          label: t('settings.removeFromHousehold'),
+          icon: menuIcons.removePerson,
+          destructive: true,
+          onPress: () => confirmRemove(member),
+        })
+      }
+      if (items.length === 0) return
 
       openMenu({ anchor, ...ROW_MENU, title: member.nickname || member.email, items })
     },

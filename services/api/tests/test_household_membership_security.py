@@ -8,8 +8,20 @@ from sqlalchemy.dialects import postgresql
 
 from api.models import RecipeHouseholdsRequest
 from api.routes.households import common as households_common
-from api.routes.households import join, leave, remove_member
+from api.rate_limit import limiter
+from api.routes.households import demote_member, join, leave, remove_member
 from api.routes.recipes import set_households
+
+
+def _request(ip: str = "203.0.113.9"):
+    return SimpleNamespace(client=SimpleNamespace(host=ip), headers={})
+
+
+@pytest.fixture(autouse=True)
+def _reset_limiter():
+    limiter.reset()
+    yield
+    limiter.reset()
 
 
 def _sql(statement) -> str:
@@ -126,6 +138,60 @@ async def test_old_code_no_longer_joins_after_rotation() -> None:
     session.scalar.return_value = None  # old code matches no household any more
     with pytest.raises(HTTPException) as exc:
         await join.join_household(
-            body=join.JoinRequest(code="OLDCODE1"), user=SimpleNamespace(id=uuid.uuid4()), session=session
+            body=join.JoinRequest(code="OLDCODE1"), request=_request(), user=SimpleNamespace(id=uuid.uuid4()), session=session
         )
     assert exc.value.status_code == 404
+
+
+@pytest.mark.asyncio
+async def test_join_is_rate_limited_per_ip_across_users() -> None:
+    session = AsyncMock()
+    session.scalar.return_value = None
+    request = _request("198.51.100.7")
+    statuses = []
+    for _ in range(25):
+        with pytest.raises(HTTPException) as exc:
+            await join.join_household(
+                body=join.JoinRequest(code="NOPE1234"), request=request,
+                user=SimpleNamespace(id=uuid.uuid4()), session=session,
+            )
+        statuses.append(exc.value.status_code)
+    assert statuses[:20] == [404] * 20 and statuses[20:] == [429] * 5
+
+
+@pytest.mark.asyncio
+async def test_admin_cannot_remove_another_admin(monkeypatch) -> None:
+    monkeypatch.setattr(remove_member, "_require_admin", AsyncMock())
+    session = AsyncMock()
+    session.get.return_value = SimpleNamespace(role="admin")
+    detach = AsyncMock()
+    monkeypatch.setattr(remove_member, "_detach_and_notify", detach)
+    with pytest.raises(HTTPException) as exc:
+        await remove_member.remove_member(
+            uuid.uuid4(), uuid.uuid4(), BackgroundTasks(), user=SimpleNamespace(id=uuid.uuid4()), session=session
+        )
+    assert exc.value.status_code == 403
+    detach.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_demote_only_self_and_never_last_admin(monkeypatch) -> None:
+    monkeypatch.setattr(demote_member, "_require_admin", AsyncMock())
+    me = SimpleNamespace(id=uuid.uuid4(), email="a@b.co", nickname=None)
+    session = AsyncMock()
+    with pytest.raises(HTTPException) as other:
+        await demote_member.demote_member(uuid.uuid4(), uuid.uuid4(), user=me, session=session)
+    assert other.value.status_code == 403
+
+    session.scalar.return_value = 1
+    with pytest.raises(HTTPException) as last:
+        await demote_member.demote_member(uuid.uuid4(), me.id, user=me, session=session)
+    assert last.value.status_code == 400
+
+    member = SimpleNamespace(user_id=me.id, role="admin", joined_at=None)
+    session.scalar.return_value = 2
+    session.get.return_value = member
+    from datetime import datetime
+    member.joined_at = datetime(2024, 1, 1)
+    out = await demote_member.demote_member(uuid.uuid4(), me.id, user=me, session=session)
+    assert out.role == "member" and member.role == "member"

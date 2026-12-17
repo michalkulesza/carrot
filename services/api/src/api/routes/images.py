@@ -14,7 +14,8 @@ from api.models import Recipe
 from api.routes.context import get_active_household_id
 from api.routes.recipes.common import _recipe_write_filter
 from api.services import r2
-from api.showcase_limits import UPLOAD_BUCKET, showcase_quota
+from api.showcase_limits import UPLOAD_BUCKET
+from api.user_limits import UPLOADS, user_quota
 from api.users import User, current_active_user
 
 router = APIRouter(prefix="/images", tags=["images"])
@@ -61,7 +62,7 @@ def _parse_recipe_id(raw: str) -> uuid.UUID | None:
     raise HTTPException(status_code=422, detail="Invalid recipe_id")
 
 
-@router.post("/thumbnail", dependencies=[Depends(showcase_quota(UPLOAD_BUCKET))])
+@router.post("/thumbnail", dependencies=[Depends(user_quota(UPLOADS, UPLOAD_BUCKET))])
 async def upload_thumbnail(
     recipe_id: str,
     file: UploadFile = File(...),

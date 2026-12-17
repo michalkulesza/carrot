@@ -74,7 +74,8 @@ async def test_invitation_email_is_localized(outbox):
     await email.send_household_invitation("a@b.c", "Dom", "Ola", "pl")
 
     message = outbox[0]
-    assert message.subject == "Ola zaprasza Cię do Dom w Carrot"
+    assert message.subject == "Masz zaproszenie do gospodarstwa w Carrot"
+    assert "Ola" not in message.subject and "Dom" not in message.subject
     assert "Masz zaproszenie!" in message.html
     assert "Otwórz aplikację Carrot" in message.text
 

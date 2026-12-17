@@ -2,10 +2,12 @@ import { useCallback, useId, useRef, useState } from 'react'
 import { AnimatePresence, useIsPresent } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import type { RecipeOut } from '@carrot/shared/types'
-import { createPublicShare } from '../../api/client'
+import { toast } from '@heroui/react'
+import { createPublicShare, revokePublicShare } from '../../api/client'
 import { useAnnounce } from '../../hooks/useAnnounce'
 import { useDialogFocus } from '../../hooks/useDialogFocus'
 import { FIELD_FOCUS_RING, FOCUS_RING } from '../../utils/focusRing'
+import ConfirmDialog from '../ConfirmDialog'
 import PopupSurface from '../PopupSurface'
 
 interface ShareRecipeDialogProps {
@@ -22,6 +24,7 @@ interface SurfaceProps {
   shareError: string | null
   onCreateShare: () => void
   onCopyShare: () => void
+  onStopShare: () => void
 }
 
 const ShareRecipeDialogSurface = ({
@@ -32,6 +35,7 @@ const ShareRecipeDialogSurface = ({
   shareError,
   onCreateShare,
   onCopyShare,
+  onStopShare,
 }: SurfaceProps) => {
   const { t } = useTranslation()
   const dialogRef = useRef<HTMLDivElement>(null)
@@ -81,6 +85,13 @@ const ShareRecipeDialogSurface = ({
         <div className="mt-4 flex justify-end gap-2">
           <button
             type="button"
+            onClick={onStopShare}
+            className={`mr-auto rounded px-3 py-2 text-sm text-danger-ink hover:bg-control cursor-pointer transition-colors motion-reduce:transition-none ${FOCUS_RING}`}
+          >
+            {t('publicShare.stop')}
+          </button>
+          <button
+            type="button"
             onClick={onClose}
             className={`rounded px-3 py-2 text-sm ${FOCUS_RING}`}
           >
@@ -121,6 +132,9 @@ const ShareRecipeDialog = ({
   const [shareExpiry, setShareExpiry] = useState<string | null>(null)
   const [sharing, setSharing] = useState(false)
   const [shareError, setShareError] = useState<string | null>(null)
+  const [confirmingStop, setConfirmingStop] = useState(false)
+  const [stopping, setStopping] = useState(false)
+  const [stopError, setStopError] = useState<string | null>(null)
 
   const handleCreateShare = useCallback(async () => {
     if (sharing) return
@@ -150,6 +164,23 @@ const ShareRecipeDialog = ({
     }
   }, [recipe.id, recipe.title, sharing, shareUrl, t, announce])
 
+  const handleStopShare = useCallback(async () => {
+    if (stopping) return
+    setStopping(true)
+    setStopError(null)
+    try {
+      await revokePublicShare(recipe.id)
+      setShareUrl(null)
+      setShareExpiry(null)
+      setConfirmingStop(false)
+      toast.success(t('publicShare.stopped'), { timeout: 3000 })
+    } catch {
+      setStopError(t('publicShare.stopError'))
+    } finally {
+      setStopping(false)
+    }
+  }, [recipe.id, stopping, t])
+
   const handleCopyShare = useCallback(async () => {
     if (!shareUrl) return
     try {
@@ -171,8 +202,22 @@ const ShareRecipeDialog = ({
           shareError={shareError}
           onCreateShare={handleCreateShare}
           onCopyShare={handleCopyShare}
+          onStopShare={() => {
+            setStopError(null)
+            setConfirmingStop(true)
+          }}
         />
       )}
+      <ConfirmDialog
+        isOpen={open && confirmingStop}
+        title={t('publicShare.stopTitle')}
+        body={t('publicShare.stopBody')}
+        confirmLabel={t('publicShare.stop')}
+        error={stopError}
+        busy={stopping}
+        onConfirm={handleStopShare}
+        onClose={() => setConfirmingStop(false)}
+      />
     </AnimatePresence>
   )
 }

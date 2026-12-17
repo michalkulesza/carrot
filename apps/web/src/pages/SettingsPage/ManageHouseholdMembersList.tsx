@@ -10,6 +10,7 @@ interface ManageHouseholdMembersListProps {
   busyUserId: string | null
   onRemove: (userId: string) => void
   onPromote: (userId: string) => void
+  onStepDown: () => void
 }
 
 const ManageHouseholdMembersList = ({
@@ -20,6 +21,7 @@ const ManageHouseholdMembersList = ({
   busyUserId,
   onRemove,
   onPromote,
+  onStepDown,
 }: ManageHouseholdMembersListProps) => {
   const { t } = useTranslation()
 
@@ -49,6 +51,18 @@ const ManageHouseholdMembersList = ({
                 {t('settings.admin')}
               </span>
             )}
+            {isAdmin && m.user_id === currentUserId && m.role === 'admin' && (
+              <div className="ml-auto flex items-center gap-1 shrink-0">
+                <Button
+                  size="sm"
+                  variant="tertiary"
+                  isPending={busyUserId === m.user_id}
+                  onPress={onStepDown}
+                >
+                  {t('settings.stepDownAdmin')}
+                </Button>
+              </div>
+            )}
             {isAdmin && m.user_id !== currentUserId && (
               <div className="ml-auto flex items-center gap-1 shrink-0">
                 {m.role !== 'admin' && (
@@ -62,15 +76,17 @@ const ManageHouseholdMembersList = ({
                     {t('settings.makeAdmin')}
                   </Button>
                 )}
-                <Button
-                  size="sm"
-                  variant="danger-soft"
-                  isPending={busyUserId === m.user_id}
-                  onPress={() => onRemove(m.user_id)}
-                  aria-label={`${t('common.remove')}: ${memberName}`}
-                >
-                  {t('common.remove')}
-                </Button>
+                {m.role !== 'admin' && (
+                  <Button
+                    size="sm"
+                    variant="danger-soft"
+                    isPending={busyUserId === m.user_id}
+                    onPress={() => onRemove(m.user_id)}
+                    aria-label={`${t('common.remove')}: ${memberName}`}
+                  >
+                    {t('common.remove')}
+                  </Button>
+                )}
               </div>
             )}
           </li>

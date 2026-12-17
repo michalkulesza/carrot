@@ -1,7 +1,7 @@
 import uuid
 
 from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.database import get_async_session
@@ -14,9 +14,9 @@ router = APIRouter()
 
 
 class HouseholdUpdate(BaseModel):
-    name: str | None = None
-    color: str | None = None
-    allergens: list[str] | None = None
+    name: str | None = Field(default=None, max_length=100)
+    color: str | None = Field(default=None, max_length=20)
+    allergens: list[str] | None = Field(default=None, max_length=50)
 
 
 @router.patch("/households/{household_id}", response_model=HouseholdOut)

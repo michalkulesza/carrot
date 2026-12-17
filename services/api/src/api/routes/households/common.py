@@ -7,6 +7,7 @@ from sqlalchemy import delete, func, select, update
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from api.rate_limit import Limit
 from api.models import (
     Household,
     HouseholdMember,
@@ -25,6 +26,16 @@ from api.services.orphan_cleanup import delete_orphan_recipes
 from api.stream_guard import kick_user
 from api.users import User
 from api.services.allergen_rechecks import ensure_allergen_checks
+
+
+INVITE_USER_LIMITS = (Limit(10, 60 * 60),)
+INVITE_HOUSEHOLD_LIMITS = (Limit(30, 24 * 60 * 60),)
+_EMAIL_NAME_MAX = 60
+
+
+def email_display_name(value: str) -> str:
+    """User-controlled text destined for an email body: whitespace collapsed, length-capped."""
+    return " ".join(value.split())[:_EMAIL_NAME_MAX]
 
 
 PRESET_COLORS = ["#6366f1", "#ec4899", "#14b8a6", "#f59e0b", "#22c55e", "#ef4444", "#8b5cf6", "#06b6d4"]

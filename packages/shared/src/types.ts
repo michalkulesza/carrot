@@ -450,7 +450,6 @@ export interface PublicRecipeOut {
   nutrition_status: RecipeOut["nutrition_status"];
   allergen_status: RecipeOut["allergen_status"];
   overview: string | null;
-  source_notes?: string | null;
   thumbnail_url: string | null;
   /** Signed /api/proxy/image path that works without a session; null when the thumbnail needs no proxy. */
   thumbnail_proxy_url?: string | null;

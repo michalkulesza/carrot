@@ -23,4 +23,7 @@ async def remove_member(
     target = await session.get(HouseholdMember, {"household_id": household_id, "user_id": user_id})
     if target is None:
         raise HTTPException(status_code=404, detail="Not a member")
+    # Admins have equal standing; an admin leaves via /leave, never by being removed.
+    if target.role == "admin":
+        raise HTTPException(status_code=403, detail="Admins cannot be removed")
     await _detach_and_notify(session, background_tasks, household_id, user_id)

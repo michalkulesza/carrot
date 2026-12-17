@@ -155,9 +155,16 @@ export const useShoppingList = ({ onError }: UseShoppingListOptions = {}) => {
     mutationFn: (items: ShoppingListItemInput[]) =>
       enqueueWrite(async () => {
         const addedItems = await api.addShoppingListItems(items)
-        patchItems((current) =>
-          current.map((item) => addedItems.find((added) => added.id === item.id) ?? item)
-        )
+        // The server may assign a different id when the client's was already taken; swap those in.
+        const requestedIds = new Set(items.map((item) => item.id))
+        const addedIds = new Set(addedItems.map((item) => item.id))
+        patchItems((current) => {
+          const replaced = current
+            .filter((item) => !requestedIds.has(item.id) || addedIds.has(item.id))
+            .map((item) => addedItems.find((added) => added.id === item.id) ?? item)
+          const present = new Set(replaced.map((item) => item.id))
+          return [...replaced, ...addedItems.filter((added) => !present.has(added.id))]
+        })
 
         return addedItems
       }),

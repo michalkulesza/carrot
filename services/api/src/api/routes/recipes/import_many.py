@@ -4,16 +4,30 @@ import json
 import uuid
 
 from fastapi import APIRouter, Depends, File, HTTPException, UploadFile
+from pydantic import TypeAdapter, ValidationError
+from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from api.config import settings
 from api.database import get_async_session
-from api.models import Recipe, clamp_servings
+from api.models import (
+    MAX_COMPONENTS,
+    MAX_CREATOR_HANDLE_LENGTH,
+    MAX_TITLE_LENGTH,
+    Recipe,
+    SaveComponent,
+    clamp_servings,
+)
+from api.safe_url import HttpUrlStr
+from api.services import r2
 from api.routes.context import get_active_household_id
 from api.services.embeddings import queue_recipe_embedding
 from api.services.allergen_keys import components_fully_checked
 from api.services.allergen_rechecks import ensure_allergen_checks
 from api.services.text_sanitizing import sanitize_recipe
-from api.showcase_limits import UPLOAD_BUCKET, showcase_quota
+from api.showcase_limits import UPLOAD_BUCKET
+from api.spreadsheet_safety import unescape_cell
+from api.user_limits import UPLOADS, user_quota
 from api.users import User, current_active_user
 from api.services.recipe_queries import _link_recipe_to_household
 
@@ -37,6 +51,62 @@ async def _read_import_body(file: UploadFile) -> bytes:
             )
         chunks.append(chunk)
     return b"".join(chunks)
+
+
+_COMPONENTS_ADAPTER = TypeAdapter(list[SaveComponent])
+_THUMBNAIL_ADAPTER = TypeAdapter(HttpUrlStr)
+
+
+class _RowError(Exception):
+    pass
+
+
+def _parse_components(raw: str | None) -> list[dict]:
+    if not (raw or "").strip():
+        return []
+    try:
+        data = json.loads(raw)
+    except json.JSONDecodeError:
+        raise _RowError("components is not valid JSON")
+    if not isinstance(data, list) or len(data) > MAX_COMPONENTS:
+        raise _RowError(f"components must be a list of at most {MAX_COMPONENTS} items")
+    # Older exports predate some fields; fill the defaults the app uses for legacy stored components.
+    data = [
+        {"yield_note": "", "ingredients": [], "steps": [], **item} if isinstance(item, dict) else item
+        for item in data
+    ]
+    try:
+        validated = _COMPONENTS_ADAPTER.validate_python(data)
+    except ValidationError:
+        raise _RowError("components are invalid")
+    return [component.model_dump() for component in validated]
+
+
+async def _parse_thumbnail(raw: str | None, session: AsyncSession, user_id: uuid.UUID) -> str | None:
+    value = (raw or "").strip()
+    if not value:
+        return None
+    try:
+        url = _THUMBNAIL_ADAPTER.validate_python(value)
+    except ValidationError:
+        raise _RowError("thumbnail_url must be an http(s) URL")
+    if settings.r2_public_url and url.startswith(settings.r2_public_url):
+        # Our own bucket: only an image uploaded for one of the user's own recipes may be referenced.
+        key = r2.thumbnail_key(url)
+        try:
+            owner_recipe_id = uuid.UUID(key.split("/")[1]) if key else None
+        except ValueError:
+            owner_recipe_id = None
+        owned = (
+            owner_recipe_id is not None
+            and await session.scalar(
+                select(Recipe.id).where(Recipe.id == owner_recipe_id, Recipe.author_id == user_id)
+            )
+            is not None
+        )
+        if not owned:
+            raise _RowError("thumbnail_url points at an image you do not own")
+    return url or None
 
 
 def _parse_import_int(row: dict, column: str, row_number: int) -> int | None:
@@ -71,7 +141,7 @@ def _parse_import_rows(raw: str) -> list[dict]:
     return rows
 
 
-@router.post("/import", dependencies=[Depends(showcase_quota(UPLOAD_BUCKET))])
+@router.post("/import", dependencies=[Depends(user_quota(UPLOADS, UPLOAD_BUCKET))])
 async def import_recipes(
     file: UploadFile = File(...),
     user: User = Depends(current_active_user),
@@ -87,26 +157,36 @@ async def import_recipes(
     rows = _parse_import_rows(raw)
 
     # Validate every row before inserting anything so a bad row fails the whole import.
-    parsed: list[tuple[dict, int | None, int | None]] = []
+    parsed: list[tuple[int, dict, int | None, int | None]] = []
     for index, row in enumerate(rows, start=2):  # row 1 is the header
         servings = _parse_import_int(row, "servings", index)
         kcal = _parse_import_int(row, "kcal_per_serving", index)
-        parsed.append((row, servings, kcal))
+        parsed.append((index, row, servings, kcal))
 
     count = 0
-    for row, servings, kcal in parsed:
+    errors: list[dict] = []
+    for index, row, servings, kcal in parsed:
+        # Rows whose content fails validation are skipped and reported; the rest still import.
+        title = unescape_cell(row.get("title") or "") or "Untitled"
+        handle = unescape_cell(row.get("creator_handle") or "") or None
         try:
-            components = json.loads(row.get("components") or "[]")
-        except json.JSONDecodeError:
-            components = []
+            if len(title) > MAX_TITLE_LENGTH:
+                raise _RowError(f"title must be at most {MAX_TITLE_LENGTH} characters")
+            if handle is not None and len(handle) > MAX_CREATOR_HANDLE_LENGTH:
+                raise _RowError(f"creator_handle must be at most {MAX_CREATOR_HANDLE_LENGTH} characters")
+            components = _parse_components(row.get("components"))
+            thumbnail_url = await _parse_thumbnail(unescape_cell(row.get("thumbnail_url") or ""), session, user.id)
+        except _RowError as exc:
+            errors.append({"row": index, "error": str(exc)})
+            continue
 
         recipe = Recipe(
             author_id=user.id,
-            title=row.get("title") or "Untitled",
+            title=title,
             servings=clamp_servings(servings) if servings is not None else None,
             kcal_per_serving=kcal,
-            thumbnail_url=row.get("thumbnail_url") or None,
-            creator_handle=row.get("creator_handle") or None,
+            thumbnail_url=thumbnail_url,
+            creator_handle=handle,
             components=components,
         )
         sanitize_recipe(recipe)
@@ -119,4 +199,4 @@ async def import_recipes(
         count += 1
 
     await session.commit()
-    return {"imported": count}
+    return {"imported": count, "errors": errors}

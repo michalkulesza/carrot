@@ -13,7 +13,9 @@ from api import auth_cookie
 from api.auth_cookie import (
     ABSOLUTE_SESSION_SECONDS,
     COOKIE_MAX_AGE,
-    COOKIE_NAME,
+    HOST_COOKIE_NAME,
+    LEGACY_COOKIE_NAME,
+    active_cookie_name,
     COOKIE_RENEW_AFTER_SECONDS,
     JWT_AUDIENCE,
     AuthCookieRenewalMiddleware,
@@ -61,7 +63,7 @@ async def test_every_cookie_path_uses_the_environment_secure_flag(monkeypatch, e
     ]
 
     for header in headers:
-        assert header.startswith(f"{COOKIE_NAME}=")
+        assert header.startswith(f"{active_cookie_name()}=")
         assert "HttpOnly" in header
         assert "SameSite=lax" in header
         assert ("Secure" in header) is secure
@@ -136,25 +138,25 @@ def test_middleware_renews_old_cookie_on_success_only(monkeypatch):
     monkeypatch.setattr(settings, "sentry_environment", "production")
     client = _renewal_app()
     old_token = _token_issued(COOKIE_RENEW_AFTER_SECONDS + 60)
-    client.cookies.set(COOKIE_NAME, old_token)
+    client.cookies.set(active_cookie_name(), old_token)
 
     ok = client.get("/ok")
     renewed_header = ok.headers.get("set-cookie", "")
-    assert renewed_header.startswith(f"{COOKIE_NAME}=")
+    assert renewed_header.startswith(f"{active_cookie_name()}=")
     assert "Secure" in renewed_header and "HttpOnly" in renewed_header
 
-    client.cookies.set(COOKIE_NAME, old_token)
+    client.cookies.set(active_cookie_name(), old_token)
     assert "set-cookie" not in client.get("/denied").headers
 
 
 def test_middleware_leaves_logout_and_fresh_cookies_alone():
     client = _renewal_app()
-    client.cookies.set(COOKIE_NAME, _token_issued(COOKIE_RENEW_AFTER_SECONDS + 60))
+    client.cookies.set(active_cookie_name(), _token_issued(COOKIE_RENEW_AFTER_SECONDS + 60))
 
     logout_cookies = client.post("/logout").headers.get_list("set-cookie")
     assert len(logout_cookies) == 1 and "Max-Age=0" in logout_cookies[0]
 
-    client.cookies.set(COOKIE_NAME, _token_issued(60))
+    client.cookies.set(active_cookie_name(), _token_issued(60))
     assert "set-cookie" not in client.get("/ok").headers
 
 
@@ -169,7 +171,7 @@ async def test_browser_sign_in_gets_the_cookie_but_no_token_in_the_body(headers)
     response = await issue_auth_response(user, _request(**headers), {"is_new_user": True})  # type: ignore[arg-type]
 
     assert json.loads(response.body) == {"is_new_user": True}
-    assert _cookie_header(response).startswith(f"{COOKIE_NAME}=")
+    assert _cookie_header(response).startswith(f"{active_cookie_name()}=")
 
 
 @pytest.mark.asyncio
@@ -316,3 +318,45 @@ async def test_logout_all_leaves_the_shared_showcase_account_alone():
 
     assert response.status_code == 204
     session.execute.assert_not_awaited()
+
+
+# ---- __Host- cookie name and the legacy-name transition ---------------------------------------
+
+
+def test_cookie_name_is_host_prefixed_only_when_secure(monkeypatch):
+    monkeypatch.setattr(settings, "sentry_environment", "production")
+    assert active_cookie_name() == HOST_COOKIE_NAME == "__Host-pk_auth"
+    monkeypatch.setattr(settings, "sentry_environment", "development")
+    assert active_cookie_name() == LEGACY_COOKIE_NAME
+
+
+def test_secure_cookie_meets_host_prefix_requirements_and_expires_legacy(monkeypatch):
+    monkeypatch.setattr(settings, "sentry_environment", "production")
+    cookies = auth_cookie.set_auth_cookie(Response(), "tok").headers.getlist("set-cookie")
+
+    host = next(c for c in cookies if c.startswith("__Host-pk_auth=tok"))
+    assert "Secure" in host and "Path=/" in host and "Domain" not in host
+    legacy = next(c for c in cookies if c.startswith("pk_auth="))
+    assert "Max-Age=0" in legacy
+
+    cleared = auth_cookie.clear_auth_cookie(Response()).headers.getlist("set-cookie")
+    assert {c.split("=", 1)[0] for c in cleared} == {"__Host-pk_auth", "pk_auth"}
+    assert all("Max-Age=0" in c for c in cleared)
+
+
+def test_legacy_cookie_is_still_read_and_swapped_for_the_new_one(monkeypatch):
+    monkeypatch.setattr(settings, "sentry_environment", "production")
+    client = _renewal_app()
+    client.cookies.set(LEGACY_COOKIE_NAME, _token_issued(COOKIE_RENEW_AFTER_SECONDS + 60))
+
+    cookies = client.get("/ok").headers.get_list("set-cookie")
+
+    assert any(c.startswith("__Host-pk_auth=") and "Max-Age=0" not in c for c in cookies)
+    assert any(c.startswith("pk_auth=;") or c.startswith('pk_auth="";') for c in cookies)
+
+
+def test_read_auth_cookie_prefers_new_name_and_falls_back(monkeypatch):
+    monkeypatch.setattr(settings, "sentry_environment", "production")
+    assert auth_cookie.read_auth_cookie({"pk_auth": "old"}) == "old"
+    assert auth_cookie.read_auth_cookie({"pk_auth": "old", "__Host-pk_auth": "new"}) == "new"
+    assert auth_cookie.read_auth_cookie({}) is None

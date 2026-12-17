@@ -412,7 +412,7 @@ async def test_joining_with_a_code_evaluates_the_households_recipes(monkeypatch)
     monkeypatch.setattr(join_route, "ensure_after_joining", after_joining)
     user = SimpleNamespace(id=uuid4(), active_household_id=None)
 
-    await join_route.join_household(join_route.JoinRequest(code="ABC123"), user, session)
+    await join_route.join_household(join_route.JoinRequest(code="ABC123"), Mock(), user, session)
 
     after_joining.assert_awaited_once_with(session, household.id, user.id)
     assert isinstance(session.add.call_args_list[0].args[0], HouseholdMember)

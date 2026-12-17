@@ -54,6 +54,7 @@ export const {
   dismissRecipeIssue,
   fetchRecipeSourceEvidence,
   createPublicShare,
+  revokePublicShare,
   fetchPublicRecipe,
   addPublicRecipeToLibrary,
   deleteRecipe,
@@ -80,6 +81,7 @@ export const {
   listMembers,
   removeMember,
   promoteMember,
+  demoteMember,
   switchHousehold,
   inviteUser,
   listInvitations,
@@ -95,6 +97,7 @@ export const {
   requestAccountCode,
   changePassword,
   disconnectGoogle,
+  connectGoogle,
   deleteAccount,
 } = webClient
 

@@ -3,6 +3,7 @@ import { Alert } from 'react-native'
 import * as Haptics from 'expo-haptics'
 import * as ImagePicker from 'expo-image-picker'
 import type { TFunction } from 'i18next'
+import { getRateLimitMessage } from '@carrot/shared/api/errors'
 import { uploadThumbnailImage } from '../../api/uploadThumbnail'
 
 export const useThumbnailPicker = ({
@@ -32,8 +33,12 @@ export const useThumbnailPicker = ({
       const data = await uploadThumbnailImage(recipeId, asset)
       onUploaded(data.url)
       setThumbErrored(false)
-    } catch {
-      Alert.alert(t('common.somethingWentWrong'), t('common.uploadFailed'))
+    } catch (err) {
+      const rateLimit = getRateLimitMessage(err)
+      Alert.alert(
+        t('common.somethingWentWrong'),
+        rateLimit ? t(rateLimit.key, rateLimit.params) : t('common.uploadFailed')
+      )
     } finally {
       setUploadingThumb(false)
     }

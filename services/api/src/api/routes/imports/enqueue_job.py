@@ -12,7 +12,8 @@ from api.database import get_async_session
 from api.models import ImportJob, ImportJobCreate, ImportJobOut, ImportJobStatus
 from api.routes.context import get_active_household_id
 from api.services import ai_consent
-from api.showcase_limits import IMPORT_BUCKET, enforce_for_user
+from api.showcase_limits import IMPORT_BUCKET
+from api.user_limits import IMPORTS, enforce_user_quota
 from api.users import User, current_active_user
 from api.services.import_jobs import _ACTIVE_STATUSES, _creator_name, _event_for_job, _job_out
 
@@ -75,9 +76,9 @@ async def enqueue_import_job(
     )
     if (active_count or 0) >= 20:
         raise HTTPException(status_code=429, detail="import_queue_full")
-    # After the idempotency replay above, so a repeated tap never consumes showcase quota twice.
+    # After the idempotency replay above, so a repeated tap never consumes quota twice.
     if request is not None:
-        enforce_for_user(IMPORT_BUCKET, request, user)
+        enforce_user_quota(IMPORTS, request, user, IMPORT_BUCKET)
 
     job = ImportJob(
         user_id=user.id,

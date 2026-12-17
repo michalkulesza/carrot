@@ -1,4 +1,4 @@
-import { ApiError } from "./errors";
+import { ApiError, rateLimitErrorFromResponse } from "./errors";
 import { createRandomId } from "../utils/randomId";
 
 export interface StreamFetchInit {
@@ -145,6 +145,8 @@ export const createApiCore = (config: ApiClientConfig) => {
     fallback: string,
   ): Promise<void> => {
     if (!res.ok) {
+      // Throttled: surface Retry-After so callers can say when to try again.
+      if (res.status === 429) throw rateLimitErrorFromResponse(res);
       const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
       const detail = err.detail;
       if (typeof detail === "string") throw new ApiError(detail, res.status);

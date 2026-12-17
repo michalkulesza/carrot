@@ -23,6 +23,7 @@ async def disconnect_google(
     if not (user.has_password or user.apple_sub):
         raise HTTPException(status_code=409, detail="LAST_SIGN_IN_METHOD")
     user.google_account = False
+    user.google_disconnected = True
     user.token_version += 1
     session.add(user)
     await session.commit()

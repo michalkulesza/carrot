@@ -5,7 +5,7 @@ import secrets
 from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
 from fastapi_users.exceptions import InvalidPasswordException
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -19,9 +19,9 @@ router = APIRouter()
 
 
 class CompleteSignupRequest(BaseModel):
-    token: str
-    password: str | None = None
-    nickname: str | None = None
+    token: str = Field(max_length=4096)
+    password: str | None = Field(default=None, max_length=256)
+    nickname: str | None = Field(default=None, max_length=50)
 
 
 @router.post("/complete-signup", status_code=200)

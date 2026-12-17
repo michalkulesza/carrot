@@ -192,3 +192,16 @@ async def test_original_code_still_verifies_after_reuse(env):
 
     result = await verify_signup_code(VerifySignupCodeRequest(email=EMAIL, code=code), Request({'type': 'http', 'headers': []}))
     assert "token" in result
+
+
+@pytest.mark.asyncio
+async def test_signup_code_is_compared_in_constant_time(env, monkeypatch):
+    _seed(env)
+    calls = []
+    real = signup_common.hmac.compare_digest
+    monkeypatch.setattr(signup_common.hmac, "compare_digest", lambda a, b: calls.append(1) or real(a, b))
+
+    with pytest.raises(HTTPException):
+        await signup_common._check_code(FakeSession(env.store, None), EMAIL, "000000")  # type: ignore[arg-type]
+
+    assert calls

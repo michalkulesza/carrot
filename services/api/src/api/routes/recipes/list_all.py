@@ -1,6 +1,6 @@
 import uuid
 
-from fastapi import APIRouter, Depends
+from fastapi import APIRouter, Depends, Query
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -19,18 +19,27 @@ from api.routes.recipes.common import _get_favourite_ids, _viewer_allergens
 
 router = APIRouter()
 
+MAX_PAGE_SIZE = 500
+# Hard ceiling on the unpaginated response so one account cannot make the API serialize an unbounded list.
+UNPAGINATED_CAP = 5000
+
 
 @router.get("", response_model=list[RecipeOut])
 async def list_recipes(
+    limit: int | None = Query(default=None, ge=1, le=MAX_PAGE_SIZE),
+    offset: int = Query(default=0, ge=0),
     user: User = Depends(current_active_user),
     session: AsyncSession = Depends(get_async_session),
     household_id: uuid.UUID = Depends(get_active_household_id),
 ) -> list[RecipeOut]:
-    result = await session.execute(
+    statement = (
         select(Recipe)
         .where(_recipe_filter(household_id), _not_awaiting_children())
         .order_by(Recipe.created_at.desc(), Recipe.id.desc())
+        .offset(offset)
+        .limit(limit if limit is not None else UNPAGINATED_CAP)
     )
+    result = await session.execute(statement)
     recipes = result.scalars().all()
     favourite_ids = await _get_favourite_ids(session, user.id)
     household_ids_map = await _get_household_ids_map(session, [r.id for r in recipes])

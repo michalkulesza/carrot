@@ -10,14 +10,15 @@ from api.models import LinkedRecipeImportOut, LinkedRecipeImportRequest, Recipe,
 from api.routes.context import get_active_household_id, get_scope_key
 from api.services.linked_recipes import import_linked_recipe, normalize_link, recipe_link_urls
 from api.services import ai_consent
-from api.showcase_limits import IMPORT_BUCKET, showcase_quota
+from api.showcase_limits import IMPORT_BUCKET
+from api.user_limits import IMPORTS, user_quota
 from api.users import User, current_active_user
 from api.services.recipe_queries import _recipe_filter
 
 router = APIRouter()
 
 
-@router.post("/{recipe_id}/linked-recipes", response_model=LinkedRecipeImportOut, dependencies=[Depends(ai_consent.require_ai_consent), Depends(showcase_quota(IMPORT_BUCKET))])
+@router.post("/{recipe_id}/linked-recipes", response_model=LinkedRecipeImportOut, dependencies=[Depends(ai_consent.require_ai_consent), Depends(user_quota(IMPORTS, IMPORT_BUCKET))])
 async def import_linked_recipe_route(
     recipe_id: uuid.UUID,
     body: LinkedRecipeImportRequest,

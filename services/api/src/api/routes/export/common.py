@@ -16,9 +16,12 @@ _ROW_COUNT = 6
 def _parse_month(month: str) -> tuple[int, int]:
     try:
         parts = month.split("-")
-        return int(parts[0]), int(parts[1])
+        year, number = int(parts[0]), int(parts[1])
     except (ValueError, IndexError):
         raise HTTPException(status_code=400, detail="Invalid month format, use YYYY-MM")
+    if not (1 <= number <= 12 and DateType.min.year <= year <= DateType.max.year):
+        raise HTTPException(status_code=400, detail="Invalid month format, use YYYY-MM")
+    return year, number
 
 
 _MAX_RANGE_DAYS = 93

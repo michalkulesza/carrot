@@ -633,7 +633,8 @@
         "summary": "3 dîners prévus",
         "listReady": "liste prête"
       }
-    }
+    },
+    "googleDisconnectedError": "La connexion avec Google est désactivée pour ce compte. Connectez-vous avec un code reçu par e-mail, puis reconnectez Google dans les Réglages."
   },
   "timers": {
     "startTimer": "Démarrer le minuteur",
@@ -736,6 +737,7 @@
     "myRecipesEmpty": "Vous n'avez pas encore ajouté de recettes.",
     "admin": "Admin",
     "makeAdmin": "Nommer admin",
+    "stepDownAdmin": "Quitter le rôle d'administrateur",
     "inviteCode": "Code d'invitation",
     "codeCopied": "Code copié",
     "regenerate": "Régénérer",
@@ -1373,7 +1375,12 @@
     "servings": "Portions",
     "premiumNutrition": "Les informations nutritionnelles complètes sont une fonctionnalité Carrot Premium.",
     "source": "Voir la source",
-    "marketing": "Enregistrez, organisez et cuisinez vos recettes avec Carrot."
+    "marketing": "Enregistrez, organisez et cuisinez vos recettes avec Carrot.",
+    "stop": "Arrêter le partage",
+    "stopTitle": "Arrêter le partage de cette recette ?",
+    "stopBody": "Le lien public cessera de fonctionner immédiatement.",
+    "stopped": "Partage arrêté.",
+    "stopError": "Impossible d'arrêter le partage. Réessaie."
   },
   "invitations": {
     "title": "Invitation à rejoindre le foyer {{name}}",
@@ -1802,7 +1809,8 @@
       "emailUnchanged": "C'est déjà votre adresse e-mail.",
       "passwordUnchanged": "Choisissez un mot de passe différent de l'actuel.",
       "lastSignInMethod": "Définissez d'abord un mot de passe. Google est votre seul moyen de connexion.",
-      "showcaseProtected": "Le compte de démonstration ne peut pas être modifié."
+      "showcaseProtected": "Le compte de démonstration ne peut pas être modifié.",
+      "googleEmailMismatch": "Ce compte Google utilise une adresse e-mail différente de celle de ce compte."
     },
     "kitchen": {
       "categoriesSub": "Ordre et rayons utilisés",
@@ -1825,6 +1833,8 @@
       "rotateBody": "L'ancien code cesse de fonctionner immédiatement. Les personnes qui n'ont pas encore rejoint auront besoin du nouveau code.",
       "removeMemberTitle": "Retirer {{name}} ?",
       "removeMemberBody": "Cette personne perdra l'accès aux recettes, au planning de repas et à la liste de courses de ce foyer.",
+      "stepDownTitle": "Quitter le rôle d'administrateur ?",
+      "stepDownBody": "Vous deviendrez un membre ordinaire et perdrez les droits d'administrateur. Un autre administrateur devra les rétablir.",
       "nameAndColour": "Nom et couleur",
       "leaveRow": "Quitter {{name}}"
     },
@@ -1869,7 +1879,9 @@
       "deleteSub": "Supprime vos recettes et vous retire de tous les foyers. Irréversible.",
       "passwordChangedOn": "Dernière modification le {{date}}",
       "passwordIsSet": "Mot de passe défini",
-      "passwordNotSet": "Non défini"
+      "passwordNotSet": "Non défini",
+      "connectGoogle": "Connecter Google",
+      "googleConnected": "Google connecté"
     }
   },
   "webHome": {

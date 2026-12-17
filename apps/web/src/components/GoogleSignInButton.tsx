@@ -34,11 +34,14 @@ declare global {
 interface GoogleSignInButtonProps {
   onCredential: (idToken: string) => void
   onError: () => void
+  /** Button width in px (Google allows 200–400). */
+  width?: number
 }
 
 const GoogleSignInButton = ({
   onCredential,
   onError,
+  width = 328,
 }: GoogleSignInButtonProps) => {
   const { i18n } = useTranslation()
   const containerRef = useRef<HTMLDivElement>(null)
@@ -142,11 +145,11 @@ const GoogleSignInButton = ({
       theme: 'outline',
       size: 'large',
       shape: 'pill',
-      width: 328,
+      width,
       locale: i18n.language,
       text: 'continue_with',
     })
-  }, [nonce, i18n.language, handleCredentialResponse])
+  }, [nonce, i18n.language, handleCredentialResponse, width])
 
   if (!GOOGLE_CLIENT_ID) return null
 

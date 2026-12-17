@@ -9,7 +9,7 @@ from api.database import get_async_session
 from api.models import Recipe, recipe_households_table
 from api.routes.context import get_scope_key
 from api.users import User, current_active_user
-from api.routes.recipes.common import _raise_if_locked_by_other
+from api.routes.recipes.common import _raise_if_locked_by_other, _visible_to_user
 from api.services.thumbnail_cleanup import delete_unreferenced_thumbnail
 
 router = APIRouter()
@@ -22,7 +22,8 @@ async def delete_recipe(
     user: User = Depends(current_active_user),
     session: AsyncSession = Depends(get_async_session),
 ) -> None:
-    recipe = await session.get(Recipe, recipe_id)
+    # Recipes the caller cannot see look the same as missing ones (no existence oracle).
+    recipe = await session.scalar(select(Recipe).where(Recipe.id == recipe_id, _visible_to_user(user.id)))
     if recipe is None:
         raise HTTPException(status_code=404, detail="Recipe not found")
     if recipe.author_id != user.id:

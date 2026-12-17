@@ -6,7 +6,7 @@ from api.database import get_async_session
 from api.models import Recipe, RecipesDeleteRequest
 from api.users import User, current_active_user
 from api.services.recipe_queries import _get_household_ids_map
-from api.routes.recipes.common import _publish_recipes_changed, _raise_if_locked_by_other
+from api.routes.recipes.common import _publish_recipes_changed, _raise_if_locked_by_other, _visible_to_user
 from api.services.thumbnail_cleanup import delete_unreferenced_thumbnail
 
 router = APIRouter()
@@ -20,7 +20,7 @@ async def delete_recipes(
     session: AsyncSession = Depends(get_async_session),
 ) -> None:
     recipe_ids = list(dict.fromkeys(body.recipe_ids))
-    result = await session.execute(select(Recipe).where(Recipe.id.in_(recipe_ids)))
+    result = await session.execute(select(Recipe).where(Recipe.id.in_(recipe_ids), _visible_to_user(user.id)))
     recipes_to_delete = list(result.scalars().all())
     if not recipes_to_delete:
         return

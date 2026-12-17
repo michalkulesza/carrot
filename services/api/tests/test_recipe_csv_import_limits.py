@@ -83,6 +83,73 @@ async def test_valid_csv_imports(stub_persistence):
     result = await _run(
         HEADER + 'Soup,4,300,,me,"[]"\nPlain,,,,,\n', session=session
     )
-    assert result == {"imported": 2}
+    assert result == {"imported": 2, "errors": []}
     assert session.add.call_count == 2
     session.commit.assert_awaited_once()
+
+
+def _csv_row(title="T", thumb="", handle="", components="[]") -> str:
+    import csv as _csv
+    import io as _io
+
+    out = _io.StringIO()
+    _csv.writer(out, lineterminator="\n").writerow([title, "", "", thumb, handle, components])
+    return out.getvalue()
+
+
+_GOOD_COMPONENT = '[{"name":"A","yield_note":"","ingredients":["1 egg"],"steps":["cook"]}]'
+
+
+@pytest.mark.asyncio
+async def test_invalid_components_row_skipped_and_reported(stub_persistence):
+    session = MagicMock(flush=AsyncMock(), commit=AsyncMock())
+    data = HEADER + _csv_row("ok", components=_GOOD_COMPONENT) + _csv_row("bad", components='[{"name":1}]') + _csv_row("junk", components="{nope")
+    result = await _run(data, session=session)
+    assert result["imported"] == 1
+    assert result["errors"] == [
+        {"row": 3, "error": "components are invalid"},
+        {"row": 4, "error": "components is not valid JSON"},
+    ]
+    assert session.add.call_args.args[0].components[0]["ingredients"] == ["1 egg"]
+
+
+@pytest.mark.asyncio
+async def test_non_http_thumbnail_and_long_fields_rejected(stub_persistence):
+    data = HEADER + _csv_row("a", thumb="javascript:alert(1)") + _csv_row("t" * 301) + _csv_row("h", handle="x" * 51) + _csv_row("ok", thumb="https://x.test/a.jpg")
+    result = await _run(data)
+    assert result["imported"] == 1
+    assert [e["row"] for e in result["errors"]] == [2, 3, 4]
+
+
+@pytest.mark.asyncio
+async def test_foreign_r2_thumbnail_rejected_and_own_allowed(stub_persistence, monkeypatch):
+    monkeypatch.setattr(recipes.settings, "r2_public_url", "https://img.test")
+    own_recipe = uuid.uuid4()
+    url = f"https://img.test/thumbnails/{own_recipe}/{uuid.uuid4()}.jpg"
+    session = MagicMock(flush=AsyncMock(), commit=AsyncMock(), scalar=AsyncMock(side_effect=[None, own_recipe]))
+    data = HEADER + _csv_row("foreign", thumb=url) + _csv_row("own", thumb=url) + _csv_row("weird", thumb="https://img.test/other/x.jpg")
+    result = await _run(data, session=session)
+    assert result["imported"] == 1
+    assert [e["row"] for e in result["errors"]] == [2, 4]
+
+
+@pytest.mark.asyncio
+async def test_old_export_component_without_newer_fields_imports(stub_persistence):
+    session = MagicMock(flush=AsyncMock(), commit=AsyncMock())
+    old = '[{"name":"A","ingredients":["1 egg"],"steps":["cook"]}]'
+    result = await _run(HEADER + _csv_row("old", components=old), session=session)
+    assert result == {"imported": 1, "errors": []}
+    assert session.add.call_args.args[0].components[0]["yield_note"] == ""
+
+
+@pytest.mark.asyncio
+async def test_formula_escaped_cells_round_trip(stub_persistence):
+    from api.spreadsheet_safety import escape_cell
+
+    session = MagicMock(flush=AsyncMock(), commit=AsyncMock())
+    data = HEADER + _csv_row(escape_cell("=SUM(1)"), handle=escape_cell("@me"))
+    result = await _run(data, session=session)
+    assert result["imported"] == 1
+    recipe = session.add.call_args.args[0]
+    assert recipe.title == "=SUM(1)"
+    assert recipe.creator_handle == "@me"
