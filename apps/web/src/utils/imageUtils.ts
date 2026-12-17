@@ -9,7 +9,7 @@ export const PLACEHOLDER_URL = R2_PUBLIC_URL
   ? `${R2_PUBLIC_URL.replace(/\/$/, '')}/catering-item-placeholder-704x520.png`
   : ''
 
-export const isR2Url = (url: string): boolean =>
+const isR2Url = (url: string): boolean =>
   R2_PUBLIC_URL !== '' && url.startsWith(R2_PUBLIC_URL)
 
 /** Widths the image proxy will resize to; anything else is rejected by the API. */

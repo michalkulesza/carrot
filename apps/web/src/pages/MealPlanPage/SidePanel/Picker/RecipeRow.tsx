@@ -7,7 +7,7 @@ import { formatCookingTime } from '../../../../utils/formatCookingTime'
 import { proxyUrl } from '../../../../utils/imageUtils'
 import RecipeThumb from '../../RecipeThumb'
 
-export const RECIPE_DRAG_TYPE = 'application/x-carrot-recipe-id'
+const RECIPE_DRAG_TYPE = 'application/x-carrot-recipe-id'
 const CLICK_GRACE_MS = 700
 
 interface RecipeRowProps {

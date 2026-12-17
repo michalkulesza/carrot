@@ -1,5 +1,5 @@
 /** One open overlay in the focus-layer stack (dialog, sheet, popover, menu). */
-export interface FocusLayer {
+interface FocusLayer {
   readonly id: number
   /** Modal layers trap Tab and make the page behind them inert. */
   readonly modal: boolean

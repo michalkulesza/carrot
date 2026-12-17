@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 
 /** After this long, a planned-days lookup that is still loading no longer blocks Confirm. */
-export const LOOKUP_GRACE_MS = 3000
+const LOOKUP_GRACE_MS = 3000
 
 /** True once `pending` has lasted `LOOKUP_GRACE_MS` while `active`; resets when either ends. */
 export const useLookupGrace = (active: boolean, pending: boolean): boolean => {

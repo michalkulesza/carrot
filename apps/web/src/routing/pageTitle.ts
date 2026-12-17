@@ -1,6 +1,6 @@
 // Pure: no imports, so node:test can load it (tests/pageTitle.test.cjs).
 
-export const APP_NAME = 'Carrot'
+const APP_NAME = 'Carrot'
 const SEPARATOR = ' \u00B7 '
 
 const SETTINGS_SUBPAGE_KEYS: Record<string, string> = {

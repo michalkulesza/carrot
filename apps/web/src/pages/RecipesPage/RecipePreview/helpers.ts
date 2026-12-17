@@ -1,4 +1,4 @@
-export const PREVIEW_PARAM = 'preview'
+const PREVIEW_PARAM = 'preview'
 
 /** Numbers taken from the R4 artboard (1440px wide). */
 export const PREVIEW_LAYOUT = {

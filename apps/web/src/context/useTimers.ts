@@ -3,19 +3,11 @@ import {
   formatCountdown,
   formatDurationLabel,
   parseDurationMatch,
-  parseDurationSeconds,
-  type DurationMatch,
 } from '@carrot/shared/utils/timerUtils'
 
-export {
-  formatCountdown,
-  formatDurationLabel,
-  parseDurationMatch,
-  parseDurationSeconds,
-  type DurationMatch,
-}
+export { formatCountdown, formatDurationLabel, parseDurationMatch }
 
-export type TimerOrigin = 'view' | 'cook'
+type TimerOrigin = 'view' | 'cook'
 
 export interface TimerEntry {
   id: string
@@ -62,7 +54,7 @@ export const TimerStateContext = createContext<TimerStateValue | null>(null)
 export const TimerActionsContext = createContext<TimerActionsValue | null>(null)
 
 /** Stable action callbacks only; never re-renders on timer changes. */
-export const useTimerActions = () => {
+const useTimerActions = () => {
   const ctx = useContext(TimerActionsContext)
   if (!ctx) throw new Error('useTimerActions must be used within TimerProvider')
 
@@ -70,7 +62,7 @@ export const useTimerActions = () => {
 }
 
 /** Timer state, updated only on status changes (not every second). Use `useNow` for countdowns. */
-export const useTimerState = () => {
+const useTimerState = () => {
   const ctx = useContext(TimerStateContext)
   if (!ctx) throw new Error('useTimerState must be used within TimerProvider')
 

@@ -20,14 +20,14 @@ const isClientError = (error: unknown): boolean =>
   error instanceof ApiError && error.status >= 400 && error.status < 500
 
 /** A 4xx (bad request, auth, not found, throttled) won't change on retry; network and 5xx failures might. */
-export const shouldRetry = (failureCount: number, error: unknown): boolean =>
+const shouldRetry = (failureCount: number, error: unknown): boolean =>
   !isClientError(error) && failureCount < MAX_RETRIES
 
 /**
  * Whether the error is a defect worth reporting. Network failures and timeouts are already reported
  * (and filtered) by the API layer, and 4xx responses are expected outcomes.
  */
-export const isReportableError = (error: unknown): boolean => {
+const isReportableError = (error: unknown): boolean => {
   if (error instanceof ApiError) return error.status >= 500
   if (error instanceof NetworkError || error instanceof TimeoutError)
     return false

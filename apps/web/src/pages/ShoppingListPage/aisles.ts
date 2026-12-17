@@ -27,7 +27,7 @@ export const AISLE_STYLES: Record<ShoppingCategory, AisleStyle> = {
 
 // Lowercase, strip accents and punctuation so "Äpfel", "Brühe" and
 // "jalapeño" match the accent-free keyword lists.
-export const normalizeItemText = (text: string): string =>
+const normalizeItemText = (text: string): string =>
   foldForSearch(text)
     .replace(/[-_/,.;:()'’"]/g, ' ')
     .replace(/\s+/g, ' ')

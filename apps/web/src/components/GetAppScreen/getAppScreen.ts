@@ -1,6 +1,6 @@
 import { isForcedLightPath } from '../../theme'
 
-export const GET_APP_DISMISSED_KEY = 'carrot-get-app-dismissed'
+const GET_APP_DISMISSED_KEY = 'carrot-get-app-dismissed'
 
 // Links to the App Store main page until the app has its own listing.
 export const APP_STORE_URL = 'https://www.apple.com/app-store/'

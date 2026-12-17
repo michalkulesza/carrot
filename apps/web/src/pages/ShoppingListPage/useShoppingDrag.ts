@@ -252,5 +252,3 @@ export const useShoppingDrag = (board: ShoppingBoard, shownAisles: Aisle[]) => {
     visibleAisles,
   }
 }
-
-export type ShoppingDrag = ReturnType<typeof useShoppingDrag>

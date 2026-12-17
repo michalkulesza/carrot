@@ -4,7 +4,7 @@ const isHiddenOverlay = (el: Element): boolean =>
   el.closest('[hidden], [aria-hidden="true"], [inert]') !== null
 
 /** True when a menu/dialog is actually open; mounted-but-hidden wrappers do not count. */
-export const hasOpenOverlay = (doc: Pick<Document, 'querySelectorAll'>) =>
+const hasOpenOverlay = (doc: Pick<Document, 'querySelectorAll'>) =>
   Array.from(doc.querySelectorAll(OVERLAY_SELECTOR)).some(
     (el) => !isHiddenOverlay(el)
   )

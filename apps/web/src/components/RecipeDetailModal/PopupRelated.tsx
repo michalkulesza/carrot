@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { proxyUrl } from '../../utils/imageUtils'
 import NetworkImage from '../NetworkImage'
 
-export interface PopupRelatedItem {
+interface PopupRelatedItem {
   id: string
   title: string
   thumbnail_url: string | null

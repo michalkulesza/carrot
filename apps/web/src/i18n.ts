@@ -31,7 +31,7 @@ const LOCALE_LOADERS: Record<
 const pending = new Map<string, Promise<void>>()
 
 /** Adds the locale's resources (once); resolves immediately for `en` and unknown codes. */
-export const ensureLocaleLoaded = (language: string): Promise<void> => {
+const ensureLocaleLoaded = (language: string): Promise<void> => {
   const locale = resolveSupportedLocale(language)
   if (
     !locale ||

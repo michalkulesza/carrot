@@ -15,7 +15,7 @@ import {
   type SortableColumn,
 } from './helpers'
 
-export interface RecipesTableSelection {
+interface RecipesTableSelection {
   isSelecting: boolean
   selectedIds: ReadonlySet<string>
   /** Starts selection with the recipe, or toggles it while selecting. */

@@ -3,7 +3,7 @@ import { useEffect, useId, useRef, useState } from 'react'
 import PopupSurface from './PopupSurface'
 import { FOCUS_RING } from '../utils/focusRing'
 
-export interface NutritionBoxGridItem {
+interface NutritionBoxGridItem {
   label: string
   value: string
   accessibilityLabel: string

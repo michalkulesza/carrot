@@ -143,14 +143,6 @@ export const serializeIngredient = (ing: StructuredIngredient): string => {
   return [ing.qty, ing.unit, ing.name].filter(Boolean).join(' ')
 }
 
-export const displayIngredient = (s: string): string => {
-  const parsed = parseIngredient(s)
-  if (!parsed.unit)
-    return typeof s === 'string' ? s : serializeIngredient(parsed)
-
-  return serializeIngredient(parsed)
-}
-
 export const displayIngredientWithLocalizedUnit = (
   s: string,
   translateUnit: (unit: string, qty: string) => string
@@ -257,9 +249,8 @@ export interface RailRow {
   conversion: IngredientConversion | null
 }
 
-export const showRailComponentHeaders = (
-  components: SaveComponent[]
-): boolean => components.length > 1
+const showRailComponentHeaders = (components: SaveComponent[]): boolean =>
+  components.length > 1
 
 export const buildIngredientRailRows = (
   components: SaveComponent[],
@@ -303,7 +294,7 @@ export const buildIngredientRailRows = (
   return rows
 }
 
-export const railFlatIndex = (
+const railFlatIndex = (
   components: SaveComponent[],
   showHeaders: boolean,
   componentIndex: number,

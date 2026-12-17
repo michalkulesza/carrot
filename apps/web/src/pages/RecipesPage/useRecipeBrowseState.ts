@@ -351,5 +351,3 @@ export const useRecipeBrowseState = (recipes: RecipeOut[]) => {
     totalCount: recipes.length,
   }
 }
-
-export type RecipeBrowseState = ReturnType<typeof useRecipeBrowseState>

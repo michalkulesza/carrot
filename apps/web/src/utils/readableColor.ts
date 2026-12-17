@@ -8,9 +8,9 @@ interface Rgb {
 }
 
 export const MIN_TEXT_CONTRAST = 4.5
-export const WHITE = '#ffffff'
+const WHITE = '#ffffff'
 /** The light theme's `--color-ink`: the dark text option on a light colour. */
-export const DARK_INK = '#1c1c1e'
+const DARK_INK = '#1c1c1e'
 /** `--color-surface-page` per theme, which the translucent tinted header sits on. */
 export const PAGE_BACKGROUND = { light: '#fbf8f4', dark: '#14100d' } as const
 /** Alpha of the household tint behind the phone page header (`#rrggbb18`). */
