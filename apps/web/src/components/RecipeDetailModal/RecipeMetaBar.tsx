@@ -141,10 +141,11 @@ const RecipeMetaBar = ({
   ]
   const visibleNutritionItems = editing
     ? nutritionItems
-    : [nutritionItems[0], ...nutritionItems.slice(2)]
+    : nutritionItems.filter((_, index) => index !== 1)
 
   const handleNutritionChangeValue = (index: number, value: string) => {
-    onNutritionChange(NUTRITION_FIELDS[index], value)
+    const field = NUTRITION_FIELDS[index]
+    if (field) onNutritionChange(field, value)
   }
 
   return (

@@ -10,6 +10,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import type { RecipeTaxonomy } from '@carrot/shared/taxonomy'
 import type { RecipeOut } from '@carrot/shared/types'
+import { safeHttpUrl } from '@carrot/shared/utils/safeHttpUrl'
 import { proxyUrl } from '../../utils/imageUtils'
 import NetworkImage from '../NetworkImage'
 import NewTabNotice from '../NewTabNotice'
@@ -66,6 +67,7 @@ const RecipeHeroSection = ({
   const { t } = useTranslation()
   const newTabNoticeId = useId()
   const r = recipe
+  const sourceHref = safeHttpUrl(r.source_url)
   const displayThumb =
     mode === 'editing' ? draft.thumbnail_url : r.thumbnail_url
   const proxied = proxyUrl(displayThumb)
@@ -166,8 +168,10 @@ const RecipeHeroSection = ({
           {part !== 'details' && proxied && (
             <NetworkImage
               src={proxied}
+              size="hero"
               alt=""
               className="w-full h-64 object-cover"
+              eager
             />
           )}
 
@@ -188,7 +192,7 @@ const RecipeHeroSection = ({
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={imgUploading}
-              className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/40 text-white text-xs font-semibold hover:bg-black/60 transition-colors backdrop-blur-sm disabled:opacity-60"
+              className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/40 text-white text-xs font-semibold cursor-pointer hover:bg-black/60 transition-colors motion-reduce:transition-none backdrop-blur-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-default disabled:opacity-60"
             >
               {imgUploading ? t('common.uploading') : t('common.changePhoto')}
             </button>
@@ -230,11 +234,11 @@ const RecipeHeroSection = ({
                 className="flex-1 text-title font-bold leading-snug"
                 multiline
               />
-            ) : r.source_url ? (
+            ) : sourceHref ? (
               <>
                 <h1 className="text-title font-bold leading-snug">
                   <a
-                    href={r.source_url}
+                    href={sourceHref}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-describedby={newTabNoticeId}

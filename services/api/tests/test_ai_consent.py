@@ -705,7 +705,7 @@ def test_both_login_transports_reset_the_showcase_consent(monkeypatch, login_pat
     class Manager(UserManager):
         async def authenticate(self, credentials):
             user = users[credentials.username]
-            return SimpleNamespace(id=user.id, email=user.email, is_active=True, is_verified=True)
+            return SimpleNamespace(id=user.id, email=user.email, is_active=True, is_verified=True, token_version=0)
 
     async def manager():
         yield Manager(None)

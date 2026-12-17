@@ -1,3 +1,4 @@
+import { errorMessage } from '@carrot/shared/api/errorMessage'
 import { MAX_SERVINGS, MIN_SERVINGS } from '@carrot/shared/utils/servings'
 import {
   useCallback,
@@ -15,11 +16,11 @@ import {
 import { ModalBody, ModalContainer, ModalDialog, toast } from '@heroui/react'
 import { EMPTY_TAXONOMY, type RecipeTaxonomy } from '@carrot/shared/taxonomy'
 import type { RecipeOut, SaveComponent } from '@carrot/shared/types'
-import { updateRecipe } from '../../api/client'
+import { fetchRecipe, updateRecipe } from '../../api/client'
 import { getConflictInfo } from '@carrot/shared/api/errors'
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../context/useAuth'
 import { usePageTitle } from '../../hooks/usePageTitle'
-import { useHousehold } from '../../context/HouseholdContext'
+import { useHousehold } from '../../context/useHousehold'
 import AssignToMealPlanModal from '../AssignToMealPlanModal'
 import { buildRecipeUpdateFromDraft, toEditState, type Mode } from './helpers'
 import { useEnterEditMode } from './useEnterEditMode'
@@ -28,6 +29,8 @@ import { useThumbnailUpload } from './useThumbnailUpload'
 import { useRecipeFavourite } from './useRecipeFavourite'
 import { useRecipeDeletion } from './useRecipeDeletion'
 import { useRecipeDraft } from './useRecipeDraft'
+import { useDraftBackup } from './useDraftBackup'
+import { loadDraftBackup, clearDraftBackup } from '../../utils/draftBackup'
 import {
   useRecipeEditLock,
   type RecipeLockedConflict,
@@ -95,9 +98,11 @@ const RecipeDetailModal = ({
   const unitSystem = preferences?.unit_system ?? 'metric'
   const [showOriginal, setShowOriginal] = useState(false)
   const recipeId = recipe?.id
-  useEffect(() => {
+  const [originalResetId, setOriginalResetId] = useState(recipeId)
+  if (originalResetId !== recipeId) {
+    setOriginalResetId(recipeId)
     setShowOriginal(false)
-  }, [recipeId])
+  }
   const toggleShowOriginal = useCallback(
     () => setShowOriginal((current) => !current),
     []
@@ -105,7 +110,8 @@ const RecipeDetailModal = ({
   const originalServings = recipe?.servings ?? null
   const { selectedServings, setServings } = useRecipeServingPreference(
     recipe?.id,
-    originalServings
+    originalServings,
+    () => toast.danger(t('common.somethingWentWrong'), { timeout: 4000 })
   )
   const servingScale =
     recipe?.servings && selectedServings
@@ -137,6 +143,10 @@ const RecipeDetailModal = ({
     },
   })
 
+  const userIdRef = useRef(user?.id)
+  useLayoutEffect(() => {
+    userIdRef.current = user?.id
+  })
   const recipeRef = useRef(recipe)
   useLayoutEffect(() => {
     recipeRef.current = recipe
@@ -181,9 +191,53 @@ const RecipeDetailModal = ({
     onLocked: handleLocked,
   })
 
+  // With the lock held nobody else can change the recipe, so re-read it now:
+  // the draft and the version the save is checked against both come from the
+  // same fresh copy instead of whatever the modal was opened with.
+  const handleLockAcquired = useCallback(async () => {
+    const opened = recipeRef.current
+    if (!opened) return
+    let latest = opened
+    try {
+      latest = await fetchRecipe(opened.id)
+    } catch {
+      // Fall back to the copy on screen; the save's version check still guards it.
+    }
+    if (recipeRef.current?.id !== latest.id) return
+    if (latest.edit_version !== opened.edit_version) onUpdated?.(latest)
+    const fresh = toEditState(latest)
+    setDraft(fresh)
+    setTaxonomy(latest.taxonomy ?? EMPTY_TAXONOMY)
+    resetNotes(latest.notes ?? '')
+    expectedVersionRef.current = latest.edit_version
+    setMode('editing')
+
+    // Unsaved edits from a session that expired mid-edit: restore them, offering a discard.
+    const userId = userIdRef.current
+    const backup = userId ? loadDraftBackup(userId, latest.id) : null
+    if (userId && backup) {
+      if (
+        backup.editVersion !== latest.edit_version ||
+        JSON.stringify(backup.draft) === JSON.stringify(fresh)
+      ) {
+        clearDraftBackup(userId, latest.id)
+
+        return
+      }
+      setDraft(backup.draft)
+      toast(t('recipes.draftRestored'), {
+        timeout: 8000,
+        actionProps: {
+          children: t('recipes.draftDiscard'),
+          onPress: () => setDraft(fresh),
+        },
+      })
+    }
+  }, [setDraft, resetNotes, onUpdated, expectedVersionRef, t])
+
   const { editPending, enterEditMode } = useEnterEditMode(
     recipe?.id,
-    () => setMode('editing'),
+    handleLockAcquired,
     handleLocked
   )
   const { handleReplaceIngredient, handleRestoreIngredient } =
@@ -202,11 +256,21 @@ const RecipeDetailModal = ({
     [draft, recipe, taxonomy]
   )
 
+  useDraftBackup({
+    userId: user?.id,
+    recipeId: recipe?.id,
+    editVersion: recipe?.edit_version,
+    draft,
+    active: mode === 'editing' && dirty,
+  })
+
   const { resetSessionAdded } = shopping
 
+  // Resets local edit state (including a ref inside resetNotes) for the newly opened recipe.
   useEffect(() => {
     if (recipe) {
       setDraft(toEditState(recipe))
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setTaxonomy(recipe.taxonomy ?? EMPTY_TAXONOMY)
       resetNotes(recipe.notes ?? '')
       setMode(initialMode ?? 'view')
@@ -215,6 +279,8 @@ const RecipeDetailModal = ({
       setCheckedIngredients(new Set())
       setError(null)
     }
+    // Reset only when the opened recipe or mode changes, not on every refetch of the same recipe (would discard edits).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recipe?.id, initialMode])
 
   // Scroll to and highlight the requested step once the modal has animated in,
@@ -266,8 +332,7 @@ const RecipeDetailModal = ({
       const conflict = getConflictInfo(err)
       if (conflict?.code === 'recipe_locked') handleLocked(conflict)
       else if (conflict?.code === 'recipe_changed') handleRecipeChanged()
-      else
-        setError(err instanceof Error ? err.message : t('recipes.failedToSave'))
+      else setError(errorMessage(err, t, 'recipes.failedToSave'))
     } finally {
       setBusy(false)
     }

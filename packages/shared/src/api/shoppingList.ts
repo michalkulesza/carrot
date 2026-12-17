@@ -14,7 +14,7 @@ export const createShoppingListApi = (
 ) => {
   const listShoppingList = async (): Promise<ShoppingListItem[]> => {
     const res = await apiFetch("/api/shopping-list");
-    if (!res.ok) throw new Error("Failed to load shopping list");
+    await throwOnError(res, "Failed to load shopping list");
     return res.json() as Promise<ShoppingListItem[]>;
   };
 
@@ -67,6 +67,40 @@ export const createShoppingListApi = (
     await throwOnError(res, "Failed to delete item");
   };
 
+  // Server cap per request; callers chunk larger batches.
+  const BULK_LIMIT = 200;
+
+  const deleteShoppingListItems = async (ids: string[]): Promise<string[]> => {
+    const deleted: string[] = [];
+    for (let i = 0; i < ids.length; i += BULK_LIMIT) {
+      const res = await apiFetch("/api/shopping-list/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: ids.slice(i, i + BULK_LIMIT) }),
+      });
+      await throwOnError(res, "Failed to delete items");
+      deleted.push(...((await res.json()) as { deleted_ids: string[] }).deleted_ids);
+    }
+    return deleted;
+  };
+
+  const setShoppingListItemsCompleted = async (
+    ids: string[],
+    completed: boolean,
+  ): Promise<string[]> => {
+    const updated: string[] = [];
+    for (let i = 0; i < ids.length; i += BULK_LIMIT) {
+      const res = await apiFetch("/api/shopping-list/bulk-complete", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ ids: ids.slice(i, i + BULK_LIMIT), completed }),
+      });
+      await throwOnError(res, "Failed to update items");
+      updated.push(...((await res.json()) as { updated_ids: string[] }).updated_ids);
+    }
+    return updated;
+  };
+
   const clearCompletedShoppingList = async (): Promise<void> => {
     const res = await apiFetch("/api/shopping-list/completed", {
       method: "DELETE",
@@ -106,6 +140,8 @@ export const createShoppingListApi = (
     updateShoppingListItem,
     reorderShoppingList,
     deleteShoppingListItem,
+    deleteShoppingListItems,
+    setShoppingListItemsCompleted,
     clearCompletedShoppingList,
     subscribeShoppingList,
     postPresence,

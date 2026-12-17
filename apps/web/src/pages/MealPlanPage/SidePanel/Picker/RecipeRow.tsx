@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import type { DragEvent } from 'react'
 import { Check, Plus } from 'react-feather'
 import { useTranslation } from 'react-i18next'
@@ -7,7 +7,7 @@ import { formatCookingTime } from '../../../../utils/formatCookingTime'
 import { proxyUrl } from '../../../../utils/imageUtils'
 import RecipeThumb from '../../RecipeThumb'
 
-export const RECIPE_DRAG_TYPE = 'application/x-carrot-recipe-id'
+const RECIPE_DRAG_TYPE = 'application/x-carrot-recipe-id'
 const CLICK_GRACE_MS = 700
 
 interface RecipeRowProps {
@@ -17,7 +17,7 @@ interface RecipeRowProps {
 }
 
 const RecipeRow = ({ recipe, added, onAdd }: RecipeRowProps) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [pending, setPending] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
@@ -38,7 +38,13 @@ const RecipeRow = ({ recipe, added, onAdd }: RecipeRowProps) => {
 
   const meta = [
     formatCookingTime(recipe.total_time_minutes, t),
-    recipe.kcal_per_serving != null ? `${recipe.kcal_per_serving} kcal` : '',
+    recipe.kcal_per_serving != null
+      ? t('recipes.kcalValue', {
+          value: new Intl.NumberFormat(i18n.language, {
+            maximumFractionDigits: 0,
+          }).format(recipe.kcal_per_serving),
+        })
+      : '',
   ]
     .filter(Boolean)
     .join(' · ')
@@ -52,6 +58,7 @@ const RecipeRow = ({ recipe, added, onAdd }: RecipeRowProps) => {
       <RecipeThumb
         src={proxyUrl(recipe.thumbnail_url)}
         alt=""
+        size="thumb"
         className="h-10.5 w-10.5 shrink-0 rounded-xl object-cover"
       />
       <div className="min-w-0 flex-1">
@@ -83,4 +90,4 @@ const RecipeRow = ({ recipe, added, onAdd }: RecipeRowProps) => {
   )
 }
 
-export default RecipeRow
+export default memo(RecipeRow)

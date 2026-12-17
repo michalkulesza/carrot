@@ -1,9 +1,7 @@
 import type { TFunction } from 'i18next'
 import { makeMutable, type SharedValue } from 'react-native-reanimated'
-import {
-  displayIngredientWithLocalizedUnit,
-  getIngredientQuantityCount,
-} from '@carrot/shared/utils/ingredientUtils'
+import { displayIngredientWithLocalizedUnit } from '@carrot/shared/utils/ingredientUtils'
+import { translateUnit } from '@carrot/shared/utils/translateUnit'
 import {
   DEFAULT_SHOPPING_CATEGORIES,
   destinationShoppingCategory,
@@ -183,12 +181,7 @@ export const categoryOrdersFromAisles = (
 }
 
 export const displayItemText = (text: string, t: TFunction) =>
-  displayIngredientWithLocalizedUnit(text, (unit, qty) =>
-    t(`units.${unit}`, {
-      count: ['cl', 'piece', 'sprig', 'leaf', 'sheet'].includes(unit) && qty ? getIngredientQuantityCount(qty) : 1,
-      defaultValue: unit,
-    }),
-  )
+  displayIngredientWithLocalizedUnit(text, (unit, qty) => translateUnit(t, unit, qty))
 
 export const withMapEntry = <K extends string, V>(map: ReadonlyMap<K, V>, key: K, value: V | null): Map<K, V> => {
   const next = new Map(map)

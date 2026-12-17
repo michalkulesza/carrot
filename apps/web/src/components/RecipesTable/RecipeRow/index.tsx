@@ -1,4 +1,4 @@
-import { useCallback } from 'react'
+import { memo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Clock } from 'react-feather'
 import type { RecipeOut } from '@carrot/shared/types'
@@ -14,6 +14,10 @@ import RecipeTags from '../RecipeTags'
 import RowMenu from '../RowMenu'
 import SelectCheckbox from './SelectCheckbox'
 import { useRowMenu } from '../useRowMenu'
+import {
+  LONG_PRESS_TARGET_CLASS,
+  useLongPress,
+} from '../../../hooks/useLongPress'
 import {
   ABOVE_HIT_AREA,
   DETAIL_COLUMNS,
@@ -31,20 +35,19 @@ interface RecipeRowProps {
   compact: boolean
   /** The recipe shown in the preview panel. */
   active: boolean
-  menuItems: ContextMenuEntry[]
-  /** Multi-select state for this row: `active` while any selection is going on. */
-  selection?: RecipeSelectionProps
-  onRowClick: () => void
-  onPlan: () => void
-  onToggleFavourite: () => void
+  /** Built only while this row's menu is open, so rows stay cheap and their props stable. */
+  getMenuItems: (recipe: RecipeOut) => ContextMenuEntry[]
+  /** True while any selection is going on. */
+  selecting: boolean
+  selected: boolean
+  /** Toggles the row while selecting; outside selection mode it starts one with this row. Omit to disable multi-select. */
+  onToggleSelection?: (recipe: RecipeOut) => void
+  onRowClick: (recipe: RecipeOut) => void
+  onPlan: (recipe: RecipeOut) => void
+  onToggleFavourite: (recipe: RecipeOut) => void
 }
 
-export interface RecipeSelectionProps {
-  active: boolean
-  selected: boolean
-  /** Toggles the row while selecting; outside selection mode it starts one with this row. */
-  onToggle: () => void
-}
+const NO_MENU_ITEMS: ContextMenuEntry[] = []
 
 const ROW_CLASS =
   'group relative flex h-17 cursor-pointer select-none items-center border-t border-line px-4.5 text-sm transition-[background-color,border-radius,box-shadow] motion-reduce:transition-none hover:bg-row-hover data-[menu-open=true]:bg-row-hover has-[[data-primary-action]:focus-visible]:bg-row-hover has-[[data-primary-action]:focus-visible]:outline-2 has-[[data-primary-action]:focus-visible]:-outline-offset-2 has-[[data-primary-action]:focus-visible]:outline-action data-[selected=true]:bg-control data-[selected=true]:hover:bg-control data-[active=true]:bg-row-active data-[active=true]:shadow-[inset_0_0_0_1.5px_var(--color-row-active-ring)] data-[active=true]:hover:bg-row-active'
@@ -55,31 +58,36 @@ const RecipeRow = ({
   recipe,
   compact,
   active,
-  menuItems,
-  selection,
+  getMenuItems,
+  selecting,
+  selected,
+  onToggleSelection,
   onRowClick,
   onPlan,
   onToggleFavourite,
 }: RecipeRowProps) => {
   const { t } = useTranslation()
-  const { menu, toggleFromButton, openAtCursor, close } = useRowMenu()
+  const { menu, toggleFromButton, openAtCursor, openAtPoint, close } =
+    useRowMenu()
+  const longPress = useLongPress(openAtPoint)
 
-  const selecting = selection?.active === true
-  const selected = selection?.selected === true
-  const onToggleSelection = selection?.onToggle
+  const handleToggleSelection = useCallback(
+    () => onToggleSelection?.(recipe),
+    [onToggleSelection, recipe]
+  )
 
   // While selecting, clicking the row toggles it instead of opening the recipe.
   const handleRowClick = useCallback(() => {
-    if (selecting && onToggleSelection) onToggleSelection()
-    else onRowClick()
-  }, [selecting, onToggleSelection, onRowClick])
+    if (selecting && onToggleSelection) onToggleSelection(recipe)
+    else onRowClick(recipe)
+  }, [selecting, onToggleSelection, onRowClick, recipe])
 
   const handleFavouriteClick = useCallback(
-    () => onToggleFavourite(),
-    [onToggleFavourite]
+    () => onToggleFavourite(recipe),
+    [onToggleFavourite, recipe]
   )
 
-  const handlePlanClick = useCallback(() => onPlan(), [onPlan])
+  const handlePlanClick = useCallback(() => onPlan(recipe), [onPlan, recipe])
 
   const authorName = recipe.added_by ?? recipe.creator_handle
   const subtitle = joinSubtitle([
@@ -97,9 +105,11 @@ const RecipeRow = ({
     : t('recipes.addToFavourites')
 
   return (
+    // The context menu is a pointer shortcut; keyboard users reach it via the row's menu button.
+    // eslint-disable-next-line jsx-a11y/interactive-supports-focus
     <div
       role="row"
-      className={compact ? `${ROW_CLASS} ${COMPACT_ROW_CLASS}` : ROW_CLASS}
+      className={`${compact ? `${ROW_CLASS} ${COMPACT_ROW_CLASS}` : ROW_CLASS} ${LONG_PRESS_TARGET_CLASS}`}
       data-recipe-id={recipe.id}
       data-menu-open={menu ? 'true' : undefined}
       data-selected={selected ? 'true' : undefined}
@@ -107,13 +117,14 @@ const RecipeRow = ({
       aria-current={active ? 'true' : undefined}
       aria-selected={selecting ? selected : undefined}
       onContextMenu={openAtCursor}
+      {...longPress}
     >
       {selecting && onToggleSelection && (
         <div role="cell" className="mr-3 flex shrink-0">
           <SelectCheckbox
             checked={selected}
             title={recipe.title}
-            onToggle={onToggleSelection}
+            onToggle={handleToggleSelection}
             className={ABOVE_HIT_AREA}
           />
         </div>
@@ -123,7 +134,7 @@ const RecipeRow = ({
           <SelectCheckbox
             checked={false}
             title={recipe.title}
-            onToggle={onToggleSelection}
+            onToggle={handleToggleSelection}
             className={`absolute left-5.5 top-3.5 z-raised opacity-0 shadow-sm group-hover:opacity-100 group-focus-within:opacity-100 focus-visible:opacity-100 ${SHOW_ON_TOUCH}`}
           />
         )}
@@ -228,7 +239,7 @@ const RecipeRow = ({
       >
         <RowMenu
           title={recipe.title}
-          items={menuItems}
+          items={menu ? getMenuItems(recipe) : NO_MENU_ITEMS}
           menu={menu}
           onToggle={toggleFromButton}
           onClose={close}
@@ -238,4 +249,4 @@ const RecipeRow = ({
   )
 }
 
-export default RecipeRow
+export default memo(RecipeRow)

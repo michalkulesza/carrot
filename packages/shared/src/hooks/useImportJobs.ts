@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useApiClient } from '../api/context'
-import type { ImportJob, RecipeOut } from '../types'
+import type { ImportJob } from '../types'
 import { isOptimisticJobId, isPlaceholderFor } from '../utils/optimisticImportJob'
 
 const queryKey = ['importJobs'] as const
@@ -36,7 +36,6 @@ export const useImportJobs = (scopeKey: string | null, onJobEvent?: (event: { ty
   useEffect(() => {
     qc.setQueryData<ImportJob[]>(queryKey, [])
     if (!scopeKey) return
-    let closed = false
     const unsubscribe = api.subscribeImportJobs(
       (snapshot) => {
         qc.setQueryData(queryKey, snapshot.jobs)
@@ -46,25 +45,16 @@ export const useImportJobs = (scopeKey: string | null, onJobEvent?: (event: { ty
         onJobEventRef.current?.(event)
         if (event.type === 'import_job.succeeded') {
           if (event.job.result_recipe_id) completedRecipeIds.current.add(event.job.result_recipe_id)
-          void api.listRecipes()
-            .then((recipes) => {
-              if (closed) return
-              qc.setQueryData<RecipeOut[]>(['recipes'], recipes)
-              qc.setQueryData<ImportJob[]>(queryKey, (jobs = []) => applyJob(jobs, event.type, event.job))
-              void qc.invalidateQueries({ queryKey: ['recipes', 'stats'] })
-            })
-            .catch(() => {
-              if (closed) return
-              qc.setQueryData<ImportJob[]>(queryKey, (jobs = []) => applyJob(jobs, event.type, event.job))
-              void qc.invalidateQueries({ queryKey: ['recipes'] })
-            })
+          qc.setQueryData<ImportJob[]>(queryKey, (jobs = []) => applyJob(jobs, event.type, event.job))
+          // invalidate dedupes/cancels in-flight fetches, so an older response can't overwrite a newer one
+          void qc.invalidateQueries({ queryKey: ['recipes'], exact: true })
+          void qc.invalidateQueries({ queryKey: ['recipes', 'stats'] })
           return
         }
         qc.setQueryData<ImportJob[]>(queryKey, (jobs = []) => applyJob(jobs, event.type, event.job))
       },
     )
     return () => {
-      closed = true
       unsubscribe()
     }
   }, [api, qc, scopeKey])

@@ -1,5 +1,5 @@
 import type { IngredientConversion, StatedEquivalent } from '../types'
-import { formatQuantity } from './ingredientScaling'
+import { decimalSeparatorFor, formatQuantity } from './ingredientScaling'
 import { parseQuantityNumber, type StructuredIngredient } from './ingredientUtils'
 import { roundCoarseAmount } from './unitConversions'
 
@@ -151,6 +151,8 @@ interface FormatStatedEquivalentLineParams {
   ingredient: StructuredIngredient
   equivalent: StatedEquivalent
   translateUnit: (unit: string, qty: string) => string
+  /** Language used for the decimal separator; '.' when omitted. */
+  locale?: string
 }
 
 // "From recipe: ½ cup = 60 ml". Uses the edited amount; with no usable amount it shows the stored ratio per one unit.
@@ -159,12 +161,13 @@ export const formatStatedEquivalentLine = ({
   ingredient,
   equivalent,
   translateUnit,
+  locale,
 }: FormatStatedEquivalentLineParams): string => {
   const amount = getStatedEquivalentAmount(equivalent, ingredient)
   const qty = amount?.qty ?? 1
   const unit = amount?.unit ?? equivalent.per_unit
   const value = amount?.value ?? equivalent.amount
-  const qtyText = formatQuantity(qty, '.')
+  const qtyText = formatQuantity(qty, decimalSeparatorFor(locale))
   const metricText = `${Math.max(1, roundCoarseAmount(value))} ${translateUnit(equivalent.unit, '')}`
 
   return `${label}: ${qtyText} ${translateUnit(unit, qtyText)} = ${metricText}`

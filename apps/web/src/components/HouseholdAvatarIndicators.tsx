@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { RecipeOut } from '@carrot/shared/types'
-import { useHousehold } from '../context/HouseholdContext'
+import { useHousehold } from '../context/useHousehold'
 import Avatar from './Avatar'
 
 interface HouseholdAvatar {

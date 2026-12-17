@@ -6,7 +6,7 @@ import {
   hasIngredientConversions,
   resolveUnitMode,
 } from '@carrot/shared/utils/unitConversions'
-import { getIngredientQuantityCount } from '@carrot/shared/utils/ingredientUtils'
+import { translateUnit } from '@carrot/shared/utils/translateUnit'
 import {
   displayIngredientWithLocalizedUnit,
   getConversionAt,
@@ -72,16 +72,9 @@ const UnifiedIngredientList = ({
   const listId = useId()
   const [expanded, setExpanded] = useState(!collapsible)
   const mode = resolveUnitMode(unitSystem, showOriginal)
-  const translateUnit = (unit: string, qty: string) =>
-    t(`units.${unit}`, {
-      count:
-        ['cl', 'piece', 'sprig', 'leaf', 'sheet'].includes(unit) && qty
-          ? getIngredientQuantityCount(qty)
-          : 1,
-      defaultValue: unit,
-    })
+  const unitLabel = (unit: string, qty: string) => translateUnit(t, unit, qty)
   const formatIngredient = (ingredient: string) =>
-    displayIngredientWithLocalizedUnit(ingredient, translateUnit)
+    displayIngredientWithLocalizedUnit(ingredient, unitLabel)
   const ingredients = useMemo<UnifiedIngredient[]>(
     () =>
       components.flatMap((component, componentIndex) =>
@@ -167,7 +160,7 @@ const UnifiedIngredientList = ({
                 unitSystem,
                 ingredientIndex
               )
-              const parts = formatIngredientParts(ingredient, translateUnit)
+              const parts = formatIngredientParts(ingredient, unitLabel)
               const added = sessionAdded.has(key)
               const checked = checkedIngredients.has(key)
               const addButtonLabel = added

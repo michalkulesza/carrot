@@ -1,3 +1,4 @@
+import { errorMessage } from '@carrot/shared/api/errorMessage'
 import { useCallback, useRef, useState } from 'react'
 import { Alert, Linking } from 'react-native'
 import { useTranslation } from 'react-i18next'
@@ -8,6 +9,7 @@ import { useApiClient } from '@carrot/shared/api/context'
 import { useAuth } from '../../context/AuthContext'
 import { useAiConsentGuard } from '../../hooks/useAiConsentGuard'
 import { handleAiConsentError } from '../../lib/aiConsentScreen'
+import { isTimeoutError } from '@carrot/shared/api/errors'
 import { enqueueImport } from '../../utils/enqueueImport'
 import { usePersonalRecipesToLink } from './usePersonalRecipesToLink'
 
@@ -47,6 +49,12 @@ export const useAddRecipeActions = () => {
         return true
       } catch (err) {
         if (handleAiConsentError(err)) return false
+
+        if (isTimeoutError(err)) {
+          Alert.alert(t('common.whoops'), t('common.requestTimedOut'))
+
+          return false
+        }
 
         const offline = err instanceof TypeError || (err instanceof Error && /network|offline|fetch/i.test(err.message))
         Alert.alert(t('common.whoops'), offline ? t('common.deviceOffline') : t('common.somethingWentWrong'))
@@ -128,7 +136,7 @@ export const useAddRecipeActions = () => {
 
           return true
         } catch (err) {
-          Alert.alert(t('common.whoops'), err instanceof Error ? err.message : t('addRecipe.failedToAdd'))
+          Alert.alert(t('common.whoops'), errorMessage(err, t, 'addRecipe.failedToAdd'))
 
           return false
         } finally {

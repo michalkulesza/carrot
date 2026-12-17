@@ -1,3 +1,4 @@
+import { resolveSupportedLocale } from '@carrot/shared/supportedLocales'
 import i18n from '../../i18n'
 import type { Aisle } from './shoppingTypes'
 
@@ -20,7 +21,7 @@ export const printShoppingList = (allAisles: Aisle[]) => {
   const aisles = allAisles.filter((aisle) => aisle.items.length > 0)
   const title = escapeHtml(i18n.t('shoppingList.title'))
   const html = `<!DOCTYPE html>
-<html>
+<html lang="${resolveSupportedLocale(i18n.language) ?? 'en'}">
 <head>
 <meta charset="utf-8">
 <title>${title}</title>
@@ -41,7 +42,6 @@ export const printShoppingList = (allAisles: Aisle[]) => {
 <body>
 <h1>${title}</h1>
 <div class="aisles">${aisles.map(renderAisle).join('')}</div>
-<script>window.onload = () => { window.print(); window.onafterprint = () => window.close(); }</script>
 </body>
 </html>`
 
@@ -49,5 +49,8 @@ export const printShoppingList = (allAisles: Aisle[]) => {
   if (win) {
     win.document.write(html)
     win.document.close()
+    // Inline scripts in the written document are blocked by the CSP, so print from here.
+    win.onafterprint = () => win.close()
+    win.addEventListener('load', () => win.print())
   }
 }

@@ -1,6 +1,7 @@
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isAiConsentRequiredError } from '@carrot/shared/api/errors'
+import { safeHttpUrl } from '@carrot/shared/utils/safeHttpUrl'
 import { useLinkedRecipeImport } from '@carrot/shared/hooks/useLinkedRecipeImport'
 import type { LinkedRecipeImportResult } from '@carrot/shared/types'
 import ContextMenu from '../ContextMenu'
@@ -46,7 +47,8 @@ const UnresolvedLinkMenu = ({
   }, [busy, linkedImport, url, handleImportSuccess])
 
   const handleOpenWebsite = useCallback(() => {
-    window.open(url, '_blank', 'noopener,noreferrer')
+    const safeUrl = safeHttpUrl(url)
+    if (safeUrl) window.open(safeUrl, '_blank', 'noopener,noreferrer')
   }, [url])
 
   const importLabel = t('recipes.importLinkedRecipe')

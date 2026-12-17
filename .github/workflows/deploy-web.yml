@@ -30,6 +30,8 @@ jobs:
           node-version: 22
           cache: "pnpm"
       - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter web lint
+      - run: pnpm --filter web run test:i18n
       - run: pnpm --filter web build
 
   build-and-push:
@@ -53,7 +55,7 @@ jobs:
           build-args: |
             VITE_R2_PUBLIC_URL=${{ vars.VITE_R2_PUBLIC_URL }}
             VITE_GOOGLE_CLIENT_ID=${{ vars.VITE_GOOGLE_CLIENT_ID }}
-            VITE_MIXPANEL_TOKEN=77b3fde0fe2cd7364a5512375dfcb1d8
+            VITE_MIXPANEL_TOKEN=${{ vars.VITE_MIXPANEL_TOKEN }}
             VITE_SENTRY_DSN=${{ vars.VITE_SENTRY_DSN }}
             SENTRY_RELEASE=web@${{ github.sha }}
           secrets: |

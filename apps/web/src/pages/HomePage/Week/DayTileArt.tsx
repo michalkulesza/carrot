@@ -29,6 +29,8 @@ const DayTileArt = ({ entry }: DayTileArtProps) => {
       <NetworkImage
         src={proxyUrl(entry.recipe.thumbnail_url)}
         alt=""
+        size="thumb"
+        sizes="120px"
         className={AREA}
       />
     )

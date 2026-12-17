@@ -1,29 +1,31 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useRef,
   useState,
   type ReactNode,
 } from 'react'
-import {
-  formatCountdown,
-  formatDurationLabel,
-  parseDurationMatch,
-  parseDurationSeconds,
-  type DurationMatch,
-} from '@carrot/shared/utils/timerUtils'
+import { formatDurationLabel } from '@carrot/shared/utils/timerUtils'
+import { useWakeLock } from '../hooks/useWakeLock'
 import i18n from '../i18n'
-
-export {
-  formatCountdown,
-  formatDurationLabel,
-  parseDurationMatch,
-  parseDurationSeconds,
-  type DurationMatch,
-}
+import {
+  getRemainingSeconds,
+  TimerActionsContext,
+  TimerStateContext,
+  type ResumeInfo,
+  type TimerActionsValue,
+  type TimerEntry,
+  type TimerStateValue,
+} from './useTimers'
+import { USER_DATA_CLEARED_EVENT } from '../utils/userStorage'
+import {
+  safeGet,
+  safeGetJSON,
+  safeRemove,
+  safeSet,
+  safeSetJSON,
+} from '../utils/safeStorage'
 
 const STORAGE_KEY = 'pk-timers'
 
@@ -35,6 +37,20 @@ if ('serviceWorker' in navigator) {
       _swReg = reg
     })
     .catch(() => {})
+}
+
+// Ask for notification permission at most once per session, and only while undecided.
+let permissionRequested = false
+const requestNotificationPermissionOnce = () => {
+  if (
+    permissionRequested ||
+    typeof Notification === 'undefined' ||
+    Notification.permission !== 'default'
+  )
+    return
+
+  permissionRequested = true
+  void Promise.resolve(Notification.requestPermission()).catch(() => {})
 }
 
 const showNotif = async (
@@ -68,64 +84,6 @@ const closeNotif = (tag: string) => {
     .catch(() => {})
 }
 
-export type TimerOrigin = 'view' | 'cook'
-
-export interface TimerEntry {
-  id: string
-  recipeId: string
-  recipeTitle: string
-  componentIndex: number
-  stepIndex: number
-  stepText: string
-  /** Where the timer was started: Recipe details ('view') or cook mode ('cook'). */
-  origin: TimerOrigin
-  totalSeconds: number
-  remainingAtStart: number
-  startedAt: number | null
-  status: 'running' | 'paused' | 'done'
-}
-
-export interface ResumeInfo {
-  interrupted: TimerEntry[]
-  expired: TimerEntry[]
-}
-
-interface TimerContextValue {
-  timers: Map<string, TimerEntry>
-  resumeInfo: ResumeInfo | null
-  expiredQueue: TimerEntry[]
-  hasRunningTimers: boolean
-  wakeLockTimersEnabled: boolean
-  setWakeLockTimersEnabled: (v: boolean) => void
-  startTimer: (
-    params: Omit<TimerEntry, 'remainingAtStart' | 'startedAt' | 'status'>
-  ) => void
-  pauseTimer: (id: string) => void
-  resumeTimer: (id: string) => void
-  cancelTimer: (id: string) => void
-  confirmResume: () => void
-  confirmClear: () => void
-  dismissExpired: () => void
-}
-
-const TimerContext = createContext<TimerContextValue | null>(null)
-
-export const useTimers = () => {
-  const ctx = useContext(TimerContext)
-  if (!ctx) throw new Error('useTimers must be used within TimerProvider')
-
-  return ctx
-}
-
-export const getRemainingSeconds = (t: TimerEntry): number => {
-  if (t.status !== 'running' || t.startedAt === null) return t.remainingAtStart
-
-  return Math.max(
-    0,
-    t.remainingAtStart - Math.floor((Date.now() - t.startedAt) / 1000)
-  )
-}
-
 const fireTimerDone = (t: TimerEntry) => {
   const truncatedStepText =
     t.stepText.length > 80 ? `${t.stepText.slice(0, 77)}…` : t.stepText
@@ -143,15 +101,35 @@ const fireTimerStart = (t: TimerEntry) => {
     `⏱ ${t.recipeTitle}`,
     i18n.t('timers.doneBody', {
       step: t.stepIndex + 1,
-      duration: formatDurationLabel(t.totalSeconds),
+      duration: formatDurationLabel(t.totalSeconds, i18n.language),
     }),
     `timer-${t.id}`,
     { silent: true }
   )
 }
 
+const isTimerEntry = (value: unknown): value is TimerEntry => {
+  if (typeof value !== 'object' || value === null) return false
+  const t = value as Record<string, unknown>
+
+  return (
+    typeof t.id === 'string' &&
+    typeof t.recipeId === 'string' &&
+    typeof t.recipeTitle === 'string' &&
+    typeof t.componentIndex === 'number' &&
+    typeof t.stepIndex === 'number' &&
+    typeof t.stepText === 'string' &&
+    typeof t.totalSeconds === 'number' &&
+    typeof t.remainingAtStart === 'number' &&
+    (t.startedAt === null || typeof t.startedAt === 'number') &&
+    (t.status === 'running' || t.status === 'paused' || t.status === 'done')
+  )
+}
+
+const isArray = (value: unknown): value is unknown[] => Array.isArray(value)
+
 const saveToStorage = (timers: Map<string, TimerEntry>) => {
-  localStorage.setItem(STORAGE_KEY, JSON.stringify([...timers.values()]))
+  safeSetJSON(STORAGE_KEY, [...timers.values()])
 }
 
 const loadFromStorage = (): {
@@ -159,10 +137,10 @@ const loadFromStorage = (): {
   resumeInfo: ResumeInfo | null
 } => {
   try {
-    const raw = localStorage.getItem(STORAGE_KEY)
-    if (!raw) return { initialTimers: new Map(), resumeInfo: null }
+    const stored = safeGetJSON(STORAGE_KEY, isArray)
+    if (!stored) return { initialTimers: new Map(), resumeInfo: null }
     // Timers saved before `origin` existed were always started from Recipe details.
-    const arr: TimerEntry[] = (JSON.parse(raw) as TimerEntry[]).map((t) => ({
+    const arr: TimerEntry[] = stored.filter(isTimerEntry).map((t) => ({
       ...t,
       origin: t.origin ?? 'view',
     }))
@@ -212,62 +190,99 @@ const loadFromStorage = (): {
 }
 
 export const TimerProvider = ({ children }: { children: ReactNode }) => {
+  // Parse storage once: loading re-anchors running timers, so a second call would differ.
+  const [initial] = useState(loadFromStorage)
   const [timers, setTimers] = useState<Map<string, TimerEntry>>(
-    () => loadFromStorage().initialTimers
+    initial.initialTimers
   )
   const [resumeInfo, setResumeInfo] = useState<ResumeInfo | null>(
-    () => loadFromStorage().resumeInfo
+    initial.resumeInfo
   )
-  const [expiredQueue, setExpiredQueue] = useState<TimerEntry[]>([])
+  const [expiredQueue, setExpiredQueue] = useState<TimerEntry[]>(
+    () => initial.resumeInfo?.expired ?? []
+  )
   const [wakeLockTimersEnabled, setWakeLockTimersEnabledState] = useState(
-    () => localStorage.getItem('wakelock-timers') !== '0'
+    () => safeGet('wakelock-timers') !== '0'
   )
-  const wakeLockRef = useRef<WakeLockSentinel | null>(null)
   // Deduplicates StrictMode's double-invocation of the "done" side-effects per timer id
   const processedDoneRef = useRef<Set<string>>(new Set())
+  // Pending "remove finished timer" timeouts, so they can be cleared on unmount, cancel or reset.
+  const removalTimeoutsRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(
+    new Map()
+  )
+
+  const clearRemovalTimeout = useCallback((id: string) => {
+    const handle = removalTimeoutsRef.current.get(id)
+    if (handle === undefined) return
+    clearTimeout(handle)
+    removalTimeoutsRef.current.delete(id)
+  }, [])
+
+  const clearAllRemovalTimeouts = useCallback(() => {
+    removalTimeoutsRef.current.forEach((handle) => clearTimeout(handle))
+    removalTimeoutsRef.current.clear()
+  }, [])
+
+  useEffect(() => {
+    const removalTimeouts = removalTimeoutsRef.current
+
+    return () => {
+      removalTimeouts.forEach((handle) => clearTimeout(handle))
+      removalTimeouts.clear()
+    }
+  }, [])
 
   const firedExpiredRef = useRef(false)
   useEffect(() => {
     if (firedExpiredRef.current) return
     firedExpiredRef.current = true
 
-    if (resumeInfo?.expired.length) {
-      resumeInfo.expired.forEach(fireTimerDone)
-      setExpiredQueue(resumeInfo.expired)
-    }
+    // The expired timers are already queued via the initial `expiredQueue` state.
+    resumeInfo?.expired.forEach(fireTimerDone)
   }, [resumeInfo])
 
   useEffect(() => {
     saveToStorage(timers)
   }, [timers])
 
+  // One central expiry timeout (no per-second state updates): fires at the earliest end time
+  // so notifications go out on time even when no timer UI is mounted.
   useEffect(() => {
-    const id = setInterval(() => {
-      setTimers((prev) => {
-        let hasRunning = false
-        let changed = false
-        const next = new Map(prev)
-        for (const [tid, t] of next) {
-          if (t.status !== 'running') continue
-          hasRunning = true
-          if (getRemainingSeconds(t) === 0) {
-            next.set(tid, {
-              ...t,
-              status: 'done',
-              remainingAtStart: 0,
-              startedAt: null,
-            })
-            changed = true
+    let earliestEnd = Infinity
+    for (const t of timers.values()) {
+      if (t.status !== 'running' || t.startedAt === null) continue
+      earliestEnd = Math.min(
+        earliestEnd,
+        t.startedAt + t.remainingAtStart * 1000
+      )
+    }
+    if (earliestEnd === Infinity) return
+
+    const id = setTimeout(
+      () => {
+        setTimers((prev) => {
+          let changed = false
+          const next = new Map(prev)
+          for (const [tid, t] of next) {
+            if (t.status === 'running' && getRemainingSeconds(t) === 0) {
+              next.set(tid, {
+                ...t,
+                status: 'done',
+                remainingAtStart: 0,
+                startedAt: null,
+              })
+              changed = true
+            }
           }
-        }
-        if (hasRunning || changed) return new Map(next)
 
-        return prev
-      })
-    }, 1000)
+          return changed ? next : prev
+        })
+      },
+      Math.max(0, earliestEnd - Date.now())
+    )
 
-    return () => clearInterval(id)
-  }, [])
+    return () => clearTimeout(id)
+  }, [timers])
 
   useEffect(() => {
     for (const [id, t] of timers) {
@@ -275,15 +290,19 @@ export const TimerProvider = ({ children }: { children: ReactNode }) => {
       processedDoneRef.current.add(id)
       fireTimerDone(t)
       setExpiredQueue((prev) => [...prev, t])
-      setTimeout(() => {
-        setTimers((m) => {
-          const n = new Map(m)
-          n.delete(id)
+      removalTimeoutsRef.current.set(
+        id,
+        setTimeout(() => {
+          removalTimeoutsRef.current.delete(id)
+          setTimers((m) => {
+            const n = new Map(m)
+            n.delete(id)
 
-          return n
-        })
-        processedDoneRef.current.delete(id)
-      }, 5000)
+            return n
+          })
+          processedDoneRef.current.delete(id)
+        }, 5000)
+      )
     }
   }, [timers])
 
@@ -291,70 +310,16 @@ export const TimerProvider = ({ children }: { children: ReactNode }) => {
     () => [...timers.values()].some((t) => t.status === 'running'),
     [timers]
   )
-
-  useEffect(() => {
-    if (!wakeLockTimersEnabled || !hasRunningTimers) {
-      wakeLockRef.current?.release().catch(() => {})
-      wakeLockRef.current = null
-
-      return
-    }
-    let stale = false
-    navigator.wakeLock
-      ?.request('screen')
-      .then((s) => {
-        if (stale) {
-          s.release()
-
-          return
-        }
-        wakeLockRef.current = s
-      })
-      .catch(() => {})
-
-    return () => {
-      stale = true
-      wakeLockRef.current?.release().catch(() => {})
-      wakeLockRef.current = null
-    }
-  }, [wakeLockTimersEnabled, hasRunningTimers])
-
-  const handleVisibilityChange = useCallback(() => {
-    if (
-      document.visibilityState === 'visible' &&
-      wakeLockTimersEnabled &&
-      hasRunningTimers &&
-      !wakeLockRef.current
-    ) {
-      navigator.wakeLock
-        ?.request('screen')
-        .then((s) => {
-          wakeLockRef.current = s
-        })
-        .catch(() => {})
-    }
-  }, [wakeLockTimersEnabled, hasRunningTimers])
-
-  useEffect(() => {
-    document.addEventListener('visibilitychange', handleVisibilityChange)
-
-    return () =>
-      document.removeEventListener('visibilitychange', handleVisibilityChange)
-  }, [handleVisibilityChange])
+  useWakeLock(wakeLockTimersEnabled && hasRunningTimers)
 
   const setWakeLockTimersEnabled = useCallback((v: boolean) => {
-    localStorage.setItem('wakelock-timers', v ? '1' : '0')
+    safeSet('wakelock-timers', v ? '1' : '0')
     setWakeLockTimersEnabledState(v)
   }, [])
 
   const startTimer = useCallback(
     (params: Omit<TimerEntry, 'remainingAtStart' | 'startedAt' | 'status'>) => {
-      if (
-        typeof Notification !== 'undefined' &&
-        Notification.permission === 'default'
-      ) {
-        Notification.requestPermission()
-      }
+      requestNotificationPermissionOnce()
 
       const entry: TimerEntry = {
         ...params,
@@ -401,38 +366,67 @@ export const TimerProvider = ({ children }: { children: ReactNode }) => {
     })
   }, [])
 
-  const cancelTimer = useCallback((id: string) => {
-    setTimers((prev) => {
-      const n = new Map(prev)
-      n.delete(id)
+  const cancelTimer = useCallback(
+    (id: string) => {
+      clearRemovalTimeout(id)
+      processedDoneRef.current.delete(id)
+      setTimers((prev) => {
+        const n = new Map(prev)
+        n.delete(id)
 
-      return n
-    })
-    closeNotif(`timer-${id}`)
-  }, [])
+        return n
+      })
+      closeNotif(`timer-${id}`)
+    },
+    [clearRemovalTimeout]
+  )
 
   const confirmResume = useCallback(() => {
     setResumeInfo(null)
   }, [])
 
   const confirmClear = useCallback(() => {
+    clearAllRemovalTimeouts()
+    processedDoneRef.current.clear()
     setTimers(new Map())
-    localStorage.removeItem(STORAGE_KEY)
+    safeRemove(STORAGE_KEY)
     setResumeInfo(null)
     setExpiredQueue([])
-  }, [])
+  }, [clearAllRemovalTimeouts])
+
+  // Logout / 401: drop in-memory timers so no notification fires for the previous user.
+  useEffect(() => {
+    const reset = () => {
+      timers.forEach((_, id) => closeNotif(`timer-${id}`))
+      clearAllRemovalTimeouts()
+      processedDoneRef.current.clear()
+      setTimers(new Map())
+      setResumeInfo(null)
+      setExpiredQueue([])
+      setWakeLockTimersEnabledState(true)
+    }
+    window.addEventListener(USER_DATA_CLEARED_EVENT, reset)
+
+    return () => window.removeEventListener(USER_DATA_CLEARED_EVENT, reset)
+  }, [timers, clearAllRemovalTimeouts])
 
   const dismissExpired = useCallback(() => {
     setExpiredQueue([])
   }, [])
 
-  const contextValue = useMemo<TimerContextValue>(
+  const stateValue = useMemo<TimerStateValue>(
     () => ({
       timers,
       resumeInfo,
       expiredQueue,
       hasRunningTimers,
       wakeLockTimersEnabled,
+    }),
+    [timers, resumeInfo, expiredQueue, hasRunningTimers, wakeLockTimersEnabled]
+  )
+
+  const actionsValue = useMemo<TimerActionsValue>(
+    () => ({
       setWakeLockTimersEnabled,
       startTimer,
       pauseTimer,
@@ -443,11 +437,6 @@ export const TimerProvider = ({ children }: { children: ReactNode }) => {
       dismissExpired,
     }),
     [
-      timers,
-      resumeInfo,
-      expiredQueue,
-      hasRunningTimers,
-      wakeLockTimersEnabled,
       setWakeLockTimersEnabled,
       startTimer,
       pauseTimer,
@@ -460,8 +449,10 @@ export const TimerProvider = ({ children }: { children: ReactNode }) => {
   )
 
   return (
-    <TimerContext.Provider value={contextValue}>
-      {children}
-    </TimerContext.Provider>
+    <TimerActionsContext.Provider value={actionsValue}>
+      <TimerStateContext.Provider value={stateValue}>
+        {children}
+      </TimerStateContext.Provider>
+    </TimerActionsContext.Provider>
   )
 }

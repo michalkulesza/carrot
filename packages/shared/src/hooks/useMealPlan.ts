@@ -1,8 +1,13 @@
-import { useQuery } from '@tanstack/react-query'
+import { keepPreviousData, useQuery } from '@tanstack/react-query'
 import { useApiClient } from '../api/context'
 import { useMealPlanStream } from './useMealPlanStream'
 
-export const useMealPlan = (month: string, enabled = true) => {
+/** `keepPrevious` keeps showing the last month's entries while a new month loads (no spinner). */
+export const useMealPlan = (
+  month: string,
+  enabled = true,
+  keepPrevious = false
+) => {
   const api = useApiClient()
 
   useMealPlanStream()
@@ -11,6 +16,7 @@ export const useMealPlan = (month: string, enabled = true) => {
     queryKey: ['mealPlan', month],
     queryFn: () => api.listMealPlan(month),
     enabled: !!month && enabled,
+    placeholderData: keepPrevious ? keepPreviousData : undefined,
   })
 
   return {

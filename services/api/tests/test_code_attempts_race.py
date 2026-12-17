@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 from types import SimpleNamespace
 
 import pytest
-from fastapi import HTTPException
+from fastapi import HTTPException, Request
 from sqlalchemy.dialects import postgresql
 
 from api.models import PendingSignup
@@ -98,7 +98,7 @@ def db(monkeypatch):
 
 async def _verify(code):
     try:
-        await verify_signup_code(VerifySignupCodeRequest(email=EMAIL, code=code))
+        await verify_signup_code(VerifySignupCodeRequest(email=EMAIL, code=code), Request({'type': 'http', 'headers': []}))
     except HTTPException as exc:
         return exc.detail
     return "ok"

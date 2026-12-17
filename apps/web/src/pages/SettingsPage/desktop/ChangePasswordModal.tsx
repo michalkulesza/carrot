@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Button,
@@ -14,7 +14,7 @@ import Modal from '../../../components/AnimatedModal'
 import ModalTitle from '../../../components/ModalTitle'
 import OtpInput from '../../../components/Auth/OtpInput'
 import PasswordStrength from '../../../components/Auth/PasswordStrength'
-import { useAuth } from '../../../context/AuthContext'
+import { useAuth } from '../../../context/useAuth'
 import {
   accountFailure,
   fieldErrorFor,
@@ -23,6 +23,7 @@ import {
   type AccountFailure,
 } from './accountErrors'
 import ModalPasswordField from './ModalPasswordField'
+import ResendCodeButton from './ResendCodeButton'
 
 const CODE_LENGTH = 6
 const MIN_PASSWORD_LENGTH = 8
@@ -40,6 +41,7 @@ const ChangePasswordModal = ({ isOpen, onClose }: ChangePasswordModalProps) => {
   const [confirm, setConfirm] = useState('')
   const [code, setCode] = useState('')
   const [codeSent, setCodeSent] = useState(false)
+  const [codeSentAt, setCodeSentAt] = useState(0)
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<AccountFailure | null>(null)
   const busyRef = useRef(false)
@@ -51,15 +53,19 @@ const ChangePasswordModal = ({ isOpen, onClose }: ChangePasswordModalProps) => {
   const canSave =
     reauthReady && next.length >= MIN_PASSWORD_LENGTH && confirm === next
 
-  useEffect(() => {
-    if (!isOpen) return
-    setCurrent('')
-    setNext('')
-    setConfirm('')
-    setCode('')
-    setCodeSent(false)
-    setFailure(null)
-  }, [isOpen])
+  const [wasOpen, setWasOpen] = useState(isOpen)
+  if (wasOpen !== isOpen) {
+    setWasOpen(isOpen)
+    if (isOpen) {
+      setCurrent('')
+      setNext('')
+      setConfirm('')
+      setCode('')
+      setCodeSent(false)
+      setCodeSentAt(0)
+      setFailure(null)
+    }
+  }
 
   const run = useCallback(
     async (action: () => Promise<void>) => {
@@ -85,6 +91,7 @@ const ChangePasswordModal = ({ isOpen, onClose }: ChangePasswordModalProps) => {
       run(async () => {
         await requestAccountCode('password_set')
         setCodeSent(true)
+        setCodeSentAt(Date.now())
       }),
     [run]
   )
@@ -107,7 +114,7 @@ const ChangePasswordModal = ({ isOpen, onClose }: ChangePasswordModalProps) => {
 
   const handleOpenChange = useCallback(
     (open: boolean) => {
-      if (!open) onClose()
+      if (!open && !busyRef.current) onClose()
     },
     [onClose]
   )
@@ -152,6 +159,11 @@ const ChangePasswordModal = ({ isOpen, onClose }: ChangePasswordModalProps) => {
                   disabled={busy}
                   describedBy="change-password-code-help"
                   error={fieldErrorFor(failure, 'code')}
+                />
+                <ResendCodeButton
+                  sentAt={codeSentAt}
+                  busy={busy}
+                  onResend={handleSendCode}
                 />
               </>
             )}
@@ -201,7 +213,7 @@ const ChangePasswordModal = ({ isOpen, onClose }: ChangePasswordModalProps) => {
             )}
           </ModalBody>
           <ModalFooter>
-            <Button variant="tertiary" onPress={onClose}>
+            <Button variant="tertiary" onPress={onClose} isDisabled={busy}>
               {t('common.cancel')}
             </Button>
             {showFields ? (

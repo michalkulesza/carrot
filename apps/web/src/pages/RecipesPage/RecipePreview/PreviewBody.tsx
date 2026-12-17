@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { getErrorStatus } from '@carrot/shared/api/errors'
 import { analytics } from '@carrot/shared/analytics'
-import { useRecipe, useRecipes } from '@carrot/shared/hooks/useRecipes'
-import { useHousehold } from '../../../context/HouseholdContext'
-import { useRouteNavigation } from '../../../routing/RouteNavigationContext'
+import type { RecipeOut } from '@carrot/shared/types'
+import { useRecipe } from '@carrot/shared/hooks/useRecipes'
+import { useHousehold } from '../../../context/useHousehold'
+import { useRouteNavigation } from '../../../routing/useRouteNavigation'
 import AddToListPopover from '../../../components/AddToListPopover'
 import AssignToMealPlanModal from '../../../components/AssignToMealPlanModal'
 import type { ContextMenuAnchor } from '../../../components/ContextMenu/types'
@@ -19,6 +20,8 @@ import { usePreviewEscape } from './usePreviewEscape'
 
 interface PreviewBodyProps {
   recipeId: string
+  /** The list's copy of the recipe, shown while the detail loads. */
+  initialRecipe?: RecipeOut
   view: RecipesView
   onClose: () => void
   onDeleted?: () => void
@@ -28,14 +31,13 @@ type PreviewAction = 'plan' | 'add_to_list' | 'cook' | 'open_full'
 
 const PreviewBody = ({
   recipeId,
+  initialRecipe,
   view,
   onClose,
   onDeleted,
 }: PreviewBodyProps) => {
   const { activeHouseholdId } = useHousehold()
   const { openRecipe } = useRouteNavigation()
-  const { recipes } = useRecipes()
-  const initialRecipe = recipes.find((recipe) => recipe.id === recipeId)
   const {
     data: recipe,
     isLoading,

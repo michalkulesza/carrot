@@ -19,7 +19,7 @@ interface TimerChipProps {
 }
 
 const TimerChip = ({ recipe, step, duration, durationIndex }: TimerChipProps) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { timers, startTimer, pauseTimer, resumeTimer } = useTimers()
   const pressGuardRef = useRef(false)
   const id = buildTimerId(recipe.id, step, durationIndex)
@@ -63,7 +63,7 @@ const TimerChip = ({ recipe, step, duration, durationIndex }: TimerChipProps) =>
         background: palette.successBg,
         foreground: palette.success,
         value: t('cookMode.timerDone'),
-        hint: formatDurationLabel(duration.seconds),
+        hint: formatDurationLabel(duration.seconds, i18n.language),
       }
     }
     if (running) {
@@ -86,7 +86,7 @@ const TimerChip = ({ recipe, step, duration, durationIndex }: TimerChipProps) =>
     return {
       background: palette.tint,
       foreground: palette.actionText,
-      value: formatDurationLabel(duration.seconds),
+      value: formatDurationLabel(duration.seconds, i18n.language),
       hint: t('cookMode.timerTapToStart'),
     }
   }, [done, duration.seconds, remaining, running, t, timer])

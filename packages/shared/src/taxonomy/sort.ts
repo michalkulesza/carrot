@@ -1,3 +1,5 @@
+import { getCollator } from '../utils/collator'
+
 export const SORT_KEYS = ['recent', 'name', 'time', 'kcal', 'mostCooked'] as const
 
 export type SortKey = (typeof SORT_KEYS)[number]
@@ -41,6 +43,7 @@ const comparePrimary = (
   sort: SortKey,
   direction: SortDirection,
   cookCounts: CookCountMap,
+  language: string | undefined,
   a: SortableRecipe,
   b: SortableRecipe
 ): number => {
@@ -50,7 +53,7 @@ const comparePrimary = (
     case 'recent':
       return sign * (createdAt(a) - createdAt(b))
     case 'name':
-      return sign * a.title.localeCompare(b.title, undefined, { sensitivity: 'base', numeric: true })
+      return sign * getCollator(language).compare(a.title, b.title)
     case 'time':
       return compareNullable(a.total_time_minutes, b.total_time_minutes, direction)
     case 'kcal':
@@ -65,8 +68,9 @@ export const sortRecipes = <T extends SortableRecipe>(
   recipes: readonly T[],
   sort: SortKey,
   direction: SortDirection,
-  cookCounts: CookCountMap = {}
+  cookCounts: CookCountMap = {},
+  language?: string
 ): T[] =>
   recipes
     .slice()
-    .sort((a, b) => comparePrimary(sort, direction, cookCounts, a, b) || compareNewestFirst(a, b))
+    .sort((a, b) => comparePrimary(sort, direction, cookCounts, language, a, b) || compareNewestFirst(a, b))

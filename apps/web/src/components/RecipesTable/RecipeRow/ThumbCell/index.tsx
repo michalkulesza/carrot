@@ -23,6 +23,7 @@ const ThumbCell = ({ url }: ThumbCellProps) => {
   return (
     <NetworkImage
       src={proxied}
+      size="thumb"
       alt=""
       className="h-12.5 w-12.5 rounded-thumb shrink-0"
     />

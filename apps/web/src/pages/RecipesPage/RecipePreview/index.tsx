@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
+import type { RecipeOut } from '@carrot/shared/types'
 import RegionErrorBoundary from '../../../components/RegionErrorBoundary'
 import type { RecipesView } from '../viewStorage'
 import { PREVIEW_LAYOUT } from './helpers'
@@ -8,6 +9,7 @@ import PreviewBody from './PreviewBody'
 
 interface RecipePreviewProps {
   recipeId: string
+  initialRecipe?: RecipeOut
   view: RecipesView
   onClose: () => void
   onDeleted?: () => void
@@ -19,6 +21,7 @@ interface RecipePreviewProps {
  */
 const RecipePreview = ({
   recipeId,
+  initialRecipe,
   view,
   onClose,
   onDeleted,
@@ -78,6 +81,7 @@ const RecipePreview = ({
           <RegionErrorBoundary region="recipePreview">
             <PreviewBody
               recipeId={recipeId}
+              initialRecipe={initialRecipe}
               view={view}
               onClose={onClose}
               onDeleted={onDeleted}

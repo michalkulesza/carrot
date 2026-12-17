@@ -1,10 +1,11 @@
 import { useCallback, useMemo, useRef, useState, type RefObject } from 'react'
+import { toast } from '@heroui/react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { useMembers } from '@carrot/shared/hooks/useMembers'
 import { getInitials } from '@carrot/shared/utils/initials'
-import { useAuth } from '../../../context/AuthContext'
-import { useHousehold } from '../../../context/HouseholdContext'
+import { useAuth } from '../../../context/useAuth'
+import { useHousehold } from '../../../context/useHousehold'
 import LogoutConfirmModal from '../../../pages/SettingsPage/LogoutConfirmModal'
 import ContextMenu from '../../ContextMenu'
 import type { ContextMenuEntry } from '../../ContextMenu/types'
@@ -65,8 +66,13 @@ const AccountMenu = ({
 
     loggingOutRef.current = true
     setLogoutConfirmOpen(false)
-    await logout()
-  }, [logout])
+    try {
+      await logout()
+    } catch {
+      toast.danger(t('settings.logoutFailed'), { timeout: 3000 })
+      loggingOutRef.current = false
+    }
+  }, [logout, t])
 
   const items = useMemo<ContextMenuEntry[]>(
     () => [

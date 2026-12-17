@@ -8,7 +8,7 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, MagicMock
 
 import pytest
-from fastapi import HTTPException
+from fastapi import HTTPException, Response
 from fastapi_users.password import PasswordHelper
 from pydantic import ValidationError
 from sqlalchemy.exc import SQLAlchemyError
@@ -19,6 +19,7 @@ from api.routes.users import (
     change_password,
     common,
     confirm_email_change,
+    connect_google,
     delete_me,
     disconnect_google,
     request_action_code,
@@ -163,6 +164,7 @@ def make_user(*, has_password=True, email=EMAIL, google_account=False, apple_sub
         hashed_password=HELPER.hash(PASSWORD) if has_password else HELPER.hash("random-placeholder"),
         has_password=has_password,
         password_changed_at=None,
+        token_version=0,
         google_account=google_account,
         apple_sub=apple_sub,
         is_verified=False,
@@ -409,6 +411,7 @@ async def test_confirm_swaps_email_marks_verified_and_notifies_old_address(sessi
     assert result.email == NEW_EMAIL
     assert result.is_verified is True
     assert result.google_account is False
+    assert result.token_version == 1
     assert session.codes == []
     assert sent == [("notice", EMAIL, NEW_EMAIL)]
 
@@ -510,6 +513,7 @@ async def test_change_password_stores_a_new_hash_and_timestamp(session, manager)
     assert HELPER.verify_and_update("a brand new one", user.hashed_password)[0]
     assert user.has_password is True
     assert user.password_changed_at is not None
+    assert user.token_version == 1
     assert session.commits == 1
 
 
@@ -593,10 +597,12 @@ async def test_disconnect_google_unlinks_when_a_password_or_apple_remains(sessio
 
     await disconnect_google.disconnect_google(user, session)
     assert user.google_account is False
+    assert user.token_version == 1
 
-    # Idempotent: repeating it is not an error.
+    # Idempotent: repeating it is not an error and doesn't sign anyone out again.
     await disconnect_google.disconnect_google(user, session)
     assert user.google_account is False
+    assert user.token_version == 1
 
 
 @pytest.mark.asyncio
@@ -604,6 +610,49 @@ async def test_disconnect_google_is_blocked_for_the_showcase_account(session):
     user = make_user(email=SHOWCASE_EMAIL, google_account=True)
 
     await expect_http(disconnect_google.disconnect_google(user, session), 403, "SHOWCASE_ACCOUNT_PROTECTED")
+
+
+def _google_identity(monkeypatch, email, nonce=None):
+    idinfo = {"email": email}
+    monkeypatch.setattr(connect_google, "verify_google_identity", lambda token, cookie: (idinfo, nonce))
+
+
+@pytest.mark.asyncio
+async def test_connect_google_links_the_account_and_lifts_a_disconnect(session, monkeypatch):
+    user = make_user()
+    user.google_disconnected = True
+    _google_identity(monkeypatch, EMAIL.upper())
+
+    await connect_google.connect_google(connect_google.ConnectGoogleRequest(id_token="t"), Response(), user, session)
+
+    assert user.google_account is True
+    assert user.google_disconnected is False
+    assert user.token_version == 0
+
+
+@pytest.mark.asyncio
+async def test_connect_google_rejects_a_different_google_email(session, monkeypatch):
+    user = make_user()
+    _google_identity(monkeypatch, "someone-else@example.com")
+
+    await expect_http(
+        connect_google.connect_google(connect_google.ConnectGoogleRequest(id_token="t"), Response(), user, session),
+        400,
+        "GOOGLE_EMAIL_MISMATCH",
+    )
+    assert user.google_account is False
+
+
+@pytest.mark.asyncio
+async def test_connect_google_is_blocked_for_the_showcase_account(session, monkeypatch):
+    user = make_user(email=SHOWCASE_EMAIL)
+    _google_identity(monkeypatch, SHOWCASE_EMAIL)
+
+    await expect_http(
+        connect_google.connect_google(connect_google.ConnectGoogleRequest(id_token="t"), Response(), user, session),
+        403,
+        "SHOWCASE_ACCOUNT_PROTECTED",
+    )
 
 
 # ---- delete account ----------------------------------------------------------------------------

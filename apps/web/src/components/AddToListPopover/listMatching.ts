@@ -20,7 +20,7 @@ const amountBeforeName = (text: string, name: string): string | null => {
   const wanted = name.trim().toLowerCase()
   if (!wanted || !lower.endsWith(wanted)) return null
   const cut = trimmed.length - wanted.length
-  if (cut > 0 && !/\s/.test(trimmed[cut - 1])) return null
+  if (cut > 0 && !/\s/.test(trimmed[cut - 1] ?? '')) return null
 
   return trimmed.slice(0, cut).trim()
 }

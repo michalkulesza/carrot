@@ -326,7 +326,7 @@ class DeleteSession:
         self.recipe = recipe
         self.deleted = False
 
-    async def get(self, _model, _id):
+    async def scalar(self, _statement):
         return self.recipe
 
     async def execute(self, _statement):

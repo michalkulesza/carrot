@@ -1,51 +1,47 @@
 import uuid
-from datetime import datetime, timedelta
 
-from fastapi import APIRouter, Depends, HTTPException
-from pydantic import BaseModel
+from fastapi import APIRouter, Depends, HTTPException, Request
+from pydantic import BaseModel, Field
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.database import get_async_session
 from api.models import Household, HouseholdMember
+from api.rate_limit import Limit, client_ip, enforce_rate_limit
 from api.users import User, current_active_user
 from api.services.allergen_rechecks import ensure_after_joining
 
 router = APIRouter()
 
 
-_JOIN_RATE_LIMIT = 10
-_JOIN_RATE_WINDOW = timedelta(hours=1)
+_JOIN_USER_LIMITS = (Limit(10, 60 * 60),)
+_JOIN_IP_LIMITS = (Limit(20, 60 * 60),)
 
 
 class JoinRequest(BaseModel):
-    code: str
+    code: str = Field(max_length=16)
 
 
-# Single-worker design, mirrors api/broadcaster.py's in-memory approach — swap
-# for a shared store (Redis/Postgres) if this ever runs multi-worker.
-# Hard requirement: see docs/api-single-worker.md.
-_join_attempts: dict[uuid.UUID, list[datetime]] = {}
-
-
-def _check_join_rate_limit(user_id: uuid.UUID) -> None:
-    now = datetime.utcnow()
-    attempts = [t for t in _join_attempts.get(user_id, []) if now - t < _JOIN_RATE_WINDOW]
-    if len(attempts) >= _JOIN_RATE_LIMIT:
-        _join_attempts[user_id] = attempts
-        raise HTTPException(status_code=429, detail="Too many join attempts, try again later")
-    attempts.append(now)
-    _join_attempts[user_id] = attempts
+def _check_join_rate_limit(user_id: uuid.UUID, request: Request) -> None:
+    """Per-user and per-client-IP buckets (in-process, see api.rate_limit)."""
+    enforce_rate_limit(
+        (f"household-join:user:{user_id}", _JOIN_USER_LIMITS),
+        (f"household-join:ip:{client_ip(request)}", _JOIN_IP_LIMITS),
+        detail="Too many join attempts, try again later",
+    )
 
 
 @router.post("/households/join")
 async def join_household(
     body: JoinRequest,
+    request: Request,
     user: User = Depends(current_active_user),
     session: AsyncSession = Depends(get_async_session),
 ) -> dict:
-    _check_join_rate_limit(user.id)
+    _check_join_rate_limit(user.id, request)
 
+    # Lookup is an indexed DB equality query, so a constant-time compare isn't applicable;
+    # the rate limits above are what bound code guessing.
     normalized_code = body.code.strip().upper().replace("-", "")
     household = await session.scalar(select(Household).where(Household.invite_code == normalized_code))
     if household is None:

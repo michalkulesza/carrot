@@ -28,12 +28,20 @@ const ConversionMarker = ({
   name,
   className = '',
 }: ConversionMarkerProps) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [open, setOpen] = useState(false)
 
   const toUs = unitSystem === 'imperial'
-  const originalAmount = formatOriginalAmount(conversion, servingScale)
-  const convertedAmount = formatConvertedAmount(conversion, servingScale)
+  const originalAmount = formatOriginalAmount(
+    conversion,
+    servingScale,
+    i18n.language
+  )
+  const convertedAmount = formatConvertedAmount(
+    conversion,
+    servingScale,
+    i18n.language
+  )
   const title = showOriginal
     ? t('conversion.titleOriginal')
     : t(toUs ? 'conversion.titleFromMetric' : 'conversion.titleFromUs')

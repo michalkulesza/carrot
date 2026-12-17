@@ -14,7 +14,8 @@ from api.constants import ALLERGENS
 from api.services import allergen_substitutes
 from api.services.allergen_keys import analysis_text, flag_at
 from api.services import ai_consent
-from api.showcase_limits import AI_BUCKET, showcase_quota
+from api.showcase_limits import AI_BUCKET
+from api.user_limits import SUBSTITUTES, user_quota
 from api.users import User, current_active_user
 from api.services.recipe_queries import _recipe_filter
 
@@ -32,7 +33,7 @@ class SubstituteResponse(BaseModel):
     substitute: str
 
 
-@router.post("/{recipe_id}/substitutes", response_model=SubstituteResponse, dependencies=[Depends(ai_consent.require_ai_consent), Depends(showcase_quota(AI_BUCKET))])
+@router.post("/{recipe_id}/substitutes", response_model=SubstituteResponse, dependencies=[Depends(ai_consent.require_ai_consent), Depends(user_quota(SUBSTITUTES, AI_BUCKET))])
 async def suggest_substitute(
     recipe_id: uuid.UUID,
     body: SubstituteRequest,

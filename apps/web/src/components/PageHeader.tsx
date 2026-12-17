@@ -3,7 +3,7 @@ import { ChevronDown } from 'react-feather'
 import { useTranslation } from 'react-i18next'
 import HouseholdSwitcher from './HouseholdSwitcher'
 import { FOCUS_RING } from '../utils/focusRing'
-import { useHousehold } from '../context/HouseholdContext'
+import { useHousehold } from '../context/useHousehold'
 import { householdNameColors } from '../utils/readableColor'
 
 interface PageHeaderProps {
@@ -22,16 +22,15 @@ const PageHeader = ({ title, action, searchSlot }: PageHeaderProps) => {
     ? activeHousehold.name
     : t('nav.personalLibrary')
 
-  const headerClassName = `sticky top-0 z-sticky backdrop-blur-md border-b md:rounded-t-xl ${
-    bandColor ? 'border-line' : 'bg-background/80 border-line'
-  }`
+  const headerClassName =
+    'sticky top-0 z-sticky border-b border-line bg-background pt-[env(safe-area-inset-top)] md:rounded-t-xl'
+  // The household tint is layered over the opaque bg-background so content never shows through.
   const headerStyle = bandColor
     ? {
-        paddingTop: 'env(safe-area-inset-top)',
-        backgroundColor: `${bandColor}18`,
+        backgroundImage: `linear-gradient(${bandColor}18, ${bandColor}18)`,
         borderBottomColor: `${bandColor}40`,
       }
-    : { paddingTop: 'env(safe-area-inset-top)' }
+    : undefined
 
   // The household's own colour as text, adjusted per theme so it reads on the tinted header.
   const nameColors = bandColor ? householdNameColors(bandColor) : null

@@ -10,7 +10,7 @@ const UNSUPPORTED_HOST_SUFFIXES = [
   'snapchat.com',
 ]
 
-const parseHttpUrl = (value: string): URL | null => {
+export const parseHttpUrl = (value: string): URL | null => {
   try {
     const parsed = new URL(value)
     return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed : null

@@ -75,8 +75,8 @@ const parseQuantity = (quantity: string): number | null => {
 
   const mixedSlashMatch = normalized.match(/^(\d+(?:[.,]\d+)?)\s+(\d+[\/⁄]\d+)$/)
   if (mixedSlashMatch) {
-    const whole = Number(mixedSlashMatch[1].replace(',', '.'))
-    const fraction = parseSlashFraction(mixedSlashMatch[2])
+    const whole = Number((mixedSlashMatch[1] ?? '').replace(',', '.'))
+    const fraction = parseSlashFraction(mixedSlashMatch[2] ?? '')
 
     return fraction === null ? null : whole + fraction
   }
@@ -88,6 +88,18 @@ const parseQuantity = (quantity: string): number | null => {
   const decimal = Number(normalized.replace(',', '.'))
 
   return Number.isFinite(decimal) ? decimal : null
+}
+
+/** Decimal separator ('.' or ',') the locale uses for numbers; '.' when no locale is given. */
+export const decimalSeparatorFor = (locale?: string): '.' | ',' => {
+  if (!locale) return '.'
+  try {
+    const part = new Intl.NumberFormat(locale).formatToParts(1.1).find(({ type }) => type === 'decimal')
+
+    return part?.value === ',' ? ',' : '.'
+  } catch {
+    return '.'
+  }
 }
 
 export const formatQuantity = (value: number, decimalSeparator: '.' | ','): string => {
@@ -137,7 +149,7 @@ const isSameAmountAsPiece = (
   if (!pieceBounds || !amountValues) return false
 
   return pieceBounds.every(
-    (value, index) => Math.abs(amountValues[index] - value) <= value * SAME_AMOUNT_TOLERANCE,
+    (value, index) => Math.abs((amountValues[index] ?? NaN) - value) <= value * SAME_AMOUNT_TOLERANCE,
   )
 }
 
@@ -152,7 +164,7 @@ const scaleEmbeddedQuantities = (text: string, scale: number): string =>
       if (
         piece &&
         isSameAmountAsPiece(
-          [piece[1], piece[2], piece[3], piece[5]],
+          [piece[1], piece[2], piece[3], piece[5] ?? ''],
           [rangeStart, rangeEnd, single, unitText],
         )
       ) {

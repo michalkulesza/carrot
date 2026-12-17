@@ -1,3 +1,4 @@
+import { errorMessage } from '@carrot/shared/api/errorMessage'
 import { MAX_SERVINGS, MIN_SERVINGS } from "@carrot/shared/utils/servings";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ActionSheetIOS, ActivityIndicator, Alert, Platform, Share, Text, View } from "react-native";
@@ -7,7 +8,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useNavigation, useLocalSearchParams, useRouter } from "expo-router";
 import { useApiClient } from "@carrot/shared/api/context";
 import { getConflictInfo } from "@carrot/shared/api/errors";
-import { useRecipes } from "@carrot/shared/hooks/useRecipes";
+import { useDismissRecipeIssue, useRecipes } from "@carrot/shared/hooks/useRecipes";
 import { usePreferences, useRecipeServingPreference } from "@carrot/shared/hooks/usePreferences";
 import type { RecipeIssueCode, RecipeOut } from "@carrot/shared/types";
 import { unionAllergens } from "@carrot/shared/utils/unionAllergens";
@@ -78,7 +79,6 @@ const RecipeDetailScreen = () => {
     refetch,
     error,
     toggleFavourite,
-    dismissIssue,
     remove,
     setHouseholds,
     removeFromHousehold,
@@ -171,6 +171,7 @@ const RecipeDetailScreen = () => {
   const { selectedServings, setServings } = useRecipeServingPreference(
     recipe?.id,
     recipe?.servings ?? null,
+    () => Alert.alert(t('common.somethingWentWrong')),
   );
 
   const handleEditSaveSuccess = useCallback((updated: RecipeOut) => {
@@ -308,7 +309,7 @@ const RecipeDetailScreen = () => {
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
     } catch (error) {
       await Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-      Alert.alert(t('common.somethingWentWrong'), error instanceof Error ? error.message : t('publicShare.createError'));
+      Alert.alert(t('common.somethingWentWrong'), errorMessage(error, t, 'publicShare.createError'));
     } finally {
       publicSharePendingRef.current = false;
     }
@@ -336,7 +337,7 @@ const RecipeDetailScreen = () => {
           onError: (err) =>
             Alert.alert(
               t("common.somethingWentWrong"),
-              err instanceof Error ? err.message : t("addRecipe.failedToAdd"),
+              errorMessage(err, t, 'addRecipe.failedToAdd'),
             ),
         },
       );
@@ -349,7 +350,7 @@ const RecipeDetailScreen = () => {
     [activeHousehold?.allergens, preferences?.personal_allergens],
   );
 
-  const { mutateAsync: dismissIssueAsync } = dismissIssue;
+  const { mutateAsync: dismissIssueAsync } = useDismissRecipeIssue();
   const handleDismissIssue = useCallback(
     (issueCode: RecipeIssueCode) =>
       dismissIssueAsync({ id: recipeId, issueCode }).then(() => undefined),
@@ -392,7 +393,7 @@ const RecipeDetailScreen = () => {
   if (error) {
     return (
       <View style={styles.center}>
-        <Text style={styles.errorText}>{error.message}</Text>
+        <Text style={styles.errorText}>{errorMessage(error, t, 'common.somethingWentWrong')}</Text>
       </View>
     );
   }

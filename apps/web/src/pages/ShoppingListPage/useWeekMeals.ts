@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { toast } from '@heroui/react'
 import { useMealPlanDays } from '@carrot/shared/hooks/useMealPlanDays'
 import { useMealPlanMutations } from '@carrot/shared/hooks/useMealPlanMutations'
-import { toISODate } from '@carrot/shared/utils/dateUtils'
+import { useTodayIso } from '@carrot/shared/hooks/useTodayIso'
 import type { MealPlanEntry } from '@carrot/shared/types'
 
 const DAYS_AHEAD = 7
@@ -14,7 +14,7 @@ const DAYS_AHEAD = 7
  */
 export const useWeekMeals = () => {
   const { t } = useTranslation()
-  const todayIso = toISODate(new Date())
+  const todayIso = useTodayIso()
   const { entriesByDate, isLoading, error } = useMealPlanDays(
     todayIso,
     DAYS_AHEAD

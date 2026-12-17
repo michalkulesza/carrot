@@ -47,7 +47,7 @@ const SegmentedControl = <T extends string>({
   )
 
   const handleKeyDown = useCallback(
-    (event: KeyboardEvent<HTMLDivElement>) => {
+    (event: KeyboardEvent<HTMLButtonElement>) => {
       const step = getKeyStep(event.key)
       if (step === 0) return
 
@@ -56,7 +56,8 @@ const SegmentedControl = <T extends string>({
       const currentIndex = options.findIndex((option) => option.value === value)
       const nextIndex = (currentIndex + step + options.length) % options.length
 
-      select(options[nextIndex].value)
+      const nextOption = options[nextIndex]
+      if (nextOption) select(nextOption.value)
       buttonRefs.current[nextIndex]?.focus()
     },
     [options, select, value]
@@ -66,7 +67,6 @@ const SegmentedControl = <T extends string>({
     <div
       role="radiogroup"
       aria-label={ariaLabel}
-      onKeyDown={handleKeyDown}
       className={`flex rounded-field bg-control p-0.75 ${className}`}
     >
       {options.map((option, index) => {
@@ -80,6 +80,7 @@ const SegmentedControl = <T extends string>({
             }}
             type="button"
             role="radio"
+            onKeyDown={handleKeyDown}
             aria-checked={active}
             tabIndex={active ? 0 : -1}
             onClick={() => select(option.value)}

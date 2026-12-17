@@ -1,6 +1,7 @@
 import { useCallback } from 'react'
 import { Linking } from 'react-native'
 import { useRouter } from 'expo-router'
+import { safeHttpUrl } from '@carrot/shared/utils/safeHttpUrl'
 import type { IngredientLinkKind } from '@carrot/shared/types'
 
 interface IngredientLinkParams {
@@ -10,7 +11,8 @@ interface IngredientLinkParams {
 }
 
 // A recipe link that isn't saved in Carrot yet opens as a website, so saving it stays the user's choice.
-export const useIngredientLink = ({ url, kind, linkedRecipeId }: IngredientLinkParams) => {
+export const useIngredientLink = ({ url: rawUrl, kind, linkedRecipeId }: IngredientLinkParams) => {
+  const url = safeHttpUrl(rawUrl)
   const router = useRouter()
 
   const isExternal = kind === 'external' || !linkedRecipeId

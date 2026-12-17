@@ -1,6 +1,6 @@
 export type PasswordScore = 0 | 1 | 2 | 3 | 4
 
-export const MIN_PASSWORD_LENGTH = 8
+const MIN_PASSWORD_LENGTH = 8
 
 export const getPasswordScore = (password: string): PasswordScore => {
   if (!password) return 0

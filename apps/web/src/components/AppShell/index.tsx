@@ -1,16 +1,21 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useQueryClient } from '@tanstack/react-query'
+import { HOUSEHOLD_SCOPED_QUERY_KEYS } from '@carrot/shared/utils/householdScopedQueryKeys'
+import { safeHttpUrl } from '@carrot/shared/utils/safeHttpUrl'
 import { useRecipes, useRecipeStats } from '@carrot/shared/hooks/useRecipes'
 import { useHouseholds } from '@carrot/shared/hooks/useHouseholds'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
+import { useSeedLanguagePreference } from '@carrot/shared/hooks/useSeedLanguagePreference'
 import { useImportJobs } from '@carrot/shared/hooks/useImportJobs'
 import type { RecipeOut, UserPreferences } from '@carrot/shared/types'
+import { restartLiveEvents } from '../../api/client'
+import { resolveSupportedLocale } from '@carrot/shared/supportedLocales'
 import i18n from '../../i18n'
 import AnalyticsConsentBanner from '../AnalyticsConsentBanner'
 import RoutedAppShell from './RoutedAppShell'
 import { SidebarFoldProvider } from '../../context/SidebarFoldContext'
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../context/useAuth'
 import { HouseholdProvider } from '../../context/HouseholdContext'
 import { TimerProvider } from '../../context/TimerContext'
 import { RouteNavigationProvider } from '../../routing/RouteNavigationContext'
@@ -29,7 +34,17 @@ const AppShell = () => {
 
   const { households } = useHouseholds()
   const hasHousehold = households.length > 0
-  const { recipes, isLoading: recipesLoading } = useRecipes(hasHousehold)
+  const {
+    recipes,
+    isLoading: recipesLoading,
+    error: recipesQueryError,
+    refetch: refetchRecipes,
+  } = useRecipes(hasHousehold)
+  // Cached recipes stay on screen when a refetch fails; only an empty failed load is an error.
+  const recipesError = recipesQueryError !== null && recipes.length === 0
+  const handleRetryRecipes = useCallback(() => {
+    void refetchRecipes()
+  }, [refetchRecipes])
   const { data: statsData } = useRecipeStats(hasHousehold)
   const stats = statsData ?? null
   const { preferences } = usePreferences()
@@ -45,8 +60,10 @@ const AppShell = () => {
       : null
   )
 
+  useSeedLanguagePreference(i18n.language)
   useEffect(() => {
-    if (preferences?.language) void i18n.changeLanguage(preferences.language)
+    const language = resolveSupportedLocale(preferences?.language)
+    if (language) void i18n.changeLanguage(language)
   }, [preferences?.language])
 
   // Ref starts at the current id so this effect skips the initial mount and only fires on actual switches
@@ -54,17 +71,18 @@ const AppShell = () => {
   useEffect(() => {
     if (prevHouseholdId.current === user?.active_household_id) return
     prevHouseholdId.current = user?.active_household_id
-    void qc.invalidateQueries({ queryKey: ['recipes'] })
-    void qc.invalidateQueries({ queryKey: ['recipes', 'stats'] })
+    restartLiveEvents()
+    // Reset (not just invalidate) so the previous household's data is dropped and the UI shows loading.
+    for (const queryKey of HOUSEHOLD_SCOPED_QUERY_KEYS) {
+      void qc.resetQueries({ queryKey })
+    }
     void qc.invalidateQueries({ queryKey: ['preferences'] })
-    void qc.invalidateQueries({ queryKey: ['mealPlan'] })
-    void qc.invalidateQueries({ queryKey: ['shopping-list'] })
   }, [user?.active_household_id, qc])
 
   const handleRecipeUpdated = useCallback(
     (updated: RecipeOut) => {
-      qc.setQueryData<RecipeOut[]>(['recipes'], (old = []) =>
-        old.map((r) => (r.id === updated.id ? updated : r))
+      qc.setQueryData<RecipeOut[]>(['recipes'], (old) =>
+        old?.map((r) => (r.id === updated.id ? updated : r))
       )
       // The open recipe popup reads its own detail query, so update that too.
       qc.setQueriesData<RecipeOut>(
@@ -78,8 +96,8 @@ const AppShell = () => {
 
   const handleRecipeDeleted = useCallback(
     (id: string) => {
-      qc.setQueryData<RecipeOut[]>(['recipes'], (old = []) =>
-        old.filter((r) => r.id !== id)
+      qc.setQueryData<RecipeOut[]>(['recipes'], (old) =>
+        old?.filter((r) => r.id !== id)
       )
       void qc.invalidateQueries({ queryKey: ['recipes', 'stats'] })
     },
@@ -87,8 +105,11 @@ const AppShell = () => {
   )
 
   const handleRecipeSaved = useCallback(() => {
-    void qc.invalidateQueries({ queryKey: ['recipes'] })
+    void qc.invalidateQueries({ queryKey: ['recipes'], exact: true })
+    void qc.invalidateQueries({ queryKey: ['recipes', 'detail'] })
     void qc.invalidateQueries({ queryKey: ['recipes', 'stats'] })
+    void qc.invalidateQueries({ queryKey: ['recipes', 'mine'] })
+    void qc.invalidateQueries({ queryKey: ['recipes', 'semantic-search'] })
     void qc.invalidateQueries({ queryKey: ['allergen-recheck-status'] })
   }, [qc])
 
@@ -106,7 +127,8 @@ const AppShell = () => {
   const openTextImport = useCallback(
     (sourceUrl: string | null) => {
       navigate('/recipe/new?mode=text')
-      if (sourceUrl) window.open(sourceUrl, '_blank', 'noopener,noreferrer')
+      const safeUrl = safeHttpUrl(sourceUrl)
+      if (safeUrl) window.open(safeUrl, '_blank', 'noopener,noreferrer')
     },
     [navigate]
   )
@@ -119,6 +141,8 @@ const AppShell = () => {
             <RoutedAppShell
               recipes={recipes}
               recipesLoading={recipesLoading}
+              recipesError={recipesError}
+              onRetryRecipes={handleRetryRecipes}
               preferences={preferences}
               stats={stats}
               onRecipeUpdated={handleRecipeUpdated}

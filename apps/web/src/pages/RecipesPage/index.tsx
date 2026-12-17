@@ -1,12 +1,19 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useState,
+  type TransitionEvent,
+} from 'react'
+import { AnimatePresence } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
 import type { RecipeOut } from '@carrot/shared/types'
 import PageHeader from '../../components/PageHeader'
 import NextMealCard from '../../components/NextMealCard'
 import RecipesTable from '../../components/RecipesTable'
-import { useHousehold } from '../../context/HouseholdContext'
+import { useHousehold } from '../../context/useHousehold'
 import { analytics } from '@carrot/shared/analytics'
 import { useEmptyStateTracking } from '@carrot/shared/hooks/useBrowseTracking'
 import { availableGroups, type SortKey } from '@carrot/shared/taxonomy'
@@ -18,11 +25,11 @@ import RecipesHeader from './RecipesHeader'
 import DishTypeChips from './DishTypeChips'
 import ActiveFilterStrip from './ActiveFilterStrip'
 import SortFilterCard from './SortFilterCard'
+import RegionErrorFallback from '../../components/RegionErrorFallback'
 import RegionErrorBoundary from '../../components/RegionErrorBoundary'
 import RecipeCard from './RecipeCard'
 import RecipeGrid from './RecipeGrid'
 import RecipePreview from './RecipePreview'
-import { PREVIEW_LAYOUT } from './RecipePreview/helpers'
 import RecipesLoadingSkeleton from './RecipesLoadingSkeleton'
 import NoRecipesEmptyState from './NoRecipesEmptyState'
 import NoMatchingRecipesEmptyState from './NoMatchingRecipesEmptyState'
@@ -37,7 +44,7 @@ import { usePreviewFocusReturn } from './usePreviewFocusReturn'
 import { useAnnounceResultCount } from './useAnnounceResultCount'
 import { useRecipeBrowseState } from './useRecipeBrowseState'
 import { useMediaQuery } from '../../components/Auth/FeatureOrbit/useMediaQuery'
-import { useRouteNavigation } from '../../routing/RouteNavigationContext'
+import { useRouteNavigation } from '../../routing/useRouteNavigation'
 import {
   applyFavouriteOverrides,
   filterValueLabel,
@@ -47,7 +54,8 @@ import {
 interface RecipesPageProps {
   recipes: RecipeOut[]
   loading: boolean
-  onRecipeUpdated: (r: RecipeOut) => void
+  error: boolean
+  onRetry: () => void
   onRecipeDeleted: (id: string) => void
   onAddRecipe: () => void
 }
@@ -57,7 +65,8 @@ const DESKTOP_MD_QUERY = '(min-width: 768px)'
 const RecipesPage = ({
   recipes,
   loading,
-  onRecipeUpdated,
+  error,
+  onRetry,
   onRecipeDeleted,
   onAddRecipe,
 }: RecipesPageProps) => {
@@ -68,22 +77,30 @@ const RecipesPage = ({
   const [searchFocusRequest, setSearchFocusRequest] = useState(0)
   const location = useLocation()
   const navigate = useNavigate()
-  const reduceMotion = useReducedMotion()
   const isDesktop = useMediaQuery(DESKTOP_MD_QUERY)
   const { previewId, openPreview, closePreview } = useRecipePreviewParam()
   const previewOpen = isDesktop && previewId !== null
   // True from the start of the list's width animation until it settles; keeps the table from showing a sideways scrollbar mid-way.
   const [listAnimating, setListAnimating] = useState(false)
-  const handleListAnimationStart = useCallback(() => setListAnimating(true), [])
+  // Child hover transitions bubble up; only the list's own width transition counts.
+  const handleListAnimationStart = useCallback(
+    (e: TransitionEvent<HTMLDivElement>) => {
+      if (e.target === e.currentTarget && e.propertyName === 'width')
+        setListAnimating(true)
+    },
+    []
+  )
   const handleListAnimationComplete = useCallback(
-    () => setListAnimating(false),
+    (e: TransitionEvent<HTMLDivElement>) => {
+      if (e.target === e.currentTarget && e.propertyName === 'width')
+        setListAnimating(false)
+    },
     []
   )
   usePreviewSidebarFold(previewOpen)
   usePreviewFocusReturn(previewOpen ? previewId : null)
 
-  const { favouriteOverrides, handleToggleFavourite } =
-    useFavouriteOverrides(onRecipeUpdated)
+  const { favouriteOverrides, handleToggleFavourite } = useFavouriteOverrides()
 
   const recipesWithOverrides = useMemo(
     () => applyFavouriteOverrides(recipes, favouriteOverrides),
@@ -100,12 +117,20 @@ const RecipesPage = ({
   const displayedIds = useMemo(() => displayed.map((r) => r.id), [displayed])
   const selection = useRecipeSelection(displayedIds)
   const searchQuery = filters.q
-  const filterGroups = useMemo(() => availableGroups(recipes).groups, [recipes])
-  const dishTypes = useMemo(() => availableGroups(recipes).dishTypes, [recipes])
+  const { groups: filterGroups, dishTypes } = useMemo(
+    () => availableGroups(recipes),
+    [recipes]
+  )
+  const previewRecipe = useMemo(
+    () => recipes.find((recipe) => recipe.id === previewId),
+    [recipes, previewId]
+  )
 
+  // The input follows keystrokes at once; matching for the dropdown runs a beat behind.
+  const deferredQuery = useDeferredValue(browse.query)
   const search = useRecipeSearch(
     recipes,
-    searchQuery,
+    deferredQuery,
     activeHouseholdId ?? 'personal'
   )
 
@@ -234,9 +259,14 @@ const RecipesPage = ({
   // Home's search launcher arrives with `focusSearch`: focus once, then drop the flag so Back/refresh don't.
   const focusSearchOnArrival =
     (location.state as { focusSearch?: boolean } | null)?.focusSearch === true
+  const [prevFocusOnArrival, setPrevFocusOnArrival] =
+    useState(focusSearchOnArrival)
+  if (focusSearchOnArrival !== prevFocusOnArrival) {
+    setPrevFocusOnArrival(focusSearchOnArrival)
+    if (focusSearchOnArrival) setSearchFocusRequest((n) => n + 1)
+  }
   useEffect(() => {
     if (!focusSearchOnArrival) return
-    setSearchFocusRequest((n) => n + 1)
     navigate(
       {
         pathname: location.pathname,
@@ -260,7 +290,7 @@ const RecipesPage = ({
     <RecipeSearch
       search={search}
       recipeCount={recipes.length}
-      searchQuery={searchQuery}
+      searchQuery={browse.query}
       showAddedBy={!!activeHouseholdId}
       onSearchQueryChange={setQuery}
       onSelectResult={handleSelectSearchResult}
@@ -270,45 +300,51 @@ const RecipesPage = ({
 
   return (
     <div className="md:relative md:flex md:h-[calc(100dvh-1rem)] md:min-h-0 md:min-w-0 md:flex-col md:overflow-hidden">
-      <div className="contents md:hidden">
-        <PageHeader title={t('nav.recipes')} />
-      </div>
-      <RecipesHeader
-        totalCount={recipes.length}
-        searchSlot={searchInput}
-        badgeCount={browse.sortFilterBadgeCount}
-        view={view}
-        onViewChange={browse.setView}
-        onOpenSortFilter={handleOpenSortFilter}
-        onAddRecipe={onAddRecipe}
-      />
-
-      <div className="md:hidden px-4 mt-3">{searchInput}</div>
+      {isDesktop ? (
+        <RecipesHeader
+          totalCount={recipes.length}
+          searchSlot={searchInput}
+          badgeCount={browse.sortFilterBadgeCount}
+          view={view}
+          onViewChange={browse.setView}
+          onOpenSortFilter={handleOpenSortFilter}
+          onAddRecipe={onAddRecipe}
+        />
+      ) : (
+        <>
+          <div className="contents">
+            <PageHeader title={t('nav.recipes')} />
+          </div>
+          <div className="px-4 mt-3">{searchInput}</div>
+        </>
+      )}
 
       <div className="md:flex md:min-h-0 md:min-w-0 md:flex-1 md:flex-row">
-        <motion.div
-          className="md:flex md:min-h-0 md:min-w-0 md:flex-none md:flex-col"
-          initial={false}
-          onAnimationStart={handleListAnimationStart}
-          onAnimationComplete={handleListAnimationComplete}
-          animate={{ width: previewOpen ? PREVIEW_LAYOUT.listWidthPx : '100%' }}
-          transition={{
-            duration: reduceMotion ? 0 : PREVIEW_LAYOUT.widthSeconds,
-            ease: PREVIEW_LAYOUT.ease,
-          }}
+        {/* md:w-100 = PREVIEW_LAYOUT.listWidthPx (400px); the CSS transition mirrors widthSeconds / ease. */}
+        <div
+          className={`w-full md:flex md:min-h-0 md:min-w-0 md:flex-none md:flex-col md:transition-[width] md:duration-500 md:ease-[cubic-bezier(0.22,0.8,0.2,1)] motion-reduce:transition-none ${
+            previewOpen ? 'md:w-100' : ''
+          }`}
+          onTransitionRun={handleListAnimationStart}
+          onTransitionEnd={handleListAnimationComplete}
+          onTransitionCancel={handleListAnimationComplete}
         >
-          <div className="md:hidden px-4 mt-3">
-            <NextMealCard />
-          </div>
+          {!isDesktop && (
+            <>
+              <div className="px-4 mt-3">
+                <NextMealCard />
+              </div>
 
-          <div className="md:hidden">
-            <FilterBar
-              groups={filterGroups}
-              filters={filters}
-              onToggleFilterFavourites={browse.toggleFavourite}
-              onToggleGroupValue={browse.toggleFilter}
-            />
-          </div>
+              <div>
+                <FilterBar
+                  groups={filterGroups}
+                  filters={filters}
+                  onToggleFilterFavourites={browse.toggleFavourite}
+                  onToggleGroupValue={browse.toggleFilter}
+                />
+              </div>
+            </>
+          )}
 
           <DishTypeChips
             dishTypes={dishTypes}
@@ -332,6 +368,8 @@ const RecipesPage = ({
 
           {loading ? (
             <RecipesLoadingSkeleton view={view} />
+          ) : error ? (
+            <RegionErrorFallback className="py-16" onRetry={onRetry} />
           ) : displayed.length === 0 && recipes.length === 0 ? (
             <NoRecipesEmptyState onAddRecipe={onAddRecipe} />
           ) : displayed.length === 0 ? (
@@ -344,21 +382,21 @@ const RecipesPage = ({
             />
           ) : (
             <>
-              <div className="md:hidden flex flex-col gap-3 px-4 mt-4">
-                {displayed.map((r) => (
-                  <RecipeCard
-                    key={r.id}
-                    recipe={r}
-                    onView={() => openView(r)}
-                    onEdit={() => openEdit(r)}
-                    onDelete={() => requestDelete(r)}
-                    onToggleTag={browse.toggleFilter}
-                    onToggleFavourite={() => handleToggleFavourite(r)}
-                  />
-                ))}
-              </div>
-
-              {view === 'grid' && !previewOpen ? (
+              {!isDesktop ? (
+                <div className="flex flex-col gap-3 px-4 mt-4">
+                  {displayed.map((r) => (
+                    <RecipeCard
+                      key={r.id}
+                      recipe={r}
+                      onView={openView}
+                      onEdit={openEdit}
+                      onDelete={requestDelete}
+                      onToggleTag={browse.toggleFilter}
+                      onToggleFavourite={handleToggleFavourite}
+                    />
+                  ))}
+                </div>
+              ) : view === 'grid' && !previewOpen ? (
                 <div className="hidden md:block md:min-h-0 md:flex-1 md:overflow-y-auto md:scroll-pb-24">
                   <RecipeGrid
                     recipes={displayed}
@@ -389,12 +427,13 @@ const RecipesPage = ({
               )}
             </>
           )}
-        </motion.div>
+        </div>
         <AnimatePresence>
           {previewOpen && previewId && (
             <RecipePreview
               key="preview"
               recipeId={previewId}
+              initialRecipe={previewRecipe}
               view={view}
               onClose={closePreview}
               onDeleted={closePreview}

@@ -5,6 +5,6 @@ import { announce } from '../components/LiveAnnouncer/announcer'
  * live region. Pass translated text. Use it for results that change without focus moving:
  * counts, adds and moves, step changes, copy results.
  *
- * Usage: `const announce = useAnnounce(); announce(t('mealPlan.added', { title }))`
+ * Usage: `const announce = useAnnounce(); announce(t(key, { title }))`
  */
 export const useAnnounce = () => announce

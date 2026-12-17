@@ -1,4 +1,7 @@
-import { useMemo } from 'react'
+import { createUuid } from '@carrot/shared/utils/randomId'
+import { useCallback, useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
+import { toast } from '@heroui/react'
 import { useShoppingList } from '@carrot/shared/hooks/useShoppingList'
 import { useBuyAgain } from '@carrot/shared/hooks/useBuyAgain'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
@@ -12,13 +15,18 @@ import type { Aisle } from './shoppingTypes'
 /** The shopping list plus the derived aisle grouping (one entry per enabled category, empty ones included). */
 export const useShoppingBoard = () => {
   const { preferences } = usePreferences()
-  const list = useShoppingList()
+  const { t } = useTranslation()
+  // Every failed change has already been rolled back by the hook; tell the user it wasn't saved.
+  const handleError = useCallback(() => {
+    toast.danger(t('shoppingList.changeNotSaved'), { timeout: 3000 })
+  }, [t])
+  const list = useShoppingList({ onError: handleError })
   const { incompleteItems, completedItems, addItems } = list
   const buyAgain = useBuyAgain({
     items: incompleteItems,
     onAdd: (s) =>
       addItems.mutateAsync([
-        { id: crypto.randomUUID(), text: s.name, category: s.category },
+        { id: createUuid(), text: s.name, category: s.category },
       ]),
   })
 

@@ -5,7 +5,7 @@ import {
   DEFAULT_INSIGHT_PERIOD,
   type InsightPeriod,
 } from '@carrot/shared/types'
-import { useHousehold } from '../../../../context/HouseholdContext'
+import { useHousehold } from '../../../../context/useHousehold'
 import BarList from './BarList'
 import DayStrip from './DayStrip'
 import InsightsError from './InsightsError'

@@ -1,5 +1,5 @@
 import { AnimatePresence } from 'framer-motion'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SaveComponent } from '@carrot/shared/types'
 import { isAllergenUnchecked } from '@carrot/shared/utils/allergenKeys'
@@ -13,6 +13,7 @@ import {
 import MenuSelect, { type MenuSelectOption } from '../ContextMenu/MenuSelect'
 import AllergenCheckingSpinner from './AllergenCheckingSpinner'
 import { AddRowButton, CloseGlyph, GripIcon } from './EditControls'
+import { useRowKeys } from './useRowKeys'
 
 interface EditIngredientsProps {
   component: SaveComponent
@@ -52,9 +53,11 @@ const IngredientRow = ({
 
   // Local parts keep half-typed input (e.g. "1 ") from being normalised away;
   // external changes (removals, pasted text) still win.
-  useEffect(() => {
+  const [prevValue, setPrevValue] = useState(value)
+  if (value !== prevValue) {
+    setPrevValue(value)
     if (serializeIngredient(parts) !== value) setParts(parseIngredient(value))
-  }, [value])
+  }
 
   const update = (field: keyof StructuredIngredient, next: string) => {
     const nextParts = { ...parts, [field]: next }
@@ -164,6 +167,7 @@ const EditIngredients = ({
 }: EditIngredientsProps) => {
   const { t } = useTranslation()
   const addRef = useRef<HTMLButtonElement>(null)
+  const { keys, removeKey } = useRowKeys(component.ingredients.length)
 
   if (textMode) {
     return (
@@ -178,7 +182,7 @@ const EditIngredients = ({
     <div className="flex flex-col gap-2 lg:gap-1.5">
       {component.ingredients.map((ingredient, index) => (
         <IngredientRow
-          key={index}
+          key={keys[index]}
           value={ingredient}
           checking={
             allergenChecking &&
@@ -189,6 +193,7 @@ const EditIngredients = ({
           onRemove={() => {
             // The row (and the focused button in it) is about to unmount.
             addRef.current?.focus()
+            removeKey(index)
             onRemove(componentIndex, index)
           }}
         />

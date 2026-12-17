@@ -1,21 +1,22 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { getLocalTimeZone, today } from '@internationalized/date'
+import { useTodayIso } from '@carrot/shared/hooks/useTodayIso'
 import type {
   MealPlanEntry,
   RecipeOut,
   UserPreferences,
 } from '@carrot/shared/types'
-import { useHousehold } from '../../context/HouseholdContext'
+import { useHousehold } from '../../context/useHousehold'
 import {
   DESKTOP_QUERY,
   useMediaQuery,
 } from '../../components/Auth/FeatureOrbit/useMediaQuery'
 import { useAnnounce } from '../../hooks/useAnnounce'
-import { useRouteNavigation } from '../../routing/RouteNavigationContext'
+import { useRouteNavigation } from '../../routing/useRouteNavigation'
 import MealPlanHeader from './MealPlanHeader'
 import PickerSheet from './PickerSheet'
+import { FOCUS_RING } from '../../utils/focusRing'
 import WeekList from './WeekList'
 import { MealPlanSidePanel, type SidePanelMode } from './SidePanel'
 import { exportMealPlan } from './helpers'
@@ -23,6 +24,7 @@ import { printMealPlan } from './printMealPlan'
 import { entryTitle } from './dishEntry'
 import { useDishActions } from './useDishActions'
 import { useMealPlanActions } from './useMealPlanActions'
+import { defaultWeekStartDay } from '@carrot/shared/utils/defaultWeekStart'
 import { useWeekEntries } from './useWeekEntries'
 import { readSwapId, resolveWeek, weekPath } from './weekRoute'
 import {
@@ -37,6 +39,35 @@ import {
 interface MealPlanPageProps {
   recipes: RecipeOut[]
   preferences: UserPreferences | null
+}
+
+const groupByDate = (entries: MealPlanEntry[]) => {
+  const byDate = new Map<string, MealPlanEntry[]>()
+  for (const entry of entries) {
+    const day = byDate.get(entry.date)
+    if (day) day.push(entry)
+    else byDate.set(entry.date, [entry])
+  }
+
+  return byDate
+}
+
+/** Reuses `previous`'s array for every day whose entries are identical. */
+const shareUnchangedDays = (
+  previous: Map<string, MealPlanEntry[]>,
+  next: Map<string, MealPlanEntry[]>
+) => {
+  for (const [date, day] of next) {
+    const before = previous.get(date)
+    if (
+      before &&
+      before.length === day.length &&
+      before.every((entry, i) => entry === day[i])
+    )
+      next.set(date, before)
+  }
+
+  return next
 }
 
 const INSIGHTS: SidePanelMode = { kind: 'insights' }
@@ -56,8 +87,9 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
   const { activeHousehold } = useHousehold()
   const isLarge = useMediaQuery(DESKTOP_QUERY)
 
-  const weekStartDay = preferences?.week_start_day ?? 1
-  const todayIso = today(getLocalTimeZone()).toString()
+  const weekStartDay =
+    preferences?.week_start_day ?? defaultWeekStartDay(locale)
+  const todayIso = useTodayIso()
   const currentWeek = startOfWeek(todayIso, weekStartDay)
   const { week: start, canonical } = resolveWeek(
     location.search,
@@ -81,19 +113,20 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
     )
   }, [start, locale, announce, t])
 
-  const { entries, isLoading } = useWeekEntries(start)
+  const { entries, isLoading, loadFailed, retry } = useWeekEntries(start)
   const { addDish, moveDish, removeDish, removeWithUndo } = useMealPlanActions()
   const [mode, setMode] = useState<SidePanelMode>(INSIGHTS)
   const [focus, setFocus] = useState<DayFocus | null>(null)
 
-  const entriesByDate = useMemo(() => {
-    const byDate = new Map<string, MealPlanEntry[]>()
-    for (const entry of entries) {
-      byDate.set(entry.date, [...(byDate.get(entry.date) ?? []), entry])
-    }
-
-    return byDate
-  }, [entries])
+  // Days whose entries are unchanged keep their array identity so memoized rows skip rendering.
+  const [entriesSource, setEntriesSource] = useState(entries)
+  const [entriesByDate, setEntriesByDate] = useState(() => groupByDate(entries))
+  if (entriesSource !== entries) {
+    setEntriesSource(entries)
+    setEntriesByDate((previous) =>
+      shareUnchangedDays(previous, groupByDate(entries))
+    )
+  }
 
   const weekRecipes = useMemo(() => {
     const end = addDays(start, DAYS_PER_WEEK)
@@ -126,12 +159,17 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
   // Home's "Swap dish" lands here with `?swap=<entryId>`: open the picker in replace mode once the
   // entry is loaded, then drop the param. Unknown ids are ignored (and dropped) after the week loads.
   const swapId = readSwapId(location.search)
-  useEffect(() => {
-    if (!swapId || canonical || isLoading) return
-
+  const [handledSwapId, setHandledSwapId] = useState<string | null>(null)
+  if (!swapId && handledSwapId) setHandledSwapId(null)
+  if (swapId && !canonical && !isLoading && handledSwapId !== swapId) {
+    setHandledSwapId(swapId)
     const entry = entries.find((candidate) => candidate.id === swapId)
     if (entry)
       setMode({ kind: 'picker', date: entry.date, replaceEntryId: entry.id })
+  }
+  useEffect(() => {
+    if (!swapId || canonical || isLoading) return
+
     navigate(weekPath(start, currentWeek), { replace: true })
   }, [swapId, canonical, isLoading, entries, start, currentWeek, navigate])
 
@@ -143,12 +181,20 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
     weekStartDay,
   })
 
+  // Drop handlers read the latest data through a ref so DayRow's props stay stable.
+  const dropDataRef = useRef({ entries, entriesByDate, recipes })
+  useEffect(() => {
+    dropDataRef.current = { entries, entriesByDate, recipes }
+  })
+
   const handleDropEntry = useCallback(
     (entryId: string, date: string) => {
-      const dropped = entries.find((entry) => entry.id === entryId)
+      const dropped = dropDataRef.current.entries.find(
+        (entry) => entry.id === entryId
+      )
       void moveDish(entryId, date, dropped ? entryTitle(dropped) : undefined)
     },
-    [entries, moveDish]
+    [moveDish]
   )
 
   const handleAddRecipe = useCallback(
@@ -194,14 +240,15 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
 
   const handleDropRecipe = useCallback(
     (recipeId: string, date: string) => {
-      const recipe = recipes.find((candidate) => candidate.id === recipeId)
-      const onDay = entriesByDate.get(date) ?? []
+      const data = dropDataRef.current
+      const recipe = data.recipes.find((candidate) => candidate.id === recipeId)
+      const onDay = data.entriesByDate.get(date) ?? []
       if (!recipe || onDay.some((entry) => entry.recipe?.id === recipeId))
         return
 
       void addDish(date, { recipeId, recipe })
     },
-    [recipes, entriesByDate, addDish]
+    [addDish]
   )
 
   const goToWeek = useCallback(
@@ -234,8 +281,14 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
     [entries, start]
   )
   const handleExport = useCallback(
-    () => void exportMealPlan(start.slice(0, 7)),
-    [start]
+    () =>
+      void exportMealPlan(
+        start,
+        addDays(start, DAYS_PER_WEEK * VISIBLE_WEEKS - 1),
+        locale,
+        weekStartDay
+      ),
+    [start, locale, weekStartDay]
   )
 
   const panel = (
@@ -258,7 +311,7 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
         offset={weeksBetween(currentWeek, start)}
         locale={locale}
         weekRecipes={weekRecipes}
-        exportDisabled={isLoading || entries.length === 0}
+        exportDisabled={isLoading || loadFailed || entries.length === 0}
         onPrev={handlePrev}
         onNext={handleNext}
         onToday={handleToday}
@@ -266,20 +319,38 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
         onExport={handleExport}
       />
       <div className="flex min-h-0 flex-1 gap-4">
-        <WeekList
-          start={start}
-          currentWeek={currentWeek}
-          locale={locale}
-          today={todayIso}
-          loading={isLoading}
-          selectedDate={selectedDate}
-          focus={focus}
-          entriesByDate={entriesByDate}
-          actions={dishActions}
-          onOpenPicker={openPicker}
-          onDropEntry={handleDropEntry}
-          onDropRecipe={handleDropRecipe}
-        />
+        {loadFailed ? (
+          <div
+            role="alert"
+            className="flex min-w-0 flex-1 flex-col items-center justify-center gap-3 rounded-t-card bg-surface-raised p-8 text-center"
+          >
+            <p className="text-sm text-ink-secondary">
+              {t('mealPlan.loadFailed')}
+            </p>
+            <button
+              type="button"
+              onClick={retry}
+              className={`cursor-pointer rounded-xl bg-action px-5 py-2.5 text-sm font-extrabold text-action-foreground transition-colors hover:bg-action-hover motion-reduce:transition-none ${FOCUS_RING}`}
+            >
+              {t('common.tryAgain')}
+            </button>
+          </div>
+        ) : (
+          <WeekList
+            start={start}
+            currentWeek={currentWeek}
+            locale={locale}
+            today={todayIso}
+            loading={isLoading}
+            selectedDate={selectedDate}
+            focus={focus}
+            entriesByDate={entriesByDate}
+            actions={dishActions}
+            onOpenPicker={openPicker}
+            onDropEntry={handleDropEntry}
+            onDropRecipe={handleDropRecipe}
+          />
+        )}
         {isLarge && (
           <aside
             aria-label={t('mealPlan.sidePanel')}

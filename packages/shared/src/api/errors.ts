@@ -3,6 +3,8 @@ export class ApiError extends Error {
   code: string | null;
   editor: string | null;
   sameUser: boolean;
+  /** Extra values from a structured error detail (e.g. `row`, `max`), used to fill translation placeholders. */
+  params: Record<string, string | number> | null;
 
   constructor(
     message: string,
@@ -10,6 +12,7 @@ export class ApiError extends Error {
     code: string | null = null,
     editor: string | null = null,
     sameUser = false,
+    params: Record<string, string | number> | null = null,
   ) {
     super(message);
     this.name = "ApiError";
@@ -17,6 +20,7 @@ export class ApiError extends Error {
     this.code = code;
     this.editor = editor;
     this.sameUser = sameUser;
+    this.params = params;
   }
 }
 
@@ -76,3 +80,38 @@ export const isAiConsentRequiredError = (error: unknown): boolean =>
   error.status === 403 &&
   (error.message === AI_CONSENT_REQUIRED_DETAIL ||
     error.code === AI_CONSENT_REQUIRED_DETAIL);
+
+/** A request exceeded its time budget (distinct from a caller cancelling it, and from a dropped connection). */
+export class TimeoutError extends Error {
+  constructor(message = "The request took too long. Please try again.") {
+    super(message);
+    this.name = "TimeoutError";
+  }
+}
+
+export const isTimeoutError = (error: unknown): error is TimeoutError =>
+  error instanceof TimeoutError;
+
+/** A chunked bulk request failed part-way: `succeeded` of `total` ids were already applied. */
+export class PartialBulkError extends ApiError {
+  succeeded: number;
+  total: number;
+  originalError: unknown;
+
+  constructor(cause: unknown, succeeded: number, total: number) {
+    const status = cause instanceof ApiError ? cause.status : 0;
+    super(cause instanceof Error ? cause.message : "Bulk request failed", status);
+    this.name = "PartialBulkError";
+    this.succeeded = succeeded;
+    this.total = total;
+    this.originalError = cause;
+  }
+}
+
+/** The request never got an HTTP response (offline, DNS/TLS failure, dropped connection). */
+export class NetworkError extends Error {
+  constructor(message: string) {
+    super(message);
+    this.name = "NetworkError";
+  }
+}

@@ -57,7 +57,7 @@ const SortFilterCard = ({
       >
         <ModalDialog
           aria-label={t('recipes.sortFilter')}
-          className="relative flex !h-full !max-h-none !w-full !max-w-none flex-col !rounded-[28px] !bg-panel-from/90 !p-0 !shadow-dialog backdrop-blur-xl"
+          className="relative flex !h-full !max-h-none !w-full !max-w-none flex-col !rounded-[28px] !bg-panel-from !p-0 !shadow-dialog"
         >
           <div className="flex shrink-0 items-center justify-between px-6 pb-3 pt-5">
             <div className="flex items-baseline gap-2">

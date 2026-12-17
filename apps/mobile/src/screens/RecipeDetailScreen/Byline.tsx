@@ -1,6 +1,7 @@
 import { memo, useCallback, useMemo } from 'react'
 import { Linking, Pressable, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
+import { safeHttpUrl } from '@carrot/shared/utils/safeHttpUrl'
 import type { RecipeOut } from '@carrot/shared/types'
 import { useHousehold } from '../../context/HouseholdContext'
 import { AppText } from '../../components/ui'
@@ -38,7 +39,8 @@ const Byline = ({ recipe, onDeleteRecipe }: BylineProps) => {
   const { t } = useTranslation()
   const { households } = useHousehold()
 
-  const { source_url: sourceUrl, creator_handle: creatorHandle } = recipe
+  const { creator_handle: creatorHandle } = recipe
+  const sourceUrl = safeHttpUrl(recipe.source_url)
 
   const members = useMemo(
     () =>

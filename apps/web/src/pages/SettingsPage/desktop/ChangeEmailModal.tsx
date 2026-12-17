@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Button,
@@ -13,7 +13,7 @@ import { confirmEmailChange, requestEmailChange } from '../../../api/client'
 import Modal from '../../../components/AnimatedModal'
 import ModalTitle from '../../../components/ModalTitle'
 import OtpInput from '../../../components/Auth/OtpInput'
-import { useAuth } from '../../../context/AuthContext'
+import { useAuth } from '../../../context/useAuth'
 import {
   accountFailure,
   fieldErrorFor,
@@ -23,6 +23,7 @@ import {
 } from './accountErrors'
 import ModalPasswordField from './ModalPasswordField'
 import ModalTextField from './ModalTextField'
+import ResendCodeButton from './ResendCodeButton'
 
 const CODE_LENGTH = 6
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -45,6 +46,7 @@ const ChangeEmailModal = ({ isOpen, onClose }: ChangeEmailModalProps) => {
   const [code, setCode] = useState('')
   const [currentCode, setCurrentCode] = useState('')
   const [needsCurrentCode, setNeedsCurrentCode] = useState(false)
+  const [codeSentAt, setCodeSentAt] = useState(0)
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<AccountFailure | null>(null)
   const busyRef = useRef(false)
@@ -56,16 +58,20 @@ const ChangeEmailModal = ({ isOpen, onClose }: ChangeEmailModalProps) => {
     code.length === CODE_LENGTH &&
     (!needsCurrentCode || currentCode.length === CODE_LENGTH)
 
-  useEffect(() => {
-    if (!isOpen) return
-    setStep('form')
-    setNewEmail('')
-    setPassword('')
-    setCode('')
-    setCurrentCode('')
-    setNeedsCurrentCode(false)
-    setFailure(null)
-  }, [isOpen])
+  const [wasOpen, setWasOpen] = useState(isOpen)
+  if (wasOpen !== isOpen) {
+    setWasOpen(isOpen)
+    if (isOpen) {
+      setStep('form')
+      setNewEmail('')
+      setPassword('')
+      setCode('')
+      setCurrentCode('')
+      setNeedsCurrentCode(false)
+      setCodeSentAt(0)
+      setFailure(null)
+    }
+  }
 
   const run = useCallback(
     async (action: () => Promise<void>) => {
@@ -97,6 +103,7 @@ const ChangeEmailModal = ({ isOpen, onClose }: ChangeEmailModalProps) => {
         setCode('')
         setCurrentCode('')
         setStep('code')
+        setCodeSentAt(Date.now())
       }),
     [run, email, hasPassword, password]
   )
@@ -129,7 +136,7 @@ const ChangeEmailModal = ({ isOpen, onClose }: ChangeEmailModalProps) => {
 
   const handleOpenChange = useCallback(
     (open: boolean) => {
-      if (!open) onClose()
+      if (!open && !busyRef.current) onClose()
     },
     [onClose]
   )
@@ -192,6 +199,11 @@ const ChangeEmailModal = ({ isOpen, onClose }: ChangeEmailModalProps) => {
                   describedBy="change-email-code-help"
                   error={codeError}
                 />
+                <ResendCodeButton
+                  sentAt={codeSentAt}
+                  busy={busy}
+                  onResend={handleSend}
+                />
                 {needsCurrentCode && (
                   <>
                     <p
@@ -224,7 +236,7 @@ const ChangeEmailModal = ({ isOpen, onClose }: ChangeEmailModalProps) => {
           <ModalFooter>
             {step === 'form' ? (
               <>
-                <Button variant="tertiary" onPress={onClose}>
+                <Button variant="tertiary" onPress={onClose} isDisabled={busy}>
                   {t('common.cancel')}
                 </Button>
                 <Button

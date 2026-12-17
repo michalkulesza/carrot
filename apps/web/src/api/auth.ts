@@ -4,6 +4,7 @@ export type { AuthUser } from '@carrot/shared/types'
 
 export const {
   logout,
+  logoutAll,
   getMe,
   requestSignupCode,
   verifySignupCode,

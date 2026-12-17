@@ -1,11 +1,12 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from '@heroui/react'
 import type { MemberOut } from '@carrot/shared/types'
 import { getInitials } from '@carrot/shared/utils/initials'
 import { useMembers } from '@carrot/shared/hooks/useMembers'
 import type { ContextMenuEntry } from '../../../components/ContextMenu/types'
-import { useAuth } from '../../../context/AuthContext'
+import ConfirmDialog from '../../../components/ConfirmDialog'
+import { useAuth } from '../../../context/useAuth'
 import MoreMenuButton from '../../../components/ContextMenu/MoreMenuButton'
 import SettingsCard from './SettingsCard'
 import SettingsRow from './SettingsRow'
@@ -18,15 +19,20 @@ interface HouseholdMembersCardProps {
 const HouseholdMembersCard = ({ householdId }: HouseholdMembersCardProps) => {
   const { t } = useTranslation()
   const { user } = useAuth()
-  const { members, isLoading, remove, promote } = useMembers(householdId)
+  const { members, isLoading, remove, promote, demote } =
+    useMembers(householdId)
   const [busyUserId, setBusyUserId] = useState<string | null>(null)
+  const [removing, setRemoving] = useState<MemberOut | null>(null)
+  const [steppingDown, setSteppingDown] = useState(false)
+  const busyRef = useRef(false)
   const isAdmin =
     members.find((member) => member.user_id === user?.id)?.role === 'admin'
 
   const run = useCallback(
     async (userId: string, action: () => Promise<unknown>) => {
-      if (busyUserId) return
+      if (busyRef.current) return
 
+      busyRef.current = true
       setBusyUserId(userId)
       try {
         await action()
@@ -38,14 +44,44 @@ const HouseholdMembersCard = ({ householdId }: HouseholdMembersCardProps) => {
           }
         )
       } finally {
+        busyRef.current = false
         setBusyUserId(null)
       }
     },
-    [busyUserId, t]
+    [t]
   )
+
+  const handleConfirmRemove = useCallback(async () => {
+    if (!removing) return
+
+    await run(removing.user_id, () => remove.mutateAsync(removing.user_id))
+    setRemoving(null)
+  }, [removing, run, remove])
+
+  const handleConfirmStepDown = useCallback(async () => {
+    if (!user) return
+
+    await run(user.id, () => demote.mutateAsync(user.id))
+    setSteppingDown(false)
+  }, [user, run, demote])
+
+  const handleCancelStepDown = useCallback(() => setSteppingDown(false), [])
+
+  const handleCancelRemove = useCallback(() => setRemoving(null), [])
 
   const menuFor = (member: MemberOut): ContextMenuEntry[] => {
     const disabled = busyUserId !== null
+    if (member.user_id === user?.id) {
+      return [
+        {
+          id: 'step-down',
+          label: t('settings.stepDownAdmin'),
+          iconPath: ICON_USER,
+          disabled,
+          onSelect: () => setSteppingDown(true),
+        },
+      ]
+    }
     const promoteItem: ContextMenuEntry[] =
       member.role === 'admin'
         ? []
@@ -62,6 +98,9 @@ const HouseholdMembersCard = ({ householdId }: HouseholdMembersCardProps) => {
             },
           ]
 
+    // Admins have equal standing: they can't be removed, only step down themselves.
+    if (member.role === 'admin') return []
+
     return [
       ...promoteItem,
       {
@@ -70,8 +109,7 @@ const HouseholdMembersCard = ({ householdId }: HouseholdMembersCardProps) => {
         iconPath: ICON_TRASH,
         destructive: true,
         disabled,
-        onSelect: () =>
-          void run(member.user_id, () => remove.mutateAsync(member.user_id)),
+        onSelect: () => setRemoving(member),
       },
     ]
   }
@@ -90,7 +128,7 @@ const HouseholdMembersCard = ({ householdId }: HouseholdMembersCardProps) => {
           </li>
         ) : (
           members.map((member) => {
-            const name = member.nickname || member.email.split('@')[0]
+            const name = member.nickname || (member.email.split('@')[0] ?? '')
             const isYou = member.user_id === user?.id
 
             return (
@@ -113,7 +151,7 @@ const HouseholdMembersCard = ({ householdId }: HouseholdMembersCardProps) => {
                       : t('settings.roleMember')
                   }
                   trailing={
-                    isAdmin && !isYou ? (
+                    isAdmin && (isYou || member.role !== 'admin') ? (
                       <MoreMenuButton
                         label={t('settingsPage.household.memberActions', {
                           name,
@@ -128,6 +166,26 @@ const HouseholdMembersCard = ({ householdId }: HouseholdMembersCardProps) => {
           })
         )}
       </SettingsCard>
+      <ConfirmDialog
+        isOpen={steppingDown}
+        title={t('settingsPage.household.stepDownTitle')}
+        body={t('settingsPage.household.stepDownBody')}
+        confirmLabel={t('settings.stepDownAdmin')}
+        busy={busyUserId !== null}
+        onConfirm={handleConfirmStepDown}
+        onClose={handleCancelStepDown}
+      />
+      <ConfirmDialog
+        isOpen={removing !== null}
+        title={t('settingsPage.household.removeMemberTitle', {
+          name: removing?.nickname || removing?.email.split('@')[0],
+        })}
+        body={t('settingsPage.household.removeMemberBody')}
+        confirmLabel={t('common.remove')}
+        busy={busyUserId !== null}
+        onConfirm={handleConfirmRemove}
+        onClose={handleCancelRemove}
+      />
     </section>
   )
 }

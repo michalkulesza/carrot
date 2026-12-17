@@ -1,9 +1,8 @@
 import { type FormEvent, useCallback, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { getRateLimitMessage } from '@carrot/shared/api/errors'
-import { useAuth } from '../context/AuthContext'
-import AuthLayout from '../components/Auth/AuthLayout'
+import { ApiError, getRateLimitMessage } from '@carrot/shared/api/errors'
+import { useAuth } from '../context/useAuth'
 import AuthHeading from '../components/Auth/AuthHeading'
 import AuthTextField from '../components/Auth/AuthTextField'
 import PasswordToggle from '../components/Auth/PasswordToggle'
@@ -13,6 +12,7 @@ import OrDivider from '../components/Auth/OrDivider'
 import GoogleSection from '../components/Auth/GoogleSection'
 import AuthSwitchPrompt from '../components/Auth/AuthSwitchPrompt'
 import { isSafeReturnPath } from '../routing/routeState'
+import { wasSessionExpired } from '../utils/sessionExpired'
 
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
@@ -35,6 +35,7 @@ const LoginPage = () => {
   const [loading, setLoading] = useState(false)
   const [googleLoading, setGoogleLoading] = useState(false)
   const signInInProgressRef = useRef(false)
+  const [sessionExpired] = useState(wasSessionExpired)
   const isSigningIn = loading || googleLoading
 
   const isCodeMode = mode === 'code'
@@ -60,11 +61,7 @@ const LoginPage = () => {
     } catch (err) {
       const rateLimit = getRateLimitMessage(err)
       setError(
-        rateLimit
-          ? t(rateLimit.key, rateLimit.params)
-          : err instanceof Error && err.message
-            ? err.message
-            : t('auth.loginFailed')
+        rateLimit ? t(rateLimit.key, rateLimit.params) : t('auth.genericError')
       )
     } finally {
       setLoading(false)
@@ -105,14 +102,17 @@ const LoginPage = () => {
 
           return
         }
-        const fallbackMessage =
-          err instanceof Error ? err.message : t('auth.loginFailed')
-        if (fallbackMessage === 'LOGIN_USER_NOT_VERIFIED') {
+        const code = err instanceof Error ? err.message : ''
+        if (code === 'LOGIN_USER_NOT_VERIFIED') {
           setEmailError(t('auth.notVerifiedError'))
 
           return
         }
-        setError(fallbackMessage)
+        setError(
+          code === 'LOGIN_BAD_CREDENTIALS'
+            ? t('auth.invalidCredentials')
+            : t('auth.loginFailed')
+        )
       } finally {
         setLoading(false)
         signInInProgressRef.current = false
@@ -141,8 +141,12 @@ const LoginPage = () => {
       try {
         await loginWithGoogle(idToken)
         navigate(nextPath, { replace: true })
-      } catch {
-        setError(t('auth.googleSignInError'))
+      } catch (e) {
+        setError(
+          e instanceof ApiError && e.code === 'GOOGLE_DISCONNECTED'
+            ? t('auth.googleDisconnectedError')
+            : t('auth.googleSignInError')
+        )
       } finally {
         setGoogleLoading(false)
         signInInProgressRef.current = false
@@ -165,7 +169,7 @@ const LoginPage = () => {
   }, [])
 
   return (
-    <AuthLayout>
+    <>
       <AuthHeading
         title={t('auth.welcomeBack')}
         subtitle={isCodeMode ? t('auth.codeLoginHint') : t('auth.tagline')}
@@ -214,6 +218,11 @@ const LoginPage = () => {
           )}
         </div>
 
+        {sessionExpired && !error && (
+          <p role="status" className="text-sm text-ink-secondary">
+            {t('auth.sessionExpired')}
+          </p>
+        )}
         <AuthError message={error} />
 
         <AuthSubmitButton variant="ready" isBusy={isSigningIn}>
@@ -250,7 +259,7 @@ const LoginPage = () => {
         linkLabel={t('auth.createOne')}
         to="/register"
       />
-    </AuthLayout>
+    </>
   )
 }
 

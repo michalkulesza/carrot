@@ -43,7 +43,7 @@ const ColorSwatchPicker = ({
   const tabStopIndex = selectedIndex === -1 ? 0 : selectedIndex
 
   const handleKeyDown = useCallback(
-    (event: KeyboardEvent<HTMLDivElement>) => {
+    (event: KeyboardEvent<HTMLButtonElement>) => {
       let nextIndex: number
       const count = PRESET_COLORS.length
 
@@ -55,7 +55,8 @@ const ColorSwatchPicker = ({
       else return
 
       event.preventDefault()
-      onChange(PRESET_COLORS[nextIndex])
+      const nextColor = PRESET_COLORS[nextIndex]
+      if (nextColor) onChange(nextColor)
       buttonRefs.current[nextIndex]?.focus()
     },
     [onChange, tabStopIndex]
@@ -65,7 +66,6 @@ const ColorSwatchPicker = ({
     <div
       role="radiogroup"
       aria-label={ariaLabel}
-      onKeyDown={handleKeyDown}
       className={`flex flex-wrap gap-2 ${className}`}
     >
       {PRESET_COLORS.map((color, index) => {
@@ -79,6 +79,7 @@ const ColorSwatchPicker = ({
             }}
             type="button"
             role="radio"
+            onKeyDown={handleKeyDown}
             aria-checked={selected}
             aria-label={t(`a11y.account.colors.${color.slice(1)}`)}
             tabIndex={index === tabStopIndex ? 0 : -1}

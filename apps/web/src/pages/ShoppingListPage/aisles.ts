@@ -1,4 +1,5 @@
 import type { ShoppingCategory } from '@carrot/shared/types'
+import { foldForSearch } from '@carrot/shared/utils/searchFold'
 import { AISLE_STAGES } from './aisleKeywords'
 
 export { parseItemText } from './itemQuantity'
@@ -26,15 +27,8 @@ export const AISLE_STYLES: Record<ShoppingCategory, AisleStyle> = {
 
 // Lowercase, strip accents and punctuation so "Äpfel", "Brühe" and
 // "jalapeño" match the accent-free keyword lists.
-export const normalizeItemText = (text: string): string =>
-  text
-    .toLowerCase()
-    .replace(/ł/g, 'l')
-    .replace(/ß/g, 'ss')
-    .replace(/œ/g, 'oe')
-    .replace(/æ/g, 'ae')
-    .normalize('NFD')
-    .replace(/[̀-ͯ]/g, '')
+const normalizeItemText = (text: string): string =>
+  foldForSearch(text)
     .replace(/[-_/,.;:()'’"]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()
@@ -80,7 +74,8 @@ export const guessCategory = (
   const language = locale.toLowerCase().split(/[-_]/)[0]
   const match = COMPILED_STAGES.find(
     ({ pattern, languagePatterns }) =>
-      pattern?.test(normalized) || languagePatterns[language]?.test(normalized)
+      pattern?.test(normalized) ||
+      languagePatterns[language ?? '']?.test(normalized)
   )
 
   return match ? match.category : 'other'

@@ -30,12 +30,13 @@ export const toSortedTimerViews = (timers: Iterable<TimerEntry>): TimerView[] =>
     return { timer, remaining, done: timer.status === 'done' || remaining === 0 }
   }).sort((a, b) => Number(b.done) - Number(a.done) || a.remaining - b.remaining)
 
-export const getTimerLabel = (timer: TimerEntry) => formatDurationLabel(timer.totalSeconds)
+export const getTimerLabel = (timer: TimerEntry, locale?: string) =>
+  formatDurationLabel(timer.totalSeconds, locale)
 
 export const getTimerProgress = (timer: TimerEntry, remaining: number) =>
   timer.totalSeconds > 0 ? remaining / timer.totalSeconds : 0
 
-export const getTimersSummary = (views: TimerView[], doneLabel: string) =>
+export const getTimersSummary = (views: TimerView[], doneLabel: string, locale?: string) =>
   views
-    .map((view) => `${getTimerLabel(view.timer)} ${view.done ? doneLabel : formatCountdown(view.remaining)}`)
+    .map((view) => `${getTimerLabel(view.timer, locale)} ${view.done ? doneLabel : formatCountdown(view.remaining)}`)
     .join(' · ')

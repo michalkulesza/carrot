@@ -11,6 +11,7 @@
     "invite": "Invite",
     "ok": "OK",
     "loading": "Loading…",
+    "serverUnreachable": "Can’t reach the server",
     "step": "Step",
     "pause": "Pause",
     "resume": "Resume",
@@ -34,6 +35,10 @@
     "changePhoto": "Change photo",
     "uploading": "Uploading…",
     "uploadFailed": "Couldn't upload the photo. Please try again.",
+    "requestTimedOut": "This is taking too long. Check your connection and try again.",
+    "photoWrongType": "Use a JPEG, PNG, WebP or HEIC image.",
+    "photoTooLarge": "The photo is too large (max 15 MB).",
+    "favouriteFailed": "Couldn't update the favourite. Please try again.",
     "invalidImageUrl": "Invalid URL. Please enter a valid https:// address.",
     "somethingWentWrong": "Something went wrong",
     "whoops": "Whoops",
@@ -44,7 +49,9 @@
     "showMore": "Show more",
     "showLess": "Show less",
     "or": "or",
-    "copy": "Copy"
+    "copy": "Copy",
+    "backToRecipes": "Back to recipes",
+    "stillConnecting": "Still trying to connect…"
   },
   "cookMode": {
     "start": "Cook mode",
@@ -81,6 +88,7 @@
     "editLockCheckFailedMessage": "Checking whether someone else is editing took too long. Try again.",
     "recipeChangedTitle": "Recipe was changed",
     "recipeChangedMessage": "Someone else changed this recipe while you were editing. Reload to see the latest version, or keep your draft.",
+    "noteConflict": "This recipe was changed by someone else, so your note wasn't saved. We've loaded the latest version — your text is kept, please try again.",
     "reload": "Reload",
     "unsavedChangesDiscardedTitle": "Unsaved changes discarded",
     "unsavedChangesDiscardedMessage": "The recipe was changed by someone else, so your unsaved edits could not be restored.",
@@ -177,12 +185,14 @@
     "screenAlwaysOnDisable": "Screen always-on: tap to disable",
     "keepScreenOnWhileReading": "Keep screen on while reading",
     "substituteApplied": "Substitute applied",
-    "contains": "Contains",
-    "originally": "Originally",
-    "replacedWith": "replaced with",
-    "dueTo": "due to",
+    "containsNames": "Contains {{allergens}}",
+    "allergenContains": "Contains <strong>{{allergens}}</strong>.",
+    "allergenSuggestion": "Contains <strong>{{allergens}}</strong>. Suggested substitute: <strong>{{substitute}}</strong>.",
+    "allergenReplaced": "Originally <strong>{{original}}</strong>, replaced with <strong>{{substitute}}</strong> due to {{allergens}}.",
+    "selectAllCount": "Select all {{count}}",
+    "kcalValue": "{{value}} kcal",
+    "gramsValue": "{{value}} g",
     "restoreOriginal": "Restore original",
-    "suggestedSubstitute": "Suggested substitute:",
     "replace": "Replace",
     "keepOriginal": "Keep original",
     "sortEditedNewest": "Edited: newest first",
@@ -332,7 +342,10 @@
     "empty": {
       "title": "Your recipe box is empty",
       "pasteLink": "Paste a link",
-      "writeRecipe": "Write a recipe"
+      "writeRecipe": "Write a recipe",
+      "sourceWeb": "Web",
+      "sourcePhoto": "Photo",
+      "sourceText": "Text"
     },
     "noMatch": {
       "title_one": "No recipes match this filter",
@@ -388,7 +401,9 @@
     },
     "moveToHouseholdMenu": "Move to household",
     "moveToHeading": "Move to",
-    "bulkMoveButton": "Move"
+    "bulkMoveButton": "Move",
+    "draftRestored": "Restored your unsaved changes.",
+    "draftDiscard": "Discard"
   },
   "quickActions": {
     "shoppingList": "Shopping list",
@@ -499,7 +514,6 @@
     "alreadyHaveAccount": "Already have an account?",
     "signupEmailSubtitle": "We'll send a verification code to this address.",
     "continue": "Continue",
-    "accountExistsError": "An account with this email already exists. Log in instead.",
     "accountExistsGoogleError": "An account with this email already exists via Google. Use \"Continue with Google\" to sign in.",
     "completeProfileTitle": "Set up your account",
     "completeProfileSubtitle": "Choose how you'd like to be known.",
@@ -530,6 +544,8 @@
     "rateLimitedHours": "Too many attempts. Try again in {{count}} h.",
     "notVerifiedError": "Please verify your email before signing in.",
     "loginFailed": "Login failed.",
+    "invalidCredentials": "Incorrect email or password.",
+    "genericError": "Something went wrong. Please try again.",
     "emailRequired": "Email is required",
     "emailInvalid": "Enter a valid email address",
     "passwordRequired": "Password is required",
@@ -624,7 +640,9 @@
         "summary": "3 dinners planned",
         "listReady": "list ready"
       }
-    }
+    },
+    "googleDisconnectedError": "Google sign-in is disconnected for this account. Sign in with an email code, then reconnect Google in Settings.",
+    "sessionExpired": "Your session expired — please sign in again."
   },
   "timers": {
     "timerDone_one": "Timer done",
@@ -693,6 +711,8 @@
     "importRecipes": "Import recipes",
     "importDesc": "Import recipes from a previously exported CSV file.",
     "chooseCSV": "Choose CSV…",
+    "csvInvalidType": "Please choose a .csv file.",
+    "csvTooLarge": "That file is too large (max {{max}} MB).",
     "importFailed": "Import failed",
     "importing": "Importing…",
     "importedRecipes_one": "Imported {{count}} recipe",
@@ -725,6 +745,7 @@
     "myRecipesEmpty": "You haven't added any recipes yet.",
     "admin": "Admin",
     "makeAdmin": "Make admin",
+    "stepDownAdmin": "Step down as admin",
     "inviteCode": "Invite code",
     "codeCopied": "Code copied",
     "regenerate": "Regenerate",
@@ -751,6 +772,13 @@
     "logOut": "Log out",
     "logOutConfirmTitle": "Are you sure you want to log out?",
     "loggingOut": "Logging out…",
+    "logoutFailed": "Couldn't sign out, try again",
+    "logOutEverywhere": "Log out of all devices",
+    "logOutEverywhereSub": "Ends your session on every phone and browser, including this one.",
+    "logOutEverywhereConfirmTitle": "Log out of all devices?",
+    "logOutEverywhereConfirmBody": "You'll be signed out everywhere and will need to sign in again.",
+    "logOutEverywhereConfirm": "Log out everywhere",
+    "logOutEverywhereFailed": "Couldn't sign out of all devices, try again",
     "deleteAccount": "Delete Account",
     "deleteAccountConfirmTitle": "Delete your account?",
     "deleteAccountConfirmMessage": "This permanently deletes your account and all your data — recipes, meal plans, and shopping lists. This can't be undone.",
@@ -914,6 +942,7 @@
     "today": "Today",
     "print": "Print",
     "exportXlsx": "Export as xlsx",
+    "exportFailed": "Could not export the meal plan",
     "noRecipesYet": "No recipes yet. Add some from the Recipes tab first.",
     "noRecipesMatch": "No recipes match your search.",
     "viewRecipe": "View recipe",
@@ -994,12 +1023,14 @@
       "showCount": "Show {{count}}",
       "addRecipe": "Add {{title}}",
       "noMatch": "No recipes match.",
+      "showMore": "Show more ({{count}})",
       "clearFilters": "Clear filters",
       "empty": "Plan a few meals and your stats show up here.",
       "loadError": "Couldn't load your stats.",
       "retry": "Retry"
     },
-    "sidePanel": "Week details"
+    "sidePanel": "Week details",
+    "loadFailed": "Couldn't load your meal plan."
   },
   "households": {
     "switchContext": "Switch household",
@@ -1033,6 +1064,8 @@
     "noMatchingTags": "No matching tags"
   },
   "addRecipe": {
+    "photoUnsupported": "Please choose a JPEG, PNG, WebP or HEIC photo.",
+    "photoTooLarge": "That photo is too large (max {{max}} MB).",
     "urlPlaceholder": "Instagram, TikTok, YouTube, or any recipe page URL",
     "importRecipe": "Import recipe",
     "title": "Add a recipe",
@@ -1305,6 +1338,20 @@
     "sprig_one": "sprig",
     "sprig_other": "sprigs",
     "handful": "handful",
+    "handful_one": "handful",
+    "handful_other": "handfuls",
+    "cup_one": "cup",
+    "cup_other": "cups",
+    "clove_one": "clove",
+    "clove_other": "cloves",
+    "slice_one": "slice",
+    "slice_other": "slices",
+    "can_one": "can",
+    "can_other": "cans",
+    "bunch_one": "bunch",
+    "bunch_other": "bunches",
+    "pinch_one": "pinch",
+    "pinch_other": "pinches",
     "qtyLabel": "qty",
     "unitLabel": "unit",
     "none": "None"
@@ -1334,6 +1381,7 @@
     "expires": "Available until {{date}}",
     "createError": "Could not create a public link.",
     "copyError": "Could not copy the link.",
+    "addError": "Couldn't add the recipe. Please try again.",
     "unavailable": "This recipe is unavailable.",
     "about": "About Carrot",
     "login": "Log in",
@@ -1344,7 +1392,14 @@
     "servings": "Servings",
     "premiumNutrition": "Full nutrition information is a Carrot Premium feature.",
     "source": "View source",
-    "marketing": "Save, organize, and cook recipes with Carrot."
+    "marketing": "Save, organize, and cook recipes with Carrot.",
+    "stop": "Stop sharing",
+    "stopTitle": "Stop sharing this recipe?",
+    "stopBody": "The public link will stop working immediately.",
+    "stopped": "Sharing stopped.",
+    "stopError": "Could not stop sharing. Please try again.",
+    "noLongerShared": "This recipe is no longer shared.",
+    "loadError": "Couldn't load this recipe. Check your connection and try again."
   },
   "invitations": {
     "title": "Invitation to join {{name}} household",
@@ -1609,6 +1664,7 @@
     "placeholder": "Search or describe a dish… “quick, no dairy”",
     "label": "Search recipes",
     "clear": "Clear search",
+    "showAll": "Show all ({{count}})",
     "matches": "Matches",
     "carrotAi": "Carrot AI",
     "ideasThatFit": "ideas that fit",
@@ -1769,7 +1825,8 @@
       "emailUnchanged": "That's already your email address.",
       "passwordUnchanged": "Choose a password different from your current one.",
       "lastSignInMethod": "Set a password first. Google is your only way to sign in.",
-      "showcaseProtected": "The demo account can't be changed."
+      "showcaseProtected": "The demo account can't be changed.",
+      "googleEmailMismatch": "That Google account uses a different email than this account."
     },
     "kitchen": {
       "categoriesSub": "Order and which aisles you use",
@@ -1788,6 +1845,12 @@
       "moreActions": "More actions for {{name}}",
       "memberActions": "Actions for {{name}}",
       "newCode": "New code",
+      "rotateTitle": "Generate a new invite code?",
+      "rotateBody": "The old code stops working immediately. Anyone who hasn't joined yet will need the new code.",
+      "removeMemberTitle": "Remove {{name}}?",
+      "removeMemberBody": "They will lose access to this household's recipes, meal plan and shopping list.",
+      "stepDownTitle": "Step down as admin?",
+      "stepDownBody": "You will become a regular member and lose admin rights. Another admin must restore them.",
       "nameAndColour": "Name and colour",
       "leaveRow": "Leave {{name}}"
     },
@@ -1832,7 +1895,9 @@
       "deleteSub": "Removes your recipes and leaves all households. Can't be undone.",
       "passwordChangedOn": "Last changed {{date}}",
       "passwordIsSet": "Password set",
-      "passwordNotSet": "Not set"
+      "passwordNotSet": "Not set",
+      "connectGoogle": "Connect Google",
+      "googleConnected": "Google connected"
     }
   },
   "webHome": {
@@ -1886,5 +1951,25 @@
     "dishMenu": {
       "moreFor": "More options for {{title}}"
     }
+  },
+  "errors": {
+    "emailTaken": "An account with this email already exists.",
+    "csvInvalid": "That file isn't a valid recipe CSV.",
+    "csvInvalidRow": "Row {{row}}: “{{column}}” must be a whole number.",
+    "csvTooManyRows": "That file has too many rows (max {{max}}).",
+    "googleDisconnected": "Your Google account was disconnected. Sign in again.",
+    "aiConsentRequired": "Turn on AI features in settings to use this.",
+    "notAuthenticated": "Please sign in again.",
+    "recipeNotFound": "This recipe couldn't be found.",
+    "recipeUnavailable": "This recipe isn't available.",
+    "householdNotFound": "This household couldn't be found.",
+    "invitationNotFound": "This invitation couldn't be found.",
+    "itemNotFound": "This item couldn't be found.",
+    "notAMember": "You're not a member of this household."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "We couldn't find the page you were looking for.",
+    "home": "Go to home"
   }
 }

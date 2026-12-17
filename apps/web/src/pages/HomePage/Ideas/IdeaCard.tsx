@@ -61,6 +61,7 @@ const IdeaCard = ({
       >
         <NetworkImage
           src={proxyUrl(recipe.thumbnail_url)}
+          size="thumb"
           alt=""
           className="size-13 shrink-0 rounded-thumb"
         />

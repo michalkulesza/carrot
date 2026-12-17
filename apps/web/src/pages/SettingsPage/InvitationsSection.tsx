@@ -1,10 +1,10 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button, toast } from '@heroui/react'
 import type { InvitationOut } from '@carrot/shared/types'
 import { acceptInvitation, declineInvitation } from '../../api/client'
-import { useAuth } from '../../context/AuthContext'
-import { useHousehold } from '../../context/HouseholdContext'
+import { useAuth } from '../../context/useAuth'
+import { useHousehold } from '../../context/useHousehold'
 
 interface InvitationRowProps {
   invitation: InvitationOut
@@ -68,8 +68,12 @@ const InvitationsSection = () => {
   const { invitations, refetchInvitations, refetchHouseholds } = useHousehold()
   const { refreshUser } = useAuth()
   const [busyIds, setBusyIds] = useState<ReadonlySet<string>>(new Set())
+  const inFlightRef = useRef<Set<string>>(new Set())
 
+  // Per-invitation guard: accept and decline of the same invitation never overlap.
   const markBusy = useCallback((id: string, busy: boolean) => {
+    if (busy) inFlightRef.current.add(id)
+    else inFlightRef.current.delete(id)
     setBusyIds((prev) => {
       const next = new Set(prev)
       if (busy) next.add(id)
@@ -81,6 +85,8 @@ const InvitationsSection = () => {
 
   const handleAccept = useCallback(
     async ({ id }: InvitationOut) => {
+      if (inFlightRef.current.has(id)) return
+
       markBusy(id, true)
 
       try {
@@ -102,6 +108,8 @@ const InvitationsSection = () => {
 
   const handleDecline = useCallback(
     async ({ id, household_name }: InvitationOut) => {
+      if (inFlightRef.current.has(id)) return
+
       markBusy(id, true)
 
       try {

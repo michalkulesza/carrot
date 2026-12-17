@@ -1,17 +1,18 @@
 from __future__ import annotations
 
 import secrets
+from typing import Annotated
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
-from google.auth.transport import requests as google_requests
-from google.oauth2 import id_token as google_id_token
 from pydantic import BaseModel
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from api.config import settings
 from api.database import get_async_session
+from api.google_nonce import COOKIE_NAME as NONCE_COOKIE_NAME
+from api.google_nonce import clear_nonce_cookie
+from api.google_verify import verify_google_identity
 from api.services.invitations import claim_email_invitations
 from api.users import (
     User,
@@ -23,9 +24,6 @@ from api.users import (
 
 router = APIRouter()
 
-_VALID_ISSUERS = {"accounts.google.com", "https://accounts.google.com"}
-
-
 class GoogleLoginRequest(BaseModel):
     id_token: str
 
@@ -33,35 +31,21 @@ class GoogleLoginRequest(BaseModel):
 @router.post("/google", status_code=200)
 async def google_login(
     body: GoogleLoginRequest,
+    request: Request,
     session: AsyncSession = Depends(get_async_session),
     user_manager: UserManager = Depends(get_user_manager),
+    nonce_cookie: Annotated[str | None, Cookie(alias=NONCE_COOKIE_NAME)] = None,
 ) -> JSONResponse:
-    try:
-        idinfo = google_id_token.verify_oauth2_token(body.id_token, google_requests.Request())
-    except ValueError:
-        raise HTTPException(status_code=400, detail="GOOGLE_TOKEN_INVALID")
-
-    valid_client_ids = {
-        client_id
-        for client_id in (
-            settings.google_ios_client_id,
-            settings.google_ios_dev_client_id,
-            settings.google_android_client_id,
-            settings.google_web_client_id,
-        )
-        if client_id
-    }
-    if not idinfo.get("aud") or idinfo["aud"] not in valid_client_ids:
-        raise HTTPException(status_code=400, detail="GOOGLE_TOKEN_INVALID")
-    if idinfo.get("iss") not in _VALID_ISSUERS:
-        raise HTTPException(status_code=400, detail="GOOGLE_TOKEN_INVALID")
-    if not idinfo.get("email_verified"):
-        raise HTTPException(status_code=400, detail="GOOGLE_TOKEN_INVALID")
+    idinfo, token_nonce = verify_google_identity(body.id_token, nonce_cookie)
 
     email = idinfo["email"].lower()
 
     existing_user = await session.execute(select(User).where(User.email == email))
     user = existing_user.scalar_one_or_none()
+
+    if user is not None and user.google_disconnected:
+        # The user explicitly unlinked Google: the verified email alone must not sign them back in.
+        raise HTTPException(status_code=403, detail="GOOGLE_DISCONNECTED")
 
     is_new_user = user is None
     if user is None:
@@ -77,4 +61,7 @@ async def google_login(
         await claim_email_invitations(session, user)
         await session.commit()
 
-    return await issue_auth_response(user, {"is_new_user": is_new_user})
+    response = await issue_auth_response(user, request, {"is_new_user": is_new_user})
+    if token_nonce:
+        clear_nonce_cookie(response)
+    return response

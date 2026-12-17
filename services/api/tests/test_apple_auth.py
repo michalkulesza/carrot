@@ -8,8 +8,8 @@ import jwt
 import pytest
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric import ec, rsa
-from fastapi import HTTPException
-from fastapi_users.authentication import JWTStrategy
+from fastapi import HTTPException, Request
+from api.users import VersionedJWTStrategy
 
 from api.config import settings
 from api.routes import apple_auth
@@ -89,7 +89,7 @@ def env(monkeypatch, private_key):
         lambda token: SimpleNamespace(key=private_key.public_key()),
     )
     monkeypatch.setattr(apple_auth, "claim_email_invitations", claim_email_invitations)
-    monkeypatch.setattr(JWTStrategy, "write_token", write_token)
+    monkeypatch.setattr(VersionedJWTStrategy, "write_token", write_token)
     return SimpleNamespace(users=users, session=FakeSession(users), manager=FakeUserManager(users), key=private_key)
 
 
@@ -121,7 +121,7 @@ def _existing_user(**overrides):
 
 async def _login(env, token, *, nonce=RAW_NONCE, **kwargs):
     body = AppleLoginRequest(identity_token=token, nonce=nonce, **kwargs)
-    return await apple_login(body, env.session, env.manager)
+    return await apple_login(body, Request({'type': 'http', 'headers': []}), env.session, env.manager)
 
 
 def _payload(response):

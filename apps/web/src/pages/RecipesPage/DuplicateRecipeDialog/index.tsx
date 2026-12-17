@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useTranslation } from 'react-i18next'
 import type { RecipeOut } from '@carrot/shared/types'
-import { useHousehold } from '../../../context/HouseholdContext'
+import { useHousehold } from '../../../context/useHousehold'
 import type { ContextMenuAnchor } from '../../../components/ContextMenu/types'
 import { anchoredStyle } from '../../../utils/anchoredPlacement'
 import { buildCopyTitle } from '../RecipeActions/helpers'
@@ -131,6 +131,8 @@ const DuplicateRecipeDialog = ({
   }
 
   return createPortal(
+    // The key handler only traps Tab inside the dialog.
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <div
       ref={panelRef}
       role="dialog"

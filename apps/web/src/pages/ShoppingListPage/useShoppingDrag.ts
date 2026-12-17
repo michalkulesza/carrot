@@ -2,7 +2,8 @@ import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   closestCenter,
   pointerWithin,
   useSensor,
@@ -27,12 +28,12 @@ import type { Aisle } from './shoppingTypes'
 import type { ShoppingBoard } from './useShoppingBoard'
 
 const DRAG_START_DISTANCE_PX = 5
+// Touch drags start on a long press so a swipe on a row still scrolls the list.
+const TOUCH_DRAG_DELAY_MS = 200
+const TOUCH_DRAG_TOLERANCE_PX = 8
 
 const isAisleDrop = (id: UniqueIdentifier) =>
   String(id).startsWith(AISLE_DROP_PREFIX)
-
-const nonEmpty = (orders: Record<string, string[]>) =>
-  Object.entries(orders).filter(([, ids]) => ids.length > 0)
 
 /**
  * Drag-to-reorder across aisle cards. While an item is dragged, `dragOrder` holds a live copy of the
@@ -43,8 +44,14 @@ export const useShoppingDrag = (board: ShoppingBoard, shownAisles: Aisle[]) => {
   const { incompleteItems, completedItems, categoryOrder, reorder } = board
   const { t } = useTranslation()
   const sensors = useSensors(
-    useSensor(PointerSensor, {
+    useSensor(MouseSensor, {
       activationConstraint: { distance: DRAG_START_DISTANCE_PX },
+    }),
+    useSensor(TouchSensor, {
+      activationConstraint: {
+        delay: TOUCH_DRAG_DELAY_MS,
+        tolerance: TOUCH_DRAG_TOLERANCE_PX,
+      },
     }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   )
@@ -87,7 +94,7 @@ export const useShoppingDrag = (board: ShoppingBoard, shownAisles: Aisle[]) => {
     if (isAisleDrop(id)) return String(id).slice(AISLE_DROP_PREFIX.length)
 
     return Object.keys(order).find((category) =>
-      order[category].includes(String(id))
+      order[category]?.includes(String(id))
     )
   }
 
@@ -113,7 +120,9 @@ export const useShoppingDrag = (board: ShoppingBoard, shownAisles: Aisle[]) => {
         ),
       })
 
-      return nearest.length > 0 ? [nearest[0]] : [cardHit]
+      const [nearestHit] = nearest
+
+      return nearestHit ? [nearestHit] : [cardHit]
     }
 
     return closestCenter(args).slice(0, 1)
@@ -144,7 +153,7 @@ export const useShoppingDrag = (board: ShoppingBoard, shownAisles: Aisle[]) => {
 
       return {
         ...current,
-        [from]: current[from].filter((id) => id !== String(active.id)),
+        [from]: (current[from] ?? []).filter((id) => id !== String(active.id)),
         [to]: [
           ...target.slice(0, insertAt),
           String(active.id),
@@ -174,22 +183,25 @@ export const useShoppingDrag = (board: ShoppingBoard, shownAisles: Aisle[]) => {
       overContainer === container &&
       !isAisleDrop(over.id)
     ) {
-      const list = order[container]
+      const list = order[container] ?? []
       const oldIndex = list.indexOf(String(active.id))
       const newIndex = list.indexOf(String(over.id))
       if (oldIndex !== -1 && newIndex !== -1)
         finalOrder[container] = arrayMove(list, oldIndex, newIndex)
     }
 
-    if (
-      JSON.stringify(nonEmpty(finalOrder)) ===
-      JSON.stringify(nonEmpty(groupIncompleteByAisle()))
+    // Send only the aisles whose order or membership changed, so two quick drags in different
+    // aisles don't overwrite each other with a stale copy of the whole board.
+    const initialOrder = groupIncompleteByAisle()
+    const changedAisles = Object.keys(finalOrder).filter(
+      (aisle) =>
+        (finalOrder[aisle] ?? []).join() !== (initialOrder[aisle] ?? []).join()
     )
-      return
+    if (changedAisles.length === 0) return
 
     const categoryOrders: ShoppingCategoryOrders = {}
-    for (const [aisle, ids] of Object.entries(finalOrder)) {
-      for (const id of ids) {
+    for (const aisle of changedAisles) {
+      for (const id of finalOrder[aisle] ?? []) {
         const item = itemsById.get(id)
         if (!item) continue
 
@@ -240,5 +252,3 @@ export const useShoppingDrag = (board: ShoppingBoard, shownAisles: Aisle[]) => {
     visibleAisles,
   }
 }
-
-export type ShoppingDrag = ReturnType<typeof useShoppingDrag>

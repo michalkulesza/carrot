@@ -11,6 +11,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from api.database import get_async_session
 from api.models import Recipe
 from api.routes.context import get_active_household_id
+from api.spreadsheet_safety import escape_cell
 from api.users import User, current_active_user
 from api.services.recipe_queries import _recipe_filter
 
@@ -38,12 +39,12 @@ async def export_recipes(
     writer.writerow(_CSV_FIELDS)
     for r in recipes:
         writer.writerow([
-            r.title,
+            escape_cell(r.title),
             r.servings if r.servings is not None else "",
             r.kcal_per_serving if r.kcal_per_serving is not None else "",
-            r.thumbnail_url or "",
-            r.creator_handle or "",
-            json.dumps(r.components),
+            escape_cell(r.thumbnail_url or ""),
+            escape_cell(r.creator_handle or ""),
+            escape_cell(json.dumps(r.components)),
         ])
 
     return StreamingResponse(

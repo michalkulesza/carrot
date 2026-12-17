@@ -1,8 +1,8 @@
 import type { ImportJob, MealPlanEntry, RecipeOut } from '@carrot/shared/types'
 import { addDays, startOfWeek, weekDays } from '../MealPlanPage/weekUtils'
 
-export const MAX_IDEAS = 4
-export const MAX_IMPORT_CARDS = 3
+const MAX_IDEAS = 4
+const MAX_IMPORT_CARDS = 3
 
 export type GreetingPeriod = 'morning' | 'afternoon' | 'evening'
 export type TonightKind = 'tonight' | 'tomorrow' | 'later'
@@ -37,7 +37,7 @@ export const homeWeek = (todayIso: string, weekStartDay: number) => {
 
 /** Short "Thu 10" label for a YYYY-MM-DD date. */
 export const formatDayShort = (iso: string, locale: string): string => {
-  const [year, month, day] = iso.split('-').map(Number)
+  const [year = NaN, month = NaN, day = NaN] = iso.split('-').map(Number)
   const date = new Date(year, month - 1, day)
   const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(
     date
@@ -106,7 +106,7 @@ export const isWeekShopped = (
   ) && pickShoppingHint(dates, entriesByDate, todayIso) === null
 
 /** FNV-1a: a small stable string hash used to shuffle ties the same way all day. */
-export const seededHash = (text: string): number => {
+const seededHash = (text: string): number => {
   let hash = 0x811c9dc5
   for (let index = 0; index < text.length; index += 1) {
     hash ^= text.charCodeAt(index)
@@ -229,7 +229,7 @@ export const planPath = (
 
 /** Full weekday name ("Sunday") for a YYYY-MM-DD date. */
 export const formatWeekdayLong = (iso: string, locale: string): string => {
-  const [year, month, day] = iso.split('-').map(Number)
+  const [year = NaN, month = NaN, day = NaN] = iso.split('-').map(Number)
 
   return new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(
     new Date(year, month - 1, day)

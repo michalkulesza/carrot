@@ -6,7 +6,12 @@ interface RecipeThumbProps {
 
 // Decorative: the card's title button already names the recipe.
 const RecipeThumb = ({ src }: RecipeThumbProps) => (
-  <NetworkImage src={src} alt="" className="w-16 h-16 rounded-lg shrink-0" />
+  <NetworkImage
+    src={src}
+    alt=""
+    size="thumb"
+    className="w-16 h-16 rounded-lg shrink-0"
+  />
 )
 
 export default RecipeThumb

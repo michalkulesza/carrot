@@ -21,6 +21,7 @@ from api.routes.events import router as events_router
 from api.routes.export import router as export_router
 from api.routes.apple_auth import router as apple_auth_router
 from api.routes.google_auth import router as google_auth_router
+from api.routes.google_nonce import router as google_nonce_router
 from api.routes.households import router as households_router
 from api.routes.images import router as images_router
 from api.routes.live_activity import router as live_activity_router
@@ -37,6 +38,7 @@ from api.routes.tags import router as tags_router
 from api.routes.users import router as users_router
 from api import showcase
 from api.auth_cookie import AuthCookieRenewalMiddleware
+from api.body_limit import BodySizeLimitMiddleware
 from api.login_limits import login_guard
 from api.showcase_limits import showcase_login_guard
 from api.users import (
@@ -114,7 +116,9 @@ async def lifespan(app: FastAPI):
         await conn.execute(text("ALTER TABLE recipes ADD COLUMN IF NOT EXISTS notes TEXT"))
         await conn.execute(text("ALTER TABLE recipes ADD COLUMN IF NOT EXISTS source_notes TEXT"))
         await conn.execute(text("ALTER TABLE recipes ADD COLUMN IF NOT EXISTS updated_at TIMESTAMP DEFAULT NOW()"))
-        await conn.execute(text("ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS language VARCHAR(10) NOT NULL DEFAULT 'en'"))
+        await conn.execute(text("ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS language VARCHAR(10)"))
+        await conn.execute(text("ALTER TABLE user_preferences ALTER COLUMN language DROP NOT NULL"))
+        await conn.execute(text("ALTER TABLE user_preferences ALTER COLUMN language DROP DEFAULT"))
         await conn.execute(text("ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS unit_system VARCHAR(20) NOT NULL DEFAULT 'metric'"))
         await conn.execute(text("ALTER TABLE household_invitations ADD COLUMN IF NOT EXISTS invited_email VARCHAR(320)"))
         await conn.execute(text("ALTER TABLE household_invitations ALTER COLUMN invited_user_id DROP NOT NULL"))
@@ -124,6 +128,8 @@ async def lifespan(app: FastAPI):
         await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS apple_refresh_token TEXT"))
         await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS has_password BOOLEAN NOT NULL DEFAULT FALSE"))
         await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS password_changed_at TIMESTAMP"))
+        await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS token_version INTEGER NOT NULL DEFAULT 0"))
+        await conn.execute(text("ALTER TABLE users ADD COLUMN IF NOT EXISTS google_disconnected BOOLEAN NOT NULL DEFAULT false"))
         await conn.execute(text("CREATE UNIQUE INDEX IF NOT EXISTS ix_users_apple_sub ON users (apple_sub)"))
         await conn.execute(text("ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS share_imports_to_personal BOOLEAN NOT NULL DEFAULT FALSE"))
         await conn.execute(text("ALTER TABLE user_preferences ADD COLUMN IF NOT EXISTS recipe_serving_overrides JSONB NOT NULL DEFAULT '{}'::jsonb"))
@@ -322,6 +328,8 @@ async def lifespan(app: FastAPI):
 app = FastAPI(title="Carrot API", lifespan=lifespan)
 init_sentry()
 
+# Added first = innermost, so a 413 still gets CORS headers.
+app.add_middleware(BodySizeLimitMiddleware)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.origins,
@@ -336,6 +344,7 @@ app.add_middleware(AuthCookieRenewalMiddleware)
 app.include_router(auth_verify_router, prefix="/api/auth", tags=["auth"])
 app.include_router(signup_router, prefix="/api/auth", tags=["auth"])
 app.include_router(google_auth_router, prefix="/api/auth", tags=["auth"])
+app.include_router(google_nonce_router, prefix="/api/auth", tags=["auth"])
 app.include_router(apple_auth_router, prefix="/api/auth", tags=["auth"])
 app.include_router(events_router, prefix="/api")
 app.include_router(export_router, prefix="/api")

@@ -1,3 +1,4 @@
+import { errorMessage } from '@carrot/shared/api/errorMessage'
 import { useCallback, useRef, useState } from 'react'
 import { Alert } from 'react-native'
 import { useTranslation } from 'react-i18next'
@@ -21,7 +22,7 @@ export const useMemberActions = (householdId: string) => {
       try {
         await action()
       } catch (e) {
-        Alert.alert(t('common.somethingWentWrong'), e instanceof Error ? e.message : t('settings.failedToSave'))
+        Alert.alert(t('common.somethingWentWrong'), errorMessage(e, t, 'settings.failedToSave'))
       } finally {
         busyRef.current = false
         setBusyUserId(null)
@@ -58,13 +59,17 @@ export const useMemberActions = (householdId: string) => {
           onPress: () => void runExclusive(member.user_id, () => promote.mutateAsync(member.user_id)),
         })
       }
-      items.push({
-        key: 'remove',
-        label: t('settings.removeFromHousehold'),
-        icon: menuIcons.removePerson,
-        destructive: true,
-        onPress: () => confirmRemove(member),
-      })
+      // Admins have equal standing: they can't be removed by another admin.
+      if (member.role !== 'admin') {
+        items.push({
+          key: 'remove',
+          label: t('settings.removeFromHousehold'),
+          icon: menuIcons.removePerson,
+          destructive: true,
+          onPress: () => confirmRemove(member),
+        })
+      }
+      if (items.length === 0) return
 
       openMenu({ anchor, ...ROW_MENU, title: member.nickname || member.email, items })
     },

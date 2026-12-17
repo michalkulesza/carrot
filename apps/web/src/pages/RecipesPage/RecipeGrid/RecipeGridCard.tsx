@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react'
+import { memo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Check, Clock, Star } from 'react-feather'
 import type { RecipeOut } from '@carrot/shared/types'
@@ -11,6 +11,10 @@ import type { ContextMenuEntry } from '../../../components/ContextMenu/types'
 import { STRETCHED_HIT_AREA } from '../../../components/RecipesTable/helpers'
 import { formatCookingTime } from '../../../utils/formatCookingTime'
 import { proxyUrl } from '../../../utils/imageUtils'
+import {
+  LONG_PRESS_TARGET_CLASS,
+  useLongPress,
+} from '../../../hooks/useLongPress'
 import {
   FAVOURITE_BUTTON_CLASS,
   MENU_WRAPPER_CLASS,
@@ -29,6 +33,7 @@ interface RecipeGridCardProps {
   onToggleSelected: (id: string) => void
 }
 
+const NO_MENU_ITEMS: ContextMenuEntry[] = []
 const IMAGE_CLASS = 'h-42.5 w-full'
 
 const RecipeGridCard = ({
@@ -42,8 +47,9 @@ const RecipeGridCard = ({
   onToggleSelected,
 }: RecipeGridCardProps) => {
   const { t } = useTranslation()
-  const { menu, toggleFromButton, openAtCursor, close } = useRowMenu()
-  const menuItems = useMemo(() => getMenuItems(recipe), [getMenuItems, recipe])
+  const { menu, toggleFromButton, openAtCursor, openAtPoint, close } =
+    useRowMenu()
+  const longPress = useLongPress(openAtPoint)
 
   const activate = useCallback(() => {
     if (isSelecting) onToggleSelected(recipe.id)
@@ -71,14 +77,20 @@ const RecipeGridCard = ({
 
   return (
     <div
-      className={getCardClass(isSelected || isActive)}
+      className={`${getCardClass(isSelected || isActive)} ${LONG_PRESS_TARGET_CLASS}`}
       data-recipe-id={recipe.id}
       data-menu-open={menu ? 'true' : undefined}
       onContextMenu={openAtCursor}
+      {...longPress}
     >
       <div className="relative">
         {imageUrl ? (
-          <NetworkImage src={imageUrl} alt="" className={IMAGE_CLASS} />
+          <NetworkImage
+            src={imageUrl}
+            size="card"
+            alt=""
+            className={IMAGE_CLASS}
+          />
         ) : (
           <div
             className={`${IMAGE_CLASS} flex items-center justify-center bg-control text-display text-ink-tertiary`}
@@ -117,7 +129,7 @@ const RecipeGridCard = ({
         </button>
 
         {recipe.total_time_minutes != null && (
-          <span className="absolute bottom-2.5 left-2.5 flex items-center gap-1 rounded-full bg-white/90 px-2.25 py-1 text-xs font-semibold tabular-nums text-[#3A332E]">
+          <span className="absolute bottom-2.5 left-2.5 flex items-center gap-1 rounded-full bg-surface-raised/90 px-2.25 py-1 text-xs font-semibold tabular-nums text-ink-body">
             <Clock size={12} aria-hidden="true" />
             {formatCookingTime(recipe.total_time_minutes, t)}
           </span>
@@ -126,7 +138,7 @@ const RecipeGridCard = ({
         <div className={MENU_WRAPPER_CLASS}>
           <RowMenu
             title={recipe.title}
-            items={menuItems}
+            items={menu ? getMenuItems(recipe) : NO_MENU_ITEMS}
             menu={menu}
             onToggle={toggleFromButton}
             onClose={close}
@@ -164,4 +176,4 @@ const RecipeGridCard = ({
   )
 }
 
-export default RecipeGridCard
+export default memo(RecipeGridCard)

@@ -37,7 +37,7 @@ export function substituteIngredient<T extends SubstitutionComponent>(
     const values = ingredients.map(
       (ingredient, i) => component[field]?.[i] ?? ingredient,
     );
-    originals[field] = values[index];
+    originals[field] = values[index] ?? display;
     values[index] = apply
       ? display
       : (flag.original_values?.[field] ?? display);
@@ -59,7 +59,7 @@ export function substituteIngredient<T extends SubstitutionComponent>(
             ...flag,
             substitute: apply ? display : flag.substitute,
             substitute_applied: apply,
-            original_display: apply ? ingredients[index] : null,
+            original_display: apply ? (ingredients[index] ?? null) : null,
             original_values: apply ? originals : null,
             original_conversions: apply ? originalConversions : null,
           }
@@ -80,7 +80,7 @@ export const applyIngredientReplace = (
   ii: number,
   substitute?: string,
 ): SaveComponent[] | null => {
-  const flag = components[ci].ingredient_flags?.[ii];
+  const flag = components[ci]?.ingredient_flags?.[ii];
   const replacement = substitute ?? flag?.substitute;
   if (!flag || !replacement || flag.substitute_applied) return null;
 
@@ -101,7 +101,7 @@ export const applyIngredientRestore = (
   ci: number,
   ii: number,
 ): SaveComponent[] | null => {
-  const flag = components[ci].ingredient_flags?.[ii];
+  const flag = components[ci]?.ingredient_flags?.[ii];
   if (!flag?.original_display) return null;
 
   return components.map((component, index) =>

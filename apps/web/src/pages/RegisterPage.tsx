@@ -1,9 +1,8 @@
 import { type FormEvent, useCallback, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { getRateLimitMessage } from '@carrot/shared/api/errors'
-import { useAuth } from '../context/AuthContext'
-import AuthLayout from '../components/Auth/AuthLayout'
+import { ApiError, getRateLimitMessage } from '@carrot/shared/api/errors'
+import { useAuth } from '../context/useAuth'
 import SignupProgress from '../components/Auth/SignupProgress'
 import AuthHeading from '../components/Auth/AuthHeading'
 import AuthTextField from '../components/Auth/AuthTextField'
@@ -13,7 +12,6 @@ import OrDivider from '../components/Auth/OrDivider'
 import GoogleSection from '../components/Auth/GoogleSection'
 import AuthSwitchPrompt from '../components/Auth/AuthSwitchPrompt'
 
-const ACCOUNT_EXISTS = 'ACCOUNT_EXISTS'
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 
 const RegisterPage = () => {
@@ -49,14 +47,7 @@ const RegisterPage = () => {
 
           return
         }
-        const fallbackMessage =
-          err instanceof Error ? err.message : t('auth.registrationError')
-        if (fallbackMessage === ACCOUNT_EXISTS) {
-          setEmailError(t('auth.accountExistsError'))
-
-          return
-        }
-        setError(fallbackMessage || t('auth.registrationError'))
+        setError(t('auth.registrationError'))
       } finally {
         setLoading(false)
         requestInProgressRef.current = false
@@ -76,8 +67,12 @@ const RegisterPage = () => {
       try {
         await loginWithGoogle(idToken)
         navigate('/', { replace: true })
-      } catch {
-        setError(t('auth.googleSignInError'))
+      } catch (e) {
+        setError(
+          e instanceof ApiError && e.code === 'GOOGLE_DISCONNECTED'
+            ? t('auth.googleDisconnectedError')
+            : t('auth.googleSignInError')
+        )
       } finally {
         setGoogleLoading(false)
         requestInProgressRef.current = false
@@ -102,7 +97,7 @@ const RegisterPage = () => {
     ) : null
 
   return (
-    <AuthLayout>
+    <>
       <SignupProgress step={1} />
 
       <AuthHeading
@@ -154,7 +149,7 @@ const RegisterPage = () => {
         linkLabel={t('auth.signIn')}
         to="/login"
       />
-    </AuthLayout>
+    </>
   )
 }
 

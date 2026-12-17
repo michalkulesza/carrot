@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from '@heroui/react'
 import type { RecipeOut } from '@carrot/shared/types'
@@ -13,9 +13,13 @@ export const useRecipeFavourite = (
   const [localFavourite, setLocalFavourite] = useState<boolean | null>(null)
   const pendingRef = useRef(false)
 
-  useEffect(() => {
+  // Drop the optimistic value once the recipe (or its favourite flag) changes underneath it.
+  const recipeKey = `${recipe?.id}:${recipe?.is_favourite}`
+  const [prevRecipeKey, setPrevRecipeKey] = useState(recipeKey)
+  if (recipeKey !== prevRecipeKey) {
+    setPrevRecipeKey(recipeKey)
     setLocalFavourite(null)
-  }, [recipe?.id, recipe?.is_favourite])
+  }
 
   const handleToggleFavourite = async () => {
     if (!recipe || pendingRef.current) return

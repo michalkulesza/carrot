@@ -8,11 +8,25 @@ const file = path.resolve(
   __dirname,
   '../../../packages/shared/src/taxonomy/sort.ts'
 )
-const module_ = { exports: {} }
-const source = ts.transpileModule(readFileSync(file, 'utf8'), {
-  compilerOptions: { module: ts.ModuleKind.CommonJS },
-}).outputText
-new Function('exports', 'module', source)(module_.exports, module_)
+// Minimal loader: transpiles the TypeScript module and any relative TypeScript imports it has.
+const loadTs = (file) => {
+  const module_ = { exports: {} }
+  const source = ts.transpileModule(readFileSync(file, 'utf8'), {
+    compilerOptions: { module: ts.ModuleKind.CommonJS },
+  }).outputText
+  const localRequire = (request) =>
+    request.startsWith('.')
+      ? loadTs(path.resolve(path.dirname(file), `${request}.ts`))
+      : require(request)
+  new Function('exports', 'module', 'require', source)(
+    module_.exports,
+    module_,
+    localRequire
+  )
+
+  return module_.exports
+}
+const module_ = { exports: loadTs(file) }
 const { sortRecipes, defaultDirection, isDefaultSort, analyticsSortName } =
   module_.exports
 

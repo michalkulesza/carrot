@@ -1,22 +1,8 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useEffect,
-  useMemo,
-  useRef,
-  useState,
-} from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
+import { SidebarFoldContext } from './useSidebarFold'
 
 const SIDEBAR_FOLD_DURATION_MS = 500
-
-interface SidebarFoldContextValue {
-  folded: boolean
-  setFolded: (folded: boolean) => void
-}
-
-const SidebarFoldContext = createContext<SidebarFoldContextValue | null>(null)
 
 export const SidebarFoldProvider = ({ children }: { children: ReactNode }) => {
   const [folded, setFoldedState] = useState(false)
@@ -45,13 +31,4 @@ export const SidebarFoldProvider = ({ children }: { children: ReactNode }) => {
       {children}
     </SidebarFoldContext.Provider>
   )
-}
-
-export const useSidebarFold = () => {
-  const context = useContext(SidebarFoldContext)
-  if (!context) {
-    throw new Error('useSidebarFold must be used within SidebarFoldProvider')
-  }
-
-  return context
 }

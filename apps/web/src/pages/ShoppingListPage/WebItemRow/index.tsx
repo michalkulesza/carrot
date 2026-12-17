@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { memo, useEffect, useRef, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useSortable } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
@@ -6,11 +6,12 @@ import type { PresenceUser, ShoppingListItem } from '@carrot/shared/types'
 import RowMenu from '../../../components/RecipesTable/RowMenu'
 import { useRowMenu } from '../../../components/RecipesTable/useRowMenu'
 import type { ContextMenuEntry } from '../../../components/ContextMenu/types'
+import { SHOPPING_ITEM_MAX_LENGTH } from '@carrot/shared/hooks/useShoppingList'
 import { AISLE_STYLES } from '../aisles'
 import type { ItemActions } from '../itemActions'
 import { FIELD_FOCUS_RING, FOCUS_RING } from '../../../utils/focusRing'
 import { GripIcon } from '../Icons'
-import { useItemDisplay } from '../ShoppingItemPreview'
+import { useItemDisplay } from '../useItemDisplay'
 
 interface WebItemRowProps {
   item: ShoppingListItem
@@ -47,6 +48,24 @@ const WebItemRow = ({
   const [draft, setDraft] = useState(item.text)
   const menuWrapRef = useRef<HTMLDivElement>(null)
   const refocusMenu = useRef(false)
+  // Escape cancels the edit; the input then unmounts and may still blur, which must not save it.
+  const cancelledRef = useRef(false)
+  const isEditingRef = useRef(false)
+  const onEditEndRef = useRef(actions.onEditEnd)
+  useEffect(() => {
+    isEditingRef.current = isEditing
+    onEditEndRef.current = actions.onEditEnd
+  })
+  // A row that unmounts mid-edit (deleted by someone else, list reshuffled) must release its edit lock.
+  useEffect(
+    () => () => {
+      if (!isEditingRef.current) return
+
+      cancelledRef.current = true
+      onEditEndRef.current()
+    },
+    []
+  )
   const {
     attributes,
     listeners,
@@ -80,12 +99,15 @@ const WebItemRow = ({
   const startEdit = () => {
     if (locked) return
 
+    cancelledRef.current = false
     setDraft(item.text)
     setIsEditing(true)
     actions.onEditStart(item)
   }
 
   const finishEdit = () => {
+    if (cancelledRef.current) return
+
     const trimmed = draft.trim()
     if (trimmed && trimmed !== item.text) actions.onRename(item, trimmed)
 
@@ -96,6 +118,7 @@ const WebItemRow = ({
   const handleDraftKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Enter') event.currentTarget.blur()
     if (event.key === 'Escape') {
+      cancelledRef.current = true
       setIsEditing(false)
       actions.onEditEnd()
     }
@@ -168,11 +191,13 @@ const WebItemRow = ({
 
   const canDrag = !done && !locked
 
-  // Only the pointer drag is wired to the row: keyboard Space/Enter must stay "toggle".
+  // Only the mouse and touch (long-press) drag is wired to the row: keyboard Space/Enter must stay "toggle".
   // The row is a checkbox, so none of dnd-kit's "sortable" button attributes go on it (they would
   // announce it as a draggable button). Dragging by keyboard lives on the grip button instead.
   const pointerListeners = Object.fromEntries(
-    Object.entries(listeners ?? {}).filter(([key]) => key === 'onPointerDown')
+    Object.entries(listeners ?? {}).filter(
+      ([key]) => key === 'onMouseDown' || key === 'onTouchStart'
+    )
   )
 
   const checkbox = (
@@ -220,6 +245,7 @@ const WebItemRow = ({
             type="text"
             autoFocus
             value={draft}
+            maxLength={SHOPPING_ITEM_MAX_LENGTH}
             aria-label={t('shoppingList.editAmountOrName')}
             onChange={(event) => setDraft(event.target.value)}
             onBlur={finishEdit}
@@ -239,7 +265,7 @@ const WebItemRow = ({
           disabled={locked}
           {...pointerListeners}
           onClick={() => actions.onToggle(item)}
-          className={`flex w-full touch-none items-center gap-3 rounded-xl px-2.5 py-2 text-left ${FOCUS_RING} ${canDrag ? 'pr-19' : 'pr-11'} ${
+          className={`flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left ${FOCUS_RING} ${canDrag ? 'pr-19' : 'pr-11'} ${
             locked ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
           }`}
         >
@@ -268,7 +294,7 @@ const WebItemRow = ({
       {!isEditing && (
         <div
           ref={menuWrapRef}
-          className={`absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center transition-opacity focus-within:opacity-100 group-hover:opacity-100 motion-reduce:transition-none ${
+          className={`absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center transition-opacity focus-within:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100 motion-reduce:transition-none ${
             menu ? 'opacity-100' : 'opacity-0'
           }`}
         >
@@ -279,7 +305,7 @@ const WebItemRow = ({
               {...attributes}
               {...listeners}
               aria-label={t('a11y.planning.reorderItem', { name })}
-              className={`flex h-7.5 w-7.5 cursor-grab items-center justify-center rounded-badge text-ink-secondary transition-colors hover:bg-control hover:text-ink active:cursor-grabbing motion-reduce:transition-none ${FOCUS_RING}`}
+              className={`flex h-7.5 w-7.5 cursor-grab touch-none items-center justify-center rounded-badge text-ink-secondary transition-colors hover:bg-control hover:text-ink active:cursor-grabbing motion-reduce:transition-none ${FOCUS_RING}`}
             >
               <GripIcon />
             </button>
@@ -297,4 +323,4 @@ const WebItemRow = ({
   )
 }
 
-export default WebItemRow
+export default memo(WebItemRow)

@@ -14,6 +14,7 @@ const DishThumb = ({ entry }: DishThumbProps) => {
       <RecipeThumb
         src={proxyUrl(entry.recipe.thumbnail_url)}
         alt=""
+        size="thumb"
         className="h-10 w-10 shrink-0 overflow-hidden rounded-[11px]"
       />
     )

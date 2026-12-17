@@ -11,6 +11,7 @@ from api.models import HouseholdMember, Recipe
 from api.routes.households.common import _detach_and_notify
 from api.routes.users.common import PURPOSE_ACCOUNT_DELETE, forbid_showcase, limit_account_code_verify, reauthenticate
 from api.services.orphan_cleanup import delete_orphan_recipes
+from api.stream_guard import kick_user
 from api.users import User, UserManager, current_active_user, get_user_manager
 
 router = APIRouter()
@@ -68,6 +69,7 @@ async def delete_me(
 
     try:
         await user_manager.delete(user)
+        kick_user(user.id)
         # author_id is ON DELETE SET NULL, so household recipes survive for other members; only
         # sweep the ones that are now author-less with no household link (and their thumbnails).
         await delete_orphan_recipes(session, authored_recipe_ids)

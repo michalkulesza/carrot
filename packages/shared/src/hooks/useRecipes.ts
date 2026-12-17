@@ -169,7 +169,7 @@ export const useRecipes = (enabled = true, staleTime?: number) => {
   const remove = useMutation({
     mutationFn: api.deleteRecipe,
     onSuccess: (_, id) => {
-      qc.setQueryData<RecipeOut[]>(['recipes'], (old) => old?.filter((r) => r.id !== id) ?? [])
+      qc.setQueryData<RecipeOut[]>(['recipes'], (old) => old?.filter((r) => r.id !== id))
       return invalidateRecipesAndHouseholds()
     },
   })
@@ -178,7 +178,7 @@ export const useRecipes = (enabled = true, staleTime?: number) => {
     mutationFn: (recipeIds: string[]) => api.deleteRecipes(recipeIds),
     onSuccess: (_, ids) => {
       const removed = new Set(ids)
-      qc.setQueryData<RecipeOut[]>(['recipes'], (old) => old?.filter((r) => !removed.has(r.id)) ?? [])
+      qc.setQueryData<RecipeOut[]>(['recipes'], (old) => old?.filter((r) => !removed.has(r.id)))
       return invalidateRecipesAndHouseholds()
     },
   })
@@ -216,16 +216,12 @@ export const useRecipes = (enabled = true, staleTime?: number) => {
     onError: (_error, id, context) => {
       if (context?.previous !== undefined) setCachedFavourite(qc, id, context.previous)
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: ['recipes'] }),
-  })
-
-  const dismissIssue = useMutation({
-    mutationFn: ({ id, issueCode }: { id: string; issueCode: string }) =>
-      api.dismissRecipeIssue(id, issueCode),
-    onSuccess: (updated) => {
-      qc.setQueryData<RecipeOut[]>(['recipes'], (old) => old?.map((recipe) => recipe.id === updated.id ? updated : recipe) ?? [])
-      void qc.invalidateQueries({ queryKey: ['recipes'] })
-    },
+    // Favourites don't affect stats/search/mine; refresh just the list and this recipe's detail.
+    onSettled: (_data, _error, id) =>
+      Promise.all([
+        qc.invalidateQueries({ queryKey: ['recipes'], exact: true }),
+        qc.invalidateQueries(recipeDetailFilter(id)),
+      ]),
   })
 
   const importCsv = useMutation({
@@ -277,7 +273,6 @@ export const useRecipes = (enabled = true, staleTime?: number) => {
     removeMany,
     duplicate,
     toggleFavourite,
-    dismissIssue,
     importCsv,
     setHouseholds,
     removeFromHousehold,
@@ -292,8 +287,9 @@ export const useDismissRecipeIssue = () => {
   return useMutation({
     mutationFn: ({ id, issueCode }: { id: string; issueCode: string }) => api.dismissRecipeIssue(id, issueCode),
     onSuccess: (updated) => {
-      qc.setQueryData<RecipeOut[]>(['recipes'], (old) => old?.map((recipe) => recipe.id === updated.id ? updated : recipe) ?? [])
-      void qc.invalidateQueries({ queryKey: ['recipes'] })
+      qc.setQueryData<RecipeOut[]>(['recipes'], (old) => old?.map((recipe) => recipe.id === updated.id ? updated : recipe))
+      void qc.invalidateQueries({ queryKey: ['recipes'], exact: true })
+      void qc.invalidateQueries(recipeDetailFilter(updated.id))
     },
   })
 }

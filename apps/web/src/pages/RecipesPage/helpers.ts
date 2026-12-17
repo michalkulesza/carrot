@@ -25,12 +25,15 @@ export const applyFavouriteOverrides = (
   recipes: RecipeOut[],
   favouriteOverrides: Map<string, boolean>
 ): RecipeOut[] =>
-  recipes.map((r) => ({
-    ...r,
-    is_favourite: favouriteOverrides.has(r.id)
-      ? favouriteOverrides.get(r.id)!
-      : r.is_favourite,
-  }))
+  favouriteOverrides.size === 0
+    ? recipes
+    : recipes.map((r) => {
+        const override = favouriteOverrides.get(r.id)
+
+        return override === undefined || override === r.is_favourite
+          ? r
+          : { ...r, is_favourite: override }
+      })
 
 export const filterRecipes = (
   recipes: RecipeOut[],
@@ -46,7 +49,7 @@ export interface FilterEntry {
   value: string
 }
 
-export const toFilterEntry = (filter: ActiveFilter): FilterEntry => {
+const toFilterEntry = (filter: ActiveFilter): FilterEntry => {
   if (filter.kind === 'favourite')
     return { group: FAVOURITE_GROUP, value: FAVOURITE_GROUP }
   if (filter.kind === 'chip') return { group: filter.group, value: filter.slug }
@@ -87,7 +90,7 @@ const USER_ACTION_FAILURE_CODES = new Set([
 export const isDuplicateImportFailure = (job: ImportJob): boolean =>
   job.status === 'failed' && job.failure_code === 'duplicate_recipe'
 
-export const importJobRequiresUserAction = (job: ImportJob): boolean =>
+const importJobRequiresUserAction = (job: ImportJob): boolean =>
   job.status === 'failed' &&
   USER_ACTION_FAILURE_CODES.has(job.failure_code ?? '')
 

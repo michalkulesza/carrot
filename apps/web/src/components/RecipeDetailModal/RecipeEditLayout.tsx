@@ -259,7 +259,7 @@ const RecipeEditLayout = ({
       <div className="grid h-full min-h-0 grid-cols-[var(--container-narrow)_minmax(0,1fr)] bg-surface-raised text-ink">
         <aside
           ref={railRef}
-          className="flex min-h-0 flex-col gap-4.5 overflow-auto border-r border-line bg-surface-raised px-5.5 pb-6 pt-3 [scrollbar-width:thin]"
+          className="flex min-h-0 flex-col gap-4.5 overflow-auto overscroll-contain border-r border-line bg-surface-raised px-5.5 pb-6 pt-3 [scrollbar-width:thin]"
         >
           <RecipeRailBar
             title={draft.title}
@@ -306,7 +306,7 @@ const RecipeEditLayout = ({
               {busy ? t('common.saving') : t('common.save')}
             </button>
           </header>
-          <div className="flex flex-1 flex-col gap-6 overflow-auto px-7 pb-8 pt-5">
+          <div className="flex flex-1 flex-col gap-6 overflow-auto overscroll-contain px-7 pb-8 pt-5">
             {errorBanner}
             {ingredients}
             {steps}
@@ -344,7 +344,7 @@ const RecipeEditLayout = ({
           {busy ? t('common.saving') : t('common.save')}
         </button>
       </header>
-      <div className="flex flex-1 flex-col gap-5 overflow-auto px-4.5 pb-10 pt-3.5 [scrollbar-width:none]">
+      <div className="flex flex-1 flex-col gap-5 overflow-auto overscroll-contain px-4.5 pb-10 pt-3.5 [scrollbar-width:none]">
         {errorBanner}
         {identity}
         {spec}

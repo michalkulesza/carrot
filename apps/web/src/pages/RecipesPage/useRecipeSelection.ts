@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import { pruneSelection, toggleId } from './selectionHelpers'
 
 export interface RecipeSelection {
@@ -24,10 +24,13 @@ export const useRecipeSelection = (
   const [isSelecting, setIsSelecting] = useState(false)
   const [selected, setSelected] = useState<ReadonlySet<string>>(EMPTY_IDS)
 
-  useEffect(() => {
-    if (!availableIds) return
-    setSelected((current) => pruneSelection(current, availableIds))
-  }, [availableIds])
+  // Drop selections that are no longer displayed whenever the visible ids change.
+  const [prevAvailableIds, setPrevAvailableIds] = useState(availableIds)
+  if (availableIds !== prevAvailableIds) {
+    setPrevAvailableIds(availableIds)
+    if (availableIds)
+      setSelected((current) => pruneSelection(current, availableIds))
+  }
 
   const toggle = useCallback(
     (id: string) => setSelected((current) => toggleId(current, id)),

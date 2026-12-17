@@ -1,7 +1,9 @@
+import { errorMessage } from '@carrot/shared/api/errorMessage'
 import { useCallback, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { exportRecipes, importRecipes } from '../../api/client'
+import { MAX_CSV_BYTES, validateCsvFile } from '../../utils/uploadValidation'
 
 /** CSV export and import with their busy, result and error state. */
 export const useDataTransfer = (onImported: () => void) => {
@@ -21,8 +23,8 @@ export const useDataTransfer = (onImported: () => void) => {
     setError(null)
     try {
       await exportRecipes()
-    } catch (e) {
-      setError(e instanceof Error ? e.message : t('settings.exportFailed'))
+    } catch (err) {
+      setError(errorMessage(err, t, 'settings.exportFailed'))
     } finally {
       busyRef.current = false
       setExporting(false)
@@ -38,6 +40,19 @@ export const useDataTransfer = (onImported: () => void) => {
       const file = e.target.files?.[0]
       if (!file || busyRef.current) return
 
+      const rejection = validateCsvFile(file)
+      if (rejection) {
+        setImportResult(null)
+        setError(
+          rejection === 'type'
+            ? t('settings.csvInvalidType')
+            : t('settings.csvTooLarge', { max: MAX_CSV_BYTES / (1024 * 1024) })
+        )
+        e.target.value = ''
+
+        return
+      }
+
       busyRef.current = true
       setImporting(true)
       setImportResult(null)
@@ -47,9 +62,7 @@ export const useDataTransfer = (onImported: () => void) => {
         setImportResult(t('settings.importedRecipes', { count: imported }))
         onImported()
       } catch (err) {
-        setError(
-          err instanceof Error ? err.message : t('settings.importFailed')
-        )
+        setError(errorMessage(err, t, 'settings.importFailed'))
       } finally {
         busyRef.current = false
         setImporting(false)

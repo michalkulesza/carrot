@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { RecipeOut } from '@carrot/shared/types'
 import RegionErrorBoundary from '../../components/RegionErrorBoundary'
+import RegionErrorFallback from '../../components/RegionErrorFallback'
 import type { ImportActions } from '../../components/Sidebar/ActivityCards/ImportsCard'
 import EmptyLibraryCard from './EmptyLibraryCard'
 import HomeHeader from './HomeHeader'
@@ -15,10 +16,18 @@ import { useHomeWeek } from './useHomeWeek'
 interface HomePageProps {
   recipes: RecipeOut[]
   recipesLoading: boolean
+  recipesError: boolean
+  onRetryRecipes: () => void
   imports: ImportActions
 }
 
-const HomePage = ({ recipes, recipesLoading, imports }: HomePageProps) => {
+const HomePage = ({
+  recipes,
+  recipesLoading,
+  recipesError,
+  onRetryRecipes,
+  imports,
+}: HomePageProps) => {
   const { i18n } = useTranslation()
   const week = useHomeWeek()
   const hasNoRecipes = !recipesLoading && recipes.length === 0
@@ -46,7 +55,9 @@ const HomePage = ({ recipes, recipesLoading, imports }: HomePageProps) => {
         </div>
       </div>
       <RegionErrorBoundary region="home">
-        {hasNoRecipes ? (
+        {recipesError ? (
+          <RegionErrorFallback onRetry={onRetryRecipes} />
+        ) : hasNoRecipes ? (
           <EmptyLibraryCard />
         ) : (
           <IdeasSection

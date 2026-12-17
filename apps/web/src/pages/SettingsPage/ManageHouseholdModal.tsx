@@ -11,9 +11,11 @@ import {
 import { Copy, RefreshCw } from 'react-feather'
 import type { HouseholdOut } from '@carrot/shared/types'
 import Modal from '../../components/AnimatedModal'
+import ConfirmDialog from '../../components/ConfirmDialog'
 import ModalTitle from '../../components/ModalTitle'
 import { FIELD_FOCUS_RING } from '../../utils/focusRing'
 import ColorSwatchPicker from './ColorSwatchPicker'
+import LeaveHouseholdModal from './desktop/LeaveHouseholdModal'
 import ManageHouseholdMembersList from './ManageHouseholdMembersList'
 import { useManageHousehold } from './useManageHousehold'
 
@@ -46,28 +48,63 @@ const ManageHouseholdModal = ({
     inviting,
     saving,
     rotating,
-    leaving,
     confirmLeave,
     setConfirmLeave,
+    confirmRotate,
+    setConfirmRotate,
+    memberToRemove,
+    setMemberToRemove,
     busyUserId,
     error,
     inviteError,
-    leaveButtonRef,
-    cancelLeaveRef,
     handleSave,
     handleInvite,
     handleCopyCode,
     handleRotateCode,
-    handleRemoveMember,
+    handleRequestRemoveMember,
+    handleConfirmRemoveMember,
     handlePromoteMember,
-    handleLeave,
+    confirmStepDown,
+    setConfirmStepDown,
+    handleConfirmStepDown,
+    handleLeft,
   } = useManageHousehold({ household, isOpen, onClose, onChanged })
+  const busy = saving || inviting || rotating || busyUserId !== null
   const handleOpenChange = useCallback(
     (open: boolean) => {
-      if (!open) onClose()
+      if (!open && !busy) onClose()
     },
-    [onClose]
+    [busy, onClose]
   )
+  const handleLeaveOpen = useCallback(
+    () => setConfirmLeave(true),
+    [setConfirmLeave]
+  )
+  const handleLeaveClose = useCallback(
+    () => setConfirmLeave(false),
+    [setConfirmLeave]
+  )
+  const handleRotateOpen = useCallback(
+    () => setConfirmRotate(true),
+    [setConfirmRotate]
+  )
+  const handleRotateClose = useCallback(
+    () => setConfirmRotate(false),
+    [setConfirmRotate]
+  )
+  const handleRemoveClose = useCallback(
+    () => setMemberToRemove(null),
+    [setMemberToRemove]
+  )
+  const handleRequestStepDown = useCallback(
+    () => setConfirmStepDown(true),
+    [setConfirmStepDown]
+  )
+  const handleStepDownClose = useCallback(
+    () => setConfirmStepDown(false),
+    [setConfirmStepDown]
+  )
+  const removeName = memberToRemove?.nickname || memberToRemove?.email
 
   return (
     <Modal isOpen={isOpen} onOpenChange={handleOpenChange}>
@@ -135,7 +172,7 @@ const ManageHouseholdModal = ({
                     size="sm"
                     variant="secondary"
                     isPending={rotating}
-                    onPress={handleRotateCode}
+                    onPress={handleRotateOpen}
                     aria-label={t('settingsPage.household.newCode')}
                   >
                     <RefreshCw size={14} aria-hidden="true" />
@@ -154,8 +191,9 @@ const ManageHouseholdModal = ({
                 isAdmin={isAdmin}
                 currentUserId={currentUserId}
                 busyUserId={busyUserId}
-                onRemove={handleRemoveMember}
+                onRemove={handleRequestRemoveMember}
                 onPromote={handlePromoteMember}
+                onStepDown={handleRequestStepDown}
               />
             </div>
 
@@ -206,47 +244,52 @@ const ManageHouseholdModal = ({
             )}
 
             <div className="border-t border-line pt-3">
-              {!confirmLeave ? (
-                <Button
-                  ref={leaveButtonRef}
-                  size="sm"
-                  variant="danger-soft"
-                  onPress={() => setConfirmLeave(true)}
-                >
-                  {t('settings.leaveHousehold')}
-                </Button>
-              ) : (
-                <div className="flex items-center gap-2">
-                  <span className="text-sm text-danger-ink font-medium">
-                    {t('settings.areYouSure')}
-                  </span>
-                  <Button
-                    size="sm"
-                    variant="danger"
-                    isPending={leaving}
-                    onPress={handleLeave}
-                  >
-                    {t('settings.leaveHousehold')}
-                  </Button>
-                  <Button
-                    ref={cancelLeaveRef}
-                    size="sm"
-                    variant="tertiary"
-                    onPress={() => setConfirmLeave(false)}
-                  >
-                    {t('common.cancel')}
-                  </Button>
-                </div>
-              )}
+              <Button size="sm" variant="danger-soft" onPress={handleLeaveOpen}>
+                {t('settings.leaveHousehold')}
+              </Button>
             </div>
           </ModalBody>
           <ModalFooter>
-            <Button variant="tertiary" onPress={onClose}>
+            <Button variant="tertiary" onPress={onClose} isDisabled={busy}>
               {t('common.close')}
             </Button>
           </ModalFooter>
         </ModalDialog>
       </ModalContainer>
+      <LeaveHouseholdModal
+        household={confirmLeave ? household : null}
+        onClose={handleLeaveClose}
+        onLeft={handleLeft}
+      />
+      <ConfirmDialog
+        isOpen={confirmRotate}
+        title={t('settingsPage.household.rotateTitle')}
+        body={t('settingsPage.household.rotateBody')}
+        confirmLabel={t('settingsPage.household.newCode')}
+        busy={rotating}
+        onConfirm={handleRotateCode}
+        onClose={handleRotateClose}
+      />
+      <ConfirmDialog
+        isOpen={confirmStepDown}
+        title={t('settingsPage.household.stepDownTitle')}
+        body={t('settingsPage.household.stepDownBody')}
+        confirmLabel={t('settings.stepDownAdmin')}
+        busy={busyUserId !== null}
+        onConfirm={handleConfirmStepDown}
+        onClose={handleStepDownClose}
+      />
+      <ConfirmDialog
+        isOpen={memberToRemove !== null}
+        title={t('settingsPage.household.removeMemberTitle', {
+          name: removeName,
+        })}
+        body={t('settingsPage.household.removeMemberBody')}
+        confirmLabel={t('common.remove')}
+        busy={busyUserId !== null}
+        onConfirm={handleConfirmRemoveMember}
+        onClose={handleRemoveClose}
+      />
     </Modal>
   )
 }

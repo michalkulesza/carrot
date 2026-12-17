@@ -1,4 +1,5 @@
-import { useEffect, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
+import { ActiveCardContext } from './ActiveCardContext'
 import { REDUCED_MOTION_QUERY, useMediaQuery } from './useMediaQuery'
 
 /**
@@ -11,10 +12,11 @@ export const useCycle = (
   staticIndex = 0
 ): number => {
   const prefersReducedMotion = useMediaQuery(REDUCED_MOTION_QUERY)
+  const isActive = useContext(ActiveCardContext)
   const [index, setIndex] = useState(0)
 
   useEffect(() => {
-    if (prefersReducedMotion) return
+    if (prefersReducedMotion || !isActive) return
 
     const intervalId = window.setInterval(
       () => setIndex((current) => (current + 1) % length),
@@ -22,7 +24,7 @@ export const useCycle = (
     )
 
     return () => window.clearInterval(intervalId)
-  }, [length, periodMs, prefersReducedMotion])
+  }, [length, periodMs, prefersReducedMotion, isActive])
 
   return prefersReducedMotion ? staticIndex : index
 }

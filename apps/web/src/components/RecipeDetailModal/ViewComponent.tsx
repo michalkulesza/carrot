@@ -7,7 +7,7 @@ import {
   hasIngredientConversions,
   resolveUnitMode,
 } from '@carrot/shared/utils/unitConversions'
-import { getIngredientQuantityCount } from '@carrot/shared/utils/ingredientUtils'
+import { translateUnit } from '@carrot/shared/utils/translateUnit'
 import {
   INTERNAL_COMPONENT_NAMES,
   TEXT_SIZE_CLASSES,
@@ -83,16 +83,9 @@ const ViewComponent = ({
   showGroupHeader = true,
 }: ViewComponentProps) => {
   const { t } = useTranslation()
-  const translateUnit = (unit: string, qty: string) =>
-    t(`units.${unit}`, {
-      count:
-        ['cl', 'piece', 'sprig', 'leaf', 'sheet'].includes(unit) && qty
-          ? getIngredientQuantityCount(qty)
-          : 1,
-      defaultValue: unit,
-    })
+  const unitLabel = (unit: string, qty: string) => translateUnit(t, unit, qty)
   const formatIngredient = (ingredient: string) =>
-    displayIngredientWithLocalizedUnit(ingredient, translateUnit)
+    displayIngredientWithLocalizedUnit(ingredient, unitLabel)
   const [ingredientsExpanded, setIngredientsExpanded] = useState(true)
   const displayName = INTERNAL_COMPONENT_NAMES.has(comp.name) ? '' : comp.name
   const mode = resolveUnitMode(unitSystem, showOriginal)
@@ -165,7 +158,7 @@ const ViewComponent = ({
             {ingredients.map((ing, i) => {
               const key = `${componentIndex}-${i}`
               const conversion = getConversionAt(comp, unitSystem, i)
-              const parts = formatIngredientParts(ing, translateUnit)
+              const parts = formatIngredientParts(ing, unitLabel)
               const added = sessionAdded?.has(`${componentIndex}-${i}`) ?? false
               const checked = checkedIngredients.has(key)
               const addButtonLabel = added

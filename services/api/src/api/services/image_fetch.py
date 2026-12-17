@@ -5,6 +5,7 @@ from urllib.parse import urljoin
 import httpx
 from PIL import Image
 
+from api.services.safe_http import safe_async_client
 from api.config import settings
 from api.services.extraction_v2.sources import is_safe_public_destination
 
@@ -70,7 +71,7 @@ async def _read_capped(response: httpx.Response) -> bytes:
 async def _get(url: str, proxy: str) -> httpx.Response:
     """GET following redirects by hand (every hop checked against private/internal destinations), body size-capped."""
     current = url
-    async with httpx.AsyncClient(follow_redirects=False, timeout=15, proxy=proxy or None) as client:
+    async with safe_async_client(proxy or None, follow_redirects=False, timeout=15) as client:
         for _ in range(MAX_REDIRECTS + 1):
             if not await is_safe_public_destination(current):
                 raise UnsafeImageUrl("URL does not resolve to a public destination")
@@ -104,7 +105,7 @@ async def fetch_image(url: str) -> httpx.Response:
 async def _head(url: str, proxy: str) -> httpx.Response:
     """HEAD following redirects by hand so every hop is checked against private/internal destinations."""
     current = url
-    async with httpx.AsyncClient(timeout=10, follow_redirects=False, proxy=proxy or None) as client:
+    async with safe_async_client(proxy or None, timeout=10, follow_redirects=False) as client:
         for _ in range(MAX_REDIRECTS + 1):
             if not await is_safe_public_destination(current):
                 raise UnsafeImageUrl("URL does not resolve to a public destination")

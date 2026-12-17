@@ -1,5 +1,10 @@
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { toast } from '@heroui/react'
+import {
+  MAX_PHOTO_INPUT_BYTES,
+  validatePhotoFile,
+} from '../../utils/uploadValidation'
 import { CloseIcon, CameraIcon, UploadIcon } from './Icons'
 import { ABOVE_HIT_AREA, STRETCHED_HIT_AREA } from '../RecipesTable/helpers'
 
@@ -50,7 +55,22 @@ const ImportPhotoPanel = ({
 
   const handleFiles = (files: FileList | null) => {
     const file = files?.[0]
-    if (file) onPhotoChange(file)
+    if (!file) return
+
+    const rejection = validatePhotoFile(file)
+    if (rejection) {
+      toast.danger(
+        rejection === 'type'
+          ? t('addRecipe.photoUnsupported')
+          : t('addRecipe.photoTooLarge', {
+              max: MAX_PHOTO_INPUT_BYTES / (1024 * 1024),
+            }),
+        { timeout: 4000 }
+      )
+
+      return
+    }
+    onPhotoChange(file)
   }
 
   return (
@@ -93,7 +113,7 @@ const ImportPhotoPanel = ({
             type="button"
             onClick={() => onPhotoChange(null)}
             aria-label={t('addRecipe.removePhoto')}
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-[rgba(31,29,43,0.7)] text-white cursor-pointer transition-colors motion-reduce:transition-none hover:bg-[rgba(31,29,43,0.9)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-source-image-solid"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-photo-chip text-white cursor-pointer transition-colors motion-reduce:transition-none hover:bg-photo-chip-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-source-image-solid"
           >
             <CloseIcon size={12} strokeWidth={3} />
           </button>

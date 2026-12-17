@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react'
+import { memo, useCallback, useMemo } from 'react'
 import { Star } from 'react-feather'
 import { useTranslation } from 'react-i18next'
 import {
@@ -11,6 +11,7 @@ import type { RecipeOut } from '@carrot/shared/types'
 import { proxyUrl } from '../../utils/imageUtils'
 import { FOCUS_RING } from '../../utils/focusRing'
 import RecipeThumb from './RecipeThumb'
+import { LONG_PRESS_TARGET_CLASS, useLongPress } from '../../hooks/useLongPress'
 import RowMenu from '../../components/RecipesTable/RowMenu'
 import {
   ABOVE_HIT_AREA,
@@ -22,11 +23,11 @@ import { useRowMenu } from '../../components/RecipesTable/useRowMenu'
 
 interface RecipeCardProps {
   recipe: RecipeOut
-  onView: () => void
-  onEdit: () => void
-  onDelete: () => void
+  onView: (recipe: RecipeOut) => void
+  onEdit: (recipe: RecipeOut) => void
+  onDelete: (recipe: RecipeOut) => void
   onToggleTag: (group: TaxonomyGroup, slug: string) => void
-  onToggleFavourite: () => void
+  onToggleFavourite: (recipe: RecipeOut) => void
 }
 
 const RecipeCard = ({
@@ -39,10 +40,25 @@ const RecipeCard = ({
 }: RecipeCardProps) => {
   const { t } = useTranslation()
   const thumb = proxyUrl(recipe.thumbnail_url)
-  const { menu, toggleFromButton, openAtCursor, close } = useRowMenu()
+  const { menu, toggleFromButton, openAtCursor, openAtPoint, close } =
+    useRowMenu()
+  const longPress = useLongPress(openAtPoint)
+  // Built only while the menu is open.
   const menuItems = useMemo(
-    () => buildRowMenuItems(t, { onView, onEdit, onDelete }),
-    [t, onView, onEdit, onDelete]
+    () =>
+      menu
+        ? buildRowMenuItems(t, {
+            onView: () => onView(recipe),
+            onEdit: () => onEdit(recipe),
+            onDelete: () => onDelete(recipe),
+          })
+        : [],
+    [menu, t, onView, onEdit, onDelete, recipe]
+  )
+  const handleView = useCallback(() => onView(recipe), [onView, recipe])
+  const handleToggleFavourite = useCallback(
+    () => onToggleFavourite(recipe),
+    [onToggleFavourite, recipe]
   )
 
   const entries = taxonomyEntries(recipe.taxonomy)
@@ -54,14 +70,15 @@ const RecipeCard = ({
   return (
     <div
       onContextMenu={openAtCursor}
-      className={`relative flex gap-3 items-start p-3 rounded-xl bg-surface-raised shadow-sm w-full text-left active:opacity-70 transition-opacity cursor-pointer ${SURFACE_FOCUS_RING}`}
+      {...longPress}
+      className={`relative flex gap-3 items-start p-3 rounded-xl bg-surface-raised shadow-sm w-full text-left ${LONG_PRESS_TARGET_CLASS} active:opacity-70 transition-opacity cursor-pointer ${SURFACE_FOCUS_RING}`}
     >
       {thumb && <RecipeThumb src={thumb} />}
       <div className="flex-1 min-w-0">
         <button
           type="button"
           data-primary-action=""
-          onClick={onView}
+          onClick={handleView}
           className={`block text-left font-semibold text-sm leading-snug line-clamp-2 cursor-pointer focus-visible:outline-none ${STRETCHED_HIT_AREA}`}
         >
           {recipe.title}
@@ -113,7 +130,7 @@ const RecipeCard = ({
       <div className={`${ABOVE_HIT_AREA} flex items-center gap-1 self-center`}>
         <button
           type="button"
-          onClick={onToggleFavourite}
+          onClick={handleToggleFavourite}
           className={`w-8 h-8 flex items-center justify-center rounded-lg transition-colors motion-reduce:transition-none cursor-pointer ${FOCUS_RING} ${recipe.is_favourite ? 'text-action' : 'text-ink-tertiary hover:text-action'}`}
           aria-label={favouriteLabel}
         >
@@ -161,4 +178,4 @@ const RecipeCardTag = ({ entry, onToggleTag }: RecipeCardTagProps) => {
   )
 }
 
-export default RecipeCard
+export default memo(RecipeCard)

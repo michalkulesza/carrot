@@ -61,7 +61,7 @@ const BulkBar = ({ active, previewOpen, bulk }: BulkBarProps) => {
           animate={{ opacity: 1, y: 0 }}
           exit={{ opacity: 0, y: reduceMotion ? 0 : 16 }}
           transition={{ duration: reduceMotion ? 0 : 0.18 }}
-          className="absolute bottom-7 left-1/2 z-sticky flex h-15 w-165 max-w-[calc(100%-3rem)] -translate-x-1/2 items-center gap-1.5 overflow-x-auto rounded-card bg-tonight py-0 pl-5 pr-2.5 text-tonight-ink shadow-bulk-bar"
+          className="absolute bottom-7 left-1/2 z-sticky flex min-h-15 w-max min-w-[min(28rem,calc(100%-3rem))] max-w-[calc(100%-3rem)] -translate-x-1/2 items-center gap-1.5 overflow-x-auto rounded-card bg-tonight py-0 pl-5 pr-2.5 text-tonight-ink shadow-bulk-bar"
         >
           <span className="flex-1 whitespace-nowrap text-body font-bold">
             {t('recipes.selectedCount', { count: bulk.count })}
@@ -72,7 +72,7 @@ const BulkBar = ({ active, previewOpen, bulk }: BulkBarProps) => {
                 disabled={bulk.busy}
                 className={SELECT_ALL_CLASS}
               >
-                {t('recipes.selectAll')} {bulk.total}
+                {t('recipes.selectAllCount', { count: bulk.total })}
               </button>
             )}
           </span>

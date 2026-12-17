@@ -26,7 +26,9 @@ class ErrorBoundary extends Component<Props, State> {
   }
 
   handleRetry = () => {
-    window.location.reload()
+    // Reloading the same URL would crash again; go home, or reload if already there.
+    if (window.location.pathname === '/') window.location.reload()
+    else window.location.assign('/')
   }
 
   render() {
@@ -41,7 +43,7 @@ class ErrorBoundary extends Component<Props, State> {
     return (
       <div
         role="alert"
-        className="flex flex-col items-center justify-center min-h-screen gap-4 p-8 text-center"
+        className="flex flex-col items-center justify-center min-h-dvh gap-4 p-8 text-center"
       >
         <p className="text-subtitle font-semibold text-ink">
           {i18n.t('common.somethingWentWrong')}

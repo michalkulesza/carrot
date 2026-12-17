@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy import select
 
@@ -18,7 +18,7 @@ router = APIRouter()
 
 
 @router.post("/verify-signup-code", status_code=200, response_model=None, dependencies=[Depends(limit_code_verify)])
-async def verify_signup_code(body: VerifySignupCodeRequest) -> dict | JSONResponse:
+async def verify_signup_code(body: VerifySignupCodeRequest, request: Request) -> dict | JSONResponse:
     email = body.email.lower().strip()
 
     async with async_session_maker() as session:
@@ -32,6 +32,6 @@ async def verify_signup_code(body: VerifySignupCodeRequest) -> dict | JSONRespon
     if existing_user is not None:
         if not existing_user.is_active:
             raise HTTPException(status_code=400, detail="LOGIN_BAD_CREDENTIALS")
-        return await _issue_token_response(existing_user, {"status": "signed_in"})
+        return await _issue_token_response(existing_user, request, {"status": "signed_in"})
 
     return {"status": "signup_required", "token": _encode_signup_token(email)}

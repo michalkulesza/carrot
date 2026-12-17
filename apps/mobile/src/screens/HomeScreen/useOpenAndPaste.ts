@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { Alert, Linking } from 'react-native'
 import { useTranslation } from 'react-i18next'
+import { safeHttpUrl } from '@carrot/shared/utils/safeHttpUrl'
 
 // Lets the action sheet that triggered this finish dismissing before the bottom sheet presents.
 const PRESENT_DELAY_MS = 0
@@ -20,7 +21,9 @@ export const useOpenAndPaste = (presentTextSheet: () => void) => {
 
   const openLink = useCallback(async (sourceUrl: string) => {
     try {
-      await Linking.openURL(sourceUrl)
+      const safeUrl = safeHttpUrl(sourceUrl)
+      if (!safeUrl) throw new Error('Unsafe URL')
+      await Linking.openURL(safeUrl)
     } catch {
       Alert.alert(t('importJobs.openLinkFailed'))
     } finally {

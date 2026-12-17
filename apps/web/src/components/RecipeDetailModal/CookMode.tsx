@@ -1,9 +1,11 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, List, Repeat, X } from 'react-feather'
 import { useTranslation } from 'react-i18next'
 import type { RecipeOut } from '@carrot/shared/types'
+import { useWakeLock } from '../../hooks/useWakeLock'
 import { useDialogFocus } from '../../hooks/useDialogFocus'
 import { FOCUS_RING } from '../../utils/focusRing'
+import { safeGet, safeSet } from '../../utils/safeStorage'
 import { RAIL_VISIBLE_STORAGE_KEY } from './helpers'
 import type { StepRequest } from './cookStart'
 import CookIngredientRail from './CookIngredientRail'
@@ -11,6 +13,12 @@ import CookTimers from './CookTimers'
 import { useCookSteps } from './useCookSteps'
 
 const SWIPE_DISTANCE_PX = 70
+
+const readRailVisible = () => safeGet(RAIL_VISIBLE_STORAGE_KEY) !== '0'
+
+// Storage unavailable (private mode / quota): the preference just isn't kept.
+const writeRailVisible = (visible: boolean) =>
+  safeSet(RAIL_VISIBLE_STORAGE_KEY, visible ? '1' : '0')
 
 const CookMode = ({
   recipe,
@@ -43,34 +51,17 @@ const CookMode = ({
   const unitsToggleLabel = t(
     showOriginal ? 'conversion.showConverted' : 'conversion.showOriginal'
   )
-  const [railVisible, setRailVisible] = useState(
-    () => localStorage.getItem(RAIL_VISIBLE_STORAGE_KEY) !== '0'
-  )
+  const [railVisible, setRailVisible] = useState(() => readRailVisible())
   const touchStart = useRef<number | null>(null)
   useDialogFocus(cookRef, { isOpen: true, onClose })
 
-  useEffect(() => {
-    let sentinel: WakeLockSentinel | null = null
-    let stale = false
-    navigator.wakeLock
-      ?.request('screen')
-      .then((value) => {
-        if (stale) void value.release()
-        else sentinel = value
-      })
-      .catch(() => {})
-
-    return () => {
-      stale = true
-      void sentinel?.release()
-    }
-  }, [])
+  useWakeLock(true)
 
   if (!step) return null
   const toggleRail = () => {
     setRailVisible((current) => {
       const next = !current
-      localStorage.setItem(RAIL_VISIBLE_STORAGE_KEY, next ? '1' : '0')
+      writeRailVisible(next)
 
       return next
     })
@@ -88,13 +79,15 @@ const CookMode = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
-      className="fixed inset-0 z-modal select-none overflow-y-auto bg-surface-card text-ink focus:outline-none"
+      className="fixed inset-0 z-modal select-none overflow-y-auto overscroll-contain bg-surface-card text-ink focus:outline-none"
       onTouchStart={(e) => {
-        touchStart.current = e.touches[0].clientX
+        touchStart.current = e.touches[0]?.clientX ?? null
       }}
       onTouchEnd={(e) => {
         if (touchStart.current === null) return
-        const delta = e.changedTouches[0].clientX - touchStart.current
+        const endX = e.changedTouches[0]?.clientX
+        if (endX === undefined) return
+        const delta = endX - touchStart.current
         if (Math.abs(delta) > SWIPE_DISTANCE_PX)
           go(index + (delta < 0 ? 1 : -1))
         touchStart.current = null

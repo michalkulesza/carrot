@@ -9,7 +9,7 @@ import { useTranslation } from 'react-i18next'
 import { useRecipes } from '@carrot/shared/hooks/useRecipes'
 import { usePreferences, useRecipeServingPreference } from '@carrot/shared/hooks/usePreferences'
 import type { RecipeOut } from '@carrot/shared/types'
-import { getIngredientQuantityCount } from '@carrot/shared/utils/ingredientUtils'
+import { translateUnit } from '@carrot/shared/utils/translateUnit'
 import { getConversionLegendMode, resolveUnitMode } from '@carrot/shared/utils/unitConversions'
 import { BottomSheetModalProvider } from '@gorhom/bottom-sheet'
 import { ConvertedAmountProvider } from '../../components/ConvertedAmount/ConvertedAmountProvider'
@@ -35,8 +35,6 @@ import { parseIndexParam } from '../../lib/parseIndexParam'
 import useCookFontScale from './useCookFontScale'
 import useCookSession from './useCookSession'
 import useTabPager, { type CookTab } from './useTabPager'
-
-const COUNTED_UNITS = ['cl', 'piece', 'sprig', 'leaf', 'sheet']
 
 interface CookModeContentProps {
   recipe: RecipeOut
@@ -64,18 +62,14 @@ const CookModeContent = ({ recipe, initialComponentIndex, initialStepIndex, jump
   const steps = useMemo(() => buildCookSteps(recipe.components, unitMode), [recipe.components, unitMode])
   const anchorKeys = useMemo(() => resolveStepAnchorKeys(recipe.components), [recipe.components])
 
-  const translateUnit = useCallback(
-    (unit: string, qty: string) =>
-      t(`units.${unit}`, {
-        count: COUNTED_UNITS.includes(unit) && qty ? getIngredientQuantityCount(qty) : 1,
-        defaultValue: unit,
-      }),
+  const unitLabel = useCallback(
+    (unit: string, qty: string) => translateUnit(t, unit, qty),
     [t],
   )
 
   const groups = useMemo(
-    () => buildCookIngredientGroups(recipe.components, unitMode, unitSetting, servingScale, translateUnit),
-    [recipe.components, unitMode, unitSetting, servingScale, translateUnit],
+    () => buildCookIngredientGroups(recipe.components, unitMode, unitSetting, servingScale, unitLabel),
+    [recipe.components, unitMode, unitSetting, servingScale, unitLabel],
   )
   const conversionSetting = useMemo(
     () => getConversionLegendMode(recipe.components, unitSetting, unitMode === 'original'),

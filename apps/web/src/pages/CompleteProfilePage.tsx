@@ -1,3 +1,4 @@
+import { errorMessage } from '@carrot/shared/api/errorMessage'
 import {
   type FormEvent,
   useCallback,
@@ -8,8 +9,7 @@ import {
 } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Trans, useTranslation } from 'react-i18next'
-import { useAuth } from '../context/AuthContext'
-import AuthLayout from '../components/Auth/AuthLayout'
+import { useAuth } from '../context/useAuth'
 import SignupProgress from '../components/Auth/SignupProgress'
 import AuthHeading from '../components/Auth/AuthHeading'
 import AuthTextField from '../components/Auth/AuthTextField'
@@ -63,9 +63,7 @@ const CompleteProfilePage = () => {
         navigate('/', { replace: true })
       } catch (err) {
         leavingRef.current = false
-        setError(
-          err instanceof Error ? err.message : t('auth.completeProfileError')
-        )
+        setError(errorMessage(err, t, 'auth.completeProfileError'))
       } finally {
         setLoading(false)
         submitInProgressRef.current = false
@@ -75,7 +73,7 @@ const CompleteProfilePage = () => {
   )
 
   return (
-    <AuthLayout>
+    <>
       <SignupProgress step={3} />
 
       <AuthHeading
@@ -127,6 +125,8 @@ const CompleteProfilePage = () => {
           i18nKey="onboarding.welcome.legal"
           components={{
             policy: (
+              // Trans injects the link text as children.
+              // eslint-disable-next-line jsx-a11y/anchor-has-content, jsx-a11y/control-has-associated-label
               <a
                 href={PRIVACY_POLICY_URL}
                 target="_blank"
@@ -139,7 +139,7 @@ const CompleteProfilePage = () => {
         />
         <NewTabNotice id={legalNoticeId} />
       </p>
-    </AuthLayout>
+    </>
   )
 }
 

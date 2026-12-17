@@ -8,9 +8,9 @@ interface Rgb {
 }
 
 export const MIN_TEXT_CONTRAST = 4.5
-export const WHITE = '#ffffff'
+const WHITE = '#ffffff'
 /** The light theme's `--color-ink`: the dark text option on a light colour. */
-export const DARK_INK = '#1c1c1e'
+const DARK_INK = '#1c1c1e'
 /** `--color-surface-page` per theme, which the translucent tinted header sits on. */
 export const PAGE_BACKGROUND = { light: '#fbf8f4', dark: '#14100d' } as const
 /** Alpha of the household tint behind the phone page header (`#rrggbb18`). */
@@ -45,7 +45,7 @@ const toHex = ({ r, g, b }: Rgb) =>
     .join('')}`
 
 const luminance = ({ r, g, b }: Rgb) => {
-  const [lr, lg, lb] = [r, g, b].map((channel) => {
+  const [lr = 0, lg = 0, lb = 0] = [r, g, b].map((channel) => {
     const c = channel / 255
 
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
@@ -55,7 +55,7 @@ const luminance = ({ r, g, b }: Rgb) => {
 }
 
 const ratioOf = (a: Rgb, b: Rgb) => {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  const [hi = 0, lo = 0] = [luminance(a), luminance(b)].sort((x, y) => y - x)
 
   return (hi + 0.05) / (lo + 0.05)
 }

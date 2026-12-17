@@ -45,8 +45,16 @@ async def set_recipe_households(
     if target_ids - member_household_ids:
         raise HTTPException(status_code=403, detail="Not a member of one or more households")
 
-    await session.execute(delete(recipe_households_table).where(recipe_households_table.c.recipe_id == recipe_id))
-    for household_id in target_ids:
+    # Links to households the caller isn't a member of belong to someone else: leave them alone.
+    removed_ids = (current_household_ids & member_household_ids) - target_ids
+    if removed_ids:
+        await session.execute(
+            delete(recipe_households_table).where(
+                recipe_households_table.c.recipe_id == recipe_id,
+                recipe_households_table.c.household_id.in_(removed_ids),
+            )
+        )
+    for household_id in target_ids - current_household_ids:
         await _link_recipe_to_household(session, recipe_id, household_id)
 
     await delete_orphan_recipes(session, [recipe_id])
@@ -64,7 +72,7 @@ async def set_recipe_households(
         )
 
     # Households the recipe left need the removal too, not just the ones it joined.
-    for affected_household_id in current_household_ids | target_ids:
+    for affected_household_id in removed_ids | target_ids:
         scope = get_scope_key("recipes", user.id, affected_household_id)
         await broadcaster.publish(scope, {"type": "recipe_changed", "id": str(recipe_id)})
 

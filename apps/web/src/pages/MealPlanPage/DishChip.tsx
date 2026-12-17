@@ -1,5 +1,6 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { isOptimisticEntry } from '@carrot/shared/hooks/useMealPlanMutations'
 import type { MealPlanEntry } from '@carrot/shared/types'
 import AddToListPopover from '../../components/AddToListPopover'
 import ContextMenu, {
@@ -31,6 +32,8 @@ const DishChip = ({ entry, actions }: DishChipProps) => {
     useState<ContextMenuAnchor | null>(null)
   const [dragging, setDragging] = useState(false)
   const title = entryTitle(entry)
+  // Still being saved: its real id isn't known yet, so it can't be opened, moved or deleted.
+  const isSaving = isOptimisticEntry(entry)
 
   const closeMenu = useCallback(() => setMenuAnchor(null), [])
   // The popover opens from a menu row that has already unmounted, so hand focus back to the chip.
@@ -49,7 +52,7 @@ const DishChip = ({ entry, actions }: DishChipProps) => {
   )
 
   const openMenu = (toggle: boolean) => {
-    if (!chipRef.current) return
+    if (isSaving || !chipRef.current) return
 
     const next = toAnchor(chipRef.current.getBoundingClientRect())
     setLastChipAnchor(next)
@@ -65,6 +68,11 @@ const DishChip = ({ entry, actions }: DishChipProps) => {
     openMenu(false)
   }
   const handleDragStart = (event: React.DragEvent) => {
+    if (isSaving) {
+      event.preventDefault()
+
+      return
+    }
     event.dataTransfer.setData(ENTRY_DRAG_TYPE, entry.id)
     event.dataTransfer.effectAllowed = 'move'
     setDragging(true)
@@ -77,15 +85,16 @@ const DishChip = ({ entry, actions }: DishChipProps) => {
         ref={chipRef}
         type="button"
         data-dish-entry={entry.id}
-        draggable
+        draggable={!isSaving}
+        aria-busy={isSaving || undefined}
         {...{ [CONTEXT_MENU_TRIGGER_ATTRIBUTE]: '' }}
-        aria-haspopup="menu"
+        aria-haspopup={isSaving ? undefined : 'menu'}
         aria-expanded={menuAnchor !== null}
         onClick={handleClick}
         onContextMenu={handleContextMenu}
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
-        className={`flex max-w-65 min-w-0 cursor-pointer items-center gap-2.5 rounded-control py-1.5 pl-1.5 pr-2.5 text-left transition-colors motion-reduce:transition-none ${FOCUS_RING} ${
+        className={`flex max-w-65 min-w-0 ${isSaving ? 'cursor-progress opacity-70' : 'cursor-pointer'} items-center gap-2.5 rounded-control py-1.5 pl-1.5 pr-2.5 text-left transition-colors motion-reduce:transition-none ${FOCUS_RING} ${
           menuAnchor ? 'bg-control' : 'bg-surface-card hover:bg-control'
         } ${dragging ? 'opacity-40' : ''}`}
       >
@@ -119,4 +128,4 @@ const DishChip = ({ entry, actions }: DishChipProps) => {
   )
 }
 
-export default DishChip
+export default memo(DishChip)

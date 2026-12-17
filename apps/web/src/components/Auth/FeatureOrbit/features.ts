@@ -7,7 +7,7 @@ import ScalingCard from './cards/ScalingCard'
 import TimerCard from './cards/TimerCard'
 import UnitsCard from './cards/UnitsCard'
 
-export type FeatureKey =
+type FeatureKey =
   | 'household'
   | 'allergens'
   | 'linkedRecipes'

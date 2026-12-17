@@ -65,6 +65,8 @@ const PopupRelatedSection = ({
         desktop={desktop}
       />
       {picking && (
+        // Escape handler catches key events bubbling up from the picker's controls.
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
         <div
           ref={pickerRef}
           role="group"
@@ -77,7 +79,7 @@ const PopupRelatedSection = ({
           }}
           className="rounded-xl border border-line p-3"
         >
-          <div className="max-h-44 space-y-2 overflow-y-auto">
+          <div className="max-h-44 space-y-2 overflow-y-auto overscroll-contain">
             {candidates.map((recipe) => (
               <label key={recipe.id} className="flex gap-2 text-sm">
                 <input

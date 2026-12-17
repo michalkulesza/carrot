@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
 import type { RecipeOut } from '@carrot/shared/types'
-import { getIngredientQuantityCount } from '@carrot/shared/utils/ingredientUtils'
+import { translateUnit } from '@carrot/shared/utils/translateUnit'
 import {
   getVariantIngredients,
   resolveUnitMode,
@@ -14,8 +14,6 @@ interface PreviewIngredientsProps {
   onOpenFull: () => void
 }
 
-const COUNTED_UNITS = ['cl', 'piece', 'sprig', 'leaf', 'sheet']
-
 const PreviewIngredients = ({
   recipe,
   onOpenFull,
@@ -25,19 +23,12 @@ const PreviewIngredients = ({
   const mode = resolveUnitMode(preferences?.unit_system, false)
 
   const lines = useMemo(() => {
-    const translateUnit = (unit: string, qty: string) =>
-      t(`units.${unit}`, {
-        count:
-          COUNTED_UNITS.includes(unit) && qty
-            ? getIngredientQuantityCount(qty)
-            : 1,
-        defaultValue: unit,
-      })
+    const unitLabel = (unit: string, qty: string) => translateUnit(t, unit, qty)
 
     return recipe.components.flatMap((component, componentIndex) =>
       getVariantIngredients(component, mode).map((ingredient, index) => ({
         key: `${componentIndex}-${index}`,
-        ...formatIngredientParts(ingredient, translateUnit),
+        ...formatIngredientParts(ingredient, unitLabel),
       }))
     )
   }, [mode, recipe.components, t])

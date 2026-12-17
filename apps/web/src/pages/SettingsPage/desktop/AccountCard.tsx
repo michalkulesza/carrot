@@ -1,9 +1,12 @@
 import { useCallback, useRef, useState } from 'react'
+import { toast } from '@heroui/react'
 import { useTranslation } from 'react-i18next'
-import { useAuth } from '../../../context/AuthContext'
+import { useAuth } from '../../../context/useAuth'
 import LogoutConfirmModal from '../LogoutConfirmModal'
+import LogoutEverywhereDialog from '../LogoutEverywhereDialog'
 import ChangeEmailModal from './ChangeEmailModal'
 import ChangePasswordModal from './ChangePasswordModal'
+import ConnectGoogleRow from './ConnectGoogleRow'
 import DeleteAccountModal from './DeleteAccountModal'
 import DisconnectGoogleModal from './DisconnectGoogleModal'
 import {
@@ -18,7 +21,14 @@ import SettingsCard from './SettingsCard'
 import SettingsRow from './SettingsRow'
 import SettingsSection from './SettingsSection'
 
-type OpenModal = 'email' | 'password' | 'google' | 'logout' | 'delete' | null
+type OpenModal =
+  | 'email'
+  | 'password'
+  | 'google'
+  | 'logout'
+  | 'logoutAll'
+  | 'delete'
+  | null
 
 const AccountCard = () => {
   const { t, i18n } = useTranslation()
@@ -36,8 +46,14 @@ const AccountCard = () => {
     loggingOutRef.current = true
     setOpenModal(null)
     setLoggingOut(true)
-    await logout()
-  }, [logout])
+    try {
+      await logout()
+    } catch {
+      toast.danger(t('settings.logoutFailed'), { timeout: 3000 })
+      loggingOutRef.current = false
+      setLoggingOut(false)
+    }
+  }, [logout, t])
 
   const passwordSub = hasPassword
     ? user?.password_changed_at
@@ -96,6 +112,7 @@ const AccountCard = () => {
             }
           />
         )}
+        {user && !user.google_account && <ConnectGoogleRow />}
         <SettingsRow
           iconPath={ICON_LOGOUT}
           title={t('settings.logOut')}
@@ -106,6 +123,16 @@ const AccountCard = () => {
               disabled={loggingOut}
             >
               {loggingOut ? t('settings.loggingOut') : t('settings.logOut')}
+            </RowButton>
+          }
+        />
+        <SettingsRow
+          iconPath={ICON_LOGOUT}
+          title={t('settings.logOutEverywhere')}
+          sub={t('settings.logOutEverywhereSub')}
+          trailing={
+            <RowButton onClick={() => setOpenModal('logoutAll')}>
+              {t('settings.logOutEverywhereConfirm')}
             </RowButton>
           }
         />
@@ -126,6 +153,10 @@ const AccountCard = () => {
       <ChangePasswordModal isOpen={openModal === 'password'} onClose={close} />
       <DisconnectGoogleModal isOpen={openModal === 'google'} onClose={close} />
       <DeleteAccountModal isOpen={openModal === 'delete'} onClose={close} />
+      <LogoutEverywhereDialog
+        isOpen={openModal === 'logoutAll'}
+        onClose={close}
+      />
       <LogoutConfirmModal
         isOpen={openModal === 'logout'}
         onClose={close}

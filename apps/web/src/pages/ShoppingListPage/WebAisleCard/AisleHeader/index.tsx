@@ -2,6 +2,10 @@ import { useTranslation } from 'react-i18next'
 import type { ShoppingCategory } from '@carrot/shared/types'
 import { FOCUS_RING } from '../../../../utils/focusRing'
 import ProgressRing from '../../ProgressRing'
+import {
+  LONG_PRESS_TARGET_CLASS,
+  type LongPressHandlers,
+} from '../../../../hooks/useLongPress'
 
 interface AisleHeaderProps {
   category: ShoppingCategory
@@ -10,6 +14,8 @@ interface AisleHeaderProps {
   isCollapsed: boolean
   onToggleCollapsed: () => void
   onContextMenu: (event: React.MouseEvent) => void
+  /** Touch long-press opens the same menu where `contextmenu` never fires (iOS). */
+  longPress: LongPressHandlers
 }
 
 const AisleHeader = ({
@@ -19,6 +25,7 @@ const AisleHeader = ({
   isCollapsed,
   onToggleCollapsed,
   onContextMenu,
+  longPress,
 }: AisleHeaderProps) => {
   const { t } = useTranslation()
   const isAllDone = total > 0 && done >= total
@@ -41,9 +48,10 @@ const AisleHeader = ({
         type="button"
         onClick={onToggleCollapsed}
         onContextMenu={onContextMenu}
+        {...longPress}
         aria-expanded={!isCollapsed}
         aria-label={label}
-        className={`flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-surface-card motion-reduce:transition-none ${FOCUS_RING}`}
+        className={`${LONG_PRESS_TARGET_CLASS} flex w-full cursor-pointer items-center gap-2.5 rounded-xl px-2.5 py-2 text-left transition-colors hover:bg-surface-card motion-reduce:transition-none ${FOCUS_RING}`}
       >
         <ProgressRing done={done} total={total} />
         <span className="min-w-0 flex-1 truncate text-subtitle font-bold text-ink">

@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { RecipeStats, UserPreferences } from '@carrot/shared/types'
-import { useAuth } from '../../../context/AuthContext'
+import { useAuth } from '../../../context/useAuth'
 import { useDataTransfer } from '../useDataTransfer'
 import { useSettingsHashScroll } from '../useSettingsHashScroll'
 import AccountCard from './AccountCard'

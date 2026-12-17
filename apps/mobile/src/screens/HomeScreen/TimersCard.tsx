@@ -19,7 +19,7 @@ import { styles } from './styles'
 const keyExtractor = (view: TimerView) => view.timer.id
 
 const TimersCard = () => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { timers, hasRunningTimers, pauseTimer, resumeTimer, cancelTimer } = useTimers()
 
   useSecondTick(hasRunningTimers)
@@ -27,7 +27,7 @@ const TimersCard = () => {
   const views = toSortedTimerViews(timers.values())
   const anyDone = views.some((view) => view.done)
   const head = views.find((view) => !view.done) ?? views[0]
-  const summary = getTimersSummary(views, t('home.timers.done'))
+  const summary = getTimersSummary(views, t('home.timers.done'), i18n.language)
 
   const renderRow = useCallback(
     (view: TimerView) => (

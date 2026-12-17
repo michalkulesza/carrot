@@ -4,69 +4,108 @@ import { toast } from '@heroui/react'
 
 const AUTO_SAVE_DELAY_MS = 500
 
-/** Local selection that autosaves shortly after the last toggle and re-syncs when the saved list changes. */
+const sameList = (a: string[], b: string[]) =>
+  a.length === b.length && a.every((key, index) => key === b[index])
+
+/**
+ * Local selection that autosaves shortly after the last toggle and re-syncs when the saved list changes.
+ * One save is in flight at a time (the latest selection wins), and a pending edit is flushed on unmount.
+ */
 export const useAllergenAutosave = (
   allergens: string[],
   onSave: (data: string[]) => Promise<void>
 ) => {
   const { t } = useTranslation()
   const [predefined, setPredefined] = useState<string[]>(allergens ?? [])
-  const [editRevision, setEditRevision] = useState(0)
   const onSaveRef = useRef(onSave)
   const translateRef = useRef(t)
+  // Latest local selection, readable synchronously so rapid toggles never act on stale state.
+  const latestRef = useRef<string[]>(allergens ?? [])
+  // Last value handed to onSave; the selection is dirty while it differs from latestRef.
+  const savedRef = useRef<string[]>(allergens ?? [])
+  const inFlightRef = useRef(false)
+  const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const runSaveRef = useRef<() => void>(() => {})
 
   useEffect(() => {
     onSaveRef.current = onSave
     translateRef.current = t
   }, [onSave, t])
 
-  useEffect(() => {
-    if (editRevision !== 0) return
-    setPredefined((current) =>
-      current.length === allergens.length &&
-      current.every((key, index) => key === allergens[index])
-        ? current
-        : allergens
-    )
-  }, [allergens, editRevision])
+  const isDirty = () => !sameList(latestRef.current, savedRef.current)
 
-  const toggle = useCallback((key: string) => {
-    setPredefined((prev) =>
-      prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]
-    )
-    setEditRevision((revision) => revision + 1)
+  const runSave = useCallback(() => {
+    if (inFlightRef.current || !isDirty()) return
+
+    const value = latestRef.current
+    inFlightRef.current = true
+    savedRef.current = value
+
+    onSaveRef
+      .current(value)
+      .then(() => {
+        toast.success(translateRef.current('settings.allergensSaved'), {
+          timeout: 2000,
+        })
+      })
+      .catch((error) => {
+        toast.danger(
+          error instanceof Error
+            ? error.message
+            : translateRef.current('settings.failedToSave'),
+          { timeout: 3000 }
+        )
+      })
+      .finally(() => {
+        inFlightRef.current = false
+        // Edits made while saving are sent now, so only the newest value is ever pending.
+        if (isDirty() && timeoutRef.current === null) runSaveRef.current()
+      })
   }, [])
 
   useEffect(() => {
-    if (editRevision === 0) return
+    runSaveRef.current = runSave
+  }, [runSave])
 
-    let active = true
-    const timeoutId = setTimeout(() => {
-      const save = onSaveRef.current
+  // Adopt the server value whenever nothing local is pending or in flight.
+  useEffect(() => {
+    if (isDirty() || inFlightRef.current || timeoutRef.current !== null) return
+    latestRef.current = allergens
+    savedRef.current = allergens
+    setPredefined((current) =>
+      sameList(current, allergens) ? current : allergens
+    )
+  }, [allergens])
 
-      save(predefined)
-        .then(() => {
-          if (active)
-            toast.success(translateRef.current('settings.allergensSaved'), {
-              timeout: 2000,
-            })
-        })
-        .catch((error) => {
-          if (active)
-            toast.danger(
-              error instanceof Error
-                ? error.message
-                : translateRef.current('settings.failedToSave'),
-              { timeout: 3000 }
-            )
-        })
-    }, AUTO_SAVE_DELAY_MS)
+  const toggle = useCallback(
+    (key: string) => {
+      const prev = latestRef.current
+      const next = prev.includes(key)
+        ? prev.filter((k) => k !== key)
+        : [...prev, key]
+      latestRef.current = next
+      setPredefined(next)
 
-    return () => {
-      active = false
-      clearTimeout(timeoutId)
-    }
-  }, [editRevision, predefined])
+      if (timeoutRef.current !== null) clearTimeout(timeoutRef.current)
+      timeoutRef.current = setTimeout(() => {
+        timeoutRef.current = null
+        runSave()
+      }, AUTO_SAVE_DELAY_MS)
+    },
+    [runSave]
+  )
+
+  // Leaving the page within the debounce window must not lose the edit.
+  useEffect(
+    () => () => {
+      if (timeoutRef.current !== null) {
+        clearTimeout(timeoutRef.current)
+        timeoutRef.current = null
+      }
+      runSave()
+    },
+    [runSave]
+  )
 
   return { predefined, toggle }
 }

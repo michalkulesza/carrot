@@ -6,17 +6,36 @@ import type {
   RecipePlannedDays,
 } from "../types";
 import type { ApiCore } from "./core";
-import { ApiError } from "./errors";
+import { EXPORT_TIMEOUT_MS } from "./core";
 import type { LiveEvents } from "./live";
 
 export const createMealPlanApi = (
-  { apiFetch }: ApiCore,
+  { apiFetch, throwOnError }: ApiCore,
   liveEvents: LiveEvents,
 ) => {
   const listMealPlan = async (month: string): Promise<MealPlanEntry[]> => {
     const res = await apiFetch(`/api/meal-plan?month=${month}`);
-    if (!res.ok) throw new Error("Failed to load meal plan");
+    await throwOnError(res, "Failed to load meal plan");
     return res.json() as Promise<MealPlanEntry[]>;
+  };
+
+  /**
+   * XLSX of the days `start`..`end` (inclusive, `YYYY-MM-DD`). `lang` localizes the day names;
+   * `weekStart` (0 = Sunday … 6 = Saturday) is the first column.
+   */
+  const exportMealPlanXlsx = async (
+    start: string,
+    end: string,
+    lang = "en",
+    weekStart = 1,
+  ): Promise<Blob> => {
+    const query = new URLSearchParams({ start, end, lang, week_start: String(weekStart) });
+    const res = await apiFetch(
+      `/api/export/meal-plan.xlsx?${query.toString()}`,
+      { timeoutMs: EXPORT_TIMEOUT_MS },
+    );
+    await throwOnError(res, "Failed to export meal plan");
+    return res.blob();
   };
 
   const getNextMealPlanEntry = async (
@@ -25,7 +44,7 @@ export const createMealPlanApi = (
     const res = await apiFetch(
       `/api/meal-plan/next?from=${encodeURIComponent(from)}`,
     );
-    if (!res.ok) throw new Error("Failed to load next meal plan entry");
+    await throwOnError(res, "Failed to load next meal plan entry");
     return res.json() as Promise<MealPlanEntry | null>;
   };
 
@@ -33,7 +52,7 @@ export const createMealPlanApi = (
     const res = await apiFetch(
       `/api/meal-plan/next-day?from=${encodeURIComponent(from)}`,
     );
-    if (!res.ok) throw new Error("Failed to load next meal plan day");
+    await throwOnError(res, "Failed to load next meal plan day");
     return res.json() as Promise<MealPlanEntry[]>;
   };
 
@@ -41,7 +60,7 @@ export const createMealPlanApi = (
     const res = await apiFetch(
       `/api/recipes/cook-counts?today=${encodeURIComponent(today)}`,
     );
-    if (!res.ok) throw new ApiError("Failed to load cook counts", res.status);
+    await throwOnError(res, "Failed to load cook counts");
     return res.json() as Promise<CookCounts>;
   };
 
@@ -51,7 +70,7 @@ export const createMealPlanApi = (
     const res = await apiFetch(
       `/api/meal-plan/insights?today=${encodeURIComponent(today)}`,
     );
-    if (!res.ok) throw new ApiError("Failed to load meal plan insights", res.status);
+    await throwOnError(res, "Failed to load meal plan insights");
     return res.json() as Promise<MealPlanInsights>;
   };
 
@@ -61,7 +80,7 @@ export const createMealPlanApi = (
   ): Promise<RecipePlannedDays> => {
     const params = new URLSearchParams({ ids: recipeIds.join(","), from });
     const res = await apiFetch(`/api/recipes/planned-days?${params}`);
-    if (!res.ok) throw new Error("Failed to load planned days");
+    await throwOnError(res, "Failed to load planned days");
     return res.json() as Promise<RecipePlannedDays>;
   };
 
@@ -78,7 +97,7 @@ export const createMealPlanApi = (
         ),
       }),
     });
-    if (!res.ok) throw new Error("Failed to add meal plan entries");
+    await throwOnError(res, "Failed to add meal plan entries");
     return res.json() as Promise<MealPlanEntry[]>;
   };
 
@@ -86,7 +105,7 @@ export const createMealPlanApi = (
     const res = await apiFetch(`/api/meal-plan/entries/${id}`, {
       method: "DELETE",
     });
-    if (!res.ok) throw new Error("Failed to delete meal plan entry");
+    await throwOnError(res, "Failed to delete meal plan entry");
   };
 
   const moveMealPlanEntryById = async (
@@ -98,7 +117,7 @@ export const createMealPlanApi = (
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ to }),
     });
-    if (!res.ok) throw new Error("Failed to move meal plan entry");
+    await throwOnError(res, "Failed to move meal plan entry");
     return res.json() as Promise<MealPlanEntry>;
   };
 
@@ -111,7 +130,7 @@ export const createMealPlanApi = (
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ shopped }),
     });
-    if (!res.ok) throw new Error("Failed to update meal plan entry");
+    await throwOnError(res, "Failed to update meal plan entry");
     return res.json() as Promise<MealPlanEntry>;
   };
 
@@ -126,6 +145,7 @@ export const createMealPlanApi = (
 
   return {
     listMealPlan,
+    exportMealPlanXlsx,
     getNextMealPlanEntry,
     getNextMealPlanDay,
     getCookCounts,

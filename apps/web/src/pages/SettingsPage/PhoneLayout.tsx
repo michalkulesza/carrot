@@ -1,5 +1,6 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
+import { toast } from '@heroui/react'
 import { useTranslation } from 'react-i18next'
 import type {
   AllergenRecheckStatus,
@@ -8,9 +9,9 @@ import type {
   UserPreferences,
 } from '@carrot/shared/types'
 import PageHeader from '../../components/PageHeader'
-import { useAuth } from '../../context/AuthContext'
-import { useHousehold } from '../../context/HouseholdContext'
-import { useCookingMode } from '../../context/CookingModeContext'
+import { useAuth } from '../../context/useAuth'
+import { useHousehold } from '../../context/useHousehold'
+import { useCookingMode } from '../../context/useCookingMode'
 import ProfileSection from './ProfileSection'
 import StatsSection from './StatsSection'
 import HouseholdsSection from './HouseholdsSection'
@@ -54,6 +55,7 @@ const PhoneLayout = ({
   const { enabled: wakeLockDefault, setEnabled: setWakeLockDefault } =
     useCookingMode()
   const [loggingOut, setLoggingOut] = useState(false)
+  const loggingOutRef = useRef(false)
   const [createOpen, setCreateOpen] = useState(false)
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false)
   const [managingHousehold, setManagingHousehold] =
@@ -65,10 +67,19 @@ const PhoneLayout = ({
   const displayName = user?.nickname || user?.email || ''
 
   const handleLogoutConfirm = useCallback(async () => {
+    if (loggingOutRef.current) return
+
+    loggingOutRef.current = true
     setLogoutConfirmOpen(false)
     setLoggingOut(true)
-    await logout()
-  }, [logout])
+    try {
+      await logout()
+    } catch {
+      toast.danger(t('settings.logoutFailed'), { timeout: 3000 })
+      loggingOutRef.current = false
+      setLoggingOut(false)
+    }
+  }, [logout, t])
 
   const handleCreateOpen = useCallback(() => setCreateOpen(true), [])
   const handleCreateClose = useCallback(() => setCreateOpen(false), [])

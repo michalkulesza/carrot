@@ -24,11 +24,17 @@ export const useMembers = (householdId: string | null) => {
     onSuccess: () => qc.invalidateQueries({ queryKey: ['members', householdId] }),
   })
 
+  const demote = useMutation({
+    mutationFn: (userId: string) => api.demoteMember(householdId!, userId),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['members', householdId] }),
+  })
+
   return {
     members: query.data ?? [],
     isLoading: query.isLoading,
     error: query.error,
     remove,
     promote,
+    demote,
   }
 }

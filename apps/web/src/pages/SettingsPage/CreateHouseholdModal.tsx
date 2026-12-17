@@ -10,12 +10,15 @@ import {
   toast,
 } from '@heroui/react'
 import { createHousehold } from '../../api/client'
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../context/useAuth'
 import Modal from '../../components/AnimatedModal'
 import ModalTitle from '../../components/ModalTitle'
 import ColorSwatchPicker from './ColorSwatchPicker'
 import ModalTextField from './desktop/ModalTextField'
 import { PRESET_COLORS } from './helpers'
+
+// PRESET_COLORS is a non-empty constant list.
+const DEFAULT_COLOR: string = PRESET_COLORS[0]!
 
 const MIN_NAME_LENGTH = 3
 
@@ -33,7 +36,7 @@ const CreateHouseholdModal = ({
   const { t } = useTranslation()
   const { refreshUser } = useAuth()
   const [name, setName] = useState('')
-  const [color, setColor] = useState(PRESET_COLORS[0])
+  const [color, setColor] = useState(DEFAULT_COLOR)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const busyRef = useRef(false)
@@ -53,7 +56,7 @@ const CreateHouseholdModal = ({
       await refreshUser()
       toast.success(t('settings.householdCreated'), { timeout: 3000 })
       setName('')
-      setColor(PRESET_COLORS[0])
+      setColor(DEFAULT_COLOR)
       onCreated()
       onClose()
     } catch (e) {

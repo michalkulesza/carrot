@@ -11,6 +11,7 @@
     "invite": "Einladen",
     "ok": "OK",
     "loading": "Lädt…",
+    "serverUnreachable": "Server nicht erreichbar",
     "step": "Schritt",
     "pause": "Pausieren",
     "resume": "Fortsetzen",
@@ -34,6 +35,10 @@
     "changePhoto": "Foto ändern",
     "uploading": "Hochladen…",
     "uploadFailed": "Foto konnte nicht hochgeladen werden. Bitte erneut versuchen.",
+    "requestTimedOut": "Das dauert zu lange. Prüfe deine Verbindung und versuche es erneut.",
+    "photoWrongType": "Verwende ein JPEG-, PNG-, WebP- oder HEIC-Bild.",
+    "photoTooLarge": "Das Foto ist zu groß (max. 15 MB).",
+    "favouriteFailed": "Favorit konnte nicht aktualisiert werden. Bitte erneut versuchen.",
     "invalidImageUrl": "Ungültige URL. Bitte eine gültige https://-Adresse eingeben.",
     "somethingWentWrong": "Etwas ist schiefgelaufen",
     "whoops": "Ups",
@@ -44,7 +49,9 @@
     "showLess": "Weniger anzeigen",
     "remove": "Entfernen",
     "or": "oder",
-    "copy": "Kopieren"
+    "copy": "Kopieren",
+    "backToRecipes": "Zurück zu den Rezepten",
+    "stillConnecting": "Verbindung wird weiter versucht …"
   },
   "cookMode": {
     "start": "Kochmodus",
@@ -81,6 +88,7 @@
     "editLockCheckFailedMessage": "Die Prüfung, ob jemand anderes gerade bearbeitet, hat zu lange gedauert. Versuche es erneut.",
     "recipeChangedTitle": "Rezept wurde geändert",
     "recipeChangedMessage": "Jemand anderes hat dieses Rezept während deiner Bearbeitung geändert. Lade neu, um die aktuelle Version zu sehen, oder behalte deinen Entwurf.",
+    "noteConflict": "Dieses Rezept wurde von jemand anderem geändert, daher wurde deine Notiz nicht gespeichert. Wir haben die neueste Version geladen – dein Text bleibt erhalten, bitte versuche es erneut.",
     "reload": "Neu laden",
     "unsavedChangesDiscardedTitle": "Nicht gespeicherte Änderungen verworfen",
     "unsavedChangesDiscardedMessage": "Das Rezept wurde von jemand anderem geändert, deshalb konnten deine nicht gespeicherten Änderungen nicht wiederhergestellt werden.",
@@ -171,12 +179,14 @@
     "screenAlwaysOnDisable": "Bildschirm immer an: tippen zum Deaktivieren",
     "keepScreenOnWhileReading": "Bildschirm beim Lesen anlassen",
     "substituteApplied": "Ersatz angewendet",
-    "contains": "Enthält",
-    "originally": "Ursprünglich",
-    "replacedWith": "ersetzt durch",
-    "dueTo": "wegen",
+    "containsNames": "Enthält {{allergens}}",
+    "allergenContains": "Enthält <strong>{{allergens}}</strong>.",
+    "allergenSuggestion": "Enthält <strong>{{allergens}}</strong>. Vorgeschlagener Ersatz: <strong>{{substitute}}</strong>.",
+    "allergenReplaced": "Ursprünglich <strong>{{original}}</strong>, ersetzt durch <strong>{{substitute}}</strong> wegen {{allergens}}.",
+    "selectAllCount": "Alle {{count}} auswählen",
+    "kcalValue": "{{value}} kcal",
+    "gramsValue": "{{value}} g",
     "restoreOriginal": "Original wiederherstellen",
-    "suggestedSubstitute": "Vorgeschlagener Ersatz:",
     "replace": "Ersetzen",
     "keepOriginal": "Original behalten",
     "dragToReorder": "Ziehen zum Sortieren",
@@ -332,7 +342,10 @@
     "empty": {
       "title": "Deine Rezeptbox ist leer",
       "pasteLink": "Link einfügen",
-      "writeRecipe": "Rezept schreiben"
+      "writeRecipe": "Rezept schreiben",
+      "sourceWeb": "Web",
+      "sourcePhoto": "Foto",
+      "sourceText": "Text"
     },
     "noMatch": {
       "title_one": "Kein Rezept passt zu diesem Filter",
@@ -388,7 +401,9 @@
     },
     "moveToHouseholdMenu": "In Haushalt verschieben",
     "moveToHeading": "Verschieben nach",
-    "bulkMoveButton": "Verschieben"
+    "bulkMoveButton": "Verschieben",
+    "draftRestored": "Deine nicht gespeicherten Änderungen wurden wiederhergestellt.",
+    "draftDiscard": "Verwerfen"
   },
   "quickActions": {
     "shoppingList": "Einkaufsliste",
@@ -499,7 +514,6 @@
     "alreadyHaveAccount": "Hast du schon ein Konto?",
     "signupEmailSubtitle": "Wir senden einen Bestätigungscode an diese Adresse.",
     "continue": "Weiter",
-    "accountExistsError": "Ein Konto mit dieser E-Mail-Adresse existiert bereits. Bitte melde dich an.",
     "accountExistsGoogleError": "Ein Konto mit dieser E-Mail-Adresse existiert bereits über Google. Nutze \"Mit Google fortfahren\", um dich anzumelden.",
     "completeProfileTitle": "Konto einrichten",
     "completeProfileSubtitle": "Wähle, wie du genannt werden möchtest.",
@@ -530,6 +544,8 @@
     "rateLimitedHours": "Zu viele Versuche. Versuche es in {{count}} Std. erneut.",
     "notVerifiedError": "Bitte bestätige deine E-Mail-Adresse, bevor du dich anmeldest.",
     "loginFailed": "Anmeldung fehlgeschlagen.",
+    "invalidCredentials": "E-Mail oder Passwort ist falsch.",
+    "genericError": "Etwas ist schiefgelaufen. Bitte versuche es erneut.",
     "emailRequired": "E-Mail-Adresse ist erforderlich",
     "emailInvalid": "Gib eine gültige E-Mail-Adresse ein",
     "passwordRequired": "Passwort ist erforderlich",
@@ -624,7 +640,9 @@
         "summary": "3 Abendessen geplant",
         "listReady": "Liste bereit"
       }
-    }
+    },
+    "googleDisconnectedError": "Die Google-Anmeldung ist für dieses Konto getrennt. Melde dich mit einem E-Mail-Code an und verbinde Google dann in den Einstellungen erneut.",
+    "sessionExpired": "Deine Sitzung ist abgelaufen – bitte melde dich erneut an."
   },
   "timers": {
     "startTimer": "Timer starten",
@@ -693,6 +711,8 @@
     "importRecipes": "Rezepte importieren",
     "importDesc": "Rezepte aus einer exportierten CSV-Datei importieren.",
     "chooseCSV": "CSV auswählen…",
+    "csvInvalidType": "Bitte wähle eine .csv-Datei.",
+    "csvTooLarge": "Diese Datei ist zu groß (max. {{max}} MB).",
     "importFailed": "Import fehlgeschlagen",
     "importing": "Importiere…",
     "importedRecipes_one": "{{count}} Rezept importiert",
@@ -725,6 +745,7 @@
     "myRecipesEmpty": "Du hast noch keine Rezepte hinzugefügt.",
     "admin": "Admin",
     "makeAdmin": "Zum Admin machen",
+    "stepDownAdmin": "Als Admin zurücktreten",
     "inviteCode": "Einladungscode",
     "codeCopied": "Code kopiert",
     "regenerate": "Neu generieren",
@@ -751,6 +772,13 @@
     "logOut": "Abmelden",
     "logOutConfirmTitle": "Möchtest du dich wirklich abmelden?",
     "loggingOut": "Abmelden…",
+    "logoutFailed": "Abmeldung fehlgeschlagen, bitte erneut versuchen",
+    "logOutEverywhere": "Von allen Geräten abmelden",
+    "logOutEverywhereSub": "Beendet deine Sitzung auf jedem Handy und in jedem Browser, auch auf diesem.",
+    "logOutEverywhereConfirmTitle": "Von allen Geräten abmelden?",
+    "logOutEverywhereConfirmBody": "Du wirst überall abgemeldet und musst dich erneut anmelden.",
+    "logOutEverywhereConfirm": "Überall abmelden",
+    "logOutEverywhereFailed": "Abmeldung von allen Geräten fehlgeschlagen, versuche es erneut",
     "deleteAccount": "Konto löschen",
     "deleteAccountConfirmTitle": "Konto löschen?",
     "deleteAccountConfirmMessage": "Dadurch werden dein Konto und alle deine Daten dauerhaft gelöscht – Rezepte, Essenspläne und Einkaufslisten. Dies kann nicht rückgängig gemacht werden.",
@@ -914,6 +942,7 @@
     "today": "Heute",
     "print": "Drucken",
     "exportXlsx": "Als xlsx exportieren",
+    "exportFailed": "Essensplan konnte nicht exportiert werden",
     "noRecipesYet": "Noch keine Rezepte. Füge welche über den Tab Rezepte hinzu.",
     "noRecipesMatch": "Keine Rezepte entsprechen deiner Suche.",
     "viewRecipe": "Rezept anzeigen",
@@ -994,12 +1023,14 @@
       "showCount": "{{count}} anzeigen",
       "addRecipe": "{{title}} hinzufügen",
       "noMatch": "Keine passenden Rezepte.",
+      "showMore": "Mehr anzeigen ({{count}})",
       "clearFilters": "Filter zurücksetzen",
       "empty": "Plane ein paar Mahlzeiten, dann erscheinen hier deine Statistiken.",
       "loadError": "Statistiken konnten nicht geladen werden.",
       "retry": "Erneut versuchen"
     },
-    "sidePanel": "Wochendetails"
+    "sidePanel": "Wochendetails",
+    "loadFailed": "Der Essensplan konnte nicht geladen werden."
   },
   "households": {
     "switchContext": "Haushalt wechseln",
@@ -1033,6 +1064,8 @@
     "noMatchingTags": "Keine passenden Tags"
   },
   "addRecipe": {
+    "photoUnsupported": "Bitte wähle ein JPEG-, PNG-, WebP- oder HEIC-Foto.",
+    "photoTooLarge": "Dieses Foto ist zu groß (max. {{max}} MB).",
     "urlPlaceholder": "Instagram, TikTok, YouTube oder eine beliebige Rezept-URL",
     "importRecipe": "Rezept importieren",
     "title": "Rezept hinzufügen",
@@ -1305,6 +1338,20 @@
     "sprig_one": "Zweig",
     "sprig_other": "Zweige",
     "handful": "Handvoll",
+    "handful_one": "Handvoll",
+    "handful_other": "Handvoll",
+    "cup_one": "Tasse",
+    "cup_other": "Tassen",
+    "clove_one": "Zehe",
+    "clove_other": "Zehen",
+    "slice_one": "Scheibe",
+    "slice_other": "Scheiben",
+    "can_one": "Dose",
+    "can_other": "Dosen",
+    "bunch_one": "Bund",
+    "bunch_other": "Bund",
+    "pinch_one": "Prise",
+    "pinch_other": "Prisen",
     "qtyLabel": "Menge",
     "unitLabel": "Einheit",
     "none": "Keine"
@@ -1334,6 +1381,7 @@
     "expires": "Verfügbar bis {{date}}",
     "createError": "Öffentlicher Link konnte nicht erstellt werden.",
     "copyError": "Link konnte nicht kopiert werden.",
+    "addError": "Rezept konnte nicht hinzugefügt werden. Bitte erneut versuchen.",
     "unavailable": "Dieses Rezept ist nicht verfügbar.",
     "about": "Über Carrot",
     "login": "Anmelden",
@@ -1344,7 +1392,14 @@
     "servings": "Portionen",
     "premiumNutrition": "Vollständige Nährwertangaben sind eine Carrot-Premiumfunktion.",
     "source": "Quelle ansehen",
-    "marketing": "Rezepte mit Carrot speichern, organisieren und kochen."
+    "marketing": "Rezepte mit Carrot speichern, organisieren und kochen.",
+    "stop": "Teilen beenden",
+    "stopTitle": "Teilen dieses Rezepts beenden?",
+    "stopBody": "Der öffentliche Link funktioniert sofort nicht mehr.",
+    "stopped": "Teilen beendet.",
+    "stopError": "Teilen konnte nicht beendet werden. Bitte versuche es erneut.",
+    "noLongerShared": "Dieses Rezept wird nicht mehr geteilt.",
+    "loadError": "Das Rezept konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut."
   },
   "invitations": {
     "title": "Einladung zum Haushalt {{name}}",
@@ -1609,6 +1664,7 @@
     "placeholder": "Suche oder beschreibe ein Gericht… „schnell, ohne Milch“",
     "label": "Rezepte suchen",
     "clear": "Suche löschen",
+    "showAll": "Alle anzeigen ({{count}})",
     "matches": "Treffer",
     "carrotAi": "Carrot AI",
     "ideasThatFit": "passende Ideen",
@@ -1769,7 +1825,8 @@
       "emailUnchanged": "Das ist bereits deine E-Mail-Adresse.",
       "passwordUnchanged": "Wähle ein anderes Passwort als das aktuelle.",
       "lastSignInMethod": "Lege zuerst ein Passwort fest. Google ist deine einzige Anmeldemethode.",
-      "showcaseProtected": "Das Demo-Konto kann nicht geändert werden."
+      "showcaseProtected": "Das Demo-Konto kann nicht geändert werden.",
+      "googleEmailMismatch": "Dieses Google-Konto verwendet eine andere E-Mail-Adresse als dieses Konto."
     },
     "kitchen": {
       "categoriesSub": "Reihenfolge und genutzte Abteilungen",
@@ -1788,6 +1845,12 @@
       "moreActions": "Weitere Aktionen für {{name}}",
       "memberActions": "Aktionen für {{name}}",
       "newCode": "Neuer Code",
+      "rotateTitle": "Neuen Einladungscode erstellen?",
+      "rotateBody": "Der alte Code funktioniert sofort nicht mehr. Wer noch nicht beigetreten ist, braucht den neuen Code.",
+      "removeMemberTitle": "{{name}} entfernen?",
+      "removeMemberBody": "Die Person verliert den Zugriff auf Rezepte, Wochenplan und Einkaufsliste dieses Haushalts.",
+      "stepDownTitle": "Als Admin zurücktreten?",
+      "stepDownBody": "Du wirst normales Mitglied und verlierst die Admin-Rechte. Ein anderer Admin muss sie wiederherstellen.",
       "nameAndColour": "Name und Farbe",
       "leaveRow": "{{name}} verlassen"
     },
@@ -1832,7 +1895,9 @@
       "deleteSub": "Entfernt deine Rezepte und verlässt alle Haushalte. Kann nicht rückgängig gemacht werden.",
       "passwordChangedOn": "Zuletzt geändert am {{date}}",
       "passwordIsSet": "Passwort festgelegt",
-      "passwordNotSet": "Nicht festgelegt"
+      "passwordNotSet": "Nicht festgelegt",
+      "connectGoogle": "Mit Google verbinden",
+      "googleConnected": "Google verbunden"
     }
   },
   "webHome": {
@@ -1886,5 +1951,25 @@
     "dishMenu": {
       "moreFor": "Weitere Optionen für {{title}}"
     }
+  },
+  "errors": {
+    "emailTaken": "Ein Konto mit dieser E-Mail-Adresse existiert bereits.",
+    "csvInvalid": "Diese Datei ist keine gültige Rezept-CSV.",
+    "csvInvalidRow": "Zeile {{row}}: „{{column}}“ muss eine ganze Zahl sein.",
+    "csvTooManyRows": "Diese Datei hat zu viele Zeilen (max. {{max}}).",
+    "googleDisconnected": "Dein Google-Konto wurde getrennt. Melde dich erneut an.",
+    "aiConsentRequired": "Aktiviere die KI-Funktionen in den Einstellungen, um das zu nutzen.",
+    "notAuthenticated": "Bitte melde dich erneut an.",
+    "recipeNotFound": "Dieses Rezept wurde nicht gefunden.",
+    "recipeUnavailable": "Dieses Rezept ist nicht verfügbar.",
+    "householdNotFound": "Dieser Haushalt wurde nicht gefunden.",
+    "invitationNotFound": "Diese Einladung wurde nicht gefunden.",
+    "itemNotFound": "Dieser Eintrag wurde nicht gefunden.",
+    "notAMember": "Du bist kein Mitglied dieses Haushalts."
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "body": "Die gesuchte Seite wurde nicht gefunden.",
+    "home": "Zur Startseite"
   }
 }

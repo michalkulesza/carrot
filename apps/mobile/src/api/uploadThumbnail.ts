@@ -1,3 +1,4 @@
+import { RateLimitError } from '@carrot/shared/api/errors'
 import { AI_CONSENT_HEADERS, getToken } from './client'
 
 const API_BASE = process.env.EXPO_PUBLIC_API_URL ?? ''
@@ -45,6 +46,9 @@ export const uploadThumbnailImage = (
     xhr.onload = () => {
       if (xhr.status >= 200 && xhr.status < 300) {
         resolve(JSON.parse(xhr.responseText) as { url: string })
+      } else if (xhr.status === 429) {
+        const seconds = Math.ceil(Number(xhr.getResponseHeader('Retry-After')))
+        reject(new RateLimitError(seconds > 0 ? seconds : null))
       } else {
         reject(new Error('Upload failed'))
       }

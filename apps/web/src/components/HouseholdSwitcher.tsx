@@ -7,7 +7,7 @@ import {
 } from '@heroui/react'
 import { Check } from 'react-feather'
 import { useTranslation } from 'react-i18next'
-import { useHousehold } from '../context/HouseholdContext'
+import { useHousehold } from '../context/useHousehold'
 import Modal from './AnimatedModal'
 import ModalTitle from './ModalTitle'
 import { FOCUS_RING } from '../utils/focusRing'

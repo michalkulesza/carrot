@@ -14,11 +14,13 @@ from urllib.parse import urljoin, urlsplit
 
 import httpx
 
+from api.services.safe_http import safe_async_client
 from api.config import settings
 from api.services.extraction_v2.contracts import Comment, EvidenceKind
 from api.services.monitoring import report_service_failure
 from api.services.scraper import ReelMetadata, ScrapeCreatorsHttpError, parse_scrapecreators_reel_response, scraper
 from api.services.html_renderer import RendererFailure, render_url
+from api.services.safe_http import is_public_address, safe_async_client
 from api.services.video_identity import VideoIdentity
 
 
@@ -124,9 +126,9 @@ class HttpLinkedPageProvider:
             renderer_failure = error.category
         current_url = url
         timeout = httpx.Timeout(connect=10, read=20, write=10, pool=10)
-        async with httpx.AsyncClient(
+        async with safe_async_client(
+            settings.outbound_proxy_url or None,
             timeout=timeout, follow_redirects=False, headers=BROWSER_HEADERS,
-            proxy=settings.outbound_proxy_url or None,
         ) as client:
             for _ in range(self._MAX_REDIRECTS + 1):
                 if not await is_safe_public_destination(current_url):
@@ -325,11 +327,7 @@ async def is_safe_public_destination(url: str) -> bool:
         return False
     if not addresses:
         return False
-    for address in {entry[4][0] for entry in addresses}:
-        parsed = ipaddress.ip_address(address)
-        if not parsed.is_global or parsed.is_private or parsed.is_loopback or parsed.is_link_local or parsed.is_reserved:
-            return False
-    return True
+    return all(is_public_address(str(address)) for address in {entry[4][0] for entry in addresses})
 
 
 _NON_RECIPE_HOST_SUFFIXES = (

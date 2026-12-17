@@ -105,6 +105,15 @@ export const createAccountApi = ({ apiFetch, throwOnError }: ApiCore) => {
     return res.json() as Promise<AuthUser>;
   };
 
+  const connectGoogle = async (idToken: string): Promise<AuthUser> => {
+    const res = await apiFetch(
+      "/api/users/me/google/connect",
+      jsonPost({ id_token: idToken }),
+    );
+    await check(res, "Failed to connect Google");
+    return res.json() as Promise<AuthUser>;
+  };
+
   const deleteAccount = async (reauth?: AccountReauth): Promise<void> => {
     const hasBody =
       reauth?.currentPassword !== undefined || reauth?.code !== undefined;
@@ -130,6 +139,7 @@ export const createAccountApi = ({ apiFetch, throwOnError }: ApiCore) => {
     requestAccountCode,
     changePassword,
     disconnectGoogle,
+    connectGoogle,
     deleteAccount,
   };
 };

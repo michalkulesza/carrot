@@ -450,7 +450,6 @@ export interface PublicRecipeOut {
   nutrition_status: RecipeOut["nutrition_status"];
   allergen_status: RecipeOut["allergen_status"];
   overview: string | null;
-  source_notes?: string | null;
   thumbnail_url: string | null;
   /** Signed /api/proxy/image path that works without a session; null when the thumbnail needs no proxy. */
   thumbnail_proxy_url?: string | null;
@@ -520,7 +519,8 @@ export interface UserPreferences {
   week_start_day: number; // 0=Sun 1=Mon 6=Sat
   auto_substitute: boolean;
   personal_allergens: string[] | null;
-  language: string;
+  /** null until the user (or first-login seeding) picks one. */
+  language: string | null;
   unit_system: UnitSystem;
   recipe_serving_overrides: Record<string, number>;
   dish_type_tile_overrides: Record<string, string>;

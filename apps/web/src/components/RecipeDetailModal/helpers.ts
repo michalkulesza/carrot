@@ -112,22 +112,28 @@ export const parseIngredient = (s: string): StructuredIngredient => {
   const parts = trimmed.split(/\s+/)
   let idx = 0
   let qty = ''
-  if (parts[idx] && /^[\d¼½¾⅓⅔⅛⅜⅝⅞.,/]+$/.test(parts[idx])) {
-    qty = parts[idx++]
+  const qtyPart = parts[idx]
+  if (qtyPart && /^[\d¼½¾⅓⅔⅛⅜⅝⅞.,/]+$/.test(qtyPart)) {
+    qty = qtyPart
+    idx++
+    const fractionPart = parts[idx]
     if (
       /^\d+(?:[.,]\d+)?$/.test(qty) &&
-      parts[idx] &&
-      /^(?:\d+[/⁄]\d+|[¼½¾⅓⅔⅛⅜⅝⅞])$/.test(parts[idx])
+      fractionPart &&
+      /^(?:\d+[/⁄]\d+|[¼½¾⅓⅔⅛⅜⅝⅞])$/.test(fractionPart)
     ) {
-      qty += ` ${parts[idx++]}`
+      qty += ` ${fractionPart}`
+      idx++
     }
   }
   let unit = ''
+  const unitPart = parts[idx]
   if (
-    parts[idx] &&
-    (UNITS as readonly string[]).includes(parts[idx].toLowerCase())
+    unitPart &&
+    (UNITS as readonly string[]).includes(unitPart.toLowerCase())
   ) {
-    unit = parts[idx++].toLowerCase()
+    unit = unitPart.toLowerCase()
+    idx++
   }
 
   return { qty, unit, name: parts.slice(idx).join(' ') }
@@ -135,14 +141,6 @@ export const parseIngredient = (s: string): StructuredIngredient => {
 
 export const serializeIngredient = (ing: StructuredIngredient): string => {
   return [ing.qty, ing.unit, ing.name].filter(Boolean).join(' ')
-}
-
-export const displayIngredient = (s: string): string => {
-  const parsed = parseIngredient(s)
-  if (!parsed.unit)
-    return typeof s === 'string' ? s : serializeIngredient(parsed)
-
-  return serializeIngredient(parsed)
 }
 
 export const displayIngredientWithLocalizedUnit = (
@@ -251,9 +249,8 @@ export interface RailRow {
   conversion: IngredientConversion | null
 }
 
-export const showRailComponentHeaders = (
-  components: SaveComponent[]
-): boolean => components.length > 1
+const showRailComponentHeaders = (components: SaveComponent[]): boolean =>
+  components.length > 1
 
 export const buildIngredientRailRows = (
   components: SaveComponent[],
@@ -297,7 +294,7 @@ export const buildIngredientRailRows = (
   return rows
 }
 
-export const railFlatIndex = (
+const railFlatIndex = (
   components: SaveComponent[],
   showHeaders: boolean,
   componentIndex: number,
@@ -305,7 +302,7 @@ export const railFlatIndex = (
 ): number => {
   let rows = 0
   for (let i = 0; i < componentIndex; i++) {
-    rows += (showHeaders ? 1 : 0) + components[i].ingredients.length
+    rows += (showHeaders ? 1 : 0) + (components[i]?.ingredients.length ?? 0)
   }
 
   return rows + (showHeaders ? 1 : 0) + ingredientIndex

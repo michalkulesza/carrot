@@ -3,15 +3,16 @@ from __future__ import annotations
 import uuid
 from datetime import date as DateType, datetime, timezone
 from enum import StrEnum
-from typing import Any, Literal
+from typing import Annotated, Any, Literal
 
-from pydantic import BaseModel, Field, computed_field, field_validator, model_validator
+from pydantic import BaseModel, Field, StringConstraints, computed_field, field_validator, model_validator
 from sqlalchemy import JSON, Boolean, CheckConstraint, Column, Date, Float, ForeignKey, Index, Integer, SmallInteger, String, DateTime, Table, Text, UniqueConstraint, func, text
 from sqlalchemy.types import UserDefinedType
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 from sqlalchemy.dialects.postgresql import ARRAY, JSONB, UUID as PG_UUID
 
 from api.database import Base
+from api.safe_url import MAX_URL_LENGTH, HttpUrlStr
 from api.taxonomy import LLMTaxonomy, RecipeTaxonomy
 from api.services.stated_equivalents import valid_equivalent
 from api.services.recipe_payloads import slim_components, slim_nutrition_provenance, slim_total_time_provenance
@@ -25,6 +26,28 @@ class Vector(UserDefinedType):
 
     def get_col_spec(self, **_: Any) -> str:
         return f"VECTOR({self.dimensions})"
+
+
+# ── Request size limits ───────────────────────────────────────────────────────
+# Generous caps: real data (checked against prod maxima) fits well under them. They exist so oversized
+# input fails with a 422 instead of a DB error (500) or unbounded storage.
+MAX_TITLE_LENGTH = 300
+MAX_CREATOR_HANDLE_LENGTH = 50  # recipes.creator_handle is VARCHAR(50)
+MAX_LONG_TEXT_LENGTH = 20_000  # overview / notes
+MAX_COMPONENTS = 50
+MAX_LINES_PER_COMPONENT = 500  # ingredients / steps per component
+MAX_INGREDIENT_LENGTH = 1_000
+MAX_STEP_LENGTH = 5_000
+MAX_EVIDENCE_ENTRIES = 1_000
+MAX_SHOPPING_ITEM_LENGTH = 200  # mirrors SHOPPING_ITEM_MAX_LENGTH in the frontends
+MAX_SHOPPING_ITEMS_PER_REQUEST = 500
+MAX_HOUSEHOLD_NAME_LENGTH = 100  # households.name is VARCHAR(100)
+MAX_NICKNAME_LENGTH = 50  # users.nickname is VARCHAR(50)
+
+LineStr = Annotated[str, StringConstraints(max_length=MAX_INGREDIENT_LENGTH)]
+StepStr = Annotated[str, StringConstraints(max_length=MAX_STEP_LENGTH)]
+Evidence = Annotated[list[dict[str, Any]], Field(max_length=MAX_EVIDENCE_ENTRIES)]
+PerLine = Field(max_length=MAX_LINES_PER_COMPONENT)
 
 
 # ── Unit enum ─────────────────────────────────────────────────────────────────
@@ -495,7 +518,7 @@ class RecipeEnrichment(BaseModel):
 # ── API request / response ────────────────────────────────────────────────────
 
 class ImportRequest(BaseModel):
-    url: str
+    url: HttpUrlStr
 
 
 class ImportMetadata(BaseModel):
@@ -528,11 +551,11 @@ class ImportResult(BaseModel):
 # ── Recipe save / list ────────────────────────────────────────────────────────
 
 class SaveComponent(BaseModel):
-    name: str
-    yield_note: str
-    ingredients: list[str]
-    shopping_list_ingredients: list[str] | None = None
-    shopping_list_categories: list[ShoppingCategory] | None = None
+    name: str = Field(max_length=MAX_TITLE_LENGTH)
+    yield_note: str = Field(max_length=MAX_TITLE_LENGTH)
+    ingredients: list[LineStr] = PerLine
+    shopping_list_ingredients: list[LineStr] | None = Field(default=None, max_length=MAX_LINES_PER_COMPONENT)
+    shopping_list_categories: list[ShoppingCategory] | None = Field(default=None, max_length=MAX_LINES_PER_COMPONENT)
 
     @model_validator(mode="after")
     def align_shopping_list_categories(self) -> "SaveComponent":
@@ -542,26 +565,26 @@ class SaveComponent(BaseModel):
             raise ValueError("shopping_list_categories must align with ingredients")
 
         return self
-    steps: list[str]
-    metric_ingredients: list[str] | None = None
-    imperial_ingredients: list[str] | None = None
-    metric_ingredient_conversions: list[dict[str, Any] | None] | None = None
-    imperial_ingredient_conversions: list[dict[str, Any] | None] | None = None
+    steps: list[StepStr] = PerLine
+    metric_ingredients: list[LineStr] | None = Field(default=None, max_length=MAX_LINES_PER_COMPONENT)
+    imperial_ingredients: list[LineStr] | None = Field(default=None, max_length=MAX_LINES_PER_COMPONENT)
+    metric_ingredient_conversions: list[dict[str, Any] | None] | None = Field(default=None, max_length=MAX_LINES_PER_COMPONENT)
+    imperial_ingredient_conversions: list[dict[str, Any] | None] | None = Field(default=None, max_length=MAX_LINES_PER_COMPONENT)
     # Parallel to `ingredients`: the source's own metric amount per unit, or null. Missing from old clients.
-    stated_equivalents: list[dict[str, Any] | None] | None = None
+    stated_equivalents: list[dict[str, Any] | None] | None = Field(default=None, max_length=MAX_LINES_PER_COMPONENT)
     # Server-owned: the "recipe" conversion of each line that has a stated equivalent, for original-unit readers.
-    original_ingredient_conversions: list[dict[str, Any] | None] | None = None
-    metric_steps: list[str] | None = None
-    imperial_steps: list[str] | None = None
-    ingredient_flags: list[AllergenFlag] | None = None
-    step_ingredient_line: list[int | None] | None = None
-    step_ingredient_component: list[int | None] | None = None
-    ingredient_links: list[str | None] = []
-    linked_recipe_ids: list[str | None] = []
-    ingredient_link_kinds: list[str | None] = []
-    ingredient_evidence: list[dict[str, Any]] = []
-    step_evidence: list[dict[str, Any]] = []
-    name_evidence: list[dict[str, Any]] = []
+    original_ingredient_conversions: list[dict[str, Any] | None] | None = Field(default=None, max_length=MAX_LINES_PER_COMPONENT)
+    metric_steps: list[StepStr] | None = Field(default=None, max_length=MAX_LINES_PER_COMPONENT)
+    imperial_steps: list[StepStr] | None = Field(default=None, max_length=MAX_LINES_PER_COMPONENT)
+    ingredient_flags: list[AllergenFlag] | None = Field(default=None, max_length=MAX_LINES_PER_COMPONENT)
+    step_ingredient_line: list[int | None] | None = Field(default=None, max_length=MAX_LINES_PER_COMPONENT)
+    step_ingredient_component: list[int | None] | None = Field(default=None, max_length=MAX_LINES_PER_COMPONENT)
+    ingredient_links: list[HttpUrlStr | None] = Field(default=[], max_length=MAX_LINES_PER_COMPONENT)
+    linked_recipe_ids: list[Annotated[str, StringConstraints(max_length=64)] | None] = Field(default=[], max_length=MAX_LINES_PER_COMPONENT)
+    ingredient_link_kinds: list[Annotated[str, StringConstraints(max_length=64)] | None] = Field(default=[], max_length=MAX_LINES_PER_COMPONENT)
+    ingredient_evidence: Evidence = []
+    step_evidence: Evidence = []
+    name_evidence: Evidence = []
 
     @model_validator(mode="after")
     def clean_stated_equivalents(self) -> "SaveComponent":
@@ -581,19 +604,19 @@ class StatedEquivalent(BaseModel):
 
 
 class RecipeSaveRequest(BaseModel):
-    title: str
+    title: str = Field(max_length=MAX_TITLE_LENGTH)
     servings: int | None = None
     total_time_minutes: int | None = None
     kcal_per_serving: int | None = None
     protein_per_serving: int | None = None
     fat_per_serving: int | None = None
     carbs_per_serving: int | None = None
-    thumbnail_url: str | None = None
-    creator_handle: str | None = None
-    source_url: str | None = None
-    overview: str | None = None
-    notes: str | None = None
-    components: list[SaveComponent]
+    thumbnail_url: str | None = Field(default=None, max_length=MAX_URL_LENGTH)
+    creator_handle: str | None = Field(default=None, max_length=MAX_CREATOR_HANDLE_LENGTH)
+    source_url: HttpUrlStr | None = None
+    overview: str | None = Field(default=None, max_length=MAX_LONG_TEXT_LENGTH)
+    notes: str | None = Field(default=None, max_length=MAX_LONG_TEXT_LENGTH)
+    components: list[SaveComponent] = Field(max_length=MAX_COMPONENTS)
     taxonomy: RecipeTaxonomy | None = None
     expected_edit_version: int | None = None
 
@@ -657,7 +680,6 @@ class PublicRecipeOut(BaseModel):
     nutrition_status: str = "unknown"
     allergen_status: str = "unknown"
     overview: str | None = None
-    source_notes: str | None = None
     thumbnail_url: str | None
     # Signed /api/proxy/image path for viewers without a session; None when the thumbnail needs no proxy.
     thumbnail_proxy_url: str | None = None
@@ -680,11 +702,11 @@ class RecipePublicShareOut(BaseModel):
 
 
 class RelatedRecipeRequest(BaseModel):
-    recipe_ids: list[uuid.UUID]
+    recipe_ids: list[uuid.UUID] = Field(max_length=100)
 
 
 class LinkedRecipeImportRequest(BaseModel):
-    url: str = Field(max_length=2048)
+    url: HttpUrlStr
 
 
 class LinkedRecipeImportOut(BaseModel):
@@ -698,7 +720,7 @@ class RecipeDuplicateRequest(BaseModel):
 
 
 class RecipeHouseholdsRequest(BaseModel):
-    household_ids: list[uuid.UUID]
+    household_ids: list[uuid.UUID] = Field(max_length=100)
 
 
 MAX_BULK_RECIPE_IDS = 500
@@ -791,7 +813,7 @@ class MealPlanAddRequest(BaseModel):
 
 
 class MealPlanMoveRequest(BaseModel):
-    to: str
+    to: str = Field(max_length=64)
 
     @model_validator(mode="after")
     def validate_to(self) -> "MealPlanMoveRequest":
@@ -811,7 +833,8 @@ class UserPreferences(Base):
     week_start_day: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     auto_substitute: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     personal_allergens: Mapped[list[str] | None] = mapped_column(JSONB, nullable=True)
-    language: Mapped[str] = mapped_column(String(10), default="en", nullable=False)
+    # NULL until the user (or the client seeding the browsing language) chooses one.
+    language: Mapped[str | None] = mapped_column(String(10), nullable=True)
     unit_system: Mapped[str] = mapped_column(String(20), default="metric", nullable=False)
     recipe_serving_overrides: Mapped[dict[str, int]] = mapped_column(JSONB, default=dict, nullable=False)
     dish_type_tile_overrides: Mapped[dict[str, str]] = mapped_column(JSONB, default=dict, nullable=False)
@@ -830,7 +853,7 @@ class UserPreferencesOut(BaseModel):
     week_start_day: int
     auto_substitute: bool = False
     personal_allergens: list[str] | None = None
-    language: str = "en"
+    language: str | None = None
     unit_system: str = "metric"
     recipe_serving_overrides: dict[str, int] = Field(default_factory=dict)
     dish_type_tile_overrides: dict[str, str] = Field(default_factory=dict)
@@ -847,10 +870,10 @@ class UserPreferencesOut(BaseModel):
 class UserPreferencesUpdate(BaseModel):
     week_start_day: int | None = None
     auto_substitute: bool | None = None
-    personal_allergens: list[str] | None = None
-    language: str | None = None
+    personal_allergens: list[Annotated[str, StringConstraints(max_length=100)]] | None = Field(default=None, max_length=50)
+    language: str | None = Field(default=None, max_length=10)
     unit_system: Literal["metric", "imperial", "original"] | None = None
-    shopping_categories: list[ShoppingCategory] | None = None
+    shopping_categories: list[ShoppingCategory] | None = Field(default=None, max_length=50)
     show_completed_shopping_items: bool | None = None
     analytics_consent: bool | None = None
     ai_consent: bool | None = None
@@ -883,7 +906,7 @@ class RecipeServingPreferenceUpdate(BaseModel):
 
 
 class DishTypeTileUpdate(BaseModel):
-    recipe_id: str | None = None
+    recipe_id: str | None = Field(default=None, max_length=64)
 
 
 # ── Shopping List ──────────────────────────────────────────────────────────────
@@ -926,12 +949,12 @@ class ShoppingListItemOut(BaseModel):
 
 class ShoppingListItemCreate(BaseModel):
     id: uuid.UUID
-    text: str
+    text: str = Field(max_length=MAX_SHOPPING_ITEM_LENGTH)
     category: ShoppingCategory = ShoppingCategory.OTHER
 
 
 class ShoppingListItemsCreate(BaseModel):
-    items: list[ShoppingListItemCreate]
+    items: list[ShoppingListItemCreate] = Field(max_length=MAX_SHOPPING_ITEMS_PER_REQUEST)
 
     @model_validator(mode="after")
     def item_ids_are_unique(self) -> ShoppingListItemsCreate:
@@ -941,12 +964,19 @@ class ShoppingListItemsCreate(BaseModel):
 
 
 class ShoppingListItemUpdate(BaseModel):
-    text: str | None = None
+    text: str | None = Field(default=None, max_length=MAX_SHOPPING_ITEM_LENGTH)
     completed: bool | None = None
 
 
 class ShoppingListReorderRequest(BaseModel):
-    category_orders: dict[ShoppingCategory, list[uuid.UUID]]
+    category_orders: dict[ShoppingCategory, list[uuid.UUID]] = Field(max_length=len(ShoppingCategory))
+
+    @field_validator("category_orders")
+    @classmethod
+    def cap_order_lengths(cls, value: dict[ShoppingCategory, list[uuid.UUID]]) -> dict[ShoppingCategory, list[uuid.UUID]]:
+        if any(len(ids) > 5_000 for ids in value.values()):
+            raise ValueError("Too many items in one category")
+        return value
 
 
 class ShoppingItemEvent(Base):
@@ -1094,12 +1124,31 @@ class ImportJob(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow, onupdate=datetime.utcnow)
 
 
+# image_base64: the route enforces the exact image limit; the request body cap (12 MB) bounds it first.
+_IMPORT_INPUT_MAX_CHARS = {"url": MAX_URL_LENGTH, "text": 200_000, "image_base64": 40_000_000, "mime_type": 100}
+
+
 class ImportJobCreate(BaseModel):
     kind: ImportJobKind
     input: dict  # {url} | {text} | {image_base64, mime_type}
-    model: str | None = None
+    model: str | None = Field(default=None, max_length=100)
     idempotency_key: uuid.UUID
     entry_point: Literal["app", "share_extension", "web"] | None = None
+
+    @field_validator("input")
+    @classmethod
+    def cap_input(cls, value: dict) -> dict:
+        if len(value) > 10:
+            raise ValueError("Too many input fields")
+        for key, item in value.items():
+            if len(key) > 64:
+                raise ValueError("Input field name too long")
+            if isinstance(item, str):
+                if len(item) > _IMPORT_INPUT_MAX_CHARS.get(key, MAX_URL_LENGTH):
+                    raise ValueError(f"Input field '{key}' too long")
+            elif item is not None and not isinstance(item, (bool, int, float)):
+                raise ValueError(f"Input field '{key}' must be a string")
+        return value
 
 
 class ImportJobOut(BaseModel):
@@ -1126,8 +1175,8 @@ class ImportJobOut(BaseModel):
 
 
 class CapturedHtmlSubmit(BaseModel):
-    html: str
-    final_url: str
+    html: str = Field(max_length=12 * 1024 * 1024)  # the route enforces the 3 MB byte limit with a 413
+    final_url: str = Field(max_length=MAX_URL_LENGTH)
 
 
 class ImportJobEvent(Base):
@@ -1164,8 +1213,8 @@ class DeviceSubscription(Base):
 
 
 class DeviceSubscriptionCreate(BaseModel):
-    installation_id: str
-    token: str
+    installation_id: str = Field(max_length=255)
+    token: str = Field(max_length=4096)
 
 
 class LiveActivityTimer(BaseModel):

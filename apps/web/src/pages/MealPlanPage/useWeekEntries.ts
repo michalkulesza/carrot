@@ -1,4 +1,6 @@
-import { useMemo } from 'react'
+import { useCallback, useEffect, useMemo } from 'react'
+import { useQueryClient } from '@tanstack/react-query'
+import { useApiClient } from '@carrot/shared/api/context'
 import type { MealPlanEntry } from '@carrot/shared/types'
 import { useMealPlan } from '@carrot/shared/hooks/useMealPlan'
 import {
@@ -11,8 +13,24 @@ import {
 /** Entries for the two visible weeks, merged from the (up to two) months they touch. */
 export const useWeekEntries = (start: string) => {
   const [firstMonth, lastMonth] = monthsTouched(start)
-  const first = useMealPlan(firstMonth)
-  const last = useMealPlan(lastMonth)
+  const first = useMealPlan(firstMonth, true, true)
+  const last = useMealPlan(lastMonth, true, true)
+  const api = useApiClient()
+  const queryClient = useQueryClient()
+
+  // Warm the months a Previous/Next click would need so week navigation is instant.
+  useEffect(() => {
+    const neighbours = new Set([
+      monthsTouched(addDays(start, -DAYS_PER_WEEK))[0],
+      monthsTouched(addDays(start, DAYS_PER_WEEK))[1],
+    ])
+    for (const month of neighbours) {
+      void queryClient.prefetchQuery({
+        queryKey: ['mealPlan', month],
+        queryFn: () => api.listMealPlan(month),
+      })
+    }
+  }, [start, api, queryClient])
   const end = addDays(start, DAYS_PER_WEEK * VISIBLE_WEEKS - 1)
 
   const entries = useMemo(() => {
@@ -28,5 +46,21 @@ export const useWeekEntries = (start: string) => {
     return merged
   }, [first.entries, last.entries, start, end])
 
-  return { entries, isLoading: first.isLoading || last.isLoading }
+  // A failed load with nothing cached must not look like an empty plan (users would re-add dishes).
+  const loadFailed = Boolean(first.error ?? last.error) && entries.length === 0
+  const retry = useCallback(
+    () =>
+      void queryClient.refetchQueries({
+        queryKey: ['mealPlan'],
+        type: 'active',
+      }),
+    [queryClient]
+  )
+
+  return {
+    entries,
+    isLoading: first.isLoading || last.isLoading,
+    loadFailed,
+    retry,
+  }
 }

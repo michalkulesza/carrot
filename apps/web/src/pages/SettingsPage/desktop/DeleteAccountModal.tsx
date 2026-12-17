@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -13,7 +13,7 @@ import { deleteAccount, requestAccountCode } from '../../../api/client'
 import Modal from '../../../components/AnimatedModal'
 import ModalTitle from '../../../components/ModalTitle'
 import OtpInput from '../../../components/Auth/OtpInput'
-import { useAuth } from '../../../context/AuthContext'
+import { useAuth } from '../../../context/useAuth'
 import {
   accountFailure,
   fieldErrorFor,
@@ -23,6 +23,7 @@ import {
 } from './accountErrors'
 import ModalPasswordField from './ModalPasswordField'
 import ModalTextField from './ModalTextField'
+import ResendCodeButton from './ResendCodeButton'
 import { useDeletionImpact } from './useDeletionImpact'
 
 const CODE_LENGTH = 6
@@ -47,12 +48,13 @@ const HouseholdNames = ({ label, names }: HouseholdNamesProps) =>
 const DeleteAccountModal = ({ isOpen, onClose }: DeleteAccountModalProps) => {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { user, logout } = useAuth()
+  const { user, logout, endLocalSession } = useAuth()
   const impact = useDeletionImpact()
   const [password, setPassword] = useState('')
   const [code, setCode] = useState('')
   const [codeSent, setCodeSent] = useState(false)
   const [typedEmail, setTypedEmail] = useState('')
+  const [codeSentAt, setCodeSentAt] = useState(0)
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<AccountFailure | null>(null)
   const busyRef = useRef(false)
@@ -70,14 +72,18 @@ const DeleteAccountModal = ({ isOpen, onClose }: DeleteAccountModalProps) => {
       : []
   const generalError = generalErrorFor(failure, visibleFields)
 
-  useEffect(() => {
-    if (!isOpen) return
-    setPassword('')
-    setCode('')
-    setCodeSent(false)
-    setTypedEmail('')
-    setFailure(null)
-  }, [isOpen])
+  const [prevOpen, setPrevOpen] = useState(isOpen)
+  if (isOpen !== prevOpen) {
+    setPrevOpen(isOpen)
+    if (isOpen) {
+      setPassword('')
+      setCode('')
+      setCodeSent(false)
+      setCodeSentAt(0)
+      setTypedEmail('')
+      setFailure(null)
+    }
+  }
 
   const run = useCallback(
     async (action: () => Promise<void>) => {
@@ -102,6 +108,7 @@ const DeleteAccountModal = ({ isOpen, onClose }: DeleteAccountModalProps) => {
       run(async () => {
         await requestAccountCode('account_delete')
         setCodeSent(true)
+        setCodeSentAt(Date.now())
         busyRef.current = false
         setBusy(false)
       }),
@@ -114,12 +121,18 @@ const DeleteAccountModal = ({ isOpen, onClose }: DeleteAccountModalProps) => {
         await deleteAccount(
           hasPassword ? { currentPassword: password } : { code }
         )
-        // The session is gone with the account; sign out locally and leave.
-        // The busy guard stays on so a second click can't fire while we navigate.
-        await logout()
-        navigate('/', { replace: true })
+        // The session is gone with the account; always drop local state and leave, even if
+        // the server logout call fails. The busy guard stays on while we navigate.
+        try {
+          await logout()
+        } catch {
+          // Account is already deleted; the server session is moot.
+        } finally {
+          endLocalSession()
+          navigate('/', { replace: true })
+        }
       }),
-    [run, hasPassword, password, code, logout, navigate]
+    [run, hasPassword, password, code, logout, endLocalSession, navigate]
   )
 
   const handleOpenChange = useCallback(
@@ -176,6 +189,11 @@ const DeleteAccountModal = ({ isOpen, onClose }: DeleteAccountModalProps) => {
                   disabled={busy}
                   describedBy="delete-account-code-help"
                   error={fieldErrorFor(failure, 'code')}
+                />
+                <ResendCodeButton
+                  sentAt={codeSentAt}
+                  busy={busy}
+                  onResend={handleSendCode}
                 />
               </div>
             ) : (

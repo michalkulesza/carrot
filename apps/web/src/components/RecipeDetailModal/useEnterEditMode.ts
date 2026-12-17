@@ -12,7 +12,7 @@ import type { RecipeLockedConflict } from './useRecipeEditLock'
 /** Acquires the edit lock (with a minimum pending duration) before switching the modal to editing. */
 export const useEnterEditMode = (
   recipeId: string | undefined,
-  onAcquired: () => void,
+  onAcquired: () => void | Promise<void>,
   onLocked: (conflict: RecipeLockedConflict) => void
 ) => {
   const { t } = useTranslation()
@@ -30,23 +30,22 @@ export const useEnterEditMode = (
       MIN_EDIT_PENDING_MS
     )
 
-    pendingRef.current = false
-    setEditPending(false)
-
-    if (result.status === 'acquired') {
-      onAcquired()
-
-      return
+    try {
+      if (result.status === 'acquired') {
+        // Stay pending until the draft is seeded from the latest recipe.
+        await onAcquired()
+      } else if (result.status === 'locked') {
+        onLocked(result.conflict)
+      } else {
+        toast.danger(t('recipes.editLockCheckFailedTitle'), {
+          description: t('recipes.editLockCheckFailedMessage'),
+          timeout: 5000,
+        })
+      }
+    } finally {
+      pendingRef.current = false
+      setEditPending(false)
     }
-    if (result.status === 'locked') {
-      onLocked(result.conflict)
-
-      return
-    }
-    toast.danger(t('recipes.editLockCheckFailedTitle'), {
-      description: t('recipes.editLockCheckFailedMessage'),
-      timeout: 5000,
-    })
   }
 
   return { editPending, enterEditMode }

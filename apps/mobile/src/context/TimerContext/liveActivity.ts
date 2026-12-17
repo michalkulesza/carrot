@@ -29,7 +29,7 @@ const isAvailable = () => Platform.OS === 'ios' && !isExpoGo && isSupported()
 const buildStepLabel = (timer: TimerEntry): string =>
   i18n.t('timers.doneBody', {
     step: timer.stepIndex + 1,
-    duration: formatDurationLabel(timer.totalSeconds),
+    duration: formatDurationLabel(timer.totalSeconds, i18n.language),
   })
 
 const buildActivityItem = (timer: TimerEntry): TimerActivityItem => {

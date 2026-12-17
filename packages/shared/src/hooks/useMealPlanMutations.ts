@@ -3,8 +3,9 @@ import { useMutation, useQueryClient, type QueryClient } from '@tanstack/react-q
 import { useApiClient } from '../api/context'
 import type { MealPlanEntry, MealPlanItemInput } from '../types'
 import { toISODate } from '../utils/dateUtils'
+import { createUuid } from '../utils/randomId'
 
-const MEAL_PLAN_MUTATION_KEY = ['mealPlan', 'mutation']
+export const MEAL_PLAN_MUTATION_KEY = ['mealPlan', 'mutation']
 const MONTH_KEY_PATTERN = /^\d{4}-\d{2}$/
 
 type MonthSnapshot = [readonly unknown[], MealPlanEntry[] | undefined][]
@@ -56,13 +57,13 @@ const sortByDate = (entries: MealPlanEntry[]) =>
     .sort((a, b) => a.entry.date.localeCompare(b.entry.date) || a.index - b.index)
     .map(({ entry }) => entry)
 
-const buildOptimisticEntry = (date: string, item: MealPlanItemInput, index: number): MealPlanEntry | null => {
+const buildOptimisticEntry = (date: string, item: MealPlanItemInput): MealPlanEntry | null => {
   if ('text' in item) {
-    return { id: `${OPTIMISTIC_PREFIX}${date}-${index}`, date, recipe: null, text: item.text.trim() }
+    return { id: `${OPTIMISTIC_PREFIX}${createUuid()}`, date, recipe: null, text: item.text.trim() }
   }
   if (!item.recipe) return null
 
-  return { id: `${OPTIMISTIC_PREFIX}${date}-${index}`, date, recipe: item.recipe, text: null }
+  return { id: `${OPTIMISTIC_PREFIX}${createUuid()}`, date, recipe: item.recipe, text: null }
 }
 
 const buildOptimisticEntries = (
@@ -72,8 +73,8 @@ const buildOptimisticEntries = (
   const seen = new Set(existing.filter((entry) => entry.date === date).map(dishKey))
   const added: MealPlanEntry[] = []
 
-  items.forEach((item, index) => {
-    const entry = buildOptimisticEntry(date, item, index)
+  items.forEach((item) => {
+    const entry = buildOptimisticEntry(date, item)
     if (!entry || seen.has(dishKey(entry))) return
 
     seen.add(dishKey(entry))

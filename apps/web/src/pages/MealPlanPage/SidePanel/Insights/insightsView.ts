@@ -38,7 +38,7 @@ export const toStripDays = (
 
 /** "Mon, 8 Dec" in the given locale. */
 export const formatStripDate = (isoDate: string, locale: string): string => {
-  const [year, month, day] = isoDate.split('-').map(Number)
+  const [year = NaN, month = NaN, day = NaN] = isoDate.split('-').map(Number)
 
   return new Intl.DateTimeFormat(locale, {
     weekday: 'short',

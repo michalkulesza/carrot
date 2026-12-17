@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type { UserPreferences } from '@carrot/shared/types'
 import { updateHouseholdAllergens, updatePreferences } from '../../api/client'
-import { useHousehold } from '../../context/HouseholdContext'
+import { useHousehold } from '../../context/useHousehold'
 
 /** Saving and scope of the allergen list: the active household's, or the personal one without a household. */
 export const useAllergenSettings = (
@@ -55,9 +55,11 @@ export const useAllergenSettings = (
     [activeHousehold, saveHouseholdAllergens, savePersonalAllergens, qc]
   )
 
-  useEffect(() => {
+  const [prevHouseholdId, setPrevHouseholdId] = useState(activeHouseholdId)
+  if (activeHouseholdId !== prevHouseholdId) {
+    setPrevHouseholdId(activeHouseholdId)
     setChecksQueued(false)
-  }, [activeHouseholdId])
+  }
 
   const scopeLabel = activeHousehold
     ? t('settings.householdScope', { name: activeHousehold.name })

@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { SHOPPING_ITEM_MAX_LENGTH } from '@carrot/shared/hooks/useShoppingList'
 import type { ShoppingCategory } from '@carrot/shared/types'
 import { AISLE_STYLES, guessCategory } from '../aisles'
 
@@ -46,11 +47,12 @@ const AddBar = ({ onAdd }: AddBarProps) => {
       <input
         type="text"
         data-shopping-add=""
+        maxLength={SHOPPING_ITEM_MAX_LENGTH}
         value={text}
         onChange={(event) => setText(event.target.value)}
         placeholder={t('shoppingList.addBarHint')}
         aria-label={t('shoppingList.addItemShort')}
-        className="min-w-0 flex-1 bg-transparent text-input md:text-body text-ink outline-none placeholder:text-ink-tertiary"
+        className="min-w-0 flex-1 bg-transparent text-input md:text-sm text-ink outline-none placeholder:text-ink-tertiary"
       />
       {category && (
         <span

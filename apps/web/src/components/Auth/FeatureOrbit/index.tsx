@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { ActiveCardContext } from './ActiveCardContext'
 import FeatureCaption from './FeatureCaption'
 import { FEATURES } from './features'
 import { DESKTOP_QUERY, useMediaQuery } from './useMediaQuery'
@@ -27,7 +28,9 @@ const FeatureOrbit = () => {
       <div aria-hidden="true" className="absolute inset-0">
         {FEATURES.map(({ key, Card }, index) => (
           <div key={key} ref={setCardRef(index)} className={CARD_CLASS}>
-            <Card />
+            <ActiveCardContext.Provider value={index === activeIndex}>
+              <Card />
+            </ActiveCardContext.Provider>
           </div>
         ))}
       </div>

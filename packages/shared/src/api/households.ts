@@ -4,6 +4,7 @@ import type {
   InvitationOut,
 } from "../types";
 import type { ApiCore } from "./core";
+import { rateLimitErrorFromResponse } from "./errors";
 
 export const createHouseholdsApi = (
   { apiFetch, throwOnError }: ApiCore,
@@ -23,7 +24,7 @@ export const createHouseholdsApi = (
 
   const listHouseholds = async (): Promise<HouseholdOut[]> => {
     const res = await apiFetch("/api/households");
-    if (!res.ok) throw new Error("Failed to load households");
+    await throwOnError(res, "Failed to load households");
     return res.json() as Promise<HouseholdOut[]>;
   };
 
@@ -71,7 +72,7 @@ export const createHouseholdsApi = (
 
   const listMembers = async (householdId: string): Promise<MemberOut[]> => {
     const res = await apiFetch(`/api/households/${householdId}/members`);
-    if (!res.ok) throw new Error("Failed to load members");
+    await throwOnError(res, "Failed to load members");
     return res.json() as Promise<MemberOut[]>;
   };
 
@@ -98,6 +99,18 @@ export const createHouseholdsApi = (
     return res.json() as Promise<MemberOut>;
   };
 
+  const demoteMember = async (
+    householdId: string,
+    userId: string,
+  ): Promise<MemberOut> => {
+    const res = await apiFetch(
+      `/api/households/${householdId}/members/${userId}/demote`,
+      { method: "POST" },
+    );
+    await throwOnError(res, "Failed to step down as admin");
+    return res.json() as Promise<MemberOut>;
+  };
+
   const switchHousehold = async (householdId: string | null): Promise<void> => {
     const res = await apiFetch("/api/me/active-household", {
       method: "PATCH",
@@ -116,12 +129,13 @@ export const createHouseholdsApi = (
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ email }),
     });
+    if (res.status === 429) throw rateLimitErrorFromResponse(res);
     await throwOnError(res, "Failed to send invitation");
   };
 
   const listInvitations = async (): Promise<InvitationOut[]> => {
     const res = await apiFetch("/api/invitations");
-    if (!res.ok) throw new Error("Failed to load invitations");
+    await throwOnError(res, "Failed to load invitations");
     return res.json() as Promise<InvitationOut[]>;
   };
 
@@ -131,7 +145,7 @@ export const createHouseholdsApi = (
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ token }),
     });
-    if (!res.ok) throw new Error("Failed to load invitations");
+    await throwOnError(res, "Failed to load invitations");
     return res.json() as Promise<InvitationOut[]>;
   };
 
@@ -139,14 +153,14 @@ export const createHouseholdsApi = (
     const res = await apiFetch(`/api/invitations/${id}/accept`, {
       method: "POST",
     });
-    if (!res.ok) throw new Error("Failed to accept invitation");
+    await throwOnError(res, "Failed to accept invitation");
   };
 
   const declineInvitation = async (id: string): Promise<void> => {
     const res = await apiFetch(`/api/invitations/${id}/decline`, {
       method: "POST",
     });
-    if (!res.ok) throw new Error("Failed to decline invitation");
+    await throwOnError(res, "Failed to decline invitation");
   };
 
   return {
@@ -159,6 +173,7 @@ export const createHouseholdsApi = (
     listMembers,
     removeMember,
     promoteMember,
+    demoteMember,
     switchHousehold,
     inviteUser,
     listInvitations,

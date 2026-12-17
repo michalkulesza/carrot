@@ -1,14 +1,15 @@
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { analytics } from '@carrot/shared/analytics'
+import { resolveSupportedLocale } from '@carrot/shared/supportedLocales'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
 import type { UnitSystem, UserPreferences } from '@carrot/shared/types'
 import SegmentedControl, {
   type SegmentedControlOption,
 } from '../../../components/SegmentedControl'
-import { useTheme } from '../../../context/ThemeContext'
+import { useTheme } from '../../../context/useTheme'
 import type { ThemePreference } from '../../../theme'
-import { useTimers } from '../../../context/TimerContext'
+import { useTimers } from '../../../context/useTimers'
 import { LANGUAGE_CODES, WEEK_DAY_OPTIONS } from '../helpers'
 import {
   ICON_BELL,
@@ -118,7 +119,11 @@ const PreferencesCard = ({ preferences }: PreferencesCardProps) => {
           trailing={
             <PreferenceSelect
               label={t('settings.language')}
-              value={preferences?.language ?? i18n.language}
+              value={
+                resolveSupportedLocale(preferences?.language) ??
+                resolveSupportedLocale(i18n.language) ??
+                'en'
+              }
               options={languageOptions}
               onChange={handleLanguage}
             />

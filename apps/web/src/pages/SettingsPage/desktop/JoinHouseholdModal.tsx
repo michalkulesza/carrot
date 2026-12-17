@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Button,
@@ -12,7 +12,7 @@ import {
 import { useHouseholds } from '@carrot/shared/hooks/useHouseholds'
 import Modal from '../../../components/AnimatedModal'
 import ModalTitle from '../../../components/ModalTitle'
-import { useAuth } from '../../../context/AuthContext'
+import { useAuth } from '../../../context/useAuth'
 import ModalTextField from './ModalTextField'
 
 const INVITE_CODE_PATTERN = /^[A-Z0-9]{8}$/i
@@ -32,11 +32,14 @@ const JoinHouseholdModal = ({ isOpen, onClose }: JoinHouseholdModalProps) => {
   const busyRef = useRef(false)
   const isValid = INVITE_CODE_PATTERN.test(code.trim())
 
-  useEffect(() => {
-    if (!isOpen) return
-    setCode('')
-    setError(null)
-  }, [isOpen])
+  const [prevOpen, setPrevOpen] = useState(isOpen)
+  if (isOpen !== prevOpen) {
+    setPrevOpen(isOpen)
+    if (isOpen) {
+      setCode('')
+      setError(null)
+    }
+  }
 
   const handleJoin = useCallback(async () => {
     if (!isValid || busyRef.current) return

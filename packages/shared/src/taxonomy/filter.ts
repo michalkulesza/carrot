@@ -60,11 +60,11 @@ const addToGroupCounts = (
   group: TaxonomyGroup
 ) => {
   if (group === 'dishType') {
-    for (const slug of DISH_TYPES) if (hasDishType(recipe, slug)) counts[slug]++
+    for (const slug of DISH_TYPES) if (hasDishType(recipe, slug)) counts[slug] = (counts[slug] ?? 0) + 1
     return
   }
   if (group === 'time') {
-    for (const slug of timeBucketsFor(recipe.total_time_minutes)) counts[slug]++
+    for (const slug of timeBucketsFor(recipe.total_time_minutes)) counts[slug] = (counts[slug] ?? 0) + 1
     return
   }
 
@@ -74,7 +74,7 @@ const addToGroupCounts = (
   for (const slug of GROUP_SLUGS[group]) {
     const has = values.includes(slug)
     const wouldMatch = group === 'diet' ? (!hasSelection || currentMatch) && has : currentMatch || has
-    if (wouldMatch) counts[slug]++
+    if (wouldMatch) counts[slug] = (counts[slug] ?? 0) + 1
   }
 }
 

@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { memo, useCallback, useRef, useState } from 'react'
 import type { ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -13,8 +13,8 @@ import { useShoppingListCount } from '@carrot/shared/hooks/useShoppingListCount'
 import type { RecipeOut } from '@carrot/shared/types'
 import NextMealCard from '../NextMealCard'
 import NextMealCardSkeleton from '../NextMealCardSkeleton'
-import { useHousehold } from '../../context/HouseholdContext'
-import { useSidebarFold } from '../../context/SidebarFoldContext'
+import { useHousehold } from '../../context/useHousehold'
+import { useSidebarFold } from '../../context/useSidebarFold'
 import ActivityCards from './ActivityCards'
 import type { ImportActions } from './ActivityCards/ImportsCard'
 import HelpMenu from './HelpMenu'
@@ -191,4 +191,4 @@ const Sidebar = ({
   )
 }
 
-export default Sidebar
+export default memo(Sidebar)

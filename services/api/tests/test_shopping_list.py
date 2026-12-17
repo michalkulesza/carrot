@@ -2,7 +2,7 @@ import asyncio
 import uuid
 from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import AsyncMock, MagicMock, Mock
 
 import pytest
 from fastapi import HTTPException
@@ -309,3 +309,30 @@ def test_tie_break_compares_created_at_as_utc_instant_then_lowercase_id() -> Non
 
     assert sorted([later_naive, earlier_aware], key=_sort_key) == [earlier_aware, later_naive]
     assert sorted([same_a, same_b], key=_sort_key) == [same_b, same_a]
+
+
+@pytest.mark.asyncio
+async def test_add_with_id_from_another_household_gets_a_fresh_id_without_conflict(monkeypatch) -> None:
+    from api.routes.shopping_list import add_items as add_items_module
+
+    foreign_id = uuid.uuid4()
+    foreign = SimpleNamespace(id=foreign_id, household_id=uuid.uuid4(), user_id=uuid.uuid4(), text="milk", category="dairy")
+    first = MagicMock()
+    first.scalars.return_value.all.return_value = [foreign]
+    second = MagicMock()
+    second.all.return_value = []
+    added: list = []
+    session = MagicMock()
+    session.execute = AsyncMock(side_effect=[first, second])
+    session.add = added.append
+    session.commit = AsyncMock()
+    session.refresh = AsyncMock()
+    monkeypatch.setattr(add_items_module, "record_shopping_events", AsyncMock())
+    monkeypatch.setattr(add_items_module, "shopping_list_snapshot", AsyncMock(return_value=[]))
+    monkeypatch.setattr(add_items_module.broadcaster, "publish", AsyncMock())
+    monkeypatch.setattr(add_items_module.ShoppingListItemOut, "model_validate", staticmethod(lambda item: item))
+    body = SimpleNamespace(items=[SimpleNamespace(id=foreign_id, text="eggs", category="dairy")])
+
+    await add_items_module.add_items(body, SimpleNamespace(id=uuid.uuid4()), session, uuid.uuid4())
+
+    assert len(added) == 1 and added[0].id != foreign_id

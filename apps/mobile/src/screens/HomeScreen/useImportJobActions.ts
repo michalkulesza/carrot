@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import * as Haptics from 'expo-haptics'
 import type { ImportJob } from '@carrot/shared/types'
+import { safeHttpUrl } from '@carrot/shared/utils/safeHttpUrl'
 import { isOptimisticJobId } from '@carrot/shared/utils/optimisticImportJob'
 import { menuIcons, ROW_MENU, useContextMenu, type ContextMenuAnchor, type ContextMenuItem } from '../../components/ContextMenu'
 import { deviceCaptureStore, useDeviceCaptureState } from '../../components/DeviceHtmlCapture/store'
@@ -46,7 +47,7 @@ export const useImportJobActions = (job: ImportJob, actions: ImportJobActions) =
   const retryScheduled = job.status === 'pending' && job.retry_count > 0
   const capturingOnDevice = job.status === 'failed' && capturingJobId === job.id
   const title = getCardTitle(job, capturingOnDevice, retryScheduled, t)
-  const canOpenSourceUrl = Boolean(job.source_url)
+  const canOpenSourceUrl = Boolean(safeHttpUrl(job.source_url))
   const isFailedCard = job.status === 'failed' && !capturingOnDevice
   const isDuplicate = isFailedCard && isDuplicateJob(job)
   const isOptimistic = isOptimisticJobId(job.id)
@@ -97,12 +98,13 @@ export const useImportJobActions = (job: ImportJob, actions: ImportJobActions) =
   )
 
   const handleOpenSourceUrl = useCallback(async () => {
-    if (!job.source_url || sourceUrlOpening.current) return
+    const sourceUrl = safeHttpUrl(job.source_url)
+    if (!sourceUrl || sourceUrlOpening.current) return
 
     sourceUrlOpening.current = true
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
     try {
-      await Linking.openURL(job.source_url)
+      await Linking.openURL(sourceUrl)
     } catch {
       Alert.alert(t('common.whoops'), t('common.somethingWentWrong'))
     } finally {

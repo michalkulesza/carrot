@@ -5,7 +5,8 @@ import {
   getRemainingSeconds,
   useTimers,
   type TimerEntry,
-} from '../../context/TimerContext'
+} from '../../context/useTimers'
+import { useNow } from '../../hooks/useNow'
 import { FOCUS_RING } from '../../utils/focusRing'
 import { timerStatusColorClass, truncateStepText } from './helpers'
 
@@ -21,6 +22,7 @@ const TimerRow = ({
   onCancel: (id: string) => void
 }) => {
   const { t } = useTranslation()
+  useNow(timer.status === 'running')
   const remaining = getRemainingSeconds(timer)
   const statusClass = timerStatusColorClass(timer.status)
   const actionClass = `flex size-7 cursor-pointer items-center justify-center rounded transition-colors hover:bg-control motion-reduce:transition-none ${FOCUS_RING}`

@@ -19,6 +19,22 @@ let consent: ConsentState = 'unknown'
 let userId: string | null = null
 let profile: AnalyticsProps | null = null
 let pending: { event: string; props: AnalyticsProps }[] = []
+const consentListeners = new Set<(granted: boolean) => void>()
+
+const notifyConsent = () => {
+  for (const listener of consentListeners) listener(consent === 'granted')
+}
+
+export const isAnalyticsConsentGranted = () => consent === 'granted'
+
+/** Subscribes to consent changes (granted/revoked/reset); returns an unsubscribe function. */
+export const subscribeAnalyticsConsent = (listener: (granted: boolean) => void) => {
+  consentListeners.add(listener)
+
+  return () => {
+    consentListeners.delete(listener)
+  }
+}
 
 export const sanitizeProps = (props: object | undefined): AnalyticsProps => {
   const clean: AnalyticsProps = {}
@@ -88,6 +104,7 @@ export const analytics = {
     const next: ConsentState = granted ? 'granted' : 'denied'
     if (next === consent) return
     consent = next
+    notifyConsent()
 
     safely((target) => target.setConsent(granted))
     if (granted) {
@@ -102,7 +119,9 @@ export const analytics = {
     userId = null
     profile = null
     pending = []
+    const wasGranted = consent === 'granted'
     consent = 'unknown'
+    if (wasGranted) notifyConsent()
     safely((target) => {
       target.reset()
       target.setConsent(false)

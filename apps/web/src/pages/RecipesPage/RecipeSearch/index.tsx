@@ -34,6 +34,9 @@ interface RecipeSearchProps {
   focusRequest?: number
 }
 
+// Matches rendered before "show all"; keeps big libraries from mounting hundreds of rows per keystroke.
+const MATCH_LIMIT = 20
+
 const RecipeSearch = ({
   search,
   recipeCount,
@@ -48,19 +51,28 @@ const RecipeSearch = ({
   const optionIdPrefix = useId()
   const [open, setOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
+  const [showAll, setShowAll] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
+  const [seenFocusRequest, setSeenFocusRequest] = useState(0)
+  if (seenFocusRequest !== focusRequest) {
+    setSeenFocusRequest(focusRequest)
+    if (focusRequest !== 0) setOpen(true)
+  }
   useEffect(() => {
     if (focusRequest === 0) return
     inputRef.current?.focus()
-    setOpen(true)
   }, [focusRequest])
 
   const { matches, aiMatches, isAiEnabled, isAiLoading, isAiError, retryAi } =
     search
+  const shownMatches = useMemo(
+    () => (showAll ? matches : matches.slice(0, MATCH_LIMIT)),
+    [showAll, matches]
+  )
   const options = useMemo(
-    () => (isAiLoading ? matches : [...matches, ...aiMatches]),
-    [isAiLoading, matches, aiMatches]
+    () => (isAiLoading ? shownMatches : [...shownMatches, ...aiMatches]),
+    [isAiLoading, shownMatches, aiMatches]
   )
 
   const hasQuery = searchQuery.trim().length > 0
@@ -89,6 +101,7 @@ const RecipeSearch = ({
   const handleChange = useCallback(
     (e: ChangeEvent<HTMLInputElement>) => {
       onSearchQueryChange(e.target.value)
+      setShowAll(false)
       setOpen(true)
       setActiveIndex(-1)
     },
@@ -99,6 +112,12 @@ const RecipeSearch = ({
     onSearchQueryChange('')
     setActiveIndex(-1)
   }, [onSearchQueryChange])
+
+  const handleShowAll = useCallback(() => {
+    // The button unmounts; keep focus on the input.
+    inputRef.current?.focus()
+    setShowAll(true)
+  }, [])
 
   const handleFocus = useCallback(() => setOpen(true), [])
   // The panel stays open while focus moves within the widget, e.g. onto "Try again".
@@ -152,6 +171,8 @@ const RecipeSearch = ({
   )
 
   return (
+    // Wrapper only listens for key events bubbling up from the combobox input.
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions
     <div
       className="relative flex items-center w-full"
       onBlur={handleBlur}
@@ -174,7 +195,7 @@ const RecipeSearch = ({
         placeholder={t('search.placeholder')}
         autoComplete="off"
         spellCheck={false}
-        className={`w-full h-11 pl-10 pr-10 text-input md:text-body text-ink rounded-panel bg-surface-raised shadow-search-field ${FIELD_FOCUS_RING} placeholder:text-sm placeholder:text-ink-tertiary`}
+        className={`w-full h-11 pl-10 pr-11 text-input md:text-body text-ink rounded-panel bg-surface-raised shadow-search-field ${FIELD_FOCUS_RING} placeholder:text-sm placeholder:text-ink-tertiary`}
       />
       {hasQuery && (
         <button
@@ -182,9 +203,11 @@ const RecipeSearch = ({
           onMouseDown={keepInputFocus}
           onClick={handleClear}
           aria-label={t('search.clear')}
-          className="absolute right-3 flex items-center justify-center w-6 h-6 rounded-full bg-control text-ink-secondary cursor-pointer hover:bg-control-hover hover:text-ink transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+          className="group absolute right-0 flex h-11 w-11 items-center justify-center rounded-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
         >
-          <X className="w-2.75 h-2.75" strokeWidth={3} aria-hidden="true" />
+          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-control text-ink-secondary transition-colors group-hover:bg-control-hover group-hover:text-ink motion-reduce:transition-none">
+            <X className="w-2.75 h-2.75" strokeWidth={3} aria-hidden="true" />
+          </span>
         </button>
       )}
       <AnimatePresence>
@@ -192,7 +215,9 @@ const RecipeSearch = ({
           <SearchPanel
             listboxId={listboxId}
             optionIdPrefix={optionIdPrefix}
-            matches={matches}
+            matches={shownMatches}
+            totalMatches={matches.length}
+            onShowAll={handleShowAll}
             aiMatches={aiMatches}
             isAiEnabled={isAiEnabled}
             isAiLoading={isAiLoading}

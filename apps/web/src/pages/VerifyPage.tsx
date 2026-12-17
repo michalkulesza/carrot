@@ -2,8 +2,7 @@ import { type FormEvent, useCallback, useEffect, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { getRateLimitMessage } from '@carrot/shared/api/errors'
-import { useAuth } from '../context/AuthContext'
-import AuthLayout from '../components/Auth/AuthLayout'
+import { useAuth } from '../context/useAuth'
 import SignupProgress from '../components/Auth/SignupProgress'
 import MailTile from '../components/Auth/MailTile'
 import AuthHeading from '../components/Auth/AuthHeading'
@@ -172,7 +171,7 @@ const VerifyPage = () => {
   }, [signupEmail, secondsLeft, requestSignupCode, announce, t])
 
   const handleChangeEmail = useCallback(() => {
-    if (leavingRef.current) return
+    if (leavingRef.current || verifyInProgressRef.current) return
 
     leavingRef.current = true
     clearPendingSignup()
@@ -187,7 +186,7 @@ const VerifyPage = () => {
   else if (isCodeComplete) submitVariant = 'ready'
 
   return (
-    <AuthLayout>
+    <>
       {!fromLogin && <SignupProgress step={2} />}
 
       <MailTile />
@@ -209,7 +208,8 @@ const VerifyPage = () => {
           <button
             type="button"
             onClick={handleChangeEmail}
-            className={`cursor-pointer rounded-md font-extrabold text-action-ink hover:underline ${FOCUS_RING}`}
+            disabled={loading || isVerified}
+            className={`cursor-pointer rounded-md font-extrabold text-action-ink hover:underline disabled:cursor-not-allowed disabled:opacity-50 disabled:no-underline ${FOCUS_RING}`}
           >
             {t('auth.useDifferentEmail')}
           </button>
@@ -250,7 +250,7 @@ const VerifyPage = () => {
             : t('auth.resendCode')}
         </button>
       </div>
-    </AuthLayout>
+    </>
   )
 }
 

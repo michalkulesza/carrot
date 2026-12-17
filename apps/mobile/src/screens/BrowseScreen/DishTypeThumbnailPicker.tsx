@@ -1,6 +1,7 @@
 import { memo, useCallback, useDeferredValue, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { RecipeOut } from '@carrot/shared/types'
+import { foldForSearch } from '@carrot/shared/utils/searchFold'
 import { EMPTY_FILTERS, matchesFilters, taxonomyLabel, tileRecipeFor, type DishType } from '@carrot/shared/taxonomy'
 import { SelectionDrawer, SelectionRow, useDrawerSearch, type DrawerSection } from '../../components/SelectionDrawer'
 
@@ -34,9 +35,9 @@ const DishTypeThumbnailPicker = ({
     if (!dishType) return []
 
     const filter = { ...EMPTY_FILTERS, dishType }
-    const needle = deferredQuery.trim().toLowerCase()
+    const needle = foldForSearch(deferredQuery.trim())
     const withThumbnail = recipes.filter(
-      (recipe) => recipe.thumbnail_url && (!needle || recipe.title.toLowerCase().includes(needle)),
+      (recipe) => recipe.thumbnail_url && (!needle || foldForSearch(recipe.title).includes(needle)),
     )
     const byTitle = (a: RecipeOut, b: RecipeOut) => a.title.localeCompare(b.title)
     const ofDishType = withThumbnail.filter((recipe) => matchesFilters(recipe, filter)).sort(byTitle)

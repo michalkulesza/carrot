@@ -1,6 +1,6 @@
 import type { SortDirection, SortKey } from '@carrot/shared/taxonomy'
 
-export const MAX_VISIBLE_TAGS = 3
+const MAX_VISIBLE_TAGS = 3
 
 // Fixed tracks of the detail columns: [time, serves, kcal, macros, by]. The recipe column takes the rest.
 const DETAIL_TRACKS = [90, 80, 80, 170, 70]
@@ -22,7 +22,7 @@ export const DETAIL_BLOCK_WIDTH_PX =
   ROW_GAP_PX + DETAIL_GRID_WIDTH_PX + ROW_GAP_PX + PLAN_SLOT_PX
 
 /** Smallest width the recipe column keeps before the full list scrolls sideways. */
-export const RECIPE_MIN_WIDTH_PX = 260
+const RECIPE_MIN_WIDTH_PX = 260
 
 /** Width below which the full list scrolls horizontally. */
 export const FULL_LIST_MIN_WIDTH_PX =

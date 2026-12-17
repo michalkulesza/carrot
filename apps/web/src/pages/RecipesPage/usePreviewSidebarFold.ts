@@ -1,5 +1,5 @@
 import { useEffect, useRef } from 'react'
-import { useSidebarFold } from '../../context/SidebarFoldContext'
+import { useSidebarFold } from '../../context/useSidebarFold'
 
 /** Folds the sidebar to its icon rail while a preview is open and restores the previous state after. */
 export const usePreviewSidebarFold = (open: boolean) => {

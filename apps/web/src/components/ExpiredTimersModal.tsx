@@ -12,8 +12,8 @@ import {
   useTimers,
   formatDurationLabel,
   type TimerEntry,
-} from '../context/TimerContext'
-import { useRouteNavigation } from '../routing/RouteNavigationContext'
+} from '../context/useTimers'
+import { useRouteNavigation } from '../routing/useRouteNavigation'
 import Modal from './AnimatedModal'
 import ModalTitle from './ModalTitle'
 
@@ -23,7 +23,7 @@ interface ExpiredTimerItemProps {
 }
 
 const ExpiredTimerItem = ({ timer, onGoToStep }: ExpiredTimerItemProps) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
 
   const handlePress = useCallback(() => {
     onGoToStep(timer)
@@ -44,7 +44,7 @@ const ExpiredTimerItem = ({ timer, onGoToStep }: ExpiredTimerItemProps) => {
           </p>
           <p className="text-xs text-ink-secondary mt-0.5">
             {t('common.step')} {timer.stepIndex + 1} ·{' '}
-            {formatDurationLabel(timer.totalSeconds)}
+            {formatDurationLabel(timer.totalSeconds, i18n.language)}
           </p>
           <p className="text-xs text-ink-tertiary mt-0.5 leading-snug line-clamp-2">
             {timer.stepText}

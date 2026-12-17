@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { parseISODateLocal } from '@carrot/shared/utils/dateUtils'
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../context/useAuth'
 import { greetingName, greetingPeriod } from './helpers'
 
 interface HomeHeaderProps {

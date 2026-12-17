@@ -12,6 +12,8 @@ import SortFilterButton from './SortFilterButton'
 import { usePickerBrowse } from './usePickerBrowse'
 
 const QUICK_MEAL_GRACE_MS = 700
+// Rows rendered before "show more"; each has a thumbnail, so the full library is too heavy per keystroke.
+const PAGE_SIZE = 60
 
 interface PickerPanelProps {
   date: string
@@ -34,6 +36,7 @@ const PickerPanel = ({
   const browse = usePickerBrowse(recipes)
   const [filtersOpen, setFiltersOpen] = useState(false)
   const [quickPending, setQuickPending] = useState(false)
+  const [shownLimit, setShownLimit] = useState(PAGE_SIZE)
 
   const dayLabel = new Intl.DateTimeFormat(i18n.language, {
     weekday: 'short',
@@ -41,6 +44,8 @@ const PickerPanel = ({
   }).format(parseISODateLocal(date))
   const quickText = browse.query.trim()
   const shown = browse.visibleRecipes
+  const rendered = shown.slice(0, shownLimit)
+  const handleShowMore = () => setShownLimit((limit) => limit + PAGE_SIZE)
 
   const handleAddQuick = () => {
     if (quickPending || !quickText) return
@@ -110,7 +115,7 @@ const PickerPanel = ({
             onAdd={handleAddQuick}
           />
         )}
-        {shown.map((recipe) => (
+        {rendered.map((recipe) => (
           <RecipeRow
             key={recipe.id}
             recipe={recipe}
@@ -118,6 +123,17 @@ const PickerPanel = ({
             onAdd={onAddRecipe}
           />
         ))}
+        {shown.length > rendered.length && (
+          <button
+            type="button"
+            onClick={handleShowMore}
+            className="mt-1 cursor-pointer rounded-control px-2 py-2 text-sm font-semibold text-action-ink transition-colors motion-reduce:transition-none hover:bg-control focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-action"
+          >
+            {t('mealPlan.panel.showMore', {
+              count: shown.length - rendered.length,
+            })}
+          </button>
+        )}
         {shown.length === 0 && (
           <p className="px-2 py-8 text-center text-sm text-ink-tertiary">
             {t('mealPlan.panel.noMatch')}{' '}

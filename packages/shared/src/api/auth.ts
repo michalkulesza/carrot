@@ -2,7 +2,7 @@ import type {
   AuthUser,
 } from "../types";
 import type { ApiCore } from "./core";
-import { rateLimitErrorFromResponse } from "./errors";
+import { ApiError, rateLimitErrorFromResponse } from "./errors";
 
 export type VerifyEmailCodeResult =
   | { status: "signed_in"; accessToken: string }
@@ -131,7 +131,7 @@ export const createAuthApi = (
     );
     if (!res.ok) {
       const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
-      throw new Error(parseAuthError(err.detail));
+      throw new ApiError(parseAuthError(err.detail), res.status);
     }
     return res.json() as Promise<{ access_token: string; token_type: string }>;
   };
@@ -151,7 +151,7 @@ export const createAuthApi = (
     );
     if (!res.ok) {
       const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
-      throw new Error(parseAuthError(err.detail));
+      throw new ApiError(parseAuthError(err.detail), res.status);
     }
     return res.json() as Promise<{ access_token: string; token_type: string; is_new_user?: boolean }>;
   };
@@ -174,7 +174,7 @@ export const createAuthApi = (
     );
     if (!res.ok) {
       const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
-      throw new Error(parseAuthError(err.detail));
+      throw new ApiError(parseAuthError(err.detail), res.status);
     }
     return res.json() as Promise<{ access_token: string; token_type: string; is_new_user?: boolean }>;
   };
@@ -195,7 +195,7 @@ export const createAuthApi = (
   const throwCodeFlowError = async (res: Response): Promise<never> => {
     if (res.status === 429) throw rateLimitErrorFromResponse(res);
     const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
-    throw new Error(parseAuthError(err.detail));
+    throw new ApiError(parseAuthError(err.detail), res.status);
   };
 
   const login = async (
@@ -216,7 +216,7 @@ export const createAuthApi = (
     if (res.status === 429) throw rateLimitErrorFromResponse(res);
     if (!res.ok) {
       const data = (await res.json().catch(() => ({}))) as { detail?: unknown };
-      throw new Error(parseAuthError(data.detail));
+      throw new ApiError(parseAuthError(data.detail), res.status);
     }
     const text = await res.text();
     if (!text) return null;
@@ -228,16 +228,44 @@ export const createAuthApi = (
   };
 
   const logout = async (): Promise<void> => {
+    // A network failure or 5xx means the server session may survive: surface it so
+    // callers keep the user signed in. A 401 means the session is already gone.
+    let res: Response;
     try {
-      await apiFetch(logoutEndpoint, { method: "POST" });
+      res = await apiFetch(logoutEndpoint, { method: "POST" });
     } catch (err) {
       reportError?.(err, "logout");
+      throw err;
+    }
+    if (res.status >= 500) {
+      const err = new Error(`Logout failed (${res.status})`);
+      reportError?.(err, "logout");
+      throw err;
+    }
+  };
+
+  const logoutAll = async (): Promise<void> => {
+    // Revokes every session of the account server-side. Like logout, a network failure or 5xx must
+    // surface so the caller keeps the user signed in; a 401 means this session is already gone.
+    let res: Response;
+    try {
+      res = await apiFetch("/api/auth/logout-all", { method: "POST" });
+    } catch (err) {
+      reportError?.(err, "logoutAll");
+      throw err;
+    }
+    if (res.status >= 500) {
+      const err = new Error(`Log out of all devices failed (${res.status})`);
+      reportError?.(err, "logoutAll");
+      throw err;
     }
   };
 
   const getMe = async (): Promise<AuthUser | null> => {
     const res = await apiFetch("/api/users/me");
-    if (!res.ok) return null;
+    // Only a 401 means "not signed in"; a 5xx (deploy restart, gateway error) must not log the user out.
+    if (res.status === 401) return null;
+    await throwOnError(res, "Failed to load current user");
     return res.json() as Promise<AuthUser>;
   };
 
@@ -251,6 +279,7 @@ export const createAuthApi = (
     appleLogin,
     login,
     logout,
+    logoutAll,
     getMe,
   };
 };

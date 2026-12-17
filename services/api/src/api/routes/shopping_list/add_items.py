@@ -29,15 +29,21 @@ async def add_items(
     )
     existing_by_id = {item.id: item for item in existing_result.scalars().all()}
 
+    # An id that belongs to another household must not be revealed: treat it as unused and insert
+    # the item under a fresh server id (the client reconciles by the ids in the response).
+    reassigned_ids: dict[uuid.UUID, uuid.UUID] = {}
     for input_item in body.items:
         existing_item = existing_by_id.get(input_item.id)
         if existing_item is None:
             continue
+        if existing_item.household_id != household_id:
+            del existing_by_id[input_item.id]
+            reassigned_ids[input_item.id] = uuid.uuid4()
+            continue
 
         text = input_item.text.strip()
         if (
-            existing_item.household_id != household_id
-            or existing_item.user_id != user.id
+            existing_item.user_id != user.id
             or existing_item.text != text
             or existing_item.category != input_item.category
         ):
@@ -68,7 +74,7 @@ async def add_items(
         position = next_positions.get(input_item.category, 0)
         next_positions[input_item.category] = position + 1
         item = ShoppingListItem(
-            id=input_item.id,
+            id=reassigned_ids.get(input_item.id, input_item.id),
             user_id=user.id,
             household_id=household_id,
             text=text,

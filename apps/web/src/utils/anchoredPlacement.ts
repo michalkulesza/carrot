@@ -22,7 +22,7 @@ export interface AnchoredPosition {
 
 export const VIEWPORT_MARGIN = 8
 
-export const clamp = (value: number, min: number, max: number) =>
+const clamp = (value: number, min: number, max: number) =>
   Math.min(Math.max(value, min), Math.max(min, max))
 
 export const isPointAnchor = (anchor: AnchorRect) =>

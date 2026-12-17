@@ -19,7 +19,7 @@ const SCALES = [
 const ScalingCard = () => {
   const { t } = useTranslation()
   const { serves, chicken, rice, garlic } =
-    SCALES[useCycle(SCALES.length, CYCLE_MS, SCALES.length - 1)]
+    SCALES[useCycle(SCALES.length, CYCLE_MS, SCALES.length - 1)] ?? SCALES[0]!
 
   return (
     <FeatureCard

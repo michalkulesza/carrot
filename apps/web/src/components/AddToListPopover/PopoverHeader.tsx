@@ -17,7 +17,7 @@ const PopoverHeader = ({
   onServingsChange,
 }: PopoverHeaderProps) => {
   const { t } = useTranslation()
-  const thumb = recipe ? proxyUrl(recipe.thumbnail_url) : null
+  const thumb = recipe ? proxyUrl(recipe.thumbnail_url, 160) : null
 
   return (
     <div className="flex items-center gap-3 px-0.5 pb-1.5">

@@ -30,7 +30,7 @@ const PickerSheet = ({ children, onClose }: PickerSheetProps) => {
         onClick={onClose}
         className="absolute inset-0 bg-black/40"
       />
-      <div className="relative flex h-full w-[min(420px,100vw)] flex-col overflow-hidden bg-surface-raised shadow-sheet">
+      <div className="relative flex h-full w-[min(420px,100vw)] flex-col overflow-hidden overscroll-contain bg-surface-raised shadow-sheet">
         {children}
       </div>
     </div>,

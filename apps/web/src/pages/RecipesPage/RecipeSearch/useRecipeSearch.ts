@@ -4,6 +4,7 @@ import * as Sentry from '@sentry/react'
 import type { RecipeOut } from '@carrot/shared/types'
 import { useSemanticRecipeSearch } from '@carrot/shared/hooks/useRecipes'
 import { useSearchTracking } from '@carrot/shared/hooks/useBrowseTracking'
+import { foldForSearch } from '@carrot/shared/utils/searchFold'
 import { buildSearchResults } from './helpers'
 
 export const useRecipeSearch = (
@@ -12,7 +13,7 @@ export const useRecipeSearch = (
   scopeKey: string
 ) => {
   const qc = useQueryClient()
-  const query = searchQuery.trim().toLowerCase()
+  const query = foldForSearch(searchQuery.trim())
   const {
     semanticRecipes,
     isSemanticEnabled,

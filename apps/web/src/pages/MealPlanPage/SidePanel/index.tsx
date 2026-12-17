@@ -32,7 +32,7 @@ export function MealPlanSidePanel({
   onSelectDay,
 }: MealPlanSidePanelProps) {
   return (
-    <div className="h-full overflow-y-auto p-5">
+    <div className="h-full overflow-y-auto overscroll-contain p-5">
       {mode.kind === 'insights' ? (
         <InsightsPanel
           householdName={householdName}

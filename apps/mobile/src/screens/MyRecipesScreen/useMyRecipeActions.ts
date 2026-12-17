@@ -1,3 +1,4 @@
+import { errorMessage } from '@carrot/shared/api/errorMessage'
 import { useCallback, useRef, useState } from 'react'
 import { Alert } from 'react-native'
 import { useTranslation } from 'react-i18next'
@@ -41,7 +42,7 @@ export const useMyRecipeActions = (activeHousehold: HouseholdOut | null) => {
           showRecipeLockedAlert(t, conflict)
           return
         }
-        Alert.alert(t('common.somethingWentWrong'), e instanceof Error ? e.message : t('recipes.failedToDelete'))
+        Alert.alert(t('common.somethingWentWrong'), errorMessage(e, t, 'recipes.failedToDelete'))
       } finally {
         inFlightRef.current.delete(recipe.id)
         setBusyIds(new Set(inFlightRef.current))

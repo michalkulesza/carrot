@@ -1,7 +1,5 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useLayoutEffect,
   useMemo,
@@ -17,16 +15,9 @@ import {
   type ResolvedTheme,
   type ThemePreference,
 } from '../theme'
-
-interface ThemeContextValue {
-  theme: ThemePreference
-  resolvedTheme: ResolvedTheme
-  setTheme: (theme: ThemePreference) => void
-}
+import { ThemeContext } from './useTheme'
 
 const DARK_QUERY = '(prefers-color-scheme: dark)'
-
-const ThemeContext = createContext<ThemeContextValue | null>(null)
 
 export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   const { pathname } = useLocation()
@@ -69,11 +60,4 @@ export const ThemeProvider = ({ children }: { children: ReactNode }) => {
   )
 
   return <ThemeContext.Provider value={value}>{children}</ThemeContext.Provider>
-}
-
-export const useTheme = () => {
-  const ctx = useContext(ThemeContext)
-  if (!ctx) throw new Error('useTheme must be used within ThemeProvider')
-
-  return ctx
 }

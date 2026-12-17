@@ -17,6 +17,8 @@ export const createApiClient = (config: ApiClientConfig) => {
   const liveEvents = createLiveEvents(core);
 
   return {
+    /** Reconnects the live event stream, e.g. after the active household changed. */
+    restartLiveEvents: liveEvents.restart,
     ...createRecipesApi(core, liveEvents),
     ...createMealPlanApi(core, liveEvents),
     ...createPreferencesApi(core),

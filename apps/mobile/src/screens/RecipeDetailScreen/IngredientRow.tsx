@@ -55,7 +55,7 @@ const IngredientRow = ({
   swapBusy,
   anchorRef,
 }: IngredientRowProps) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const swapActions = useIngredientSwapActions()
 
   const { key, ingredient, conversion, checking } = entry
@@ -82,9 +82,9 @@ const IngredientRow = ({
   const convertedInfo = useMemo(
     () =>
       conversion
-        ? buildConvertedAmountInfo({ conversion, quantity, name, servingScale, unitSetting, showingOriginal })
+        ? buildConvertedAmountInfo({ conversion, quantity, name, servingScale, unitSetting, showingOriginal, locale: i18n.language })
         : null,
-    [conversion, quantity, name, servingScale, unitSetting, showingOriginal],
+    [conversion, quantity, name, servingScale, unitSetting, showingOriginal, i18n.language],
   )
 
   const rowStyle = useMemo(

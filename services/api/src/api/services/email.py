@@ -124,7 +124,7 @@ async def send_household_invitation(
     to: str, household_name: str, inviter: str, language: str | None = None
 ) -> None:
     lang = resolve_email_language(language)
-    subject = localize_email("invitation_subject", lang, inviter=inviter, household=household_name)
+    subject = localize_email("invitation_subject", lang)
     text = (
         f"{localize_email('invitation_body', lang, inviter=inviter, household=household_name)}\n\n"
         f"{localize_email('invitation_action', lang)}"

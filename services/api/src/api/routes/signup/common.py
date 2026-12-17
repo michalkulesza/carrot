@@ -1,13 +1,14 @@
 from __future__ import annotations
 
 import hashlib
+import hmac
 import secrets
 from datetime import datetime, timedelta, timezone
 
 import jwt
-from fastapi import HTTPException
+from fastapi import HTTPException, Request
 from fastapi.responses import JSONResponse
-from pydantic import BaseModel
+from pydantic import BaseModel, Field
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -22,14 +23,14 @@ RESEND_COOLDOWN = timedelta(seconds=60)
 
 
 class RequestSignupCodeRequest(BaseModel):
-    email: str
+    email: str = Field(max_length=320)
     resend: bool = False
-    locale: str | None = None
+    locale: str | None = Field(default=None, max_length=16)
 
 
 class VerifySignupCodeRequest(BaseModel):
-    email: str
-    code: str
+    email: str = Field(max_length=320)
+    code: str = Field(max_length=16)
 
 
 def _encode_signup_token(email: str) -> str:
@@ -91,7 +92,7 @@ async def _check_code(session: AsyncSession, email: str, code: str) -> None:
         raise HTTPException(status_code=400, detail="SIGNUP_CODE_TOO_MANY_ATTEMPTS")
 
     provided_hash = hashlib.sha256(code.strip().encode()).hexdigest()
-    if provided_hash != pending.code_hash:
+    if not hmac.compare_digest(provided_hash, pending.code_hash):
         attempts = await record_failed_attempt(session, PendingSignup, pending.id)
         await session.commit()
         if attempts is None or attempts >= MAX_CODE_ATTEMPTS:
@@ -105,5 +106,5 @@ async def _check_code(session: AsyncSession, email: str, code: str) -> None:
     await session.commit()
 
 
-async def _issue_token_response(user: User, extra: dict | None = None) -> JSONResponse:
-    return await issue_auth_response(user, extra)
+async def _issue_token_response(user: User, request: Request, extra: dict | None = None) -> JSONResponse:
+    return await issue_auth_response(user, request, extra)

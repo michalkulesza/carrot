@@ -1,7 +1,7 @@
 import { useQueries } from '@tanstack/react-query'
 import { listMembers } from '../../../api/client'
-import { useAuth } from '../../../context/AuthContext'
-import { useHousehold } from '../../../context/HouseholdContext'
+import { useAuth } from '../../../context/useAuth'
+import { useHousehold } from '../../../context/useHousehold'
 
 /** What deleting the account does to each household: wiped (only member) or handed to the longest-standing member (only admin). */
 export const useDeletionImpact = () => {
@@ -17,7 +17,7 @@ export const useDeletionImpact = () => {
   const isLoading = memberQueries.some((query) => query.isLoading)
 
   const deleted = households.filter((household) => household.member_count <= 1)
-  const handedOver = shared.filter((household, index) => {
+  const handedOver = shared.filter((_household, index) => {
     const members = memberQueries[index]?.data
     if (!members) return false
     const mine = members.find((member) => member.user_id === user?.id)

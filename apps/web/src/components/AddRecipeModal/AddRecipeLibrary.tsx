@@ -3,6 +3,7 @@ import { Search } from 'react-feather'
 import { useTranslation } from 'react-i18next'
 import { FIELD_FOCUS_RING } from '../../utils/focusRing'
 import type { RecipeOut } from '@carrot/shared/types'
+import { foldForSearch } from '@carrot/shared/utils/searchFold'
 import { proxyUrl } from '../../utils/imageUtils'
 import NetworkImage from '../NetworkImage'
 
@@ -66,7 +67,7 @@ const AddRecipeLibrary = ({
   }
 
   const filtered = recipes.filter((r) =>
-    r.title.toLowerCase().includes(search.toLowerCase())
+    foldForSearch(r.title).includes(foldForSearch(search))
   )
 
   return (
@@ -112,6 +113,7 @@ const AddRecipeLibrary = ({
                     {r.thumbnail_url && (
                       <NetworkImage
                         src={proxyUrl(r.thumbnail_url)!}
+                        size="thumb"
                         alt=""
                         className="h-8 w-8 shrink-0 rounded"
                       />

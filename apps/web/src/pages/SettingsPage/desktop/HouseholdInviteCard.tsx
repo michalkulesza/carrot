@@ -2,12 +2,14 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from '@heroui/react'
 import type { HouseholdOut } from '@carrot/shared/types'
+import { getRateLimitMessage } from '@carrot/shared/api/errors'
 import { inviteUser, rotateInviteCode } from '../../../api/client'
 import ContextMenuIcon from '../../../components/ContextMenu/ContextMenuIcon'
 import SegmentedControl, {
   type SegmentedControlOption,
 } from '../../../components/SegmentedControl'
-import { useHousehold } from '../../../context/HouseholdContext'
+import ConfirmDialog from '../../../components/ConfirmDialog'
+import { useHousehold } from '../../../context/useHousehold'
 import { FIELD_FOCUS_RING } from '../../../utils/focusRing'
 import { ICON_COPY, ICON_REFRESH, ICON_SHARE } from './icons'
 import RowButton from './RowButton'
@@ -32,6 +34,7 @@ const HouseholdInviteCard = ({
   const [sending, setSending] = useState(false)
   const [emailError, setEmailError] = useState<string | null>(null)
   const [rotating, setRotating] = useState(false)
+  const [confirmRotate, setConfirmRotate] = useState(false)
   const sendingRef = useRef(false)
   const rotatingRef = useRef(false)
   const trimmedEmail = email.trim()
@@ -61,8 +64,10 @@ const HouseholdInviteCard = ({
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share({ text: message })
-      } catch {
-        /* share sheet dismissed */
+      } catch (e) {
+        // A dismissed share sheet is not an error.
+        if (!(e instanceof DOMException && e.name === 'AbortError'))
+          toast.danger(t('a11y.account.copyFailed'))
       }
 
       return
@@ -83,6 +88,7 @@ const HouseholdInviteCard = ({
     try {
       await rotateInviteCode(household.id)
       refetchHouseholds()
+      setConfirmRotate(false)
     } catch (e) {
       toast.danger(
         e instanceof Error ? e.message : t('settings.failedToSave'),
@@ -95,6 +101,9 @@ const HouseholdInviteCard = ({
       setRotating(false)
     }
   }, [household.id, refetchHouseholds, t])
+
+  const handleOpenRotate = useCallback(() => setConfirmRotate(true), [])
+  const handleCloseRotate = useCallback(() => setConfirmRotate(false), [])
 
   const handleSend = useCallback(async () => {
     if (!emailValid || sendingRef.current) return
@@ -109,8 +118,13 @@ const HouseholdInviteCard = ({
       })
       setEmail('')
     } catch (e) {
+      const rateLimit = getRateLimitMessage(e)
       setEmailError(
-        e instanceof Error ? e.message : t('settings.invitationFailed')
+        rateLimit
+          ? t(rateLimit.key, rateLimit.params)
+          : e instanceof Error
+            ? e.message
+            : t('settings.invitationFailed')
       )
     } finally {
       sendingRef.current = false
@@ -155,7 +169,7 @@ const HouseholdInviteCard = ({
               </RowButton>
               {isAdmin && (
                 <RowButton
-                  onClick={handleRotate}
+                  onClick={handleOpenRotate}
                   disabled={rotating}
                   className="ml-auto"
                 >
@@ -217,6 +231,15 @@ const HouseholdInviteCard = ({
           </div>
         )}
       </div>
+      <ConfirmDialog
+        isOpen={confirmRotate}
+        title={t('settingsPage.household.rotateTitle')}
+        body={t('settingsPage.household.rotateBody')}
+        confirmLabel={t('settingsPage.household.newCode')}
+        busy={rotating}
+        onConfirm={handleRotate}
+        onClose={handleCloseRotate}
+      />
     </section>
   )
 }

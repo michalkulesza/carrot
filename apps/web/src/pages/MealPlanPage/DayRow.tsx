@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { MealPlanEntry } from '@carrot/shared/types'
 import ContextMenuIcon from '../../components/ContextMenu/ContextMenuIcon'
@@ -54,7 +54,8 @@ const DayRow = ({
 }: DayRowProps) => {
   const { t } = useTranslation()
   const [isOver, setIsOver] = useState(false)
-  const [isFlashing, setIsFlashing] = useState(false)
+  const [flashedId, setFlashedId] = useState<number | null>(null)
+  const isFlashing = focusId !== null && flashedId !== focusId
   const rowRef = useRef<HTMLLIElement>(null)
 
   // Scroll the row into view and flash it; a repeated request restarts the flash.
@@ -68,13 +69,9 @@ const DayRow = ({
       block: 'center',
       behavior: reduceMotion ? 'auto' : 'smooth',
     })
-    setIsFlashing(true)
-    const timer = setTimeout(() => setIsFlashing(false), FLASH_MS)
+    const timer = setTimeout(() => setFlashedId(focusId), FLASH_MS)
 
-    return () => {
-      clearTimeout(timer)
-      setIsFlashing(false)
-    }
+    return () => clearTimeout(timer)
   }, [focusId])
 
   const handleOpen = () => onOpenPicker(date)
@@ -101,6 +98,8 @@ const DayRow = ({
   }
 
   return (
+    // Row click is a pointer shortcut; the add button inside is the keyboard path.
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-noninteractive-element-interactions
     <li
       ref={rowRef}
       onClick={handleOpen}
@@ -166,4 +165,4 @@ const DayRow = ({
   )
 }
 
-export default DayRow
+export default memo(DayRow)

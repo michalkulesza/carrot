@@ -28,11 +28,13 @@ const CategoryFilterDropdown = ({
   const { anchor, isOpen: open, close, triggerProps } = useMenuTrigger()
 
   const isActive = selected.length > 0
-  const value = isActive
-    ? selected.length > 1
-      ? `${taxonomyLabel(t, group, selected[0])} +${selected.length - 1}`
-      : taxonomyLabel(t, group, selected[0])
-    : null
+  const firstSelected = selected[0]
+  const value =
+    isActive && firstSelected !== undefined
+      ? selected.length > 1
+        ? `${taxonomyLabel(t, group, firstSelected)} +${selected.length - 1}`
+        : taxonomyLabel(t, group, firstSelected)
+      : null
   const categoryName = groupLabel(t, group)
 
   // Multi-select: rows stay open so several values can be ticked in one go.

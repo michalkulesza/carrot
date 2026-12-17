@@ -1,3 +1,4 @@
+import { errorMessage } from '@carrot/shared/api/errorMessage'
 import {
   useCallback,
   useRef,
@@ -12,10 +13,11 @@ import { useGSAP } from '@gsap/react'
 import type { InvitationOut } from '@carrot/shared/types'
 import { useHouseholds } from '@carrot/shared/hooks/useHouseholds'
 import { acceptInvitation } from '../api/client'
-import { useAuth } from '../context/AuthContext'
-import { useHousehold } from '../context/HouseholdContext'
+import { useAuth } from '../context/useAuth'
+import { useHousehold } from '../context/useHousehold'
 import CreateHouseholdModal from '../pages/SettingsPage/CreateHouseholdModal'
 import { FIELD_FOCUS_RING } from '../utils/focusRing'
+import RegionErrorFallback from './RegionErrorFallback'
 
 gsap.registerPlugin(useGSAP)
 
@@ -30,14 +32,12 @@ const CODE_LABEL_IDLE_COLOR = { color: 'var(--color-ink-tertiary)' }
 // Two soft radial highlights floating independently over a flat orange base —
 // their positions are driven by CSS custom properties so GSAP can tween them.
 const FLUID_GRADIENT =
-  'radial-gradient(circle 200px at var(--gx1, 15%) var(--gy1, 25%), #f0a869 0%, transparent 70%),' +
-  'radial-gradient(circle 220px at var(--gx2, 85%) var(--gy2, 75%), #d97a3a 0%, transparent 70%)'
+  'radial-gradient(circle 200px at var(--gx1, 15%) var(--gy1, 25%), color-mix(in srgb, var(--color-action) 65%, var(--color-action-foreground)) 0%, transparent 70%),' +
+  'radial-gradient(circle 220px at var(--gx2, 85%) var(--gy2, 75%), color-mix(in srgb, var(--color-action) 80%, var(--color-ink)) 0%, transparent 70%)'
 
 // The ambient highlight drift is decoration: it runs for a few seconds, then holds still
 // (WCAG 2.2.2), and not at all when the user prefers reduced motion.
 const DRIFT_SECONDS = 5
-const prefersReducedMotion = () =>
-  window.matchMedia('(prefers-reduced-motion: reduce)').matches
 
 // Builds (and returns) a timeline that morphs a box + its label between idle
 // and "active" (orange) states, with two slow, independently-drifting radial
@@ -47,7 +47,8 @@ const prefersReducedMotion = () =>
 const buildGlowTimeline = (
   box: HTMLElement,
   label: HTMLElement | null,
-  active: boolean
+  active: boolean,
+  animate: boolean
 ) => {
   const tl = gsap.timeline({ defaults: { duration: 0.4, ease: 'power2.out' } })
   if (active) {
@@ -61,7 +62,7 @@ const buildGlowTimeline = (
     })
     tl.to(box, { borderColor: 'var(--color-action)' }, 0)
     if (label) tl.to(label, CODE_LABEL_VALID_COLOR, 0)
-    if (!prefersReducedMotion()) {
+    if (animate) {
       tl.fromTo(
         box,
         { scale: 1 },
@@ -93,6 +94,23 @@ const buildGlowTimeline = (
   }
 
   return tl
+}
+
+// Runs the glow with the scale pulse and drift only while the user has no reduced-motion preference.
+const runGlow = (
+  box: HTMLElement,
+  label: HTMLElement | null,
+  active: boolean
+) => {
+  const mm = gsap.matchMedia()
+  mm.add('(prefers-reduced-motion: no-preference)', () => {
+    buildGlowTimeline(box, label, active, true)
+  })
+  mm.add('(prefers-reduced-motion: reduce)', () => {
+    buildGlowTimeline(box, label, active, false)
+  })
+
+  return () => mm.revert()
 }
 
 interface GateInvitationRowProps {
@@ -141,6 +159,7 @@ const HouseholdGate = ({ children }: { children: ReactNode }) => {
   const {
     households,
     isLoadingHouseholds,
+    isHouseholdsError,
     invitations,
     refetchInvitations,
     refetchHouseholds,
@@ -163,11 +182,8 @@ const HouseholdGate = ({ children }: { children: ReactNode }) => {
   useGSAP(
     () => {
       if (!codeBoxRef.current) return
-      buildGlowTimeline(
-        codeBoxRef.current,
-        codeLabelRef.current,
-        showValidColors
-      )
+
+      return runGlow(codeBoxRef.current, codeLabelRef.current, showValidColors)
     },
     { dependencies: [showValidColors, isLoadingHouseholds], scope: codeBoxRef }
   )
@@ -175,7 +191,8 @@ const HouseholdGate = ({ children }: { children: ReactNode }) => {
   useGSAP(
     () => {
       if (!inviteBoxRef.current) return
-      buildGlowTimeline(
+
+      return runGlow(
         inviteBoxRef.current,
         inviteLabelRef.current,
         hasInvitations
@@ -196,10 +213,9 @@ const HouseholdGate = ({ children }: { children: ReactNode }) => {
         refetchHouseholds()
         toast.success(t('invitations.joinedHousehold'), { timeout: 3000 })
       } catch (e) {
-        toast.danger(
-          e instanceof Error ? e.message : t('invitations.acceptFailed'),
-          { timeout: 3000 }
-        )
+        toast.danger(errorMessage(e, t, 'invitations.acceptFailed'), {
+          timeout: 3000,
+        })
       } finally {
         setBusyInvitationId(null)
       }
@@ -220,9 +236,7 @@ const HouseholdGate = ({ children }: { children: ReactNode }) => {
         await refreshUser()
         setCode('')
       } catch (err) {
-        setJoinError(
-          err instanceof Error ? err.message : t('households.joinFailed')
-        )
+        setJoinError(errorMessage(err, t, 'households.joinFailed'))
       } finally {
         setJoining(false)
       }
@@ -235,9 +249,16 @@ const HouseholdGate = ({ children }: { children: ReactNode }) => {
 
   if (isLoadingHouseholds) return null
   if (households.length > 0) return <>{children}</>
+  // A failed fetch must not look like "no household": offering create/join could duplicate one.
+  if (isHouseholdsError)
+    return (
+      <div className="flex items-center justify-center min-h-[calc(100dvh-4rem)]">
+        <RegionErrorFallback onRetry={refetchHouseholds} />
+      </div>
+    )
 
   return (
-    <div className="flex items-center justify-center px-4 py-10 min-h-[calc(100vh-4rem)]">
+    <div className="flex items-center justify-center px-4 py-10 min-h-[calc(100dvh-4rem)]">
       <div className="w-full max-w-sm flex flex-col gap-6 py-10">
         <div className="text-center">
           <h1 className="text-title font-semibold">

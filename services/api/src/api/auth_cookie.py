@@ -5,9 +5,11 @@ using the app. Mobile clients use a separate, longer-lived bearer token (see api
 """
 
 import time
+from collections.abc import Mapping
 
 import jwt
-from fastapi import Response
+from fastapi import Request, Response
+from fastapi.security import APIKeyCookie
 from fastapi_users.jwt import decode_jwt, generate_jwt
 from starlette.datastructures import MutableHeaders
 from starlette.requests import HTTPConnection
@@ -15,36 +17,60 @@ from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from api.config import settings
 
-COOKIE_NAME = "pk_auth"
+# `__Host-` makes browsers pin the cookie to this exact host (Secure, Path=/, no Domain), so a sibling
+# subdomain can't plant or overwrite it. It requires Secure, so plain-HTTP local dev (LAN IPs, where
+# cookie_secure is off) keeps the legacy name. Deploys moving from the legacy name stay signed in:
+# both names are read, the new one is issued, and the legacy one is expired on the next response.
+HOST_COOKIE_NAME = "__Host-pk_auth"
+LEGACY_COOKIE_NAME = "pk_auth"
+
+
+def active_cookie_name() -> str:
+    return HOST_COOKIE_NAME if settings.auth_cookie_secure else LEGACY_COOKIE_NAME
+
+
+COOKIE_NAME = active_cookie_name()
 COOKIE_MAX_AGE = 60 * 60 * 24 * 7
 # A cookie token older than this is re-issued on the next successful request (sliding session).
 COOKIE_RENEW_AFTER_SECONDS = 60 * 60 * 24
+# However often a cookie is renewed, the session ends this long after the original sign-in.
+ABSOLUTE_SESSION_SECONDS = 60 * 60 * 24 * 30
 JWT_AUDIENCE = ["fastapi-users:auth"]
 
 
+def read_auth_cookie(cookies: Mapping[str, str]) -> str | None:
+    """The session token from the new cookie, falling back to the legacy-named one."""
+    return cookies.get(active_cookie_name()) or cookies.get(LEGACY_COOKIE_NAME)
+
+
+class DualNameAuthCookie(APIKeyCookie):
+    """OpenAPI/dependency scheme that reads the session cookie under its current or legacy name."""
+
+    def __init__(self) -> None:
+        super().__init__(name=active_cookie_name(), auto_error=False)
+
+    async def __call__(self, request: Request) -> str | None:
+        return read_auth_cookie(request.cookies)
+
+
+def _cookie_args() -> dict:
+    return {"path": "/", "secure": settings.auth_cookie_secure, "httponly": True, "samesite": "lax"}
+
+
+def _expire_legacy_cookie(response: Response) -> None:
+    if active_cookie_name() != LEGACY_COOKIE_NAME:
+        response.set_cookie(LEGACY_COOKIE_NAME, "", max_age=0, **_cookie_args())
+
+
 def set_auth_cookie(response: Response, token: str) -> Response:
-    response.set_cookie(
-        COOKIE_NAME,
-        token,
-        max_age=COOKIE_MAX_AGE,
-        path="/",
-        secure=settings.auth_cookie_secure,
-        httponly=True,
-        samesite="lax",
-    )
+    response.set_cookie(active_cookie_name(), token, max_age=COOKIE_MAX_AGE, **_cookie_args())
+    _expire_legacy_cookie(response)
     return response
 
 
 def clear_auth_cookie(response: Response) -> Response:
-    response.set_cookie(
-        COOKIE_NAME,
-        "",
-        max_age=0,
-        path="/",
-        secure=settings.auth_cookie_secure,
-        httponly=True,
-        samesite="lax",
-    )
+    response.set_cookie(active_cookie_name(), "", max_age=0, **_cookie_args())
+    _expire_legacy_cookie(response)
     return response
 
 
@@ -58,9 +84,18 @@ def renewed_cookie_token(token: str, now: float | None = None) -> str | None:
     if not subject or not isinstance(expires_at, int | float):
         return None
     issued_at = expires_at - COOKIE_MAX_AGE
-    if (now if now is not None else time.time()) - issued_at < COOKIE_RENEW_AFTER_SECONDS:
+    current = now if now is not None else time.time()
+    if current - issued_at < COOKIE_RENEW_AFTER_SECONDS:
         return None
-    return generate_jwt({"sub": subject, "aud": JWT_AUDIENCE}, settings.secret, COOKIE_MAX_AGE)
+    # Tokens from before auth_time existed count as signed in when they were issued.
+    auth_time = data.get("auth_time", issued_at)
+    if not isinstance(auth_time, int | float):
+        return None
+    remaining = auth_time + ABSOLUTE_SESSION_SECONDS - current
+    if remaining <= 0:
+        return None
+    claims = {"sub": subject, "aud": JWT_AUDIENCE, "tv": data.get("tv", 0), "auth_time": int(auth_time)}
+    return generate_jwt(claims, settings.secret, int(min(COOKIE_MAX_AGE, remaining)))
 
 
 class AuthCookieRenewalMiddleware:
@@ -71,7 +106,7 @@ class AuthCookieRenewalMiddleware:
         self.app = app
 
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
-        token = HTTPConnection(scope).cookies.get(COOKIE_NAME) if scope["type"] == "http" else None
+        token = read_auth_cookie(HTTPConnection(scope).cookies) if scope["type"] == "http" else None
         renewed = renewed_cookie_token(token) if token else None
         if renewed is None:
             await self.app(scope, receive, send)
@@ -80,9 +115,11 @@ class AuthCookieRenewalMiddleware:
         async def send_with_renewed_cookie(message: Message) -> None:
             if message["type"] == "http.response.start" and message["status"] < 400:
                 headers = MutableHeaders(scope=message)
-                already_set = any(value.startswith(f"{COOKIE_NAME}=") for value in headers.getlist("set-cookie"))
+                names = (f"{active_cookie_name()}=", f"{LEGACY_COOKIE_NAME}=")
+                already_set = any(value.startswith(names) for value in headers.getlist("set-cookie"))
                 if not already_set:  # login/logout responses manage the cookie themselves
-                    headers.append("set-cookie", set_auth_cookie(Response(), renewed).headers["set-cookie"])
+                    for value in set_auth_cookie(Response(), renewed).headers.getlist("set-cookie"):
+                        headers.append("set-cookie", value)
             await send(message)
 
         await self.app(scope, receive, send_with_renewed_cookie)

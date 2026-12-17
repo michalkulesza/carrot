@@ -1,20 +1,30 @@
+import time
 import uuid
 from datetime import datetime
 
 import sentry_sdk
-from fastapi import Depends, HTTPException, Response, status
+import jwt
+from fastapi import Depends, HTTPException, Request, Response, status
 from fastapi.responses import JSONResponse
-from fastapi_users import BaseUserManager, FastAPIUsers, InvalidPasswordException, UUIDIDMixin
+from fastapi_users import BaseUserManager, FastAPIUsers, InvalidPasswordException, UUIDIDMixin, exceptions
+from fastapi_users.jwt import decode_jwt, generate_jwt
 from fastapi_users.authentication import AuthenticationBackend, BearerTransport, CookieTransport, JWTStrategy
 from fastapi_users.db import SQLAlchemyBaseUserTableUUID, SQLAlchemyUserDatabase
 from fastapi_users import schemas
-from sqlalchemy import Boolean, String, Text, update
+from sqlalchemy import Boolean, Integer, String, Text, update
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import Mapped, mapped_column
 from sqlalchemy import DateTime, ForeignKey
 from sqlalchemy.dialects.postgresql import UUID as PG_UUID
 
-from api.auth_cookie import COOKIE_MAX_AGE, COOKIE_NAME, clear_auth_cookie, set_auth_cookie
+from api.auth_cookie import (
+    ABSOLUTE_SESSION_SECONDS,
+    COOKIE_MAX_AGE,
+    DualNameAuthCookie,
+    active_cookie_name,
+    clear_auth_cookie,
+    set_auth_cookie,
+)
 from api.config import settings
 from api.database import Base, get_async_session
 from api.login_limits import record_login_failure
@@ -31,6 +41,9 @@ class User(SQLAlchemyBaseUserTableUUID, Base):
     )
     last_activity_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
     google_account: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    # Set when the user explicitly disconnects Google: Google sign-in then refuses the account
+    # (otherwise a verified Google email would sign into any account with that address).
+    google_disconnected: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false")
     apple_sub: Mapped[str | None] = mapped_column(String(255), unique=True, index=True, nullable=True)
     apple_refresh_token: Mapped[str | None] = mapped_column(Text, nullable=True)
     # Google/Apple/email-code accounts get a random password nobody knows, so hashed_password alone
@@ -38,6 +51,9 @@ class User(SQLAlchemyBaseUserTableUUID, Base):
     # change-password) or logged in with it.
     has_password: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False, server_default="false")
     password_changed_at: Mapped[datetime | None] = mapped_column(DateTime, nullable=True)
+    # Embedded in every session token; bumping it signs the user out everywhere (password/email change,
+    # Google disconnect, "log out everywhere").
+    token_version: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
 
 
 def presence_nickname(user: User) -> str:
@@ -69,6 +85,12 @@ async def get_user_db(session: AsyncSession = Depends(get_async_session)):
 SHOWCASE_EMAIL = "showcase@demo.com"
 
 
+def _kick_streams(user_id: uuid.UUID) -> None:
+    from api.stream_guard import kick_user  # lazy: stream_guard imports this module
+
+    kick_user(user_id)
+
+
 class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
     reset_password_token_secret = settings.secret
     verification_token_secret = settings.secret
@@ -97,7 +119,16 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
                 status_code=status.HTTP_403_FORBIDDEN,
                 detail="The showcase account's email and password can't be changed.",
             )
-        return await super().update(user_update, user, safe=safe, request=request)
+        credentials_change = bool(user_update.email or user_update.password)
+        updated = await super().update(user_update, user, safe=safe, request=request)
+        if credentials_change:
+            updated = await self.user_db.update(updated, {"token_version": updated.token_version + 1})
+            _kick_streams(updated.id)
+        return updated
+
+    async def on_after_reset_password(self, user, request=None) -> None:
+        await self.user_db.update(user, {"token_version": user.token_version + 1})
+        _kick_streams(user.id)
 
     async def delete(self, user, request=None):
         if user.email == SHOWCASE_EMAIL:
@@ -118,11 +149,51 @@ async def get_user_manager(user_db: SQLAlchemyUserDatabase = Depends(get_user_db
 BEARER_TOKEN_LIFETIME = 60 * 60 * 24 * 30
 
 
+class VersionedJWTStrategy(JWTStrategy):
+    """JWTs that carry the user's token_version and the original sign-in time (auth_time).
+
+    A token is rejected once the user's token_version has moved on, or once it is more than
+    ABSOLUTE_SESSION_SECONDS past auth_time however often it was renewed. Tokens from before these
+    claims existed count as version 0 and as signed in when they were issued.
+    """
+
+    async def write_token(self, user) -> str:
+        data = {
+            "sub": str(user.id),
+            "aud": self.token_audience,
+            "tv": user.token_version,
+            "auth_time": int(time.time()),
+        }
+        return generate_jwt(data, self.encode_key, self.lifetime_seconds, algorithm=self.algorithm)
+
+    async def read_token(self, token, user_manager):
+        if token is None:
+            return None
+        try:
+            data = decode_jwt(token, self.decode_key, self.token_audience, algorithms=[self.algorithm])
+        except jwt.PyJWTError:
+            return None
+        user_id, expires_at = data.get("sub"), data.get("exp")
+        if user_id is None or not isinstance(expires_at, int | float) or self.lifetime_seconds is None:
+            return None
+        auth_time = data.get("auth_time", expires_at - self.lifetime_seconds)
+        if not isinstance(auth_time, int | float) or time.time() - auth_time > ABSOLUTE_SESSION_SECONDS:
+            return None
+        try:
+            user = await user_manager.get(user_manager.parse_id(user_id))
+        except (exceptions.UserNotExists, exceptions.InvalidID):
+            return None
+        if data.get("tv", 0) != user.token_version:
+            return None
+        return user
+
+
 class AuthCookieTransport(CookieTransport):
     """Routes fastapi-users' cookie login/logout through the shared auth_cookie helpers."""
 
     def __init__(self) -> None:
-        super().__init__(cookie_name=COOKIE_NAME, cookie_max_age=COOKIE_MAX_AGE)
+        super().__init__(cookie_name=active_cookie_name(), cookie_max_age=COOKIE_MAX_AGE)
+        self.scheme = DualNameAuthCookie()
 
     def _set_login_cookie(self, response: Response, token: str) -> Response:
         return set_auth_cookie(response, token)
@@ -135,18 +206,27 @@ cookie_transport = AuthCookieTransport()
 
 
 def get_jwt_strategy() -> JWTStrategy:
-    return JWTStrategy(secret=settings.secret, lifetime_seconds=BEARER_TOKEN_LIFETIME)
+    return VersionedJWTStrategy(secret=settings.secret, lifetime_seconds=BEARER_TOKEN_LIFETIME)
 
 
 def get_cookie_jwt_strategy() -> JWTStrategy:
-    return JWTStrategy(secret=settings.secret, lifetime_seconds=COOKIE_MAX_AGE)
+    return VersionedJWTStrategy(secret=settings.secret, lifetime_seconds=COOKIE_MAX_AGE)
 
 
-async def issue_auth_response(user: "User", payload: dict | None = None) -> JSONResponse:
-    """Sign-in response for the custom auth routes: a bearer token in the body for mobile and the
+def wants_bearer_token(request: Request) -> bool:
+    """Native clients (no cookie jar) read the token from the body; browsers send an Origin header on
+    every POST and only ever need the HttpOnly cookie, so the body stays token-free for them."""
+    return not (request.headers.get("origin") or request.headers.get("sec-fetch-site"))
+
+
+async def issue_auth_response(user: "User", request: Request, payload: dict | None = None) -> JSONResponse:
+    """Sign-in response for the custom auth routes: a bearer token in the body for mobile only and the
     short-lived session cookie for web."""
-    access_token = await get_jwt_strategy().write_token(user)
-    response = JSONResponse({**(payload or {}), "access_token": access_token, "token_type": "bearer"})
+    body = dict(payload or {})
+    if wants_bearer_token(request):
+        body["access_token"] = await get_jwt_strategy().write_token(user)
+        body["token_type"] = "bearer"
+    response = JSONResponse(body)
     return set_auth_cookie(response, await get_cookie_jwt_strategy().write_token(user))
 
 

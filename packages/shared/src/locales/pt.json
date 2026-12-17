@@ -11,6 +11,7 @@
     "invite": "Convidar",
     "ok": "OK",
     "loading": "Carregando…",
+    "serverUnreachable": "Não foi possível ligar ao servidor",
     "step": "Passo",
     "pause": "Pausar",
     "resume": "Retomar",
@@ -34,6 +35,10 @@
     "changePhoto": "Trocar foto",
     "uploading": "Enviando…",
     "uploadFailed": "Não foi possível enviar a foto. Tente novamente.",
+    "requestTimedOut": "Isto está a demorar demasiado. Verifique a ligação e tente novamente.",
+    "photoWrongType": "Use uma imagem JPEG, PNG, WebP ou HEIC.",
+    "photoTooLarge": "A foto é demasiado grande (máx. 15 MB).",
+    "favouriteFailed": "Não foi possível atualizar o favorito. Tente novamente.",
     "invalidImageUrl": "URL inválida. Digite um endereço https:// válido.",
     "somethingWentWrong": "Algo deu errado",
     "whoops": "Ops",
@@ -44,7 +49,9 @@
     "showMore": "Ver mais",
     "showLess": "Ver menos",
     "or": "ou",
-    "copy": "Copiar"
+    "copy": "Copiar",
+    "backToRecipes": "Voltar às receitas",
+    "stillConnecting": "Ainda a tentar ligar…"
   },
   "cookMode": {
     "start": "Modo de cozinha",
@@ -81,6 +88,7 @@
     "editLockCheckFailedMessage": "Verificar se outra pessoa está a editar demorou demasiado. Tenta novamente.",
     "recipeChangedTitle": "A receita foi alterada",
     "recipeChangedMessage": "Outra pessoa alterou esta receita enquanto você editava. Recarregue para ver a versão mais recente ou mantenha seu rascunho.",
+    "noteConflict": "Esta receita foi alterada por outra pessoa, então sua nota não foi salva. Carregamos a versão mais recente — seu texto foi mantido, tente novamente.",
     "reload": "Recarregar",
     "unsavedChangesDiscardedTitle": "Alterações não salvas descartadas",
     "unsavedChangesDiscardedMessage": "A receita foi alterada por outra pessoa, então não foi possível restaurar suas alterações não salvas.",
@@ -177,12 +185,14 @@
     "screenAlwaysOnDisable": "Tela sempre ligada: toque para desativar",
     "keepScreenOnWhileReading": "Manter a tela ligada durante a leitura",
     "substituteApplied": "Substituição aplicada",
-    "contains": "Contém",
-    "originally": "Originalmente",
-    "replacedWith": "substituído por",
-    "dueTo": "devido a",
+    "containsNames": "Contém {{allergens}}",
+    "allergenContains": "Contém <strong>{{allergens}}</strong>.",
+    "allergenSuggestion": "Contém <strong>{{allergens}}</strong>. Substituição sugerida: <strong>{{substitute}}</strong>.",
+    "allergenReplaced": "Originalmente <strong>{{original}}</strong>, substituído por <strong>{{substitute}}</strong> devido a {{allergens}}.",
+    "selectAllCount": "Selecionar tudo ({{count}})",
+    "kcalValue": "{{value}} kcal",
+    "gramsValue": "{{value}} g",
     "restoreOriginal": "Restaurar original",
-    "suggestedSubstitute": "Substituição sugerida:",
     "replace": "Substituir",
     "keepOriginal": "Manter original",
     "sortEditedNewest": "Editadas: mais recentes primeiro",
@@ -334,7 +344,10 @@
     "empty": {
       "title": "O seu livro de receitas está vazio",
       "pasteLink": "Colar um link",
-      "writeRecipe": "Escrever uma receita"
+      "writeRecipe": "Escrever uma receita",
+      "sourceWeb": "Web",
+      "sourcePhoto": "Foto",
+      "sourceText": "Texto"
     },
     "noMatch": {
       "title_one": "Nenhuma receita corresponde a este filtro",
@@ -391,7 +404,9 @@
     },
     "moveToHouseholdMenu": "Mover para uma casa",
     "moveToHeading": "Mover para",
-    "bulkMoveButton": "Mover"
+    "bulkMoveButton": "Mover",
+    "draftRestored": "As alterações não guardadas foram restauradas.",
+    "draftDiscard": "Descartar"
   },
   "quickActions": {
     "shoppingList": "Lista de compras",
@@ -502,7 +517,6 @@
     "alreadyHaveAccount": "Já tem uma conta?",
     "signupEmailSubtitle": "Enviaremos um código de verificação para este endereço.",
     "continue": "Continuar",
-    "accountExistsError": "Já existe uma conta com este e-mail. Entre nela.",
     "accountExistsGoogleError": "Já existe uma conta com este e-mail via Google. Use \"Continuar com o Google\" para entrar.",
     "completeProfileTitle": "Configure sua conta",
     "completeProfileSubtitle": "Escolha como você quer ser chamado.",
@@ -533,6 +547,8 @@
     "rateLimitedHours": "Muitas tentativas. Tente novamente dentro de {{count}} h.",
     "notVerifiedError": "Verifique seu e-mail antes de entrar.",
     "loginFailed": "Falha ao entrar.",
+    "invalidCredentials": "E-mail ou palavra-passe incorretos.",
+    "genericError": "Algo correu mal. Tente novamente.",
     "emailRequired": "O e-mail é obrigatório",
     "emailInvalid": "Digite um endereço de e-mail válido",
     "passwordRequired": "A senha é obrigatória",
@@ -627,7 +643,9 @@
         "summary": "3 jantares planejados",
         "listReady": "lista pronta"
       }
-    }
+    },
+    "googleDisconnectedError": "O login com o Google está desconectado nesta conta. Entre com um código por e-mail e volte a conectar o Google nas Configurações.",
+    "sessionExpired": "A sua sessão expirou — inicie sessão novamente."
   },
   "timers": {
     "timerDone_one": "Timer concluído",
@@ -696,6 +714,8 @@
     "importRecipes": "Importar receitas",
     "importDesc": "Importe receitas de um arquivo CSV exportado anteriormente.",
     "chooseCSV": "Escolher CSV…",
+    "csvInvalidType": "Escolha um ficheiro .csv.",
+    "csvTooLarge": "Esse ficheiro é demasiado grande (máx. {{max}} MB).",
     "importFailed": "Falha na importação",
     "importing": "Importando…",
     "importedRecipes_one": "{{count}} receita importada",
@@ -728,6 +748,7 @@
     "myRecipesEmpty": "Você ainda não adicionou nenhuma receita.",
     "admin": "Admin",
     "makeAdmin": "Tornar admin",
+    "stepDownAdmin": "Deixar de ser administrador",
     "inviteCode": "Código de convite",
     "codeCopied": "Código copiado",
     "regenerate": "Gerar novo",
@@ -754,6 +775,13 @@
     "logOut": "Sair",
     "logOutConfirmTitle": "Tem certeza de que quer sair?",
     "loggingOut": "Saindo…",
+    "logoutFailed": "Não foi possível terminar a sessão, tente novamente",
+    "logOutEverywhere": "Sair de todos os dispositivos",
+    "logOutEverywhereSub": "Encerra a sua sessão em todos os telemóveis e navegadores, incluindo este.",
+    "logOutEverywhereConfirmTitle": "Sair de todos os dispositivos?",
+    "logOutEverywhereConfirmBody": "Terminará a sessão em todo o lado e terá de iniciar sessão novamente.",
+    "logOutEverywhereConfirm": "Sair em todo o lado",
+    "logOutEverywhereFailed": "Não foi possível sair de todos os dispositivos, tente novamente",
     "deleteAccount": "Excluir conta",
     "deleteAccountConfirmTitle": "Excluir sua conta?",
     "deleteAccountConfirmMessage": "Isso exclui permanentemente sua conta e todos os seus dados — receitas, planos de refeições e listas de compras. Esta ação não pode ser desfeita.",
@@ -917,6 +945,7 @@
     "today": "Hoje",
     "print": "Imprimir",
     "exportXlsx": "Exportar como xlsx",
+    "exportFailed": "Não foi possível exportar o plano de refeições",
     "noRecipesYet": "Nenhuma receita ainda. Adicione algumas primeiro na aba Receitas.",
     "noRecipesMatch": "Nenhuma receita corresponde à sua busca.",
     "viewRecipe": "Ver receita",
@@ -997,12 +1026,14 @@
       "showCount": "Mostrar {{count}}",
       "addRecipe": "Adicionar {{title}}",
       "noMatch": "Nenhuma receita corresponde.",
+      "showMore": "Mostrar mais ({{count}})",
       "clearFilters": "Limpar filtros",
       "empty": "Planeie algumas refeições e as suas estatísticas aparecerão aqui.",
       "loadError": "Não foi possível carregar as suas estatísticas.",
       "retry": "Tentar novamente"
     },
-    "sidePanel": "Detalhes da semana"
+    "sidePanel": "Detalhes da semana",
+    "loadFailed": "Não foi possível carregar o plano de refeições."
   },
   "households": {
     "switchContext": "Trocar de casa",
@@ -1038,6 +1069,8 @@
     "noMatchingTags": "Nenhuma tag correspondente"
   },
   "addRecipe": {
+    "photoUnsupported": "Escolha uma foto JPEG, PNG, WebP ou HEIC.",
+    "photoTooLarge": "Essa foto é demasiado grande (máx. {{max}} MB).",
     "urlPlaceholder": "URL do Instagram, TikTok, YouTube ou de qualquer página de receita",
     "importRecipe": "Importar receita",
     "title": "Adicionar uma receita",
@@ -1314,6 +1347,27 @@
     "sprig_one": "ramo",
     "sprig_other": "ramos",
     "handful": "punhado",
+    "handful_one": "punhado",
+    "handful_many": "punhados",
+    "handful_other": "punhados",
+    "cup_one": "xícara",
+    "cup_many": "xícaras",
+    "cup_other": "xícaras",
+    "clove_one": "dente",
+    "clove_many": "dentes",
+    "clove_other": "dentes",
+    "slice_one": "fatia",
+    "slice_many": "fatias",
+    "slice_other": "fatias",
+    "can_one": "lata",
+    "can_many": "latas",
+    "can_other": "latas",
+    "bunch_one": "maço",
+    "bunch_many": "maços",
+    "bunch_other": "maços",
+    "pinch_one": "pitada",
+    "pinch_many": "pitadas",
+    "pinch_other": "pitadas",
     "qtyLabel": "qtd.",
     "unitLabel": "unid.",
     "none": "Nenhuma"
@@ -1343,6 +1397,7 @@
     "expires": "Disponível até {{date}}",
     "createError": "Não foi possível criar um link público.",
     "copyError": "Não foi possível copiar o link.",
+    "addError": "Não foi possível adicionar a receita. Tente novamente.",
     "unavailable": "Esta receita não está disponível.",
     "about": "Sobre o Carrot",
     "login": "Entrar",
@@ -1353,7 +1408,14 @@
     "servings": "Porções",
     "premiumNutrition": "As informações nutricionais completas são um recurso do Carrot Premium.",
     "source": "Ver fonte",
-    "marketing": "Salve, organize e cozinhe receitas com o Carrot."
+    "marketing": "Salve, organize e cozinhe receitas com o Carrot.",
+    "stop": "Parar de partilhar",
+    "stopTitle": "Parar de partilhar esta receita?",
+    "stopBody": "A ligação pública deixa de funcionar de imediato.",
+    "stopped": "Partilha terminada.",
+    "stopError": "Não foi possível parar a partilha. Tenta novamente.",
+    "noLongerShared": "Esta receita já não está partilhada.",
+    "loadError": "Não foi possível carregar a receita. Verifique a ligação e tente novamente."
   },
   "invitations": {
     "title": "Convite para entrar na casa {{name}}",
@@ -1618,6 +1680,7 @@
     "placeholder": "Pesquise ou descreva um prato… «rápido, sem lacticínios»",
     "label": "Buscar receitas",
     "clear": "Limpar pesquisa",
+    "showAll": "Mostrar tudo ({{count}})",
     "matches": "Correspondências",
     "carrotAi": "Carrot AI",
     "ideasThatFit": "ideias que combinam",
@@ -1781,7 +1844,8 @@
       "emailUnchanged": "Esse já é o seu e-mail.",
       "passwordUnchanged": "Escolha uma palavra-passe diferente da atual.",
       "lastSignInMethod": "Defina primeiro uma palavra-passe. O Google é a sua única forma de iniciar sessão.",
-      "showcaseProtected": "A conta de demonstração não pode ser alterada."
+      "showcaseProtected": "A conta de demonstração não pode ser alterada.",
+      "googleEmailMismatch": "Essa conta Google usa um e-mail diferente do desta conta."
     },
     "kitchen": {
       "categoriesSub": "Ordem e corredores que usa",
@@ -1800,6 +1864,12 @@
       "moreActions": "Mais ações para {{name}}",
       "memberActions": "Ações para {{name}}",
       "newCode": "Novo código",
+      "rotateTitle": "Gerar um novo código de convite?",
+      "rotateBody": "O código antigo deixa de funcionar imediatamente. Quem ainda não entrou vai precisar do novo código.",
+      "removeMemberTitle": "Remover {{name}}?",
+      "removeMemberBody": "Essa pessoa perderá o acesso às receitas, ao plano de refeições e à lista de compras deste agregado.",
+      "stepDownTitle": "Deixar de ser administrador?",
+      "stepDownBody": "Passará a ser um membro normal e perderá as permissões de administrador. Outro administrador terá de os restaurar.",
       "nameAndColour": "Nome e cor",
       "leaveRow": "Sair de {{name}}"
     },
@@ -1844,7 +1914,9 @@
       "deleteSub": "Remove as suas receitas e sai de todos os agregados. Não é possível anular.",
       "passwordChangedOn": "Última alteração: {{date}}",
       "passwordIsSet": "Palavra-passe definida",
-      "passwordNotSet": "Não definida"
+      "passwordNotSet": "Não definida",
+      "connectGoogle": "Conectar Google",
+      "googleConnected": "Google conectado"
     }
   },
   "webHome": {
@@ -1898,5 +1970,25 @@
     "dishMenu": {
       "moreFor": "Mais opções para {{title}}"
     }
+  },
+  "errors": {
+    "emailTaken": "Já existe uma conta com este e-mail.",
+    "csvInvalid": "Esse ficheiro não é um CSV de receitas válido.",
+    "csvInvalidRow": "Linha {{row}}: «{{column}}» tem de ser um número inteiro.",
+    "csvTooManyRows": "Esse ficheiro tem demasiadas linhas (máx. {{max}}).",
+    "googleDisconnected": "A tua conta Google foi desligada. Inicia sessão novamente.",
+    "aiConsentRequired": "Ativa as funcionalidades de IA nas definições para usar isto.",
+    "notAuthenticated": "Inicia sessão novamente.",
+    "recipeNotFound": "Não foi possível encontrar esta receita.",
+    "recipeUnavailable": "Esta receita não está disponível.",
+    "householdNotFound": "Não foi possível encontrar esta casa.",
+    "invitationNotFound": "Não foi possível encontrar este convite.",
+    "itemNotFound": "Não foi possível encontrar este item.",
+    "notAMember": "Não és membro desta casa."
+  },
+  "notFound": {
+    "title": "Página não encontrada",
+    "body": "Não encontrámos a página que procurava.",
+    "home": "Ir para o início"
   }
 }
