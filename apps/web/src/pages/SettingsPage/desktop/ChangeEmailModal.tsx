@@ -23,6 +23,7 @@ import {
 } from './accountErrors'
 import ModalPasswordField from './ModalPasswordField'
 import ModalTextField from './ModalTextField'
+import ResendCodeButton from './ResendCodeButton'
 
 const CODE_LENGTH = 6
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
@@ -45,6 +46,7 @@ const ChangeEmailModal = ({ isOpen, onClose }: ChangeEmailModalProps) => {
   const [code, setCode] = useState('')
   const [currentCode, setCurrentCode] = useState('')
   const [needsCurrentCode, setNeedsCurrentCode] = useState(false)
+  const [codeSentAt, setCodeSentAt] = useState(0)
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<AccountFailure | null>(null)
   const busyRef = useRef(false)
@@ -64,6 +66,7 @@ const ChangeEmailModal = ({ isOpen, onClose }: ChangeEmailModalProps) => {
     setCode('')
     setCurrentCode('')
     setNeedsCurrentCode(false)
+    setCodeSentAt(0)
     setFailure(null)
   }, [isOpen])
 
@@ -97,6 +100,7 @@ const ChangeEmailModal = ({ isOpen, onClose }: ChangeEmailModalProps) => {
         setCode('')
         setCurrentCode('')
         setStep('code')
+        setCodeSentAt(Date.now())
       }),
     [run, email, hasPassword, password]
   )
@@ -129,7 +133,7 @@ const ChangeEmailModal = ({ isOpen, onClose }: ChangeEmailModalProps) => {
 
   const handleOpenChange = useCallback(
     (open: boolean) => {
-      if (!open) onClose()
+      if (!open && !busyRef.current) onClose()
     },
     [onClose]
   )
@@ -192,6 +196,11 @@ const ChangeEmailModal = ({ isOpen, onClose }: ChangeEmailModalProps) => {
                   describedBy="change-email-code-help"
                   error={codeError}
                 />
+                <ResendCodeButton
+                  sentAt={codeSentAt}
+                  busy={busy}
+                  onResend={handleSend}
+                />
                 {needsCurrentCode && (
                   <>
                     <p
@@ -224,7 +233,7 @@ const ChangeEmailModal = ({ isOpen, onClose }: ChangeEmailModalProps) => {
           <ModalFooter>
             {step === 'form' ? (
               <>
-                <Button variant="tertiary" onPress={onClose}>
+                <Button variant="tertiary" onPress={onClose} isDisabled={busy}>
                   {t('common.cancel')}
                 </Button>
                 <Button

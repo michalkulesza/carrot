@@ -69,9 +69,20 @@ export const HouseholdProvider = ({ children }: { children: ReactNode }) => {
     void qc.invalidateQueries({ queryKey: ['preferences'] })
   }, [userId, activeHouseholdId, qc])
 
-  const switchHousehold = useCallback(async (id: string | null) => {
-    await mobileClient.switchHousehold(id)
-    await refreshUser()
+  // Latest call wins: requests run one at a time and a superseded queued request is skipped.
+  const switchSeq = useRef(0)
+  const switchChain = useRef<Promise<void>>(Promise.resolve())
+  const switchHousehold = useCallback((id: string | null) => {
+    const seq = ++switchSeq.current
+    const run = switchChain.current.then(async () => {
+      if (seq !== switchSeq.current) return
+      await mobileClient.switchHousehold(id)
+      if (seq !== switchSeq.current) return
+      await refreshUser()
+    })
+    switchChain.current = run.catch(() => undefined)
+
+    return run
   }, [refreshUser])
 
   return (

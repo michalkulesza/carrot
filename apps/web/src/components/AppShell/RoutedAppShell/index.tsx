@@ -194,7 +194,6 @@ const RoutedAppShell = ({
     <RecipesPage
       recipes={recipes}
       loading={recipesLoading}
-      onRecipeUpdated={onRecipeUpdated}
       onRecipeDeleted={onRecipeDeleted}
       onAddRecipe={() => openAddRecipe()}
     />

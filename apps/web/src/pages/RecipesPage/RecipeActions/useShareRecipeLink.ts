@@ -14,11 +14,33 @@ export const useShareRecipeLink = () => {
       if (running.current) return
       running.current = true
       try {
-        const share = await createPublicShare(recipe.id)
+        // Start the clipboard write inside the user gesture (iOS rejects writes after an await).
+        const urlPromise = createPublicShare(recipe.id).then((s) => s.url)
+        const canWriteItem =
+          typeof ClipboardItem !== 'undefined' && !!navigator.clipboard?.write
+        if (canWriteItem) {
+          // Surface a create failure separately from a clipboard failure.
+          urlPromise.catch(() => undefined)
+        }
+        const url = canWriteItem ? null : await urlPromise
         try {
-          await navigator.clipboard.writeText(share.url)
+          if (canWriteItem) {
+            await navigator.clipboard.write([
+              new ClipboardItem({
+                'text/plain': urlPromise.then(
+                  (u) => new Blob([u], { type: 'text/plain' })
+                ),
+              }),
+            ])
+          } else await navigator.clipboard.writeText(url!)
           toast.success(t('recipes.linkCopied'), { timeout: 3000 })
         } catch {
+          // A failed create must report createError, not a copy error.
+          const created = await urlPromise.then(
+            () => true,
+            () => false
+          )
+          if (!created) throw new Error('create failed')
           toast.danger(t('publicShare.copyError'), { timeout: 4000 })
         }
       } catch {

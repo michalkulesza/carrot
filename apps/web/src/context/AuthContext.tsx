@@ -4,6 +4,7 @@ import {
   useContext,
   useEffect,
   useMemo,
+  useRef,
   useState,
   type ReactNode,
 } from 'react'
@@ -174,27 +175,48 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [])
 
-  const login = useCallback(async (email: string, password: string) => {
-    await apiLogin(email, password)
+  // Hard guard: a repeat tap while a sign-in is running joins it instead of starting another.
+  const loginInFlight = useRef<Promise<void> | null>(null)
+  const runLogin = useCallback((task: () => Promise<void>) => {
+    if (loginInFlight.current) return loginInFlight.current
 
-    const u = await getMe()
-    setUser(u)
-    syncSentryUser(u)
-    syncAnalyticsUser(u)
-    broadcastAuthChange('login')
+    const p = task().finally(() => {
+      loginInFlight.current = null
+    })
+    loginInFlight.current = p
+
+    return p
   }, [])
 
-  const loginWithGoogle = useCallback(async (idToken: string) => {
-    const { isNewUser } = await apiLoginWithGoogle(idToken)
+  const login = useCallback(
+    (email: string, password: string) =>
+      runLogin(async () => {
+        await apiLogin(email, password)
 
-    const u = await getMe()
-    setUser(u)
-    syncSentryUser(u)
-    syncAnalyticsUser(u)
-    broadcastAuthChange('login')
-    if (isNewUser)
-      analytics.track('sign_up_completed', { sign_up_method: 'google' })
-  }, [])
+        const u = await getMe()
+        setUser(u)
+        syncSentryUser(u)
+        syncAnalyticsUser(u)
+        broadcastAuthChange('login')
+      }),
+    [runLogin]
+  )
+
+  const loginWithGoogle = useCallback(
+    (idToken: string) =>
+      runLogin(async () => {
+        const { isNewUser } = await apiLoginWithGoogle(idToken)
+
+        const u = await getMe()
+        setUser(u)
+        syncSentryUser(u)
+        syncAnalyticsUser(u)
+        broadcastAuthChange('login')
+        if (isNewUser)
+          analytics.track('sign_up_completed', { sign_up_method: 'google' })
+      }),
+    [runLogin]
+  )
 
   const requestSignupCode = useCallback(
     async (email: string, options?: { resend?: boolean }) => {

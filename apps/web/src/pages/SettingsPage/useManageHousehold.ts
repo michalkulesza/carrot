@@ -2,13 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from '@heroui/react'
 import type { HouseholdOut } from '@carrot/shared/types'
+import type { MemberOut } from '@carrot/shared/types'
 import { useMembers } from '@carrot/shared/hooks/useMembers'
-import {
-  inviteUser,
-  leaveHousehold,
-  rotateInviteCode,
-  updateHousehold,
-} from '../../api/client'
+import { inviteUser, rotateInviteCode, updateHousehold } from '../../api/client'
 import { useAuth } from '../../context/AuthContext'
 
 interface UseManageHouseholdArgs {
@@ -40,18 +36,16 @@ export const useManageHousehold = ({
   const [inviting, setInviting] = useState(false)
   const [saving, setSaving] = useState(false)
   const [rotating, setRotating] = useState(false)
-  const [leaving, setLeaving] = useState(false)
   const [confirmLeave, setConfirmLeave] = useState(false)
+  const [confirmRotate, setConfirmRotate] = useState(false)
+  const [memberToRemove, setMemberToRemove] = useState<MemberOut | null>(null)
   const [busyUserId, setBusyUserId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [inviteError, setInviteError] = useState<string | null>(null)
   const savingRef = useRef(false)
   const invitingRef = useRef(false)
   const rotatingRef = useRef(false)
-  const leavingRef = useRef(false)
-  const leaveButtonRef = useRef<HTMLButtonElement>(null)
-  const cancelLeaveRef = useRef<HTMLButtonElement>(null)
-  const previousConfirmLeaveRef = useRef(false)
+  const memberBusyRef = useRef(false)
 
   const currentMember = members.find((m) => m.user_id === user?.id)
   const isAdmin = currentMember?.role === 'admin'
@@ -65,17 +59,9 @@ export const useManageHousehold = ({
     setError(null)
     setInviteError(null)
     setConfirmLeave(false)
+    setConfirmRotate(false)
+    setMemberToRemove(null)
   }, [isOpen, household.name, household.color, household.invite_code])
-
-  // Swapping the "Leave" button for the confirmation would drop focus: move it to the new step,
-  // and back to "Leave" if the user cancels.
-  useEffect(() => {
-    if (previousConfirmLeaveRef.current === confirmLeave) return
-
-    previousConfirmLeaveRef.current = confirmLeave
-    if (confirmLeave) cancelLeaveRef.current?.focus()
-    else leaveButtonRef.current?.focus()
-  }, [confirmLeave])
 
   const handleSave = useCallback(async () => {
     if (savingRef.current) return
@@ -136,6 +122,7 @@ export const useManageHousehold = ({
     try {
       const updated = await rotateInviteCode(household.id)
       setInviteCode(updated.invite_code)
+      setConfirmRotate(false)
       onChanged()
     } catch (e) {
       setError(e instanceof Error ? e.message : t('settings.failedToSave'))
@@ -145,50 +132,49 @@ export const useManageHousehold = ({
     }
   }, [household.id, onChanged, t])
 
-  const handleRemoveMember = useCallback(
-    async (userId: string) => {
+  const runMemberAction = useCallback(
+    async (userId: string, action: () => Promise<unknown>) => {
+      if (memberBusyRef.current) return
+
+      memberBusyRef.current = true
       setBusyUserId(userId)
       try {
-        await remove.mutateAsync(userId)
+        await action()
       } catch (e) {
         setError(e instanceof Error ? e.message : t('settings.failedToSave'))
       } finally {
+        memberBusyRef.current = false
         setBusyUserId(null)
       }
     },
-    [remove, t]
+    [t]
   )
+
+  const handleRequestRemoveMember = useCallback(
+    (userId: string) =>
+      setMemberToRemove(members.find((m) => m.user_id === userId) ?? null),
+    [members]
+  )
+
+  const handleConfirmRemoveMember = useCallback(async () => {
+    if (!memberToRemove) return
+
+    await runMemberAction(memberToRemove.user_id, () =>
+      remove.mutateAsync(memberToRemove.user_id)
+    )
+    setMemberToRemove(null)
+  }, [memberToRemove, runMemberAction, remove])
 
   const handlePromoteMember = useCallback(
-    async (userId: string) => {
-      setBusyUserId(userId)
-      try {
-        await promote.mutateAsync(userId)
-      } catch (e) {
-        setError(e instanceof Error ? e.message : t('settings.failedToSave'))
-      } finally {
-        setBusyUserId(null)
-      }
-    },
-    [promote, t]
+    (userId: string) =>
+      runMemberAction(userId, () => promote.mutateAsync(userId)),
+    [runMemberAction, promote]
   )
 
-  const handleLeave = useCallback(async () => {
-    if (leavingRef.current) return
-
-    leavingRef.current = true
-    setLeaving(true)
-    try {
-      await leaveHousehold(household.id)
-      toast(t('settings.leftHousehold'), { timeout: 3000 })
-      onChanged()
-      onClose()
-    } catch (e) {
-      setError(e instanceof Error ? e.message : t('settings.leaveFailed'))
-      leavingRef.current = false
-      setLeaving(false)
-    }
-  }, [household.id, onChanged, onClose, t])
+  const handleLeft = useCallback(() => {
+    onChanged()
+    onClose()
+  }, [onChanged, onClose])
 
   return {
     members,
@@ -205,20 +191,22 @@ export const useManageHousehold = ({
     inviting,
     saving,
     rotating,
-    leaving,
     confirmLeave,
     setConfirmLeave,
+    confirmRotate,
+    setConfirmRotate,
+    memberToRemove,
+    setMemberToRemove,
     busyUserId,
     error,
     inviteError,
-    leaveButtonRef,
-    cancelLeaveRef,
     handleSave,
     handleInvite,
     handleCopyCode,
     handleRotateCode,
-    handleRemoveMember,
+    handleRequestRemoveMember,
+    handleConfirmRemoveMember,
     handlePromoteMember,
-    handleLeave,
+    handleLeft,
   }
 }

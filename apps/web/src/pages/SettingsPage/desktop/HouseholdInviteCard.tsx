@@ -7,6 +7,7 @@ import ContextMenuIcon from '../../../components/ContextMenu/ContextMenuIcon'
 import SegmentedControl, {
   type SegmentedControlOption,
 } from '../../../components/SegmentedControl'
+import ConfirmDialog from '../../../components/ConfirmDialog'
 import { useHousehold } from '../../../context/HouseholdContext'
 import { FIELD_FOCUS_RING } from '../../../utils/focusRing'
 import { ICON_COPY, ICON_REFRESH, ICON_SHARE } from './icons'
@@ -32,6 +33,7 @@ const HouseholdInviteCard = ({
   const [sending, setSending] = useState(false)
   const [emailError, setEmailError] = useState<string | null>(null)
   const [rotating, setRotating] = useState(false)
+  const [confirmRotate, setConfirmRotate] = useState(false)
   const sendingRef = useRef(false)
   const rotatingRef = useRef(false)
   const trimmedEmail = email.trim()
@@ -61,8 +63,10 @@ const HouseholdInviteCard = ({
     if (typeof navigator.share === 'function') {
       try {
         await navigator.share({ text: message })
-      } catch {
-        /* share sheet dismissed */
+      } catch (e) {
+        // A dismissed share sheet is not an error.
+        if (!(e instanceof DOMException && e.name === 'AbortError'))
+          toast.danger(t('a11y.account.copyFailed'))
       }
 
       return
@@ -83,6 +87,7 @@ const HouseholdInviteCard = ({
     try {
       await rotateInviteCode(household.id)
       refetchHouseholds()
+      setConfirmRotate(false)
     } catch (e) {
       toast.danger(
         e instanceof Error ? e.message : t('settings.failedToSave'),
@@ -95,6 +100,9 @@ const HouseholdInviteCard = ({
       setRotating(false)
     }
   }, [household.id, refetchHouseholds, t])
+
+  const handleOpenRotate = useCallback(() => setConfirmRotate(true), [])
+  const handleCloseRotate = useCallback(() => setConfirmRotate(false), [])
 
   const handleSend = useCallback(async () => {
     if (!emailValid || sendingRef.current) return
@@ -155,7 +163,7 @@ const HouseholdInviteCard = ({
               </RowButton>
               {isAdmin && (
                 <RowButton
-                  onClick={handleRotate}
+                  onClick={handleOpenRotate}
                   disabled={rotating}
                   className="ml-auto"
                 >
@@ -217,6 +225,15 @@ const HouseholdInviteCard = ({
           </div>
         )}
       </div>
+      <ConfirmDialog
+        isOpen={confirmRotate}
+        title={t('settingsPage.household.rotateTitle')}
+        body={t('settingsPage.household.rotateBody')}
+        confirmLabel={t('settingsPage.household.newCode')}
+        busy={rotating}
+        onConfirm={handleRotate}
+        onClose={handleCloseRotate}
+      />
     </section>
   )
 }

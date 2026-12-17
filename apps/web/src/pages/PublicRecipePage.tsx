@@ -1,8 +1,8 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ModalBody, ModalContainer, ModalDialog } from '@heroui/react'
+import { ModalBody, ModalContainer, ModalDialog, toast } from '@heroui/react'
 import type { HouseholdOut, RecipeOut } from '@carrot/shared/types'
 import { addPublicRecipeToLibrary, fetchPublicRecipe } from '../api/client'
 import PublicRecipeDetailContent from '../components/RecipeDetailModal/PublicRecipeDetailContent'
@@ -33,6 +33,7 @@ const PublicRecipePage = ({
   const token = suppliedToken ?? params.token ?? ''
   const { t } = useTranslation()
   const [adding, setAdding] = useState(false)
+  const addingRef = useRef(false)
   const [householdId, setHouseholdId] = useState<string | null>(
     activeHouseholdId ?? households[0]?.id ?? null
   )
@@ -48,15 +49,19 @@ const PublicRecipePage = ({
   })
   usePageTitle(recipe?.title)
   const handleAdd = useCallback(async () => {
-    if (adding || !householdId) return
+    if (addingRef.current || !householdId) return
+    addingRef.current = true
     setAdding(true)
     try {
       const added = await addPublicRecipeToLibrary(token, householdId)
       await onAdded?.(added)
+    } catch {
+      toast.danger(t('publicShare.addError'), { timeout: 4000 })
     } finally {
+      addingRef.current = false
       setAdding(false)
     }
-  }, [adding, householdId, onAdded, token])
+  }, [householdId, onAdded, token, t])
 
   if (!token)
     return (

@@ -53,7 +53,6 @@ import {
 interface RecipesPageProps {
   recipes: RecipeOut[]
   loading: boolean
-  onRecipeUpdated: (r: RecipeOut) => void
   onRecipeDeleted: (id: string) => void
   onAddRecipe: () => void
 }
@@ -63,7 +62,6 @@ const DESKTOP_MD_QUERY = '(min-width: 768px)'
 const RecipesPage = ({
   recipes,
   loading,
-  onRecipeUpdated,
   onRecipeDeleted,
   onAddRecipe,
 }: RecipesPageProps) => {
@@ -88,8 +86,7 @@ const RecipesPage = ({
   usePreviewSidebarFold(previewOpen)
   usePreviewFocusReturn(previewOpen ? previewId : null)
 
-  const { favouriteOverrides, handleToggleFavourite } =
-    useFavouriteOverrides(onRecipeUpdated)
+  const { favouriteOverrides, handleToggleFavourite } = useFavouriteOverrides()
 
   const recipesWithOverrides = useMemo(
     () => applyFavouriteOverrides(recipes, favouriteOverrides),

@@ -3,6 +3,8 @@ import {
   useCallback,
   useContext,
   useMemo,
+  useRef,
+  useState,
   type ReactNode,
 } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
@@ -20,6 +22,7 @@ interface HouseholdContextValue {
   activeHousehold: HouseholdOut | null
   invitations: InvitationOut[]
   switchHousehold: (id: string | null) => Promise<void>
+  isSwitching: boolean
   refetchHouseholds: () => void
   refetchInvitations: () => void
 }
@@ -57,13 +60,29 @@ export const HouseholdProvider = ({ children }: { children: ReactNode }) => {
     void qc.invalidateQueries({ queryKey: ['invitations'] })
   }, [qc])
 
+  // Latest click wins: requests run one at a time, and a request superseded while
+  // queued is skipped, so the server can never end on an earlier choice.
+  const switchSeq = useRef(0)
+  const switchChain = useRef<Promise<void>>(Promise.resolve())
+  const [pendingSwitches, setPendingSwitches] = useState(0)
+
   const switchHousehold = useCallback(
-    async (id: string | null) => {
-      await apiSwitch(id)
-      await refreshUser()
+    (id: string | null) => {
+      const seq = ++switchSeq.current
+      setPendingSwitches((n) => n + 1)
+      const run = switchChain.current.then(async () => {
+        if (seq !== switchSeq.current) return
+        await apiSwitch(id)
+        if (seq !== switchSeq.current) return
+        await refreshUser()
+      })
+      switchChain.current = run.catch(() => undefined)
+
+      return run.finally(() => setPendingSwitches((n) => n - 1))
     },
     [refreshUser]
   )
+  const isSwitching = pendingSwitches > 0
 
   const value = useMemo(
     () => ({
@@ -74,6 +93,7 @@ export const HouseholdProvider = ({ children }: { children: ReactNode }) => {
       activeHousehold,
       invitations,
       switchHousehold,
+      isSwitching,
       refetchHouseholds,
       refetchInvitations,
     }),
@@ -85,6 +105,7 @@ export const HouseholdProvider = ({ children }: { children: ReactNode }) => {
       activeHousehold,
       invitations,
       switchHousehold,
+      isSwitching,
       refetchHouseholds,
       refetchInvitations,
     ]

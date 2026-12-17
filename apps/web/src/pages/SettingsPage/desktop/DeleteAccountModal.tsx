@@ -23,6 +23,7 @@ import {
 } from './accountErrors'
 import ModalPasswordField from './ModalPasswordField'
 import ModalTextField from './ModalTextField'
+import ResendCodeButton from './ResendCodeButton'
 import { useDeletionImpact } from './useDeletionImpact'
 
 const CODE_LENGTH = 6
@@ -53,6 +54,7 @@ const DeleteAccountModal = ({ isOpen, onClose }: DeleteAccountModalProps) => {
   const [code, setCode] = useState('')
   const [codeSent, setCodeSent] = useState(false)
   const [typedEmail, setTypedEmail] = useState('')
+  const [codeSentAt, setCodeSentAt] = useState(0)
   const [busy, setBusy] = useState(false)
   const [failure, setFailure] = useState<AccountFailure | null>(null)
   const busyRef = useRef(false)
@@ -75,6 +77,7 @@ const DeleteAccountModal = ({ isOpen, onClose }: DeleteAccountModalProps) => {
     setPassword('')
     setCode('')
     setCodeSent(false)
+    setCodeSentAt(0)
     setTypedEmail('')
     setFailure(null)
   }, [isOpen])
@@ -102,6 +105,7 @@ const DeleteAccountModal = ({ isOpen, onClose }: DeleteAccountModalProps) => {
       run(async () => {
         await requestAccountCode('account_delete')
         setCodeSent(true)
+        setCodeSentAt(Date.now())
         busyRef.current = false
         setBusy(false)
       }),
@@ -182,6 +186,11 @@ const DeleteAccountModal = ({ isOpen, onClose }: DeleteAccountModalProps) => {
                   disabled={busy}
                   describedBy="delete-account-code-help"
                   error={fieldErrorFor(failure, 'code')}
+                />
+                <ResendCodeButton
+                  sentAt={codeSentAt}
+                  busy={busy}
+                  onResend={handleSendCode}
                 />
               </div>
             ) : (

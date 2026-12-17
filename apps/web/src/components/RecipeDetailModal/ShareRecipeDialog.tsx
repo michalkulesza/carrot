@@ -127,23 +127,28 @@ const ShareRecipeDialog = ({
     setSharing(true)
     setShareError(null)
     try {
-      const share = await createPublicShare(recipe.id)
-      setShareUrl(share.url)
-      setShareExpiry(share.expires_at)
-      if (navigator.share)
-        await navigator.share({ title: recipe.title, url: share.url })
+      let url = shareUrl
+      if (!url) {
+        const share = await createPublicShare(recipe.id)
+        url = share.url
+        setShareUrl(share.url)
+        setShareExpiry(share.expires_at)
+      }
+      if (navigator.share) await navigator.share({ title: recipe.title, url })
       else {
-        await navigator.clipboard.writeText(share.url)
+        await navigator.clipboard.writeText(url)
         announce(t('recipes.linkCopied'))
       }
     } catch (error) {
+      // Dismissing the native share sheet is not an error.
+      if (error instanceof DOMException && error.name === 'AbortError') return
       setShareError(
         error instanceof Error ? error.message : t('publicShare.createError')
       )
     } finally {
       setSharing(false)
     }
-  }, [recipe.id, recipe.title, sharing, t, announce])
+  }, [recipe.id, recipe.title, sharing, shareUrl, t, announce])
 
   const handleCopyShare = useCallback(async () => {
     if (!shareUrl) return

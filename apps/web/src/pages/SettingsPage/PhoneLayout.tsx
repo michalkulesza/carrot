@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
 import { toast } from '@heroui/react'
 import { useTranslation } from 'react-i18next'
@@ -55,6 +55,7 @@ const PhoneLayout = ({
   const { enabled: wakeLockDefault, setEnabled: setWakeLockDefault } =
     useCookingMode()
   const [loggingOut, setLoggingOut] = useState(false)
+  const loggingOutRef = useRef(false)
   const [createOpen, setCreateOpen] = useState(false)
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false)
   const [managingHousehold, setManagingHousehold] =
@@ -66,12 +67,16 @@ const PhoneLayout = ({
   const displayName = user?.nickname || user?.email || ''
 
   const handleLogoutConfirm = useCallback(async () => {
+    if (loggingOutRef.current) return
+
+    loggingOutRef.current = true
     setLogoutConfirmOpen(false)
     setLoggingOut(true)
     try {
       await logout()
     } catch {
       toast.danger(t('settings.logoutFailed'), { timeout: 3000 })
+      loggingOutRef.current = false
       setLoggingOut(false)
     }
   }, [logout, t])

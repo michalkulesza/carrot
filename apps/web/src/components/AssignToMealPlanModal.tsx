@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Check, ChevronLeft, ChevronRight } from 'react-feather'
 import { useTranslation } from 'react-i18next'
 import { useMealPlan } from '@carrot/shared/hooks/useMealPlan'
@@ -187,6 +187,16 @@ const AssignToMealPlanModal = ({
   const [visibleMonth, setVisibleMonth] = useState(() => startOfMonth(today))
   const [justAssigned, setJustAssigned] = useState<string | null>(null)
 
+  // Stays locked after success until the modal closes, so a second date can't be added.
+  const lockedRef = useRef(false)
+  const closeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  useEffect(
+    () => () => {
+      if (closeTimerRef.current) clearTimeout(closeTimerRef.current)
+    },
+    []
+  )
+
   const monthKey = toYYYYMM(visibleMonth)
   const { entries } = useMealPlan(monthKey)
   const { addEntries } = useMealPlanMutations()
@@ -211,6 +221,7 @@ const AssignToMealPlanModal = ({
       if (!open) {
         setVisibleMonth(startOfMonth(today))
         setJustAssigned(null)
+        lockedRef.current = false
         onClose()
       }
     },
@@ -219,6 +230,8 @@ const AssignToMealPlanModal = ({
 
   const handleSelectDate = useCallback(
     (date: Date) => {
+      if (lockedRef.current) return
+      lockedRef.current = true
       const isoDate = toISODate(date)
       setJustAssigned(isoDate)
 
@@ -230,9 +243,13 @@ const AssignToMealPlanModal = ({
         {
           onSuccess: () => {
             onAssigned?.()
-            setTimeout(() => handleOpenChange(false), 500)
+            closeTimerRef.current = setTimeout(
+              () => handleOpenChange(false),
+              500
+            )
           },
           onError: () => {
+            lockedRef.current = false
             setJustAssigned(null)
             toast.danger(t('mealPlan.addFailed'), { timeout: 4000 })
             onFailed?.()

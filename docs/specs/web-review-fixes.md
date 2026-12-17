@@ -117,18 +117,18 @@ Paths: `W` = `apps/web/src`, `S` = `packages/shared/src`.
 
 ## 4. Repeat-tap safety and confirmations (project rule)
 
-- [ ] **ManageHouseholdModal (phone)** `W/pages/SettingsPage/ManageHouseholdModal.tsx:147-236`: no ref guards on save / invite (two emails) / rotate code / leave / remove; no confirmation for leave/remove; `handleLeave` never calls `refreshUser()`. Reuse desktop `LeaveHouseholdModal` + `busyRef`.
-- [ ] **Remove member (desktop)** no confirmation, state-only guard (`desktop/HouseholdMembersCard.tsx:25-44, 60-75`).
-- [ ] **Rotate invite code** no confirmation; clipboard failures swallowed (`desktop/HouseholdInviteCard.tsx:56-83, 114-116`).
-- [ ] **Invitations accept/decline** state-only guard (`InvitationsSection.tsx:73-96`).
-- [ ] **Household switch / login in context** no in-flight guard (`W/context/AuthContext.tsx:125-132`, `W/context/HouseholdContext.tsx:68-73`); out-of-order responses → wrong active household.
-- [ ] **Phone logout** no ref guard (`W/pages/SettingsPage/PhoneLayout.tsx:67-71`); `AccountMenu` never resets `loggingOutRef` on failure (`W/components/Sidebar/AccountMenu/index.tsx:64-69`).
-- [ ] **Favourite star on list**: no per-id in-flight guard, silent catch, spreads stale recipe into cache (`W/pages/RecipesPage/useFavouriteOverrides.ts`).
-- [ ] **AssignToMealPlanModal** 500 ms window after success allows a second add; timeout not cleared (`W/components/AssignToMealPlanModal.tsx:198-222, 298`).
-- [ ] **PublicRecipePage add** no catch (unhandled rejection, no toast), state-only guard (`W/pages/PublicRecipePage.tsx:46-55`).
-- [ ] **Share dialog** creates a new share each tap instead of reusing `shareUrl`; `AbortError` shown as error (`ShareRecipeDialog.tsx:163-181`). iOS clipboard after `await` fails (`useShareRecipeLink.ts:278-281`).
-- [ ] **Modals closable mid-request**: Change Password / Change Email / ManageHousehold lack `isDismissable={!busy}`; no resend cooldown for email codes (`ChangePasswordModal.tsx:67-70`, `DeleteAccountModal.tsx`).
-- [ ] **Thumbnail upload**: no type/size check, silent failure, second file not guarded (`useThumbnailUpload.ts:68-77`).
+- [x] **ManageHouseholdModal (phone)** `W/pages/SettingsPage/ManageHouseholdModal.tsx:147-236`: no ref guards on save / invite (two emails) / rotate code / leave / remove; no confirmation for leave/remove; `handleLeave` never calls `refreshUser()`. Reuse desktop `LeaveHouseholdModal` + `busyRef`.
+- [x] **Remove member (desktop)** no confirmation, state-only guard (`desktop/HouseholdMembersCard.tsx:25-44, 60-75`).
+- [x] **Rotate invite code** no confirmation; clipboard failures swallowed (`desktop/HouseholdInviteCard.tsx:56-83, 114-116`).
+- [x] **Invitations accept/decline** state-only guard (`InvitationsSection.tsx:73-96`).
+- [x] **Household switch / login in context** no in-flight guard (`W/context/AuthContext.tsx:125-132`, `W/context/HouseholdContext.tsx:68-73`); out-of-order responses → wrong active household.
+- [x] **Phone logout** no ref guard (`W/pages/SettingsPage/PhoneLayout.tsx:67-71`); `AccountMenu` never resets `loggingOutRef` on failure (`W/components/Sidebar/AccountMenu/index.tsx:64-69`).
+- [x] **Favourite star on list**: no per-id in-flight guard, silent catch, spreads stale recipe into cache (`W/pages/RecipesPage/useFavouriteOverrides.ts`).
+- [x] **AssignToMealPlanModal** 500 ms window after success allows a second add; timeout not cleared (`W/components/AssignToMealPlanModal.tsx:198-222, 298`).
+- [x] **PublicRecipePage add** no catch (unhandled rejection, no toast), state-only guard (`W/pages/PublicRecipePage.tsx:46-55`).
+- [x] **Share dialog** creates a new share each tap instead of reusing `shareUrl`; `AbortError` shown as error (`ShareRecipeDialog.tsx:163-181`). iOS clipboard after `await` fails (`useShareRecipeLink.ts:278-281`).
+- [x] **Modals closable mid-request**: Change Password / Change Email / ManageHousehold lack `isDismissable={!busy}`; no resend cooldown for email codes (`ChangePasswordModal.tsx:67-70`, `DeleteAccountModal.tsx`).
+- [x] **Thumbnail upload**: no type/size check, silent failure, second file not guarded (`useThumbnailUpload.ts:68-77`).
 
 ---
 

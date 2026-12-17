@@ -1,10 +1,11 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from '@heroui/react'
 import type { MemberOut } from '@carrot/shared/types'
 import { getInitials } from '@carrot/shared/utils/initials'
 import { useMembers } from '@carrot/shared/hooks/useMembers'
 import type { ContextMenuEntry } from '../../../components/ContextMenu/types'
+import ConfirmDialog from '../../../components/ConfirmDialog'
 import { useAuth } from '../../../context/AuthContext'
 import MoreMenuButton from '../../../components/ContextMenu/MoreMenuButton'
 import SettingsCard from './SettingsCard'
@@ -20,13 +21,16 @@ const HouseholdMembersCard = ({ householdId }: HouseholdMembersCardProps) => {
   const { user } = useAuth()
   const { members, isLoading, remove, promote } = useMembers(householdId)
   const [busyUserId, setBusyUserId] = useState<string | null>(null)
+  const [removing, setRemoving] = useState<MemberOut | null>(null)
+  const busyRef = useRef(false)
   const isAdmin =
     members.find((member) => member.user_id === user?.id)?.role === 'admin'
 
   const run = useCallback(
     async (userId: string, action: () => Promise<unknown>) => {
-      if (busyUserId) return
+      if (busyRef.current) return
 
+      busyRef.current = true
       setBusyUserId(userId)
       try {
         await action()
@@ -38,11 +42,21 @@ const HouseholdMembersCard = ({ householdId }: HouseholdMembersCardProps) => {
           }
         )
       } finally {
+        busyRef.current = false
         setBusyUserId(null)
       }
     },
-    [busyUserId, t]
+    [t]
   )
+
+  const handleConfirmRemove = useCallback(async () => {
+    if (!removing) return
+
+    await run(removing.user_id, () => remove.mutateAsync(removing.user_id))
+    setRemoving(null)
+  }, [removing, run, remove])
+
+  const handleCancelRemove = useCallback(() => setRemoving(null), [])
 
   const menuFor = (member: MemberOut): ContextMenuEntry[] => {
     const disabled = busyUserId !== null
@@ -70,8 +84,7 @@ const HouseholdMembersCard = ({ householdId }: HouseholdMembersCardProps) => {
         iconPath: ICON_TRASH,
         destructive: true,
         disabled,
-        onSelect: () =>
-          void run(member.user_id, () => remove.mutateAsync(member.user_id)),
+        onSelect: () => setRemoving(member),
       },
     ]
   }
@@ -128,6 +141,17 @@ const HouseholdMembersCard = ({ householdId }: HouseholdMembersCardProps) => {
           })
         )}
       </SettingsCard>
+      <ConfirmDialog
+        isOpen={removing !== null}
+        title={t('settingsPage.household.removeMemberTitle', {
+          name: removing?.nickname || removing?.email.split('@')[0],
+        })}
+        body={t('settingsPage.household.removeMemberBody')}
+        confirmLabel={t('common.remove')}
+        busy={busyUserId !== null}
+        onConfirm={handleConfirmRemove}
+        onClose={handleCancelRemove}
+      />
     </section>
   )
 }
