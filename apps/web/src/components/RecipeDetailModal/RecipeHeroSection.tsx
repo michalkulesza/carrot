@@ -192,7 +192,7 @@ const RecipeHeroSection = ({
               type="button"
               onClick={() => fileInputRef.current?.click()}
               disabled={imgUploading}
-              className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/40 text-white text-xs font-semibold hover:bg-black/60 transition-colors backdrop-blur-sm disabled:opacity-60"
+              className="absolute top-3 left-3 px-2.5 py-1 rounded-full bg-black/40 text-white text-xs font-semibold cursor-pointer hover:bg-black/60 transition-colors motion-reduce:transition-none backdrop-blur-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white disabled:cursor-default disabled:opacity-60"
             >
               {imgUploading ? t('common.uploading') : t('common.changePhoto')}
             </button>

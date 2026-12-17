@@ -89,7 +89,7 @@ const BottomNav = ({ onAddRecipe }: BottomNavProps) => {
   return (
     <nav
       aria-label={t('nav.mainNavigation')}
-      className="md:hidden fixed bottom-0 inset-x-0 z-nav bg-surface-raised/95 backdrop-blur-md border-t border-line pb-[env(safe-area-inset-bottom)]"
+      className="md:hidden fixed bottom-0 inset-x-0 z-nav bg-surface-raised border-t border-line pb-[env(safe-area-inset-bottom)]"
     >
       <div className="flex h-[calc(var(--bottom-nav-height)-1px)] items-end max-w-lg mx-auto">
         {!gated && (

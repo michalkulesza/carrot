@@ -39,7 +39,7 @@ const PopupRelated = ({
             key={item.id}
             type="button"
             onClick={() => onOpen(item.id)}
-            className={`flex shrink-0 flex-col gap-1.5 text-left ${tile}`}
+            className={`flex shrink-0 cursor-pointer flex-col gap-1.5 text-left transition-opacity hover:opacity-80 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action motion-reduce:transition-none ${tile}`}
           >
             <NetworkImage
               src={proxyUrl(item.thumbnail_url)}
@@ -59,7 +59,7 @@ const PopupRelated = ({
           ref={linkButtonRef}
           type="button"
           onClick={onLink}
-          className={`flex shrink-0 items-center justify-center border-[1.5px] border-dashed border-line font-extrabold text-action-ink hover:bg-action-tint ${tile} ${
+          className={`flex shrink-0 items-center justify-center border-[1.5px] border-dashed border-line cursor-pointer font-extrabold text-action-ink transition-colors hover:bg-action-tint focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action motion-reduce:transition-none ${tile} ${
             desktop ? 'h-17 rounded-field text-meta' : 'h-20 rounded-xl text-sm'
           }`}
         >

@@ -79,7 +79,7 @@ const PopupRelatedSection = ({
           }}
           className="rounded-xl border border-line p-3"
         >
-          <div className="max-h-44 space-y-2 overflow-y-auto">
+          <div className="max-h-44 space-y-2 overflow-y-auto overscroll-contain">
             {candidates.map((recipe) => (
               <label key={recipe.id} className="flex gap-2 text-sm">
                 <input

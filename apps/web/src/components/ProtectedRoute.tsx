@@ -30,7 +30,7 @@ const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
       <div
         role="status"
         aria-label={t('common.loading')}
-        className="flex min-h-screen flex-col items-center justify-center gap-4"
+        className="flex min-h-dvh flex-col items-center justify-center gap-4"
       >
         <div className="w-8 h-8 border-2 border-action border-t-transparent rounded-full animate-spin motion-reduce:animate-none" />
         {slow && (
@@ -46,7 +46,7 @@ const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
     return (
       <div
         role="alert"
-        className="flex min-h-screen flex-col items-center justify-center gap-4 p-6 text-center"
+        className="flex min-h-dvh flex-col items-center justify-center gap-4 p-6 text-center"
       >
         <p className="text-foreground">{t('common.serverUnreachable')}</p>
         <button

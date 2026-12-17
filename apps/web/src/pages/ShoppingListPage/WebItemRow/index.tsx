@@ -294,7 +294,7 @@ const WebItemRow = ({
       {!isEditing && (
         <div
           ref={menuWrapRef}
-          className={`absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center transition-opacity focus-within:opacity-100 group-hover:opacity-100 motion-reduce:transition-none ${
+          className={`absolute right-1.5 top-1/2 flex -translate-y-1/2 items-center transition-opacity focus-within:opacity-100 group-hover:opacity-100 group-focus-within:opacity-100 pointer-coarse:opacity-100 motion-reduce:transition-none ${
             menu ? 'opacity-100' : 'opacity-0'
           }`}
         >

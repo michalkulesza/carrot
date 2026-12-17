@@ -79,7 +79,7 @@ const CookMode = ({
       role="dialog"
       aria-modal="true"
       aria-labelledby={titleId}
-      className="fixed inset-0 z-modal select-none overflow-y-auto bg-surface-card text-ink focus:outline-none"
+      className="fixed inset-0 z-modal select-none overflow-y-auto overscroll-contain bg-surface-card text-ink focus:outline-none"
       onTouchStart={(e) => {
         touchStart.current = e.touches[0]?.clientX ?? null
       }}

@@ -316,7 +316,7 @@ const RecipeViewLayout = ({
       <div className="grid h-full min-h-0 grid-cols-[var(--container-narrow)_minmax(0,1fr)] bg-surface-raised text-ink">
         <aside
           ref={railRef}
-          className="flex min-h-0 flex-col overflow-auto border-r border-line bg-surface-raised"
+          className="flex min-h-0 flex-col overflow-auto overscroll-contain border-r border-line bg-surface-raised"
         >
           <RecipeRailBar
             title={recipe.title}
@@ -370,7 +370,7 @@ const RecipeViewLayout = ({
               <CloseIcon size={18} />
             </button>
           </header>
-          <div className="flex flex-1 flex-col gap-3 overflow-auto px-7 py-5">
+          <div className="flex flex-1 flex-col gap-3 overflow-auto overscroll-contain px-7 py-5">
             {banners}
             {items.length > 0 && (
               <RecipeIngredientsCard
@@ -392,7 +392,7 @@ const RecipeViewLayout = ({
 
   return (
     <div className="relative flex h-full min-h-0 flex-col bg-surface-raised text-ink">
-      <div className="flex-1 overflow-auto pb-30 [scrollbar-width:none]">
+      <div className="flex-1 overflow-auto overscroll-contain pb-30 [scrollbar-width:none]">
         <div className="relative h-85 bg-control">
           {thumbnail && (
             <NetworkImage
@@ -445,7 +445,7 @@ const RecipeViewLayout = ({
         <button
           type="button"
           onClick={() => setIngredientsOpen(true)}
-          className="flex h-(--size-control) flex-1 items-center justify-center gap-2 rounded-control border border-line bg-surface-raised text-body font-extrabold shadow-button"
+          className="flex h-(--size-control) flex-1 items-center justify-center gap-2 cursor-pointer rounded-control border border-line bg-surface-raised text-body font-extrabold shadow-button transition-colors hover:bg-control focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action motion-reduce:transition-none"
         >
           <ListIcon size={17} />
           {t('recipes.sectionIngredients')}
@@ -455,7 +455,7 @@ const RecipeViewLayout = ({
           type="button"
           onClick={onOpenCookMode}
           disabled={!hasSteps}
-          className="flex h-(--size-control) flex-1 items-center justify-center gap-2 rounded-control bg-action text-body font-extrabold text-action-foreground shadow-[0_4px_14px_rgba(232,137,74,0.35)] disabled:opacity-50"
+          className="flex h-(--size-control) flex-1 items-center justify-center gap-2 rounded-control cursor-pointer bg-action text-body font-extrabold text-action-foreground shadow-button transition-colors hover:bg-action-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action motion-reduce:transition-none disabled:cursor-default disabled:opacity-50"
         >
           <PlayIcon size={15} />
           {t('cookMode.start')}

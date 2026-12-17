@@ -2,6 +2,7 @@ import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SHOPPING_ITEM_MAX_LENGTH } from '@carrot/shared/hooks/useShoppingList'
 import type { ShoppingCategory } from '@carrot/shared/types'
+import { useKeyboardInset } from '../../../hooks/useKeyboardInset'
 import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import { guessCategory, parseItemText } from '../aisles'
 import CategoryChip from './CategoryChip'
@@ -16,6 +17,7 @@ const AddItemRow = ({ categories, onAdd }: AddItemRowProps) => {
   const [text, setText] = useState('')
   const wide = useMediaQuery('(min-width: 768px)')
   const isTouch = useMediaQuery('(pointer: coarse)')
+  const keyboardInset = useKeyboardInset()
   const inputRef = useRef<HTMLInputElement>(null)
   const submittedRef = useRef(false)
   const [picked, setPicked] = useState<ShoppingCategory | null>(null)
@@ -61,6 +63,7 @@ const AddItemRow = ({ categories, onAdd }: AddItemRowProps) => {
   return (
     <form
       onSubmit={handleSubmit}
+      style={keyboardInset > 0 ? { bottom: keyboardInset } : undefined}
       className="fixed inset-x-0 bottom-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom))] z-sticky flex flex-col gap-2 border-t border-line bg-surface-raised md:border-input-border px-3.5 pb-3 pt-3 md:static md:z-auto md:flex-row md:items-center md:gap-2.5 md:rounded-control md:border md:border-t md:border-[1.5px] md:py-0 md:pl-4 md:pr-1.5 md:h-13"
     >
       <div className="flex min-h-0 gap-1.5 md:hidden">{renderChips()}</div>
@@ -84,7 +87,7 @@ const AddItemRow = ({ categories, onAdd }: AddItemRowProps) => {
                 : t('shoppingList.addItemShort')
             }
             aria-label={t('shoppingList.addItemShort')}
-            className="min-w-0 flex-1 bg-transparent text-input text-ink outline-none placeholder:text-ink-tertiary"
+            className="min-w-0 flex-1 bg-transparent text-input md:text-sm text-ink outline-none placeholder:text-ink-tertiary"
           />
         </div>
         <div className="hidden items-center gap-2.5 md:flex">

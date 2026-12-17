@@ -71,7 +71,7 @@ const PublicRecipePage = ({
 
   if (!token)
     return (
-      <div className="min-h-screen grid place-items-center p-6 text-center">
+      <div className="min-h-dvh grid place-items-center p-6 text-center">
         <div>
           <h1 className="text-display font-bold text-action-ink">Carrot</h1>
           <p className="mt-3 text-ink-secondary">
@@ -82,7 +82,7 @@ const PublicRecipePage = ({
     )
   if (isLoading)
     return (
-      <div role="status" className="min-h-screen grid place-items-center">
+      <div role="status" className="min-h-dvh grid place-items-center">
         {t('common.loading')}
       </div>
     )
@@ -90,7 +90,7 @@ const PublicRecipePage = ({
     return (
       <div
         role="alert"
-        className="min-h-screen grid place-items-center p-6 text-center"
+        className="min-h-dvh grid place-items-center p-6 text-center"
       >
         {t('publicShare.noLongerShared')}
       </div>
@@ -99,7 +99,7 @@ const PublicRecipePage = ({
     return (
       <div
         role="alert"
-        className="min-h-screen flex flex-col items-center justify-center gap-3 p-6 text-center"
+        className="min-h-dvh flex flex-col items-center justify-center gap-3 p-6 text-center"
       >
         <p>{t('publicShare.loadError')}</p>
         <button

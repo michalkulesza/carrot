@@ -27,7 +27,12 @@ export const useRowMenu = () => {
     setMenu({ anchor, key: ++nextKey.current })
   }, [])
 
+  /** Opens the menu at a viewport point (touch long-press). */
+  const openAtPoint = useCallback((x: number, y: number) => {
+    setMenu({ anchor: pointAnchor(x, y), key: ++nextKey.current })
+  }, [])
+
   const close = useCallback(() => setMenu(null), [])
 
-  return { menu, toggleFromButton, openAtCursor, close }
+  return { menu, toggleFromButton, openAtCursor, openAtPoint, close }
 }

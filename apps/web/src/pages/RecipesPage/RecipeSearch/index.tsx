@@ -195,7 +195,7 @@ const RecipeSearch = ({
         placeholder={t('search.placeholder')}
         autoComplete="off"
         spellCheck={false}
-        className={`w-full h-11 pl-10 pr-10 text-input md:text-body text-ink rounded-panel bg-surface-raised shadow-search-field ${FIELD_FOCUS_RING} placeholder:text-sm placeholder:text-ink-tertiary`}
+        className={`w-full h-11 pl-10 pr-11 text-input md:text-body text-ink rounded-panel bg-surface-raised shadow-search-field ${FIELD_FOCUS_RING} placeholder:text-sm placeholder:text-ink-tertiary`}
       />
       {hasQuery && (
         <button
@@ -203,9 +203,11 @@ const RecipeSearch = ({
           onMouseDown={keepInputFocus}
           onClick={handleClear}
           aria-label={t('search.clear')}
-          className="absolute right-3 flex items-center justify-center w-6 h-6 rounded-full bg-control text-ink-secondary cursor-pointer hover:bg-control-hover hover:text-ink transition-colors motion-reduce:transition-none focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
+          className="group absolute right-0 flex h-11 w-11 items-center justify-center rounded-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
         >
-          <X className="w-2.75 h-2.75" strokeWidth={3} aria-hidden="true" />
+          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-control text-ink-secondary transition-colors group-hover:bg-control-hover group-hover:text-ink motion-reduce:transition-none">
+            <X className="w-2.75 h-2.75" strokeWidth={3} aria-hidden="true" />
+          </span>
         </button>
       )}
       <AnimatePresence>

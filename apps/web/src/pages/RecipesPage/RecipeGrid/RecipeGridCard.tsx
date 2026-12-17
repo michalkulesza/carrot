@@ -12,6 +12,10 @@ import { STRETCHED_HIT_AREA } from '../../../components/RecipesTable/helpers'
 import { formatCookingTime } from '../../../utils/formatCookingTime'
 import { proxyUrl } from '../../../utils/imageUtils'
 import {
+  LONG_PRESS_TARGET_CLASS,
+  useLongPress,
+} from '../../../hooks/useLongPress'
+import {
   FAVOURITE_BUTTON_CLASS,
   MENU_WRAPPER_CLASS,
   getCardClass,
@@ -43,7 +47,9 @@ const RecipeGridCard = ({
   onToggleSelected,
 }: RecipeGridCardProps) => {
   const { t } = useTranslation()
-  const { menu, toggleFromButton, openAtCursor, close } = useRowMenu()
+  const { menu, toggleFromButton, openAtCursor, openAtPoint, close } =
+    useRowMenu()
+  const longPress = useLongPress(openAtPoint)
 
   const activate = useCallback(() => {
     if (isSelecting) onToggleSelected(recipe.id)
@@ -71,10 +77,11 @@ const RecipeGridCard = ({
 
   return (
     <div
-      className={getCardClass(isSelected || isActive)}
+      className={`${getCardClass(isSelected || isActive)} ${LONG_PRESS_TARGET_CLASS}`}
       data-recipe-id={recipe.id}
       data-menu-open={menu ? 'true' : undefined}
       onContextMenu={openAtCursor}
+      {...longPress}
     >
       <div className="relative">
         {imageUrl ? (
@@ -122,7 +129,7 @@ const RecipeGridCard = ({
         </button>
 
         {recipe.total_time_minutes != null && (
-          <span className="absolute bottom-2.5 left-2.5 flex items-center gap-1 rounded-full bg-white/90 px-2.25 py-1 text-xs font-semibold tabular-nums text-[#3A332E]">
+          <span className="absolute bottom-2.5 left-2.5 flex items-center gap-1 rounded-full bg-surface-raised/90 px-2.25 py-1 text-xs font-semibold tabular-nums text-ink-body">
             <Clock size={12} aria-hidden="true" />
             {formatCookingTime(recipe.total_time_minutes, t)}
           </span>

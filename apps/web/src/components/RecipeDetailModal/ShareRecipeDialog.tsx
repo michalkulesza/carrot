@@ -1,14 +1,20 @@
-import { useCallback, useId, useRef, useState } from 'react'
-import { AnimatePresence, useIsPresent } from 'framer-motion'
+import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { RecipeOut } from '@carrot/shared/types'
-import { toast } from '@heroui/react'
+import {
+  ModalBody,
+  ModalContainer,
+  ModalDialog,
+  ModalFooter,
+  ModalHeader,
+  toast,
+} from '@heroui/react'
 import { createPublicShare, revokePublicShare } from '../../api/client'
 import { useAnnounce } from '../../hooks/useAnnounce'
-import { useDialogFocus } from '../../hooks/useDialogFocus'
 import { FIELD_FOCUS_RING, FOCUS_RING } from '../../utils/focusRing'
 import ConfirmDialog from '../ConfirmDialog'
-import PopupSurface from '../PopupSurface'
+import Modal from '../AnimatedModal'
+import ModalTitle from '../ModalTitle'
 
 interface ShareRecipeDialogProps {
   recipe: RecipeOut
@@ -17,6 +23,7 @@ interface ShareRecipeDialogProps {
 }
 
 interface SurfaceProps {
+  open: boolean
   onClose: () => void
   shareUrl: string | null
   shareExpiry: string | null
@@ -28,6 +35,7 @@ interface SurfaceProps {
 }
 
 const ShareRecipeDialogSurface = ({
+  open,
   onClose,
   shareUrl,
   shareExpiry,
@@ -38,86 +46,83 @@ const ShareRecipeDialogSurface = ({
   onStopShare,
 }: SurfaceProps) => {
   const { t } = useTranslation()
-  const dialogRef = useRef<HTMLDivElement>(null)
-  const titleId = useId()
-  const isPresent = useIsPresent()
-  useDialogFocus(dialogRef, { isOpen: isPresent, onClose })
+  const handleOpenChange = useCallback(
+    (isOpen: boolean) => {
+      if (!isOpen) onClose()
+    },
+    [onClose]
+  )
 
   return (
-    <PopupSurface
-      ref={dialogRef}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="fixed inset-0 z-modal flex items-center justify-center bg-black/40 p-4"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby={titleId}
-    >
-      <PopupSurface className="w-full max-w-sm rounded-xl bg-surface-raised p-5 shadow-xl">
-        <h2 id={titleId} className="text-subtitle font-semibold">
-          {t('publicShare.title')}
-        </h2>
-        <p className="mt-2 text-sm text-ink-secondary">
-          {t('publicShare.description')}
-        </p>
-        {shareError && (
-          <p role="alert" className="mt-3 text-sm text-danger-ink">
-            {shareError}
-          </p>
-        )}
-        {shareUrl && (
-          <input
-            readOnly
-            value={shareUrl}
-            aria-label={t('publicShare.link')}
-            onFocus={(event) => event.currentTarget.select()}
-            className={`mt-3 w-full rounded border p-2 text-input md:text-xs ${FIELD_FOCUS_RING}`}
-          />
-        )}
-        {shareExpiry && (
-          <p className="mt-2 text-xs text-ink-secondary">
-            {t('publicShare.expires', {
-              date: new Date(shareExpiry).toLocaleDateString(),
-            })}
-          </p>
-        )}
-        <div className="mt-4 flex justify-end gap-2">
-          <button
-            type="button"
-            onClick={onStopShare}
-            className={`mr-auto rounded px-3 py-2 text-sm text-danger-ink hover:bg-control cursor-pointer transition-colors motion-reduce:transition-none ${FOCUS_RING}`}
-          >
-            {t('publicShare.stop')}
-          </button>
-          <button
-            type="button"
-            onClick={onClose}
-            className={`rounded px-3 py-2 text-sm ${FOCUS_RING}`}
-          >
-            {t('common.close')}
-          </button>
-          {shareUrl && !navigator.share ? (
+    <Modal isOpen={open} onOpenChange={handleOpenChange}>
+      <ModalContainer size="sm" className="!rounded-xl overflow-hidden">
+        <ModalDialog>
+          <ModalHeader>
+            <ModalTitle>{t('publicShare.title')}</ModalTitle>
+          </ModalHeader>
+          <ModalBody className="flex flex-col gap-2">
+            <p className="text-sm text-ink-secondary">
+              {t('publicShare.description')}
+            </p>
+            {shareError && (
+              <p role="alert" className="text-sm text-danger-ink">
+                {shareError}
+              </p>
+            )}
+            {shareUrl && (
+              <input
+                readOnly
+                value={shareUrl}
+                aria-label={t('publicShare.link')}
+                onFocus={(event) => event.currentTarget.select()}
+                className={`w-full rounded-lg border border-input-border bg-surface-raised p-2 text-input text-ink md:text-xs ${FIELD_FOCUS_RING}`}
+              />
+            )}
+            {shareExpiry && (
+              <p className="text-xs text-ink-secondary">
+                {t('publicShare.expires', {
+                  date: new Date(shareExpiry).toLocaleDateString(),
+                })}
+              </p>
+            )}
+          </ModalBody>
+          <ModalFooter>
             <button
               type="button"
-              onClick={onCopyShare}
-              className={`rounded bg-action px-3 py-2 text-sm text-action-foreground ${FOCUS_RING}`}
+              onClick={onStopShare}
+              className={`mr-auto cursor-pointer rounded px-3 py-2 text-sm text-danger-ink transition-colors hover:bg-control-hover motion-reduce:transition-none ${FOCUS_RING}`}
             >
-              {t('publicShare.copy')}
+              {t('publicShare.stop')}
             </button>
-          ) : (
             <button
               type="button"
-              aria-disabled={sharing || undefined}
-              onClick={onCreateShare}
-              className={`rounded bg-action px-3 py-2 text-sm text-action-foreground aria-disabled:opacity-60 ${FOCUS_RING}`}
+              onClick={onClose}
+              className={`cursor-pointer rounded px-3 py-2 text-sm transition-colors hover:bg-control-hover motion-reduce:transition-none ${FOCUS_RING}`}
             >
-              {sharing ? t('common.loading') : t('publicShare.share')}
+              {t('common.close')}
             </button>
-          )}
-        </div>
-      </PopupSurface>
-    </PopupSurface>
+            {shareUrl && !navigator.share ? (
+              <button
+                type="button"
+                onClick={onCopyShare}
+                className={`cursor-pointer rounded bg-action px-3 py-2 text-sm text-action-foreground transition-opacity hover:opacity-90 motion-reduce:transition-none ${FOCUS_RING}`}
+              >
+                {t('publicShare.copy')}
+              </button>
+            ) : (
+              <button
+                type="button"
+                aria-disabled={sharing || undefined}
+                onClick={onCreateShare}
+                className={`cursor-pointer rounded bg-action px-3 py-2 text-sm text-action-foreground transition-opacity hover:opacity-90 motion-reduce:transition-none aria-disabled:cursor-default aria-disabled:opacity-60 aria-disabled:hover:opacity-60 ${FOCUS_RING}`}
+              >
+                {sharing ? t('common.loading') : t('publicShare.share')}
+              </button>
+            )}
+          </ModalFooter>
+        </ModalDialog>
+      </ModalContainer>
+    </Modal>
   )
 }
 
@@ -192,22 +197,21 @@ const ShareRecipeDialog = ({
   }, [shareUrl, t, announce])
 
   return (
-    <AnimatePresence>
-      {open && (
-        <ShareRecipeDialogSurface
-          onClose={onClose}
-          shareUrl={shareUrl}
-          shareExpiry={shareExpiry}
-          sharing={sharing}
-          shareError={shareError}
-          onCreateShare={handleCreateShare}
-          onCopyShare={handleCopyShare}
-          onStopShare={() => {
-            setStopError(null)
-            setConfirmingStop(true)
-          }}
-        />
-      )}
+    <>
+      <ShareRecipeDialogSurface
+        open={open}
+        onClose={onClose}
+        shareUrl={shareUrl}
+        shareExpiry={shareExpiry}
+        sharing={sharing}
+        shareError={shareError}
+        onCreateShare={handleCreateShare}
+        onCopyShare={handleCopyShare}
+        onStopShare={() => {
+          setStopError(null)
+          setConfirmingStop(true)
+        }}
+      />
       <ConfirmDialog
         isOpen={open && confirmingStop}
         title={t('publicShare.stopTitle')}
@@ -218,7 +222,7 @@ const ShareRecipeDialog = ({
         onConfirm={handleStopShare}
         onClose={() => setConfirmingStop(false)}
       />
-    </AnimatePresence>
+    </>
   )
 }
 

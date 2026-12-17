@@ -113,7 +113,7 @@ const ImportPhotoPanel = ({
             type="button"
             onClick={() => onPhotoChange(null)}
             aria-label={t('addRecipe.removePhoto')}
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-[rgba(31,29,43,0.7)] text-white cursor-pointer transition-colors motion-reduce:transition-none hover:bg-[rgba(31,29,43,0.9)] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-source-image-solid"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-photo-chip text-white cursor-pointer transition-colors motion-reduce:transition-none hover:bg-photo-chip-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-source-image-solid"
           >
             <CloseIcon size={12} strokeWidth={3} />
           </button>

@@ -10,7 +10,7 @@ const BuyAgainCard = ({ suggestions, onAdd }: BuyAgainCardProps) => {
   const { t } = useTranslation()
 
   return (
-    <section className="flex flex-col gap-2.5 rounded-card border border-line bg-surface-raised p-4 shadow-[0_1px_0_rgba(28,28,30,0.08),0_20px_40px_-32px_rgba(40,20,5,0.4)]">
+    <section className="flex flex-col gap-2.5 rounded-card border border-line bg-surface-raised p-4 shadow-grid-card">
       <h2 className="text-body font-bold">
         {t('shoppingList.buyAgain.title')}
       </h2>

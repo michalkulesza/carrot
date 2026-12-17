@@ -4,8 +4,9 @@ import {
   useEffect,
   useMemo,
   useState,
+  type TransitionEvent,
 } from 'react'
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
+import { AnimatePresence } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
 import type { RecipeOut } from '@carrot/shared/types'
@@ -29,7 +30,6 @@ import RegionErrorBoundary from '../../components/RegionErrorBoundary'
 import RecipeCard from './RecipeCard'
 import RecipeGrid from './RecipeGrid'
 import RecipePreview from './RecipePreview'
-import { PREVIEW_LAYOUT } from './RecipePreview/helpers'
 import RecipesLoadingSkeleton from './RecipesLoadingSkeleton'
 import NoRecipesEmptyState from './NoRecipesEmptyState'
 import NoMatchingRecipesEmptyState from './NoMatchingRecipesEmptyState'
@@ -77,15 +77,24 @@ const RecipesPage = ({
   const [searchFocusRequest, setSearchFocusRequest] = useState(0)
   const location = useLocation()
   const navigate = useNavigate()
-  const reduceMotion = useReducedMotion()
   const isDesktop = useMediaQuery(DESKTOP_MD_QUERY)
   const { previewId, openPreview, closePreview } = useRecipePreviewParam()
   const previewOpen = isDesktop && previewId !== null
   // True from the start of the list's width animation until it settles; keeps the table from showing a sideways scrollbar mid-way.
   const [listAnimating, setListAnimating] = useState(false)
-  const handleListAnimationStart = useCallback(() => setListAnimating(true), [])
+  // Child hover transitions bubble up; only the list's own width transition counts.
+  const handleListAnimationStart = useCallback(
+    (e: TransitionEvent<HTMLDivElement>) => {
+      if (e.target === e.currentTarget && e.propertyName === 'width')
+        setListAnimating(true)
+    },
+    []
+  )
   const handleListAnimationComplete = useCallback(
-    () => setListAnimating(false),
+    (e: TransitionEvent<HTMLDivElement>) => {
+      if (e.target === e.currentTarget && e.propertyName === 'width')
+        setListAnimating(false)
+    },
     []
   )
   usePreviewSidebarFold(previewOpen)
@@ -311,16 +320,14 @@ const RecipesPage = ({
       )}
 
       <div className="md:flex md:min-h-0 md:min-w-0 md:flex-1 md:flex-row">
-        <motion.div
-          className="md:flex md:min-h-0 md:min-w-0 md:flex-none md:flex-col"
-          initial={false}
-          onAnimationStart={handleListAnimationStart}
-          onAnimationComplete={handleListAnimationComplete}
-          animate={{ width: previewOpen ? PREVIEW_LAYOUT.listWidthPx : '100%' }}
-          transition={{
-            duration: reduceMotion ? 0 : PREVIEW_LAYOUT.widthSeconds,
-            ease: PREVIEW_LAYOUT.ease,
-          }}
+        {/* md:w-100 = PREVIEW_LAYOUT.listWidthPx (400px); the CSS transition mirrors widthSeconds / ease. */}
+        <div
+          className={`w-full md:flex md:min-h-0 md:min-w-0 md:flex-none md:flex-col md:transition-[width] md:duration-500 md:ease-[cubic-bezier(0.22,0.8,0.2,1)] motion-reduce:transition-none ${
+            previewOpen ? 'md:w-100' : ''
+          }`}
+          onTransitionRun={handleListAnimationStart}
+          onTransitionEnd={handleListAnimationComplete}
+          onTransitionCancel={handleListAnimationComplete}
         >
           {!isDesktop && (
             <>
@@ -420,7 +427,7 @@ const RecipesPage = ({
               )}
             </>
           )}
-        </motion.div>
+        </div>
         <AnimatePresence>
           {previewOpen && previewId && (
             <RecipePreview

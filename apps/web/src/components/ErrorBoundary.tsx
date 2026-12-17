@@ -43,7 +43,7 @@ class ErrorBoundary extends Component<Props, State> {
     return (
       <div
         role="alert"
-        className="flex flex-col items-center justify-center min-h-screen gap-4 p-8 text-center"
+        className="flex flex-col items-center justify-center min-h-dvh gap-4 p-8 text-center"
       >
         <p className="text-subtitle font-semibold text-ink">
           {i18n.t('common.somethingWentWrong')}

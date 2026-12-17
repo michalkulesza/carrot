@@ -73,7 +73,7 @@ const RecipeIngredientsSheet = ({
             />
           )}
         </div>
-        <div className="flex-1 overflow-auto px-5 py-1 [scrollbar-width:none]">
+        <div className="flex-1 overflow-auto overscroll-contain px-5 py-1 [scrollbar-width:none]">
           {checklist.conversionLegend && (
             <ConversionLegend
               unitSystem={checklist.unitSystem}
@@ -112,7 +112,7 @@ const RecipeIngredientsSheet = ({
         type="button"
         aria-label={t('common.close')}
         onClick={onClose}
-        className="absolute inset-0 bg-[rgba(20,16,24,0.45)]"
+        className="absolute inset-0 bg-black/45"
       />
     </PopupSurface>
   )

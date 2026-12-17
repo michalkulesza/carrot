@@ -9,6 +9,7 @@ import type {
 } from '@carrot/shared/types'
 import ContextMenu from '../../../components/ContextMenu'
 import { useRowMenu } from '../../../components/RecipesTable/useRowMenu'
+import { useLongPress } from '../../../hooks/useLongPress'
 import type { ContextMenuEntry } from '../../../components/ContextMenu/types'
 import { AISLE_STYLES } from '../aisles'
 import { AISLE_DROP_PREFIX } from '../aisleDrop'
@@ -45,7 +46,8 @@ const WebAisleCard = ({
 }: WebAisleCardProps) => {
   const { t } = useTranslation()
   const style = AISLE_STYLES[category]
-  const { menu, openAtCursor, close } = useRowMenu()
+  const { menu, openAtCursor, openAtPoint, close } = useRowMenu()
+  const longPress = useLongPress(openAtPoint)
   const { setNodeRef } = useDroppable({ id: `${AISLE_DROP_PREFIX}${category}` })
   const open = items.filter((item) => !item.completed)
   const done = items.length - open.length
@@ -106,6 +108,7 @@ const WebAisleCard = ({
         isCollapsed={isCollapsed}
         onToggleCollapsed={() => onToggleCollapsed(category)}
         onContextMenu={openAtCursor}
+        longPress={longPress}
       />
       {!isCollapsed && (
         <div className="mt-0.5 flex flex-col">

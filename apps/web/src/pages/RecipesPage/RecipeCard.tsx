@@ -11,6 +11,7 @@ import type { RecipeOut } from '@carrot/shared/types'
 import { proxyUrl } from '../../utils/imageUtils'
 import { FOCUS_RING } from '../../utils/focusRing'
 import RecipeThumb from './RecipeThumb'
+import { LONG_PRESS_TARGET_CLASS, useLongPress } from '../../hooks/useLongPress'
 import RowMenu from '../../components/RecipesTable/RowMenu'
 import {
   ABOVE_HIT_AREA,
@@ -39,7 +40,9 @@ const RecipeCard = ({
 }: RecipeCardProps) => {
   const { t } = useTranslation()
   const thumb = proxyUrl(recipe.thumbnail_url)
-  const { menu, toggleFromButton, openAtCursor, close } = useRowMenu()
+  const { menu, toggleFromButton, openAtCursor, openAtPoint, close } =
+    useRowMenu()
+  const longPress = useLongPress(openAtPoint)
   // Built only while the menu is open.
   const menuItems = useMemo(
     () =>
@@ -67,7 +70,8 @@ const RecipeCard = ({
   return (
     <div
       onContextMenu={openAtCursor}
-      className={`relative flex gap-3 items-start p-3 rounded-xl bg-surface-raised shadow-sm w-full text-left active:opacity-70 transition-opacity cursor-pointer ${SURFACE_FOCUS_RING}`}
+      {...longPress}
+      className={`relative flex gap-3 items-start p-3 rounded-xl bg-surface-raised shadow-sm w-full text-left ${LONG_PRESS_TARGET_CLASS} active:opacity-70 transition-opacity cursor-pointer ${SURFACE_FOCUS_RING}`}
     >
       {thumb && <RecipeThumb src={thumb} />}
       <div className="flex-1 min-w-0">

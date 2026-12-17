@@ -54,7 +54,7 @@ interface OpenSubmenu {
 }
 
 const PANEL_CLASS =
-  'fixed z-popup box-border max-h-[calc(100dvh-16px)] overflow-y-auto rounded-control bg-linear-to-b from-panel-from to-panel-to p-1.5 text-left font-sans shadow-menu-panel backdrop-blur-xl backdrop-saturate-150 outline-none'
+  'fixed z-popup box-border max-h-[calc(100dvh-16px)] overflow-y-auto rounded-control bg-linear-to-b from-panel-from to-panel-to p-1.5 text-left font-sans shadow-menu-panel outline-none'
 
 // One focus stop per inline choice (its selected option), so Up/Down skip the other options.
 // Inline-choice options are menuitemradio buttons too (`data-option-id`) but stay out of the list.

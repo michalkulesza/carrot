@@ -62,12 +62,12 @@ const themeBootPlugin = (): Plugin => {
       {
         tag: 'meta',
         attrs: { name: 'theme-color', content: THEME_COLORS.light },
-        injectTo: 'head',
+        injectTo: 'head-prepend',
       },
       {
         tag: 'script',
         attrs: { src: isBuild ? `/${buildFileName}` : devPath },
-        injectTo: 'head',
+        injectTo: 'head-prepend',
       },
     ],
   }

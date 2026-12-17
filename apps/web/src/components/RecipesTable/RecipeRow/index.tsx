@@ -15,6 +15,10 @@ import RowMenu from '../RowMenu'
 import SelectCheckbox from './SelectCheckbox'
 import { useRowMenu } from '../useRowMenu'
 import {
+  LONG_PRESS_TARGET_CLASS,
+  useLongPress,
+} from '../../../hooks/useLongPress'
+import {
   ABOVE_HIT_AREA,
   DETAIL_COLUMNS,
   DETAIL_GRID_WIDTH_PX,
@@ -63,7 +67,9 @@ const RecipeRow = ({
   onToggleFavourite,
 }: RecipeRowProps) => {
   const { t } = useTranslation()
-  const { menu, toggleFromButton, openAtCursor, close } = useRowMenu()
+  const { menu, toggleFromButton, openAtCursor, openAtPoint, close } =
+    useRowMenu()
+  const longPress = useLongPress(openAtPoint)
 
   const handleToggleSelection = useCallback(
     () => onToggleSelection?.(recipe),
@@ -103,7 +109,7 @@ const RecipeRow = ({
     // eslint-disable-next-line jsx-a11y/interactive-supports-focus
     <div
       role="row"
-      className={compact ? `${ROW_CLASS} ${COMPACT_ROW_CLASS}` : ROW_CLASS}
+      className={`${compact ? `${ROW_CLASS} ${COMPACT_ROW_CLASS}` : ROW_CLASS} ${LONG_PRESS_TARGET_CLASS}`}
       data-recipe-id={recipe.id}
       data-menu-open={menu ? 'true' : undefined}
       data-selected={selected ? 'true' : undefined}
@@ -111,6 +117,7 @@ const RecipeRow = ({
       aria-current={active ? 'true' : undefined}
       aria-selected={selecting ? selected : undefined}
       onContextMenu={openAtCursor}
+      {...longPress}
     >
       {selecting && onToggleSelection && (
         <div role="cell" className="mr-3 flex shrink-0">

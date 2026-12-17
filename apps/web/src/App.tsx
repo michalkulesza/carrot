@@ -45,9 +45,9 @@ const PublicRecipeRoute = () => {
 
 const PublicRecipeLayout = () => (
   <TimerProvider>
-    <div className="min-h-screen bg-background md:bg-control">
+    <div className="min-h-dvh bg-background md:bg-control">
       <SkipLink />
-      <div className="md:mx-auto md:flex md:min-h-screen md:max-w-screen-2xl">
+      <div className="md:mx-auto md:flex md:min-h-dvh md:max-w-screen-2xl">
         <PublicSidebar />
         {/* The page's single <main>; PublicRecipePage renders a plain root. */}
         <main
@@ -69,7 +69,10 @@ const App = () => (
     <ApiClientProvider client={webClient}>
       <BrowserRouter>
         <ThemeProvider>
-          <ToastProvider placement="bottom" className="z-toast" />
+          <ToastProvider
+            placement="bottom"
+            className="z-toast max-md:bottom-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom)+5.5rem)]"
+          />
           <LiveAnnouncer />
           <DocumentTitle />
           <GetAppScreen />

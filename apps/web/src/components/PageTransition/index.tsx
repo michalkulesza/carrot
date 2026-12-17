@@ -2,8 +2,31 @@ import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap } from 'gsap'
 import type { Location } from 'react-router-dom'
+import { focusMain } from '../../utils/mainLandmark'
 
 gsap.registerPlugin(useGSAP)
+
+// Lazy pages mount after the swap; give them a moment before looking for the heading.
+const SETTLE_MS = 150
+
+/** Moves focus to the page's h1 (or <main>), unless focus already sits somewhere meaningful. */
+const focusPageHeading = (content: HTMLElement | null) => {
+  const active = document.activeElement
+  if (active?.closest('[role="dialog"], [role="alertdialog"]')) return
+
+  const idle =
+    !active ||
+    active === document.body ||
+    !active.isConnected ||
+    active.tagName === 'MAIN'
+  if (!idle) return
+
+  const heading = content?.querySelector('h1')
+  if (!heading) return focusMain()
+
+  heading.tabIndex = -1
+  heading.focus({ preventScroll: true })
+}
 
 interface PageTransitionProps {
   location: Location
@@ -31,6 +54,8 @@ const PageTransition = ({
       : transitionLocation
   const displayedPathnameRef = useRef(displayLocation.pathname)
   const onChangeRef = useRef(onDisplayedPathnameChange)
+  const settleTimerRef = useRef<number>(undefined)
+  const [announcement, setAnnouncement] = useState('')
   useEffect(() => {
     onChangeRef.current = onDisplayedPathnameChange
   })
@@ -40,7 +65,15 @@ const PageTransition = ({
 
     displayedPathnameRef.current = displayLocation.pathname
     onChangeRef.current?.(displayLocation)
+
+    window.clearTimeout(settleTimerRef.current)
+    settleTimerRef.current = window.setTimeout(() => {
+      focusPageHeading(contentRef.current)
+      setAnnouncement(document.title)
+    }, SETTLE_MS)
   }, [displayLocation])
+
+  useEffect(() => () => window.clearTimeout(settleTimerRef.current), [])
 
   useGSAP(
     () => {
@@ -51,30 +84,40 @@ const PageTransition = ({
 
       previousPathnameRef.current = location.pathname
 
-      if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      const media = gsap.matchMedia()
+      media.add('(prefers-reduced-motion: reduce)', () => {
         setDisplayLocation(location)
+      })
+      media.add('(prefers-reduced-motion: no-preference)', () => {
+        const timeline = gsap
+          .timeline({ defaults: { overwrite: 'auto' } })
+          .to(content, { autoAlpha: 0, y: -8, duration: 0.12 })
+          .add(() => setDisplayLocation(location))
+          .fromTo(
+            content,
+            { autoAlpha: 0, y: 12 },
+            {
+              autoAlpha: 1,
+              y: 0,
+              duration: 0.2,
+              ease: 'power2.out',
+              immediateRender: false,
+            }
+          )
 
-        return
-      }
+        // A lingering transform would become the containing block for `position: fixed`
+        // descendants (docked bars), so it is cleared on finish and when interrupted.
+        timeline.eventCallback('onComplete', () => {
+          gsap.set(content, { clearProps: 'transform' })
+        })
 
-      gsap
-        .timeline({ defaults: { overwrite: 'auto' } })
-        .to(content, { autoAlpha: 0, y: -8, duration: 0.12 })
-        .add(() => setDisplayLocation(location))
-        .fromTo(
-          content,
-          { autoAlpha: 0, y: 12 },
-          {
-            autoAlpha: 1,
-            y: 0,
-            duration: 0.2,
-            ease: 'power2.out',
-            // A lingering transform would become the containing block for
-            // `position: fixed` descendants (docked bars), detaching them from the viewport.
-            clearProps: 'transform',
-            immediateRender: false,
-          }
-        )
+        return () => {
+          timeline.kill()
+          gsap.set(content, { clearProps: 'transform' })
+        }
+      })
+
+      return () => media.revert()
     },
     {
       dependencies: [location.pathname],
@@ -83,7 +126,14 @@ const PageTransition = ({
     }
   )
 
-  return <div ref={contentRef}>{children(displayLocation)}</div>
+  return (
+    <>
+      <div ref={contentRef}>{children(displayLocation)}</div>
+      <div role="status" aria-live="polite" className="sr-only">
+        {announcement}
+      </div>
+    </>
+  )
 }
 
 export default PageTransition

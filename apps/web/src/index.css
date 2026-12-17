@@ -1,4 +1,23 @@
-@import '@heroui/react/styles';
+@layer theme, base, components, utilities;
+
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "@heroui/styles/base/base.css" layer(base);
+@import "@heroui/styles/base/scrollbar.css" layer(base);
+@import "@heroui/styles/components/close-button.css" layer(components);
+@import "@heroui/styles/components/description.css" layer(components);
+@import "@heroui/styles/components/label.css" layer(components);
+@import "@heroui/styles/components/disclosure.css" layer(components);
+@import "@heroui/styles/components/button.css" layer(components);
+@import "@heroui/styles/components/switch.css" layer(components);
+@import "@heroui/styles/components/spinner.css" layer(components);
+@import "@heroui/styles/components/toast.css" layer(components);
+@import "@heroui/styles/components/checkbox.css" layer(components);
+@import "@heroui/styles/components/modal.css" layer(components);
+@import "@heroui/styles/components/popover.css" layer(components);
+@import "@heroui/styles/themes/default/index.css" layer(theme);
+@import "@heroui/styles/utilities";
+@import "@heroui/styles/variants";
 
 @custom-variant dark (&:where([data-theme='dark'], [data-theme='dark'] *));
 
@@ -489,6 +508,9 @@ html {
   --color-panel-from: #f4f2ef;
   --color-panel-to: #ece9e5;
   --color-overlay-hover: rgba(28, 21, 17, 0.06);
+  /* Dark chip over user photos; the same in both themes because it sits on the image, not the page. */
+  --color-photo-chip: rgba(31, 29, 43, 0.7);
+  --color-photo-chip-hover: rgba(31, 29, 43, 0.9);
   --color-search-highlight: rgba(207, 101, 40, 0.22);
   --color-search-skeleton: #e0d9d1;
   --color-search-skeleton-shine: #eee8e1;
@@ -641,4 +663,9 @@ html {
   .recipe-step-highlight {
     background-color: var(--color-step-highlight) !important;
   }
+}
+
+/* PageTransition focuses the page heading programmatically; it is not an interactive control. */
+h1[tabindex='-1']:focus {
+  outline: none;
 }

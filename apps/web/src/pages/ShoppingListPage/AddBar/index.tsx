@@ -52,7 +52,7 @@ const AddBar = ({ onAdd }: AddBarProps) => {
         onChange={(event) => setText(event.target.value)}
         placeholder={t('shoppingList.addBarHint')}
         aria-label={t('shoppingList.addItemShort')}
-        className="min-w-0 flex-1 bg-transparent text-input md:text-body text-ink outline-none placeholder:text-ink-tertiary"
+        className="min-w-0 flex-1 bg-transparent text-input md:text-sm text-ink outline-none placeholder:text-ink-tertiary"
       />
       {category && (
         <span

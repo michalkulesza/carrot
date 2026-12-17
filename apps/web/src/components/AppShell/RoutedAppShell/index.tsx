@@ -268,9 +268,9 @@ const RoutedAppShell = ({
   }, [location, openRecipe])
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-dvh w-full bg-background">
       <SkipLink />
-      <div className="md:max-w-screen-2xl md:mx-auto md:flex md:min-h-screen">
+      <div className="md:max-w-screen-2xl md:mx-auto md:flex md:min-h-dvh">
         {showSidebar && (
           <RegionErrorBoundary
             region="sidebar"
