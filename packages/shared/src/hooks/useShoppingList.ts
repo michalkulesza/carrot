@@ -10,6 +10,9 @@ import type {
 } from '../types'
 import { compareShoppingItems, toggleShoppingItem } from '../utils/shoppingListOrder'
 
+/** Longest item text the inputs accept (the server has no limit yet). */
+export const SHOPPING_ITEM_MAX_LENGTH = 200
+
 const QUERY_KEY = ['shopping-list'] as const
 const EMPTY_ITEMS: ShoppingListItem[] = []
 const BUY_AGAIN_KEY = [...QUERY_KEY, 'buy-again'] as const
@@ -19,7 +22,14 @@ const BUY_AGAIN_REFRESH_DEBOUNCE_MS = 1_000
 const listSignature = (items: ShoppingListItem[] | undefined) =>
   (items ?? []).map((i) => `${i.id}|${i.text}|${i.completed ? 1 : 0}`).sort().join('\n')
 
-export const useShoppingList = () => {
+interface UseShoppingListOptions {
+  /** Called when a mutation fails (its optimistic change has already been rolled back). */
+  onError?: (error: unknown) => void
+}
+
+type ItemsUpdater = (items: ShoppingListItem[]) => ShoppingListItem[]
+
+export const useShoppingList = ({ onError }: UseShoppingListOptions = {}) => {
   const api = useApiClient()
   const qc = useQueryClient()
   const [presence, setPresence] = useState<PresenceUser[]>([])
@@ -29,24 +39,58 @@ export const useShoppingList = () => {
   const pendingWriteCountRef = useRef(0)
   const latestActionIdRef = useRef(0)
   const latestToggleByIdRef = useRef(new Map<string, number>())
+  const onErrorRef = useRef(onError)
+  useEffect(() => {
+    onErrorRef.current = onError
+  })
 
-  const enqueueWrite = useCallback(
-    <T,>(write: () => Promise<T>) => {
-      const queuedWrite = writeQueueRef.current.then(write, write)
-      writeQueueRef.current = queuedWrite.then(
-        () => undefined,
-        () => undefined
-      )
+  const reportError = useCallback((error: unknown) => onErrorRef.current?.(error), [])
 
-      return queuedWrite.finally(() => {
-        pendingWriteCountRef.current -= 1
-        if (pendingWriteCountRef.current === 0) {
-          void qc.invalidateQueries({ queryKey: QUERY_KEY, exact: true })
-        }
-      })
-    },
+  const patchItems = useCallback(
+    (update: ItemsUpdater) =>
+      qc.setQueryData<ShoppingListItem[]>(QUERY_KEY, (current = []) => update(current)),
     [qc]
   )
+
+  // Rollback for removals: put back only the items that are not in the list (per item, so unrelated
+  // optimistic changes made meanwhile survive).
+  const reinsertItems = useCallback(
+    (removed: ShoppingListItem[]) => {
+      if (removed.length === 0) return
+      patchItems((current) => {
+        const present = new Set(current.map((item) => item.id))
+        const missing = removed.filter((item) => !present.has(item.id))
+        return missing.length > 0 ? [...current, ...missing] : current
+      })
+    },
+    [patchItems]
+  )
+
+  // Live snapshots are ignored while a write is in flight (they would overwrite the optimistic
+  // state), so every mutation brackets itself with these: begin in onMutate, end in onSettled
+  // (which runs on every path), and the list is refetched once the last write settles.
+  const beginWrite = useCallback(() => {
+    pendingWriteCountRef.current += 1
+  }, [])
+
+  const endWrite = useCallback(() => {
+    pendingWriteCountRef.current = Math.max(0, pendingWriteCountRef.current - 1)
+    if (pendingWriteCountRef.current === 0) {
+      void qc.invalidateQueries({ queryKey: QUERY_KEY, exact: true })
+    }
+  }, [qc])
+
+  // Every server write goes through one queue so they reach the server in the order the user made them
+  // (an add is never overtaken by the delete of the same item).
+  const enqueueWrite = useCallback(<T,>(write: () => Promise<T>) => {
+    const queuedWrite = writeQueueRef.current.then(write, write)
+    writeQueueRef.current = queuedWrite.then(
+      () => undefined,
+      () => undefined
+    )
+
+    return queuedWrite
+  }, [])
 
   useEffect(() => {
     let refreshTimer: ReturnType<typeof setTimeout> | null = null
@@ -77,6 +121,7 @@ export const useShoppingList = () => {
 
   const setEditing = useCallback(
     (itemId: string | null) => {
+      const wasEditing = editingItemIdRef.current !== null
       editingItemIdRef.current = itemId
       if (keepaliveRef.current) {
         clearInterval(keepaliveRef.current)
@@ -87,7 +132,7 @@ export const useShoppingList = () => {
         keepaliveRef.current = setInterval(() => {
           api.postPresence('keepalive', editingItemIdRef.current).catch(() => {})
         }, KEEPALIVE_INTERVAL_MS)
-      } else {
+      } else if (wasEditing) {
         api.postPresence('stop', null).catch(() => {})
       }
     },
@@ -97,7 +142,7 @@ export const useShoppingList = () => {
   useEffect(() => {
     return () => {
       if (keepaliveRef.current) clearInterval(keepaliveRef.current)
-      api.postPresence('stop', null).catch(() => {})
+      if (editingItemIdRef.current) api.postPresence('stop', null).catch(() => {})
     }
   }, [api])
 
@@ -110,14 +155,14 @@ export const useShoppingList = () => {
     mutationFn: (items: ShoppingListItemInput[]) =>
       enqueueWrite(async () => {
         const addedItems = await api.addShoppingListItems(items)
-        qc.setQueryData<ShoppingListItem[]>(QUERY_KEY, (current = []) =>
+        patchItems((current) =>
           current.map((item) => addedItems.find((added) => added.id === item.id) ?? item)
         )
 
         return addedItems
       }),
     onMutate: async (items) => {
-      pendingWriteCountRef.current += 1
+      beginWrite()
       const actionId = ++latestActionIdRef.current
       await qc.cancelQueries({ queryKey: QUERY_KEY })
       const previousItems = qc.getQueryData<ShoppingListItem[]>(QUERY_KEY) ?? []
@@ -150,15 +195,16 @@ export const useShoppingList = () => {
           updated_at: now,
         }
       })
-      qc.setQueryData<ShoppingListItem[]>(QUERY_KEY, [...previousItems, ...optimisticItems])
+      patchItems((current) => [...current, ...optimisticItems])
       return { actionId, itemIds: optimisticItems.map((item) => item.id) }
     },
-    onError: (_error, _items, context) => {
-      if (!context) return
-      qc.setQueryData<ShoppingListItem[]>(QUERY_KEY, (current = []) =>
-        current.filter((item) => !context.itemIds.includes(item.id))
-      )
+    onError: (error, _items, context) => {
+      if (context) {
+        patchItems((current) => current.filter((item) => !context.itemIds.includes(item.id)))
+      }
+      reportError(error)
     },
+    onSettled: endWrite,
   })
 
   const toggle = useMutation({
@@ -167,7 +213,7 @@ export const useShoppingList = () => {
         return api.updateShoppingListItem(id, { completed: !completed })
       }),
     onMutate: async ({ id, completed }) => {
-      pendingWriteCountRef.current += 1
+      beginWrite()
       const actionId = ++latestActionIdRef.current
       latestToggleByIdRef.current.set(id, actionId)
       const previousItems = qc.getQueryData<ShoppingListItem[]>(QUERY_KEY) ?? []
@@ -188,14 +234,64 @@ export const useShoppingList = () => {
       }
       return { actionId, previousItem }
     },
-    onError: (_error, _variables, context) => {
-      if (!context?.previousItem || context.actionId !== latestActionIdRef.current) return
-      qc.setQueryData<ShoppingListItem[]>(QUERY_KEY, (current = []) =>
-        current.map((item) =>
-          item.id === context.previousItem.id ? context.previousItem : item
+    onError: (error, { id }, context) => {
+      // Roll back this item only, and only if no later tap on it has superseded this one.
+      if (context?.previousItem && latestToggleByIdRef.current.get(id) === context.actionId) {
+        const { previousItem } = context
+        patchItems((current) =>
+          current.map((item) => (item.id === previousItem.id ? previousItem : item))
+        )
+      }
+      reportError(error)
+    },
+    onSettled: endWrite,
+  })
+
+  const restoreItems = useCallback(
+    (previous: ShoppingListItem[], actionId: number) => {
+      const byId = new Map(
+        previous
+          .filter((item) => latestToggleByIdRef.current.get(item.id) === actionId)
+          .map((item) => [item.id, item])
+      )
+      if (byId.size === 0) return
+      patchItems((current) => current.map((item) => byId.get(item.id) ?? item))
+    },
+    [patchItems]
+  )
+
+  // Bulk tick/untick to an absolute state (one request, one optimistic update).
+  const toggleMany = useMutation({
+    mutationFn: ({ ids, completed }: { ids: string[]; completed: boolean }) =>
+      enqueueWrite(() => api.setShoppingListItemsCompleted(ids, completed)),
+    onMutate: async ({ ids, completed }) => {
+      beginWrite()
+      const actionId = ++latestActionIdRef.current
+      for (const id of ids) latestToggleByIdRef.current.set(id, actionId)
+      await qc.cancelQueries({ queryKey: QUERY_KEY })
+      const previousItems = qc.getQueryData<ShoppingListItem[]>(QUERY_KEY) ?? []
+      const wanted = new Set(ids)
+      const previousById = new Map(
+        previousItems.filter((item) => wanted.has(item.id)).map((item) => [item.id, item])
+      )
+      patchItems((current) =>
+        [...previousById.keys()].reduce(
+          (next, id) => toggleShoppingItem(next, id, completed),
+          current
         )
       )
+      return { actionId, previousById }
     },
+    onSuccess: (updatedIds, _variables, context) => {
+      const updated = new Set(updatedIds)
+      const skipped = [...context.previousById.values()].filter((item) => !updated.has(item.id))
+      if (skipped.length > 0) restoreItems(skipped, context.actionId)
+    },
+    onError: (error, _variables, context) => {
+      if (context) restoreItems([...context.previousById.values()], context.actionId)
+      reportError(error)
+    },
+    onSettled: endWrite,
   })
 
   const reorder = useMutation({
@@ -204,8 +300,7 @@ export const useShoppingList = () => {
         return api.reorderShoppingList(categoryOrders)
       }),
     onMutate: async (categoryOrders) => {
-      pendingWriteCountRef.current += 1
-      const actionId = ++latestActionIdRef.current
+      beginWrite()
       await qc.cancelQueries({ queryKey: QUERY_KEY })
       const previousItems = qc.getQueryData<ShoppingListItem[]>(QUERY_KEY) ?? []
       const orderById = new Map<string, { category: ShoppingCategory; position: number }>()
@@ -217,67 +312,127 @@ export const useShoppingList = () => {
         itemIds.forEach((id, position) => orderById.set(id, { category, position }))
       }
 
-      qc.setQueryData<ShoppingListItem[]>(
-        QUERY_KEY,
-        previousItems.map((item) => {
+      const previousById = new Map<string, ShoppingListItem>()
+      const optimisticById = new Map<string, ShoppingListItem>()
+      patchItems((current) =>
+        current.map((item) => {
           const order = orderById.get(item.id)
-          return order && !item.completed
-            ? { ...item, category: order.category, position: order.position }
-            : item
+          if (!order || item.completed) return item
+
+          const next = { ...item, category: order.category, position: order.position }
+          previousById.set(item.id, item)
+          optimisticById.set(item.id, next)
+          return next
         })
       )
-      return { actionId, previousItems }
+      return { previousItems, previousById, optimisticById }
     },
-    onError: (_error, _categoryOrders, context) => {
-      if (!context || context.actionId !== latestActionIdRef.current) return
-      qc.setQueryData(QUERY_KEY, context.previousItems)
+    onError: (error, _categoryOrders, context) => {
+      if (context) {
+        // Per item, and only items still showing this reorder's optimistic placement.
+        patchItems((current) =>
+          current.map((item) => {
+            const optimistic = context.optimisticById.get(item.id)
+            const previous = context.previousById.get(item.id)
+            return optimistic &&
+              previous &&
+              item.category === optimistic.category &&
+              item.position === optimistic.position
+              ? previous
+              : item
+          })
+        )
+      }
+      reportError(error)
     },
+    onSettled: endWrite,
   })
 
   const editText = useMutation({
     mutationFn: ({ id, text }: { id: string; text: string }) =>
-      api.updateShoppingListItem(id, { text }),
+      enqueueWrite(() => api.updateShoppingListItem(id, { text })),
     onMutate: async ({ id, text }) => {
+      beginWrite()
       await qc.cancelQueries({ queryKey: QUERY_KEY })
-      const previousItems = qc.getQueryData<ShoppingListItem[]>(QUERY_KEY) ?? []
-      qc.setQueryData<ShoppingListItem[]>(
-        QUERY_KEY,
-        previousItems.map((item) => (item.id === id ? { ...item, text } : item))
-      )
-      return { previousItems }
+      const previousText = (qc.getQueryData<ShoppingListItem[]>(QUERY_KEY) ?? []).find(
+        (item) => item.id === id
+      )?.text
+      patchItems((current) => current.map((item) => (item.id === id ? { ...item, text } : item)))
+      return { previousText }
     },
-    onError: (_error, _variables, context) => {
-      if (context) qc.setQueryData(QUERY_KEY, context.previousItems)
+    onError: (error, { id, text }, context) => {
+      const previousText = context?.previousText
+      if (previousText !== undefined) {
+        patchItems((current) =>
+          current.map((item) =>
+            item.id === id && item.text === text ? { ...item, text: previousText } : item
+          )
+        )
+      }
+      reportError(error)
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: QUERY_KEY, exact: true }),
+    onSettled: endWrite,
   })
 
   const remove = useMutation({
-    mutationFn: (id: string) => api.deleteShoppingListItem(id),
+    mutationFn: (id: string) => enqueueWrite(() => api.deleteShoppingListItem(id)),
     onMutate: async (id) => {
+      beginWrite()
       await qc.cancelQueries({ queryKey: QUERY_KEY })
-      const previousItems = qc.getQueryData<ShoppingListItem[]>(QUERY_KEY) ?? []
-      qc.setQueryData<ShoppingListItem[]>(QUERY_KEY, previousItems.filter((item) => item.id !== id))
+      const previousItem = (qc.getQueryData<ShoppingListItem[]>(QUERY_KEY) ?? []).find(
+        (item) => item.id === id
+      )
+      patchItems((current) => current.filter((item) => item.id !== id))
+      return { previousItem }
+    },
+    onError: (error, _id, context) => {
+      if (context?.previousItem) reinsertItems([context.previousItem])
+      reportError(error)
+    },
+    onSettled: endWrite,
+  })
+
+  // Bulk delete (one request, one optimistic update). Resolves with the ids the server really
+  // deleted; the rest (for example items another member is editing) reappear.
+  const removeMany = useMutation({
+    mutationFn: (ids: string[]) => enqueueWrite(() => api.deleteShoppingListItems(ids)),
+    onMutate: async (ids) => {
+      beginWrite()
+      await qc.cancelQueries({ queryKey: QUERY_KEY })
+      const wanted = new Set(ids)
+      const previousItems = (qc.getQueryData<ShoppingListItem[]>(QUERY_KEY) ?? []).filter((item) =>
+        wanted.has(item.id)
+      )
+      patchItems((current) => current.filter((item) => !wanted.has(item.id)))
       return { previousItems }
     },
-    onError: (_error, _id, context) => {
-      if (context) qc.setQueryData(QUERY_KEY, context.previousItems)
+    onSuccess: (deletedIds, _ids, context) => {
+      const deleted = new Set(deletedIds)
+      reinsertItems(context.previousItems.filter((item) => !deleted.has(item.id)))
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: QUERY_KEY, exact: true }),
+    onError: (error, _ids, context) => {
+      if (context) reinsertItems(context.previousItems)
+      reportError(error)
+    },
+    onSettled: endWrite,
   })
 
   const clearCompleted = useMutation({
-    mutationFn: () => api.clearCompletedShoppingList(),
+    mutationFn: () => enqueueWrite(() => api.clearCompletedShoppingList()),
     onMutate: async () => {
+      beginWrite()
       await qc.cancelQueries({ queryKey: QUERY_KEY })
-      const previousItems = qc.getQueryData<ShoppingListItem[]>(QUERY_KEY) ?? []
-      qc.setQueryData<ShoppingListItem[]>(QUERY_KEY, previousItems.filter((item) => !item.completed))
+      const previousItems = (qc.getQueryData<ShoppingListItem[]>(QUERY_KEY) ?? []).filter(
+        (item) => item.completed
+      )
+      patchItems((current) => current.filter((item) => !item.completed))
       return { previousItems }
     },
-    onError: (_error, _variables, context) => {
-      if (context) qc.setQueryData(QUERY_KEY, context.previousItems)
+    onError: (error, _variables, context) => {
+      if (context) reinsertItems(context.previousItems)
+      reportError(error)
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: QUERY_KEY, exact: true }),
+    onSettled: endWrite,
   })
 
   const items = query.data ?? EMPTY_ITEMS
@@ -300,9 +455,11 @@ export const useShoppingList = () => {
     setEditing,
     addItems,
     toggle,
+    toggleMany,
     editText,
     reorder,
     remove,
+    removeMany,
     clearCompleted,
   }
 }

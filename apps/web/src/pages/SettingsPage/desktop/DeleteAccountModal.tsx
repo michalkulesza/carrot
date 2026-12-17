@@ -47,7 +47,7 @@ const HouseholdNames = ({ label, names }: HouseholdNamesProps) =>
 const DeleteAccountModal = ({ isOpen, onClose }: DeleteAccountModalProps) => {
   const { t } = useTranslation()
   const navigate = useNavigate()
-  const { user, logout } = useAuth()
+  const { user, logout, endLocalSession } = useAuth()
   const impact = useDeletionImpact()
   const [password, setPassword] = useState('')
   const [code, setCode] = useState('')
@@ -114,12 +114,18 @@ const DeleteAccountModal = ({ isOpen, onClose }: DeleteAccountModalProps) => {
         await deleteAccount(
           hasPassword ? { currentPassword: password } : { code }
         )
-        // The session is gone with the account; sign out locally and leave.
-        // The busy guard stays on so a second click can't fire while we navigate.
-        await logout()
-        navigate('/', { replace: true })
+        // The session is gone with the account; always drop local state and leave, even if
+        // the server logout call fails. The busy guard stays on while we navigate.
+        try {
+          await logout()
+        } catch {
+          // Account is already deleted; the server session is moot.
+        } finally {
+          endLocalSession()
+          navigate('/', { replace: true })
+        }
       }),
-    [run, hasPassword, password, code, logout, navigate]
+    [run, hasPassword, password, code, logout, endLocalSession, navigate]
   )
 
   const handleOpenChange = useCallback(

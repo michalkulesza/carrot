@@ -171,7 +171,7 @@ const VerifyPage = () => {
   }, [signupEmail, secondsLeft, requestSignupCode, announce, t])
 
   const handleChangeEmail = useCallback(() => {
-    if (leavingRef.current) return
+    if (leavingRef.current || verifyInProgressRef.current) return
 
     leavingRef.current = true
     clearPendingSignup()
@@ -208,7 +208,8 @@ const VerifyPage = () => {
           <button
             type="button"
             onClick={handleChangeEmail}
-            className={`cursor-pointer rounded-md font-extrabold text-action-ink hover:underline ${FOCUS_RING}`}
+            disabled={loading || isVerified}
+            className={`cursor-pointer rounded-md font-extrabold text-action-ink hover:underline disabled:cursor-not-allowed disabled:opacity-50 disabled:no-underline ${FOCUS_RING}`}
           >
             {t('auth.useDifferentEmail')}
           </button>

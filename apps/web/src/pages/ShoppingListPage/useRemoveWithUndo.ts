@@ -42,8 +42,8 @@ const findFocusAfterRemoval = (removedIds: Set<string>) => {
  * The removed row takes focus with it, so focus moves to the next row, else the add field.
  */
 export const useRemoveWithUndo = (board: ShoppingBoard) => {
-  const { remove, clearCompleted, completedItems } = board
-  const { mutateAsync: removeItem } = remove
+  const { removeMany, clearCompleted, completedItems } = board
+  const { mutateAsync: removeManyItems } = removeMany
   const { mutateAsync: clearAllCompleted, isPending: isClearing } =
     clearCompleted
   const offerUndo = useShoppingUndo(board)
@@ -56,16 +56,20 @@ export const useRemoveWithUndo = (board: ShoppingBoard) => {
       const fallback = findFocusAfterRemoval(
         new Set(items.map((item) => item.id))
       )
-      const results = await Promise.allSettled(
-        items.map((item) => removeItem(item.id))
-      )
-      const removed = items.filter(
-        (_, index) => results[index].status === 'fulfilled'
-      )
+      if (items.length === 0) return
+
+      let deletedIds: string[]
+      try {
+        deletedIds = await removeManyItems(items.map((item) => item.id))
+      } catch {
+        return
+      }
+      const deleted = new Set(deletedIds)
+      const removed = items.filter((item) => deleted.has(item.id))
       if (removed.length > 0) refocusAfterChange(fallback, ROW_FOCUS)
       offerUndo(message(removed), removed)
     },
-    [removeItem, offerUndo]
+    [removeManyItems, offerUndo]
   )
 
   const clearCompletedItems = useCallback(

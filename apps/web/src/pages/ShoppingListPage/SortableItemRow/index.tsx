@@ -13,6 +13,7 @@ import type { PresenceUser, ShoppingListItem } from '@carrot/shared/types'
 import RowMenu from '../../../components/RecipesTable/RowMenu'
 import { useRowMenu } from '../../../components/RecipesTable/useRowMenu'
 import type { ContextMenuEntry } from '../../../components/ContextMenu/types'
+import { SHOPPING_ITEM_MAX_LENGTH } from '@carrot/shared/hooks/useShoppingList'
 import { AISLE_STYLES } from '../aisles'
 import { GripIcon, LockIcon } from '../Icons'
 import { useItemDisplay } from '../ShoppingItemPreview'
@@ -66,6 +67,24 @@ const ShoppingItemRow = ({
   const { menu, toggleFromButton, close } = useRowMenu()
   const toolsRef = useRef<HTMLDivElement>(null)
   const refocusMenu = useRef(false)
+  // Escape cancels the edit; the input then unmounts and may still blur, which must not save it.
+  const cancelledRef = useRef(false)
+  const isEditingRef = useRef(false)
+  const onEditEndRef = useRef(onEditEnd)
+  useEffect(() => {
+    isEditingRef.current = isEditing
+    onEditEndRef.current = onEditEnd
+  })
+  // A row that unmounts mid-edit (deleted by someone else, list reshuffled) must release its edit lock.
+  useEffect(
+    () => () => {
+      if (!isEditingRef.current) return
+
+      cancelledRef.current = true
+      onEditEndRef.current()
+    },
+    []
+  )
   const {
     attributes,
     listeners,
@@ -121,12 +140,15 @@ const ShoppingItemRow = ({
   const handleEditStart = () => {
     if (locked) return
 
+    cancelledRef.current = false
     setDraft(item.text)
     setIsEditing(true)
     onEditStart()
   }
 
   const handleEditEnd = () => {
+    if (cancelledRef.current) return
+
     const trimmedText = draft.trim()
     if (trimmedText && trimmedText !== item.text) onEditText(trimmedText)
 
@@ -137,6 +159,7 @@ const ShoppingItemRow = ({
   const handleDraftKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Enter') event.currentTarget.blur()
     if (event.key === 'Escape') {
+      cancelledRef.current = true
       setIsEditing(false)
       onEditEnd()
     }
@@ -227,6 +250,7 @@ const ShoppingItemRow = ({
             type="text"
             autoFocus
             value={draft}
+            maxLength={SHOPPING_ITEM_MAX_LENGTH}
             onChange={(event) => setDraft(event.target.value)}
             onBlur={handleEditEnd}
             onKeyDown={handleDraftKeyDown}

@@ -15,10 +15,12 @@ export const useAccountActions = () => {
     if (busyRef.current) return
     busyRef.current = true
 
-    void logout().finally(() => {
-      busyRef.current = false
-    })
-  }, [logout])
+    logout()
+      .catch(() => Alert.alert(t('settings.logoutFailed')))
+      .finally(() => {
+        busyRef.current = false
+      })
+  }, [logout, t])
 
   const handleLogout = useCallback(() => {
     Alert.alert(t('settings.logOutConfirmTitle'), undefined, [

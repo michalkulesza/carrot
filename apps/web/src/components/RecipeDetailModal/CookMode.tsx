@@ -1,7 +1,8 @@
-import { useEffect, useId, useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { ChevronLeft, ChevronRight, List, Repeat, X } from 'react-feather'
 import { useTranslation } from 'react-i18next'
 import type { RecipeOut } from '@carrot/shared/types'
+import { useWakeLock } from '../../hooks/useWakeLock'
 import { useDialogFocus } from '../../hooks/useDialogFocus'
 import { FOCUS_RING } from '../../utils/focusRing'
 import { RAIL_VISIBLE_STORAGE_KEY } from './helpers'
@@ -11,6 +12,22 @@ import CookTimers from './CookTimers'
 import { useCookSteps } from './useCookSteps'
 
 const SWIPE_DISTANCE_PX = 70
+
+const readRailVisible = () => {
+  try {
+    return localStorage.getItem(RAIL_VISIBLE_STORAGE_KEY) !== '0'
+  } catch {
+    return true
+  }
+}
+
+const writeRailVisible = (visible: boolean) => {
+  try {
+    localStorage.setItem(RAIL_VISIBLE_STORAGE_KEY, visible ? '1' : '0')
+  } catch {
+    // Storage unavailable (private mode / quota) — preference just isn't kept.
+  }
+}
 
 const CookMode = ({
   recipe,
@@ -43,34 +60,17 @@ const CookMode = ({
   const unitsToggleLabel = t(
     showOriginal ? 'conversion.showConverted' : 'conversion.showOriginal'
   )
-  const [railVisible, setRailVisible] = useState(
-    () => localStorage.getItem(RAIL_VISIBLE_STORAGE_KEY) !== '0'
-  )
+  const [railVisible, setRailVisible] = useState(() => readRailVisible())
   const touchStart = useRef<number | null>(null)
   useDialogFocus(cookRef, { isOpen: true, onClose })
 
-  useEffect(() => {
-    let sentinel: WakeLockSentinel | null = null
-    let stale = false
-    navigator.wakeLock
-      ?.request('screen')
-      .then((value) => {
-        if (stale) void value.release()
-        else sentinel = value
-      })
-      .catch(() => {})
-
-    return () => {
-      stale = true
-      void sentinel?.release()
-    }
-  }, [])
+  useWakeLock(true)
 
   if (!step) return null
   const toggleRail = () => {
     setRailVisible((current) => {
       const next = !current
-      localStorage.setItem(RAIL_VISIBLE_STORAGE_KEY, next ? '1' : '0')
+      writeRailVisible(next)
 
       return next
     })

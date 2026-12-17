@@ -15,6 +15,7 @@ import {
   parseDurationSeconds,
   type DurationMatch,
 } from '@carrot/shared/utils/timerUtils'
+import { useWakeLock } from '../hooks/useWakeLock'
 import i18n from '../i18n'
 import { USER_DATA_CLEARED_EVENT } from '../utils/userStorage'
 
@@ -36,6 +37,20 @@ if ('serviceWorker' in navigator) {
       _swReg = reg
     })
     .catch(() => {})
+}
+
+// Ask for notification permission at most once per session, and only while undecided.
+let permissionRequested = false
+const requestNotificationPermissionOnce = () => {
+  if (
+    permissionRequested ||
+    typeof Notification === 'undefined' ||
+    Notification.permission !== 'default'
+  )
+    return
+
+  permissionRequested = true
+  void Promise.resolve(Notification.requestPermission()).catch(() => {})
 }
 
 const showNotif = async (
@@ -240,9 +255,33 @@ export const TimerProvider = ({ children }: { children: ReactNode }) => {
   const [wakeLockTimersEnabled, setWakeLockTimersEnabledState] = useState(
     () => localStorage.getItem('wakelock-timers') !== '0'
   )
-  const wakeLockRef = useRef<WakeLockSentinel | null>(null)
   // Deduplicates StrictMode's double-invocation of the "done" side-effects per timer id
   const processedDoneRef = useRef<Set<string>>(new Set())
+  // Pending "remove finished timer" timeouts, so they can be cleared on unmount, cancel or reset.
+  const removalTimeoutsRef = useRef<Map<string, ReturnType<typeof setTimeout>>>(
+    new Map()
+  )
+
+  const clearRemovalTimeout = useCallback((id: string) => {
+    const handle = removalTimeoutsRef.current.get(id)
+    if (handle === undefined) return
+    clearTimeout(handle)
+    removalTimeoutsRef.current.delete(id)
+  }, [])
+
+  const clearAllRemovalTimeouts = useCallback(() => {
+    removalTimeoutsRef.current.forEach((handle) => clearTimeout(handle))
+    removalTimeoutsRef.current.clear()
+  }, [])
+
+  useEffect(() => {
+    const removalTimeouts = removalTimeoutsRef.current
+
+    return () => {
+      removalTimeouts.forEach((handle) => clearTimeout(handle))
+      removalTimeouts.clear()
+    }
+  }, [])
 
   const firedExpiredRef = useRef(false)
   useEffect(() => {
@@ -304,15 +343,19 @@ export const TimerProvider = ({ children }: { children: ReactNode }) => {
       processedDoneRef.current.add(id)
       fireTimerDone(t)
       setExpiredQueue((prev) => [...prev, t])
-      setTimeout(() => {
-        setTimers((m) => {
-          const n = new Map(m)
-          n.delete(id)
+      removalTimeoutsRef.current.set(
+        id,
+        setTimeout(() => {
+          removalTimeoutsRef.current.delete(id)
+          setTimers((m) => {
+            const n = new Map(m)
+            n.delete(id)
 
-          return n
-        })
-        processedDoneRef.current.delete(id)
-      }, 5000)
+            return n
+          })
+          processedDoneRef.current.delete(id)
+        }, 5000)
+      )
     }
   }, [timers])
 
@@ -320,56 +363,7 @@ export const TimerProvider = ({ children }: { children: ReactNode }) => {
     () => [...timers.values()].some((t) => t.status === 'running'),
     [timers]
   )
-
-  useEffect(() => {
-    if (!wakeLockTimersEnabled || !hasRunningTimers) {
-      wakeLockRef.current?.release().catch(() => {})
-      wakeLockRef.current = null
-
-      return
-    }
-    let stale = false
-    navigator.wakeLock
-      ?.request('screen')
-      .then((s) => {
-        if (stale) {
-          s.release()
-
-          return
-        }
-        wakeLockRef.current = s
-      })
-      .catch(() => {})
-
-    return () => {
-      stale = true
-      wakeLockRef.current?.release().catch(() => {})
-      wakeLockRef.current = null
-    }
-  }, [wakeLockTimersEnabled, hasRunningTimers])
-
-  const handleVisibilityChange = useCallback(() => {
-    if (
-      document.visibilityState === 'visible' &&
-      wakeLockTimersEnabled &&
-      hasRunningTimers &&
-      !wakeLockRef.current
-    ) {
-      navigator.wakeLock
-        ?.request('screen')
-        .then((s) => {
-          wakeLockRef.current = s
-        })
-        .catch(() => {})
-    }
-  }, [wakeLockTimersEnabled, hasRunningTimers])
-
-  useEffect(() => {
-    document.addEventListener('visibilitychange', handleVisibilityChange)
-
-    return () =>
-      document.removeEventListener('visibilitychange', handleVisibilityChange)
-  }, [handleVisibilityChange])
+  useWakeLock(wakeLockTimersEnabled && hasRunningTimers)
 
   const setWakeLockTimersEnabled = useCallback((v: boolean) => {
     localStorage.setItem('wakelock-timers', v ? '1' : '0')
@@ -378,12 +372,7 @@ export const TimerProvider = ({ children }: { children: ReactNode }) => {
 
   const startTimer = useCallback(
     (params: Omit<TimerEntry, 'remainingAtStart' | 'startedAt' | 'status'>) => {
-      if (
-        typeof Notification !== 'undefined' &&
-        Notification.permission === 'default'
-      ) {
-        Notification.requestPermission()
-      }
+      requestNotificationPermissionOnce()
 
       const entry: TimerEntry = {
         ...params,
@@ -430,31 +419,40 @@ export const TimerProvider = ({ children }: { children: ReactNode }) => {
     })
   }, [])
 
-  const cancelTimer = useCallback((id: string) => {
-    setTimers((prev) => {
-      const n = new Map(prev)
-      n.delete(id)
+  const cancelTimer = useCallback(
+    (id: string) => {
+      clearRemovalTimeout(id)
+      processedDoneRef.current.delete(id)
+      setTimers((prev) => {
+        const n = new Map(prev)
+        n.delete(id)
 
-      return n
-    })
-    closeNotif(`timer-${id}`)
-  }, [])
+        return n
+      })
+      closeNotif(`timer-${id}`)
+    },
+    [clearRemovalTimeout]
+  )
 
   const confirmResume = useCallback(() => {
     setResumeInfo(null)
   }, [])
 
   const confirmClear = useCallback(() => {
+    clearAllRemovalTimeouts()
+    processedDoneRef.current.clear()
     setTimers(new Map())
     localStorage.removeItem(STORAGE_KEY)
     setResumeInfo(null)
     setExpiredQueue([])
-  }, [])
+  }, [clearAllRemovalTimeouts])
 
   // Logout / 401: drop in-memory timers so no notification fires for the previous user.
   useEffect(() => {
     const reset = () => {
       timers.forEach((_, id) => closeNotif(`timer-${id}`))
+      clearAllRemovalTimeouts()
+      processedDoneRef.current.clear()
       setTimers(new Map())
       setResumeInfo(null)
       setExpiredQueue([])
@@ -463,7 +461,7 @@ export const TimerProvider = ({ children }: { children: ReactNode }) => {
     window.addEventListener(USER_DATA_CLEARED_EVENT, reset)
 
     return () => window.removeEventListener(USER_DATA_CLEARED_EVENT, reset)
-  }, [timers])
+  }, [timers, clearAllRemovalTimeouts])
 
   const dismissExpired = useCallback(() => {
     setExpiredQueue([])

@@ -29,6 +29,25 @@ import {
   savePendingSignup,
 } from '../utils/pendingSignup'
 
+const AUTH_CHANNEL = 'carrot-auth'
+type AuthBroadcast = 'login' | 'logout'
+
+// Lets other tabs follow a sign-in/out. Receivers never re-broadcast, so it cannot loop.
+let authChannel: BroadcastChannel | null = null
+const getAuthChannel = (): BroadcastChannel | null => {
+  if (typeof BroadcastChannel === 'undefined') return null
+  authChannel ??= new BroadcastChannel(AUTH_CHANNEL)
+
+  return authChannel
+}
+const broadcastAuthChange = (message: AuthBroadcast) => {
+  try {
+    getAuthChannel()?.postMessage(message)
+  } catch {
+    // Channel can be closed or unavailable; other tabs then rely on their next 401.
+  }
+}
+
 const syncSentryUser = (u: AuthUser | null) => {
   Sentry.setUser(u ? { id: u.id, email: u.email } : null)
 }
@@ -63,10 +82,15 @@ interface AuthContextValue {
     email: string,
     options?: { resend?: boolean }
   ) => Promise<{ codePending: boolean }>
-  verifySignupCode: (email: string, code: string) => Promise<'signed_in' | 'signup_required'>
+  verifySignupCode: (
+    email: string,
+    code: string
+  ) => Promise<'signed_in' | 'signup_required'>
   completeSignup: (nickname?: string) => Promise<void>
   clearPendingSignup: () => void
   logout: () => Promise<void>
+  /** Drops the local session without calling the server (e.g. after the account was deleted). */
+  endLocalSession: () => void
   refreshUser: () => Promise<void>
 }
 
@@ -157,6 +181,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setUser(u)
     syncSentryUser(u)
     syncAnalyticsUser(u)
+    broadcastAuthChange('login')
   }, [])
 
   const loginWithGoogle = useCallback(async (idToken: string) => {
@@ -166,6 +191,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     setUser(u)
     syncSentryUser(u)
     syncAnalyticsUser(u)
+    broadcastAuthChange('login')
     if (isNewUser)
       analytics.track('sign_up_completed', { sign_up_method: 'google' })
   }, [])
@@ -244,13 +270,33 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     clearPendingSignupStorage()
   }, [])
 
-  const logout = useCallback(async () => {
-    await apiLogout()
+  const endLocalSession = useCallback(() => {
     setUser(null)
     clearUserData()
     syncSentryUser(null)
     analytics.reset()
   }, [clearUserData])
+
+  // Follow sign-in/out from other tabs. Logout clears local state only (no server call, no re-broadcast).
+  useEffect(() => {
+    const channel = getAuthChannel()
+    if (!channel) return
+
+    const handleMessage = (event: MessageEvent<AuthBroadcast>) => {
+      if (event.data === 'logout') endLocalSession()
+      else if (event.data === 'login') void refreshUser()
+    }
+    channel.addEventListener('message', handleMessage)
+
+    return () => channel.removeEventListener('message', handleMessage)
+  }, [endLocalSession, refreshUser])
+
+  const logout = useCallback(async () => {
+    // Throws on network/5xx so the caller can keep the user signed in and show an error.
+    await apiLogout()
+    endLocalSession()
+    broadcastAuthChange('logout')
+  }, [endLocalSession])
 
   const value = useMemo(
     () => ({
@@ -268,6 +314,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       completeSignup,
       clearPendingSignup,
       logout,
+      endLocalSession,
       refreshUser,
     }),
     [
@@ -285,6 +332,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       completeSignup,
       clearPendingSignup,
       logout,
+      endLocalSession,
       refreshUser,
     ]
   )

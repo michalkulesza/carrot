@@ -228,10 +228,19 @@ export const createAuthApi = (
   };
 
   const logout = async (): Promise<void> => {
+    // A network failure or 5xx means the server session may survive: surface it so
+    // callers keep the user signed in. A 401 means the session is already gone.
+    let res: Response;
     try {
-      await apiFetch(logoutEndpoint, { method: "POST" });
+      res = await apiFetch(logoutEndpoint, { method: "POST" });
     } catch (err) {
       reportError?.(err, "logout");
+      throw err;
+    }
+    if (res.status >= 500) {
+      const err = new Error(`Logout failed (${res.status})`);
+      reportError?.(err, "logout");
+      throw err;
     }
   };
 

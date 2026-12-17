@@ -77,41 +77,41 @@ Paths: `W` = `apps/web/src`, `S` = `packages/shared/src`.
 ## 3. Data sync and correctness
 
 ### Shopping list (`S/hooks/useShoppingList.ts`, `W/pages/ShoppingListPage`)
-- [ ] **Failed mutations roll back silently.** No `onError` toast for add/toggle/reorder/rename/remove/clear. Fix: shared `onError` → `toast.danger(t('shoppingList.changeNotSaved'))` (key exists).
-- [ ] **Live snapshots overwrite optimistic rename/remove/clear (verified: `editText`/`remove` bypass the write queue).** `S:236-281`, guard at `S:42`. Deleted items reappear, renames flicker back. Fix: route through `enqueueWrite` + pending counter.
-- [ ] **Add-then-delete race.** Remove can reach server before the queued add → item you deleted stays. Same fix.
-- [ ] **Bulk actions = N requests + N refetches.** `useDesktopActions.ts:36-42, 71-76, 104-113`; items flicker back; one failure restores a stale whole-list snapshot. Fix: bulk endpoints or one optimistic update + one request; per-item rollback.
-- [ ] **Whole-list rollback on rename/remove failure** wipes unrelated optimistic changes (`S:248-250, 262-264, 276-278`). Roll back per item.
-- [ ] **Undo after a failed delete duplicates the item.** `useShoppingUndo.ts:16-36`, `useDesktopActions.ts:55-58`. Show undo only on success.
-- [ ] **Reorder sends whole board, last write wins.** `useShoppingDrag.ts:174-190`. Send only changed aisles.
-- [ ] **Presence lock stuck if editing row unmounts.** `WebItemRow/index.tsx:43-49`, `SortableItemRow/index.tsx:82-87`, keepalive in `S:75-92`. Fix: call `onEditEnd` on unmount; server-side expiry. Skip `stop` when not editing (`S:90, 99`).
-- [ ] **`pendingWriteCountRef` can get stuck > 0** (`S:44-45, 118, 160, 205`) → live snapshots ignored for the session. Decrement in `onSettled`.
-- [ ] **Escape may still save the edit** via blur on unmount (`WebItemRow:60-64`, `SortableItemRow:95-99`). `cancelledRef`. (Unconfirmed at runtime.)
-- [ ] **No `maxLength`** on AddBar / AddToAisleRow / AddItemRow / edit inputs. Match server limit (~200).
+- [x] **Failed mutations roll back silently.** No `onError` toast for add/toggle/reorder/rename/remove/clear. Fix: shared `onError` → `toast.danger(t('shoppingList.changeNotSaved'))` (key exists).
+- [x] **Live snapshots overwrite optimistic rename/remove/clear (verified: `editText`/`remove` bypass the write queue).** `S:236-281`, guard at `S:42`. Deleted items reappear, renames flicker back. Fix: route through `enqueueWrite` + pending counter.
+- [x] **Add-then-delete race.** Remove can reach server before the queued add → item you deleted stays. Same fix.
+- [x] **Bulk actions = N requests + N refetches.** `useDesktopActions.ts:36-42, 71-76, 104-113`; items flicker back; one failure restores a stale whole-list snapshot. Fix: bulk endpoints or one optimistic update + one request; per-item rollback.
+- [x] **Whole-list rollback on rename/remove failure** wipes unrelated optimistic changes (`S:248-250, 262-264, 276-278`). Roll back per item.
+- [x] **Undo after a failed delete duplicates the item.** `useShoppingUndo.ts:16-36`, `useDesktopActions.ts:55-58`. Show undo only on success.
+- [x] **Reorder sends whole board, last write wins.** `useShoppingDrag.ts:174-190`. Send only changed aisles.
+- [x] **Presence lock stuck if editing row unmounts.** `WebItemRow/index.tsx:43-49`, `SortableItemRow/index.tsx:82-87`, keepalive in `S:75-92`. Fix: call `onEditEnd` on unmount; server-side expiry. Skip `stop` when not editing (`S:90, 99`).
+- [x] **`pendingWriteCountRef` can get stuck > 0** (`S:44-45, 118, 160, 205`) → live snapshots ignored for the session. Decrement in `onSettled`.
+- [x] **Escape may still save the edit** via blur on unmount (`WebItemRow:60-64`, `SortableItemRow:95-99`). `cancelledRef`. (Unconfirmed at runtime.)
+- [x] **No `maxLength`** on AddBar / AddToAisleRow / AddItemRow / edit inputs. Match server limit (~200).
 
 ### Meal plan
-- [ ] **Optimistic ids collide.** `S/hooks/useMealPlanMutations.ts:61, 65` `optimistic-${date}-${index}` → duplicate keys, wrong placeholder replaced. Use `crypto.randomUUID()`. Disable `DishChip` menu/drag for optimistic entries.
-- [ ] **Live events clobber in-flight optimistic updates.** `S/hooks/useMealPlanStream.ts:35`, `M:90-95`. Skip/defer when `qc.isMutating(...) > 0`; debounce ~300 ms.
-- [ ] **Midnight rollover.** `todayIso` per render (`W/pages/MealPlanPage/index.tsx:57`, `W/pages/ShoppingListPage/useWeekMeals.ts:17`). Use existing `S/hooks/useTodayIso.ts`.
-- [ ] **XLSX export** (`W/pages/MealPlanPage/helpers.ts:6-10`): bare `fetch`, no error toast, exports only first month of the visible range.
-- [ ] `useMealPlanStream` singleton keeps the first subscriber's `api` (`:9-25`). Low.
+- [x] **Optimistic ids collide.** `S/hooks/useMealPlanMutations.ts:61, 65` `optimistic-${date}-${index}` → duplicate keys, wrong placeholder replaced. Use `crypto.randomUUID()`. Disable `DishChip` menu/drag for optimistic entries.
+- [x] **Live events clobber in-flight optimistic updates.** `S/hooks/useMealPlanStream.ts:35`, `M:90-95`. Skip/defer when `qc.isMutating(...) > 0`; debounce ~300 ms.
+- [x] **Midnight rollover.** `todayIso` per render (`W/pages/MealPlanPage/index.tsx:57`, `W/pages/ShoppingListPage/useWeekMeals.ts:17`). Use existing `S/hooks/useTodayIso.ts`.
+- [x] **XLSX export** (`W/pages/MealPlanPage/helpers.ts:6-10`): bare `fetch`, no error toast, exports only first month of the visible range.
+- [x] `useMealPlanStream` singleton keeps the first subscriber's `api` (`:9-25`). Low.
 
 ### Recipes
-- [ ] **Stale draft overwrites newer recipe.** `W/components/RecipeDetailModal/index.tsx:205-216` seeds draft only on id/mode change; `useRecipeEditLock.ts:172` takes latest `edit_version` → save passes version check with old content. Fix: re-seed draft/taxonomy/notes in `onAcquired` (`:184`).
-- [ ] **Notes autosave**: no in-flight guard, rebuilds whole recipe from stale prop, silent failure (`useRecipeNotes.ts:113-133`). Add ref guard, `expected_edit_version`, error toast.
-- [ ] **Shopping add from detail marks added before success** (`useShoppingListActions.ts:121-126, 139-141`). `onError` → unmark + toast.
-- [ ] **Bulk add-to-list duplicates on retry** — new UUIDs every call (`W/pages/RecipesPage/RecipeActions/useAddRecipesToList.ts:380-384`). Reuse the attempt-ref pattern from `AddToListPopover/useAddSelected.ts:26-31`.
-- [ ] **Wake lock never re-acquired** after tab switch (`useScreenWakeLock.ts:254-272`, `CookMode.tsx:165-181`). Listen for `release`, re-request on visible, one shared hook.
-- [ ] `key={index}` on removable lists: `EditIngredients.tsx:168`, `EditSteps.tsx:92`. Stable draft ids.
+- [x] **Stale draft overwrites newer recipe.** `W/components/RecipeDetailModal/index.tsx:205-216` seeds draft only on id/mode change; `useRecipeEditLock.ts:172` takes latest `edit_version` → save passes version check with old content. Fix: re-seed draft/taxonomy/notes in `onAcquired` (`:184`).
+- [x] **Notes autosave**: no in-flight guard, rebuilds whole recipe from stale prop, silent failure (`useRecipeNotes.ts:113-133`). Add ref guard, `expected_edit_version`, error toast.
+- [x] **Shopping add from detail marks added before success** (`useShoppingListActions.ts:121-126, 139-141`). `onError` → unmark + toast.
+- [x] **Bulk add-to-list duplicates on retry** — new UUIDs every call (`W/pages/RecipesPage/RecipeActions/useAddRecipesToList.ts:380-384`). Reuse the attempt-ref pattern from `AddToListPopover/useAddSelected.ts:26-31`.
+- [x] **Wake lock never re-acquired** after tab switch (`useScreenWakeLock.ts:254-272`, `CookMode.tsx:165-181`). Listen for `release`, re-request on visible, one shared hook.
+- [x] `key={index}` on removable lists: `EditIngredients.tsx:168`, `EditSteps.tsx:92`. Stable draft ids.
 
 ### Auth / timers / misc
-- [ ] **Timer leaks**: 5 s removal `setTimeout` not cleared; `Notification.requestPermission()` on every start (`W/context/TimerContext.tsx:272, 361`).
-- [ ] **Service-worker navigation not validated.** `apps/web/public/sw.js:2-3` `clients.openWindow(url)` and `W/main.tsx:15-18` `window.location.href = event.data.url`. Validate same-origin / `isSafeReturnPath`, navigate via router.
-- [ ] **Delete account half-state** if `logout()` throws after delete (`W/pages/SettingsPage/desktop/DeleteAccountModal.tsx:80-110`) — `try/finally` clearing local state.
-- [ ] **Logout on network error** looks successful but the server session survives (`S/api/auth.ts:230-236`). Surface failure.
-- [ ] **VerifyPage**: "use different email" not blocked during in-flight verify (`W/pages/VerifyPage.tsx:101-112, 139-146`).
-- [ ] Cross-tab logout not synchronized (low).
-- [ ] `CookMode.tsx:~125` localStorage without try/catch in initializer (private mode).
+- [x] **Timer leaks**: 5 s removal `setTimeout` not cleared; `Notification.requestPermission()` on every start (`W/context/TimerContext.tsx:272, 361`).
+- [x] **Service-worker navigation not validated.** `apps/web/public/sw.js:2-3` `clients.openWindow(url)` and `W/main.tsx:15-18` `window.location.href = event.data.url`. Validate same-origin / `isSafeReturnPath`, navigate via router.
+- [x] **Delete account half-state** if `logout()` throws after delete (`W/pages/SettingsPage/desktop/DeleteAccountModal.tsx:80-110`) — `try/finally` clearing local state.
+- [x] **Logout on network error** looks successful but the server session survives (`S/api/auth.ts:230-236`). Surface failure.
+- [x] **VerifyPage**: "use different email" not blocked during in-flight verify (`W/pages/VerifyPage.tsx:101-112, 139-146`).
+- [x] Cross-tab logout not synchronized (low).
+- [x] `CookMode.tsx:~125` localStorage without try/catch in initializer (private mode).
 
 ---
 

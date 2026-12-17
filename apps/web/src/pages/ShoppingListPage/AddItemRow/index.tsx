@@ -1,5 +1,6 @@
 import { useRef, useState, type FormEvent, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { SHOPPING_ITEM_MAX_LENGTH } from '@carrot/shared/hooks/useShoppingList'
 import type { ShoppingCategory } from '@carrot/shared/types'
 import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import { guessCategory, parseItemText } from '../aisles'
@@ -67,6 +68,7 @@ const AddItemRow = ({ categories, onAdd }: AddItemRowProps) => {
         <div className="flex h-13 flex-1 items-center rounded-full bg-control px-4.5 ring-1 ring-inset ring-input-border md:h-auto md:bg-transparent md:p-0 md:ring-0">
           <input
             ref={inputRef}
+            maxLength={SHOPPING_ITEM_MAX_LENGTH}
             type="text"
             data-shopping-add=""
             value={text}

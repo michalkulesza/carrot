@@ -15,7 +15,7 @@ import {
 import { ModalBody, ModalContainer, ModalDialog, toast } from '@heroui/react'
 import { EMPTY_TAXONOMY, type RecipeTaxonomy } from '@carrot/shared/taxonomy'
 import type { RecipeOut, SaveComponent } from '@carrot/shared/types'
-import { updateRecipe } from '../../api/client'
+import { fetchRecipe, updateRecipe } from '../../api/client'
 import { getConflictInfo } from '@carrot/shared/api/errors'
 import { useAuth } from '../../context/AuthContext'
 import { usePageTitle } from '../../hooks/usePageTitle'
@@ -181,9 +181,30 @@ const RecipeDetailModal = ({
     onLocked: handleLocked,
   })
 
+  // With the lock held nobody else can change the recipe, so re-read it now:
+  // the draft and the version the save is checked against both come from the
+  // same fresh copy instead of whatever the modal was opened with.
+  const handleLockAcquired = useCallback(async () => {
+    const opened = recipeRef.current
+    if (!opened) return
+    let latest = opened
+    try {
+      latest = await fetchRecipe(opened.id)
+    } catch {
+      // Fall back to the copy on screen; the save's version check still guards it.
+    }
+    if (recipeRef.current?.id !== latest.id) return
+    if (latest.edit_version !== opened.edit_version) onUpdated?.(latest)
+    setDraft(toEditState(latest))
+    setTaxonomy(latest.taxonomy ?? EMPTY_TAXONOMY)
+    resetNotes(latest.notes ?? '')
+    expectedVersionRef.current = latest.edit_version
+    setMode('editing')
+  }, [setDraft, resetNotes, onUpdated, expectedVersionRef])
+
   const { editPending, enterEditMode } = useEnterEditMode(
     recipe?.id,
-    () => setMode('editing'),
+    handleLockAcquired,
     handleLocked
   )
   const { handleReplaceIngredient, handleRestoreIngredient } =

@@ -19,6 +19,16 @@ export const createMealPlanApi = (
     return res.json() as Promise<MealPlanEntry[]>;
   };
 
+  /** XLSX of the days `start`..`end` (inclusive, `YYYY-MM-DD`). */
+  const exportMealPlanXlsx = async (start: string, end: string): Promise<Blob> => {
+    const res = await apiFetch(
+      `/api/export/meal-plan.xlsx?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`,
+      { timeoutMs: 60_000 },
+    );
+    if (!res.ok) throw new ApiError("Failed to export meal plan", res.status);
+    return res.blob();
+  };
+
   const getNextMealPlanEntry = async (
     from: string,
   ): Promise<MealPlanEntry | null> => {
@@ -126,6 +136,7 @@ export const createMealPlanApi = (
 
   return {
     listMealPlan,
+    exportMealPlanXlsx,
     getNextMealPlanEntry,
     getNextMealPlanDay,
     getCookCounts,

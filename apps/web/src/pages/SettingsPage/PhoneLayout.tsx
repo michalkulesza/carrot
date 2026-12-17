@@ -1,5 +1,6 @@
 import { useCallback, useState } from 'react'
 import { AnimatePresence } from 'framer-motion'
+import { toast } from '@heroui/react'
 import { useTranslation } from 'react-i18next'
 import type {
   AllergenRecheckStatus,
@@ -67,8 +68,13 @@ const PhoneLayout = ({
   const handleLogoutConfirm = useCallback(async () => {
     setLogoutConfirmOpen(false)
     setLoggingOut(true)
-    await logout()
-  }, [logout])
+    try {
+      await logout()
+    } catch {
+      toast.danger(t('settings.logoutFailed'), { timeout: 3000 })
+      setLoggingOut(false)
+    }
+  }, [logout, t])
 
   const handleCreateOpen = useCallback(() => setCreateOpen(true), [])
   const handleCreateClose = useCallback(() => setCreateOpen(false), [])

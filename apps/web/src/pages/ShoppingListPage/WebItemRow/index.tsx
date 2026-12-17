@@ -6,6 +6,7 @@ import type { PresenceUser, ShoppingListItem } from '@carrot/shared/types'
 import RowMenu from '../../../components/RecipesTable/RowMenu'
 import { useRowMenu } from '../../../components/RecipesTable/useRowMenu'
 import type { ContextMenuEntry } from '../../../components/ContextMenu/types'
+import { SHOPPING_ITEM_MAX_LENGTH } from '@carrot/shared/hooks/useShoppingList'
 import { AISLE_STYLES } from '../aisles'
 import type { ItemActions } from '../itemActions'
 import { FIELD_FOCUS_RING, FOCUS_RING } from '../../../utils/focusRing'
@@ -47,6 +48,24 @@ const WebItemRow = ({
   const [draft, setDraft] = useState(item.text)
   const menuWrapRef = useRef<HTMLDivElement>(null)
   const refocusMenu = useRef(false)
+  // Escape cancels the edit; the input then unmounts and may still blur, which must not save it.
+  const cancelledRef = useRef(false)
+  const isEditingRef = useRef(false)
+  const onEditEndRef = useRef(actions.onEditEnd)
+  useEffect(() => {
+    isEditingRef.current = isEditing
+    onEditEndRef.current = actions.onEditEnd
+  })
+  // A row that unmounts mid-edit (deleted by someone else, list reshuffled) must release its edit lock.
+  useEffect(
+    () => () => {
+      if (!isEditingRef.current) return
+
+      cancelledRef.current = true
+      onEditEndRef.current()
+    },
+    []
+  )
   const {
     attributes,
     listeners,
@@ -80,12 +99,15 @@ const WebItemRow = ({
   const startEdit = () => {
     if (locked) return
 
+    cancelledRef.current = false
     setDraft(item.text)
     setIsEditing(true)
     actions.onEditStart(item)
   }
 
   const finishEdit = () => {
+    if (cancelledRef.current) return
+
     const trimmed = draft.trim()
     if (trimmed && trimmed !== item.text) actions.onRename(item, trimmed)
 
@@ -96,6 +118,7 @@ const WebItemRow = ({
   const handleDraftKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
     if (event.key === 'Enter') event.currentTarget.blur()
     if (event.key === 'Escape') {
+      cancelledRef.current = true
       setIsEditing(false)
       actions.onEditEnd()
     }
@@ -220,6 +243,7 @@ const WebItemRow = ({
             type="text"
             autoFocus
             value={draft}
+            maxLength={SHOPPING_ITEM_MAX_LENGTH}
             aria-label={t('shoppingList.editAmountOrName')}
             onChange={(event) => setDraft(event.target.value)}
             onBlur={finishEdit}

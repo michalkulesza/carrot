@@ -13,6 +13,7 @@ import {
 import MenuSelect, { type MenuSelectOption } from '../ContextMenu/MenuSelect'
 import AllergenCheckingSpinner from './AllergenCheckingSpinner'
 import { AddRowButton, CloseGlyph, GripIcon } from './EditControls'
+import { useRowKeys } from './useRowKeys'
 
 interface EditIngredientsProps {
   component: SaveComponent
@@ -164,6 +165,7 @@ const EditIngredients = ({
 }: EditIngredientsProps) => {
   const { t } = useTranslation()
   const addRef = useRef<HTMLButtonElement>(null)
+  const { keys, removeKey } = useRowKeys(component.ingredients.length)
 
   if (textMode) {
     return (
@@ -178,7 +180,7 @@ const EditIngredients = ({
     <div className="flex flex-col gap-2 lg:gap-1.5">
       {component.ingredients.map((ingredient, index) => (
         <IngredientRow
-          key={index}
+          key={keys[index]}
           value={ingredient}
           checking={
             allergenChecking &&
@@ -189,6 +191,7 @@ const EditIngredients = ({
           onRemove={() => {
             // The row (and the focused button in it) is about to unmount.
             addRef.current?.focus()
+            removeKey(index)
             onRemove(componentIndex, index)
           }}
         />

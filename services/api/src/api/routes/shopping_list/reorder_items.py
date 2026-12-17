@@ -29,7 +29,7 @@ async def reorder_items(
         for item_id in category_ids
     ]
     if len(ordered_ids) != len(set(ordered_ids)):
-        raise HTTPException(status_code=422, detail="Each active item must appear exactly once")
+        raise HTTPException(status_code=422, detail="Each item must appear at most once")
 
     result = await session.execute(
         select(ShoppingListItem)
@@ -37,10 +37,12 @@ async def reorder_items(
         .where(ShoppingListItem.completed.is_(False))
     )
     items_by_id = {item.id: item for item in result.scalars().all()}
-    if set(ordered_ids) != set(items_by_id):
+    # Partial boards are fine (clients send only the aisles they changed; full boards still work),
+    # but every listed id must be an active item of this list.
+    if not set(ordered_ids) <= set(items_by_id):
         raise HTTPException(
             status_code=422,
-            detail="Category orders must contain every active shopping list item exactly once",
+            detail="Category orders must only contain active shopping list items",
         )
 
     for category, item_ids in body.category_orders.items():

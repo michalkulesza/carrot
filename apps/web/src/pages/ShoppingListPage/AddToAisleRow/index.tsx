@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
+import { SHOPPING_ITEM_MAX_LENGTH } from '@carrot/shared/hooks/useShoppingList'
 import { FIELD_FOCUS_RING, FOCUS_RING } from '../../../utils/focusRing'
 
 interface AddToAisleRowProps {
@@ -58,6 +59,7 @@ const AddToAisleRow = ({ aisleName, onAdd }: AddToAisleRowProps) => {
       <input
         type="text"
         autoFocus
+        maxLength={SHOPPING_ITEM_MAX_LENGTH}
         value={text}
         aria-label={t('shoppingList.addToAisle', { aisle: aisleName })}
         placeholder={t('shoppingList.addToAisle', { aisle: aisleName })}

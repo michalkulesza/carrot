@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { getLocalTimeZone, today } from '@internationalized/date'
+import { useTodayIso } from '@carrot/shared/hooks/useTodayIso'
 import type {
   MealPlanEntry,
   RecipeOut,
@@ -86,7 +86,7 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
   const isLarge = useMediaQuery(DESKTOP_QUERY)
 
   const weekStartDay = preferences?.week_start_day ?? 1
-  const todayIso = today(getLocalTimeZone()).toString()
+  const todayIso = useTodayIso()
   const currentWeek = startOfWeek(todayIso, weekStartDay)
   const { week: start, canonical } = resolveWeek(
     location.search,
@@ -273,7 +273,11 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
     [entries, start]
   )
   const handleExport = useCallback(
-    () => void exportMealPlan(start.slice(0, 7)),
+    () =>
+      void exportMealPlan(
+        start,
+        addDays(start, DAYS_PER_WEEK * VISIBLE_WEEKS - 1)
+      ),
     [start]
   )
 

@@ -31,9 +31,6 @@ const DRAG_START_DISTANCE_PX = 5
 const isAisleDrop = (id: UniqueIdentifier) =>
   String(id).startsWith(AISLE_DROP_PREFIX)
 
-const nonEmpty = (orders: Record<string, string[]>) =>
-  Object.entries(orders).filter(([, ids]) => ids.length > 0)
-
 /**
  * Drag-to-reorder across aisle cards. While an item is dragged, `dragOrder` holds a live copy of the
  * open items per aisle; moving the item into another aisle's list as the pointer crosses it is what
@@ -181,15 +178,18 @@ export const useShoppingDrag = (board: ShoppingBoard, shownAisles: Aisle[]) => {
         finalOrder[container] = arrayMove(list, oldIndex, newIndex)
     }
 
-    if (
-      JSON.stringify(nonEmpty(finalOrder)) ===
-      JSON.stringify(nonEmpty(groupIncompleteByAisle()))
+    // Send only the aisles whose order or membership changed, so two quick drags in different
+    // aisles don't overwrite each other with a stale copy of the whole board.
+    const initialOrder = groupIncompleteByAisle()
+    const changedAisles = Object.keys(finalOrder).filter(
+      (aisle) =>
+        (finalOrder[aisle] ?? []).join() !== (initialOrder[aisle] ?? []).join()
     )
-      return
+    if (changedAisles.length === 0) return
 
     const categoryOrders: ShoppingCategoryOrders = {}
-    for (const [aisle, ids] of Object.entries(finalOrder)) {
-      for (const id of ids) {
+    for (const aisle of changedAisles) {
+      for (const id of finalOrder[aisle]) {
         const item = itemsById.get(id)
         if (!item) continue
 

@@ -244,7 +244,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [])
 
   const logout = useCallback(async (): Promise<void> => {
-    await mobileClient.logout().catch(() => {})
+    // Throws on network/5xx: keep the user signed in so the server session isn't orphaned.
+    await mobileClient.logout()
     await SecureStore.deleteItemAsync(TOKEN_KEY)
     await clearSharedToken()
     clearPendingShareImports()

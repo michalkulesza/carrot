@@ -5,6 +5,7 @@ import { i18nReady } from './i18n'
 import App from './App'
 import ErrorBoundary from './components/ErrorBoundary'
 import { initAnalytics } from './lib/analytics'
+import { isSafeReturnPath } from './routing/routeState'
 import { initSentry } from './lib/sentry'
 import { enforceAccessibleToastTiming } from './lib/toastTiming'
 
@@ -16,7 +17,11 @@ if ('serviceWorker' in navigator) {
   navigator.serviceWorker.register('/sw.js', { scope: '/' }).catch(() => {})
   navigator.serviceWorker.addEventListener('message', (event) => {
     if (event.data?.type === 'TIMER_NAVIGATE') {
-      window.location.href = event.data.url
+      // Only the app's own return paths; the SW payload is not trusted to navigate elsewhere.
+      const url: unknown = event.data.url
+      if (typeof url === 'string' && isSafeReturnPath(url)) {
+        window.location.assign(url)
+      }
     }
   })
 }

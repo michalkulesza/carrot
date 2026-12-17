@@ -33,7 +33,9 @@ export const useRecipeEditLock = ({
   useEffect(() => {
     if (!active || !recipeId) return
 
-    expectedVersionRef.current = editVersionRef.current
+    // The enter-edit flow may already have set the version of the freshly
+    // fetched recipe the draft was seeded from; keep it.
+    expectedVersionRef.current ??= editVersionRef.current
     let released = false
     let conflicted = false
 
@@ -73,6 +75,7 @@ export const useRecipeEditLock = ({
       clearInterval(interval)
       document.removeEventListener('visibilitychange', handleVisibilityChange)
       window.removeEventListener('pagehide', release)
+      expectedVersionRef.current = undefined
       release()
     }
   }, [active, recipeId])

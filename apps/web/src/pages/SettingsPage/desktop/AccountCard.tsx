@@ -1,4 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
+import { toast } from '@heroui/react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../../context/AuthContext'
 import LogoutConfirmModal from '../LogoutConfirmModal'
@@ -36,8 +37,14 @@ const AccountCard = () => {
     loggingOutRef.current = true
     setOpenModal(null)
     setLoggingOut(true)
-    await logout()
-  }, [logout])
+    try {
+      await logout()
+    } catch {
+      toast.danger(t('settings.logoutFailed'), { timeout: 3000 })
+      loggingOutRef.current = false
+      setLoggingOut(false)
+    }
+  }, [logout, t])
 
   const passwordSub = hasPassword
     ? user?.password_changed_at

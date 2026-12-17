@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { FIELD_FOCUS_RING, FOCUS_RING } from '../../utils/focusRing'
 import type { SaveComponent } from '@carrot/shared/types'
 import { AddRowButton, CloseGlyph, GripIcon } from './EditControls'
+import { useRowKeys } from './useRowKeys'
 
 interface EditStepsProps {
   component: SaveComponent
@@ -86,18 +87,20 @@ const EditSteps = ({
 }: EditStepsProps) => {
   const { t } = useTranslation()
   const addRef = useRef<HTMLButtonElement>(null)
+  const { keys, removeKey } = useRowKeys(component.steps.length)
 
   return (
     <div className="flex flex-col gap-2.5">
       {component.steps.map((step, index) => (
         <StepCard
-          key={index}
+          key={keys[index]}
           index={index}
           value={step}
           onChange={(value) => onChange(componentIndex, index, value)}
           onRemove={() => {
             // The card (and the focused button in it) is about to unmount.
             addRef.current?.focus()
+            removeKey(index)
             onRemove(componentIndex, index)
           }}
         />

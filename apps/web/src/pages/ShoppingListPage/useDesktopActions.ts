@@ -19,12 +19,14 @@ export const useDesktopActions = (board: ShoppingBoard) => {
     categoryOrder,
     addItems,
     toggle,
+    toggleMany,
     editText,
     reorder,
     setEditing,
   } = board
   const { mutate: addItem } = addItems
   const { mutate: toggleItem } = toggle
+  const { mutate: setCompleted } = toggleMany
   const { mutate: renameItem } = editText
   const { mutate: reorderItems } = reorder
   const { removeItems, clearCompletedItems } = useRemoveWithUndo(board)
@@ -75,8 +77,8 @@ export const useDesktopActions = (board: ShoppingBoard) => {
         const { incompleteItems: open, completedItems: closed } =
           listsRef.current
         const source = done ? open : closed
-        for (const item of inAisle(source, category))
-          toggleItem({ id: item.id, completed: item.completed })
+        const ids = inAisle(source, category).map((item) => item.id)
+        if (ids.length > 0) setCompleted({ ids, completed: done })
       },
       onClearAisleDone: (category) =>
         void removeItems(
@@ -89,6 +91,7 @@ export const useDesktopActions = (board: ShoppingBoard) => {
     categoryOrder,
     addItem,
     toggleItem,
+    setCompleted,
     renameItem,
     reorderItems,
     setEditing,
@@ -100,8 +103,11 @@ export const useDesktopActions = (board: ShoppingBoard) => {
   const clearDone = () => void clearCompletedItems(clearedMessage)
 
   const uncheckAll = () => {
-    for (const item of completedItems)
-      toggleItem({ id: item.id, completed: item.completed })
+    if (completedItems.length > 0)
+      setCompleted({
+        ids: completedItems.map((item) => item.id),
+        completed: false,
+      })
   }
 
   const clearAll = () => {

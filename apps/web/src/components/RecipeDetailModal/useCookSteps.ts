@@ -40,11 +40,17 @@ export const useCookSteps = (
       ),
     [recipe]
   )
-  const initial = useMemo(() => {
+  const initial = useMemo((): { index?: number } => {
     try {
-      return JSON.parse(
+      const parsed: unknown = JSON.parse(
         localStorage.getItem(sessionKey(recipe.id)) ?? '{}'
-      ) as { index?: number }
+      )
+      if (parsed === null || typeof parsed !== 'object') return {}
+      const stored = (parsed as { index?: unknown }).index
+
+      return typeof stored === 'number' && Number.isFinite(stored)
+        ? { index: stored }
+        : {}
     } catch {
       return {}
     }
@@ -61,7 +67,11 @@ export const useCookSteps = (
     onStepHandled?.()
   }, [stepRequest, steps, onStepHandled])
   useEffect(() => {
-    localStorage.setItem(sessionKey(recipe.id), JSON.stringify({ index }))
+    try {
+      localStorage.setItem(sessionKey(recipe.id), JSON.stringify({ index }))
+    } catch {
+      // Storage unavailable (private mode / quota) — progress just isn't kept.
+    }
   }, [recipe.id, index])
   const announcedIndex = useRef(index)
   useEffect(() => {

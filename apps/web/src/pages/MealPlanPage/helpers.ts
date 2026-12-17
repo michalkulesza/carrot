@@ -1,21 +1,29 @@
-import { formatMonthLong } from '@carrot/shared/utils/dateUtils'
+import { toast } from '@heroui/react'
 import i18n from '../../i18n'
+import { webClient } from '../../api/client'
 
-/** Downloads the XLSX export of the month `YYYY-MM`. */
-export const exportMealPlan = async (monthStr: string) => {
-  const res = await fetch(`/api/export/meal-plan.xlsx?month=${monthStr}`)
-  if (!res.ok) return
+const REVOKE_DELAY_MS = 1000
+let exporting = false
 
-  const [year, month] = monthStr.split('-').map(Number)
-  const blob = await res.blob()
-  const url = URL.createObjectURL(blob)
-  const monthName = formatMonthLong(new Date(year, month - 1, 1), i18n.language)
+/** Downloads the XLSX of the days `start`..`end` (inclusive); ignores clicks while one is running. */
+export const exportMealPlan = async (start: string, end: string) => {
+  if (exporting) return
 
-  const a = document.createElement('a')
-  a.href = url
-  a.download = `meal-plan-${monthStr}-${monthName}.xlsx`
-  a.click()
-  URL.revokeObjectURL(url)
+  exporting = true
+  try {
+    const blob = await webClient.exportMealPlanXlsx(start, end)
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `meal-plan-${start}-${end}.xlsx`
+    a.click()
+    // Safari/Firefox can cancel the download if the URL is revoked straight away.
+    setTimeout(() => URL.revokeObjectURL(url), REVOKE_DELAY_MS)
+  } catch {
+    toast.danger(i18n.t('mealPlan.exportFailed'), { timeout: 3000 })
+  } finally {
+    exporting = false
+  }
 }
 
 /** "Wed 9" for an ISO "YYYY-MM-DD" date. */

@@ -1,4 +1,5 @@
 import { useCallback, useMemo, useRef, useState, type RefObject } from 'react'
+import { toast } from '@heroui/react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import { useMembers } from '@carrot/shared/hooks/useMembers'
@@ -65,8 +66,13 @@ const AccountMenu = ({
 
     loggingOutRef.current = true
     setLogoutConfirmOpen(false)
-    await logout()
-  }, [logout])
+    try {
+      await logout()
+    } catch {
+      toast.danger(t('settings.logoutFailed'), { timeout: 3000 })
+      loggingOutRef.current = false
+    }
+  }, [logout, t])
 
   const items = useMemo<ContextMenuEntry[]>(
     () => [

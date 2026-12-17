@@ -87,6 +87,7 @@ const ShoppingListScreen = () => {
 
   useShoppingListHeader()
   useKeepScreenOn()
+  const alertSaveFailed = useSaveFailedAlert()
 
   const {
     items,
@@ -100,13 +101,12 @@ const ShoppingListScreen = () => {
     reorder,
     remove,
     clearCompleted,
-  } = useShoppingList()
+  } = useShoppingList({ onError: alertSaveFailed })
   const { user } = useAuth()
   const currentUserId = user?.id
   const { mutateAsync: addItemsAsync } = addItems
   const { mutateAsync: toggleAsync } = toggle
   const { mutateAsync: removeAsync } = remove
-  const alertSaveFailed = useSaveFailedAlert()
   const { busy, showSpinner } = useScreenLoading(isLoading)
   const showCompleted = preferences?.show_completed_shopping_items ?? false
   const categories = useMemo(

@@ -10,11 +10,11 @@ const UNDO_TOAST_MS = 6000
  * "Cleared 6 items / Removed X" toast with a one-shot Undo that re-adds the deleted items (ticked
  * ones are ticked again), so removals on the list are never one click from permanent.
  */
-export const useShoppingUndo = ({ addItems, toggle }: ShoppingBoard) => {
+export const useShoppingUndo = ({ addItems, toggleMany }: ShoppingBoard) => {
   const { t } = useTranslation()
   // Depend on the stable mutate functions, not the whole (per-render) mutation results.
   const { mutateAsync: addItemsAsync } = addItems
-  const { mutate: toggleItem } = toggle
+  const { mutate: setCompleted } = toggleMany
 
   const restore = useCallback(
     async (items: ShoppingListItem[]) => {
@@ -29,13 +29,16 @@ export const useShoppingUndo = ({ addItems, toggle }: ShoppingBoard) => {
         await addItemsAsync(
           restored.map(({ id, text, category }) => ({ id, text, category }))
         )
-        for (const item of restored)
-          if (item.completed) toggleItem({ id: item.id, completed: false })
+        const tickedIds = restored
+          .filter((item) => item.completed)
+          .map((item) => item.id)
+        if (tickedIds.length > 0)
+          setCompleted({ ids: tickedIds, completed: true })
       } catch {
         toast.danger(t('preview.undoFailed'), { timeout: 4000 })
       }
     },
-    [addItemsAsync, toggleItem, t]
+    [addItemsAsync, setCompleted, t]
   )
 
   return useCallback(
