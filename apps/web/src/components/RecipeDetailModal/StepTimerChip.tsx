@@ -30,7 +30,7 @@ const StepTimerChip = ({
   stepIndex,
   popup = false,
 }: StepTimerChipProps) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { timers, startTimer, pauseTimer, resumeTimer } = useTimers()
   const timer: TimerEntry | undefined = timers.get(timerId)
   useNow(timer?.status === 'running')
@@ -49,7 +49,7 @@ const StepTimerChip = ({
 
   const popupChip = `inline-flex items-center rounded-full bg-action-tint px-2.5 py-1 text-meta font-bold text-action-tint-ink ${FOCUS_RING}`
   const startLabel = t('recipes.startTimerLabel', {
-    duration: formatDurationLabel(totalSeconds),
+    duration: formatDurationLabel(totalSeconds, i18n.language),
   })
 
   if (!timer) {
@@ -68,7 +68,8 @@ const StepTimerChip = ({
         aria-label={startLabel}
         title={startLabel}
       >
-        <span aria-hidden="true">⏱</span> {formatDurationLabel(totalSeconds)}
+        <span aria-hidden="true">⏱</span>{' '}
+        {formatDurationLabel(totalSeconds, i18n.language)}
       </button>
     )
   }

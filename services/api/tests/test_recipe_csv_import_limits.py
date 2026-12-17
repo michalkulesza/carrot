@@ -37,24 +37,30 @@ async def _expect(data, status, fragment=""):
     with pytest.raises(HTTPException) as exc:
         await _run(data)
     assert exc.value.status_code == status
-    assert fragment in exc.value.detail
+    assert fragment in exc.value.detail["message"]
+    return exc.value.detail
 
 
 @pytest.mark.asyncio
 async def test_oversize_body_returns_413(monkeypatch):
     monkeypatch.setattr(recipes, "MAX_IMPORT_BYTES", 100)
-    await _expect(HEADER + "A," * 200, 413, "too large")
+    detail = await _expect(HEADER + "A," * 200, 413, "too large")
+    assert detail["code"] == "CSV_TOO_LARGE"
 
 
 @pytest.mark.asyncio
 async def test_too_many_rows_returns_413(monkeypatch):
     monkeypatch.setattr(recipes, "MAX_IMPORT_ROWS", 3)
-    await _expect(HEADER + "a,,,,,\n" * 4, 413, "too many rows")
+    detail = await _expect(HEADER + "a,,,,,\n" * 4, 413, "too many rows")
+    assert detail["code"] == "CSV_TOO_MANY_ROWS"
+    assert detail["max"] == 3
 
 
 @pytest.mark.asyncio
 async def test_bad_servings_returns_400_naming_row_and_column():
-    await _expect(HEADER + "ok,2,,,,\nbad,abc,,,,\n", 400, "row 3, column 'servings'")
+    detail = await _expect(HEADER + "ok,2,,,,\nbad,abc,,,,\n", 400, "row 3, column 'servings'")
+    assert detail["code"] == "CSV_INVALID_ROW"
+    assert (detail["row"], detail["column"]) == (3, "servings")
 
 
 @pytest.mark.asyncio

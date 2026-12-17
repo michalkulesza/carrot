@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { RecipeOut } from '@carrot/shared/types'
-import { getIngredientQuantityCount } from '@carrot/shared/utils/ingredientUtils'
+import { translateUnit } from '@carrot/shared/utils/translateUnit'
 import { hasIngredientConversions } from '@carrot/shared/utils/unitConversions'
 import { FOCUS_RING } from '../../utils/focusRing'
 import {
@@ -46,14 +46,7 @@ const CookIngredientRail = ({
         unitSystem,
         showOriginal,
         servingScale,
-        (unit, qty) =>
-          t(`units.${unit}`, {
-            count:
-              ['cl', 'piece', 'sprig', 'leaf', 'sheet'].includes(unit) && qty
-                ? getIngredientQuantityCount(qty)
-                : 1,
-            defaultValue: unit,
-          })
+        (unit, qty) => translateUnit(t, unit, qty)
       ),
     [recipe.components, unitSystem, showOriginal, servingScale, t]
   )

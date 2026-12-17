@@ -1,4 +1,5 @@
 import { UNITS } from '../types'
+import { getCollator } from './collator'
 import type { MealPlanEntry } from '../types'
 
 export interface StructuredIngredient {
@@ -245,7 +246,7 @@ const parseIngStr = (raw: string): { qty: string; name: string } => {
   return { qty, name: parts.slice(idx).join(' ') }
 }
 
-export const aggregateIngredients = (entries: MealPlanEntry[]): AggregatedIngredient[] => {
+export const aggregateIngredients = (entries: MealPlanEntry[], language?: string): AggregatedIngredient[] => {
   const map = new Map<string, { qty: string[]; name: string }>()
   for (const entry of entries) {
     if (!entry.recipe) continue
@@ -265,7 +266,7 @@ export const aggregateIngredients = (entries: MealPlanEntry[]): AggregatedIngred
     }
   }
   return Array.from(map.entries())
-    .sort(([a], [b]) => a.localeCompare(b))
+    .sort(([a], [b]) => getCollator(language).compare(a, b))
     .map(([key, { name, qty }]) => ({
       key,
       name,

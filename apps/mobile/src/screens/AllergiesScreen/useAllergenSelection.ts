@@ -1,3 +1,4 @@
+import { errorMessage } from '@carrot/shared/api/errorMessage'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Alert } from 'react-native'
 import { useIsFocused } from 'expo-router'
@@ -91,7 +92,7 @@ export const useAllergenSelection = () => {
         try {
           await save(next)
         } catch (e) {
-          Alert.alert(t('common.somethingWentWrong'), e instanceof Error ? e.message : t('settings.failedToSave'))
+          Alert.alert(t('common.somethingWentWrong'), errorMessage(e, t, 'settings.failedToSave'))
         } finally {
           pendingSavesRef.current -= 1
           if (pendingSavesRef.current === 0 && !unmountedRef.current) setSettledTick((tick) => tick + 1)

@@ -185,12 +185,14 @@
     "screenAlwaysOnDisable": "Screen always-on: tap to disable",
     "keepScreenOnWhileReading": "Keep screen on while reading",
     "substituteApplied": "Substitute applied",
-    "contains": "Contains",
-    "originally": "Originally",
-    "replacedWith": "replaced with",
-    "dueTo": "due to",
+    "containsNames": "Contains {{allergens}}",
+    "allergenContains": "Contains <strong>{{allergens}}</strong>.",
+    "allergenSuggestion": "Contains <strong>{{allergens}}</strong>. Suggested substitute: <strong>{{substitute}}</strong>.",
+    "allergenReplaced": "Originally <strong>{{original}}</strong>, replaced with <strong>{{substitute}}</strong> due to {{allergens}}.",
+    "selectAllCount": "Select all {{count}}",
+    "kcalValue": "{{value}} kcal",
+    "gramsValue": "{{value}} g",
     "restoreOriginal": "Restore original",
-    "suggestedSubstitute": "Suggested substitute:",
     "replace": "Replace",
     "keepOriginal": "Keep original",
     "sortEditedNewest": "Edited: newest first",
@@ -340,7 +342,10 @@
     "empty": {
       "title": "Your recipe box is empty",
       "pasteLink": "Paste a link",
-      "writeRecipe": "Write a recipe"
+      "writeRecipe": "Write a recipe",
+      "sourceWeb": "Web",
+      "sourcePhoto": "Photo",
+      "sourceText": "Text"
     },
     "noMatch": {
       "title_one": "No recipes match this filter",
@@ -1333,6 +1338,20 @@
     "sprig_one": "sprig",
     "sprig_other": "sprigs",
     "handful": "handful",
+    "handful_one": "handful",
+    "handful_other": "handfuls",
+    "cup_one": "cup",
+    "cup_other": "cups",
+    "clove_one": "clove",
+    "clove_other": "cloves",
+    "slice_one": "slice",
+    "slice_other": "slices",
+    "can_one": "can",
+    "can_other": "cans",
+    "bunch_one": "bunch",
+    "bunch_other": "bunches",
+    "pinch_one": "pinch",
+    "pinch_other": "pinches",
     "qtyLabel": "qty",
     "unitLabel": "unit",
     "none": "None"
@@ -1932,6 +1951,21 @@
     "dishMenu": {
       "moreFor": "More options for {{title}}"
     }
+  },
+  "errors": {
+    "emailTaken": "An account with this email already exists.",
+    "csvInvalid": "That file isn't a valid recipe CSV.",
+    "csvInvalidRow": "Row {{row}}: “{{column}}” must be a whole number.",
+    "csvTooManyRows": "That file has too many rows (max {{max}}).",
+    "googleDisconnected": "Your Google account was disconnected. Sign in again.",
+    "aiConsentRequired": "Turn on AI features in settings to use this.",
+    "notAuthenticated": "Please sign in again.",
+    "recipeNotFound": "This recipe couldn't be found.",
+    "recipeUnavailable": "This recipe isn't available.",
+    "householdNotFound": "This household couldn't be found.",
+    "invitationNotFound": "This invitation couldn't be found.",
+    "itemNotFound": "This item couldn't be found.",
+    "notAMember": "You're not a member of this household."
   },
   "notFound": {
     "title": "Page not found",

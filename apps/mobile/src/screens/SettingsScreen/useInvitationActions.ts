@@ -1,3 +1,4 @@
+import { errorMessageOr } from '@carrot/shared/api/errorMessage'
 import { useCallback, useRef, useState } from 'react'
 import { Alert } from 'react-native'
 import { useTranslation } from 'react-i18next'
@@ -27,7 +28,7 @@ export const useInvitationActions = () => {
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success)
       } catch (e) {
         void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error)
-        Alert.alert(t('common.somethingWentWrong'), e instanceof Error ? e.message : fallbackError)
+        Alert.alert(t('common.somethingWentWrong'), errorMessageOr(e, t, fallbackError))
       } finally {
         inFlightIdsRef.current.delete(invitation.id)
         setPendingIds(new Set(inFlightIdsRef.current))

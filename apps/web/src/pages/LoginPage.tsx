@@ -1,7 +1,7 @@
 import { type FormEvent, useCallback, useRef, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { getRateLimitMessage } from '@carrot/shared/api/errors'
+import { ApiError, getRateLimitMessage } from '@carrot/shared/api/errors'
 import { useAuth } from '../context/useAuth'
 import AuthHeading from '../components/Auth/AuthHeading'
 import AuthTextField from '../components/Auth/AuthTextField'
@@ -143,7 +143,7 @@ const LoginPage = () => {
         navigate(nextPath, { replace: true })
       } catch (e) {
         setError(
-          e instanceof Error && e.message === 'GOOGLE_DISCONNECTED'
+          e instanceof ApiError && e.code === 'GOOGLE_DISCONNECTED'
             ? t('auth.googleDisconnectedError')
             : t('auth.googleSignInError')
         )

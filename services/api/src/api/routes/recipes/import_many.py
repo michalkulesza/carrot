@@ -47,7 +47,11 @@ async def _read_import_body(file: UploadFile) -> bytes:
         if total > MAX_IMPORT_BYTES:
             raise HTTPException(
                 status_code=413,
-                detail=f"CSV file too large (max {MAX_IMPORT_BYTES // (1024 * 1024)} MB)",
+                detail={
+                    "code": "CSV_TOO_LARGE",
+                    "max": MAX_IMPORT_BYTES // (1024 * 1024),
+                    "message": f"CSV file too large (max {MAX_IMPORT_BYTES // (1024 * 1024)} MB)",
+                },
             )
         chunks.append(chunk)
     return b"".join(chunks)
@@ -118,7 +122,12 @@ def _parse_import_int(row: dict, column: str, row_number: int) -> int | None:
     except ValueError:
         raise HTTPException(
             status_code=400,
-            detail=f"Invalid CSV: row {row_number}, column '{column}' must be a whole number",
+            detail={
+                "code": "CSV_INVALID_ROW",
+                "row": row_number,
+                "column": column,
+                "message": f"Invalid CSV: row {row_number}, column '{column}' must be a whole number",
+            },
         )
 
 
@@ -127,17 +136,21 @@ def _parse_import_rows(raw: str) -> list[dict]:
     try:
         fieldnames = reader.fieldnames
         if not fieldnames or "title" not in fieldnames:
-            raise HTTPException(status_code=400, detail="Invalid CSV: missing required columns")
+            raise HTTPException(status_code=400, detail={"code": "CSV_INVALID", "message": "Invalid CSV: missing required columns"})
         rows: list[dict] = []
         for row in reader:
             if len(rows) >= MAX_IMPORT_ROWS:
                 raise HTTPException(
                     status_code=413,
-                    detail=f"CSV has too many rows (max {MAX_IMPORT_ROWS})",
+                    detail={
+                        "code": "CSV_TOO_MANY_ROWS",
+                        "max": MAX_IMPORT_ROWS,
+                        "message": f"CSV has too many rows (max {MAX_IMPORT_ROWS})",
+                    },
                 )
             rows.append(row)
     except csv.Error:
-        raise HTTPException(status_code=400, detail="Invalid CSV: file is malformed")
+        raise HTTPException(status_code=400, detail={"code": "CSV_INVALID", "message": "Invalid CSV: file is malformed"})
     return rows
 
 
@@ -152,7 +165,7 @@ async def import_recipes(
     try:
         raw = content.decode("utf-8-sig")
     except UnicodeDecodeError:
-        raise HTTPException(status_code=400, detail="File must be UTF-8 encoded")
+        raise HTTPException(status_code=400, detail={"code": "CSV_INVALID", "message": "File must be UTF-8 encoded"})
 
     rows = _parse_import_rows(raw)
 

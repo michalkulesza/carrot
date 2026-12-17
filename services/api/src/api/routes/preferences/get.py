@@ -23,6 +23,6 @@ async def get_preferences(
             week_start_day=1,
             auto_substitute=False,
             personal_allergens=None,
-            language="en",
+            language=None,
         )
     return UserPreferencesOut.model_validate(prefs)

@@ -24,6 +24,7 @@ import { printMealPlan } from './printMealPlan'
 import { entryTitle } from './dishEntry'
 import { useDishActions } from './useDishActions'
 import { useMealPlanActions } from './useMealPlanActions'
+import { defaultWeekStartDay } from '@carrot/shared/utils/defaultWeekStart'
 import { useWeekEntries } from './useWeekEntries'
 import { readSwapId, resolveWeek, weekPath } from './weekRoute'
 import {
@@ -86,7 +87,8 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
   const { activeHousehold } = useHousehold()
   const isLarge = useMediaQuery(DESKTOP_QUERY)
 
-  const weekStartDay = preferences?.week_start_day ?? 1
+  const weekStartDay =
+    preferences?.week_start_day ?? defaultWeekStartDay(locale)
   const todayIso = useTodayIso()
   const currentWeek = startOfWeek(todayIso, weekStartDay)
   const { week: start, canonical } = resolveWeek(
@@ -282,9 +284,11 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
     () =>
       void exportMealPlan(
         start,
-        addDays(start, DAYS_PER_WEEK * VISIBLE_WEEKS - 1)
+        addDays(start, DAYS_PER_WEEK * VISIBLE_WEEKS - 1),
+        locale,
+        weekStartDay
       ),
-    [start]
+    [start, locale, weekStartDay]
   )
 
   const panel = (

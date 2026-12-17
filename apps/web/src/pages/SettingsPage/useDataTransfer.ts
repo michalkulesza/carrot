@@ -1,3 +1,4 @@
+import { errorMessage } from '@carrot/shared/api/errorMessage'
 import { useCallback, useRef, useState } from 'react'
 import type { ChangeEvent } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -22,8 +23,8 @@ export const useDataTransfer = (onImported: () => void) => {
     setError(null)
     try {
       await exportRecipes()
-    } catch {
-      setError(t('settings.exportFailed'))
+    } catch (err) {
+      setError(errorMessage(err, t, 'settings.exportFailed'))
     } finally {
       busyRef.current = false
       setExporting(false)
@@ -61,9 +62,7 @@ export const useDataTransfer = (onImported: () => void) => {
         setImportResult(t('settings.importedRecipes', { count: imported }))
         onImported()
       } catch (err) {
-        setError(
-          err instanceof Error ? err.message : t('settings.importFailed')
-        )
+        setError(errorMessage(err, t, 'settings.importFailed'))
       } finally {
         busyRef.current = false
         setImporting(false)

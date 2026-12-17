@@ -222,7 +222,7 @@ const IngredientEditSheet = ({
   onRemove,
   onDismiss,
 }: IngredientEditSheetProps) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const lastIngredientRef = useRef(EMPTY_INGREDIENT)
   if (ingredient) lastIngredientRef.current = ingredient
 
@@ -331,6 +331,7 @@ const IngredientEditSheet = ({
         ingredient: shown,
         equivalent: statedEquivalent,
         translateUnit: unitTranslator,
+        locale: i18n.language,
       })
     : null
   const qtyInputStyle = useMemo(

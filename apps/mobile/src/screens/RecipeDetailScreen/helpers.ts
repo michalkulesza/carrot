@@ -14,13 +14,13 @@ import { EMPTY_TAXONOMY, type RecipeTaxonomy } from '@carrot/shared/taxonomy'
 import { getIngredientConversions, getVariantIngredients } from '@carrot/shared/utils/unitConversions'
 import { effectiveAllergenFlag, isAllergenUnchecked, matchedAllergens, matchesActiveAllergen } from '@carrot/shared/utils/allergenKeys'
 import {
-  getIngredientQuantityCount,
   isValidQuantity,
   parseIngredient,
   parseRangedIngredient,
   serializeIngredient,
   type StructuredIngredient,
 } from '@carrot/shared/utils/ingredientUtils'
+import { translateUnit } from '@carrot/shared/utils/translateUnit'
 import { scaleIngredientQuantity } from '@carrot/shared/utils/ingredientScaling'
 
 export const RECIPES_STALE_TIME_MS = 10 * 60 * 1000
@@ -366,13 +366,7 @@ export const splitIngredient = (
   return { quantity: [qty, unit].filter(Boolean).join(' '), name: parsed.name }
 }
 
-const COUNTABLE_UNITS = ['cl', 'piece', 'sprig', 'leaf', 'sheet']
-
-export const createUnitTranslator = (t: TFunction) => (unit: string, qty: string) =>
-  t(`units.${unit}`, {
-    count: COUNTABLE_UNITS.includes(unit) && qty ? getIngredientQuantityCount(qty) : 1,
-    defaultValue: unit,
-  })
+export const createUnitTranslator = (t: TFunction) => (unit: string, qty: string) => translateUnit(t, unit, qty)
 
 export const formatEditIngredientQuantity = (ingredient: StructuredIngredient, t: TFunction) =>
   splitIngredient(serializeIngredient(ingredient), createUnitTranslator(t)).quantity

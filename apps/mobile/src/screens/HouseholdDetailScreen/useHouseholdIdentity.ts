@@ -1,3 +1,4 @@
+import { errorMessage } from '@carrot/shared/api/errorMessage'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Alert } from 'react-native'
 import { useTranslation } from 'react-i18next'
@@ -21,7 +22,7 @@ export const useHouseholdIdentity = (household: HouseholdOut | undefined) => {
   }, [savedColor])
 
   const showError = useCallback(
-    (e: unknown) => Alert.alert(t('common.somethingWentWrong'), e instanceof Error ? e.message : t('settings.failedToSave')),
+    (e: unknown) => Alert.alert(t('common.somethingWentWrong'), errorMessage(e, t, 'settings.failedToSave')),
     [t],
   )
 

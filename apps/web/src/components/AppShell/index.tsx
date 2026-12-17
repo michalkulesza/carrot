@@ -6,9 +6,11 @@ import { safeHttpUrl } from '@carrot/shared/utils/safeHttpUrl'
 import { useRecipes, useRecipeStats } from '@carrot/shared/hooks/useRecipes'
 import { useHouseholds } from '@carrot/shared/hooks/useHouseholds'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
+import { useSeedLanguagePreference } from '@carrot/shared/hooks/useSeedLanguagePreference'
 import { useImportJobs } from '@carrot/shared/hooks/useImportJobs'
 import type { RecipeOut, UserPreferences } from '@carrot/shared/types'
 import { restartLiveEvents } from '../../api/client'
+import { resolveSupportedLocale } from '@carrot/shared/supportedLocales'
 import i18n from '../../i18n'
 import AnalyticsConsentBanner from '../AnalyticsConsentBanner'
 import RoutedAppShell from './RoutedAppShell'
@@ -58,8 +60,10 @@ const AppShell = () => {
       : null
   )
 
+  useSeedLanguagePreference(i18n.language)
   useEffect(() => {
-    if (preferences?.language) void i18n.changeLanguage(preferences.language)
+    const language = resolveSupportedLocale(preferences?.language)
+    if (language) void i18n.changeLanguage(language)
   }, [preferences?.language])
 
   // Ref starts at the current id so this effect skips the initial mount and only fires on actual switches

@@ -90,6 +90,18 @@ const parseQuantity = (quantity: string): number | null => {
   return Number.isFinite(decimal) ? decimal : null
 }
 
+/** Decimal separator ('.' or ',') the locale uses for numbers; '.' when no locale is given. */
+export const decimalSeparatorFor = (locale?: string): '.' | ',' => {
+  if (!locale) return '.'
+  try {
+    const part = new Intl.NumberFormat(locale).formatToParts(1.1).find(({ type }) => type === 'decimal')
+
+    return part?.value === ',' ? ',' : '.'
+  } catch {
+    return '.'
+  }
+}
+
 export const formatQuantity = (value: number, decimalSeparator: '.' | ','): string => {
   if (value > 0 && value < 0.005) {
     const decimal = Number(value.toPrecision(6)).toString()

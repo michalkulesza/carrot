@@ -36,15 +36,20 @@ export const monthsTouched = (start: string): [string, string] => [
   addDays(start, DAYS_PER_WEEK * VISIBLE_WEEKS - 1).slice(0, 7),
 ]
 
-/** "7 – 13 Dec", or "28 Dec – 3 Jan" when the week spans two months. */
+/** Locale-aware day range, e.g. "7 – 13 Dec" or "28 Dec – 3 Jan" when the week spans two months. */
 export const formatWeekRange = (start: string, locale: string): string => {
-  const first = parseIso(start)
-  const last = parseIso(addDays(start, DAYS_PER_WEEK - 1))
-  const month = new Intl.DateTimeFormat(locale, { month: 'short' })
+  // formatRange is missing from the configured TS lib typings.
+  const format = new Intl.DateTimeFormat(locale, {
+    day: 'numeric',
+    month: 'short',
+  }) as Intl.DateTimeFormat & {
+    formatRange: (from: Date, to: Date) => string
+  }
 
-  return first.getMonth() === last.getMonth()
-    ? `${first.getDate()} – ${last.getDate()} ${month.format(last)}`
-    : `${first.getDate()} ${month.format(first)} – ${last.getDate()} ${month.format(last)}`
+  return format.formatRange(
+    parseIso(start),
+    parseIso(addDays(start, DAYS_PER_WEEK - 1))
+  )
 }
 
 export const formatWeekdayShort = (iso: string, locale: string): string =>

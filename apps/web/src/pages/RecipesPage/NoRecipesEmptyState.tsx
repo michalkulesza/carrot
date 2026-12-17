@@ -22,7 +22,9 @@ interface NoRecipesEmptyStateProps {
 
 interface SourceChip {
   key: string
-  label: string
+  /** Brand names are shown as-is; generic sources carry a translation key instead. */
+  label?: string
+  labelKey?: string
   background: string
   color: string
   icon: ReactNode
@@ -45,21 +47,21 @@ const SOURCE_CHIPS: SourceChip[] = [
   platformChip('YouTube', 'YT'),
   {
     key: 'web',
-    label: 'Web',
+    labelKey: 'recipes.empty.sourceWeb',
     background: SOURCE_STYLES.url.tile,
     color: SOURCE_STYLES.url.title,
     icon: <LinkIcon />,
   },
   {
     key: 'photo',
-    label: 'Photo',
+    labelKey: 'recipes.empty.sourcePhoto',
     background: SOURCE_STYLES.image.tile,
     color: SOURCE_STYLES.image.title,
     icon: <CameraIcon />,
   },
   {
     key: 'text',
-    label: 'Text',
+    labelKey: 'recipes.empty.sourceText',
     background: SOURCE_STYLES.text.tile,
     color: SOURCE_STYLES.text.title,
     icon: <ListIcon />,
@@ -94,7 +96,7 @@ const NoRecipesEmptyState = ({
         {SOURCE_CHIPS.map((chip) => (
           <span
             key={chip.key}
-            title={chip.label}
+            title={chip.labelKey ? t(chip.labelKey) : chip.label}
             className="flex h-10 w-10 items-center justify-center rounded-xl"
             style={{ background: chip.background, color: chip.color }}
           >

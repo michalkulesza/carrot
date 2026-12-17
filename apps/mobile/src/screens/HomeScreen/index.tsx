@@ -1,3 +1,4 @@
+import { errorMessage } from '@carrot/shared/api/errorMessage'
 import { useCallback, useEffect, useMemo, useRef } from 'react'
 import { ActivityIndicator, ScrollView, Text, View } from 'react-native'
 import Animated from 'react-native-reanimated'
@@ -141,7 +142,7 @@ const HomeScreen = () => {
   if (error && !isFetching) {
     return (
       <View style={styles.center}>
-        <Text style={styles.errorText}>{error.message}</Text>
+        <Text style={styles.errorText}>{errorMessage(error, t, 'common.somethingWentWrong')}</Text>
       </View>
     )
   }

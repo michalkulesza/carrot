@@ -19,7 +19,7 @@ interface CookTimersProps {
 
 /** One start / pause / resume button for each duration written in the step ("simmer 10 minutes"). */
 const CookTimers = ({ recipe, step }: CookTimersProps) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { timers, startTimer, pauseTimer, resumeTimer } = useTimers()
   useNow([...timers.values()].some((x) => x.status === 'running'))
   const durations = parseDurationMatches(step.text)
@@ -71,7 +71,7 @@ const CookTimers = ({ recipe, step }: CookTimersProps) => {
             <span className="mt-1 block font-serif text-cook tabular-nums">
               {timer
                 ? formatCountdown(remaining)
-                : formatDurationLabel(duration.seconds)}
+                : formatDurationLabel(duration.seconds, i18n.language)}
             </span>
             {!timer && (
               <span className="mt-2 inline-flex items-center gap-1 text-xs font-semibold text-action-ink">

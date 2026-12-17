@@ -1,6 +1,8 @@
+import { errorMessage } from '@carrot/shared/api/errorMessage'
 import { useCallback, useRef, type ReactNode } from 'react'
 import { ActivityIndicator, Alert, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
+import { resolveSupportedLocale } from '@carrot/shared/supportedLocales'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
 import type { SFSymbol } from 'expo-symbols'
 import type { UnitSystem, UserPreferences } from '@carrot/shared/types'
@@ -64,7 +66,7 @@ const PreferencesBody = ({ loading, error, onRetry, children }: PreferencesBodyP
     return (
       <View style={styles.errorBlock}>
         <AppText variant="body" tone="error">
-          {error.message}
+          {errorMessage(error, t, 'common.somethingWentWrong')}
         </AppText>
         <Button variant="secondary" size="sm" label={t('common.tryAgain')} onPress={onRetry} />
       </View>
@@ -81,7 +83,7 @@ const PreferencesSection = () => {
   const { showSpinner } = useScreenLoading(isLoading)
   const { mode: appearanceMode, setMode: setAppearanceMode } = useAppearanceMode()
 
-  const languageCode = preferences?.language ?? i18n.language
+  const languageCode = resolveSupportedLocale(preferences?.language) ?? resolveSupportedLocale(i18n.language) ?? 'en'
   const languageLabel = t(LANGUAGES.find((language) => language.code === languageCode)?.labelKey ?? 'languages.en')
   const weekStartDay = preferences?.week_start_day ?? DEFAULT_WEEK_START
   const weekStartLabel = t(WEEK_START_OPTIONS.find((option) => option.value === weekStartDay)?.labelKey ?? 'settings.monday')
@@ -94,7 +96,7 @@ const PreferencesSection = () => {
   const savePreferences = useCallback(
     (data: Partial<UserPreferences>) => {
       update.mutate(data, {
-        onError: (e) => Alert.alert(t('common.somethingWentWrong'), e instanceof Error ? e.message : t('settings.failedToSave')),
+        onError: (e) => Alert.alert(t('common.somethingWentWrong'), errorMessage(e, t, 'settings.failedToSave')),
       })
     },
     [update, t],

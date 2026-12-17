@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { Switch } from '@heroui/react'
 import type { UnitSystem, UserPreferences } from '@carrot/shared/types'
 import MenuSelect from '../../components/ContextMenu/MenuSelect'
+import { resolveSupportedLocale } from '@carrot/shared/supportedLocales'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
 import { LANGUAGE_CODES, WEEK_DAY_OPTIONS } from './helpers'
 
@@ -76,7 +77,10 @@ const PreferencesSection = ({
   )
   const weekStartDayKey = String(preferences?.week_start_day ?? 1)
   const unitSystemKey = preferences?.unit_system ?? 'metric'
-  const languageKey = preferences?.language ?? i18n.language
+  const languageKey =
+    resolveSupportedLocale(preferences?.language) ??
+    resolveSupportedLocale(i18n.language) ??
+    'en'
 
   return (
     <section className="flex flex-col gap-3">

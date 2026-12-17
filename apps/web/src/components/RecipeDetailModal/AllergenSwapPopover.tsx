@@ -1,6 +1,6 @@
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useEffect, useRef, useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { Button } from '@heroui/react'
 import { useQuery } from '@tanstack/react-query'
 import { analytics } from '@carrot/shared/analytics'
@@ -150,7 +150,7 @@ const AllergenSwapPopover = ({
 
   const buttonTitle = applied
     ? t('recipes.substituteApplied')
-    : t('recipes.contains') + ' ' + allergenNames
+    : t('recipes.containsNames', { allergens: allergenNames })
 
   const handleRestoreClick = () => {
     analytics.track('allergen_substitute_restored', {})
@@ -173,10 +173,11 @@ const AllergenSwapPopover = ({
   const suggestion = substitute.data ? (
     <>
       <p className="text-ink-secondary mb-2">
-        {t('recipes.contains')}{' '}
-        <strong className="text-ink">{allergenNames}</strong>.{' '}
-        {t('recipes.suggestedSubstitute')}{' '}
-        <strong className="text-ink">{substitute.data}</strong>.
+        <Trans
+          i18nKey="recipes.allergenSuggestion"
+          values={{ allergens: allergenNames, substitute: substitute.data }}
+          components={{ strong: <strong className="text-ink" /> }}
+        />
       </p>
       <div className="flex gap-2">
         <Button size="sm" variant="primary" onPress={handleReplaceClick}>
@@ -189,8 +190,11 @@ const AllergenSwapPopover = ({
     </>
   ) : (
     <p className="text-ink-secondary" role="status">
-      {t('recipes.contains')}{' '}
-      <strong className="text-ink">{allergenNames}</strong>.{' '}
+      <Trans
+        i18nKey="recipes.allergenContains"
+        values={{ allergens: allergenNames }}
+        components={{ strong: <strong className="text-ink" /> }}
+      />{' '}
       {loading && t('recipes.swapLoading')}
       {noSubstitute && t('recipes.swapNone')}
       {aiConsentRequired && t('aiConsent.required')}
@@ -254,11 +258,15 @@ const AllergenSwapPopover = ({
             {applied && flag.original_display ? (
               <>
                 <p className="text-ink-secondary mb-2">
-                  {t('recipes.originally')}{' '}
-                  <strong className="text-ink">{flag.original_display}</strong>,{' '}
-                  {t('recipes.replacedWith')}{' '}
-                  <strong className="text-ink">{flag.substitute}</strong>{' '}
-                  {t('recipes.dueTo')} {allergenNames}.
+                  <Trans
+                    i18nKey="recipes.allergenReplaced"
+                    values={{
+                      original: flag.original_display,
+                      substitute: flag.substitute,
+                      allergens: allergenNames,
+                    }}
+                    components={{ strong: <strong className="text-ink" /> }}
+                  />
                 </p>
                 <Button
                   size="sm"

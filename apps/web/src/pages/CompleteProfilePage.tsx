@@ -1,3 +1,4 @@
+import { errorMessage } from '@carrot/shared/api/errorMessage'
 import {
   type FormEvent,
   useCallback,
@@ -62,9 +63,7 @@ const CompleteProfilePage = () => {
         navigate('/', { replace: true })
       } catch (err) {
         leavingRef.current = false
-        setError(
-          err instanceof Error ? err.message : t('auth.completeProfileError')
-        )
+        setError(errorMessage(err, t, 'auth.completeProfileError'))
       } finally {
         setLoading(false)
         submitInProgressRef.current = false

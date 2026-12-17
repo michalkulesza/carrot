@@ -43,8 +43,18 @@ export const siteFromUrl = (url: string | null | undefined): string | null => {
   }
 }
 
-export const formatGrams = (value: number | null | undefined): string | null =>
-  value == null ? null : `${Math.round(value)} g`
+export const formatGrams = (
+  value: number | null | undefined,
+  t: (key: string, options: { value: string }) => string,
+  locale: string
+): string | null =>
+  value == null
+    ? null
+    : t('recipes.gramsValue', {
+        value: new Intl.NumberFormat(locale, {
+          maximumFractionDigits: 0,
+        }).format(value),
+      })
 
 /** Escape closes the preview unless a menu/modal/popover is open (it handles the key first) or the key was already handled. */
 export const shouldClosePreviewOnEscape = (

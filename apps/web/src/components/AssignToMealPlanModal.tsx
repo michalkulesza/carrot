@@ -20,6 +20,7 @@ import {
 import Modal from './AnimatedModal'
 import ModalTitle from './ModalTitle'
 import { FOCUS_RING } from '../utils/focusRing'
+import { defaultWeekStartDay } from '@carrot/shared/utils/defaultWeekStart'
 
 interface AssignToMealPlanModalProps {
   isOpen: boolean
@@ -175,7 +176,8 @@ const AssignToMealPlanModal = ({
 }: AssignToMealPlanModalProps) => {
   const { t, i18n } = useTranslation()
   const { preferences } = usePreferences()
-  const weekStart = preferences?.week_start_day ?? 1
+  const weekStart =
+    preferences?.week_start_day ?? defaultWeekStartDay(i18n.language)
 
   const today = useMemo(() => {
     const d = new Date()

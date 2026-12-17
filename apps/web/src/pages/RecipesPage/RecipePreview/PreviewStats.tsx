@@ -26,7 +26,7 @@ const Stat = ({
 )
 
 const PreviewStats = ({ recipe }: PreviewStatsProps) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
 
   return (
     <div className="grid grid-cols-4 gap-2.5">
@@ -42,7 +42,7 @@ const PreviewStats = ({ recipe }: PreviewStatsProps) => {
       <Stat label={t('preview.kcal')} value={recipe.kcal_per_serving} />
       <Stat
         label={t('preview.protein')}
-        value={formatGrams(recipe.protein_per_serving)}
+        value={formatGrams(recipe.protein_per_serving, t, i18n.language)}
       />
     </div>
   )

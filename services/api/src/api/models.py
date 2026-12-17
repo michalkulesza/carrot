@@ -833,7 +833,8 @@ class UserPreferences(Base):
     week_start_day: Mapped[int] = mapped_column(Integer, default=1, nullable=False)
     auto_substitute: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     personal_allergens: Mapped[list[str] | None] = mapped_column(JSONB, nullable=True)
-    language: Mapped[str] = mapped_column(String(10), default="en", nullable=False)
+    # NULL until the user (or the client seeding the browsing language) chooses one.
+    language: Mapped[str | None] = mapped_column(String(10), nullable=True)
     unit_system: Mapped[str] = mapped_column(String(20), default="metric", nullable=False)
     recipe_serving_overrides: Mapped[dict[str, int]] = mapped_column(JSONB, default=dict, nullable=False)
     dish_type_tile_overrides: Mapped[dict[str, str]] = mapped_column(JSONB, default=dict, nullable=False)
@@ -852,7 +853,7 @@ class UserPreferencesOut(BaseModel):
     week_start_day: int
     auto_substitute: bool = False
     personal_allergens: list[str] | None = None
-    language: str = "en"
+    language: str | None = None
     unit_system: str = "metric"
     recipe_serving_overrides: dict[str, int] = Field(default_factory=dict)
     dish_type_tile_overrides: dict[str, str] = Field(default_factory=dict)

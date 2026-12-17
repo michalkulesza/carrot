@@ -1,3 +1,4 @@
+import { errorMessage } from '@carrot/shared/api/errorMessage'
 import { useCallback, useRef, useState } from 'react'
 import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
@@ -84,7 +85,7 @@ export const useNameSubmit = () => {
         successHaptic()
         router.replace('/(auth)/ai-consent')
       } catch (e) {
-        setError(e instanceof Error && e.message ? e.message : t('onboarding.name.error'))
+        setError(errorMessage(e, t, 'onboarding.name.error'))
       } finally {
         pending.current = false
         setSubmitting(false)

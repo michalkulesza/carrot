@@ -1,3 +1,4 @@
+import { errorMessage } from '@carrot/shared/api/errorMessage'
 import { useCallback, useRef, useState } from 'react'
 import { Alert } from 'react-native'
 import { useRouter } from 'expo-router'
@@ -27,7 +28,7 @@ export const useLeaveHousehold = (householdId: string) => {
     } catch (e) {
       leavingRef.current = false
       setLeaving(false)
-      Alert.alert(t('common.somethingWentWrong'), e instanceof Error ? e.message : t('settings.leaveFailed'))
+      Alert.alert(t('common.somethingWentWrong'), errorMessage(e, t, 'settings.leaveFailed'))
     }
   }, [householdId, leave, user, refreshUser, router, t])
 

@@ -17,7 +17,7 @@ interface RecipeRowProps {
 }
 
 const RecipeRow = ({ recipe, added, onAdd }: RecipeRowProps) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const [pending, setPending] = useState(false)
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
@@ -38,7 +38,13 @@ const RecipeRow = ({ recipe, added, onAdd }: RecipeRowProps) => {
 
   const meta = [
     formatCookingTime(recipe.total_time_minutes, t),
-    recipe.kcal_per_serving != null ? `${recipe.kcal_per_serving} kcal` : '',
+    recipe.kcal_per_serving != null
+      ? t('recipes.kcalValue', {
+          value: new Intl.NumberFormat(i18n.language, {
+            maximumFractionDigits: 0,
+          }).format(recipe.kcal_per_serving),
+        })
+      : '',
   ]
     .filter(Boolean)
     .join(' · ')

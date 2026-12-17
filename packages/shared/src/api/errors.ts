@@ -3,6 +3,8 @@ export class ApiError extends Error {
   code: string | null;
   editor: string | null;
   sameUser: boolean;
+  /** Extra values from a structured error detail (e.g. `row`, `max`), used to fill translation placeholders. */
+  params: Record<string, string | number> | null;
 
   constructor(
     message: string,
@@ -10,6 +12,7 @@ export class ApiError extends Error {
     code: string | null = null,
     editor: string | null = null,
     sameUser = false,
+    params: Record<string, string | number> | null = null,
   ) {
     super(message);
     this.name = "ApiError";
@@ -17,6 +20,7 @@ export class ApiError extends Error {
     this.code = code;
     this.editor = editor;
     this.sameUser = sameUser;
+    this.params = params;
   }
 }
 

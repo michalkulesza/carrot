@@ -2,6 +2,8 @@ import { useEffect, useMemo } from 'react'
 import { NativeTabs } from 'expo-router/unstable-native-tabs'
 import { useTranslation } from 'react-i18next'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
+import { useSeedLanguagePreference } from '@carrot/shared/hooks/useSeedLanguagePreference'
+import { resolveSupportedLocale } from '@carrot/shared/supportedLocales'
 import { useHousehold } from '../../src/context/HouseholdContext'
 import { useResolvedColorScheme } from '../../src/context/ColorSchemeContext'
 import { persistLanguage } from '../../src/i18n'
@@ -15,8 +17,9 @@ export default function TabsLayout() {
   const gated = !isLoadingHouseholds && households.length === 0
   const nativeTabProps = useMemo(() => ({ colorScheme }), [colorScheme])
 
+  useSeedLanguagePreference(i18n.language)
   useEffect(() => {
-    const lang = preferences?.language
+    const lang = resolveSupportedLocale(preferences?.language)
     if (lang && lang !== i18n.language) {
       void i18n.changeLanguage(lang)
       void persistLanguage(lang)

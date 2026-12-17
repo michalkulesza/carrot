@@ -10,6 +10,7 @@ import { useEdgeEffectHeader } from '../../hooks/useEdgeEffectHeader'
 import { useTapGuard } from '../../hooks/useTapGuard'
 import { styles } from './styles'
 import { useMyRecipeActions } from './useMyRecipeActions'
+import { foldForSearch } from '@carrot/shared/utils/searchFold'
 
 const SEARCH_DEBOUNCE_MS = 200
 
@@ -26,13 +27,13 @@ const MyRecipesScreen = () => {
   const [debouncedQuery, setDebouncedQuery] = useState('')
 
   useEffect(() => {
-    const timer = setTimeout(() => setDebouncedQuery(query.trim().toLowerCase()), SEARCH_DEBOUNCE_MS)
+    const timer = setTimeout(() => setDebouncedQuery(foldForSearch(query.trim())), SEARCH_DEBOUNCE_MS)
 
     return () => clearTimeout(timer)
   }, [query])
 
   const filtered = useMemo(
-    () => (debouncedQuery ? recipes.filter((recipe) => recipe.title.toLowerCase().includes(debouncedQuery)) : recipes),
+    () => (debouncedQuery ? recipes.filter((recipe) => foldForSearch(recipe.title).includes(debouncedQuery)) : recipes),
     [recipes, debouncedQuery],
   )
 

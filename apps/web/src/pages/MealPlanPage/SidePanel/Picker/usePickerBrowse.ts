@@ -1,4 +1,5 @@
 import { useCallback, useDeferredValue, useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
 import type { RecipeOut } from '@carrot/shared/types'
 import { useCookCounts } from '@carrot/shared/hooks/useCookCounts'
 import {
@@ -16,17 +17,19 @@ import {
   type SortKey,
   type TaxonomyGroup,
 } from '@carrot/shared/taxonomy'
+import { foldForSearch } from '@carrot/shared/utils/searchFold'
 import { useHousehold } from '../../../../context/useHousehold'
 import { filterRecipes } from '../../../RecipesPage/helpers'
 
 const matchesQuery = (recipe: RecipeOut, query: string): boolean =>
-  recipe.title.toLowerCase().includes(query)
+  foldForSearch(recipe.title).includes(query)
 
 /**
  * Local (non-URL) browse state for the meal-plan picker, built on the same
  * taxonomy filter/sort helpers the Recipes page uses.
  */
 export const usePickerBrowse = (recipes: RecipeOut[]) => {
+  const { i18n } = useTranslation()
   const { activeHouseholdId } = useHousehold()
   const [query, setQuery] = useState('')
   const [filters, setFilters] = useState<BrowseFilterState>(EMPTY_FILTERS)
@@ -70,14 +73,22 @@ export const usePickerBrowse = (recipes: RecipeOut[]) => {
   // Filtering and sorting the whole library runs at low priority so typing stays responsive.
   const deferredQuery = useDeferredValue(query)
   const visibleRecipes = useMemo(() => {
-    const needle = deferredQuery.trim().toLowerCase()
+    const needle = foldForSearch(deferredQuery.trim())
     const filtered = filterRecipes(recipes, filters)
     const searched = needle
       ? filtered.filter((recipe) => matchesQuery(recipe, needle))
       : filtered
 
-    return sortRecipes(searched, sort, direction, cookCounts)
-  }, [recipes, filters, deferredQuery, sort, direction, cookCounts])
+    return sortRecipes(searched, sort, direction, cookCounts, i18n.language)
+  }, [
+    recipes,
+    filters,
+    deferredQuery,
+    sort,
+    direction,
+    cookCounts,
+    i18n.language,
+  ])
 
   const activeFilterCount = countActiveFilters(filters)
 

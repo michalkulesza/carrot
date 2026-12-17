@@ -101,7 +101,7 @@ const fireTimerStart = (t: TimerEntry) => {
     `⏱ ${t.recipeTitle}`,
     i18n.t('timers.doneBody', {
       step: t.stepIndex + 1,
-      duration: formatDurationLabel(t.totalSeconds),
+      duration: formatDurationLabel(t.totalSeconds, i18n.language),
     }),
     `timer-${t.id}`,
     { silent: true }

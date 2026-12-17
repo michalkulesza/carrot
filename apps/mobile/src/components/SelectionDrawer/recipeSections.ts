@@ -1,6 +1,7 @@
 import { useDeferredValue, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { RecipeOut } from '@carrot/shared/types'
+import { foldForSearch } from '@carrot/shared/utils/searchFold'
 import type { DrawerSection } from './types'
 
 const RECENT_LIMIT = 5
@@ -43,8 +44,8 @@ export const useRecipeSections = (
   const groups = useMemo(() => groupRecipes(recipes, excludeId), [recipes, excludeId])
 
   return useMemo(() => {
-    const q = deferredQuery.trim().toLowerCase()
-    const matches = (recipe: RecipeOut) => !q || recipe.title.toLowerCase().includes(q)
+    const q = foldForSearch(deferredQuery.trim())
+    const matches = (recipe: RecipeOut) => !q || foldForSearch(recipe.title).includes(q)
 
     return groups
       .map(([key, data]) => ({ key, title: t(GROUP_TITLE_KEYS[key]), data: q ? data.filter(matches) : data }))

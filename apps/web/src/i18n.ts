@@ -84,6 +84,10 @@ i18n
       order: ['localStorage', 'navigator'],
       caches: ['localStorage'],
       lookupLocalStorage: 'pk-language',
+      // "pt-BR" / "en-US" collapse to the supported base locale so i18n.language is always one of
+      // SUPPORTED_LOCALES (unsupported browser languages show the English fallback).
+      convertDetectedLanguage: (code: string) =>
+        resolveSupportedLocale(code) ?? 'en',
     },
   })
 

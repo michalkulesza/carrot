@@ -1,3 +1,4 @@
+import { errorMessage } from '@carrot/shared/api/errorMessage'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { RecipeOut } from '@carrot/shared/types'
@@ -45,7 +46,7 @@ const ShareRecipeDialogSurface = ({
   onCopyShare,
   onStopShare,
 }: SurfaceProps) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const handleOpenChange = useCallback(
     (isOpen: boolean) => {
       if (!isOpen) onClose()
@@ -81,7 +82,9 @@ const ShareRecipeDialogSurface = ({
             {shareExpiry && (
               <p className="text-xs text-ink-secondary">
                 {t('publicShare.expires', {
-                  date: new Date(shareExpiry).toLocaleDateString(),
+                  date: new Intl.DateTimeFormat(i18n.language).format(
+                    new Date(shareExpiry)
+                  ),
                 })}
               </p>
             )}
@@ -161,9 +164,7 @@ const ShareRecipeDialog = ({
     } catch (error) {
       // Dismissing the native share sheet is not an error.
       if (error instanceof DOMException && error.name === 'AbortError') return
-      setShareError(
-        error instanceof Error ? error.message : t('publicShare.createError')
-      )
+      setShareError(errorMessage(error, t, 'publicShare.createError'))
     } finally {
       setSharing(false)
     }

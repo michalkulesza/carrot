@@ -1,3 +1,4 @@
+import { errorMessage } from '@carrot/shared/api/errorMessage'
 import { useCallback, useRef, useState } from 'react'
 import { Alert, Linking } from 'react-native'
 import { useTranslation } from 'react-i18next'
@@ -135,7 +136,7 @@ export const useAddRecipeActions = () => {
 
           return true
         } catch (err) {
-          Alert.alert(t('common.whoops'), err instanceof Error ? err.message : t('addRecipe.failedToAdd'))
+          Alert.alert(t('common.whoops'), errorMessage(err, t, 'addRecipe.failedToAdd'))
 
           return false
         } finally {

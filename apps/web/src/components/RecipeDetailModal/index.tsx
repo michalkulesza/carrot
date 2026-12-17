@@ -1,3 +1,4 @@
+import { errorMessage } from '@carrot/shared/api/errorMessage'
 import { MAX_SERVINGS, MIN_SERVINGS } from '@carrot/shared/utils/servings'
 import {
   useCallback,
@@ -331,8 +332,7 @@ const RecipeDetailModal = ({
       const conflict = getConflictInfo(err)
       if (conflict?.code === 'recipe_locked') handleLocked(conflict)
       else if (conflict?.code === 'recipe_changed') handleRecipeChanged()
-      else
-        setError(err instanceof Error ? err.message : t('recipes.failedToSave'))
+      else setError(errorMessage(err, t, 'recipes.failedToSave'))
     } finally {
       setBusy(false)
     }

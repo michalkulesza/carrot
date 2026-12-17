@@ -3,6 +3,7 @@ import { formatConvertedAmount, formatOriginalAmount, getConversionNoteKey } fro
 
 export interface ConvertedAmountInfo {
   showingOriginal: boolean
+  locale?: string
   amount: string
   originalAmount: string
   convertedAmount: string
@@ -19,6 +20,7 @@ interface BuildConvertedAmountInfoParams {
   servingScale: number
   unitSetting: string
   showingOriginal: boolean
+  locale?: string
 }
 
 export const buildConvertedAmountInfo = ({
@@ -28,12 +30,13 @@ export const buildConvertedAmountInfo = ({
   servingScale,
   unitSetting,
   showingOriginal,
+  locale,
 }: BuildConvertedAmountInfoParams): ConvertedAmountInfo => {
   // An amount the recipe itself stated is always metric, whichever unit system the reader uses.
   const toUs = unitSetting === 'imperial' && conversion.source !== 'recipe'
   const conversionMode = toUs ? 'imperial' : 'metric'
-  const originalFormatted = formatOriginalAmount(conversion, servingScale)
-  const convertedFormatted = formatConvertedAmount(conversion, servingScale)
+  const originalFormatted = formatOriginalAmount(conversion, servingScale, locale)
+  const convertedFormatted = formatConvertedAmount(conversion, servingScale, locale)
 
   const fromTitleKey = toUs ? 'conversion.titleFromMetric' : 'conversion.titleFromUs'
 

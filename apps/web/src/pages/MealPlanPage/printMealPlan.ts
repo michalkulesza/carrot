@@ -1,4 +1,5 @@
 import type { MealPlanEntry } from '@carrot/shared/types'
+import { resolveSupportedLocale } from '@carrot/shared/supportedLocales'
 import i18n from '../../i18n'
 import { DAYS_PER_WEEK, VISIBLE_WEEKS, addDays, weekDays } from './weekUtils'
 
@@ -42,7 +43,7 @@ export const printMealPlan = (entries: MealPlanEntry[], start: string) => {
     .join('')
 
   const html = `<!DOCTYPE html>
-<html>
+<html lang="${resolveSupportedLocale(i18n.language) ?? 'en'}">
 <head>
 <meta charset="utf-8">
 <title>${escapeHtml(i18n.t('mealPlan.title'))} – ${start}</title>

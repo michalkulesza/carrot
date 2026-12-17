@@ -37,7 +37,7 @@ const FOREGROUNDS: Record<ChipState, string> = {
 }
 
 const TimerChip = ({ timerId, recipeId, recipeTitle, componentIndex, stepIndex, stepText, seconds }: TimerChipProps) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { timers, startTimer, pauseTimer, resumeTimer } = useTimers()
   const { animatedStyle, onPressIn, onPressOut } = usePressDim()
   const timer = timers.get(timerId)
@@ -77,7 +77,7 @@ const TimerChip = ({ timerId, recipeId, recipeTitle, componentIndex, stepIndex, 
   )
   const textStyle = useMemo(() => [styles.timerChipText, { color: FOREGROUNDS[state] }], [state])
 
-  const label = state === 'idle' ? formatDurationLabel(seconds) : state === 'done' ? t('timers.doneShort') : formatCountdown(remaining)
+  const label = state === 'idle' ? formatDurationLabel(seconds, i18n.language) : state === 'done' ? t('timers.doneShort') : formatCountdown(remaining)
   const accessibilityLabel =
     state === 'done' ? t('common.doneCheck') : state === 'running' ? t('common.pause') : state === 'paused' ? t('common.resume') : t('timers.startTimer')
 
@@ -100,13 +100,17 @@ const TimerChip = ({ timerId, recipeId, recipeTitle, componentIndex, stepIndex, 
 }
 
 // Non-interactive, dimmed preview of the chip, shown under steps while editing.
-export const GhostTimerChip = memo(({ seconds }: { seconds: number }) => (
-  <View style={styles.editStepGhostTimer} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
-    <View style={[styles.timerChip, { backgroundColor: BACKGROUNDS.idle }]}>
-      <SymbolView name="timer" size={ICON_SIZE} weight="semibold" tintColor={FOREGROUNDS.idle} />
-      <Text style={[styles.timerChipText, { color: FOREGROUNDS.idle }]}>{formatDurationLabel(seconds)}</Text>
+export const GhostTimerChip = memo(({ seconds }: { seconds: number }) => {
+  const { i18n } = useTranslation()
+
+  return (
+    <View style={styles.editStepGhostTimer} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      <View style={[styles.timerChip, { backgroundColor: BACKGROUNDS.idle }]}>
+        <SymbolView name="timer" size={ICON_SIZE} weight="semibold" tintColor={FOREGROUNDS.idle} />
+        <Text style={[styles.timerChipText, { color: FOREGROUNDS.idle }]}>{formatDurationLabel(seconds, i18n.language)}</Text>
+      </View>
     </View>
-  </View>
-))
+  )
+})
 
 export default memo(TimerChip)

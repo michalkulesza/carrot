@@ -19,10 +19,19 @@ export const createMealPlanApi = (
     return res.json() as Promise<MealPlanEntry[]>;
   };
 
-  /** XLSX of the days `start`..`end` (inclusive, `YYYY-MM-DD`). */
-  const exportMealPlanXlsx = async (start: string, end: string): Promise<Blob> => {
+  /**
+   * XLSX of the days `start`..`end` (inclusive, `YYYY-MM-DD`). `lang` localizes the day names;
+   * `weekStart` (0 = Sunday … 6 = Saturday) is the first column.
+   */
+  const exportMealPlanXlsx = async (
+    start: string,
+    end: string,
+    lang = "en",
+    weekStart = 1,
+  ): Promise<Blob> => {
+    const query = new URLSearchParams({ start, end, lang, week_start: String(weekStart) });
     const res = await apiFetch(
-      `/api/export/meal-plan.xlsx?start=${encodeURIComponent(start)}&end=${encodeURIComponent(end)}`,
+      `/api/export/meal-plan.xlsx?${query.toString()}`,
       { timeoutMs: EXPORT_TIMEOUT_MS },
     );
     await throwOnError(res, "Failed to export meal plan");

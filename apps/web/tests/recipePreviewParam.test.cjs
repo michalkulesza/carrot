@@ -45,6 +45,8 @@ test('siteFromUrl returns the bare host or null', () => {
 })
 
 test('formatGrams rounds and handles missing values', () => {
-  assert.equal(formatGrams(31.6), '32 g')
-  assert.equal(formatGrams(null), null)
+  const t = (_key, { value }) => `${value} g`
+  assert.equal(formatGrams(31.6, t, 'en'), '32 g')
+  assert.equal(formatGrams(1234.4, t, 'de'), '1.234 g')
+  assert.equal(formatGrams(null, t, 'en'), null)
 })

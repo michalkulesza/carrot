@@ -72,7 +72,7 @@ const sameEntry = (a: FilterEntry, b: FilterEntry) =>
   a.group === b.group && a.value === b.value
 
 export const useRecipeBrowseState = (recipes: RecipeOut[]) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const { activeHouseholdId } = useHousehold()
   const location = useLocation()
   const navigate = useNavigate()
@@ -284,9 +284,10 @@ export const useRecipeBrowseState = (recipes: RecipeOut[]) => {
         filterRecipes(recipes, deferredFilters),
         sort,
         direction,
-        cookCounts
+        cookCounts,
+        i18n.language
       ),
-    [recipes, deferredFilters, sort, direction, cookCounts]
+    [recipes, deferredFilters, sort, direction, cookCounts, i18n.language]
   )
 
   const lastEntry = useMemo((): FilterEntry | null => {

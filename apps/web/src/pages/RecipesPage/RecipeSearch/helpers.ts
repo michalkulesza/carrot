@@ -1,6 +1,7 @@
 import type { MouseEvent } from 'react'
 import type { RecipeOut } from '@carrot/shared/types'
 import { taxonomyLabel } from '@carrot/shared/taxonomy'
+import { foldForSearch } from '@carrot/shared/utils/searchFold'
 
 export const SECTION_HEADER_CLASS =
   'flex items-center gap-2 px-2.5 pt-1.5 pb-1 text-label font-extrabold tracking-caps uppercase text-ink-tertiary'
@@ -85,7 +86,7 @@ const findMatchedIngredient = (
 ): string | undefined => {
   for (const component of recipe.components) {
     const match = component.ingredients.find((ing) =>
-      ing.toLowerCase().includes(query)
+      foldForSearch(ing).includes(query)
     )
     if (match) return match
   }
@@ -101,7 +102,7 @@ export const buildSearchResults = (
   if (!query) return { matches: [], aiMatches: [] }
 
   const titleMatches = recipes.filter((r) =>
-    r.title.toLowerCase().includes(query)
+    foldForSearch(r.title).includes(query)
   )
   const titleMatchIds = new Set(titleMatches.map((r) => r.id))
   const ingredientMatches = recipes.flatMap((recipe) => {

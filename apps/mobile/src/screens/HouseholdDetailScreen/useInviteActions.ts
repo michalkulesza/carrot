@@ -1,3 +1,4 @@
+import { errorMessage } from '@carrot/shared/api/errorMessage'
 import { useCallback, useRef, useState } from 'react'
 import { Alert, Share } from 'react-native'
 import * as Clipboard from 'expo-clipboard'
@@ -45,7 +46,7 @@ export const useInviteActions = (household: HouseholdOut, isAdmin: boolean) => {
       await rotateCode.mutateAsync(household.id)
       successHaptic()
     } catch (e) {
-      Alert.alert(t('common.somethingWentWrong'), e instanceof Error ? e.message : t('settings.failedToSave'))
+      Alert.alert(t('common.somethingWentWrong'), errorMessage(e, t, 'settings.failedToSave'))
     } finally {
       rotatingRef.current = false
       setRotating(false)
@@ -99,11 +100,7 @@ export const useInviteActions = (household: HouseholdOut, isAdmin: boolean) => {
       } catch (e) {
         const rateLimit = getRateLimitMessage(e)
         setEmailMessage({
-          text: rateLimit
-            ? t(rateLimit.key, rateLimit.params)
-            : e instanceof Error
-              ? e.message
-              : t('settings.invitationFailed'),
+          text: errorMessage(e, t, 'settings.invitationFailed'),
           success: false,
         })
         return false

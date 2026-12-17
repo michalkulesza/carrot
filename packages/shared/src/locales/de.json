@@ -179,12 +179,14 @@
     "screenAlwaysOnDisable": "Bildschirm immer an: tippen zum Deaktivieren",
     "keepScreenOnWhileReading": "Bildschirm beim Lesen anlassen",
     "substituteApplied": "Ersatz angewendet",
-    "contains": "Enthält",
-    "originally": "Ursprünglich",
-    "replacedWith": "ersetzt durch",
-    "dueTo": "wegen",
+    "containsNames": "Enthält {{allergens}}",
+    "allergenContains": "Enthält <strong>{{allergens}}</strong>.",
+    "allergenSuggestion": "Enthält <strong>{{allergens}}</strong>. Vorgeschlagener Ersatz: <strong>{{substitute}}</strong>.",
+    "allergenReplaced": "Ursprünglich <strong>{{original}}</strong>, ersetzt durch <strong>{{substitute}}</strong> wegen {{allergens}}.",
+    "selectAllCount": "Alle {{count}} auswählen",
+    "kcalValue": "{{value}} kcal",
+    "gramsValue": "{{value}} g",
     "restoreOriginal": "Original wiederherstellen",
-    "suggestedSubstitute": "Vorgeschlagener Ersatz:",
     "replace": "Ersetzen",
     "keepOriginal": "Original behalten",
     "dragToReorder": "Ziehen zum Sortieren",
@@ -340,7 +342,10 @@
     "empty": {
       "title": "Deine Rezeptbox ist leer",
       "pasteLink": "Link einfügen",
-      "writeRecipe": "Rezept schreiben"
+      "writeRecipe": "Rezept schreiben",
+      "sourceWeb": "Web",
+      "sourcePhoto": "Foto",
+      "sourceText": "Text"
     },
     "noMatch": {
       "title_one": "Kein Rezept passt zu diesem Filter",
@@ -1333,6 +1338,20 @@
     "sprig_one": "Zweig",
     "sprig_other": "Zweige",
     "handful": "Handvoll",
+    "handful_one": "Handvoll",
+    "handful_other": "Handvoll",
+    "cup_one": "Tasse",
+    "cup_other": "Tassen",
+    "clove_one": "Zehe",
+    "clove_other": "Zehen",
+    "slice_one": "Scheibe",
+    "slice_other": "Scheiben",
+    "can_one": "Dose",
+    "can_other": "Dosen",
+    "bunch_one": "Bund",
+    "bunch_other": "Bund",
+    "pinch_one": "Prise",
+    "pinch_other": "Prisen",
     "qtyLabel": "Menge",
     "unitLabel": "Einheit",
     "none": "Keine"
@@ -1932,6 +1951,21 @@
     "dishMenu": {
       "moreFor": "Weitere Optionen für {{title}}"
     }
+  },
+  "errors": {
+    "emailTaken": "Ein Konto mit dieser E-Mail-Adresse existiert bereits.",
+    "csvInvalid": "Diese Datei ist keine gültige Rezept-CSV.",
+    "csvInvalidRow": "Zeile {{row}}: „{{column}}“ muss eine ganze Zahl sein.",
+    "csvTooManyRows": "Diese Datei hat zu viele Zeilen (max. {{max}}).",
+    "googleDisconnected": "Dein Google-Konto wurde getrennt. Melde dich erneut an.",
+    "aiConsentRequired": "Aktiviere die KI-Funktionen in den Einstellungen, um das zu nutzen.",
+    "notAuthenticated": "Bitte melde dich erneut an.",
+    "recipeNotFound": "Dieses Rezept wurde nicht gefunden.",
+    "recipeUnavailable": "Dieses Rezept ist nicht verfügbar.",
+    "householdNotFound": "Dieser Haushalt wurde nicht gefunden.",
+    "invitationNotFound": "Diese Einladung wurde nicht gefunden.",
+    "itemNotFound": "Dieser Eintrag wurde nicht gefunden.",
+    "notAMember": "Du bist kein Mitglied dieses Haushalts."
   },
   "notFound": {
     "title": "Seite nicht gefunden",

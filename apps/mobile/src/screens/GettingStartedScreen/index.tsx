@@ -1,3 +1,4 @@
+import { errorMessage } from '@carrot/shared/api/errorMessage'
 import { useCallback, useState } from 'react'
 import { ActivityIndicator, Alert, Image, Pressable, ScrollView, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
@@ -43,7 +44,7 @@ const GettingStartedScreen = () => {
         refetchInvitations()
         refetchHouseholds()
       } catch (e) {
-        Alert.alert(t('common.somethingWentWrong'), e instanceof Error ? e.message : t('invitations.acceptFailed'))
+        Alert.alert(t('common.somethingWentWrong'), errorMessage(e, t, 'invitations.acceptFailed'))
       } finally {
         setBusyInvitationId(null)
       }
@@ -64,7 +65,7 @@ const GettingStartedScreen = () => {
         await refreshUser()
         refetchHouseholds()
       } catch (e) {
-        Alert.alert(t('common.somethingWentWrong'), e instanceof Error ? e.message : 'Error')
+        Alert.alert(t('common.somethingWentWrong'), errorMessage(e, t, 'common.somethingWentWrong'))
       } finally {
         setCreatingHousehold(false)
       }
@@ -91,7 +92,7 @@ const GettingStartedScreen = () => {
         await refreshUser()
         refetchHouseholds()
       } catch (e) {
-        Alert.alert(t('common.somethingWentWrong'), e instanceof Error ? e.message : t('households.joinFailed'))
+        Alert.alert(t('common.somethingWentWrong'), errorMessage(e, t, 'households.joinFailed'))
       }
     },
     [joinByCode, refetchHouseholds, refreshUser, t],

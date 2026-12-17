@@ -46,6 +46,17 @@ interface ApiFetchInit extends RequestInit {
 
 const CLIENT_ID_HEADER = "X-Carrot-Client-Id";
 
+/** Scalar fields of a structured error detail that fill translation placeholders (`{{row}}`, `{{max}}`). */
+const errorParams = (detail: object): Record<string, string | number> | null => {
+  const params: Record<string, string | number> = {};
+  for (const key of ["row", "column", "max"]) {
+    const value = (detail as Record<string, unknown>)[key];
+    if (typeof value === "string" || typeof value === "number") params[key] = value;
+  }
+
+  return Object.keys(params).length > 0 ? params : null;
+};
+
 export const createApiCore = (config: ApiClientConfig) => {
   const clientId = createRandomId();
 
@@ -160,7 +171,8 @@ export const createApiCore = (config: ApiClientConfig) => {
       if (res.status === 429) throw rateLimitErrorFromResponse(res);
       const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
       const detail = err.detail;
-      if (typeof detail === "string") throw new ApiError(detail, res.status);
+      // A string detail is the stable machine code (fastapi-users) or an English message; keep it as `code` too.
+      if (typeof detail === "string") throw new ApiError(detail, res.status, detail);
 
       const structured =
         detail && typeof detail === "object"
@@ -176,6 +188,7 @@ export const createApiCore = (config: ApiClientConfig) => {
         typeof structured.code === "string" ? structured.code : null,
         typeof structured.editor === "string" ? structured.editor : null,
         structured.same_user === true,
+        errorParams(structured),
       );
     }
   };

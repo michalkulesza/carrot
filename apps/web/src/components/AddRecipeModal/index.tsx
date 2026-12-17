@@ -1,3 +1,4 @@
+import { errorMessage } from '@carrot/shared/api/errorMessage'
 import { createUuid } from '@carrot/shared/utils/randomId'
 import { useEffect, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
@@ -143,7 +144,7 @@ const AddRecipeModal = ({
       onSaved?.()
       onClose()
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('addRecipe.failedToAdd'))
+      setError(errorMessage(err, t, 'addRecipe.failedToAdd'))
       linkingRef.current = false
       setLinking(false)
     }
@@ -181,10 +182,7 @@ const AddRecipeModal = ({
       if (isAiConsentRequiredError(err)) setError(t('aiConsent.required'))
       else if (rateLimit) setError(t(rateLimit.key, rateLimit.params))
       else if (isTimeoutError(err)) setError(t('common.requestTimedOut'))
-      else
-        setError(
-          err instanceof Error ? err.message : t('importJobs.enqueueFailed')
-        )
+      else setError(errorMessage(err, t, 'importJobs.enqueueFailed'))
       submittingRef.current = false
       setLoading(false)
     }
@@ -261,7 +259,7 @@ const AddRecipeModal = ({
       onSaved?.()
       openRecipe(recipe.id, { editing: true })
     } catch (err) {
-      setError(err instanceof Error ? err.message : t('addRecipe.failedToSave'))
+      setError(errorMessage(err, t, 'addRecipe.failedToSave'))
       creatingRef.current = false
       setCreating(false)
     }

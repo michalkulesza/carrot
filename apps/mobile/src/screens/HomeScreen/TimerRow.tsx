@@ -19,12 +19,12 @@ interface TimerRowProps {
 }
 
 const TimerRow = ({ timer, remaining, done, onPause, onResume, onDismiss }: TimerRowProps) => {
-  const { t } = useTranslation()
+  const { t, i18n } = useTranslation()
   const router = useRouter()
   const guardTap = useTapGuard()
   const state = getTimerState(timer, done)
   const paused = state === 'paused'
-  const label = getTimerLabel(timer)
+  const label = getTimerLabel(timer, i18n.language)
   const countdown = done ? t('home.timers.done') : formatCountdown(remaining)
   const tone = getTimerTone(state)
 

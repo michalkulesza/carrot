@@ -1,3 +1,4 @@
+import { resolveSupportedLocale } from '@carrot/shared/supportedLocales'
 import i18n from '../../i18n'
 import type { Aisle } from './shoppingTypes'
 
@@ -20,7 +21,7 @@ export const printShoppingList = (allAisles: Aisle[]) => {
   const aisles = allAisles.filter((aisle) => aisle.items.length > 0)
   const title = escapeHtml(i18n.t('shoppingList.title'))
   const html = `<!DOCTYPE html>
-<html>
+<html lang="${resolveSupportedLocale(i18n.language) ?? 'en'}">
 <head>
 <meta charset="utf-8">
 <title>${title}</title>

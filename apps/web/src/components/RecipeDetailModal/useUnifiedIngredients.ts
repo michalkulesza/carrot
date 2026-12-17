@@ -2,7 +2,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SaveComponent } from '@carrot/shared/types'
 import { resolveUnitMode } from '@carrot/shared/utils/unitConversions'
-import { getIngredientQuantityCount } from '@carrot/shared/utils/ingredientUtils'
+import { translateUnit } from '@carrot/shared/utils/translateUnit'
 import {
   displayIngredientWithLocalizedUnit,
   getScaledIngredientValues,
@@ -45,18 +45,11 @@ export const useUnifiedIngredients = (
       ),
     [components, servingScale, mode]
   )
-  const translateUnit = (unit: string, qty: string) =>
-    t(`units.${unit}`, {
-      count:
-        ['cl', 'piece', 'sprig', 'leaf', 'sheet'].includes(unit) && qty
-          ? getIngredientQuantityCount(qty)
-          : 1,
-      defaultValue: unit,
-    })
+  const unitLabel = (unit: string, qty: string) => translateUnit(t, unit, qty)
   const format = (ingredient: string) =>
-    displayIngredientWithLocalizedUnit(ingredient, translateUnit)
+    displayIngredientWithLocalizedUnit(ingredient, unitLabel)
   const formatParts = (ingredient: string): IngredientParts =>
-    formatIngredientParts(ingredient, translateUnit)
+    formatIngredientParts(ingredient, unitLabel)
 
   return { items, format, formatParts }
 }

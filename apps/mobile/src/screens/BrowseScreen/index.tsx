@@ -1,3 +1,4 @@
+import { errorMessage } from '@carrot/shared/api/errorMessage'
 import { startTransition, useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, type FlatList, useWindowDimensions, View } from 'react-native'
 import Animated from 'react-native-reanimated'
@@ -419,7 +420,7 @@ const BrowseScreen = () => {
     return (
       <View style={styles.center}>
         <AppText tone="error" style={styles.errorText}>
-          {error.message}
+          {errorMessage(error, t, 'common.somethingWentWrong')}
         </AppText>
       </View>
     )

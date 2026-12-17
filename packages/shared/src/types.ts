@@ -519,7 +519,8 @@ export interface UserPreferences {
   week_start_day: number; // 0=Sun 1=Mon 6=Sat
   auto_substitute: boolean;
   personal_allergens: string[] | null;
-  language: string;
+  /** null until the user (or first-login seeding) picks one. */
+  language: string | null;
   unit_system: UnitSystem;
   recipe_serving_overrides: Record<string, number>;
   dish_type_tile_overrides: Record<string, string>;

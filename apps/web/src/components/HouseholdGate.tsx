@@ -1,3 +1,4 @@
+import { errorMessage } from '@carrot/shared/api/errorMessage'
 import {
   useCallback,
   useRef,
@@ -212,10 +213,9 @@ const HouseholdGate = ({ children }: { children: ReactNode }) => {
         refetchHouseholds()
         toast.success(t('invitations.joinedHousehold'), { timeout: 3000 })
       } catch (e) {
-        toast.danger(
-          e instanceof Error ? e.message : t('invitations.acceptFailed'),
-          { timeout: 3000 }
-        )
+        toast.danger(errorMessage(e, t, 'invitations.acceptFailed'), {
+          timeout: 3000,
+        })
       } finally {
         setBusyInvitationId(null)
       }
@@ -236,9 +236,7 @@ const HouseholdGate = ({ children }: { children: ReactNode }) => {
         await refreshUser()
         setCode('')
       } catch (err) {
-        setJoinError(
-          err instanceof Error ? err.message : t('households.joinFailed')
-        )
+        setJoinError(errorMessage(err, t, 'households.joinFailed'))
       } finally {
         setJoining(false)
       }
