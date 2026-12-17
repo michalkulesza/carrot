@@ -12,6 +12,9 @@ const UNDO_TOAST_MS = 6000
  */
 export const useShoppingUndo = ({ addItems, toggle }: ShoppingBoard) => {
   const { t } = useTranslation()
+  // Depend on the stable mutate functions, not the whole (per-render) mutation results.
+  const { mutateAsync: addItemsAsync } = addItems
+  const { mutate: toggleItem } = toggle
 
   const restore = useCallback(
     async (items: ShoppingListItem[]) => {
@@ -23,16 +26,16 @@ export const useShoppingUndo = ({ addItems, toggle }: ShoppingBoard) => {
       }))
 
       try {
-        await addItems.mutateAsync(
+        await addItemsAsync(
           restored.map(({ id, text, category }) => ({ id, text, category }))
         )
         for (const item of restored)
-          if (item.completed) toggle.mutate({ id: item.id, completed: false })
+          if (item.completed) toggleItem({ id: item.id, completed: false })
       } catch {
         toast.danger(t('preview.undoFailed'), { timeout: 4000 })
       }
     },
-    [addItems, toggle, t]
+    [addItemsAsync, toggleItem, t]
   )
 
   return useCallback(

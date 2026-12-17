@@ -1,4 +1,5 @@
 import {
+  memo,
   useEffect,
   useRef,
   useState,
@@ -306,4 +307,4 @@ const ShoppingItemRow = ({
   )
 }
 
-export default ShoppingItemRow
+export default memo(ShoppingItemRow)

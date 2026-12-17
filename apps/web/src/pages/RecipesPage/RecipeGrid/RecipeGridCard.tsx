@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from 'react'
+import { memo, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Check, Clock, Star } from 'react-feather'
 import type { RecipeOut } from '@carrot/shared/types'
@@ -29,6 +29,7 @@ interface RecipeGridCardProps {
   onToggleSelected: (id: string) => void
 }
 
+const NO_MENU_ITEMS: ContextMenuEntry[] = []
 const IMAGE_CLASS = 'h-42.5 w-full'
 
 const RecipeGridCard = ({
@@ -43,7 +44,6 @@ const RecipeGridCard = ({
 }: RecipeGridCardProps) => {
   const { t } = useTranslation()
   const { menu, toggleFromButton, openAtCursor, close } = useRowMenu()
-  const menuItems = useMemo(() => getMenuItems(recipe), [getMenuItems, recipe])
 
   const activate = useCallback(() => {
     if (isSelecting) onToggleSelected(recipe.id)
@@ -78,7 +78,12 @@ const RecipeGridCard = ({
     >
       <div className="relative">
         {imageUrl ? (
-          <NetworkImage src={imageUrl} alt="" className={IMAGE_CLASS} />
+          <NetworkImage
+            src={imageUrl}
+            size="card"
+            alt=""
+            className={IMAGE_CLASS}
+          />
         ) : (
           <div
             className={`${IMAGE_CLASS} flex items-center justify-center bg-control text-display text-ink-tertiary`}
@@ -126,7 +131,7 @@ const RecipeGridCard = ({
         <div className={MENU_WRAPPER_CLASS}>
           <RowMenu
             title={recipe.title}
-            items={menuItems}
+            items={menu ? getMenuItems(recipe) : NO_MENU_ITEMS}
             menu={menu}
             onToggle={toggleFromButton}
             onClose={close}
@@ -164,4 +169,4 @@ const RecipeGridCard = ({
   )
 }
 
-export default RecipeGridCard
+export default memo(RecipeGridCard)

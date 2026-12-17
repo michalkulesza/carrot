@@ -29,6 +29,7 @@ export const useReorderItem = ({
   categoryOrder,
   reorder,
 }: ShoppingBoard) => {
+  const { mutate: reorderItems } = reorder
   const { t } = useTranslation()
   const announce = useAnnounce()
 
@@ -50,7 +51,7 @@ export const useReorderItem = ({
       const to = direction === 'up' ? from - 1 : from + 1
       if (from === -1 || to < 0 || to >= ids.length) return
       ;[ids[from], ids[to]] = [ids[to], ids[from]]
-      reorder.mutate({ [destination]: ids })
+      reorderItems({ [destination]: ids })
       announce(
         t('a11y.planning.itemMoved', {
           name: item.text,
@@ -59,6 +60,6 @@ export const useReorderItem = ({
         })
       )
     },
-    [incompleteItems, categoryOrder, reorder, announce, t]
+    [incompleteItems, categoryOrder, reorderItems, announce, t]
   )
 }

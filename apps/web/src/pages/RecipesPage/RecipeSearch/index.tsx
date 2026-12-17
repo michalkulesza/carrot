@@ -34,6 +34,9 @@ interface RecipeSearchProps {
   focusRequest?: number
 }
 
+// Matches rendered before "show all"; keeps big libraries from mounting hundreds of rows per keystroke.
+const MATCH_LIMIT = 20
+
 const RecipeSearch = ({
   search,
   recipeCount,
@@ -48,6 +51,7 @@ const RecipeSearch = ({
   const optionIdPrefix = useId()
   const [open, setOpen] = useState(false)
   const [activeIndex, setActiveIndex] = useState(-1)
+  const [showAll, setShowAll] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
@@ -58,9 +62,13 @@ const RecipeSearch = ({
 
   const { matches, aiMatches, isAiEnabled, isAiLoading, isAiError, retryAi } =
     search
+  const shownMatches = useMemo(
+    () => (showAll ? matches : matches.slice(0, MATCH_LIMIT)),
+    [showAll, matches]
+  )
   const options = useMemo(
-    () => (isAiLoading ? matches : [...matches, ...aiMatches]),
-    [isAiLoading, matches, aiMatches]
+    () => (isAiLoading ? shownMatches : [...shownMatches, ...aiMatches]),
+    [isAiLoading, shownMatches, aiMatches]
   )
 
   const hasQuery = searchQuery.trim().length > 0
@@ -89,6 +97,7 @@ const RecipeSearch = ({
   const handleChange = useCallback(
     (e: ChangeEvent<HTMLInputElement>) => {
       onSearchQueryChange(e.target.value)
+      setShowAll(false)
       setOpen(true)
       setActiveIndex(-1)
     },
@@ -99,6 +108,12 @@ const RecipeSearch = ({
     onSearchQueryChange('')
     setActiveIndex(-1)
   }, [onSearchQueryChange])
+
+  const handleShowAll = useCallback(() => {
+    // The button unmounts; keep focus on the input.
+    inputRef.current?.focus()
+    setShowAll(true)
+  }, [])
 
   const handleFocus = useCallback(() => setOpen(true), [])
   // The panel stays open while focus moves within the widget, e.g. onto "Try again".
@@ -192,7 +207,9 @@ const RecipeSearch = ({
           <SearchPanel
             listboxId={listboxId}
             optionIdPrefix={optionIdPrefix}
-            matches={matches}
+            matches={shownMatches}
+            totalMatches={matches.length}
+            onShowAll={handleShowAll}
             aiMatches={aiMatches}
             isAiEnabled={isAiEnabled}
             isAiLoading={isAiLoading}

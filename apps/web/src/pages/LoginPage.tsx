@@ -3,7 +3,6 @@ import { useNavigate, useSearchParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { getRateLimitMessage } from '@carrot/shared/api/errors'
 import { useAuth } from '../context/AuthContext'
-import AuthLayout from '../components/Auth/AuthLayout'
 import AuthHeading from '../components/Auth/AuthHeading'
 import AuthTextField from '../components/Auth/AuthTextField'
 import PasswordToggle from '../components/Auth/PasswordToggle'
@@ -165,7 +164,7 @@ const LoginPage = () => {
   }, [])
 
   return (
-    <AuthLayout>
+    <>
       <AuthHeading
         title={t('auth.welcomeBack')}
         subtitle={isCodeMode ? t('auth.codeLoginHint') : t('auth.tagline')}
@@ -250,7 +249,7 @@ const LoginPage = () => {
         linkLabel={t('auth.createOne')}
         to="/register"
       />
-    </AuthLayout>
+    </>
   )
 }
 

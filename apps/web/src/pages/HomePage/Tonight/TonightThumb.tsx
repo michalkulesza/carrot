@@ -10,7 +10,13 @@ const SIZE = 'size-22 rounded-popup lg:size-30 lg:rounded-hero'
 
 const TonightThumb = ({ src }: TonightThumbProps) =>
   src ? (
-    <NetworkImage src={proxyUrl(src)} alt="" className={`shrink-0 ${SIZE}`} />
+    <NetworkImage
+      src={proxyUrl(src)}
+      size="thumb"
+      sizes="(min-width: 1024px) 120px, 88px"
+      alt=""
+      className={`shrink-0 ${SIZE}`}
+    />
   ) : (
     <span
       aria-hidden="true"

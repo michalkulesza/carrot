@@ -91,12 +91,15 @@ export interface ResumeInfo {
   expired: TimerEntry[]
 }
 
-interface TimerContextValue {
+interface TimerStateValue {
   timers: Map<string, TimerEntry>
   resumeInfo: ResumeInfo | null
   expiredQueue: TimerEntry[]
   hasRunningTimers: boolean
   wakeLockTimersEnabled: boolean
+}
+
+interface TimerActionsValue {
   setWakeLockTimersEnabled: (v: boolean) => void
   startTimer: (
     params: Omit<TimerEntry, 'remainingAtStart' | 'startedAt' | 'status'>
@@ -109,14 +112,26 @@ interface TimerContextValue {
   dismissExpired: () => void
 }
 
-const TimerContext = createContext<TimerContextValue | null>(null)
+const TimerStateContext = createContext<TimerStateValue | null>(null)
+const TimerActionsContext = createContext<TimerActionsValue | null>(null)
 
-export const useTimers = () => {
-  const ctx = useContext(TimerContext)
-  if (!ctx) throw new Error('useTimers must be used within TimerProvider')
+/** Stable action callbacks only; never re-renders on timer changes. */
+export const useTimerActions = () => {
+  const ctx = useContext(TimerActionsContext)
+  if (!ctx) throw new Error('useTimerActions must be used within TimerProvider')
 
   return ctx
 }
+
+/** Timer state, updated only on status changes (not every second). Use `useNow` for countdowns. */
+export const useTimerState = () => {
+  const ctx = useContext(TimerStateContext)
+  if (!ctx) throw new Error('useTimerState must be used within TimerProvider')
+
+  return ctx
+}
+
+export const useTimers = () => ({ ...useTimerState(), ...useTimerActions() })
 
 export const getRemainingSeconds = (t: TimerEntry): number => {
   if (t.status !== 'running' || t.startedAt === null) return t.remainingAtStart
@@ -213,11 +228,13 @@ const loadFromStorage = (): {
 }
 
 export const TimerProvider = ({ children }: { children: ReactNode }) => {
+  // Parse storage once: loading re-anchors running timers, so a second call would differ.
+  const [initial] = useState(loadFromStorage)
   const [timers, setTimers] = useState<Map<string, TimerEntry>>(
-    () => loadFromStorage().initialTimers
+    initial.initialTimers
   )
   const [resumeInfo, setResumeInfo] = useState<ResumeInfo | null>(
-    () => loadFromStorage().resumeInfo
+    initial.resumeInfo
   )
   const [expiredQueue, setExpiredQueue] = useState<TimerEntry[]>([])
   const [wakeLockTimersEnabled, setWakeLockTimersEnabledState] = useState(
@@ -242,33 +259,44 @@ export const TimerProvider = ({ children }: { children: ReactNode }) => {
     saveToStorage(timers)
   }, [timers])
 
+  // One central expiry timeout (no per-second state updates): fires at the earliest end time
+  // so notifications go out on time even when no timer UI is mounted.
   useEffect(() => {
-    const id = setInterval(() => {
-      setTimers((prev) => {
-        let hasRunning = false
-        let changed = false
-        const next = new Map(prev)
-        for (const [tid, t] of next) {
-          if (t.status !== 'running') continue
-          hasRunning = true
-          if (getRemainingSeconds(t) === 0) {
-            next.set(tid, {
-              ...t,
-              status: 'done',
-              remainingAtStart: 0,
-              startedAt: null,
-            })
-            changed = true
+    let earliestEnd = Infinity
+    for (const t of timers.values()) {
+      if (t.status !== 'running' || t.startedAt === null) continue
+      earliestEnd = Math.min(
+        earliestEnd,
+        t.startedAt + t.remainingAtStart * 1000
+      )
+    }
+    if (earliestEnd === Infinity) return
+
+    const id = setTimeout(
+      () => {
+        setTimers((prev) => {
+          let changed = false
+          const next = new Map(prev)
+          for (const [tid, t] of next) {
+            if (t.status === 'running' && getRemainingSeconds(t) === 0) {
+              next.set(tid, {
+                ...t,
+                status: 'done',
+                remainingAtStart: 0,
+                startedAt: null,
+              })
+              changed = true
+            }
           }
-        }
-        if (hasRunning || changed) return new Map(next)
 
-        return prev
-      })
-    }, 1000)
+          return changed ? next : prev
+        })
+      },
+      Math.max(0, earliestEnd - Date.now())
+    )
 
-    return () => clearInterval(id)
-  }, [])
+    return () => clearTimeout(id)
+  }, [timers])
 
   useEffect(() => {
     for (const [id, t] of timers) {
@@ -441,13 +469,19 @@ export const TimerProvider = ({ children }: { children: ReactNode }) => {
     setExpiredQueue([])
   }, [])
 
-  const contextValue = useMemo<TimerContextValue>(
+  const stateValue = useMemo<TimerStateValue>(
     () => ({
       timers,
       resumeInfo,
       expiredQueue,
       hasRunningTimers,
       wakeLockTimersEnabled,
+    }),
+    [timers, resumeInfo, expiredQueue, hasRunningTimers, wakeLockTimersEnabled]
+  )
+
+  const actionsValue = useMemo<TimerActionsValue>(
+    () => ({
       setWakeLockTimersEnabled,
       startTimer,
       pauseTimer,
@@ -458,11 +492,6 @@ export const TimerProvider = ({ children }: { children: ReactNode }) => {
       dismissExpired,
     }),
     [
-      timers,
-      resumeInfo,
-      expiredQueue,
-      hasRunningTimers,
-      wakeLockTimersEnabled,
       setWakeLockTimersEnabled,
       startTimer,
       pauseTimer,
@@ -475,8 +504,10 @@ export const TimerProvider = ({ children }: { children: ReactNode }) => {
   )
 
   return (
-    <TimerContext.Provider value={contextValue}>
-      {children}
-    </TimerContext.Provider>
+    <TimerActionsContext.Provider value={actionsValue}>
+      <TimerStateContext.Provider value={stateValue}>
+        {children}
+      </TimerStateContext.Provider>
+    </TimerActionsContext.Provider>
   )
 }

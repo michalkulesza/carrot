@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { MealPlanEntry } from '@carrot/shared/types'
 import ContextMenuIcon from '../../components/ContextMenu/ContextMenuIcon'
@@ -166,4 +166,4 @@ const DayRow = ({
   )
 }
 
-export default DayRow
+export default memo(DayRow)

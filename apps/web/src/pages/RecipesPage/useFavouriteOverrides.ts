@@ -1,4 +1,4 @@
-import { useCallback, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import type { RecipeOut } from '@carrot/shared/types'
 import { toggleFavourite } from '../../api/client'
 
@@ -8,6 +8,12 @@ export const useFavouriteOverrides = (
   const [favouriteOverrides, setFavouriteOverrides] = useState<
     Map<string, boolean>
   >(new Map())
+
+  // Read through a ref so the handler keeps one identity and memoized rows don't re-render per toggle.
+  const overridesRef = useRef(favouriteOverrides)
+  useEffect(() => {
+    overridesRef.current = favouriteOverrides
+  }, [favouriteOverrides])
 
   const clearOverride = useCallback((id: string) => {
     setFavouriteOverrides((prev) => {
@@ -20,8 +26,9 @@ export const useFavouriteOverrides = (
 
   const handleToggleFavourite = useCallback(
     async (recipe: RecipeOut) => {
-      const current = favouriteOverrides.has(recipe.id)
-        ? favouriteOverrides.get(recipe.id)!
+      const overrides = overridesRef.current
+      const current = overrides.has(recipe.id)
+        ? overrides.get(recipe.id)!
         : recipe.is_favourite
       setFavouriteOverrides((prev) => new Map(prev).set(recipe.id, !current))
       try {
@@ -33,7 +40,7 @@ export const useFavouriteOverrides = (
         clearOverride(recipe.id)
       }
     },
-    [favouriteOverrides, onRecipeUpdated, clearOverride]
+    [onRecipeUpdated, clearOverride]
   )
 
   return { favouriteOverrides, handleToggleFavourite }

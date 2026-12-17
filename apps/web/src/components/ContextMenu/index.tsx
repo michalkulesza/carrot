@@ -117,7 +117,10 @@ const ContextMenu = ({
     document.addEventListener('pointerdown', handlePointerDown, true)
     document.addEventListener('contextmenu', handlePointerDown, true)
     document.addEventListener('keydown', handleKeyDown, true)
-    window.addEventListener('scroll', handleScroll, true)
+    window.addEventListener('scroll', handleScroll, {
+      capture: true,
+      passive: true,
+    })
     window.addEventListener('resize', handleDismiss)
     window.addEventListener('blur', handleDismiss)
 

@@ -9,7 +9,6 @@ import {
 import { useNavigate } from 'react-router-dom'
 import { Trans, useTranslation } from 'react-i18next'
 import { useAuth } from '../context/AuthContext'
-import AuthLayout from '../components/Auth/AuthLayout'
 import SignupProgress from '../components/Auth/SignupProgress'
 import AuthHeading from '../components/Auth/AuthHeading'
 import AuthTextField from '../components/Auth/AuthTextField'
@@ -75,7 +74,7 @@ const CompleteProfilePage = () => {
   )
 
   return (
-    <AuthLayout>
+    <>
       <SignupProgress step={3} />
 
       <AuthHeading
@@ -139,7 +138,7 @@ const CompleteProfilePage = () => {
         />
         <NewTabNotice id={legalNoticeId} />
       </p>
-    </AuthLayout>
+    </>
   )
 }
 

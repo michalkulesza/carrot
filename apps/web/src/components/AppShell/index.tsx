@@ -89,8 +89,11 @@ const AppShell = () => {
   )
 
   const handleRecipeSaved = useCallback(() => {
-    void qc.invalidateQueries({ queryKey: ['recipes'] })
+    void qc.invalidateQueries({ queryKey: ['recipes'], exact: true })
+    void qc.invalidateQueries({ queryKey: ['recipes', 'detail'] })
     void qc.invalidateQueries({ queryKey: ['recipes', 'stats'] })
+    void qc.invalidateQueries({ queryKey: ['recipes', 'mine'] })
+    void qc.invalidateQueries({ queryKey: ['recipes', 'semantic-search'] })
     void qc.invalidateQueries({ queryKey: ['allergen-recheck-status'] })
   }, [qc])
 

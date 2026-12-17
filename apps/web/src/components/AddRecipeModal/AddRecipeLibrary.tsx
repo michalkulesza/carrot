@@ -112,6 +112,7 @@ const AddRecipeLibrary = ({
                     {r.thumbnail_url && (
                       <NetworkImage
                         src={proxyUrl(r.thumbnail_url)!}
+                        size="thumb"
                         alt=""
                         className="h-8 w-8 shrink-0 rounded"
                       />

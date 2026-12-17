@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { useNow } from '../../hooks/useNow'
 import {
   useTimers,
   getRemainingSeconds,
@@ -32,6 +33,7 @@ const StepTimerChip = ({
   const { t } = useTranslation()
   const { timers, startTimer, pauseTimer, resumeTimer } = useTimers()
   const timer: TimerEntry | undefined = timers.get(timerId)
+  useNow(timer?.status === 'running')
 
   const handleStart = () =>
     startTimer({

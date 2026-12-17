@@ -25,12 +25,15 @@ export const applyFavouriteOverrides = (
   recipes: RecipeOut[],
   favouriteOverrides: Map<string, boolean>
 ): RecipeOut[] =>
-  recipes.map((r) => ({
-    ...r,
-    is_favourite: favouriteOverrides.has(r.id)
-      ? favouriteOverrides.get(r.id)!
-      : r.is_favourite,
-  }))
+  favouriteOverrides.size === 0
+    ? recipes
+    : recipes.map((r) => {
+        const override = favouriteOverrides.get(r.id)
+
+        return override === undefined || override === r.is_favourite
+          ? r
+          : { ...r, is_favourite: override }
+      })
 
 export const filterRecipes = (
   recipes: RecipeOut[],

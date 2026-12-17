@@ -39,6 +39,7 @@ const RecipeRailBar = ({
           {thumbnail && (
             <NetworkImage
               src={thumbnail}
+              size="thumb"
               alt=""
               className="h-full w-full object-cover"
             />

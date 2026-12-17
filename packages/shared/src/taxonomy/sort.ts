@@ -37,6 +37,8 @@ const compareNullable = (a: number | null, b: number | null, direction: SortDire
   return direction === 'asc' ? a - b : b - a
 }
 
+const titleCollator = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true })
+
 const comparePrimary = (
   sort: SortKey,
   direction: SortDirection,
@@ -50,7 +52,7 @@ const comparePrimary = (
     case 'recent':
       return sign * (createdAt(a) - createdAt(b))
     case 'name':
-      return sign * a.title.localeCompare(b.title, undefined, { sensitivity: 'base', numeric: true })
+      return sign * titleCollator.compare(a.title, b.title)
     case 'time':
       return compareNullable(a.total_time_minutes, b.total_time_minutes, direction)
     case 'kcal':

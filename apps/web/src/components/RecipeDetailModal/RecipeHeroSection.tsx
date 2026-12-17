@@ -168,8 +168,10 @@ const RecipeHeroSection = ({
           {part !== 'details' && proxied && (
             <NetworkImage
               src={proxied}
+              size="hero"
               alt=""
               className="w-full h-64 object-cover"
+              eager
             />
           )}
 

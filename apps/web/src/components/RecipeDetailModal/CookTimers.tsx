@@ -8,6 +8,7 @@ import {
   formatDurationLabel,
   useTimers,
 } from '../../context/TimerContext'
+import { useNow } from '../../hooks/useNow'
 import { FOCUS_RING } from '../../utils/focusRing'
 import type { CookStep } from './useCookSteps'
 
@@ -20,6 +21,7 @@ interface CookTimersProps {
 const CookTimers = ({ recipe, step }: CookTimersProps) => {
   const { t } = useTranslation()
   const { timers, startTimer, pauseTimer, resumeTimer } = useTimers()
+  useNow([...timers.values()].some((x) => x.status === 'running'))
   const durations = parseDurationMatches(step.text)
   if (durations.length === 0) return null
 

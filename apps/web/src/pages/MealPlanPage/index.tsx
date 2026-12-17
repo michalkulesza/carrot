@@ -39,6 +39,35 @@ interface MealPlanPageProps {
   preferences: UserPreferences | null
 }
 
+const groupByDate = (entries: MealPlanEntry[]) => {
+  const byDate = new Map<string, MealPlanEntry[]>()
+  for (const entry of entries) {
+    const day = byDate.get(entry.date)
+    if (day) day.push(entry)
+    else byDate.set(entry.date, [entry])
+  }
+
+  return byDate
+}
+
+/** Reuses `previous`'s array for every day whose entries are identical. */
+const shareUnchangedDays = (
+  previous: Map<string, MealPlanEntry[]>,
+  next: Map<string, MealPlanEntry[]>
+) => {
+  for (const [date, day] of next) {
+    const before = previous.get(date)
+    if (
+      before &&
+      before.length === day.length &&
+      before.every((entry, i) => entry === day[i])
+    )
+      next.set(date, before)
+  }
+
+  return next
+}
+
 const INSIGHTS: SidePanelMode = { kind: 'insights' }
 
 /** A request to bring a day into view; a new `id` re-triggers it even for the same date. */
@@ -86,14 +115,15 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
   const [mode, setMode] = useState<SidePanelMode>(INSIGHTS)
   const [focus, setFocus] = useState<DayFocus | null>(null)
 
-  const entriesByDate = useMemo(() => {
-    const byDate = new Map<string, MealPlanEntry[]>()
-    for (const entry of entries) {
-      byDate.set(entry.date, [...(byDate.get(entry.date) ?? []), entry])
-    }
-
-    return byDate
-  }, [entries])
+  // Days whose entries are unchanged keep their array identity so memoized rows skip rendering.
+  const [entriesSource, setEntriesSource] = useState(entries)
+  const [entriesByDate, setEntriesByDate] = useState(() => groupByDate(entries))
+  if (entriesSource !== entries) {
+    setEntriesSource(entries)
+    setEntriesByDate((previous) =>
+      shareUnchangedDays(previous, groupByDate(entries))
+    )
+  }
 
   const weekRecipes = useMemo(() => {
     const end = addDays(start, DAYS_PER_WEEK)
@@ -143,12 +173,20 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
     weekStartDay,
   })
 
+  // Drop handlers read the latest data through a ref so DayRow's props stay stable.
+  const dropDataRef = useRef({ entries, entriesByDate, recipes })
+  useEffect(() => {
+    dropDataRef.current = { entries, entriesByDate, recipes }
+  })
+
   const handleDropEntry = useCallback(
     (entryId: string, date: string) => {
-      const dropped = entries.find((entry) => entry.id === entryId)
+      const dropped = dropDataRef.current.entries.find(
+        (entry) => entry.id === entryId
+      )
       void moveDish(entryId, date, dropped ? entryTitle(dropped) : undefined)
     },
-    [entries, moveDish]
+    [moveDish]
   )
 
   const handleAddRecipe = useCallback(
@@ -194,14 +232,15 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
 
   const handleDropRecipe = useCallback(
     (recipeId: string, date: string) => {
-      const recipe = recipes.find((candidate) => candidate.id === recipeId)
-      const onDay = entriesByDate.get(date) ?? []
+      const data = dropDataRef.current
+      const recipe = data.recipes.find((candidate) => candidate.id === recipeId)
+      const onDay = data.entriesByDate.get(date) ?? []
       if (!recipe || onDay.some((entry) => entry.recipe?.id === recipeId))
         return
 
       void addDish(date, { recipeId, recipe })
     },
-    [recipes, entriesByDate, addDish]
+    [addDish]
   )
 
   const goToWeek = useCallback(

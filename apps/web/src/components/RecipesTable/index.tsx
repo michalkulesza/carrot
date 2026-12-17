@@ -128,17 +128,13 @@ const RecipesTable = ({
               recipe={recipe}
               compact={compact}
               active={recipe.id === activeRecipeId}
-              menuItems={getMenuItems(recipe)}
-              selection={
-                selection && {
-                  active: selecting,
-                  selected: selection.selectedIds.has(recipe.id),
-                  onToggle: () => selection.onToggle(recipe),
-                }
-              }
-              onRowClick={() => onRowClick(recipe)}
-              onPlan={() => onPlan(recipe)}
-              onToggleFavourite={() => onToggleFavourite(recipe)}
+              getMenuItems={getMenuItems}
+              selecting={selecting}
+              selected={selection?.selectedIds.has(recipe.id) ?? false}
+              onToggleSelection={selection?.onToggle}
+              onRowClick={onRowClick}
+              onPlan={onPlan}
+              onToggleFavourite={onToggleFavourite}
             />
           ))}
         </div>

@@ -44,6 +44,8 @@ const PopupRelated = ({
             <NetworkImage
               src={proxyUrl(item.thumbnail_url)}
               alt=""
+              size="thumb"
+              sizes={desktop ? '92px' : '110px'}
               className={`${image} w-full bg-control`}
             />
             <span

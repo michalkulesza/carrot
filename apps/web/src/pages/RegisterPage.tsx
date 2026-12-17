@@ -3,7 +3,6 @@ import { useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { getRateLimitMessage } from '@carrot/shared/api/errors'
 import { useAuth } from '../context/AuthContext'
-import AuthLayout from '../components/Auth/AuthLayout'
 import SignupProgress from '../components/Auth/SignupProgress'
 import AuthHeading from '../components/Auth/AuthHeading'
 import AuthTextField from '../components/Auth/AuthTextField'
@@ -102,7 +101,7 @@ const RegisterPage = () => {
     ) : null
 
   return (
-    <AuthLayout>
+    <>
       <SignupProgress step={1} />
 
       <AuthHeading
@@ -154,7 +153,7 @@ const RegisterPage = () => {
         linkLabel={t('auth.signIn')}
         to="/login"
       />
-    </AuthLayout>
+    </>
   )
 }
 

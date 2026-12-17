@@ -33,7 +33,13 @@ const PreviewHero = ({ recipe, onClose }: PreviewHeroProps) => {
         }}
       >
         {photo ? (
-          <NetworkImage src={photo} alt="" className="h-full w-full" />
+          <NetworkImage
+            src={photo}
+            size="hero"
+            alt=""
+            className="h-full w-full"
+            eager
+          />
         ) : (
           <span className="text-cook text-ink-tertiary" aria-hidden="true">
             🍽

@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { memo, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useDroppable } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
@@ -149,4 +149,4 @@ const WebAisleCard = ({
   )
 }
 
-export default WebAisleCard
+export default memo(WebAisleCard)

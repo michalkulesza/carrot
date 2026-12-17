@@ -9,11 +9,13 @@ import * as Sentry from '@sentry/react'
 
 const sentryEnvironment = import.meta.env.DEV ? 'development' : 'production'
 
+// The feedback widget stays bundled (in the `sentry` chunk): Sentry.lazyLoadIntegration fetches
+// from Sentry's CDN, which the CSP's script-src 'self' forbids.
 const sentryOptions: Sentry.BrowserOptions = {
   environment: sentryEnvironment,
   dsn: import.meta.env.VITE_SENTRY_DSN,
   enabled: !import.meta.env.DEV,
-  tracesSampleRate: 1.0,
+  tracesSampleRate: 0.1,
   integrations: [
     Sentry.reactRouterV7BrowserTracingIntegration({
       useEffect,

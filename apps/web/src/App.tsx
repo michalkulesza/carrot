@@ -1,4 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query'
+import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route } from 'react-router-dom'
 import SentryRoutes from './routing/SentryRoutes'
 import { ToastProvider } from '@heroui/react'
@@ -8,13 +9,8 @@ import { ThemeProvider } from './context/ThemeContext'
 import { CookingModeProvider } from './context/CookingModeContext'
 import ProtectedRoute from './components/ProtectedRoute'
 import AppShell from './components/AppShell'
-import LoginPage from './pages/LoginPage'
-import RegisterPage from './pages/RegisterPage'
-import VerifyPage from './pages/VerifyPage'
-import CompleteProfilePage from './pages/CompleteProfilePage'
 import { webClient } from './api/client'
 import { useAuth } from './context/AuthContext'
-import PublicRecipePage from './pages/PublicRecipePage'
 import PublicSidebar from './components/PublicSidebar'
 import SkipLink from './components/SkipLink'
 import { MAIN_ID } from './utils/mainLandmark'
@@ -22,8 +18,23 @@ import GetAppScreen from './components/GetAppScreen'
 import { TimerProvider } from './context/TimerContext'
 import DocumentTitle from './components/DocumentTitle'
 import LiveAnnouncer from './components/LiveAnnouncer'
+import RouteFallback from './components/RouteFallback'
 
-const queryClient = new QueryClient()
+const AuthLayout = lazy(() => import('./components/Auth/AuthLayout'))
+const LoginPage = lazy(() => import('./pages/LoginPage'))
+const RegisterPage = lazy(() => import('./pages/RegisterPage'))
+const VerifyPage = lazy(() => import('./pages/VerifyPage'))
+const CompleteProfilePage = lazy(() => import('./pages/CompleteProfilePage'))
+const PublicRecipePage = lazy(() => import('./pages/PublicRecipePage'))
+
+const queryClient = new QueryClient({
+  defaultOptions: { queries: { staleTime: 30_000, retry: 1 } },
+})
+
+// These are kept fresh by the server-sent event stream, so refocusing the tab must not refetch.
+for (const queryKey of [['recipes'], ['mealPlan'], ['shopping-list']]) {
+  queryClient.setQueryDefaults(queryKey, { refetchOnWindowFocus: false })
+}
 
 const PublicRecipeRoute = () => {
   const { user, loading } = useAuth()
@@ -45,7 +56,9 @@ const PublicRecipeLayout = () => (
           tabIndex={-1}
           className="min-w-0 flex-1 pb-[env(safe-area-inset-bottom)] outline-none md:my-2 md:mr-2 md:rounded-xl md:bg-background md:shadow-sm"
         >
-          <PublicRecipePage />
+          <Suspense fallback={<RouteFallback className="min-h-[50vh]" />}>
+            <PublicRecipePage />
+          </Suspense>
         </main>
       </div>
     </div>
@@ -63,25 +76,30 @@ const App = () => (
           <GetAppScreen />
           <CookingModeProvider>
             <AuthProvider>
-              <SentryRoutes>
-                <Route path="/login" element={<LoginPage />} />
-                <Route path="/register" element={<RegisterPage />} />
-                <Route path="/verify" element={<VerifyPage />} />
-                <Route
-                  path="/complete-profile"
-                  element={<CompleteProfilePage />}
-                />
-                <Route path="/r/:token" element={<PublicRecipeRoute />} />
-                <Route path="/marketing" element={<PublicRecipeLayout />} />
-                <Route
-                  path="/*"
-                  element={
-                    <ProtectedRoute>
-                      <AppShell />
-                    </ProtectedRoute>
-                  }
-                />
-              </SentryRoutes>
+              <Suspense fallback={<RouteFallback />}>
+                <SentryRoutes>
+                  {/* One shared layout so the orbit animation survives moving between auth pages. */}
+                  <Route element={<AuthLayout />}>
+                    <Route path="/login" element={<LoginPage />} />
+                    <Route path="/register" element={<RegisterPage />} />
+                    <Route path="/verify" element={<VerifyPage />} />
+                    <Route
+                      path="/complete-profile"
+                      element={<CompleteProfilePage />}
+                    />
+                  </Route>
+                  <Route path="/r/:token" element={<PublicRecipeRoute />} />
+                  <Route path="/marketing" element={<PublicRecipeLayout />} />
+                  <Route
+                    path="/*"
+                    element={
+                      <ProtectedRoute>
+                        <AppShell />
+                      </ProtectedRoute>
+                    }
+                  />
+                </SentryRoutes>
+              </Suspense>
             </AuthProvider>
           </CookingModeProvider>
         </ThemeProvider>

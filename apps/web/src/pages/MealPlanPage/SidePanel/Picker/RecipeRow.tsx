@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { memo, useEffect, useRef, useState } from 'react'
 import type { DragEvent } from 'react'
 import { Check, Plus } from 'react-feather'
 import { useTranslation } from 'react-i18next'
@@ -52,6 +52,7 @@ const RecipeRow = ({ recipe, added, onAdd }: RecipeRowProps) => {
       <RecipeThumb
         src={proxyUrl(recipe.thumbnail_url)}
         alt=""
+        size="thumb"
         className="h-10.5 w-10.5 shrink-0 rounded-xl object-cover"
       />
       <div className="min-w-0 flex-1">
@@ -83,4 +84,4 @@ const RecipeRow = ({ recipe, added, onAdd }: RecipeRowProps) => {
   )
 }
 
-export default RecipeRow
+export default memo(RecipeRow)

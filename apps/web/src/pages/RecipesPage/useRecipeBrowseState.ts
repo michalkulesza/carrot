@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import * as Sentry from '@sentry/react'
@@ -58,6 +65,9 @@ export interface LastAddedFilter {
   label: string
 }
 
+// Typing updates the input at once; the URL (and so the list) follows after a pause. Safari throws if replaceState runs ~100 times in 30 s.
+const QUERY_URL_DEBOUNCE_MS = 200
+
 const sameEntry = (a: FilterEntry, b: FilterEntry) =>
   a.group === b.group && a.value === b.value
 
@@ -94,8 +104,27 @@ export const useRecipeBrowseState = (recipes: RecipeOut[]) => {
     })
   }, [cookCountsError])
 
+  const [queryInput, setQueryInput] = useState(filters.q)
+  // The typed query not yet written to the URL; any other URL update carries it along.
+  const pendingQuery = useRef<string | null>(null)
+  const queryTimer = useRef<ReturnType<typeof setTimeout>>(undefined)
+  const flushQuery = useRef<() => void>(() => {})
+
+  // Back/forward or an external change of `q` re-syncs the input, unless the user is mid-typing.
+  useEffect(() => {
+    if (pendingQuery.current === null) setQueryInput(filters.q)
+  }, [filters.q])
+
+  useEffect(() => () => clearTimeout(queryTimer.current), [])
+
   const go = useCallback(
-    (nextFilters: RecipeFilters, nextSort: SortKey, nextDir: SortDirection) => {
+    (baseFilters: RecipeFilters, nextSort: SortKey, nextDir: SortDirection) => {
+      let nextFilters = baseFilters
+      if (pendingQuery.current !== null) {
+        nextFilters = { ...baseFilters, q: pendingQuery.current }
+        pendingQuery.current = null
+        clearTimeout(queryTimer.current)
+      }
       const params = new URLSearchParams(location.search)
       applySort(params, nextSort, nextDir)
       const search = params.toString()
@@ -122,10 +151,21 @@ export const useRecipeBrowseState = (recipes: RecipeOut[]) => {
 
   const activeFilterCount = countActiveFilters(filters)
 
-  const setQuery = useCallback(
-    (q: string) => updateFilters({ ...filters, q }),
-    [filters, updateFilters]
-  )
+  useEffect(() => {
+    flushQuery.current = () => go(filters, sort, direction)
+  }, [direction, filters, go, sort])
+
+  const setQuery = useCallback((q: string) => {
+    setQueryInput(q)
+    pendingQuery.current = q
+    clearTimeout(queryTimer.current)
+    if (q === '') flushQuery.current()
+    else
+      queryTimer.current = setTimeout(
+        () => flushQuery.current(),
+        QUERY_URL_DEBOUNCE_MS
+      )
+  }, [])
 
   const toggleFavourite = useCallback(() => {
     const next = { ...filters, favourite: !filters.favourite }
@@ -236,10 +276,17 @@ export const useRecipeBrowseState = (recipes: RecipeOut[]) => {
     [view]
   )
 
+  // The list re-filters at low priority so typing and chip clicks stay responsive on big libraries.
+  const deferredFilters = useDeferredValue(filters)
   const visibleRecipes = useMemo(
     () =>
-      sortRecipes(filterRecipes(recipes, filters), sort, direction, cookCounts),
-    [recipes, filters, sort, direction, cookCounts]
+      sortRecipes(
+        filterRecipes(recipes, deferredFilters),
+        sort,
+        direction,
+        cookCounts
+      ),
+    [recipes, deferredFilters, sort, direction, cookCounts]
   )
 
   const lastEntry = useMemo((): FilterEntry | null => {
@@ -292,6 +339,7 @@ export const useRecipeBrowseState = (recipes: RecipeOut[]) => {
       activeFilterCount + (isDefaultSort(sort, direction) ? 0 : 1),
     lastAddedFilter,
     resultCountAfterRemoveLast,
+    query: queryInput,
     setQuery,
     toggleFilter,
     toggleFavourite,

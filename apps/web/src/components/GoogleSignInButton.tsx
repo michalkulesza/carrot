@@ -5,6 +5,8 @@ const GOOGLE_CLIENT_ID =
   (import.meta as unknown as { env: Record<string, string> }).env
     .VITE_GOOGLE_CLIENT_ID ?? ''
 
+const GOOGLE_SCRIPT_SRC = 'https://accounts.google.com/gsi/client'
+
 interface GoogleCredentialResponse {
   credential: string
 }
@@ -50,10 +52,27 @@ const GoogleSignInButton = ({
     onErrorRef.current = onError
   })
 
+  // The Identity script loads only when a sign-in button mounts, not on every page.
   useEffect(() => {
     if (!GOOGLE_CLIENT_ID) return
+    if (window.google?.accounts?.id) {
+      setReady(true)
+
+      return
+    }
+
     let cancelled = false
     let attempts = 0
+    let pollTimer: ReturnType<typeof setTimeout> | undefined
+
+    if (!document.querySelector(`script[src="${GOOGLE_SCRIPT_SRC}"]`)) {
+      const script = document.createElement('script')
+      script.src = GOOGLE_SCRIPT_SRC
+      script.async = true
+      script.defer = true
+      document.head.appendChild(script)
+    }
+
     const poll = () => {
       if (cancelled) return
       if (window.google?.accounts?.id) {
@@ -67,12 +86,13 @@ const GoogleSignInButton = ({
 
         return
       }
-      setTimeout(poll, 100)
+      pollTimer = setTimeout(poll, 100)
     }
     poll()
 
     return () => {
       cancelled = true
+      clearTimeout(pollTimer)
     }
   }, [])
 

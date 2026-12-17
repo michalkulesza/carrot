@@ -46,18 +46,10 @@ export const useImportJobs = (scopeKey: string | null, onJobEvent?: (event: { ty
         onJobEventRef.current?.(event)
         if (event.type === 'import_job.succeeded') {
           if (event.job.result_recipe_id) completedRecipeIds.current.add(event.job.result_recipe_id)
-          void api.listRecipes()
-            .then((recipes) => {
-              if (closed) return
-              qc.setQueryData<RecipeOut[]>(['recipes'], recipes)
-              qc.setQueryData<ImportJob[]>(queryKey, (jobs = []) => applyJob(jobs, event.type, event.job))
-              void qc.invalidateQueries({ queryKey: ['recipes', 'stats'] })
-            })
-            .catch(() => {
-              if (closed) return
-              qc.setQueryData<ImportJob[]>(queryKey, (jobs = []) => applyJob(jobs, event.type, event.job))
-              void qc.invalidateQueries({ queryKey: ['recipes'] })
-            })
+          qc.setQueryData<ImportJob[]>(queryKey, (jobs = []) => applyJob(jobs, event.type, event.job))
+          // invalidate dedupes/cancels in-flight fetches, so an older response can't overwrite a newer one
+          void qc.invalidateQueries({ queryKey: ['recipes'], exact: true })
+          void qc.invalidateQueries({ queryKey: ['recipes', 'stats'] })
           return
         }
         qc.setQueryData<ImportJob[]>(queryKey, (jobs = []) => applyJob(jobs, event.type, event.job))

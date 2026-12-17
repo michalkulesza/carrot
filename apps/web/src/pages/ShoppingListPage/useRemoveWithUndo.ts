@@ -43,6 +43,9 @@ const findFocusAfterRemoval = (removedIds: Set<string>) => {
  */
 export const useRemoveWithUndo = (board: ShoppingBoard) => {
   const { remove, clearCompleted, completedItems } = board
+  const { mutateAsync: removeItem } = remove
+  const { mutateAsync: clearAllCompleted, isPending: isClearing } =
+    clearCompleted
   const offerUndo = useShoppingUndo(board)
 
   const removeItems = useCallback(
@@ -54,7 +57,7 @@ export const useRemoveWithUndo = (board: ShoppingBoard) => {
         new Set(items.map((item) => item.id))
       )
       const results = await Promise.allSettled(
-        items.map((item) => remove.mutateAsync(item.id))
+        items.map((item) => removeItem(item.id))
       )
       const removed = items.filter(
         (_, index) => results[index].status === 'fulfilled'
@@ -62,26 +65,26 @@ export const useRemoveWithUndo = (board: ShoppingBoard) => {
       if (removed.length > 0) refocusAfterChange(fallback, ROW_FOCUS)
       offerUndo(message(removed), removed)
     },
-    [remove, offerUndo]
+    [removeItem, offerUndo]
   )
 
   const clearCompletedItems = useCallback(
     async (message: (removed: ShoppingListItem[]) => string) => {
       const cleared = completedItems
-      if (cleared.length === 0 || clearCompleted.isPending) return
+      if (cleared.length === 0 || isClearing) return
 
       const fallback = findFocusAfterRemoval(
         new Set(cleared.map((item) => item.id))
       )
       try {
-        await clearCompleted.mutateAsync()
+        await clearAllCompleted()
       } catch {
         return
       }
       refocusAfterChange(fallback, ROW_FOCUS)
       offerUndo(message(cleared), cleared)
     },
-    [clearCompleted, completedItems, offerUndo]
+    [clearAllCompleted, isClearing, completedItems, offerUndo]
   )
 
   return { removeItems, clearCompletedItems }

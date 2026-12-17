@@ -79,6 +79,7 @@ const EditIdentity = ({
         {thumbnail && (
           <NetworkImage
             src={thumbnail}
+            size="hero"
             alt=""
             className="h-full w-full object-cover"
           />

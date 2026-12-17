@@ -1,4 +1,12 @@
-import { useCallback, useEffect, useRef } from 'react'
+import {
+  lazy,
+  Suspense,
+  useCallback,
+  useEffect,
+  useMemo,
+  useRef,
+  useState,
+} from 'react'
 import { AnimatePresence } from 'framer-motion'
 import {
   Navigate,
@@ -21,21 +29,16 @@ import BottomNav from '../../BottomNav'
 import PageTransition from '../../PageTransition'
 import Sidebar from '../../Sidebar'
 import RegionErrorBoundary from '../../RegionErrorBoundary'
-import AddRecipeModal from '../../AddRecipeModal'
+import RouteFallback from '../../RouteFallback'
 import ResumeTimersModal from '../../ResumeTimersModal'
 import ExpiredTimersModal from '../../ExpiredTimersModal'
 import HouseholdGate from '../../HouseholdGate'
 import SkipLink from '../../SkipLink'
 import { focusMain, MAIN_ID } from '../../../utils/mainLandmark'
 import AddRecipeFab from '../AddRecipeFab'
-import PublicRecipeOverlay from '../PublicRecipeOverlay'
-import RecipeRouteOverlay from '../RecipeRouteOverlay'
+import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import SentryRoutes from '../../../routing/SentryRoutes'
 import HomePage from '../../../pages/HomePage'
-import RecipesPage from '../../../pages/RecipesPage'
-import MealPlanPage from '../../../pages/MealPlanPage'
-import ShoppingListPage from '../../../pages/ShoppingListPage'
-import SettingsPage from '../../../pages/SettingsPage'
 import { useHousehold } from '../../../context/HouseholdContext'
 import { useRouteNavigation } from '../../../routing/RouteNavigationContext'
 import { getContentLocation } from '../../../routing/contentLocation'
@@ -49,6 +52,20 @@ import {
   parseStep,
 } from '../../../routing/routeState'
 import { getAllergenRecheckStatus } from '../../../api/client'
+
+// Each page and overlay is its own chunk; HomePage stays static as the landing route.
+const RecipesPage = lazy(() => import('../../../pages/RecipesPage'))
+const MealPlanPage = lazy(() => import('../../../pages/MealPlanPage'))
+const ShoppingListPage = lazy(() => import('../../../pages/ShoppingListPage'))
+const SettingsPage = lazy(() => import('../../../pages/SettingsPage'))
+const AddRecipeModal = lazy(() => import('../../AddRecipeModal'))
+const PublicRecipeOverlay = lazy(() => import('../PublicRecipeOverlay'))
+const RecipeRouteOverlay = lazy(() => import('../RecipeRouteOverlay'))
+
+/** Matches Tailwind's `md` breakpoint, where the sidebar replaces the bottom nav. */
+const SIDEBAR_MEDIA_QUERY = '(min-width: 768px)'
+const POLL_BASE_MS = 1000
+const POLL_MAX_MS = 15_000
 
 /** First path segment: `/settings/allergies` and `/settings` are the same section. */
 const getSection = (pathname: string) => pathname.split('/')[1] ?? ''
@@ -99,15 +116,27 @@ const RoutedAppShell = ({
     householdId: string
     status: AllergenRecheckStatus
   } | null>(null)
+  // Back off while a recheck makes no progress; any progress resets to fast polling.
+  const recheckPoll = useRef({ updatedAt: 0, completed: -1, stagnant: 0 })
   const { data: allergenRecheckStatus } = useQuery({
     queryKey: ['allergen-recheck-status', activeHouseholdId],
     queryFn: getAllergenRecheckStatus,
     enabled: Boolean(activeHouseholdId),
     refetchInterval: (query) => {
       const status = query.state.data
-      if (!status) return 15000
+      // No data yet (first fetch pending) or the request failed: stop; refocus/invalidation retries.
+      if (!status || query.state.status === 'error') return false
+      if (status.done) return false
 
-      return status.done ? false : 1000
+      const poll = recheckPoll.current
+      if (poll.updatedAt !== query.state.dataUpdatedAt) {
+        poll.stagnant =
+          status.completed === poll.completed ? poll.stagnant + 1 : 0
+        poll.completed = status.completed
+        poll.updatedAt = query.state.dataUpdatedAt
+      }
+
+      return Math.min(POLL_MAX_MS, POLL_BASE_MS * 2 ** poll.stagnant)
     },
   })
 
@@ -170,6 +199,26 @@ const RoutedAppShell = ({
       onAddRecipe={() => openAddRecipe()}
     />
   )
+  const showSidebar = useMediaQuery(SIDEBAR_MEDIA_QUERY)
+  const sidebarImports = useMemo(
+    () => ({
+      jobs: importJobs,
+      onRetry: onRetryImportJob,
+      onImportAnyway: onImportAnywayImportJob,
+      onDismiss: onDismissImportJob,
+      onContinueManually: onContinueImportManually,
+    }),
+    [
+      importJobs,
+      onRetryImportJob,
+      onImportAnywayImportJob,
+      onDismissImportJob,
+      onContinueImportManually,
+    ]
+  )
+  // Mount AddRecipeModal on first open only, then keep it so its exit transition can play.
+  const [addModalMounted, setAddModalMounted] = useState(isAddRoute)
+  if (isAddRoute && !addModalMounted) setAddModalMounted(true)
 
   useEffect(() => {
     if (!isAddRoute) return
@@ -214,25 +263,21 @@ const RoutedAppShell = ({
     <div className="min-h-screen bg-background">
       <SkipLink />
       <div className="md:max-w-screen-2xl md:mx-auto md:flex md:min-h-screen">
-        <RegionErrorBoundary
-          region="sidebar"
-          fallbackClassName="hidden md:flex w-64 shrink-0"
-        >
-          <Sidebar
-            hideNextMeal={isHome || location.pathname.startsWith('/r/')}
-            hideImports={isHome}
-            recipeCount={recipes.length}
-            recipes={recipes}
-            recipesLoading={recipesLoading}
-            imports={{
-              jobs: importJobs,
-              onRetry: onRetryImportJob,
-              onImportAnyway: onImportAnywayImportJob,
-              onDismiss: onDismissImportJob,
-              onContinueManually: onContinueImportManually,
-            }}
-          />
-        </RegionErrorBoundary>
+        {showSidebar && (
+          <RegionErrorBoundary
+            region="sidebar"
+            fallbackClassName="hidden md:flex w-64 shrink-0"
+          >
+            <Sidebar
+              hideNextMeal={isHome || location.pathname.startsWith('/r/')}
+              hideImports={isHome}
+              recipeCount={recipes.length}
+              recipes={recipes}
+              recipesLoading={recipesLoading}
+              imports={sidebarImports}
+            />
+          </RegionErrorBoundary>
+        )}
         {/* The page's only <main>. It sits outside PageTransition so it stays mounted (one landmark, stable focus target) while pages cross-fade. */}
         <main
           id={MAIN_ID}
@@ -243,76 +288,64 @@ const RoutedAppShell = ({
             location={contentLocation}
             onDisplayedPathnameChange={handleDisplayedPathnameChange}
           >
-            {(displayLocation) =>
-              displayLocation.pathname.startsWith('/r/') ? (
-                <>
-                  <RecipesPage
-                    recipes={recipes}
-                    loading={recipesLoading}
-                    onRecipeUpdated={onRecipeUpdated}
-                    onRecipeDeleted={onRecipeDeleted}
-                    onAddRecipe={() => openAddRecipe()}
-                  />
-                </>
-              ) : (
-                <SentryRoutes location={displayLocation}>
-                  <Route
-                    path="/"
-                    element={
-                      <HouseholdGate>
-                        <HomePage
-                          recipes={recipes}
-                          recipesLoading={recipesLoading}
-                          imports={{
-                            jobs: importJobs,
-                            onRetry: onRetryImportJob,
-                            onImportAnyway: onImportAnywayImportJob,
-                            onDismiss: onDismissImportJob,
-                            onContinueManually: onContinueImportManually,
-                          }}
-                        />
-                      </HouseholdGate>
-                    }
-                  />
-                  <Route
-                    path={RECIPES_PATH}
-                    element={<HouseholdGate>{recipesPage}</HouseholdGate>}
-                  />
-                  <Route
-                    path="/plan"
-                    element={
-                      <HouseholdGate>
-                        <MealPlanPage
-                          recipes={recipes}
+            {(displayLocation) => (
+              <Suspense fallback={<RouteFallback className="min-h-[60vh]" />}>
+                {displayLocation.pathname.startsWith('/r/') ? (
+                  recipesPage
+                ) : (
+                  <SentryRoutes location={displayLocation}>
+                    <Route
+                      path="/"
+                      element={
+                        <HouseholdGate>
+                          <HomePage
+                            recipes={recipes}
+                            recipesLoading={recipesLoading}
+                            imports={sidebarImports}
+                          />
+                        </HouseholdGate>
+                      }
+                    />
+                    <Route
+                      path={RECIPES_PATH}
+                      element={<HouseholdGate>{recipesPage}</HouseholdGate>}
+                    />
+                    <Route
+                      path="/plan"
+                      element={
+                        <HouseholdGate>
+                          <MealPlanPage
+                            recipes={recipes}
+                            preferences={preferences}
+                          />
+                        </HouseholdGate>
+                      }
+                    />
+                    <Route
+                      path="/shopping"
+                      element={
+                        <HouseholdGate>
+                          <ShoppingListPage />
+                        </HouseholdGate>
+                      }
+                    />
+                    <Route
+                      path="/settings/*"
+                      element={
+                        <SettingsPage
+                          stats={stats}
+                          allergenRecheckStatus={allergenRecheckStatus ?? null}
+                          onStatsRefresh={onStatsRefresh}
                           preferences={preferences}
+                          onPreferencesChange={onPreferencesChange}
                         />
-                      </HouseholdGate>
-                    }
-                  />
-                  <Route
-                    path="/shopping"
-                    element={
-                      <HouseholdGate>
-                        <ShoppingListPage />
-                      </HouseholdGate>
-                    }
-                  />
-                  <Route
-                    path="/settings/*"
-                    element={
-                      <SettingsPage
-                        stats={stats}
-                        allergenRecheckStatus={allergenRecheckStatus ?? null}
-                        onStatsRefresh={onStatsRefresh}
-                        preferences={preferences}
-                        onPreferencesChange={onPreferencesChange}
-                      />
-                    }
-                  />
-                  <Route path="*" element={<Navigate to="/" replace />} />
-                </SentryRoutes>
-              )
-            }
+                      }
+                    />
+                    <Route path="*" element={<Navigate to="/" replace />} />
+                  </SentryRoutes>
+                )}
+              </Suspense>
+            )}
           </PageTransition>
         </main>
       </div>
@@ -322,38 +355,44 @@ const RoutedAppShell = ({
       )}
       <AnimatePresence>
         {location.pathname.startsWith('/r/') && (
-          <PublicRecipeOverlay
-            key="public-recipe-overlay"
-            location={location}
-            onAdded={onPublicRecipeAdded}
-          />
+          <Suspense key="public-recipe-overlay" fallback={null}>
+            <PublicRecipeOverlay
+              location={location}
+              onAdded={onPublicRecipeAdded}
+            />
+          </Suspense>
         )}
         {isRecipeRoute && (
-          <RecipeRouteOverlay
-            key="recipe-overlay"
-            location={location}
-            recipes={recipes}
-            onUpdated={onRecipeUpdated}
-            onDeleted={onRecipeDeleted}
-          />
+          <Suspense key="recipe-overlay" fallback={null}>
+            <RecipeRouteOverlay
+              location={location}
+              recipes={recipes}
+              onUpdated={onRecipeUpdated}
+              onDeleted={onRecipeDeleted}
+            />
+          </Suspense>
         )}
       </AnimatePresence>
-      <AddRecipeModal
-        isOpen={isAddRoute}
-        initialImportMode={importMode}
-        initialFocus={addRecipeFocus}
-        onImportModeChange={(mode) =>
-          navigate(addRecipePath(mode), {
-            replace: true,
-            state: location.state,
-          })
-        }
-        onClose={() => closeOverlay()}
-        onSaved={onRecipeSaved}
-        onImportEnqueued={(job) => {
-          seedImportJob(job)
-        }}
-      />
+      {addModalMounted && (
+        <Suspense fallback={null}>
+          <AddRecipeModal
+            isOpen={isAddRoute}
+            initialImportMode={importMode}
+            initialFocus={addRecipeFocus}
+            onImportModeChange={(mode) =>
+              navigate(addRecipePath(mode), {
+                replace: true,
+                state: location.state,
+              })
+            }
+            onClose={() => closeOverlay()}
+            onSaved={onRecipeSaved}
+            onImportEnqueued={(job) => {
+              seedImportJob(job)
+            }}
+          />
+        </Suspense>
+      )}
       <ResumeTimersModal />
       <ExpiredTimersModal />
     </div>

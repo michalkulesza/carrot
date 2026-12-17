@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState } from 'react'
+import { memo, useCallback, useRef, useState } from 'react'
 import type { ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -191,4 +191,4 @@ const Sidebar = ({
   )
 }
 
-export default Sidebar
+export default memo(Sidebar)

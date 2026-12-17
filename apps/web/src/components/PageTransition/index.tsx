@@ -23,7 +23,12 @@ const PageTransition = ({
 }: PageTransitionProps) => {
   const contentRef = useRef<HTMLDivElement>(null)
   const previousPathnameRef = useRef(location.pathname)
-  const [displayLocation, setDisplayLocation] = useState(location)
+  const [transitionLocation, setDisplayLocation] = useState(location)
+  // Same page (only search/hash changed): show the new location immediately, no extra render.
+  const displayLocation =
+    transitionLocation.pathname === location.pathname
+      ? location
+      : transitionLocation
   const displayedPathnameRef = useRef(displayLocation.pathname)
   const onChangeRef = useRef(onDisplayedPathnameChange)
   useEffect(() => {
@@ -42,11 +47,7 @@ const PageTransition = ({
       const content = contentRef.current
       if (!content) return
 
-      if (previousPathnameRef.current === location.pathname) {
-        setDisplayLocation(location)
-
-        return
-      }
+      if (previousPathnameRef.current === location.pathname) return
 
       previousPathnameRef.current = location.pathname
 
@@ -76,12 +77,7 @@ const PageTransition = ({
         )
     },
     {
-      dependencies: [
-        location.pathname,
-        location.search,
-        location.hash,
-        location.key,
-      ],
+      dependencies: [location.pathname],
       scope: contentRef,
       revertOnUpdate: true,
     }

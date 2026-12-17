@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useRef, useState } from 'react'
+import { memo, useCallback, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { MealPlanEntry } from '@carrot/shared/types'
 import AddToListPopover from '../../components/AddToListPopover'
@@ -119,4 +119,4 @@ const DishChip = ({ entry, actions }: DishChipProps) => {
   )
 }
 
-export default DishChip
+export default memo(DishChip)

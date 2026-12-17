@@ -17,11 +17,16 @@ export const i18nResources = {
   pt: { translation: pt },
 }
 
-export const i18nBaseConfig = {
-  resources: i18nResources,
+/** Everything except the bundled resources, so web can supply them lazily. */
+export const i18nSettings = {
   fallbackLng: 'en',
   supportedLngs: SUPPORTED_LOCALES,
   // Regional codes ("pt-BR", "it-CH") resolve to their base locale's resources.
   nonExplicitSupportedLngs: true,
   interpolation: { escapeValue: false },
+} as const
+
+export const i18nBaseConfig = {
+  resources: i18nResources,
+  ...i18nSettings,
 } as const

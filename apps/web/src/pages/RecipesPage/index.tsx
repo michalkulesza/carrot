@@ -1,4 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import {
+  useCallback,
+  useDeferredValue,
+  useEffect,
+  useMemo,
+  useState,
+} from 'react'
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import { useLocation, useNavigate } from 'react-router-dom'
@@ -100,12 +106,20 @@ const RecipesPage = ({
   const displayedIds = useMemo(() => displayed.map((r) => r.id), [displayed])
   const selection = useRecipeSelection(displayedIds)
   const searchQuery = filters.q
-  const filterGroups = useMemo(() => availableGroups(recipes).groups, [recipes])
-  const dishTypes = useMemo(() => availableGroups(recipes).dishTypes, [recipes])
+  const { groups: filterGroups, dishTypes } = useMemo(
+    () => availableGroups(recipes),
+    [recipes]
+  )
+  const previewRecipe = useMemo(
+    () => recipes.find((recipe) => recipe.id === previewId),
+    [recipes, previewId]
+  )
 
+  // The input follows keystrokes at once; matching for the dropdown runs a beat behind.
+  const deferredQuery = useDeferredValue(browse.query)
   const search = useRecipeSearch(
     recipes,
-    searchQuery,
+    deferredQuery,
     activeHouseholdId ?? 'personal'
   )
 
@@ -260,7 +274,7 @@ const RecipesPage = ({
     <RecipeSearch
       search={search}
       recipeCount={recipes.length}
-      searchQuery={searchQuery}
+      searchQuery={browse.query}
       showAddedBy={!!activeHouseholdId}
       onSearchQueryChange={setQuery}
       onSelectResult={handleSelectSearchResult}
@@ -270,20 +284,24 @@ const RecipesPage = ({
 
   return (
     <div className="md:relative md:flex md:h-[calc(100dvh-1rem)] md:min-h-0 md:min-w-0 md:flex-col md:overflow-hidden">
-      <div className="contents md:hidden">
-        <PageHeader title={t('nav.recipes')} />
-      </div>
-      <RecipesHeader
-        totalCount={recipes.length}
-        searchSlot={searchInput}
-        badgeCount={browse.sortFilterBadgeCount}
-        view={view}
-        onViewChange={browse.setView}
-        onOpenSortFilter={handleOpenSortFilter}
-        onAddRecipe={onAddRecipe}
-      />
-
-      <div className="md:hidden px-4 mt-3">{searchInput}</div>
+      {isDesktop ? (
+        <RecipesHeader
+          totalCount={recipes.length}
+          searchSlot={searchInput}
+          badgeCount={browse.sortFilterBadgeCount}
+          view={view}
+          onViewChange={browse.setView}
+          onOpenSortFilter={handleOpenSortFilter}
+          onAddRecipe={onAddRecipe}
+        />
+      ) : (
+        <>
+          <div className="contents">
+            <PageHeader title={t('nav.recipes')} />
+          </div>
+          <div className="px-4 mt-3">{searchInput}</div>
+        </>
+      )}
 
       <div className="md:flex md:min-h-0 md:min-w-0 md:flex-1 md:flex-row">
         <motion.div
@@ -297,18 +315,22 @@ const RecipesPage = ({
             ease: PREVIEW_LAYOUT.ease,
           }}
         >
-          <div className="md:hidden px-4 mt-3">
-            <NextMealCard />
-          </div>
+          {!isDesktop && (
+            <>
+              <div className="px-4 mt-3">
+                <NextMealCard />
+              </div>
 
-          <div className="md:hidden">
-            <FilterBar
-              groups={filterGroups}
-              filters={filters}
-              onToggleFilterFavourites={browse.toggleFavourite}
-              onToggleGroupValue={browse.toggleFilter}
-            />
-          </div>
+              <div>
+                <FilterBar
+                  groups={filterGroups}
+                  filters={filters}
+                  onToggleFilterFavourites={browse.toggleFavourite}
+                  onToggleGroupValue={browse.toggleFilter}
+                />
+              </div>
+            </>
+          )}
 
           <DishTypeChips
             dishTypes={dishTypes}
@@ -344,21 +366,21 @@ const RecipesPage = ({
             />
           ) : (
             <>
-              <div className="md:hidden flex flex-col gap-3 px-4 mt-4">
-                {displayed.map((r) => (
-                  <RecipeCard
-                    key={r.id}
-                    recipe={r}
-                    onView={() => openView(r)}
-                    onEdit={() => openEdit(r)}
-                    onDelete={() => requestDelete(r)}
-                    onToggleTag={browse.toggleFilter}
-                    onToggleFavourite={() => handleToggleFavourite(r)}
-                  />
-                ))}
-              </div>
-
-              {view === 'grid' && !previewOpen ? (
+              {!isDesktop ? (
+                <div className="flex flex-col gap-3 px-4 mt-4">
+                  {displayed.map((r) => (
+                    <RecipeCard
+                      key={r.id}
+                      recipe={r}
+                      onView={openView}
+                      onEdit={openEdit}
+                      onDelete={requestDelete}
+                      onToggleTag={browse.toggleFilter}
+                      onToggleFavourite={handleToggleFavourite}
+                    />
+                  ))}
+                </div>
+              ) : view === 'grid' && !previewOpen ? (
                 <div className="hidden md:block md:min-h-0 md:flex-1 md:overflow-y-auto md:scroll-pb-24">
                   <RecipeGrid
                     recipes={displayed}
@@ -395,6 +417,7 @@ const RecipesPage = ({
             <RecipePreview
               key="preview"
               recipeId={previewId}
+              initialRecipe={previewRecipe}
               view={view}
               onClose={closePreview}
               onDeleted={closePreview}

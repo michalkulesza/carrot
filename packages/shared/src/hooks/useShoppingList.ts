@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useApiClient } from '../api/context'
 import type {
@@ -11,6 +11,7 @@ import type {
 import { compareShoppingItems, toggleShoppingItem } from '../utils/shoppingListOrder'
 
 const QUERY_KEY = ['shopping-list'] as const
+const EMPTY_ITEMS: ShoppingListItem[] = []
 const BUY_AGAIN_KEY = [...QUERY_KEY, 'buy-again'] as const
 const KEEPALIVE_INTERVAL_MS = 8_000
 const BUY_AGAIN_REFRESH_DEBOUNCE_MS = 1_000
@@ -40,7 +41,7 @@ export const useShoppingList = () => {
       return queuedWrite.finally(() => {
         pendingWriteCountRef.current -= 1
         if (pendingWriteCountRef.current === 0) {
-          void qc.invalidateQueries({ queryKey: QUERY_KEY })
+          void qc.invalidateQueries({ queryKey: QUERY_KEY, exact: true })
         }
       })
     },
@@ -248,7 +249,7 @@ export const useShoppingList = () => {
     onError: (_error, _variables, context) => {
       if (context) qc.setQueryData(QUERY_KEY, context.previousItems)
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: QUERY_KEY }),
+    onSettled: () => qc.invalidateQueries({ queryKey: QUERY_KEY, exact: true }),
   })
 
   const remove = useMutation({
@@ -262,7 +263,7 @@ export const useShoppingList = () => {
     onError: (_error, _id, context) => {
       if (context) qc.setQueryData(QUERY_KEY, context.previousItems)
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: QUERY_KEY }),
+    onSettled: () => qc.invalidateQueries({ queryKey: QUERY_KEY, exact: true }),
   })
 
   const clearCompleted = useMutation({
@@ -276,12 +277,18 @@ export const useShoppingList = () => {
     onError: (_error, _variables, context) => {
       if (context) qc.setQueryData(QUERY_KEY, context.previousItems)
     },
-    onSettled: () => qc.invalidateQueries({ queryKey: QUERY_KEY }),
+    onSettled: () => qc.invalidateQueries({ queryKey: QUERY_KEY, exact: true }),
   })
 
-  const items = query.data ?? []
-  const incompleteItems = items.filter((item) => !item.completed).sort(compareShoppingItems)
-  const completedItems = items.filter((item) => item.completed).sort(compareShoppingItems)
+  const items = query.data ?? EMPTY_ITEMS
+  const incompleteItems = useMemo(
+    () => items.filter((item) => !item.completed).sort(compareShoppingItems),
+    [items]
+  )
+  const completedItems = useMemo(
+    () => items.filter((item) => item.completed).sort(compareShoppingItems),
+    [items]
+  )
 
   return {
     items,

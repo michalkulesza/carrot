@@ -3,7 +3,6 @@ import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { getRateLimitMessage } from '@carrot/shared/api/errors'
 import { useAuth } from '../context/AuthContext'
-import AuthLayout from '../components/Auth/AuthLayout'
 import SignupProgress from '../components/Auth/SignupProgress'
 import MailTile from '../components/Auth/MailTile'
 import AuthHeading from '../components/Auth/AuthHeading'
@@ -187,7 +186,7 @@ const VerifyPage = () => {
   else if (isCodeComplete) submitVariant = 'ready'
 
   return (
-    <AuthLayout>
+    <>
       {!fromLogin && <SignupProgress step={2} />}
 
       <MailTile />
@@ -250,7 +249,7 @@ const VerifyPage = () => {
             : t('auth.resendCode')}
         </button>
       </div>
-    </AuthLayout>
+    </>
   )
 }
 

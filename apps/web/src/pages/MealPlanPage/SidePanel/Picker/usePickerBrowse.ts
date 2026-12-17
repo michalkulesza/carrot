@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useDeferredValue, useMemo, useState } from 'react'
 import type { RecipeOut } from '@carrot/shared/types'
 import { useCookCounts } from '@carrot/shared/hooks/useCookCounts'
 import {
@@ -67,15 +67,17 @@ export const usePickerBrowse = (recipes: RecipeOut[]) => {
 
   const clearAll = useCallback(() => setFilters(EMPTY_FILTERS), [])
 
+  // Filtering and sorting the whole library runs at low priority so typing stays responsive.
+  const deferredQuery = useDeferredValue(query)
   const visibleRecipes = useMemo(() => {
-    const needle = query.trim().toLowerCase()
+    const needle = deferredQuery.trim().toLowerCase()
     const filtered = filterRecipes(recipes, filters)
     const searched = needle
       ? filtered.filter((recipe) => matchesQuery(recipe, needle))
       : filtered
 
     return sortRecipes(searched, sort, direction, cookCounts)
-  }, [recipes, filters, query, sort, direction, cookCounts])
+  }, [recipes, filters, deferredQuery, sort, direction, cookCounts])
 
   const activeFilterCount = countActiveFilters(filters)
 

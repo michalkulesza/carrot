@@ -80,6 +80,7 @@ const MyRecipeRow = ({
         {recipe.thumbnail_url && (
           <NetworkImage
             src={proxyUrl(recipe.thumbnail_url)!}
+            size="thumb"
             alt=""
             className="w-10 h-10 rounded-lg shrink-0 object-cover"
           />

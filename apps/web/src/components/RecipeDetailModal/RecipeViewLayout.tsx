@@ -333,6 +333,8 @@ const RecipeViewLayout = ({
             {thumbnail && (
               <NetworkImage
                 src={thumbnail}
+                size="hero"
+                sizes="480px"
                 alt=""
                 className="h-full w-full object-cover"
               />
@@ -395,8 +397,11 @@ const RecipeViewLayout = ({
           {thumbnail && (
             <NetworkImage
               src={thumbnail}
+              size="hero"
+              sizes="100vw"
               alt=""
               className="h-full w-full object-cover"
+              eager
             />
           )}
           <div className="pointer-events-none absolute inset-x-0 top-0 h-30 bg-gradient-to-b from-[rgba(20,16,24,0.45)] to-[rgba(20,16,24,0)]" />

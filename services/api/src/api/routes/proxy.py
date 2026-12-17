@@ -9,7 +9,7 @@ from urllib.parse import urlencode, urljoin
 
 import httpx
 from fastapi import APIRouter, Depends, HTTPException
-from fastapi.responses import Response, StreamingResponse
+from fastapi.responses import RedirectResponse, Response, StreamingResponse
 from starlette.background import BackgroundTask
 
 from api.config import settings
@@ -17,6 +17,7 @@ from api.services.extraction_v2.sources import is_safe_public_destination
 from api.services.image_fetch import (
     MAX_REDIRECTS, USER_AGENT, ImageFetchError, ImageProbe, UnsafeImageUrl, probe_image,
 )
+from api.services import image_variants
 from api.services.image_resize import resize_jpeg
 from api.services.r2 import SMALL_QUALITY, SMALL_WIDTH
 from api.users import User, fastapi_users_instance
@@ -24,6 +25,7 @@ from api.users import User, fastapi_users_instance
 router = APIRouter(prefix="/proxy", tags=["proxy"])
 
 CACHE_CONTROL = "public, max-age=31536000"
+IMMUTABLE_CACHE = "public, max-age=31536000, immutable"
 MAX_RESIZE_SOURCE_BYTES = 20 * 1024 * 1024
 MAX_STREAM_BYTES = 20 * 1024 * 1024
 MAX_FETCH_SECONDS = 30
@@ -110,9 +112,27 @@ async def _capped_chunks(response: httpx.Response, max_bytes: int) -> AsyncItera
 
 
 async def _download_capped(url: str, probe: ImageProbe) -> bytes:
+    data, _content_type = await _download_capped_typed(url, probe)
+    return data
+
+
+async def _download_capped_typed(url: str, probe: ImageProbe) -> tuple[bytes, str]:
     async with _open_image(url, probe.proxy) as response:
         _reject_declared_oversize(response, MAX_RESIZE_SOURCE_BYTES)
-        return b"".join([chunk async for chunk in _capped_chunks(response, MAX_RESIZE_SOURCE_BYTES)])
+        data = b"".join([chunk async for chunk in _capped_chunks(response, MAX_RESIZE_SOURCE_BYTES)])
+        return data, _image_content_type(response)
+
+
+async def _variant_response(url: str, width: int, probe: ImageProbe) -> Response:
+    """Resize to WebP, cache the result in R2; undecodable images are returned as-is."""
+    data, content_type = await _download_capped_typed(url, probe)
+    try:
+        body = await image_variants.resize_to_webp_async(data, width)
+    except Exception:
+        return Response(content=data, media_type=content_type, headers={"Cache-Control": IMMUTABLE_CACHE, **SAFE_HEADERS})
+    if image_variants.cache_enabled():
+        await image_variants.store_variant(image_variants.variant_key(url, width), body)
+    return Response(content=body, media_type="image/webp", headers={"Cache-Control": IMMUTABLE_CACHE, **SAFE_HEADERS})
 
 
 async def _resized_response(url: str, probe: ImageProbe) -> Response:
@@ -154,8 +174,16 @@ async def _streamed_response(url: str, probe: ImageProbe) -> StreamingResponse:
 
 @router.get("/image", dependencies=[Depends(_authorize)])
 async def proxy_image(url: str, w: int | None = None) -> Response:
-    if w is not None and w != SMALL_WIDTH:
-        raise HTTPException(status_code=422, detail=f"w must be {SMALL_WIDTH}")
+    if w is not None and w != SMALL_WIDTH and w not in image_variants.VARIANT_WIDTHS:
+        raise HTTPException(status_code=422, detail=f"w must be one of {sorted(image_variants.VARIANT_WIDTHS)}")
+    variant = w in image_variants.VARIANT_WIDTHS
+    if variant and image_variants.cache_enabled():
+        # A cached variant only exists for a URL that already passed the checks below.
+        key = image_variants.variant_key(url, w)
+        if await image_variants.variant_exists(key):
+            return RedirectResponse(
+                image_variants.variant_public_url(key), status_code=302, headers={"Cache-Control": IMMUTABLE_CACHE},
+            )
     if not await is_safe_public_destination(url):
         raise HTTPException(status_code=403, detail="URL not allowed")
 
@@ -169,6 +197,8 @@ async def proxy_image(url: str, w: int | None = None) -> Response:
         raise HTTPException(status_code=502, detail="Failed to fetch image")
 
     try:
+        if variant:
+            return await _variant_response(url, w, probe)
         if w is not None:
             return await _resized_response(url, probe)
         return await _streamed_response(url, probe)

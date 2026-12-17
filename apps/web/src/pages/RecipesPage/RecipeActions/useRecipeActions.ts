@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { analytics, type AnalyticsEvents } from '@carrot/shared/analytics'
 import type { HouseholdOut, RecipeOut } from '@carrot/shared/types'
@@ -84,7 +84,7 @@ export const useRecipeActions = ({
     [displayedRecipes, selection.selectedIds]
   )
 
-  const buildMenuItems = useCallback(
+  const buildLatestMenuItems = useCallback(
     (recipe: RecipeOut): ContextMenuEntry[] => {
       const track = (action: MenuAction, run: () => void) => () => {
         analytics.track('recipe_menu_action', { action })
@@ -136,6 +136,17 @@ export const useRecipeActions = ({
       )
     },
     [t, selection, onEdit, transfer, shareLink, deletion, moveTargets]
+  )
+
+  // Stable identity so memoized rows don't re-render when the menu's inputs change; rows call it
+  // only while their menu is open, by which point the ref holds the latest builder.
+  const buildMenuItemsRef = useRef(buildLatestMenuItems)
+  useEffect(() => {
+    buildMenuItemsRef.current = buildLatestMenuItems
+  }, [buildLatestMenuItems])
+  const buildMenuItems = useCallback(
+    (recipe: RecipeOut) => buildMenuItemsRef.current(recipe),
+    []
   )
 
   const trackBulk = useCallback(

@@ -26,7 +26,7 @@ interface TonightPhotoProps {
 
 const TonightPhoto = ({ src, className }: TonightPhotoProps) =>
   src ? (
-    <NetworkImage src={src} alt="" className={className} />
+    <NetworkImage src={src} size="card" alt="" className={className} />
   ) : (
     <span
       aria-hidden="true"

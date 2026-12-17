@@ -8,6 +8,7 @@ import {
   useTimers,
   type TimerEntry,
 } from '../../../context/TimerContext'
+import { useNow } from '../../../hooks/useNow'
 import { useRouteNavigation } from '../../../routing/RouteNavigationContext'
 import { FOCUS_RING, HOVER_WASH } from '../styles'
 import ActivityCard from './ActivityCard'
@@ -28,6 +29,7 @@ const TimersCard = ({ folded }: TimersCardProps) => {
     [timers]
   )
   const runningCount = entries.filter((x) => x.status === 'running').length
+  useNow(runningCount > 0)
 
   // Opens Recipe details at the step (view) or cook mode on the step (cook).
   // openRecipe ignores repeated calls fired in the same frame or to the same target.

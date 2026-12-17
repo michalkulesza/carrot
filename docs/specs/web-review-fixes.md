@@ -36,41 +36,41 @@ Paths: `W` = `apps/web/src`, `S` = `packages/shared/src`.
 ## 2. Performance
 
 ### Bundle & delivery
-- [ ] **No code splitting.** `W/App.tsx:1-20`, `W/components/AppShell/RoutedAppShell/index.tsx:24-28`; single `index-*.js` 2.56 MB + 508 KB CSS. Fix: `React.lazy` + `Suspense` for Recipes, MealPlan, ShoppingList, Settings, auth pages, `RecipeDetailModal`/`CookMode`, `AddRecipeModal`, print helpers, dnd-kit shopping code. Add `manualChunks` for vendor groups (react, sentry, heroui, motion).
-- [ ] **All 7 locales bundled eagerly.** `S/i18n.ts:1-18`. Fix: keep `en` static, load others with dynamic `import()` + `addResourceBundle`.
-- [ ] **Google Identity script loads on every page.** `apps/web/index.html:17`. Fix: load it on demand in `GoogleSignInButton`.
-- [ ] **Sentry `tracesSampleRate: 1.0`.** `W/lib/sentry.ts:16`. Fix: 0.05–0.2 or a `tracesSampler`; consider `lazyLoadIntegration('feedbackIntegration')`.
-- [ ] **nginx compression/caching.** `apps/web/nginx.conf:6-21`: add `gzip_vary on; gzip_min_length 1024; gzip_comp_level 6;` (or pre-compressed brotli/gzip_static; check whether Caddy `encode` is preferable). `Cache-Control: no-cache` for `index.html` and SPA fallback; moderate `max-age` for non-hashed public files.
-- [ ] **Preconnect** to the R2 image origin in `index.html` (via `transformIndexHtml` + `VITE_R2_PUBLIC_URL`). Low gain.
-- [ ] `public/get-app/phone-photo.jpg` → WebP/AVIF. Minor.
+- [x] **No code splitting.** `W/App.tsx:1-20`, `W/components/AppShell/RoutedAppShell/index.tsx:24-28`; single `index-*.js` 2.56 MB + 508 KB CSS. Fix: `React.lazy` + `Suspense` for Recipes, MealPlan, ShoppingList, Settings, auth pages, `RecipeDetailModal`/`CookMode`, `AddRecipeModal`, print helpers, dnd-kit shopping code. Add `manualChunks` for vendor groups (react, sentry, heroui, motion).
+- [x] **All 7 locales bundled eagerly.** `S/i18n.ts:1-18`. Fix: keep `en` static, load others with dynamic `import()` + `addResourceBundle`.
+- [x] **Google Identity script loads on every page.** `apps/web/index.html:17`. Fix: load it on demand in `GoogleSignInButton`.
+- [x] **Sentry `tracesSampleRate: 1.0`.** `W/lib/sentry.ts:16`. Fix: 0.05–0.2 or a `tracesSampler`; consider `lazyLoadIntegration('feedbackIntegration')`.
+- [x] **nginx compression/caching.** `apps/web/nginx.conf:6-21`: add `gzip_vary on; gzip_min_length 1024; gzip_comp_level 6;` (or pre-compressed brotli/gzip_static; check whether Caddy `encode` is preferable). `Cache-Control: no-cache` for `index.html` and SPA fallback; moderate `max-age` for non-hashed public files.
+- [x] **Preconnect** to the R2 image origin in `index.html` (via `transformIndexHtml` + `VITE_R2_PUBLIC_URL`). Low gain.
+- [x] `public/get-app/phone-photo.jpg` → WebP/AVIF. Minor.
 
 ### React Query
-- [ ] **No QueryClient defaults (verified).** `W/App.tsx:22` bare `new QueryClient()` → `staleTime: 0`, refetch on every focus/mount; the recipe library refetches on tab focus although SSE keeps it fresh. Fix: `defaultOptions.queries: { staleTime: 30_000–60_000, retry: 1 }`, `refetchOnWindowFocus: false` for SSE-backed queries.
-- [ ] **Over-broad invalidations.** `invalidateQueries({ queryKey: ['recipes'] })` prefix-matches detail / semantic-search / stats / mine (`S/hooks/useRecipes.ts` toggleFavourite `onSettled`, `W/components/AppShell/index.tsx:89-93`). `['shopping-list']` also refetches buy-again (`S/hooks/useShoppingList.ts:43, 251, 265, 279`). Fix: `exact: true` or narrower keys.
-- [ ] **Out-of-order import refetch.** `S/hooks/useImportJobs.ts:49-53` calls `api.listRecipes()` per succeeded event and `setQueryData`; older response can overwrite newer. Fix: `invalidateQueries({ queryKey: ['recipes'], exact: true })`.
-- [ ] **Aggressive polling.** Invitations every 10 s (gate) / 30 s (bell) (`W/context/HouseholdContext.tsx:34-35`); allergen recheck 1 s, and 15 s forever if the query errors (`W/components/AppShell/RoutedAppShell/index.tsx:84-99`). Fix: back off with a cap, stop on error; consider SSE for invitations.
-- [ ] `setQueryData(['recipes'], (old = []) => ...)` writes `[]` before the list loads and flashes the empty state (`W/components/AppShell/index.tsx:66`). Fix: return `old` when undefined.
+- [x] **No QueryClient defaults (verified).** `W/App.tsx:22` bare `new QueryClient()` → `staleTime: 0`, refetch on every focus/mount; the recipe library refetches on tab focus although SSE keeps it fresh. Fix: `defaultOptions.queries: { staleTime: 30_000–60_000, retry: 1 }`, `refetchOnWindowFocus: false` for SSE-backed queries.
+- [x] **Over-broad invalidations.** `invalidateQueries({ queryKey: ['recipes'] })` prefix-matches detail / semantic-search / stats / mine (`S/hooks/useRecipes.ts` toggleFavourite `onSettled`, `W/components/AppShell/index.tsx:89-93`). `['shopping-list']` also refetches buy-again (`S/hooks/useShoppingList.ts:43, 251, 265, 279`). Fix: `exact: true` or narrower keys.
+- [x] **Out-of-order import refetch.** `S/hooks/useImportJobs.ts:49-53` calls `api.listRecipes()` per succeeded event and `setQueryData`; older response can overwrite newer. Fix: `invalidateQueries({ queryKey: ['recipes'], exact: true })`.
+- [x] **Aggressive polling.** Invitations every 10 s (gate) / 30 s (bell) (`W/context/HouseholdContext.tsx:34-35`); allergen recheck 1 s, and 15 s forever if the query errors (`W/components/AppShell/RoutedAppShell/index.tsx:84-99`). Fix: back off with a cap, stop on error; consider SSE for invitations.
+- [x] `setQueryData(['recipes'], (old = []) => ...)` writes `[]` before the list loads and flashes the empty state (`W/components/AppShell/index.tsx:66`). Fix: return `old` when undefined.
 
 ### Rendering
-- [ ] **Recipes page renders mobile + desktop at once.** `W/pages/RecipesPage/index.tsx:312-324` vs `338-353`; mobile list hidden by `md:hidden` but mounted (thumbnails still download); two `RecipeSearch` inputs (`:224`, `:251`); `NextMealCard`/`FilterBar` mounted on desktop. Fix: branch on existing `isDesktop` (`:67`).
-- [ ] **No memoization of list rows.** `RecipeRow`, `RecipeGridCard`, `RecipeCard`, shopping `WebItemRow`/`WebAisleCard`/`SortableItemRow`, meal plan `DayRow`/`DishChip`, picker `RecipeRow` — none use `memo`, and their props are unstable:
+- [x] **Recipes page renders mobile + desktop at once.** `W/pages/RecipesPage/index.tsx:312-324` vs `338-353`; mobile list hidden by `md:hidden` but mounted (thumbnails still download); two `RecipeSearch` inputs (`:224`, `:251`); `NextMealCard`/`FilterBar` mounted on desktop. Fix: branch on existing `isDesktop` (`:67`).
+- [x] **No memoization of list rows.** `RecipeRow`, `RecipeGridCard`, `RecipeCard`, shopping `WebItemRow`/`WebAisleCard`/`SortableItemRow`, meal plan `DayRow`/`DishChip`, picker `RecipeRow` — none use `memo`, and their props are unstable:
   - `W/components/RecipesTable/index.tsx:284-302`: fresh `menuItems`, `selection`, inline closures per row → build menu lazily in `RowMenu`, pass stable `(recipe)` handlers.
   - `W/pages/RecipesPage/helpers.ts:276-285` `applyFavouriteOverrides` clones every recipe → return `r` unchanged when no override.
   - `W/pages/RecipesPage/RecipeActions/useRecipeActions.ts:138` `buildMenuItems` unstable → refs / `useEvent`.
   - `S/hooks/useShoppingList.ts:282-284`: `incompleteItems`/`completedItems` re-filtered each render, `items = data ?? []` new array → `useMemo` + module-level `EMPTY`.
   - `W/pages/ShoppingListPage/useDesktopActions.ts:29-102`, `useShoppingUndo.ts:16-36` depend on whole `useMutation` results → depend on `mutate`/`mutateAsync`.
   - `W/pages/MealPlanPage/index.tsx:74-81` `entriesByDate` rebuilds all 14 day arrays.
-- [ ] **Timer context re-renders every second.** `W/context/TimerContext.tsx:239-260, 340-362` returns a new Map each tick; every `StepTimerChip`, `CookMode`, `TimersCard` re-renders; localStorage write every tick (`:234-236`). Fix: split actions/state contexts, update state only on status changes, per-chip `useNow` tick, persist only on structural changes. Also parse storage once (`:209-214` calls `loadFromStorage` twice).
-- [ ] **Search writes URL every keystroke.** `W/pages/RecipesPage/useRecipeBrowseState.ts:494, 522`; re-parses, refilters, re-sorts full list; Safari throws after ~100 `replaceState` in 30 s. Fix: local input state, debounce URL ~200 ms, `useDeferredValue` for the list.
-- [ ] **Meal-plan picker renders every recipe per keystroke.** `W/pages/MealPlanPage/SidePanel/Picker/index.tsx:113`, `usePickerBrowse.ts:70-79`. Fix: `useDeferredValue`, memo rows, stable `onAdd`, cap/virtualize.
-- [ ] **Search panel results uncapped.** `W/pages/RecipesPage/RecipeSearch/SearchPanel.tsx:84, 92`. Cap ~20 + "show all".
-- [ ] **Images.** `W/components/NetworkImage.tsx:87-95` no `loading="lazy"`, `decoding="async"`, width/height. Add defaults + `eager` prop for above-the-fold/hero.
-- [ ] **Sidebar mounted on phones.** `W/components/Sidebar/index.tsx:99-165` hidden by CSS only, runs queries; `RoutedAppShell` re-renders it on every route change; `imports={{...}}` inline object. Fix: mount only on `md`, `memo`, memoize props.
-- [ ] **PageTransition extra render on search/hash changes.** `W/components/PageTransition/index.tsx:20-27, 53-62`. Derive `displayLocation` during render when pathname unchanged.
-- [ ] **Week navigation shows spinner and resets scroll.** `W/pages/MealPlanPage/WeekList.tsx:35`, `useWeekEntries.ts:15-17`. Use `placeholderData: keepPreviousData`, prefetch neighbouring month.
-- [ ] **Login animation runs forever at 60 fps.** `W/components/Auth/FeatureOrbit/useFeatureOrbit.ts:126-165, 196-203` reads `offsetWidth/Height` of 7 cards per frame, writes `filter: brightness()`. `useCycle.ts:15-24` intervals run for hidden cards. Fix: cache sizes in ResizeObserver, use opacity, pause on `visibilitychange`/off-screen/idle, run cycles only for the active card. Share one `useMediaQuery` (duplicate in `FeatureOrbit/useMediaQuery.ts` recreates `subscribe` each render).
-- [ ] **Auth layout remounts per auth route** (`W/components/Auth/AuthLayout/index.tsx:16-24`) — orbit restarts. Use a shared layout route with `<Outlet/>`.
-- [ ] Small: `availableGroups(recipes)` computed twice (`W/pages/RecipesPage/index.tsx:97-98`); `PreviewBody.tsx:37` mounts a second `useRecipes()`; `S/taxonomy/sort.ts:53` `localeCompare` per comparison → hoisted `Intl.Collator`; `ContextMenu` scroll listener not passive (`W/components/ContextMenu/index.tsx:93-96`).
+- [x] **Timer context re-renders every second.** `W/context/TimerContext.tsx:239-260, 340-362` returns a new Map each tick; every `StepTimerChip`, `CookMode`, `TimersCard` re-renders; localStorage write every tick (`:234-236`). Fix: split actions/state contexts, update state only on status changes, per-chip `useNow` tick, persist only on structural changes. Also parse storage once (`:209-214` calls `loadFromStorage` twice).
+- [x] **Search writes URL every keystroke.** `W/pages/RecipesPage/useRecipeBrowseState.ts:494, 522`; re-parses, refilters, re-sorts full list; Safari throws after ~100 `replaceState` in 30 s. Fix: local input state, debounce URL ~200 ms, `useDeferredValue` for the list.
+- [x] **Meal-plan picker renders every recipe per keystroke.** `W/pages/MealPlanPage/SidePanel/Picker/index.tsx:113`, `usePickerBrowse.ts:70-79`. Fix: `useDeferredValue`, memo rows, stable `onAdd`, cap/virtualize.
+- [x] **Search panel results uncapped.** `W/pages/RecipesPage/RecipeSearch/SearchPanel.tsx:84, 92`. Cap ~20 + "show all".
+- [x] **Images.** `W/components/NetworkImage.tsx:87-95` no `loading="lazy"`, `decoding="async"`, width/height. Add defaults + `eager` prop for above-the-fold/hero.
+- [x] **Sidebar mounted on phones.** `W/components/Sidebar/index.tsx:99-165` hidden by CSS only, runs queries; `RoutedAppShell` re-renders it on every route change; `imports={{...}}` inline object. Fix: mount only on `md`, `memo`, memoize props.
+- [x] **PageTransition extra render on search/hash changes.** `W/components/PageTransition/index.tsx:20-27, 53-62`. Derive `displayLocation` during render when pathname unchanged.
+- [x] **Week navigation shows spinner and resets scroll.** `W/pages/MealPlanPage/WeekList.tsx:35`, `useWeekEntries.ts:15-17`. Use `placeholderData: keepPreviousData`, prefetch neighbouring month.
+- [x] **Login animation runs forever at 60 fps.** `W/components/Auth/FeatureOrbit/useFeatureOrbit.ts:126-165, 196-203` reads `offsetWidth/Height` of 7 cards per frame, writes `filter: brightness()`. `useCycle.ts:15-24` intervals run for hidden cards. Fix: cache sizes in ResizeObserver, use opacity, pause on `visibilitychange`/off-screen/idle, run cycles only for the active card. Share one `useMediaQuery` (duplicate in `FeatureOrbit/useMediaQuery.ts` recreates `subscribe` each render).
+- [x] **Auth layout remounts per auth route** (`W/components/Auth/AuthLayout/index.tsx:16-24`) — orbit restarts. Use a shared layout route with `<Outlet/>`.
+- [x] Small: `availableGroups(recipes)` computed twice (`W/pages/RecipesPage/index.tsx:97-98`); `PreviewBody.tsx:37` mounts a second `useRecipes()`; `S/taxonomy/sort.ts:53` `localeCompare` per comparison → hoisted `Intl.Collator`; `ContextMenu` scroll listener not passive (`W/components/ContextMenu/index.tsx:93-96`).
 
 ---
 

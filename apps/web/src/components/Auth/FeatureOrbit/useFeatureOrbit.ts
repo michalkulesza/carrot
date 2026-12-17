@@ -73,6 +73,7 @@ export const useFeatureOrbit = (
   const containerRef = useRef<HTMLDivElement | null>(null)
   const cardElements = useRef<(HTMLDivElement | null)[]>([])
   const stateRef = useRef<OrbitState>(createInitialState())
+  const cardSizes = useRef<{ w: number; h: number }[]>([])
   const drawRef = useRef<(now: number) => void>(() => {})
   const isPausedRef = useRef(isPaused)
   const [activeIndex, setActiveIndex] = useState(0)
@@ -165,10 +166,7 @@ export const useFeatureOrbit = (
       const front = wrap(Math.round(position), count)
 
       const cards = cardElements.current
-      const sizes = cards.map((card) => ({
-        w: card?.offsetWidth ?? 0,
-        h: card?.offsetHeight ?? 0,
-      }))
+      const sizes = cardSizes.current
 
       cards.forEach((card, index) => {
         if (!card || index >= count) return
@@ -189,11 +187,12 @@ export const useFeatureOrbit = (
           state.smoothY * parallax
         const cardScale = (0.72 + 0.36 * Math.pow(depth, 1.6)) * scale
         const rotation = Math.sin(angle) * 6 + state.smoothX * 2
-        const { w, h } = sizes[index]
+        const { w, h } = sizes[index] ?? { w: 0, h: 0 }
 
         card.style.transform = `translate3d(${(x - w / 2).toFixed(1)}px,${(y - h / 2).toFixed(1)}px,0) scale(${cardScale.toFixed(3)}) rotate(${rotation.toFixed(2)}deg)`
         card.style.zIndex = String(Math.round(depth * 20))
-        card.style.filter = `brightness(${(0.93 + depth * 0.07).toFixed(3)})`
+        // Opacity is composited without repainting the card, unlike a filter.
+        card.style.opacity = (0.93 + depth * 0.07).toFixed(3)
         card.dataset.active = String(index === front)
       })
 
@@ -215,18 +214,54 @@ export const useFeatureOrbit = (
       state.isPointerInside = false
     }
 
+    // Card sizes only change on resize, so measure them here instead of every frame.
+    const measureCards = () => {
+      cardElements.current.forEach((card, index) => {
+        if (card)
+          cardSizes.current[index] = {
+            w: card.offsetWidth,
+            h: card.offsetHeight,
+          }
+      })
+    }
+    measureCards()
+
     const resizeObserver = new ResizeObserver(() => {
       state.width = container.clientWidth
       state.height = container.clientHeight
+      measureCards()
       if (prefersReducedMotion) draw(performance.now())
     })
     resizeObserver.observe(container)
+    cardElements.current.forEach((card) => {
+      if (card) resizeObserver.observe(card)
+    })
 
     let frameId = 0
+    let isOnScreen = true
     const tick = (now: number) => {
       draw(now)
       frameId = requestAnimationFrame(tick)
     }
+    const startLoop = () => {
+      if (frameId) return
+
+      state.lastFrameAt = 0
+      frameId = requestAnimationFrame(tick)
+    }
+    const stopLoop = () => {
+      cancelAnimationFrame(frameId)
+      frameId = 0
+    }
+    // No frames while the tab is hidden or the orbit is scrolled/covered out of view.
+    const syncLoop = () => {
+      if (isOnScreen && document.visibilityState === 'visible') startLoop()
+      else stopLoop()
+    }
+    const intersectionObserver = new IntersectionObserver(([entry]) => {
+      isOnScreen = entry.isIntersecting
+      syncLoop()
+    })
 
     if (prefersReducedMotion) {
       state.position = state.targetIndex
@@ -234,12 +269,16 @@ export const useFeatureOrbit = (
     } else {
       host.addEventListener('pointermove', handlePointerMove)
       host.addEventListener('pointerleave', handlePointerLeave)
-      frameId = requestAnimationFrame(tick)
+      document.addEventListener('visibilitychange', syncLoop)
+      intersectionObserver.observe(container)
+      syncLoop()
     }
 
     return () => {
-      cancelAnimationFrame(frameId)
+      stopLoop()
       resizeObserver.disconnect()
+      intersectionObserver.disconnect()
+      document.removeEventListener('visibilitychange', syncLoop)
       host.removeEventListener('pointermove', handlePointerMove)
       host.removeEventListener('pointerleave', handlePointerLeave)
       state.isPointerInside = false
