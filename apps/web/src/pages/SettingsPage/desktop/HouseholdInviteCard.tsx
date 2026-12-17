@@ -8,7 +8,7 @@ import SegmentedControl, {
   type SegmentedControlOption,
 } from '../../../components/SegmentedControl'
 import ConfirmDialog from '../../../components/ConfirmDialog'
-import { useHousehold } from '../../../context/HouseholdContext'
+import { useHousehold } from '../../../context/useHousehold'
 import { FIELD_FOCUS_RING } from '../../../utils/focusRing'
 import { ICON_COPY, ICON_REFRESH, ICON_SHARE } from './icons'
 import RowButton from './RowButton'

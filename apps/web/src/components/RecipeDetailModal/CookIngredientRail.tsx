@@ -87,6 +87,8 @@ const CookIngredientRail = ({
           ref={railRef}
           role="region"
           aria-label={t('cookMode.ingredients')}
+          // Scrollable region must be keyboard-focusable so it can be scrolled without a mouse.
+          // eslint-disable-next-line jsx-a11y/no-noninteractive-tabindex
           tabIndex={0}
           className={`relative mt-6 mb-3 w-full max-w-md overflow-y-auto rounded-2xl border border-line-strong/40 px-3.5 ${FOCUS_RING}`}
           style={{

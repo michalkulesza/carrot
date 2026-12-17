@@ -20,6 +20,12 @@ const ResendCodeButton = ({
 }: ResendCodeButtonProps) => {
   const { t } = useTranslation()
   const [now, setNow] = useState(() => Date.now())
+  // A fresh send stamps `sentAt` with the current time, so use it to refresh `now` immediately.
+  const [prevSentAt, setPrevSentAt] = useState(sentAt)
+  if (sentAt !== prevSentAt) {
+    setPrevSentAt(sentAt)
+    setNow(Math.max(now, sentAt))
+  }
   const secondsLeft = Math.max(
     0,
     Math.ceil((sentAt + RESEND_COOLDOWN_MS - now) / 1000)
@@ -27,7 +33,6 @@ const ResendCodeButton = ({
   const cooling = secondsLeft > 0
 
   useEffect(() => {
-    setNow(Date.now())
     const endsAt = sentAt + RESEND_COOLDOWN_MS
     if (Date.now() >= endsAt) return
 

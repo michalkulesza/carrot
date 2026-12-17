@@ -1,7 +1,7 @@
 import type { Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ChevronDown } from 'react-feather'
-import { useHousehold } from '../../context/HouseholdContext'
+import { useHousehold } from '../../context/useHousehold'
 import Avatar from '../Avatar'
 import { CONTEXT_MENU_TRIGGER_ATTRIBUTE } from '../ContextMenu'
 import HouseholdMemberAvatars from './HouseholdMemberAvatars'

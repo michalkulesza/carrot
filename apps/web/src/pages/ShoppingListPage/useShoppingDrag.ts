@@ -84,7 +84,7 @@ export const useShoppingDrag = (board: ShoppingBoard, shownAisles: Aisle[]) => {
     if (isAisleDrop(id)) return String(id).slice(AISLE_DROP_PREFIX.length)
 
     return Object.keys(order).find((category) =>
-      order[category].includes(String(id))
+      order[category]?.includes(String(id))
     )
   }
 
@@ -110,7 +110,9 @@ export const useShoppingDrag = (board: ShoppingBoard, shownAisles: Aisle[]) => {
         ),
       })
 
-      return nearest.length > 0 ? [nearest[0]] : [cardHit]
+      const [nearestHit] = nearest
+
+      return nearestHit ? [nearestHit] : [cardHit]
     }
 
     return closestCenter(args).slice(0, 1)
@@ -141,7 +143,7 @@ export const useShoppingDrag = (board: ShoppingBoard, shownAisles: Aisle[]) => {
 
       return {
         ...current,
-        [from]: current[from].filter((id) => id !== String(active.id)),
+        [from]: (current[from] ?? []).filter((id) => id !== String(active.id)),
         [to]: [
           ...target.slice(0, insertAt),
           String(active.id),
@@ -171,7 +173,7 @@ export const useShoppingDrag = (board: ShoppingBoard, shownAisles: Aisle[]) => {
       overContainer === container &&
       !isAisleDrop(over.id)
     ) {
-      const list = order[container]
+      const list = order[container] ?? []
       const oldIndex = list.indexOf(String(active.id))
       const newIndex = list.indexOf(String(over.id))
       if (oldIndex !== -1 && newIndex !== -1)
@@ -189,7 +191,7 @@ export const useShoppingDrag = (board: ShoppingBoard, shownAisles: Aisle[]) => {
 
     const categoryOrders: ShoppingCategoryOrders = {}
     for (const aisle of changedAisles) {
-      for (const id of finalOrder[aisle]) {
+      for (const id of finalOrder[aisle] ?? []) {
         const item = itemsById.get(id)
         if (!item) continue
 

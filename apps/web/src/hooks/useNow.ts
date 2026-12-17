@@ -1,19 +1,29 @@
-import { useEffect, useState } from 'react'
+import { useCallback, useRef, useState, useSyncExternalStore } from 'react'
 
 /**
  * Current time in ms, refreshed every second while `active`. Lets a component that shows a
  * countdown re-render on its own instead of every subscriber re-rendering on a global tick.
  */
 export const useNow = (active: boolean): number => {
-  const [now, setNow] = useState(() => Date.now())
+  const [initialNow] = useState(() => Date.now())
+  // Read by the external-store snapshot; only written from subscribe/tick callbacks.
+  const nowRef = useRef(initialNow)
 
-  useEffect(() => {
-    if (!active) return
-    setNow(Date.now())
-    const id = setInterval(() => setNow(Date.now()), 1000)
+  const subscribe = useCallback(
+    (onChange: () => void) => {
+      if (!active) return () => {}
 
-    return () => clearInterval(id)
-  }, [active])
+      const tick = () => {
+        nowRef.current = Date.now()
+        onChange()
+      }
+      tick()
+      const id = setInterval(tick, 1000)
 
-  return now
+      return () => clearInterval(id)
+    },
+    [active]
+  )
+
+  return useSyncExternalStore(subscribe, () => nowRef.current)
 }

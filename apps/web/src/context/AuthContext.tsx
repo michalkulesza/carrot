@@ -1,7 +1,5 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useRef,
@@ -27,6 +25,7 @@ import {
   type AuthUser,
 } from '../api/auth'
 import { setUnauthorizedHandler } from '../api/client'
+import { AuthContext } from './useAuth'
 import { clearUserStorage } from '../utils/userStorage'
 import {
   clearPendingSignupStorage,
@@ -91,34 +90,6 @@ const CLEARING_VERIFY_ERRORS = [
   'SIGNUP_CODE_EXPIRED',
   'SIGNUP_CODE_TOO_MANY_ATTEMPTS',
 ]
-
-interface AuthContextValue {
-  user: AuthUser | null
-  loading: boolean
-  loadError: boolean
-  retryLoad: () => void
-  signupEmail: string | null
-  signupToken: string | null
-  signupCodePending: boolean
-  login: (email: string, password: string) => Promise<void>
-  loginWithGoogle: (idToken: string) => Promise<void>
-  requestSignupCode: (
-    email: string,
-    options?: { resend?: boolean }
-  ) => Promise<{ codePending: boolean }>
-  verifySignupCode: (
-    email: string,
-    code: string
-  ) => Promise<'signed_in' | 'signup_required'>
-  completeSignup: (nickname?: string) => Promise<void>
-  clearPendingSignup: () => void
-  logout: () => Promise<void>
-  /** Drops the local session without calling the server (e.g. after the account was deleted). */
-  endLocalSession: () => void
-  refreshUser: () => Promise<void>
-}
-
-const AuthContext = createContext<AuthContextValue | null>(null)
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<AuthUser | null>(null)
@@ -383,11 +354,4 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
-}
-
-export const useAuth = () => {
-  const ctx = useContext(AuthContext)
-  if (!ctx) throw new Error('useAuth must be used within AuthProvider')
-
-  return ctx
 }

@@ -1,7 +1,7 @@
 import { DndContext, DragOverlay } from '@dnd-kit/core'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
-import { useAuth } from '../../../context/AuthContext'
+import { useAuth } from '../../../context/useAuth'
 import AddBar from '../AddBar'
 import BuyAgainCard from '../BuyAgainCard'
 import DesktopEmptyState from '../DesktopEmptyState'

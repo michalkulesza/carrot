@@ -21,7 +21,7 @@ const SortSection = ({ sort, direction, onSort }: SortSectionProps) => {
   const DirectionIcon = direction === 'asc' ? ArrowUp : ArrowDown
 
   // Radio group keys, as in SegmentedControl: arrows move the choice and focus together.
-  const handleKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+  const handleKeyDown = (event: KeyboardEvent<HTMLButtonElement>) => {
     const step = ['ArrowDown', 'ArrowRight'].includes(event.key)
       ? 1
       : ['ArrowUp', 'ArrowLeft'].includes(event.key)
@@ -32,7 +32,8 @@ const SortSection = ({ sort, direction, onSort }: SortSectionProps) => {
     event.preventDefault()
     const current = SORT_KEYS.indexOf(sort)
     const next = (current + step + SORT_KEYS.length) % SORT_KEYS.length
-    onSort(SORT_KEYS[next])
+    const nextKey = SORT_KEYS[next]
+    if (nextKey) onSort(nextKey)
     buttonRefs.current[next]?.focus()
   }
 
@@ -44,7 +45,6 @@ const SortSection = ({ sort, direction, onSort }: SortSectionProps) => {
       <div
         role="radiogroup"
         aria-labelledby={headingId}
-        onKeyDown={handleKeyDown}
         className="mt-2 flex flex-col gap-0.5"
       >
         {SORT_KEYS.map((key, index) => {
@@ -58,6 +58,7 @@ const SortSection = ({ sort, direction, onSort }: SortSectionProps) => {
               }}
               type="button"
               role="radio"
+              onKeyDown={handleKeyDown}
               aria-checked={active}
               tabIndex={active ? 0 : -1}
               onClick={() => onSort(key)}

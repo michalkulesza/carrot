@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Button,
@@ -12,7 +12,7 @@ import {
 import { updateNickname } from '../../../api/client'
 import Modal from '../../../components/AnimatedModal'
 import ModalTitle from '../../../components/ModalTitle'
-import { useAuth } from '../../../context/AuthContext'
+import { useAuth } from '../../../context/useAuth'
 import { accountErrorMessage } from './accountErrors'
 import ModalTextField from './ModalTextField'
 
@@ -34,11 +34,15 @@ const EditProfileModal = ({ isOpen, onClose }: EditProfileModalProps) => {
   const trimmed = nickname.trim()
   const unchanged = trimmed === savedNickname
 
-  useEffect(() => {
-    if (!isOpen) return
-    setNickname(savedNickname)
-    setError(null)
-  }, [isOpen, savedNickname])
+  const seedKey = JSON.stringify([isOpen, savedNickname])
+  const [prevSeedKey, setPrevSeedKey] = useState(seedKey)
+  if (seedKey !== prevSeedKey) {
+    setPrevSeedKey(seedKey)
+    if (isOpen) {
+      setNickname(savedNickname)
+      setError(null)
+    }
+  }
 
   const handleSave = useCallback(async () => {
     if (busyRef.current || unchanged) return

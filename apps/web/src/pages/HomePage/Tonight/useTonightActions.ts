@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { analytics } from '@carrot/shared/analytics'
-import { useRouteNavigation } from '../../../routing/RouteNavigationContext'
+import { useRouteNavigation } from '../../../routing/useRouteNavigation'
 import { useRepeatGuard } from '../useRepeatGuard'
 
 /** Start cooking / View recipe for Tonight's dish; each is ignored for a second after a click. */

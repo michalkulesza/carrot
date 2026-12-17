@@ -31,7 +31,7 @@ import {
   type SortKey,
   type TaxonomyGroup,
 } from '@carrot/shared/taxonomy'
-import { useHousehold } from '../../context/HouseholdContext'
+import { useHousehold } from '../../context/useHousehold'
 import {
   parseRecipeFilters,
   recipeFiltersPath,

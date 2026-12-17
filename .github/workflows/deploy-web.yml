@@ -30,6 +30,8 @@ jobs:
           node-version: 22
           cache: "pnpm"
       - run: pnpm install --frozen-lockfile
+      - run: pnpm --filter web lint
+      - run: pnpm --filter web run test:i18n
       - run: pnpm --filter web build
 
   build-and-push:

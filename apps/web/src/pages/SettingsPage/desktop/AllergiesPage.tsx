@@ -4,7 +4,7 @@ import {
   ALLERGEN_KEYS,
   INTOLERANCE_KEYS,
 } from '@carrot/shared/utils/allergenKeys'
-import { useHousehold } from '../../../context/HouseholdContext'
+import { useHousehold } from '../../../context/useHousehold'
 import CountPill from '../CountPill'
 import { useAllergenAutosave } from '../useAllergenAutosave'
 import AllergenChips from './AllergenChips'

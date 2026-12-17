@@ -1,4 +1,4 @@
-import { parseDurationMatch } from '../../context/TimerContext'
+import { parseDurationMatch } from '../../context/useTimers'
 import StepTimerChip from './StepTimerChip'
 
 interface StepTextProps {

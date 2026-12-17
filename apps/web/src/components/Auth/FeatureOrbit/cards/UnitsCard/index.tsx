@@ -19,7 +19,7 @@ const SYSTEMS = [
 
 const UnitsCard = () => {
   const { t } = useTranslation()
-  const system = SYSTEMS[useCycle(SYSTEMS.length, CYCLE_MS)]
+  const system = SYSTEMS[useCycle(SYSTEMS.length, CYCLE_MS)] ?? SYSTEMS[0]!
   const isMetric = system.id === 'metric'
 
   return (

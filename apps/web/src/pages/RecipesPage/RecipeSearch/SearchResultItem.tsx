@@ -38,6 +38,9 @@ const SearchResultItem = ({
   const rowClassName = `flex items-center gap-3 px-2.5 py-2 rounded-xl cursor-pointer transition-colors motion-reduce:transition-none hover:bg-overlay-hover ${active ? 'bg-overlay-hover' : ''}`
 
   return (
+    // Combobox option: focus stays in the input (aria-activedescendant) and the
+    // input's keydown handler selects the active option, so no key/focus handling here.
+    // eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/interactive-supports-focus
     <div
       id={id}
       role="option"

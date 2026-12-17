@@ -3,7 +3,7 @@ import { ChevronDown } from 'react-feather'
 import { useTranslation } from 'react-i18next'
 import HouseholdSwitcher from './HouseholdSwitcher'
 import { FOCUS_RING } from '../utils/focusRing'
-import { useHousehold } from '../context/HouseholdContext'
+import { useHousehold } from '../context/useHousehold'
 import { householdNameColors } from '../utils/readableColor'
 
 interface PageHeaderProps {

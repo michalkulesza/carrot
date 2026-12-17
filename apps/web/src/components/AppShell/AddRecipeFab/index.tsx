@@ -1,6 +1,6 @@
 import { Plus } from 'react-feather'
 import { useTranslation } from 'react-i18next'
-import { useHousehold } from '../../../context/HouseholdContext'
+import { useHousehold } from '../../../context/useHousehold'
 
 const AddRecipeFab = ({ onAddRecipe }: { onAddRecipe: () => void }) => {
   const { t } = useTranslation()

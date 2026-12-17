@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import type { MealPlanEntry } from '@carrot/shared/types'
-import { useRouteNavigation } from '../../../routing/RouteNavigationContext'
+import { useRouteNavigation } from '../../../routing/useRouteNavigation'
 import { entryTitle } from '../../MealPlanPage/dishEntry'
 import DishMenuButton from '../DishMenuButton'
 import { formatDayShort, pickTonight } from '../helpers'

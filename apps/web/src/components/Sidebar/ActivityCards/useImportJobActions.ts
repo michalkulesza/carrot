@@ -4,7 +4,7 @@ import { toast } from '@heroui/react'
 import { useApiClient } from '@carrot/shared/api/context'
 import { isAiConsentRequiredError } from '@carrot/shared/api/errors'
 import type { ImportJob } from '@carrot/shared/types'
-import { useRouteNavigation } from '../../../routing/RouteNavigationContext'
+import { useRouteNavigation } from '../../../routing/useRouteNavigation'
 import type { ImportActions } from './ImportsCard'
 
 /**

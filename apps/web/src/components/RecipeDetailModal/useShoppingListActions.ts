@@ -57,12 +57,14 @@ export const useShoppingListActions = (
   const handleAddIngredient = (ci: number, ii: number) => {
     if (!recipe || sessionAdded.has(ingredientKey(ci, ii))) return
     const component = (recipe.components as SaveComponent[])[ci]
+    if (!component) return
     addKeys([ingredientKey(ci, ii)], [buildItem(component, ii)])
   }
 
   const handleAddAllIngredients = (ci: number) => {
     if (!recipe) return
     const component = (recipe.components as SaveComponent[])[ci]
+    if (!component) return
     const keys: string[] = []
     const items: ShoppingListItemInput[] = []
     component.ingredients.forEach((_, ii) => {

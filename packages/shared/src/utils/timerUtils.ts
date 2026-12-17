@@ -49,7 +49,7 @@ const secondsForUnit = (unit: string): number => {
 
 const durationValue = (value: string): number =>
   Number.isNaN(Number(value))
-    ? POLISH_NUMBER_VALUES[value.toLowerCase()]
+    ? (POLISH_NUMBER_VALUES[value.toLowerCase()] ?? NaN)
     : Number(value);
 
 export const formatCountdown = (seconds: number): string => {
@@ -87,7 +87,7 @@ export const parseDurationMatches = (text: string): DurationMatch[] => {
   let match: RegExpExecArray | null;
   while ((match = combined.exec(text))) {
     matches.push({
-      seconds: durationValue(match[1]) * 3600 + durationValue(match[2]) * 60,
+      seconds: durationValue(match[1] ?? '') * 3600 + durationValue(match[2] ?? '') * 60,
       start: match.index,
       end: match.index + match[0].length,
     });
@@ -101,9 +101,9 @@ export const parseDurationMatches = (text: string): DurationMatch[] => {
     const start = match.index;
     const end = start + match[0].length;
     if (matches.some((item) => start < item.end && end > item.start)) continue;
-    const value = durationValue(match[1]);
+    const value = durationValue(match[1] ?? '');
     matches.push({
-      seconds: value * secondsForUnit(match[3]),
+      seconds: value * secondsForUnit(match[3] ?? ''),
       start,
       end,
     });

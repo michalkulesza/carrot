@@ -1,5 +1,5 @@
 import type { Location } from 'react-router-dom'
-import { getRoutedBackground } from './RouteNavigationContext'
+import { getRoutedBackground } from './routedBackground'
 import { RECIPES_PATH } from './routeState'
 
 /**

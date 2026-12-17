@@ -3,7 +3,7 @@ import * as Sentry from '@sentry/react'
 import { useApiClient } from '@carrot/shared/api/context'
 import { getErrorStatus } from '@carrot/shared/api/errors'
 import type { RecipeOut } from '@carrot/shared/types'
-import { useTimers } from '../../../context/TimerContext'
+import { useTimers } from '../../../context/useTimers'
 
 /**
  * Cancels timers whose recipe no longer exists. The recipe list updates from the

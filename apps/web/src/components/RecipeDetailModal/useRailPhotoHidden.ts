@@ -15,7 +15,9 @@ export const useRailPhotoHidden = (
     const photo = photoRef.current
     if (!enabled || !photo) return
     const observer = new IntersectionObserver(
-      ([entry]) => setHidden(entry.intersectionRatio < PHOTO_VISIBLE_RATIO),
+      ([entry]) => {
+        if (entry) setHidden(entry.intersectionRatio < PHOTO_VISIBLE_RATIO)
+      },
       { root: railRef.current, threshold: [0, PHOTO_VISIBLE_RATIO, 1] }
     )
     observer.observe(photo)

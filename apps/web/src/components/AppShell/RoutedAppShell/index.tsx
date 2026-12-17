@@ -39,8 +39,8 @@ import AddRecipeFab from '../AddRecipeFab'
 import { useMediaQuery } from '../../../hooks/useMediaQuery'
 import SentryRoutes from '../../../routing/SentryRoutes'
 import HomePage from '../../../pages/HomePage'
-import { useHousehold } from '../../../context/HouseholdContext'
-import { useRouteNavigation } from '../../../routing/RouteNavigationContext'
+import { useHousehold } from '../../../context/useHousehold'
+import { useRouteNavigation } from '../../../routing/useRouteNavigation'
 import { getContentLocation } from '../../../routing/contentLocation'
 import {
   addRecipePath,

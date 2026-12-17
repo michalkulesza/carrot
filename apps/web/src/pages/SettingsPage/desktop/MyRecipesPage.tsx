@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { useHousehold } from '../../../context/HouseholdContext'
+import { useHousehold } from '../../../context/useHousehold'
 import MyRecipesSection from '../MyRecipesSection'
 import SubPageLayout from './SubPageLayout'
 

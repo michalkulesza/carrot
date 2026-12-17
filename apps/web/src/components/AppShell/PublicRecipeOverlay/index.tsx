@@ -1,9 +1,8 @@
-import { useEffect } from 'react'
 import { useNavigate, type Location } from 'react-router-dom'
 import type { RecipeOut } from '@carrot/shared/types'
 import PublicRecipePage from '../../../pages/PublicRecipePage'
 import { RECIPES_PATH } from '../../../routing/routeState'
-import { useHousehold } from '../../../context/HouseholdContext'
+import { useHousehold } from '../../../context/useHousehold'
 import { useFocusMainOnUnmount } from '../../../hooks/useFocusMainOnUnmount'
 
 const PublicRecipeOverlay = ({
@@ -16,9 +15,6 @@ const PublicRecipeOverlay = ({
   const { households, activeHouseholdId } = useHousehold()
   const navigate = useNavigate()
   useFocusMainOnUnmount()
-  useEffect(() => {
-    console.log('[PublicShare] authenticated recipe overlay mounted')
-  }, [])
 
   return (
     <PublicRecipePage

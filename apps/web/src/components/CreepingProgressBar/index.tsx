@@ -30,13 +30,13 @@ const CreepingProgressBar = ({
     if (reached < highestReached.current) return
     highestReached.current = reached
 
-    if (reduceMotion) {
-      setFill({ width: reached, durationMs: 0 })
+    // Commits the previous fill first so the width change animates via the CSS transition.
+    setFill({
+      width: reached,
+      durationMs: reduceMotion ? 0 : IMPORT_PROGRESS_REACH_MS,
+    })
+    if (reduceMotion) return
 
-      return
-    }
-
-    setFill({ width: reached, durationMs: IMPORT_PROGRESS_REACH_MS })
     const timeout = window.setTimeout(
       () =>
         setFill({ width: creepTarget, durationMs: IMPORT_PROGRESS_CREEP_MS }),

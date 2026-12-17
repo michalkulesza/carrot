@@ -45,7 +45,7 @@ const MoveHouseholdConfirmModal = ({
   const lookupBlocking = isOpen && isPending && !error && !graceElapsed
   const isBulk = recipes.length > 1
   const plannedRecipeCount = countRecipesWithPlannedDays(recipeIds, plannedDays)
-  const singlePlannedDays = isBulk ? 0 : (plannedDays[recipeIds[0]] ?? 0)
+  const singlePlannedDays = isBulk ? 0 : (plannedDays[recipeIds[0] ?? ''] ?? 0)
   const sourceName = source?.name ?? ''
 
   const handleOpenChange = (open: boolean) => {

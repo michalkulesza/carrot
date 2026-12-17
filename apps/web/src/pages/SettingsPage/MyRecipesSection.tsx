@@ -5,7 +5,7 @@ import type { HouseholdOut, RecipeOut } from '@carrot/shared/types'
 import { useMyRecipes } from '@carrot/shared/hooks/useRecipes'
 import { FOCUS_RING } from '../../utils/focusRing'
 import MyRecipeRow from './MyRecipeRow'
-import { useRouteNavigation } from '../../routing/RouteNavigationContext'
+import { useRouteNavigation } from '../../routing/useRouteNavigation'
 
 interface MyRecipesSectionProps {
   households: HouseholdOut[]

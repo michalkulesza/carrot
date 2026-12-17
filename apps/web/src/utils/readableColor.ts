@@ -45,7 +45,7 @@ const toHex = ({ r, g, b }: Rgb) =>
     .join('')}`
 
 const luminance = ({ r, g, b }: Rgb) => {
-  const [lr, lg, lb] = [r, g, b].map((channel) => {
+  const [lr = 0, lg = 0, lb = 0] = [r, g, b].map((channel) => {
     const c = channel / 255
 
     return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4
@@ -55,7 +55,7 @@ const luminance = ({ r, g, b }: Rgb) => {
 }
 
 const ratioOf = (a: Rgb, b: Rgb) => {
-  const [hi, lo] = [luminance(a), luminance(b)].sort((x, y) => y - x)
+  const [hi = 0, lo = 0] = [luminance(a), luminance(b)].sort((x, y) => y - x)
 
   return (hi + 0.05) / (lo + 0.05)
 }

@@ -11,8 +11,8 @@ import {
   saveRecipe,
   setRecipeHouseholds,
 } from '../../api/client'
-import { useHousehold } from '../../context/HouseholdContext'
-import { useRouteNavigation } from '../../routing/RouteNavigationContext'
+import { useHousehold } from '../../context/useHousehold'
+import { useRouteNavigation } from '../../routing/useRouteNavigation'
 import AddRecipeImportView from './AddRecipeImportView'
 import AddRecipeLibrary from './AddRecipeLibrary'
 import AddRecipeLinkView from './AddRecipeLinkView'
@@ -55,11 +55,14 @@ const AddRecipeModal = ({
   const { t } = useTranslation()
   const { activeHouseholdId, activeHousehold } = useHousehold()
   const { openRecipe } = useRouteNavigation()
-  const [importMode, setImportMode] = useState<ImportMode>('url')
+  const [importMode, setImportMode] = useState<ImportMode>(initialImportMode)
   const [url, setUrl] = useState('')
   const [pastedText, setPastedText] = useState('')
-  const [photo, setPhoto] = useState<File | null>(null)
-  const [photoPreview, setPhotoPreview] = useState<string | null>(null)
+  const [photoState, setPhotoState] = useState<{
+    file: File | null
+    preview: string | null
+  }>({ file: null, preview: null })
+  const { file: photo, preview: photoPreview } = photoState
   const [loading, setLoading] = useState(false)
   const submittingRef = useRef(false)
   const idempotencyRef = useRef<{ signature: string; key: string } | null>(null)
@@ -79,42 +82,47 @@ const AddRecipeModal = ({
     enabled: isOpen,
   })
 
-  const reset = () => {
-    setImportMode('url')
-    setUrl('')
-    setPastedText('')
-    setPhoto(null)
-    setLoading(false)
-    submittingRef.current = false
-    setError(null)
-    creatingRef.current = false
-    setCreating(false)
-    linkingRef.current = false
-    setLinking(false)
-    idempotencyRef.current = null
-  }
-
   /* Success paths leave the busy flags set until the modal is gone, so a
      rapid second click cannot start a duplicate; clear everything on open. */
+  const [prevOpen, setPrevOpen] = useState(isOpen)
+  const [prevInitialMode, setPrevInitialMode] = useState(initialImportMode)
+  if (isOpen !== prevOpen || initialImportMode !== prevInitialMode) {
+    setPrevOpen(isOpen)
+    setPrevInitialMode(initialImportMode)
+    if (isOpen) {
+      if (!prevOpen) {
+        setUrl('')
+        setPastedText('')
+        setPhotoState({ file: null, preview: null })
+        setLoading(false)
+        setError(null)
+        setCreating(false)
+        setLinking(false)
+      }
+      setImportMode(initialImportMode)
+    }
+  }
+
+  // The refs mirror the busy flags above; they cannot be written during render.
   useEffect(() => {
-    if (isOpen) reset()
+    if (!isOpen) return
+
+    submittingRef.current = false
+    creatingRef.current = false
+    linkingRef.current = false
+    idempotencyRef.current = null
   }, [isOpen])
 
-  useEffect(() => {
-    if (isOpen) setImportMode(initialImportMode)
-  }, [initialImportMode, isOpen])
+  // The preview URL is created in the change handler; release it when replaced or unmounted.
+  useEffect(
+    () => () => {
+      if (photoPreview) URL.revokeObjectURL(photoPreview)
+    },
+    [photoPreview]
+  )
 
-  useEffect(() => {
-    if (!photo) {
-      setPhotoPreview(null)
-
-      return
-    }
-    const objectUrl = URL.createObjectURL(photo)
-    setPhotoPreview(objectUrl)
-
-    return () => URL.revokeObjectURL(objectUrl)
-  }, [photo])
+  const handlePhotoChange = (file: File | null) =>
+    setPhotoState({ file, preview: file ? URL.createObjectURL(file) : null })
 
   const handleLink = async (recipe: RecipeOut) => {
     if (!activeHouseholdId || linkingRef.current) return
@@ -299,7 +307,7 @@ const AddRecipeModal = ({
               onPasteText={handlePasteText}
               photo={photo}
               photoPreview={photoPreview}
-              onPhotoChange={setPhoto}
+              onPhotoChange={handlePhotoChange}
               loading={loading}
               canSubmit={canSubmit}
               error={error}

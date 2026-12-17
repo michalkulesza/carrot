@@ -42,7 +42,7 @@ const GoogleSignInButton = ({
 }: GoogleSignInButtonProps) => {
   const { i18n } = useTranslation()
   const containerRef = useRef<HTMLDivElement>(null)
-  const [ready, setReady] = useState(false)
+  const [ready, setReady] = useState(() => !!window.google?.accounts?.id)
   const [nonce, setNonce] = useState<string | null>(null)
 
   // Refs avoid re-running the load-poll/init effects on new callback identities.
@@ -57,11 +57,8 @@ const GoogleSignInButton = ({
   // The Identity script loads only when a sign-in button mounts, not on every page.
   useEffect(() => {
     if (!GOOGLE_CLIENT_ID) return
-    if (window.google?.accounts?.id) {
-      setReady(true)
-
-      return
-    }
+    // Already loaded: `ready` was initialised to true.
+    if (window.google?.accounts?.id) return
 
     let cancelled = false
     let attempts = 0

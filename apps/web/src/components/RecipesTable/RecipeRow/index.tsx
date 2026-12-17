@@ -99,6 +99,8 @@ const RecipeRow = ({
     : t('recipes.addToFavourites')
 
   return (
+    // The context menu is a pointer shortcut; keyboard users reach it via the row's menu button.
+    // eslint-disable-next-line jsx-a11y/interactive-supports-focus
     <div
       role="row"
       className={compact ? `${ROW_CLASS} ${COMPACT_ROW_CLASS}` : ROW_CLASS}

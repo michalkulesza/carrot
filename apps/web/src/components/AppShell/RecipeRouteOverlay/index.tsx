@@ -11,10 +11,10 @@ import {
   type StepRequest,
 } from '../../RecipeDetailModal/cookStart'
 import RouteMessage from '../RouteMessage'
-import { useHousehold } from '../../../context/HouseholdContext'
+import { useHousehold } from '../../../context/useHousehold'
 import { useFocusMainOnUnmount } from '../../../hooks/useFocusMainOnUnmount'
 import { usePageTitle } from '../../../hooks/usePageTitle'
-import { useRouteNavigation } from '../../../routing/RouteNavigationContext'
+import { useRouteNavigation } from '../../../routing/useRouteNavigation'
 import { isRecipeId, parseStep } from '../../../routing/routeState'
 import { getActiveAllergens } from '../../../pages/RecipesPage/helpers'
 

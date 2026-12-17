@@ -4,7 +4,7 @@ import {
   getVariantSteps,
   resolveUnitMode,
 } from '@carrot/shared/utils/unitConversions'
-import { parseDurationMatch } from '../../context/TimerContext'
+import { parseDurationMatch } from '../../context/useTimers'
 import { FOCUS_RING } from '../../utils/focusRing'
 import { INTERNAL_COMPONENT_NAMES } from './helpers'
 import StepTimerChip from './StepTimerChip'

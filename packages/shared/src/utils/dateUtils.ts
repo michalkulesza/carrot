@@ -31,7 +31,7 @@ export const formatMonthLong = (date: Date, locale: string): string =>
   new Intl.DateTimeFormat(locale, { month: 'long' }).format(date)
 
 export const parseISODateLocal = (isoDate: string): Date => {
-  const [year, month, day] = isoDate.split('-').map(Number)
+  const [year = NaN, month = NaN, day = NaN] = isoDate.split('-').map(Number)
   return new Date(year, month - 1, day)
 }
 

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useRouteNavigation } from '../../routing/RouteNavigationContext'
+import { useRouteNavigation } from '../../routing/useRouteNavigation'
 import {
   CameraIcon,
   LinkIcon,

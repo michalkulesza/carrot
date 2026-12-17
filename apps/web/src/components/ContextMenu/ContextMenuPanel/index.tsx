@@ -167,7 +167,7 @@ const ContextMenuPanel = ({
       if (e.key in targets) {
         e.preventDefault()
         e.stopPropagation()
-        items[targets[e.key]]?.focus()
+        items[targets[e.key] ?? 0]?.focus()
 
         return
       }
@@ -201,7 +201,9 @@ const ContextMenuPanel = ({
 
         e.preventDefault()
         e.stopPropagation()
-        openSubmenuFor(action, items[current], true)
+        const anchor = items[current]
+        if (!anchor) return
+        openSubmenuFor(action, anchor, true)
 
         return
       }

@@ -12,7 +12,7 @@ import {
   useTimers,
   formatCountdown,
   type TimerEntry,
-} from '../context/TimerContext'
+} from '../context/useTimers'
 import Modal from './AnimatedModal'
 import ModalTitle from './ModalTitle'
 

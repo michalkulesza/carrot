@@ -1,9 +1,9 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from '@heroui/react'
 import type { HouseholdOut } from '@carrot/shared/types'
 import { updateHousehold } from '../../../api/client'
-import { useHousehold } from '../../../context/HouseholdContext'
+import { useHousehold } from '../../../context/useHousehold'
 import { FIELD_FOCUS_RING } from '../../../utils/focusRing'
 import ColorSwatchPicker from '../ColorSwatchPicker'
 import RowButton from './RowButton'
@@ -24,10 +24,14 @@ const HouseholdNameCard = ({ household }: HouseholdNameCardProps) => {
   const trimmed = name.trim()
   const dirty = trimmed !== household.name || color !== household.color
 
-  useEffect(() => {
+  // Follow the saved values when they change underneath the form.
+  const savedKey = JSON.stringify([household.name, household.color])
+  const [prevSavedKey, setPrevSavedKey] = useState(savedKey)
+  if (savedKey !== prevSavedKey) {
+    setPrevSavedKey(savedKey)
     setName(household.name)
     setColor(household.color)
-  }, [household.name, household.color])
+  }
 
   const handleSave = useCallback(async () => {
     if (!dirty || !trimmed || savingRef.current) return

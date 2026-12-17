@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Button,
@@ -14,7 +14,7 @@ import Modal from '../../../components/AnimatedModal'
 import ModalTitle from '../../../components/ModalTitle'
 import OtpInput from '../../../components/Auth/OtpInput'
 import PasswordStrength from '../../../components/Auth/PasswordStrength'
-import { useAuth } from '../../../context/AuthContext'
+import { useAuth } from '../../../context/useAuth'
 import {
   accountFailure,
   fieldErrorFor,
@@ -53,16 +53,19 @@ const ChangePasswordModal = ({ isOpen, onClose }: ChangePasswordModalProps) => {
   const canSave =
     reauthReady && next.length >= MIN_PASSWORD_LENGTH && confirm === next
 
-  useEffect(() => {
-    if (!isOpen) return
-    setCurrent('')
-    setNext('')
-    setConfirm('')
-    setCode('')
-    setCodeSent(false)
-    setCodeSentAt(0)
-    setFailure(null)
-  }, [isOpen])
+  const [wasOpen, setWasOpen] = useState(isOpen)
+  if (wasOpen !== isOpen) {
+    setWasOpen(isOpen)
+    if (isOpen) {
+      setCurrent('')
+      setNext('')
+      setConfirm('')
+      setCode('')
+      setCodeSent(false)
+      setCodeSentAt(0)
+      setFailure(null)
+    }
+  }
 
   const run = useCallback(
     async (action: () => Promise<void>) => {

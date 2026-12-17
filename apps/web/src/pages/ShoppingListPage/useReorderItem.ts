@@ -50,7 +50,11 @@ export const useReorderItem = ({
       const from = ids.indexOf(item.id)
       const to = direction === 'up' ? from - 1 : from + 1
       if (from === -1 || to < 0 || to >= ids.length) return
-      ;[ids[from], ids[to]] = [ids[to], ids[from]]
+      const fromId = ids[from]
+      const toId = ids[to]
+      if (fromId === undefined || toId === undefined) return
+      ids[from] = toId
+      ids[to] = fromId
       reorderItems({ [destination]: ids })
       announce(
         t('a11y.planning.itemMoved', {

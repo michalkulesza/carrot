@@ -54,10 +54,14 @@ const RecipeSearch = ({
   const [showAll, setShowAll] = useState(false)
   const inputRef = useRef<HTMLInputElement>(null)
 
+  const [seenFocusRequest, setSeenFocusRequest] = useState(0)
+  if (seenFocusRequest !== focusRequest) {
+    setSeenFocusRequest(focusRequest)
+    if (focusRequest !== 0) setOpen(true)
+  }
   useEffect(() => {
     if (focusRequest === 0) return
     inputRef.current?.focus()
-    setOpen(true)
   }, [focusRequest])
 
   const { matches, aiMatches, isAiEnabled, isAiLoading, isAiError, retryAi } =
@@ -167,6 +171,8 @@ const RecipeSearch = ({
   )
 
   return (
+    // Wrapper only listens for key events bubbling up from the combobox input.
+    // eslint-disable-next-line jsx-a11y/no-static-element-interactions
     <div
       className="relative flex items-center w-full"
       onBlur={handleBlur}

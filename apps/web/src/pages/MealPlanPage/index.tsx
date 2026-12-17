@@ -7,13 +7,13 @@ import type {
   RecipeOut,
   UserPreferences,
 } from '@carrot/shared/types'
-import { useHousehold } from '../../context/HouseholdContext'
+import { useHousehold } from '../../context/useHousehold'
 import {
   DESKTOP_QUERY,
   useMediaQuery,
 } from '../../components/Auth/FeatureOrbit/useMediaQuery'
 import { useAnnounce } from '../../hooks/useAnnounce'
-import { useRouteNavigation } from '../../routing/RouteNavigationContext'
+import { useRouteNavigation } from '../../routing/useRouteNavigation'
 import MealPlanHeader from './MealPlanHeader'
 import PickerSheet from './PickerSheet'
 import WeekList from './WeekList'
@@ -156,12 +156,17 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
   // Home's "Swap dish" lands here with `?swap=<entryId>`: open the picker in replace mode once the
   // entry is loaded, then drop the param. Unknown ids are ignored (and dropped) after the week loads.
   const swapId = readSwapId(location.search)
-  useEffect(() => {
-    if (!swapId || canonical || isLoading) return
-
+  const [handledSwapId, setHandledSwapId] = useState<string | null>(null)
+  if (!swapId && handledSwapId) setHandledSwapId(null)
+  if (swapId && !canonical && !isLoading && handledSwapId !== swapId) {
+    setHandledSwapId(swapId)
     const entry = entries.find((candidate) => candidate.id === swapId)
     if (entry)
       setMode({ kind: 'picker', date: entry.date, replaceEntryId: entry.id })
+  }
+  useEffect(() => {
+    if (!swapId || canonical || isLoading) return
+
     navigate(weekPath(start, currentWeek), { replace: true })
   }, [swapId, canonical, isLoading, entries, start, currentWeek, navigate])
 

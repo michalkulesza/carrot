@@ -9,7 +9,7 @@ import NetworkImage from './NetworkImage'
 import NextMealCardSkeleton from './NextMealCardSkeleton'
 import NextMealCardLabel from './NextMealCardLabel'
 import { proxyUrl } from '../utils/imageUtils'
-import { useRouteNavigation } from '../routing/RouteNavigationContext'
+import { useRouteNavigation } from '../routing/useRouteNavigation'
 import { FOCUS_RING } from '../utils/focusRing'
 
 const REPEAT_GUARD_MS = 1000

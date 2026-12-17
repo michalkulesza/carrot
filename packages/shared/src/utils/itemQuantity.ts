@@ -27,7 +27,7 @@ export const parseItemQuantity = (text: string): StructuredIngredient => {
     return { qty: '', unit: '', name: trimmed }
   }
 
-  return { qty: quantity[1], unit: unit?.[0] ?? '', name }
+  return { qty: quantity[1] ?? '', unit: unit?.[0] ?? '', name }
 }
 
 export const parseItemText = (

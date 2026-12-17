@@ -75,8 +75,8 @@ const parseQuantity = (quantity: string): number | null => {
 
   const mixedSlashMatch = normalized.match(/^(\d+(?:[.,]\d+)?)\s+(\d+[\/⁄]\d+)$/)
   if (mixedSlashMatch) {
-    const whole = Number(mixedSlashMatch[1].replace(',', '.'))
-    const fraction = parseSlashFraction(mixedSlashMatch[2])
+    const whole = Number((mixedSlashMatch[1] ?? '').replace(',', '.'))
+    const fraction = parseSlashFraction(mixedSlashMatch[2] ?? '')
 
     return fraction === null ? null : whole + fraction
   }
@@ -137,7 +137,7 @@ const isSameAmountAsPiece = (
   if (!pieceBounds || !amountValues) return false
 
   return pieceBounds.every(
-    (value, index) => Math.abs(amountValues[index] - value) <= value * SAME_AMOUNT_TOLERANCE,
+    (value, index) => Math.abs((amountValues[index] ?? NaN) - value) <= value * SAME_AMOUNT_TOLERANCE,
   )
 }
 
@@ -152,7 +152,7 @@ const scaleEmbeddedQuantities = (text: string, scale: number): string =>
       if (
         piece &&
         isSameAmountAsPiece(
-          [piece[1], piece[2], piece[3], piece[5]],
+          [piece[1], piece[2], piece[3], piece[5] ?? ''],
           [rangeStart, rangeEnd, single, unitText],
         )
       ) {

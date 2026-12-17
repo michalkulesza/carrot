@@ -6,7 +6,7 @@ import { getInitials } from '@carrot/shared/utils/initials'
 import { useMembers } from '@carrot/shared/hooks/useMembers'
 import type { ContextMenuEntry } from '../../../components/ContextMenu/types'
 import ConfirmDialog from '../../../components/ConfirmDialog'
-import { useAuth } from '../../../context/AuthContext'
+import { useAuth } from '../../../context/useAuth'
 import MoreMenuButton from '../../../components/ContextMenu/MoreMenuButton'
 import SettingsCard from './SettingsCard'
 import SettingsRow from './SettingsRow'
@@ -103,7 +103,7 @@ const HouseholdMembersCard = ({ householdId }: HouseholdMembersCardProps) => {
           </li>
         ) : (
           members.map((member) => {
-            const name = member.nickname || member.email.split('@')[0]
+            const name = member.nickname || (member.email.split('@')[0] ?? '')
             const isYou = member.user_id === user?.id
 
             return (

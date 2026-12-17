@@ -1,5 +1,5 @@
 import { AnimatePresence } from 'framer-motion'
-import { useEffect, useRef, useState } from 'react'
+import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { SaveComponent } from '@carrot/shared/types'
 import { isAllergenUnchecked } from '@carrot/shared/utils/allergenKeys'
@@ -53,9 +53,11 @@ const IngredientRow = ({
 
   // Local parts keep half-typed input (e.g. "1 ") from being normalised away;
   // external changes (removals, pasted text) still win.
-  useEffect(() => {
+  const [prevValue, setPrevValue] = useState(value)
+  if (value !== prevValue) {
+    setPrevValue(value)
     if (serializeIngredient(parts) !== value) setParts(parseIngredient(value))
-  }, [value])
+  }
 
   const update = (field: keyof StructuredIngredient, next: string) => {
     const nextParts = { ...parts, [field]: next }

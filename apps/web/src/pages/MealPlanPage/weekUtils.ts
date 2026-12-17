@@ -4,7 +4,7 @@ export const DAYS_PER_WEEK = 7
 export const VISIBLE_WEEKS = 2
 
 const parseIso = (iso: string): Date => {
-  const [year, month, day] = iso.split('-').map(Number)
+  const [year = NaN, month = NaN, day = NaN] = iso.split('-').map(Number)
 
   return new Date(year, month - 1, day)
 }

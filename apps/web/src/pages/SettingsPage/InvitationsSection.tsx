@@ -3,8 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { Button, toast } from '@heroui/react'
 import type { InvitationOut } from '@carrot/shared/types'
 import { acceptInvitation, declineInvitation } from '../../api/client'
-import { useAuth } from '../../context/AuthContext'
-import { useHousehold } from '../../context/HouseholdContext'
+import { useAuth } from '../../context/useAuth'
+import { useHousehold } from '../../context/useHousehold'
 
 interface InvitationRowProps {
   invitation: InvitationOut

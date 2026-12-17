@@ -7,9 +7,9 @@ import {
   getRemainingSeconds,
   useTimers,
   type TimerEntry,
-} from '../../../context/TimerContext'
+} from '../../../context/useTimers'
 import { useNow } from '../../../hooks/useNow'
-import { useRouteNavigation } from '../../../routing/RouteNavigationContext'
+import { useRouteNavigation } from '../../../routing/useRouteNavigation'
 import { FOCUS_RING, HOVER_WASH } from '../styles'
 import ActivityCard from './ActivityCard'
 import FoldedActivityButton from './FoldedActivityButton'
@@ -55,6 +55,7 @@ const TimersCard = ({ folded }: TimersCardProps) => {
     const soonest = [...entries].sort(
       (a, b) => getRemainingSeconds(a) - getRemainingSeconds(b)
     )[0]
+    if (!soonest) return null
 
     return (
       <FoldedActivityButton

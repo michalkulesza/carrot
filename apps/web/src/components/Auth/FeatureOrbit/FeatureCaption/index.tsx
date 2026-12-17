@@ -16,7 +16,7 @@ const FeatureCaption = ({
   onTogglePause,
 }: FeatureCaptionProps) => {
   const { t } = useTranslation()
-  const active = FEATURES[activeIndex]
+  const active = FEATURES[activeIndex] ?? FEATURES[0]!
   const total = String(FEATURES.length).padStart(2, '0')
   const position = String(activeIndex + 1).padStart(2, '0')
 

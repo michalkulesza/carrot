@@ -118,6 +118,9 @@ const NutritionBoxGrid = ({
         ? 'grid-cols-4'
         : 'grid-cols-5'
 
+  // Entering edit mode closes any open popup.
+  if (editing && openIndex !== null) setOpenIndex(null)
+
   useEffect(() => {
     const container = containerRef.current
     if (openIndex === null || !container) return
@@ -142,10 +145,6 @@ const NutritionBoxGrid = ({
       container.removeEventListener('keydown', handleKeyDown)
     }
   }, [openIndex])
-
-  useEffect(() => {
-    if (editing) setOpenIndex(null)
-  }, [editing])
 
   return (
     <div

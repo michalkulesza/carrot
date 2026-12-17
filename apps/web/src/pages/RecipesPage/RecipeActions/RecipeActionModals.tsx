@@ -1,4 +1,4 @@
-import { useHousehold } from '../../../context/HouseholdContext'
+import { useHousehold } from '../../../context/useHousehold'
 import AssignToMealPlanModal from '../../../components/AssignToMealPlanModal'
 import AddToListPopover from '../../../components/AddToListPopover'
 import DeleteRecipeModal from '../DeleteRecipeModal'

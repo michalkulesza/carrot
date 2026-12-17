@@ -1,33 +1,10 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useRef,
-  useState,
-  type ReactNode,
-} from 'react'
+import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { switchHousehold as apiSwitch } from '../api/client'
-import type { HouseholdOut, InvitationOut } from '@carrot/shared/types'
 import { useHouseholds } from '@carrot/shared/hooks/useHouseholds'
 import { useInvitations } from '@carrot/shared/hooks/useInvitations'
-import { useAuth } from './AuthContext'
-
-interface HouseholdContextValue {
-  households: HouseholdOut[]
-  isLoadingHouseholds: boolean
-  isHouseholdsError: boolean
-  activeHouseholdId: string | null
-  activeHousehold: HouseholdOut | null
-  invitations: InvitationOut[]
-  switchHousehold: (id: string | null) => Promise<void>
-  isSwitching: boolean
-  refetchHouseholds: () => void
-  refetchInvitations: () => void
-}
-
-const HouseholdContext = createContext<HouseholdContextValue | null>(null)
+import { useAuth } from './useAuth'
+import { HouseholdContext } from './useHousehold'
 
 const GATE_INVITATIONS_POLL_MS = 10_000
 const BELL_INVITATIONS_POLL_MS = 30_000
@@ -116,12 +93,4 @@ export const HouseholdProvider = ({ children }: { children: ReactNode }) => {
       {children}
     </HouseholdContext.Provider>
   )
-}
-
-export const useHousehold = () => {
-  const ctx = useContext(HouseholdContext)
-  if (!ctx)
-    throw new Error('useHousehold must be used within HouseholdProvider')
-
-  return ctx
 }

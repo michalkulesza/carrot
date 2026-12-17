@@ -145,21 +145,21 @@ Paths: `W` = `apps/web/src`, `S` = `packages/shared/src`.
 
 ## 6. Accessibility bugs
 
-- [ ] `W/pages/RecipesPage/RecipeCard.tsx:42-47, 60-67`: Enter/Space on star or menu bubbles to the card and opens the recipe (missing `e.target !== e.currentTarget`); `RecipeCardTag` is `role=button` inside `role=button`.
-- [ ] `RecipeRow/index.tsx:119-131`, `RecipeGridCard.tsx:134-142`: `tabIndex=0` divs without role; Space handling inconsistent.
+- [x] `W/pages/RecipesPage/RecipeCard.tsx:42-47, 60-67`: Enter/Space on star or menu bubbles to the card and opens the recipe (missing `e.target !== e.currentTarget`); `RecipeCardTag` is `role=button` inside `role=button`. (already fixed by earlier refactor: card uses a stretched title button, no tabIndex divs)
+- [x] `RecipeRow/index.tsx:119-131`, `RecipeGridCard.tsx:134-142`: `tabIndex=0` divs without role; Space handling inconsistent. (already fixed by earlier refactor: card uses a stretched title button, no tabIndex divs)
 
 ---
 
 ## 7. Hygiene / tooling
 
-- [ ] Remove leftover `console.log` in `W/components/AppShell/PublicRecipeOverlay/index.tsx:164-166`.
-- [ ] Delete unused `W/pages/RecipesPage/useOpenRecipeFromQuery.ts`.
-- [ ] Remove unused `@lottiefiles/dotlottie-react` + `public/animations/dinner-with-family.lottie`; move `@sentry/vite-plugin`, `@tailwindcss/vite` to devDependencies; delete stray `apps/web/package-lock.json`.
-- [ ] Reuse `recipesPage` element instead of duplicating it in `RoutedAppShell/index.tsx:186-190`.
-- [ ] Manifest: icons are `maskable` only; add `any` icons, `id`, `scope`, real `theme_color` (`apps/web/public/manifest.json:9-18`).
-- [ ] CI (`deploy-web.yml`): add `pnpm --filter web lint` and `test:i18n`.
-- [ ] ESLint: re-enable `react-hooks/set-state-in-effect` as warn (`apps/web/eslint.config.js:29`), `exhaustive-deps` as error in CI; consider `jsx-a11y`, `no-console`.
-- [ ] tsconfig: consider `noUncheckedIndexedAccess`, `noFallthroughCasesInSwitch`, `noUnused*`; add `tsconfig.node.json` for `vite.config.ts`.
+- [x] Remove leftover `console.log` in `W/components/AppShell/PublicRecipeOverlay/index.tsx:164-166`.
+- [x] Delete unused `W/pages/RecipesPage/useOpenRecipeFromQuery.ts`.
+- [x] Remove unused `@lottiefiles/dotlottie-react` + `public/animations/dinner-with-family.lottie`; move `@sentry/vite-plugin`, `@tailwindcss/vite` to devDependencies; delete stray `apps/web/package-lock.json`.
+- [x] Reuse `recipesPage` element instead of duplicating it in `RoutedAppShell/index.tsx:186-190`.
+- [x] Manifest: icons are `maskable` only; add `any` icons, `id`, `scope`, real `theme_color` (`apps/web/public/manifest.json:9-18`).
+- [x] CI (`deploy-web.yml`): add `pnpm --filter web lint` and `test:i18n`.
+- [x] ESLint: re-enable `react-hooks/set-state-in-effect` as warn (`apps/web/eslint.config.js:29`), `exhaustive-deps` as error in CI; consider `jsx-a11y`, `no-console`. (jsx-a11y added at recommended severity; all warnings resolved, lint at 0)
+- [x] tsconfig: consider `noUncheckedIndexedAccess`, `noFallthroughCasesInSwitch`, `noUnused*`; add `tsconfig.node.json` for `vite.config.ts`. (noUncheckedIndexedAccess enabled, 104 errors fixed)
 
 ---
 

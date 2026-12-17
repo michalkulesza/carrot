@@ -1,7 +1,7 @@
 import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Settings } from 'react-feather'
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../context/useAuth'
 import { getInitials } from '@carrot/shared/utils/initials'
 import { CONTEXT_MENU_TRIGGER_ATTRIBUTE } from '../ContextMenu'
 import AccountMenu from './AccountMenu'
@@ -27,7 +27,7 @@ const SidebarUserRow = ({ folded }: SidebarUserRowProps) => {
 
   if (!user) return null
 
-  const displayName = user.nickname ?? user.email.split('@')[0]
+  const displayName = user.nickname ?? user.email.split('@')[0] ?? ''
   // Not "Settings": that is already the name of the sidebar link. Name the menu and its owner.
   const menuLabel = t('a11y.accountMenu', { name: displayName })
 

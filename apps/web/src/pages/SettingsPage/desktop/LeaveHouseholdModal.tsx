@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Button,
@@ -13,8 +13,8 @@ import type { HouseholdOut } from '@carrot/shared/types'
 import { leaveHousehold } from '../../../api/client'
 import Modal from '../../../components/AnimatedModal'
 import ModalTitle from '../../../components/ModalTitle'
-import { useAuth } from '../../../context/AuthContext'
-import { useHousehold } from '../../../context/HouseholdContext'
+import { useAuth } from '../../../context/useAuth'
+import { useHousehold } from '../../../context/useHousehold'
 
 interface LeaveHouseholdModalProps {
   household: HouseholdOut | null
@@ -34,9 +34,11 @@ const LeaveHouseholdModal = ({
   const [error, setError] = useState<string | null>(null)
   const busyRef = useRef(false)
 
-  useEffect(() => {
+  const [prevHousehold, setPrevHousehold] = useState(household)
+  if (household !== prevHousehold) {
+    setPrevHousehold(household)
     if (household) setError(null)
-  }, [household])
+  }
 
   const handleConfirm = useCallback(async () => {
     if (!household || busyRef.current) return

@@ -9,9 +9,9 @@ import type {
   UserPreferences,
 } from '@carrot/shared/types'
 import PageHeader from '../../components/PageHeader'
-import { useAuth } from '../../context/AuthContext'
-import { useHousehold } from '../../context/HouseholdContext'
-import { useCookingMode } from '../../context/CookingModeContext'
+import { useAuth } from '../../context/useAuth'
+import { useHousehold } from '../../context/useHousehold'
+import { useCookingMode } from '../../context/useCookingMode'
 import ProfileSection from './ProfileSection'
 import StatsSection from './StatsSection'
 import HouseholdsSection from './HouseholdsSection'

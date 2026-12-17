@@ -65,6 +65,8 @@ const PopupRelatedSection = ({
         desktop={desktop}
       />
       {picking && (
+        // Escape handler catches key events bubbling up from the picker's controls.
+        // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
         <div
           ref={pickerRef}
           role="group"

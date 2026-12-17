@@ -6,7 +6,7 @@ import {
   formatCountdown,
   formatDurationLabel,
   type TimerEntry,
-} from '../../context/TimerContext'
+} from '../../context/useTimers'
 import { FOCUS_RING } from '../../utils/focusRing'
 
 interface StepTimerChipProps {

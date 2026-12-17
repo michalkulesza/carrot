@@ -1,31 +1,24 @@
 import {
-  createContext,
   useCallback,
-  useContext,
   useEffect,
   useMemo,
   useRef,
   useState,
   type ReactNode,
 } from 'react'
-import {
-  formatCountdown,
-  formatDurationLabel,
-  parseDurationMatch,
-  parseDurationSeconds,
-  type DurationMatch,
-} from '@carrot/shared/utils/timerUtils'
+import { formatDurationLabel } from '@carrot/shared/utils/timerUtils'
 import { useWakeLock } from '../hooks/useWakeLock'
 import i18n from '../i18n'
+import {
+  getRemainingSeconds,
+  TimerActionsContext,
+  TimerStateContext,
+  type ResumeInfo,
+  type TimerActionsValue,
+  type TimerEntry,
+  type TimerStateValue,
+} from './useTimers'
 import { USER_DATA_CLEARED_EVENT } from '../utils/userStorage'
-
-export {
-  formatCountdown,
-  formatDurationLabel,
-  parseDurationMatch,
-  parseDurationSeconds,
-  type DurationMatch,
-}
 
 const STORAGE_KEY = 'pk-timers'
 
@@ -82,79 +75,6 @@ const closeNotif = (tag: string) => {
     ?.getNotifications({ tag })
     .then((list) => list.forEach((n) => n.close()))
     .catch(() => {})
-}
-
-export type TimerOrigin = 'view' | 'cook'
-
-export interface TimerEntry {
-  id: string
-  recipeId: string
-  recipeTitle: string
-  componentIndex: number
-  stepIndex: number
-  stepText: string
-  /** Where the timer was started: Recipe details ('view') or cook mode ('cook'). */
-  origin: TimerOrigin
-  totalSeconds: number
-  remainingAtStart: number
-  startedAt: number | null
-  status: 'running' | 'paused' | 'done'
-}
-
-export interface ResumeInfo {
-  interrupted: TimerEntry[]
-  expired: TimerEntry[]
-}
-
-interface TimerStateValue {
-  timers: Map<string, TimerEntry>
-  resumeInfo: ResumeInfo | null
-  expiredQueue: TimerEntry[]
-  hasRunningTimers: boolean
-  wakeLockTimersEnabled: boolean
-}
-
-interface TimerActionsValue {
-  setWakeLockTimersEnabled: (v: boolean) => void
-  startTimer: (
-    params: Omit<TimerEntry, 'remainingAtStart' | 'startedAt' | 'status'>
-  ) => void
-  pauseTimer: (id: string) => void
-  resumeTimer: (id: string) => void
-  cancelTimer: (id: string) => void
-  confirmResume: () => void
-  confirmClear: () => void
-  dismissExpired: () => void
-}
-
-const TimerStateContext = createContext<TimerStateValue | null>(null)
-const TimerActionsContext = createContext<TimerActionsValue | null>(null)
-
-/** Stable action callbacks only; never re-renders on timer changes. */
-export const useTimerActions = () => {
-  const ctx = useContext(TimerActionsContext)
-  if (!ctx) throw new Error('useTimerActions must be used within TimerProvider')
-
-  return ctx
-}
-
-/** Timer state, updated only on status changes (not every second). Use `useNow` for countdowns. */
-export const useTimerState = () => {
-  const ctx = useContext(TimerStateContext)
-  if (!ctx) throw new Error('useTimerState must be used within TimerProvider')
-
-  return ctx
-}
-
-export const useTimers = () => ({ ...useTimerState(), ...useTimerActions() })
-
-export const getRemainingSeconds = (t: TimerEntry): number => {
-  if (t.status !== 'running' || t.startedAt === null) return t.remainingAtStart
-
-  return Math.max(
-    0,
-    t.remainingAtStart - Math.floor((Date.now() - t.startedAt) / 1000)
-  )
 }
 
 const fireTimerDone = (t: TimerEntry) => {
@@ -251,7 +171,9 @@ export const TimerProvider = ({ children }: { children: ReactNode }) => {
   const [resumeInfo, setResumeInfo] = useState<ResumeInfo | null>(
     initial.resumeInfo
   )
-  const [expiredQueue, setExpiredQueue] = useState<TimerEntry[]>([])
+  const [expiredQueue, setExpiredQueue] = useState<TimerEntry[]>(
+    () => initial.resumeInfo?.expired ?? []
+  )
   const [wakeLockTimersEnabled, setWakeLockTimersEnabledState] = useState(
     () => localStorage.getItem('wakelock-timers') !== '0'
   )
@@ -288,10 +210,8 @@ export const TimerProvider = ({ children }: { children: ReactNode }) => {
     if (firedExpiredRef.current) return
     firedExpiredRef.current = true
 
-    if (resumeInfo?.expired.length) {
-      resumeInfo.expired.forEach(fireTimerDone)
-      setExpiredQueue(resumeInfo.expired)
-    }
+    // The expired timers are already queued via the initial `expiredQueue` state.
+    resumeInfo?.expired.forEach(fireTimerDone)
   }, [resumeInfo])
 
   useEffect(() => {

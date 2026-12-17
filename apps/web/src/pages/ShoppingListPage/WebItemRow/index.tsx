@@ -11,7 +11,7 @@ import { AISLE_STYLES } from '../aisles'
 import type { ItemActions } from '../itemActions'
 import { FIELD_FOCUS_RING, FOCUS_RING } from '../../../utils/focusRing'
 import { GripIcon } from '../Icons'
-import { useItemDisplay } from '../ShoppingItemPreview'
+import { useItemDisplay } from '../useItemDisplay'
 
 interface WebItemRowProps {
   item: ShoppingListItem

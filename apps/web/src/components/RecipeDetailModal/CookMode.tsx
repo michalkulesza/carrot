@@ -90,11 +90,13 @@ const CookMode = ({
       aria-labelledby={titleId}
       className="fixed inset-0 z-modal select-none overflow-y-auto bg-surface-card text-ink focus:outline-none"
       onTouchStart={(e) => {
-        touchStart.current = e.touches[0].clientX
+        touchStart.current = e.touches[0]?.clientX ?? null
       }}
       onTouchEnd={(e) => {
         if (touchStart.current === null) return
-        const delta = e.changedTouches[0].clientX - touchStart.current
+        const endX = e.changedTouches[0]?.clientX
+        if (endX === undefined) return
+        const delta = endX - touchStart.current
         if (Math.abs(delta) > SWIPE_DISTANCE_PX)
           go(index + (delta < 0 ? 1 : -1))
         touchStart.current = null

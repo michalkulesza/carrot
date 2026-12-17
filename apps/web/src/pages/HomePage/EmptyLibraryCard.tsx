@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Plus } from 'react-feather'
-import { useRouteNavigation } from '../../routing/RouteNavigationContext'
+import { useRouteNavigation } from '../../routing/useRouteNavigation'
 import { CARD, FOCUS_RING, HOVER_TRANSITION } from './styles'
 
 /** Shown instead of Ideas when the library has no recipes yet. */

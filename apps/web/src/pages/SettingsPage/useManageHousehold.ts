@@ -1,11 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from '@heroui/react'
 import type { HouseholdOut } from '@carrot/shared/types'
 import type { MemberOut } from '@carrot/shared/types'
 import { useMembers } from '@carrot/shared/hooks/useMembers'
 import { inviteUser, rotateInviteCode, updateHousehold } from '../../api/client'
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../context/useAuth'
 
 interface UseManageHouseholdArgs {
   household: HouseholdOut
@@ -50,18 +50,28 @@ export const useManageHousehold = ({
   const currentMember = members.find((m) => m.user_id === user?.id)
   const isAdmin = currentMember?.role === 'admin'
 
-  useEffect(() => {
-    if (!isOpen) return
-    setName(household.name)
-    setColor(household.color)
-    setInviteCode(household.invite_code)
-    setInviteEmail('')
-    setError(null)
-    setInviteError(null)
-    setConfirmLeave(false)
-    setConfirmRotate(false)
-    setMemberToRemove(null)
-  }, [isOpen, household.name, household.color, household.invite_code])
+  // Re-seed the form whenever the dialog opens or the household's saved values change.
+  const seedKey = JSON.stringify([
+    isOpen,
+    household.name,
+    household.color,
+    household.invite_code,
+  ])
+  const [prevSeedKey, setPrevSeedKey] = useState(seedKey)
+  if (seedKey !== prevSeedKey) {
+    setPrevSeedKey(seedKey)
+    if (isOpen) {
+      setName(household.name)
+      setColor(household.color)
+      setInviteCode(household.invite_code)
+      setInviteEmail('')
+      setError(null)
+      setInviteError(null)
+      setConfirmLeave(false)
+      setConfirmRotate(false)
+      setMemberToRemove(null)
+    }
+  }
 
   const handleSave = useCallback(async () => {
     if (savingRef.current) return

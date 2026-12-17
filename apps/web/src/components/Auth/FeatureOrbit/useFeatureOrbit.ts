@@ -259,6 +259,7 @@ export const useFeatureOrbit = (
       else stopLoop()
     }
     const intersectionObserver = new IntersectionObserver(([entry]) => {
+      if (!entry) return
       isOnScreen = entry.isIntersecting
       syncLoop()
     })

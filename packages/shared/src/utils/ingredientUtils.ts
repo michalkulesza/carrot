@@ -13,19 +13,25 @@ export const parseIngredient = (s: string): StructuredIngredient => {
   const parts = trimmed.split(/\s+/)
   let idx = 0
   let qty = ''
-  if (parts[idx] && /^[\d¼½¾⅓⅔⅛⅜⅝⅞.,/]+$/.test(parts[idx])) {
-    qty = parts[idx++]
+  const qtyPart = parts[idx]
+  if (qtyPart && /^[\d¼½¾⅓⅔⅛⅜⅝⅞.,/]+$/.test(qtyPart)) {
+    qty = qtyPart
+    idx++
+    const fractionPart = parts[idx]
     if (
       /^\d+(?:[.,]\d+)?$/.test(qty) &&
-      parts[idx] &&
-      /^(?:\d+[\/⁄]\d+|[¼½¾⅓⅔⅛⅜⅝⅞])$/.test(parts[idx])
+      fractionPart &&
+      /^(?:\d+[\/⁄]\d+|[¼½¾⅓⅔⅛⅜⅝⅞])$/.test(fractionPart)
     ) {
-      qty += ` ${parts[idx++]}`
+      qty += ` ${fractionPart}`
+      idx++
     }
   }
   let unit = ''
-  if (parts[idx] && (UNITS as readonly string[]).includes(parts[idx].toLowerCase())) {
-    unit = parts[idx++].toLowerCase()
+  const unitPart = parts[idx]
+  if (unitPart && (UNITS as readonly string[]).includes(unitPart.toLowerCase())) {
+    unit = unitPart.toLowerCase()
+    idx++
   }
   return { qty, unit, name: parts.slice(idx).join(' ') }
 }
@@ -42,7 +48,7 @@ const UNICODE_FRACTIONS: Record<string, string> = {
 }
 
 const fractionValue = (fraction: string): number => {
-  const [numerator, denominator] = fraction.split('/').map(Number)
+  const [numerator = NaN, denominator = NaN] = fraction.split('/').map(Number)
 
   return numerator / denominator
 }
@@ -67,7 +73,7 @@ export const parseQtyParts = (qty: string): { whole: number; remainder: string }
   const decimalMatch = normalizedQty.match(/^(\d+)(?:[.,](\d+))?$/)
 
   if (decimalMatch) {
-    const whole = parseInt(decimalMatch[1], 10)
+    const whole = parseInt(decimalMatch[1] ?? '', 10)
     const decimalPart = decimalMatch[2]
 
     if (!decimalPart) return { whole, remainder: '0' }
@@ -147,7 +153,7 @@ export const isValidQuantity = (qty: string): boolean => {
 // The numeric value of a valid quantity (first number of a range); null when empty, invalid or not > 0.
 export const parseQuantityNumber = (qty: string): number | null => {
   if (!qty.trim() || !isValidQuantity(qty)) return null
-  const first = qty.trim().split(QTY_RANGE_SEPARATOR)[0].replace(',', '.')
+  const first = (qty.trim().split(QTY_RANGE_SEPARATOR)[0] ?? '').replace(',', '.')
   let total = 0
   for (const part of first.split(/\s+/)) {
     const unicode = UNICODE_FRACTIONS[part.slice(-1)]
@@ -194,7 +200,7 @@ export const parseRangedIngredient = (s: string): StructuredIngredient | null =>
   if (!match) return null
   const parsed = parseIngredient(`1 ${match[match.length - 1]}`)
 
-  return parsed.unit ? { qty: match[1], unit: parsed.unit, name: parsed.name } : null
+  return parsed.unit ? { qty: match[1] ?? '', unit: parsed.unit, name: parsed.name } : null
 }
 
 export const displayIngredientWithLocalizedUnit = (
@@ -226,11 +232,15 @@ const parseIngStr = (raw: string): { qty: string; name: string } => {
   const parts = clean.split(/\s+/)
   let idx = 0
   let qty = ''
-  if (parts[idx] && /^[\d¼½¾⅓⅔⅛⅜⅝⅞.,/]+$/.test(parts[idx])) {
-    qty = parts[idx++]
+  const qtyPart = parts[idx]
+  if (qtyPart && /^[\d¼½¾⅓⅔⅛⅜⅝⅞.,/]+$/.test(qtyPart)) {
+    qty = qtyPart
+    idx++
   }
-  if (parts[idx] && parts[idx].length <= 6 && /^[a-z]+$/.test(parts[idx])) {
-    qty = [qty, parts[idx++]].filter(Boolean).join(' ')
+  const unitPart = parts[idx]
+  if (unitPart && unitPart.length <= 6 && /^[a-z]+$/.test(unitPart)) {
+    qty = [qty, unitPart].filter(Boolean).join(' ')
+    idx++
   }
   return { qty, name: parts.slice(idx).join(' ') }
 }

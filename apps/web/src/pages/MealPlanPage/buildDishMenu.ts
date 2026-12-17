@@ -21,8 +21,7 @@ const buildMoveToDayItems = (
   actions: DishActions
 ): ContextMenuEntry[] => {
   const first = startOfWeek(entry.date, actions.weekStartDay)
-  const second = weekDays(first)[DAYS_PER_WEEK - 1]
-  const days = [...weekDays(first), ...weekDays(addDays(second, 1))]
+  const days = [...weekDays(first), ...weekDays(addDays(first, DAYS_PER_WEEK))]
 
   return days.flatMap((date, index) => [
     ...(index === DAYS_PER_WEEK

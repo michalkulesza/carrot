@@ -16,7 +16,7 @@ import type { ContextMenuEntry } from '../../../components/ContextMenu/types'
 import { SHOPPING_ITEM_MAX_LENGTH } from '@carrot/shared/hooks/useShoppingList'
 import { AISLE_STYLES } from '../aisles'
 import { GripIcon, LockIcon } from '../Icons'
-import { useItemDisplay } from '../ShoppingItemPreview'
+import { useItemDisplay } from '../useItemDisplay'
 import { FIELD_FOCUS_RING, FOCUS_RING } from '../../../utils/focusRing'
 
 const TOOLBAR_HOVER_DELAY_MS = 600

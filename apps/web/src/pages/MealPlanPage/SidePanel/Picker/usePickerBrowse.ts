@@ -16,7 +16,7 @@ import {
   type SortKey,
   type TaxonomyGroup,
 } from '@carrot/shared/taxonomy'
-import { useHousehold } from '../../../../context/HouseholdContext'
+import { useHousehold } from '../../../../context/useHousehold'
 import { filterRecipes } from '../../../RecipesPage/helpers'
 
 const matchesQuery = (recipe: RecipeOut, query: string): boolean =>

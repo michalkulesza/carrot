@@ -80,7 +80,8 @@ export const guessCategory = (
   const language = locale.toLowerCase().split(/[-_]/)[0]
   const match = COMPILED_STAGES.find(
     ({ pattern, languagePatterns }) =>
-      pattern?.test(normalized) || languagePatterns[language]?.test(normalized)
+      pattern?.test(normalized) ||
+      languagePatterns[language ?? '']?.test(normalized)
   )
 
   return match ? match.category : 'other'

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import {
@@ -13,7 +13,7 @@ import { deleteAccount, requestAccountCode } from '../../../api/client'
 import Modal from '../../../components/AnimatedModal'
 import ModalTitle from '../../../components/ModalTitle'
 import OtpInput from '../../../components/Auth/OtpInput'
-import { useAuth } from '../../../context/AuthContext'
+import { useAuth } from '../../../context/useAuth'
 import {
   accountFailure,
   fieldErrorFor,
@@ -72,15 +72,18 @@ const DeleteAccountModal = ({ isOpen, onClose }: DeleteAccountModalProps) => {
       : []
   const generalError = generalErrorFor(failure, visibleFields)
 
-  useEffect(() => {
-    if (!isOpen) return
-    setPassword('')
-    setCode('')
-    setCodeSent(false)
-    setCodeSentAt(0)
-    setTypedEmail('')
-    setFailure(null)
-  }, [isOpen])
+  const [prevOpen, setPrevOpen] = useState(isOpen)
+  if (isOpen !== prevOpen) {
+    setPrevOpen(isOpen)
+    if (isOpen) {
+      setPassword('')
+      setCode('')
+      setCodeSent(false)
+      setCodeSentAt(0)
+      setTypedEmail('')
+      setFailure(null)
+    }
+  }
 
   const run = useCallback(
     async (action: () => Promise<void>) => {

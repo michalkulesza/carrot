@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Button,
@@ -13,7 +13,7 @@ import { confirmEmailChange, requestEmailChange } from '../../../api/client'
 import Modal from '../../../components/AnimatedModal'
 import ModalTitle from '../../../components/ModalTitle'
 import OtpInput from '../../../components/Auth/OtpInput'
-import { useAuth } from '../../../context/AuthContext'
+import { useAuth } from '../../../context/useAuth'
 import {
   accountFailure,
   fieldErrorFor,
@@ -58,17 +58,20 @@ const ChangeEmailModal = ({ isOpen, onClose }: ChangeEmailModalProps) => {
     code.length === CODE_LENGTH &&
     (!needsCurrentCode || currentCode.length === CODE_LENGTH)
 
-  useEffect(() => {
-    if (!isOpen) return
-    setStep('form')
-    setNewEmail('')
-    setPassword('')
-    setCode('')
-    setCurrentCode('')
-    setNeedsCurrentCode(false)
-    setCodeSentAt(0)
-    setFailure(null)
-  }, [isOpen])
+  const [wasOpen, setWasOpen] = useState(isOpen)
+  if (wasOpen !== isOpen) {
+    setWasOpen(isOpen)
+    if (isOpen) {
+      setStep('form')
+      setNewEmail('')
+      setPassword('')
+      setCode('')
+      setCurrentCode('')
+      setNeedsCurrentCode(false)
+      setCodeSentAt(0)
+      setFailure(null)
+    }
+  }
 
   const run = useCallback(
     async (action: () => Promise<void>) => {

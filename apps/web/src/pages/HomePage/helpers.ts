@@ -37,7 +37,7 @@ export const homeWeek = (todayIso: string, weekStartDay: number) => {
 
 /** Short "Thu 10" label for a YYYY-MM-DD date. */
 export const formatDayShort = (iso: string, locale: string): string => {
-  const [year, month, day] = iso.split('-').map(Number)
+  const [year = NaN, month = NaN, day = NaN] = iso.split('-').map(Number)
   const date = new Date(year, month - 1, day)
   const weekday = new Intl.DateTimeFormat(locale, { weekday: 'short' }).format(
     date
@@ -229,7 +229,7 @@ export const planPath = (
 
 /** Full weekday name ("Sunday") for a YYYY-MM-DD date. */
 export const formatWeekdayLong = (iso: string, locale: string): string => {
-  const [year, month, day] = iso.split('-').map(Number)
+  const [year = NaN, month = NaN, day = NaN] = iso.split('-').map(Number)
 
   return new Intl.DateTimeFormat(locale, { weekday: 'long' }).format(
     new Date(year, month - 1, day)

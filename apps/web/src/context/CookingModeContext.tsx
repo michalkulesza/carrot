@@ -1,26 +1,11 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useState,
-} from 'react'
-
-type CookingModeContextValue = {
-  enabled: boolean
-  setEnabled: (enabled: boolean) => void
-}
+import { useCallback, useMemo, useState } from 'react'
+import { CookingModeContext } from './useCookingMode'
 
 type CookingModeProviderProps = {
   children: React.ReactNode
 }
 
 const STORAGE_KEY = 'wakelock-default'
-
-const CookingModeContext = createContext<CookingModeContextValue>({
-  enabled: false,
-  setEnabled: () => {},
-})
 
 export const CookingModeProvider = ({ children }: CookingModeProviderProps) => {
   const [enabled, setEnabledState] = useState(
@@ -40,5 +25,3 @@ export const CookingModeProvider = ({ children }: CookingModeProviderProps) => {
     </CookingModeContext.Provider>
   )
 }
-
-export const useCookingMode = () => useContext(CookingModeContext)

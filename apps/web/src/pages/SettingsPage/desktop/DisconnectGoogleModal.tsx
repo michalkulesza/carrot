@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   Button,
@@ -12,7 +12,7 @@ import {
 import { disconnectGoogle } from '../../../api/client'
 import Modal from '../../../components/AnimatedModal'
 import ModalTitle from '../../../components/ModalTitle'
-import { useAuth } from '../../../context/AuthContext'
+import { useAuth } from '../../../context/useAuth'
 import { accountErrorMessage } from './accountErrors'
 
 interface DisconnectGoogleModalProps {
@@ -30,9 +30,11 @@ const DisconnectGoogleModal = ({
   const [error, setError] = useState<string | null>(null)
   const busyRef = useRef(false)
 
-  useEffect(() => {
+  const [prevOpen, setPrevOpen] = useState(isOpen)
+  if (isOpen !== prevOpen) {
+    setPrevOpen(isOpen)
     if (isOpen) setError(null)
-  }, [isOpen])
+  }
 
   const handleConfirm = useCallback(async () => {
     if (busyRef.current) return

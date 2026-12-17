@@ -7,7 +7,7 @@ import {
   formatCountdown,
   formatDurationLabel,
   useTimers,
-} from '../../context/TimerContext'
+} from '../../context/useTimers'
 import { useNow } from '../../hooks/useNow'
 import { FOCUS_RING } from '../../utils/focusRing'
 import type { CookStep } from './useCookSteps'

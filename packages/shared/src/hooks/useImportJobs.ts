@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef } from 'react'
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query'
 import { useApiClient } from '../api/context'
-import type { ImportJob, RecipeOut } from '../types'
+import type { ImportJob } from '../types'
 import { isOptimisticJobId, isPlaceholderFor } from '../utils/optimisticImportJob'
 
 const queryKey = ['importJobs'] as const
@@ -36,7 +36,6 @@ export const useImportJobs = (scopeKey: string | null, onJobEvent?: (event: { ty
   useEffect(() => {
     qc.setQueryData<ImportJob[]>(queryKey, [])
     if (!scopeKey) return
-    let closed = false
     const unsubscribe = api.subscribeImportJobs(
       (snapshot) => {
         qc.setQueryData(queryKey, snapshot.jobs)
@@ -56,7 +55,6 @@ export const useImportJobs = (scopeKey: string | null, onJobEvent?: (event: { ty
       },
     )
     return () => {
-      closed = true
       unsubscribe()
     }
   }, [api, qc, scopeKey])

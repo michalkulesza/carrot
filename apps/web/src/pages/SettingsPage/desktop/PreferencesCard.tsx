@@ -6,9 +6,9 @@ import type { UnitSystem, UserPreferences } from '@carrot/shared/types'
 import SegmentedControl, {
   type SegmentedControlOption,
 } from '../../../components/SegmentedControl'
-import { useTheme } from '../../../context/ThemeContext'
+import { useTheme } from '../../../context/useTheme'
 import type { ThemePreference } from '../../../theme'
-import { useTimers } from '../../../context/TimerContext'
+import { useTimers } from '../../../context/useTimers'
 import { LANGUAGE_CODES, WEEK_DAY_OPTIONS } from '../helpers'
 import {
   ICON_BELL,

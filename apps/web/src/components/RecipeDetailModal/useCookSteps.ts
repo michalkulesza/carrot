@@ -63,6 +63,7 @@ export const useCookSteps = (
   useEffect(() => {
     if (!stepRequest) return
     const requested = findCookStepIndex(steps, stepRequest)
+    // eslint-disable-next-line react-hooks/set-state-in-effect -- consumes a one-shot parent request, acknowledged via onStepHandled
     if (requested >= 0) setIndex(requested)
     onStepHandled?.()
   }, [stepRequest, steps, onStepHandled])

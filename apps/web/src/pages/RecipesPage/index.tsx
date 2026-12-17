@@ -12,7 +12,7 @@ import type { RecipeOut } from '@carrot/shared/types'
 import PageHeader from '../../components/PageHeader'
 import NextMealCard from '../../components/NextMealCard'
 import RecipesTable from '../../components/RecipesTable'
-import { useHousehold } from '../../context/HouseholdContext'
+import { useHousehold } from '../../context/useHousehold'
 import { analytics } from '@carrot/shared/analytics'
 import { useEmptyStateTracking } from '@carrot/shared/hooks/useBrowseTracking'
 import { availableGroups, type SortKey } from '@carrot/shared/taxonomy'
@@ -43,7 +43,7 @@ import { usePreviewFocusReturn } from './usePreviewFocusReturn'
 import { useAnnounceResultCount } from './useAnnounceResultCount'
 import { useRecipeBrowseState } from './useRecipeBrowseState'
 import { useMediaQuery } from '../../components/Auth/FeatureOrbit/useMediaQuery'
-import { useRouteNavigation } from '../../routing/RouteNavigationContext'
+import { useRouteNavigation } from '../../routing/useRouteNavigation'
 import {
   applyFavouriteOverrides,
   filterValueLabel,
@@ -245,9 +245,14 @@ const RecipesPage = ({
   // Home's search launcher arrives with `focusSearch`: focus once, then drop the flag so Back/refresh don't.
   const focusSearchOnArrival =
     (location.state as { focusSearch?: boolean } | null)?.focusSearch === true
+  const [prevFocusOnArrival, setPrevFocusOnArrival] =
+    useState(focusSearchOnArrival)
+  if (focusSearchOnArrival !== prevFocusOnArrival) {
+    setPrevFocusOnArrival(focusSearchOnArrival)
+    if (focusSearchOnArrival) setSearchFocusRequest((n) => n + 1)
+  }
   useEffect(() => {
     if (!focusSearchOnArrival) return
-    setSearchFocusRequest((n) => n + 1)
     navigate(
       {
         pathname: location.pathname,

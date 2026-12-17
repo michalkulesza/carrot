@@ -1,11 +1,4 @@
-import {
-  createContext,
-  useCallback,
-  useContext,
-  useMemo,
-  useRef,
-  type ReactNode,
-} from 'react'
+import { useCallback, useMemo, useRef, type ReactNode } from 'react'
 import { useLocation, useNavigate, type Location } from 'react-router-dom'
 import {
   addRecipePath,
@@ -15,40 +8,12 @@ import {
   type ImportMode,
   type StepLocation,
 } from './routeState'
-
-type RouteState = {
-  background?: Location
-  marker?: string
-  recipeMode?: 'editing'
-}
-type RouteNavigation = {
-  openRecipe: (
-    id: string,
-    options?: {
-      editing?: boolean
-      step?: StepLocation
-      cook?: boolean
-      background?: Location
-    }
-  ) => void
-  openRelatedRecipe: (id: string) => void
-  openAddRecipe: (
-    mode?: ImportMode,
-    options?: { focus?: AddRecipeFocus }
-  ) => void
-  openCookMode: () => void
-  closeCookMode: () => void
-  closeOverlay: (replace?: boolean) => void
-}
-
-const RouteNavigationContext = createContext<RouteNavigation | null>(null)
-const documentMarker = crypto.randomUUID()
-
-const currentBackground = (location: Location): Location | undefined => {
-  const state = location.state as RouteState | null
-
-  return state?.marker === documentMarker ? state.background : undefined
-}
+import {
+  currentBackground,
+  documentMarker,
+  type RouteState,
+} from './routedBackground'
+import { RouteNavigationContext } from './useRouteNavigation'
 
 export const RouteNavigationProvider = ({
   children,
@@ -172,16 +137,3 @@ export const RouteNavigationProvider = ({
     </RouteNavigationContext.Provider>
   )
 }
-
-export const useRouteNavigation = () => {
-  const context = useContext(RouteNavigationContext)
-  if (!context)
-    throw new Error(
-      'useRouteNavigation must be used within RouteNavigationProvider'
-    )
-
-  return context
-}
-
-export const getRoutedBackground = (location: Location): Location | undefined =>
-  currentBackground(location)

@@ -9,7 +9,7 @@ import {
   Settings,
   Plus,
 } from 'react-feather'
-import { useHousehold } from '../context/HouseholdContext'
+import { useHousehold } from '../context/useHousehold'
 import InvitationCountBadge from './InvitationCountBadge'
 
 interface BottomNavProps {

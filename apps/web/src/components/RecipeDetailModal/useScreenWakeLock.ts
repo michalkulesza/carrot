@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { useCookingMode } from '../../context/CookingModeContext'
+import { useCookingMode } from '../../context/useCookingMode'
 import { useWakeLock } from '../../hooks/useWakeLock'
 
 export const useScreenWakeLock = (recipeIsOpen: boolean) => {

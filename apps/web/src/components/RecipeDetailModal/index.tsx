@@ -17,9 +17,9 @@ import { EMPTY_TAXONOMY, type RecipeTaxonomy } from '@carrot/shared/taxonomy'
 import type { RecipeOut, SaveComponent } from '@carrot/shared/types'
 import { fetchRecipe, updateRecipe } from '../../api/client'
 import { getConflictInfo } from '@carrot/shared/api/errors'
-import { useAuth } from '../../context/AuthContext'
+import { useAuth } from '../../context/useAuth'
 import { usePageTitle } from '../../hooks/usePageTitle'
-import { useHousehold } from '../../context/HouseholdContext'
+import { useHousehold } from '../../context/useHousehold'
 import AssignToMealPlanModal from '../AssignToMealPlanModal'
 import { buildRecipeUpdateFromDraft, toEditState, type Mode } from './helpers'
 import { useEnterEditMode } from './useEnterEditMode'
@@ -95,9 +95,11 @@ const RecipeDetailModal = ({
   const unitSystem = preferences?.unit_system ?? 'metric'
   const [showOriginal, setShowOriginal] = useState(false)
   const recipeId = recipe?.id
-  useEffect(() => {
+  const [originalResetId, setOriginalResetId] = useState(recipeId)
+  if (originalResetId !== recipeId) {
+    setOriginalResetId(recipeId)
     setShowOriginal(false)
-  }, [recipeId])
+  }
   const toggleShowOriginal = useCallback(
     () => setShowOriginal((current) => !current),
     []
@@ -225,9 +227,11 @@ const RecipeDetailModal = ({
 
   const { resetSessionAdded } = shopping
 
+  // Resets local edit state (including a ref inside resetNotes) for the newly opened recipe.
   useEffect(() => {
     if (recipe) {
       setDraft(toEditState(recipe))
+      // eslint-disable-next-line react-hooks/set-state-in-effect
       setTaxonomy(recipe.taxonomy ?? EMPTY_TAXONOMY)
       resetNotes(recipe.notes ?? '')
       setMode(initialMode ?? 'view')
@@ -236,6 +240,8 @@ const RecipeDetailModal = ({
       setCheckedIngredients(new Set())
       setError(null)
     }
+    // Reset only when the opened recipe or mode changes, not on every refetch of the same recipe (would discard edits).
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [recipe?.id, initialMode])
 
   // Scroll to and highlight the requested step once the modal has animated in,
