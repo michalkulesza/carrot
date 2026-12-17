@@ -320,7 +320,7 @@ const ShoppingItemRow = ({
                 {...attributes}
                 {...listeners}
                 aria-label={`${t('recipes.dragToReorder')}: ${displayText}`}
-                className={`flex h-7 w-7 cursor-grab items-center justify-center rounded text-ink-tertiary transition-colors hover:text-ink-secondary active:cursor-grabbing motion-reduce:transition-none ${FOCUS_RING}`}
+                className={`flex h-7 w-7 cursor-grab touch-none items-center justify-center rounded text-ink-tertiary transition-colors hover:text-ink-secondary active:cursor-grabbing motion-reduce:transition-none ${FOCUS_RING}`}
               >
                 <GripIcon />
               </button>

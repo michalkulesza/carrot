@@ -3,6 +3,7 @@ import { toast } from '@heroui/react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../../../context/useAuth'
 import LogoutConfirmModal from '../LogoutConfirmModal'
+import LogoutEverywhereDialog from '../LogoutEverywhereDialog'
 import ChangeEmailModal from './ChangeEmailModal'
 import ChangePasswordModal from './ChangePasswordModal'
 import DeleteAccountModal from './DeleteAccountModal'
@@ -19,7 +20,14 @@ import SettingsCard from './SettingsCard'
 import SettingsRow from './SettingsRow'
 import SettingsSection from './SettingsSection'
 
-type OpenModal = 'email' | 'password' | 'google' | 'logout' | 'delete' | null
+type OpenModal =
+  | 'email'
+  | 'password'
+  | 'google'
+  | 'logout'
+  | 'logoutAll'
+  | 'delete'
+  | null
 
 const AccountCard = () => {
   const { t, i18n } = useTranslation()
@@ -117,6 +125,16 @@ const AccountCard = () => {
           }
         />
         <SettingsRow
+          iconPath={ICON_LOGOUT}
+          title={t('settings.logOutEverywhere')}
+          sub={t('settings.logOutEverywhereSub')}
+          trailing={
+            <RowButton onClick={() => setOpenModal('logoutAll')}>
+              {t('settings.logOutEverywhereConfirm')}
+            </RowButton>
+          }
+        />
+        <SettingsRow
           tone="danger"
           iconPath={ICON_TRASH}
           title={t('settings.deleteAccount')}
@@ -133,6 +151,10 @@ const AccountCard = () => {
       <ChangePasswordModal isOpen={openModal === 'password'} onClose={close} />
       <DisconnectGoogleModal isOpen={openModal === 'google'} onClose={close} />
       <DeleteAccountModal isOpen={openModal === 'delete'} onClose={close} />
+      <LogoutEverywhereDialog
+        isOpen={openModal === 'logoutAll'}
+        onClose={close}
+      />
       <LogoutConfirmModal
         isOpen={openModal === 'logout'}
         onClose={close}

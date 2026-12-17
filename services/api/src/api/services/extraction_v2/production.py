@@ -13,6 +13,7 @@ from urllib.parse import urlunsplit
 import httpx
 from bs4 import BeautifulSoup
 
+from api.services.safe_http import safe_async_client
 from api.config import settings
 from api.models import ImportMetadata
 from api.services import gemini
@@ -99,9 +100,9 @@ def create_production_orchestrator(usage: gemini.UsageTracker) -> ExtractionOrch
 
 async def _fetch_html(url: str, proxy: str | None = None) -> tuple[str, str]:
     current = url
-    async with httpx.AsyncClient(
-        timeout=httpx.Timeout(20, connect=8), follow_redirects=False,
-        headers=BROWSER_HEADERS, proxy=proxy or settings.outbound_proxy_url or None,
+    async with safe_async_client(
+        proxy or settings.outbound_proxy_url or None,
+        timeout=httpx.Timeout(20, connect=8), follow_redirects=False, headers=BROWSER_HEADERS,
     ) as client:
         for _ in range(_MAX_REDIRECTS + 1):
             if not await is_safe_public_destination(current):

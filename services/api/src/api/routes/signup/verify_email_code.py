@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
 from sqlalchemy import delete, select
 
@@ -19,7 +19,7 @@ router = APIRouter()
 
 
 @router.post("/verify-email-code", status_code=200, dependencies=[Depends(limit_code_verify)])
-async def verify_email_code(body: VerifySignupCodeRequest) -> JSONResponse:
+async def verify_email_code(body: VerifySignupCodeRequest, request: Request) -> JSONResponse:
     email = body.email.lower().strip()
 
     async with async_session_maker() as session:
@@ -35,4 +35,4 @@ async def verify_email_code(body: VerifySignupCodeRequest) -> JSONResponse:
         await session.execute(delete(PendingSignup).where(PendingSignup.email == email))
         await session.commit()
 
-    return await _issue_token_response(existing_user, {"status": "signed_in"})
+    return await _issue_token_response(existing_user, request, {"status": "signed_in"})

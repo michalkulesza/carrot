@@ -73,6 +73,8 @@ const getSection = (pathname: string) => pathname.split('/')[1] ?? ''
 interface RoutedAppShellProps {
   recipes: RecipeOut[]
   recipesLoading: boolean
+  recipesError: boolean
+  onRetryRecipes: () => void
   preferences: UserPreferences | null
   stats: RecipeStats | null
   onRecipeUpdated: (recipe: RecipeOut) => void
@@ -92,6 +94,8 @@ interface RoutedAppShellProps {
 const RoutedAppShell = ({
   recipes,
   recipesLoading,
+  recipesError,
+  onRetryRecipes,
   preferences,
   stats,
   onRecipeUpdated,
@@ -194,6 +198,8 @@ const RoutedAppShell = ({
     <RecipesPage
       recipes={recipes}
       loading={recipesLoading}
+      error={recipesError}
+      onRetry={onRetryRecipes}
       onRecipeDeleted={onRecipeDeleted}
       onAddRecipe={() => openAddRecipe()}
     />
@@ -300,6 +306,8 @@ const RoutedAppShell = ({
                           <HomePage
                             recipes={recipes}
                             recipesLoading={recipesLoading}
+                            recipesError={recipesError}
+                            onRetryRecipes={onRetryRecipes}
                             imports={sidebarImports}
                           />
                         </HouseholdGate>

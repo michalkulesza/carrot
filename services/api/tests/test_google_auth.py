@@ -2,8 +2,8 @@ import json
 from types import SimpleNamespace
 
 import pytest
-from fastapi import HTTPException
-from fastapi_users.authentication import JWTStrategy
+from fastapi import HTTPException, Request
+from api.users import VersionedJWTStrategy
 
 from api.config import settings
 from api import google_nonce
@@ -28,7 +28,7 @@ def _patch(monkeypatch, idinfo):
     async def write_token(self, user):
         return "access-token"
 
-    monkeypatch.setattr(JWTStrategy, "write_token", write_token)
+    monkeypatch.setattr(VersionedJWTStrategy, "write_token", write_token)
 
 
 def _idinfo(aud):
@@ -36,7 +36,7 @@ def _idinfo(aud):
 
 
 async def _login():
-    return await google_login(GoogleLoginRequest(id_token="t"), FakeSession(), None)
+    return await google_login(GoogleLoginRequest(id_token="t"), Request({'type': 'http', 'headers': []}), FakeSession(), None)
 
 
 @pytest.mark.asyncio
@@ -70,7 +70,7 @@ def _nonce_idinfo(nonce):
 
 
 async def _login_with_cookie(cookie):
-    return await google_login(GoogleLoginRequest(id_token="t"), FakeSession(), None, cookie)
+    return await google_login(GoogleLoginRequest(id_token="t"), Request({'type': 'http', 'headers': []}), FakeSession(), None, cookie)
 
 
 def _setup_web(monkeypatch, nonce):

@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.database import get_async_session
 from api.routes.users.common import forbid_showcase
+from api.stream_guard import kick_user
 from api.users import User, UserRead, current_active_user
 
 router = APIRouter()
@@ -22,6 +23,8 @@ async def disconnect_google(
     if not (user.has_password or user.apple_sub):
         raise HTTPException(status_code=409, detail="LAST_SIGN_IN_METHOD")
     user.google_account = False
+    user.token_version += 1
     session.add(user)
     await session.commit()
+    kick_user(user.id)
     return user

@@ -27,7 +27,7 @@ class FakeUserDb:
 def client():
     hashed = UserManager(FakeUserDb({})).password_helper.hash(PASSWORD)
     users = {
-        email: SimpleNamespace(id=uuid.uuid4(), email=email, hashed_password=hashed, is_active=True, is_verified=True, has_password=True)
+        email: SimpleNamespace(id=uuid.uuid4(), email=email, hashed_password=hashed, is_active=True, is_verified=True, has_password=True, token_version=0)
         for email in (EMAIL, SHOWCASE_EMAIL)
     }
 

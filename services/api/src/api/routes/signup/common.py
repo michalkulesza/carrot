@@ -5,7 +5,7 @@ import secrets
 from datetime import datetime, timedelta, timezone
 
 import jwt
-from fastapi import HTTPException
+from fastapi import HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy import delete, select
@@ -105,5 +105,5 @@ async def _check_code(session: AsyncSession, email: str, code: str) -> None:
     await session.commit()
 
 
-async def _issue_token_response(user: User, extra: dict | None = None) -> JSONResponse:
-    return await issue_auth_response(user, extra)
+async def _issue_token_response(user: User, request: Request, extra: dict | None = None) -> JSONResponse:
+    return await issue_auth_response(user, request, extra)

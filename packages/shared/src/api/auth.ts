@@ -244,6 +244,23 @@ export const createAuthApi = (
     }
   };
 
+  const logoutAll = async (): Promise<void> => {
+    // Revokes every session of the account server-side. Like logout, a network failure or 5xx must
+    // surface so the caller keeps the user signed in; a 401 means this session is already gone.
+    let res: Response;
+    try {
+      res = await apiFetch("/api/auth/logout-all", { method: "POST" });
+    } catch (err) {
+      reportError?.(err, "logoutAll");
+      throw err;
+    }
+    if (res.status >= 500) {
+      const err = new Error(`Log out of all devices failed (${res.status})`);
+      reportError?.(err, "logoutAll");
+      throw err;
+    }
+  };
+
   const getMe = async (): Promise<AuthUser | null> => {
     const res = await apiFetch("/api/users/me");
     // Only a 401 means "not signed in"; a 5xx (deploy restart, gateway error) must not log the user out.
@@ -262,6 +279,7 @@ export const createAuthApi = (
     appleLogin,
     login,
     logout,
+    logoutAll,
     getMe,
   };
 };

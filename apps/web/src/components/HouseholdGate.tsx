@@ -16,6 +16,7 @@ import { useAuth } from '../context/useAuth'
 import { useHousehold } from '../context/useHousehold'
 import CreateHouseholdModal from '../pages/SettingsPage/CreateHouseholdModal'
 import { FIELD_FOCUS_RING } from '../utils/focusRing'
+import RegionErrorFallback from './RegionErrorFallback'
 
 gsap.registerPlugin(useGSAP)
 
@@ -141,6 +142,7 @@ const HouseholdGate = ({ children }: { children: ReactNode }) => {
   const {
     households,
     isLoadingHouseholds,
+    isHouseholdsError,
     invitations,
     refetchInvitations,
     refetchHouseholds,
@@ -235,6 +237,13 @@ const HouseholdGate = ({ children }: { children: ReactNode }) => {
 
   if (isLoadingHouseholds) return null
   if (households.length > 0) return <>{children}</>
+  // A failed fetch must not look like "no household": offering create/join could duplicate one.
+  if (isHouseholdsError)
+    return (
+      <div className="flex items-center justify-center min-h-[calc(100vh-4rem)]">
+        <RegionErrorFallback onRetry={refetchHouseholds} />
+      </div>
+    )
 
   return (
     <div className="flex items-center justify-center px-4 py-10 min-h-[calc(100vh-4rem)]">

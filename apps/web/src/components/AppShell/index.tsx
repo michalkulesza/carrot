@@ -31,7 +31,17 @@ const AppShell = () => {
 
   const { households } = useHouseholds()
   const hasHousehold = households.length > 0
-  const { recipes, isLoading: recipesLoading } = useRecipes(hasHousehold)
+  const {
+    recipes,
+    isLoading: recipesLoading,
+    error: recipesQueryError,
+    refetch: refetchRecipes,
+  } = useRecipes(hasHousehold)
+  // Cached recipes stay on screen when a refetch fails; only an empty failed load is an error.
+  const recipesError = recipesQueryError !== null && recipes.length === 0
+  const handleRetryRecipes = useCallback(() => {
+    void refetchRecipes()
+  }, [refetchRecipes])
   const { data: statsData } = useRecipeStats(hasHousehold)
   const stats = statsData ?? null
   const { preferences } = usePreferences()
@@ -125,6 +135,8 @@ const AppShell = () => {
             <RoutedAppShell
               recipes={recipes}
               recipesLoading={recipesLoading}
+              recipesError={recipesError}
+              onRetryRecipes={handleRetryRecipes}
               preferences={preferences}
               stats={stats}
               onRecipeUpdated={handleRecipeUpdated}

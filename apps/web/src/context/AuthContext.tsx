@@ -19,6 +19,7 @@ import {
   login as apiLogin,
   loginWithGoogle as apiLoginWithGoogle,
   logout as apiLogout,
+  logoutAll as apiLogoutAll,
   requestSignupCode as apiRequestSignupCode,
   verifySignupCode as apiVerifySignupCode,
   completeSignup as apiCompleteSignup,
@@ -314,6 +315,12 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     broadcastAuthChange('logout')
   }, [endLocalSession])
 
+  const logoutAll = useCallback(async () => {
+    await apiLogoutAll()
+    endLocalSession()
+    broadcastAuthChange('logout')
+  }, [endLocalSession])
+
   const value = useMemo(
     () => ({
       user,
@@ -330,6 +337,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       completeSignup,
       clearPendingSignup,
       logout,
+      logoutAll,
       endLocalSession,
       refreshUser,
     }),
@@ -348,6 +356,7 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
       completeSignup,
       clearPendingSignup,
       logout,
+      logoutAll,
       endLocalSession,
       refreshUser,
     ]

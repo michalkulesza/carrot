@@ -12,6 +12,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import RedirectResponse, Response, StreamingResponse
 from starlette.background import BackgroundTask
 
+from api.services.safe_http import safe_async_client
 from api.config import settings
 from api.services.extraction_v2.sources import is_safe_public_destination
 from api.services.image_fetch import (
@@ -70,7 +71,7 @@ async def _authorize(
 async def _open_image(url: str, proxy: str) -> AsyncIterator[httpx.Response]:
     """Stream a GET, following redirects by hand so every hop is re-checked against private/internal destinations."""
     current = url
-    async with httpx.AsyncClient(timeout=FETCH_TIMEOUT, follow_redirects=False, proxy=proxy or None) as client:
+    async with safe_async_client(proxy or None, timeout=FETCH_TIMEOUT, follow_redirects=False) as client:
         for _ in range(MAX_REDIRECTS + 1):
             if not await is_safe_public_destination(current):
                 raise HTTPException(status_code=403, detail="URL not allowed")

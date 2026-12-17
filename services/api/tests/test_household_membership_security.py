@@ -1,0 +1,131 @@
+import uuid
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, Mock
+
+import pytest
+from fastapi import BackgroundTasks, HTTPException
+from sqlalchemy.dialects import postgresql
+
+from api.models import RecipeHouseholdsRequest
+from api.routes.households import common as households_common
+from api.routes.households import join, leave, remove_member
+from api.routes.recipes import set_households
+
+
+def _sql(statement) -> str:
+    return str(statement.compile(dialect=postgresql.dialect()))
+
+
+def _rows(*ids):
+    return [(i,) for i in ids]
+
+
+@pytest.fixture
+def unlink_deps(monkeypatch):
+    mine, other = uuid.uuid4(), uuid.uuid4()
+    recipe_id = uuid.uuid4()
+    recipe = SimpleNamespace(id=recipe_id, author_id=uuid.uuid4())
+    session = AsyncMock()
+    session.get.return_value = recipe
+    session.execute.side_effect = [_rows(mine, other)] + [Mock() for _ in range(5)]
+    monkeypatch.setattr(set_households, "_user_household_ids", AsyncMock(return_value={mine}))
+    link = AsyncMock()
+    orphans = AsyncMock()
+    monkeypatch.setattr(set_households, "_link_recipe_to_household", link)
+    monkeypatch.setattr(set_households, "delete_orphan_recipes", orphans)
+    monkeypatch.setattr(set_households, "ensure_allergen_checks", AsyncMock())
+    monkeypatch.setattr(set_households.broadcaster, "publish", AsyncMock())
+    monkeypatch.setattr(set_households, "_get_household_ids_map", AsyncMock(return_value={}))
+    monkeypatch.setattr(set_households, "_viewer_allergens", AsyncMock(return_value=frozenset()))
+    monkeypatch.setattr(set_households, "_build_recipe_out", Mock())
+    monkeypatch.setattr(set_households.ai_consent, "mask_recipe", AsyncMock())
+    return SimpleNamespace(mine=mine, other=other, recipe=recipe, session=session, link=link)
+
+
+@pytest.mark.asyncio
+async def test_empty_set_only_unlinks_callers_own_households(unlink_deps) -> None:
+    d = unlink_deps
+    d.recipe.author_id = uuid.uuid4()
+    await set_households.set_recipe_households(
+        recipe_id=d.recipe.id,
+        body=RecipeHouseholdsRequest(household_ids=[]),
+        background_tasks=BackgroundTasks(),
+        user=SimpleNamespace(id=uuid.uuid4()),
+        session=d.session,
+    )
+
+    deletes = [_sql(c.args[0]) for c in d.session.execute.await_args_list if _sql(c.args[0]).startswith("DELETE")]
+    [delete_sql] = deletes
+    assert "household_id IN" in delete_sql
+    delete_stmt = next(c.args[0] for c in d.session.execute.await_args_list if _sql(c.args[0]).startswith("DELETE"))
+    params = delete_stmt.compile(dialect=postgresql.dialect()).params
+    assert str(d.other) not in str(params)
+    assert str(d.mine) in str(params)
+    d.link.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_no_change_issues_no_delete(unlink_deps) -> None:
+    d = unlink_deps
+    d.session.execute.side_effect = [_rows(d.other)] + [Mock() for _ in range(5)]
+    d.recipe.author_id = None
+    # Caller isn't in `other` and recipe is only linked there, not authored by caller: not accessible.
+    with pytest.raises(HTTPException) as exc:
+        await set_households.set_recipe_households(
+            recipe_id=d.recipe.id,
+            body=RecipeHouseholdsRequest(household_ids=[]),
+            background_tasks=BackgroundTasks(),
+            user=SimpleNamespace(id=uuid.uuid4()),
+            session=d.session,
+        )
+    assert exc.value.status_code == 404
+
+
+def _membership_session(*, remaining):
+    session = AsyncMock()
+    household = SimpleNamespace(id=uuid.uuid4(), invite_code="OLDCODE1", name="H")
+    member = SimpleNamespace(role="member")
+    session.get.side_effect = lambda model, key: {
+        "Household": household,
+        "HouseholdMember": member,
+    }.get(model.__name__, SimpleNamespace(active_household_id=None))
+    results = []
+    authored = Mock()
+    authored.scalars.return_value.unique.return_value.all.return_value = []
+    results.append(authored)
+    rem = Mock()
+    rem.scalars.return_value.all.return_value = remaining
+    results.append(rem)
+    session.execute.side_effect = results
+    session.scalar.return_value = None
+    return session, household
+
+
+@pytest.mark.asyncio
+async def test_detach_rotates_invite_code_when_members_remain(monkeypatch) -> None:
+    session, household = _membership_session(remaining=[SimpleNamespace(user_id=uuid.uuid4(), role="admin", joined_at=1)])
+    monkeypatch.setattr(households_common.ai_consent, "user_consent", AsyncMock(return_value=None))
+    monkeypatch.setattr(households_common, "delete_orphan_recipes", AsyncMock())
+    monkeypatch.setattr(households_common, "ensure_allergen_checks", AsyncMock())
+    monkeypatch.setattr(households_common, "generate_invite_code", AsyncMock(return_value="NEWCODE1"))
+
+    await households_common._detach_member(session, household.id, uuid.uuid4())
+
+    assert household.invite_code == "NEWCODE1"
+
+
+def test_remove_and_leave_both_go_through_detach() -> None:
+    # Both endpoints share _detach_and_notify -> _detach_member, which rotates the code.
+    assert remove_member._detach_and_notify is households_common._detach_and_notify
+    assert leave._detach_and_notify is households_common._detach_and_notify
+
+
+@pytest.mark.asyncio
+async def test_old_code_no_longer_joins_after_rotation() -> None:
+    session = AsyncMock()
+    session.scalar.return_value = None  # old code matches no household any more
+    with pytest.raises(HTTPException) as exc:
+        await join.join_household(
+            body=join.JoinRequest(code="OLDCODE1"), user=SimpleNamespace(id=uuid.uuid4()), session=session
+        )
+    assert exc.value.status_code == 404

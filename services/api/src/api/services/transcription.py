@@ -7,6 +7,7 @@ from urllib.parse import urljoin, urlparse
 
 import httpx
 
+from api.services.safe_http import safe_async_client
 from api.services import gemini
 from api.services.extraction_v2.sources import is_safe_public_destination
 
@@ -25,7 +26,7 @@ async def _download_video(url: str, destination: Path) -> None:
         raise ValueError("video URL must use HTTP or HTTPS")
     timeout = httpx.Timeout(connect=10, read=60, write=10, pool=10)
     current_url = url
-    async with httpx.AsyncClient(timeout=timeout, follow_redirects=False) as client:
+    async with safe_async_client(timeout=timeout, follow_redirects=False) as client:
         for _ in range(6):
             if not await is_safe_public_destination(current_url):
                 raise ValueError("video URL does not resolve to a public destination")

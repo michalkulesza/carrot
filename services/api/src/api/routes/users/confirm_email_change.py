@@ -19,6 +19,7 @@ from api.routes.users.common import (
     user_language,
 )
 from api.services.email import send_email_changed_notice
+from api.stream_guard import kick_user
 from api.users import User, UserRead, current_active_user
 
 router = APIRouter()
@@ -61,6 +62,7 @@ async def confirm_email_change(
     user.is_verified = True  # the code proved control of the new inbox
     # Google sign-in matches by email, so it no longer reaches this account.
     user.google_account = False
+    user.token_version += 1
     session.add(user)
     await session.execute(delete(VerificationCode).where(VerificationCode.user_id == user.id))
     try:
@@ -69,5 +71,6 @@ async def confirm_email_change(
         await session.rollback()
         raise HTTPException(status_code=409, detail="EMAIL_UNAVAILABLE")
 
+    kick_user(user.id)
     await send_email_changed_notice(old_email, new_email, language)
     return user

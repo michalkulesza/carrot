@@ -19,6 +19,8 @@ COOKIE_NAME = "pk_auth"
 COOKIE_MAX_AGE = 60 * 60 * 24 * 7
 # A cookie token older than this is re-issued on the next successful request (sliding session).
 COOKIE_RENEW_AFTER_SECONDS = 60 * 60 * 24
+# However often a cookie is renewed, the session ends this long after the original sign-in.
+ABSOLUTE_SESSION_SECONDS = 60 * 60 * 24 * 30
 JWT_AUDIENCE = ["fastapi-users:auth"]
 
 
@@ -58,9 +60,18 @@ def renewed_cookie_token(token: str, now: float | None = None) -> str | None:
     if not subject or not isinstance(expires_at, int | float):
         return None
     issued_at = expires_at - COOKIE_MAX_AGE
-    if (now if now is not None else time.time()) - issued_at < COOKIE_RENEW_AFTER_SECONDS:
+    current = now if now is not None else time.time()
+    if current - issued_at < COOKIE_RENEW_AFTER_SECONDS:
         return None
-    return generate_jwt({"sub": subject, "aud": JWT_AUDIENCE}, settings.secret, COOKIE_MAX_AGE)
+    # Tokens from before auth_time existed count as signed in when they were issued.
+    auth_time = data.get("auth_time", issued_at)
+    if not isinstance(auth_time, int | float):
+        return None
+    remaining = auth_time + ABSOLUTE_SESSION_SECONDS - current
+    if remaining <= 0:
+        return None
+    claims = {"sub": subject, "aud": JWT_AUDIENCE, "tv": data.get("tv", 0), "auth_time": int(auth_time)}
+    return generate_jwt(claims, settings.secret, int(min(COOKIE_MAX_AGE, remaining)))
 
 
 class AuthCookieRenewalMiddleware:

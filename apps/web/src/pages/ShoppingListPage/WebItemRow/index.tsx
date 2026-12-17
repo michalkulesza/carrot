@@ -191,11 +191,13 @@ const WebItemRow = ({
 
   const canDrag = !done && !locked
 
-  // Only the pointer drag is wired to the row: keyboard Space/Enter must stay "toggle".
+  // Only the mouse and touch (long-press) drag is wired to the row: keyboard Space/Enter must stay "toggle".
   // The row is a checkbox, so none of dnd-kit's "sortable" button attributes go on it (they would
   // announce it as a draggable button). Dragging by keyboard lives on the grip button instead.
   const pointerListeners = Object.fromEntries(
-    Object.entries(listeners ?? {}).filter(([key]) => key === 'onPointerDown')
+    Object.entries(listeners ?? {}).filter(
+      ([key]) => key === 'onMouseDown' || key === 'onTouchStart'
+    )
   )
 
   const checkbox = (
@@ -263,7 +265,7 @@ const WebItemRow = ({
           disabled={locked}
           {...pointerListeners}
           onClick={() => actions.onToggle(item)}
-          className={`flex w-full touch-none items-center gap-3 rounded-xl px-2.5 py-2 text-left ${FOCUS_RING} ${canDrag ? 'pr-19' : 'pr-11'} ${
+          className={`flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left ${FOCUS_RING} ${canDrag ? 'pr-19' : 'pr-11'} ${
             locked ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'
           }`}
         >
@@ -303,7 +305,7 @@ const WebItemRow = ({
               {...attributes}
               {...listeners}
               aria-label={t('a11y.planning.reorderItem', { name })}
-              className={`flex h-7.5 w-7.5 cursor-grab items-center justify-center rounded-badge text-ink-secondary transition-colors hover:bg-control hover:text-ink active:cursor-grabbing motion-reduce:transition-none ${FOCUS_RING}`}
+              className={`flex h-7.5 w-7.5 cursor-grab touch-none items-center justify-center rounded-badge text-ink-secondary transition-colors hover:bg-control hover:text-ink active:cursor-grabbing motion-reduce:transition-none ${FOCUS_RING}`}
             >
               <GripIcon />
             </button>

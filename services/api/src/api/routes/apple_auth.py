@@ -7,7 +7,7 @@ import secrets
 from typing import Any
 
 import jwt
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
 from pydantic import BaseModel
 from sqlalchemy import select
@@ -111,6 +111,7 @@ async def _resolve_user(
 @router.post("/apple", status_code=200)
 async def apple_login(
     body: AppleLoginRequest,
+    request: Request,
     session: AsyncSession = Depends(get_async_session),
     user_manager: UserManager = Depends(get_user_manager),
 ) -> JSONResponse:
@@ -141,4 +142,4 @@ async def apple_login(
             user.apple_refresh_token = refresh_token
             await session.commit()
 
-    return await issue_auth_response(user, {"is_new_user": is_new_user})
+    return await issue_auth_response(user, request, {"is_new_user": is_new_user})

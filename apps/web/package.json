@@ -8,7 +8,7 @@
     "build": "tsc -b && vite build",
     "preview": "vite preview",
     "lint": "eslint src",
-    "test:i18n": "node --test tests/multilingual.test.cjs",
+    "test:i18n": "node --test tests/multilingual.test.cjs tests/i18nKeys.test.cjs",
     "test:contrast": "node --test tests/contrast.test.cjs",
     "format": "prettier --write src"
   },

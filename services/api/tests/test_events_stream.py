@@ -17,7 +17,7 @@ def _parse(frame: str) -> dict:
 
 
 async def _open_stream(monkeypatch, poll=None):
-    user = SimpleNamespace(id=uuid4())
+    user = SimpleNamespace(id=uuid4(), token_version=0)
     household_id = uuid4()
     session = AsyncMock()
     request = AsyncMock()
@@ -118,3 +118,16 @@ async def test_cleanup_unsubscribes_all_queues(monkeypatch) -> None:
     await stream.aclose()
 
     assert all(len(broadcaster._subs[scope]) == 0 for scope in scopes)
+
+
+@pytest.mark.asyncio
+async def test_stream_ends_when_user_is_kicked(monkeypatch) -> None:
+    from api.stream_guard import kick_user
+
+    response, _session, user, household_id = await _open_stream(monkeypatch)
+    for _ in range(3):
+        await response.body_iterator.__anext__()
+
+    kick_user(user.id, household_id)
+    with pytest.raises(StopAsyncIteration):
+        await asyncio.wait_for(response.body_iterator.__anext__(), timeout=20)

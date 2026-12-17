@@ -163,6 +163,7 @@ def make_user(*, has_password=True, email=EMAIL, google_account=False, apple_sub
         hashed_password=HELPER.hash(PASSWORD) if has_password else HELPER.hash("random-placeholder"),
         has_password=has_password,
         password_changed_at=None,
+        token_version=0,
         google_account=google_account,
         apple_sub=apple_sub,
         is_verified=False,
@@ -409,6 +410,7 @@ async def test_confirm_swaps_email_marks_verified_and_notifies_old_address(sessi
     assert result.email == NEW_EMAIL
     assert result.is_verified is True
     assert result.google_account is False
+    assert result.token_version == 1
     assert session.codes == []
     assert sent == [("notice", EMAIL, NEW_EMAIL)]
 
@@ -510,6 +512,7 @@ async def test_change_password_stores_a_new_hash_and_timestamp(session, manager)
     assert HELPER.verify_and_update("a brand new one", user.hashed_password)[0]
     assert user.has_password is True
     assert user.password_changed_at is not None
+    assert user.token_version == 1
     assert session.commits == 1
 
 
@@ -593,10 +596,12 @@ async def test_disconnect_google_unlinks_when_a_password_or_apple_remains(sessio
 
     await disconnect_google.disconnect_google(user, session)
     assert user.google_account is False
+    assert user.token_version == 1
 
-    # Idempotent: repeating it is not an error.
+    # Idempotent: repeating it is not an error and doesn't sign anyone out again.
     await disconnect_google.disconnect_google(user, session)
     assert user.google_account is False
+    assert user.token_version == 1
 
 
 @pytest.mark.asyncio

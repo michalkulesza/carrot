@@ -3,7 +3,7 @@ from __future__ import annotations
 import secrets
 from typing import Annotated
 
-from fastapi import APIRouter, Cookie, Depends, HTTPException
+from fastapi import APIRouter, Cookie, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
 from google.auth.transport import requests as google_requests
 from google.oauth2 import id_token as google_id_token
@@ -36,6 +36,7 @@ class GoogleLoginRequest(BaseModel):
 @router.post("/google", status_code=200)
 async def google_login(
     body: GoogleLoginRequest,
+    request: Request,
     session: AsyncSession = Depends(get_async_session),
     user_manager: UserManager = Depends(get_user_manager),
     nonce_cookie: Annotated[str | None, Cookie(alias=NONCE_COOKIE_NAME)] = None,
@@ -94,7 +95,7 @@ async def google_login(
         await claim_email_invitations(session, user)
         await session.commit()
 
-    response = await issue_auth_response(user, {"is_new_user": is_new_user})
+    response = await issue_auth_response(user, request, {"is_new_user": is_new_user})
     if token_nonce:
         clear_nonce_cookie(response)
     return response

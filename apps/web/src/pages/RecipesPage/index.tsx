@@ -24,6 +24,7 @@ import RecipesHeader from './RecipesHeader'
 import DishTypeChips from './DishTypeChips'
 import ActiveFilterStrip from './ActiveFilterStrip'
 import SortFilterCard from './SortFilterCard'
+import RegionErrorFallback from '../../components/RegionErrorFallback'
 import RegionErrorBoundary from '../../components/RegionErrorBoundary'
 import RecipeCard from './RecipeCard'
 import RecipeGrid from './RecipeGrid'
@@ -53,6 +54,8 @@ import {
 interface RecipesPageProps {
   recipes: RecipeOut[]
   loading: boolean
+  error: boolean
+  onRetry: () => void
   onRecipeDeleted: (id: string) => void
   onAddRecipe: () => void
 }
@@ -62,6 +65,8 @@ const DESKTOP_MD_QUERY = '(min-width: 768px)'
 const RecipesPage = ({
   recipes,
   loading,
+  error,
+  onRetry,
   onRecipeDeleted,
   onAddRecipe,
 }: RecipesPageProps) => {
@@ -356,6 +361,8 @@ const RecipesPage = ({
 
           {loading ? (
             <RecipesLoadingSkeleton view={view} />
+          ) : error ? (
+            <RegionErrorFallback className="py-16" onRetry={onRetry} />
           ) : displayed.length === 0 && recipes.length === 0 ? (
             <NoRecipesEmptyState onAddRecipe={onAddRecipe} />
           ) : displayed.length === 0 ? (

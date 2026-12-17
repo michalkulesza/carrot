@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from api.database import get_async_session
 from api.routes.users.common import PURPOSE_PASSWORD_SET, forbid_showcase, limit_account_code_verify, reauthenticate
+from api.stream_guard import kick_user
 from api.users import User, UserManager, UserRead, current_active_user, get_user_manager
 
 router = APIRouter()
@@ -49,6 +50,8 @@ async def change_password(
     user.hashed_password = user_manager.password_helper.hash(body.new_password)
     user.has_password = True
     user.password_changed_at = datetime.utcnow()
+    user.token_version += 1
     session.add(user)
     await session.commit()
+    kick_user(user.id)
     return user

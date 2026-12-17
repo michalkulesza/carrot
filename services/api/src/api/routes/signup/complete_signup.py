@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import secrets
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import JSONResponse
 from fastapi_users.exceptions import InvalidPasswordException
 from pydantic import BaseModel
@@ -27,6 +27,7 @@ class CompleteSignupRequest(BaseModel):
 @router.post("/complete-signup", status_code=200)
 async def complete_signup(
     body: CompleteSignupRequest,
+    request: Request,
     session: AsyncSession = Depends(get_async_session),
     user_manager: UserManager = Depends(get_user_manager),
 ) -> JSONResponse:
@@ -55,4 +56,4 @@ async def complete_signup(
     await claim_email_invitations(session, user)
     await session.commit()
 
-    return await _issue_token_response(user)
+    return await _issue_token_response(user, request)

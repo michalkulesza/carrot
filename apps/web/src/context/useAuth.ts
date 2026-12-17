@@ -22,6 +22,8 @@ export interface AuthContextValue {
   completeSignup: (nickname?: string) => Promise<void>
   clearPendingSignup: () => void
   logout: () => Promise<void>
+  /** Revokes every session of the account, then ends this one like a normal logout. */
+  logoutAll: () => Promise<void>
   /** Drops the local session without calling the server (e.g. after the account was deleted). */
   endLocalSession: () => void
   refreshUser: () => Promise<void>

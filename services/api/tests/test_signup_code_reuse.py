@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 from types import SimpleNamespace
 
 import pytest
-from fastapi import HTTPException
+from fastapi import HTTPException, Request
 
 from api.auth_cookie import COOKIE_NAME
 from api.models import PendingSignup
@@ -142,16 +142,16 @@ async def test_resend_after_cooldown_replaces_code(env):
 @pytest.mark.asyncio
 @pytest.mark.parametrize("google_account", [False, True])
 async def test_existing_account_is_signed_in_after_code(env, google_account):
-    env.user = SimpleNamespace(id=uuid.uuid4(), email=EMAIL, google_account=google_account, is_active=True)
+    env.user = SimpleNamespace(id=uuid.uuid4(), email=EMAIL, google_account=google_account, is_active=True, token_version=0)
 
     assert await _request() == {"detail": "ok", "code_pending": False}
     assert len(env.sent) == 1
 
     with pytest.raises(HTTPException) as exc:
-        await verify_signup_code(VerifySignupCodeRequest(email=EMAIL, code="000000"))
+        await verify_signup_code(VerifySignupCodeRequest(email=EMAIL, code="000000"), Request({'type': 'http', 'headers': []}))
     assert exc.value.detail == "SIGNUP_CODE_INVALID"
 
-    response = await verify_signup_code(VerifySignupCodeRequest(email=EMAIL, code=env.sent[0][1]))
+    response = await verify_signup_code(VerifySignupCodeRequest(email=EMAIL, code=env.sent[0][1]), Request({'type': 'http', 'headers': []}))
     body = json.loads(response.body)
 
     assert body["status"] == "signed_in"
@@ -163,12 +163,12 @@ async def test_existing_account_is_signed_in_after_code(env, google_account):
 
 @pytest.mark.asyncio
 async def test_deactivated_account_is_refused_after_code(env):
-    env.user = SimpleNamespace(id=uuid.uuid4(), email=EMAIL, google_account=False, is_active=False)
+    env.user = SimpleNamespace(id=uuid.uuid4(), email=EMAIL, google_account=False, is_active=False, token_version=0)
 
     assert await _request() == {"detail": "ok", "code_pending": False}
 
     with pytest.raises(HTTPException) as exc:
-        await verify_signup_code(VerifySignupCodeRequest(email=EMAIL, code=env.sent[0][1]))
+        await verify_signup_code(VerifySignupCodeRequest(email=EMAIL, code=env.sent[0][1]), Request({'type': 'http', 'headers': []}))
     assert exc.value.detail == "LOGIN_BAD_CREDENTIALS"
 
 
@@ -176,7 +176,7 @@ async def test_deactivated_account_is_refused_after_code(env):
 async def test_new_email_gets_signup_token(env):
     await _request()
 
-    result = await verify_signup_code(VerifySignupCodeRequest(email=EMAIL, code=env.sent[0][1]))
+    result = await verify_signup_code(VerifySignupCodeRequest(email=EMAIL, code=env.sent[0][1]), Request({'type': 'http', 'headers': []}))
 
     assert result["status"] == "signup_required"
     assert signup_common._decode_signup_token(result["token"]) == EMAIL
@@ -190,5 +190,5 @@ async def test_original_code_still_verifies_after_reuse(env):
     assert await _request() == {"detail": "ok", "code_pending": True}
     assert len(env.sent) == 1
 
-    result = await verify_signup_code(VerifySignupCodeRequest(email=EMAIL, code=code))
+    result = await verify_signup_code(VerifySignupCodeRequest(email=EMAIL, code=code), Request({'type': 'http', 'headers': []}))
     assert "token" in result

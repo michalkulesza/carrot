@@ -20,7 +20,9 @@ from api.services.recipe_queries import _link_recipe_to_household, _not_awaiting
 from api.services import ai_consent
 from api.services import push as push_svc
 from api.services.embeddings import queue_recipe_embedding
+from api.services.invitations import generate_invite_code
 from api.services.orphan_cleanup import delete_orphan_recipes
+from api.stream_guard import kick_user
 from api.users import User
 from api.services.allergen_rechecks import ensure_allergen_checks
 
@@ -262,6 +264,10 @@ async def _detach_member(session: AsyncSession, household_id: uuid.UUID, user_id
     if not remaining_members:
         await _wipe_if_empty(session, household_id)
     else:
+        # The old code may be known to whoever just left or was removed.
+        household = await session.get(Household, household_id)
+        if household is not None:
+            household.invite_code = await generate_invite_code(session)
         touched_recipe_ids = [r.id for r in authored_recipes]
         if touched_recipe_ids:
             await delete_orphan_recipes(session, touched_recipe_ids)
@@ -290,6 +296,7 @@ async def _detach_and_notify(
 
     recipient_ids = await _detach_member(session, household_id, user_id)
     await session.commit()
+    kick_user(user_id, household_id)
 
     for recipient_id in recipient_ids:
         background_tasks.add_task(

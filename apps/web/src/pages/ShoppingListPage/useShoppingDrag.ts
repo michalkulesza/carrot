@@ -2,7 +2,8 @@ import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   KeyboardSensor,
-  PointerSensor,
+  MouseSensor,
+  TouchSensor,
   closestCenter,
   pointerWithin,
   useSensor,
@@ -27,6 +28,9 @@ import type { Aisle } from './shoppingTypes'
 import type { ShoppingBoard } from './useShoppingBoard'
 
 const DRAG_START_DISTANCE_PX = 5
+// Touch drags start on a long press so a swipe on a row still scrolls the list.
+const TOUCH_DRAG_DELAY_MS = 200
+const TOUCH_DRAG_TOLERANCE_PX = 8
 
 const isAisleDrop = (id: UniqueIdentifier) =>
   String(id).startsWith(AISLE_DROP_PREFIX)
@@ -40,8 +44,14 @@ export const useShoppingDrag = (board: ShoppingBoard, shownAisles: Aisle[]) => {
   const { incompleteItems, completedItems, categoryOrder, reorder } = board
   const { t } = useTranslation()
   const sensors = useSensors(
-    useSensor(PointerSensor, {
+    useSensor(MouseSensor, {
       activationConstraint: { distance: DRAG_START_DISTANCE_PX },
+    }),
+    useSensor(TouchSensor, {
+      activationConstraint: {
+        delay: TOUCH_DRAG_DELAY_MS,
+        tolerance: TOUCH_DRAG_TOLERANCE_PX,
+      },
     }),
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates })
   )

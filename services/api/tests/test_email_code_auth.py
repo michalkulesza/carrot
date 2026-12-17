@@ -5,7 +5,7 @@ from datetime import datetime, timedelta
 from types import SimpleNamespace
 
 import pytest
-from fastapi import HTTPException
+from fastapi import HTTPException, Request
 
 from api.auth_cookie import COOKIE_NAME
 from api.models import InvitationStatus, PendingSignup
@@ -79,7 +79,7 @@ def env(monkeypatch):
 
 def _user(*, google_account=False, is_active=True):
     return SimpleNamespace(
-        id=uuid.uuid4(), email=EMAIL, google_account=google_account, is_active=is_active
+        id=uuid.uuid4(), email=EMAIL, google_account=google_account, is_active=is_active, token_version=0
     )
 
 
@@ -95,7 +95,7 @@ def _seed(env, *, attempts=0):
 
 
 async def _verify(code=CODE):
-    return await verify_email_code(VerifySignupCodeRequest(email=EMAIL, code=code))
+    return await verify_email_code(VerifySignupCodeRequest(email=EMAIL, code=code), Request({'type': 'http', 'headers': []}))
 
 
 @pytest.mark.asyncio
@@ -224,6 +224,7 @@ async def test_complete_signup_without_password_generates_one():
     try:
         response = await complete_signup(
             CompleteSignupRequest(token=signup_common._encode_signup_token(EMAIL)),
+            request=Request({'type': 'http', 'headers': []}),
             session=FakeDbSession(),
             user_manager=FakeUserManager(),
         )
