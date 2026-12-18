@@ -206,6 +206,19 @@ docker compose -f compose.prod.yml exec worker uv run --no-sync python scripts/b
 
 `--retry-failed` resets the attempt counter of recipes that failed three times.
 
+## Expired Instagram thumbnail repair
+
+Some recipes keep an Instagram image link that has expired. The script finds them, fetches the post again, copies the fresh image to R2 and changes only the thumbnail. With no flag it only lists the recipes and uses no credits. `--probe` and `--apply` both use ScrapeCreators credits (about one per distinct post). It is safe to re-run: repaired recipes are no longer listed.
+
+```bash
+docker compose -f compose.prod.yml exec worker uv run --no-sync python scripts/repair_instagram_thumbnails.py
+docker compose -f compose.prod.yml exec worker uv run --no-sync python scripts/repair_instagram_thumbnails.py --probe --limit 5
+docker compose -f compose.prod.yml exec worker uv run --no-sync python scripts/repair_instagram_thumbnails.py --apply --limit 5
+docker compose -f compose.prod.yml exec worker uv run --no-sync python scripts/repair_instagram_thumbnails.py --apply
+```
+
+`--probe` looks up each post and downloads the image but writes nothing. The script stops early if ScrapeCreators or R2 stops working, and prints how many recipes it did not reach.
+
 ## License
 
 <!-- TODO: no LICENSE file yet. Add one and name it here. -->
