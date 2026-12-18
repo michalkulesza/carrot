@@ -56,6 +56,10 @@ class User(SQLAlchemyBaseUserTableUUID, Base):
     # Google disconnect, "log out everywhere").
     token_version: Mapped[int] = mapped_column(Integer, nullable=False, default=0, server_default="0")
 
+    @property
+    def apple_account(self) -> bool:
+        return self.apple_sub is not None
+
 
 def presence_nickname(user: User) -> str:
     return user.nickname or user.email.split("@")[0]
@@ -65,6 +69,7 @@ class UserRead(schemas.BaseUser[uuid.UUID]):
     nickname: str | None = None
     active_household_id: uuid.UUID | None = None
     google_account: bool = False
+    apple_account: bool = False
     has_password: bool = False
     password_changed_at: datetime | None = None
 

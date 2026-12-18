@@ -19,6 +19,12 @@ async def get_async_session() -> AsyncGenerator[AsyncSession, None]:
         yield session
 
 
+async def lock_schema_changes(connection: AsyncConnection) -> None:
+    """The API and the worker both create tables when they start; taking turns keeps one of them
+    from failing with "already exists" when they start together. Released when the transaction ends."""
+    await connection.execute(text("SELECT pg_advisory_xact_lock(hashtext('schema-changes'))"))
+
+
 async def initialize_vector_schema(connection: AsyncConnection) -> None:
     await connection.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
     await connection.execute(text(

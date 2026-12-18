@@ -9,9 +9,10 @@ from sqlalchemy import text
 from fastapi_users.exceptions import UserAlreadyExists
 
 from api.config import settings
-from api.database import Base, async_session_maker, engine, initialize_vector_schema
+from api.database import Base, async_session_maker, engine, initialize_vector_schema, lock_schema_changes
 from api.import_event_notifier import import_event_notifier
 from api.single_worker import warn_if_multi_worker
+from api.services.apple_pending_logins import run_cleanup as run_apple_pending_cleanup
 from api.services.monitoring import init_sentry
 from api.services.shopping_event_backfill import run_automatic_backfill as run_shopping_events_backfill
 from api.services.stated_equivalent_backfill import run_automatic_backfill
@@ -19,7 +20,7 @@ from api.services.taxonomy_migration import add_taxonomy_columns, run_taxonomy_m
 from api.routes.auth import router as auth_verify_router
 from api.routes.events import router as events_router
 from api.routes.export import router as export_router
-from api.routes.apple_auth import router as apple_auth_router
+from api.routes.apple import router as apple_auth_router
 from api.routes.google_auth import router as google_auth_router
 from api.routes.google_nonce import router as google_nonce_router
 from api.routes.households import router as households_router
@@ -77,6 +78,7 @@ async def lifespan(app: FastAPI):
     settings.validate_secret()
     warn_if_multi_worker()
     async with engine.begin() as conn:
+        await lock_schema_changes(conn)
         await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
         await conn.execute(text("CREATE EXTENSION IF NOT EXISTS pg_trgm"))
         await conn.run_sync(Base.metadata.create_all)
@@ -306,19 +308,22 @@ async def lifespan(app: FastAPI):
             "AND NOT EXISTS (SELECT 1 FROM recipe_households WHERE recipe_id = recipes.id)"
         ))
     async with engine.begin() as conn:
+        await lock_schema_changes(conn)
         await run_taxonomy_migration(conn)
     await _seed_demo_user()
     await showcase.ensure_showcase_user()
     showcase_task = asyncio.create_task(showcase.run())
     backfill_task = asyncio.create_task(run_automatic_backfill())
     shopping_events_task = asyncio.create_task(run_shopping_events_backfill())
+    apple_pending_task = asyncio.create_task(run_apple_pending_cleanup())
     import_event_notifier.start()
     yield
     await import_event_notifier.stop()
     showcase_task.cancel()
     backfill_task.cancel()
     shopping_events_task.cancel()
-    for task in (showcase_task, backfill_task, shopping_events_task):
+    apple_pending_task.cancel()
+    for task in (showcase_task, backfill_task, shopping_events_task, apple_pending_task):
         try:
             await task
         except asyncio.CancelledError:

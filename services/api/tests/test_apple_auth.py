@@ -12,8 +12,10 @@ from fastapi import HTTPException, Request
 from api.users import VersionedJWTStrategy
 
 from api.config import settings
-from api.routes import apple_auth
-from api.routes.apple_auth import AppleLoginRequest, apple_login
+from api import apple_verify
+from api.routes.apple import login as apple_auth
+from api.routes.apple.login import AppleLoginRequest, apple_login
+from api.services import apple_accounts
 from api.services import apple as apple_service
 
 BUNDLE_ID = "com.kulesza.carrot"
@@ -84,11 +86,11 @@ def env(monkeypatch, private_key):
         return "access-token"
 
     monkeypatch.setattr(
-        apple_auth._jwks_client,
+        apple_verify._jwks_client,
         "get_signing_key_from_jwt",
         lambda token: SimpleNamespace(key=private_key.public_key()),
     )
-    monkeypatch.setattr(apple_auth, "claim_email_invitations", claim_email_invitations)
+    monkeypatch.setattr(apple_accounts, "claim_email_invitations", claim_email_invitations)
     monkeypatch.setattr(VersionedJWTStrategy, "write_token", write_token)
     return SimpleNamespace(users=users, session=FakeSession(users), manager=FakeUserManager(users), key=private_key)
 

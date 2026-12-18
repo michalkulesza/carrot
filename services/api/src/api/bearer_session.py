@@ -41,3 +41,19 @@ def renewed_bearer_token(token: str, now: float | None = None) -> str | None:
         "kind": "bearer",
     }
     return generate_jwt(claims, settings.secret, int(new_expires_at - current))
+
+
+def bearer_signed_in_at(token: str | None, user) -> float | None:
+    """When the bearer session behind `token` began, if it is a valid bearer token of this very user.
+
+    Used to tell a person who has just signed in from a stolen session; the cookie never counts.
+    """
+    if not token:
+        return None
+    try:
+        data = decode_jwt(token, settings.secret, JWT_AUDIENCE)
+    except jwt.PyJWTError:
+        return None
+    if data.get("kind") != "bearer" or data.get("sub") != str(user.id) or data.get("tv", 0) != user.token_version:
+        return None
+    return signed_in_at(data, None) if "auth_time" in data else None

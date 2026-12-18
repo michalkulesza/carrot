@@ -40,7 +40,7 @@ SENTRY_DENYLIST = [
     *DEFAULT_DENYLIST,
     "new_password", "current_password", "code", "current_email_code", "invite_code",
     "authorization_code", "id_token", "identity_token", "email", "new_email",
-    "username", "full_name", "nickname", "client_secret", "nonce", "activity_token",
+    "username", "full_name", "nickname", "client_secret", "nonce", "activity_token", "pending_token",
 ]
 
 # These log client IPs, full URLs, recipients and one-time codes. They stay in the server's own logs.

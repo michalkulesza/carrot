@@ -3,7 +3,7 @@ import logging
 
 from sqlalchemy import text
 
-from api.database import Base, engine, initialize_vector_schema
+from api.database import Base, engine, initialize_vector_schema, lock_schema_changes
 from api.services.conversion_bootstrap import bootstrap_conversions
 from api.services.import_worker import run
 from api.services.monitoring import init_sentry
@@ -16,6 +16,7 @@ logging.getLogger("api.services.transcription").setLevel(logging.DEBUG)
 async def main() -> None:
     init_sentry()
     async with engine.begin() as connection:
+        await lock_schema_changes(connection)
         await connection.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
         await connection.run_sync(Base.metadata.create_all)
         await initialize_vector_schema(connection)

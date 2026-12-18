@@ -156,6 +156,15 @@ EMAIL_STRINGS: dict[str, dict[str, str]] = {
         "it": "Inserisci questo codice in Carrot per confermare l'eliminazione del tuo account. L'azione non può essere annullata.",
         "pt": "Introduza este código no Carrot para confirmar a eliminação da sua conta. Não é possível anular.",
     },
+    "account_code_intro_apple_link": {
+        "en": "Enter this code in Carrot to approve linking Apple sign-in to your account.",
+        "pl": "Wpisz ten kod w Carrot, aby zatwierdzić powiązanie logowania przez Apple z Twoim kontem.",
+        "de": "Gib diesen Code in Carrot ein, um das Verknüpfen der Anmeldung mit Apple mit deinem Konto zu genehmigen.",
+        "fr": "Saisissez ce code dans Carrot pour autoriser l'association de la connexion avec Apple à votre compte.",
+        "es": "Introduce este código en Carrot para aprobar la vinculación del inicio de sesión con Apple a tu cuenta.",
+        "it": "Inserisci questo codice in Carrot per approvare il collegamento dell'accesso con Apple al tuo account.",
+        "pt": "Introduza este código no Carrot para aprovar a associação do início de sessão com a Apple à sua conta.",
+    },
     "account_code_ignore": {
         "en": "If you didn't request this, don't share the code. You can ignore this email.",
         "pl": "Jeśli to nie Ty, nikomu nie udostępniaj kodu. Możesz zignorować tę wiadomość.",

@@ -31,6 +31,7 @@ PURPOSE_EMAIL_CHANGE = "email_change"  # sent to the new address, pinned to it v
 PURPOSE_EMAIL_CHANGE_CURRENT = "email_change_current"  # sent to the current address
 PURPOSE_PASSWORD_SET = "password_set"
 PURPOSE_ACCOUNT_DELETE = "account_delete"
+PURPOSE_APPLE_LINK = "apple_link"
 
 CODE_LIFETIME = timedelta(minutes=15)
 RESEND_COOLDOWN = timedelta(seconds=60)

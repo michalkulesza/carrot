@@ -74,7 +74,7 @@ async def send_verification_code(to: str, code: str, language: str | None = None
 
 async def send_account_action_code(to: str, code: str, purpose: str, language: str | None = None) -> None:
     """Security code for a sensitive account action; `purpose` selects the intro line
-    (email_change, email_change_current, password_set, account_delete)."""
+    (email_change, email_change_current, password_set, account_delete, apple_link)."""
     lang = resolve_email_language(language)
     subject = localize_email("account_code_subject", lang, code=code)
     label = localize_email("verification_label", lang)

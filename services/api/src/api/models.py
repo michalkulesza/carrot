@@ -223,6 +223,24 @@ class AccountActionCode(Base):
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 
+class PendingAppleLogin(Base):
+    """An Apple login that matched no account, waiting for the person to choose between creating one
+    and signing in to an existing one. One row per Apple ID; only the hash of the token is stored, and
+    the Apple refresh token is encrypted with a key derived from that token (see
+    services/apple_pending_logins)."""
+
+    __tablename__ = "pending_apple_logins"
+
+    id: Mapped[uuid.UUID] = mapped_column(PG_UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    apple_sub: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
+    token_hash: Mapped[str] = mapped_column(String(64), unique=True, nullable=False)
+    email: Mapped[str | None] = mapped_column(String(320), nullable=True)
+    full_name: Mapped[str | None] = mapped_column(String(50), nullable=True)
+    refresh_token_encrypted: Mapped[str | None] = mapped_column(Text, nullable=True)
+    expires_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, index=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime, nullable=False, default=datetime.utcnow)
+
+
 class Recipe(Base):
     __tablename__ = "recipes"
 
