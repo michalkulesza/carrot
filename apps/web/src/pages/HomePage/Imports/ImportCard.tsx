@@ -52,7 +52,7 @@ const ImportCard = ({
             {title}
           </p>
           <p
-            className={`truncate text-xs ${failed ? 'text-danger-ink' : 'text-ink-secondary'}`}
+            className={`text-xs ${failed ? 'line-clamp-2 text-danger-ink' : 'truncate text-ink-secondary'}`}
             title={status}
           >
             {status}

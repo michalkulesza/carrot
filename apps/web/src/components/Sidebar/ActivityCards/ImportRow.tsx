@@ -87,7 +87,11 @@ const ImportRow = ({
         />
       )}
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-semibold text-ink">{message}</p>
+        <p
+          className={`text-sm font-semibold text-ink ${failed ? 'line-clamp-2' : 'truncate'}`}
+        >
+          {message}
+        </p>
         <p className="truncate text-xs text-ink-secondary">{source}</p>
       </div>
       {needsAttention ? (

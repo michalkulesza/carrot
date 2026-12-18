@@ -473,3 +473,53 @@ test('no locale string uses a void HTML element as a tag', () => {
   }
   assert.deepEqual(offenders, [])
 })
+
+// Accented letters saved through a non-UTF-8 console turn into "?" or U+FFFD.
+// A real question mark ends a sentence, so no letter or punctuation follows it
+// directly and the next word is capitalised. URLs may contain "?" anywhere.
+const URL_PATTERN = /(?:\w+:\/\/|www\.|\/)\S+/g
+const LOST_LETTER = /\uFFFD|\?[\p{L}.,;:]|\p{L}\? \p{Ll}/u
+const hasLostLetter = (text) => LOST_LETTER.test(text.replace(URL_PATTERN, ''))
+
+test('the lost-letter check tells damaged text from real questions and URLs', () => {
+  for (const text of [
+    'Zobacz ?r?d?o',
+    'Spróbuj za chwil?.',
+    'no est? disponible',
+    'Saut\uFFFD',
+  ]) {
+    assert.ok(hasLostLetter(text), text)
+  }
+  for (const text of [
+    'Delete this recipe?',
+    'Usunąć? Tego nie można cofnąć.',
+    'Supprimer la recette ?',
+    '¿Eliminar «{{title}}»?',
+    'Remove “{{title}}”? It stays in your library.',
+    'Open https://example.com/recipe?id=1',
+  ]) {
+    assert.ok(!hasLostLetter(text), text)
+  }
+})
+
+test('no locale string has letters replaced by "?" or U+FFFD', () => {
+  const offenders = []
+  const visit = (label, value) => {
+    if (typeof value === 'string') {
+      if (hasLostLetter(value)) offenders.push(`${label}: ${value}`)
+    } else if (value && typeof value === 'object') {
+      for (const [key, child] of Object.entries(value)) {
+        visit(`${label}.${key}`, child)
+      }
+    }
+  }
+  for (const root of [sharedRoot, showcaseRoot]) {
+    for (const language of languages) {
+      visit(
+        `${path.basename(path.dirname(root))} ${language}`,
+        readJson(path.join(root, `locales/${language}.json`))
+      )
+    }
+  }
+  assert.deepEqual(offenders, [])
+})
