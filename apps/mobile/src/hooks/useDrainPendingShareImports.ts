@@ -49,7 +49,6 @@ export const useDrainPendingShareImports = () => {
     if (drainingRef.current || !user) return
 
     drainingRef.current = true
-    claimPendingShareImports(user.id)
 
     try {
       for (const item of readPendingShareImports()) {
@@ -87,6 +86,11 @@ export const useDrainPendingShareImports = () => {
       drainingRef.current = false
     }
   }, [api, queryClient, user])
+
+  // Even when nothing can be sent yet: shares left by someone who signed in before must not stay for this user.
+  useEffect(() => {
+    if (userId) claimPendingShareImports(userId)
+  }, [userId])
 
   useEffect(() => {
     if (!userId || !canDrain) return

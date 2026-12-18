@@ -7,6 +7,8 @@ const PENDING_KEY = 'pendingShareImports'
 const OWNER_KEY = 'pendingShareImportsOwner'
 const IMAGES_DIR = 'PendingShareImages'
 const PAGES_DIR = 'PendingSharePages'
+// Bodies of the extension's own uploads, named after the share. See targets/share/PendingUploadStore.swift.
+const UPLOADS_DIR = 'PendingShareUploads'
 const MAX_PAGE_AGE_MS = 7 * 24 * 60 * 60 * 1000
 
 export interface PendingShareImport {
@@ -66,6 +68,7 @@ const deleteItemFiles = (items: PendingShareImport[]): void => {
   for (const item of items) {
     deleteSharedFile(IMAGES_DIR, item.imageFile)
     deleteSharedFile(PAGES_DIR, item.pageFile)
+    deleteSharedFile(UPLOADS_DIR, `${item.idempotencyKey}.json`)
   }
 }
 
@@ -130,6 +133,7 @@ export const clearPendingShareImports = (): void => {
   storage?.remove(PENDING_KEY)
   deleteSharedDirectory(IMAGES_DIR)
   deleteSharedDirectory(PAGES_DIR)
+  deleteSharedDirectory(UPLOADS_DIR)
 }
 
 // The extension can't tell whose session expired, so links queued then belong to the last signed-in user.

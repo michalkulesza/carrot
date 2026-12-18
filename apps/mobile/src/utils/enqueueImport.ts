@@ -1,7 +1,7 @@
 import type { QueryClient } from '@tanstack/react-query'
 import type { ApiClient } from '@carrot/shared/api/client'
 import type { AuthUser, CapturedHtmlPayload, ImportEntryPoint, ImportJob } from '@carrot/shared/types'
-import { buildOptimisticImportJob, buildOptimisticJobId } from '@carrot/shared/utils/optimisticImportJob'
+import { applyEnqueuedJob, buildOptimisticImportJob, buildOptimisticJobId } from '@carrot/shared/utils/optimisticImportJob'
 import { createUuid } from './uuid'
 
 const queryKey = ['importJobs']
@@ -25,7 +25,10 @@ export const enqueueImport = async (
     userName: author?.nickname ?? null,
   })
 
-  qc.setQueryData<ImportJob[]>(queryKey, (jobs = []) => [...jobs, placeholder])
+  // The share extension has usually sent its shares already, so a placeholder would show an old import as a new one.
+  if (entryPoint !== 'share_extension') {
+    qc.setQueryData<ImportJob[]>(queryKey, (jobs = []) => [...jobs, placeholder])
+  }
 
   let job: ImportJob
   try {
@@ -41,10 +44,7 @@ export const enqueueImport = async (
     throw error
   }
 
-  qc.setQueryData<ImportJob[]>(queryKey, (jobs = []) => [
-    ...jobs.filter((item) => item.id !== placeholderId && item.id !== job.id),
-    job,
-  ])
+  qc.setQueryData<ImportJob[]>(queryKey, (jobs = []) => applyEnqueuedJob(jobs, placeholderId, job))
 
   return job
 }

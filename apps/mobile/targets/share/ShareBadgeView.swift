@@ -8,7 +8,7 @@ struct ShareBadgeView: View {
   private var fill: Color {
     switch state {
     case .saving, .signIn, .sessionExpired, .aiConsentRequired: return ShareTheme.badgeBrand
-    case .saved: return ShareTheme.badgeSuccess
+    case .saved, .savedOnDevice: return ShareTheme.badgeSuccess
     case .noLink: return ShareTheme.badgeNeutral
     case .rejected, .failed: return ShareTheme.badgeError
     }
@@ -43,7 +43,7 @@ struct ShareBadgeView: View {
     switch state {
     case .saving:
       SpinnerRing()
-    case .saved:
+    case .saved, .savedOnDevice:
       SavedCheckmark()
     case .signIn, .sessionExpired:
       glyph("lock")

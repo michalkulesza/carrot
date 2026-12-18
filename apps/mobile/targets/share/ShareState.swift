@@ -3,6 +3,8 @@ import Foundation
 enum ShareState: Equatable {
   case saving
   case saved
+  // Stored on the phone; the server has not confirmed it yet.
+  case savedOnDevice
   case signIn
   case sessionExpired
   case noLink
@@ -13,7 +15,7 @@ enum ShareState: Equatable {
   var title: String {
     switch self {
     case .saving: return NSLocalizedString("saving.title", comment: "")
-    case .saved: return NSLocalizedString("saved.title", comment: "")
+    case .saved, .savedOnDevice: return NSLocalizedString("saved.title", comment: "")
     case .signIn, .sessionExpired: return NSLocalizedString("signIn.title", comment: "")
     case .noLink: return NSLocalizedString("noLink.title", comment: "")
     case .rejected: return NSLocalizedString("rejected.title", comment: "")
@@ -26,6 +28,7 @@ enum ShareState: Equatable {
     switch self {
     case .saving: return NSLocalizedString("saving.subtitle", comment: "")
     case .saved: return NSLocalizedString("saved.subtitle", comment: "")
+    case .savedOnDevice: return NSLocalizedString("savedOnDevice.subtitle", comment: "")
     case .signIn: return NSLocalizedString("signIn.subtitle", comment: "")
     case .sessionExpired: return NSLocalizedString("sessionExpired.subtitle", comment: "")
     case .noLink: return NSLocalizedString("noLink.subtitle", comment: "")
@@ -35,9 +38,13 @@ enum ShareState: Equatable {
     }
   }
 
+  var isSaved: Bool {
+    self == .saved || self == .savedOnDevice
+  }
+
   var countdownDuration: TimeInterval? {
     switch self {
-    case .saved: return 3
+    case .saved, .savedOnDevice: return 3
     case .noLink, .rejected, .failed: return 2
     case .saving, .signIn, .sessionExpired, .aiConsentRequired: return nil
     }
@@ -46,7 +53,7 @@ enum ShareState: Equatable {
   var showsClose: Bool {
     switch self {
     case .signIn, .sessionExpired, .aiConsentRequired, .noLink, .rejected, .failed: return true
-    case .saving, .saved: return false
+    case .saving, .saved, .savedOnDevice: return false
     }
   }
 
@@ -55,7 +62,7 @@ enum ShareState: Equatable {
   }
 
   var shimmers: Bool {
-    self == .saving || self == .saved
+    self == .saving || isSaved
   }
 
   var dimsCard: Bool {

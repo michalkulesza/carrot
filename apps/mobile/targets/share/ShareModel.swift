@@ -71,7 +71,14 @@ final class ShareModel: ObservableObject {
     }
 
     let startedAt = Date()
-    let outcome = await ShareImportClient.enqueue(content: content, token: token, idempotencyKey: idempotencyKey)
+
+    // Stored on the device before anything is sent, so the share survives whatever happens to the upload.
+    guard PendingShareQueue.append(content: content, idempotencyKey: idempotencyKey) else {
+      enter(.failed)
+      return
+    }
+
+    let outcome = await ShareImportClient.send(content: content, token: token, idempotencyKey: idempotencyKey)
 
     let remaining = Self.minimumSavingDuration - Date().timeIntervalSince(startedAt)
     if remaining > 0 { try? await Task.sleep(nanoseconds: UInt64(remaining * 1_000_000_000)) }
@@ -79,16 +86,16 @@ final class ShareModel: ObservableObject {
     switch outcome {
     case .enqueued:
       enter(.saved)
-    case .retryable:
-      let queued = PendingShareQueue.append(content: content, idempotencyKey: idempotencyKey)
-      enter(queued ? .saved : .failed)
+    case .retryable, nil:
+      enter(.savedOnDevice)
     case .unauthorized:
-      let queued = PendingShareQueue.append(content: content, idempotencyKey: idempotencyKey)
-      enter(queued ? .sessionExpired : .signIn)
+      enter(.sessionExpired)
     case .rejected:
+      PendingShareQueue.remove(idempotencyKey: idempotencyKey)
       enter(.rejected)
     case .aiConsentRequired:
-      // Not queued: the user must open Carrot and agree first, then share again.
+      // Not kept: the user must open Carrot and agree first, then share again.
+      PendingShareQueue.remove(idempotencyKey: idempotencyKey)
       enter(.aiConsentRequired)
     }
   }
@@ -113,7 +120,7 @@ final class ShareModel: ObservableObject {
     guard !isFinished else { return }
 
     state = next
-    notifier.notificationOccurred(next == .saved ? .success : .warning)
+    notifier.notificationOccurred(next.isSaved ? .success : .warning)
     announce(next)
 
     guard let duration = countdownDuration else { return }

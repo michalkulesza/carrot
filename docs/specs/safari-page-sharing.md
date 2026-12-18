@@ -1,6 +1,6 @@
 # Sharing a blocked page from Safari
 
-Status: implemented, not yet built on a Mac or tried on an iPhone
+Status: implemented. The background upload is not yet tried on an iPhone
 
 ## Problem
 
@@ -12,7 +12,7 @@ person opens the page in their own browser and shares what they see.
 
 ## Flow
 
-1. An import fails with `source_blocked`. On iPhone, Home shows a sheet: "This site blocks automatic imports" / "Open the
+1. An import fails with `source_blocked`. On iPhone, Home shows a sheet: "This page can't be imported automatically" / "Open the
    recipe in Safari, then tap Share and choose Carrot." with **Open**, **Later** and a quiet "Paste the recipe text".
 2. Open goes to Safari. The person taps Share > Carrot.
 3. The share extension's page script returns the URL and the trimmed HTML. The extension sends both with the import.
@@ -26,9 +26,29 @@ person opens the page in their own browser and shares what they see.
   main content, then to recipe data only. If that is still too big it returns only the URL.
 - `SharedContent.page(SharedPage)`. No usable HTML means today's link import. Social links always go as links, because
   the server reads those another way.
-- Offline queue: the HTML goes to `PendingSharePages/<idempotencyKey>.html` in the app group, never to UserDefaults.
+- Queue: the HTML goes to `PendingSharePages/<idempotencyKey>.html` in the app group, never to UserDefaults.
   At most 5 pages, kept 7 days. A dropped page leaves its link in the queue. Files are deleted with their item, on
   logout and on account change.
+
+### Sending without blocking the sheet
+
+1. Every share is added to the queue first. If that fails, the sheet says it couldn't be saved.
+2. `ShareUpload` sends it in a background `URLSession` with its own identifier. The request body is a file,
+   `PendingShareUploads/<idempotencyKey>.json`. It never holds the token. iOS finishes the upload after the sheet closes or
+   the extension is killed. An upload gives up after an hour.
+3. The sheet waits 1.2 s for an answer. A quick one shows the same states as before (saved, session expired, rejected, AI
+   consent). Otherwise, or after a retryable error, it shows "Saved to Carrot" and says the import finishes in the background
+   or the next time Carrot opens.
+4. A successful answer removes the share from the queue. The extension asks iOS for up to 30 s after the sheet closes to
+   catch a late one. Every other late answer leaves the share queued, and the app gets the same answer when it opens.
+
+- `sessionSendsLaunchEvents` is off, so iOS does not start the app when an upload ends. If the extension was gone by then, the
+  app sends the share again with the same `idempotency_key` and the API returns the import it already made.
+- The app shows no placeholder for these shares, and ignores a returned import that is no longer pending or running, so a
+  finished or dismissed import never comes back as new. Live updates show the ones that need attention.
+- Upload files go with their queue item, on logout and on account change. Leftovers over two hours old go at the next share.
+- Known limit: sharing the same page twice while its first import runs returns that import under the first key only. If the
+  second answer is also lost, the app's resend starts another import once the first one has ended.
 
 ## API
 

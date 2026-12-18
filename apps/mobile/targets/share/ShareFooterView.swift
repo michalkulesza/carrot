@@ -26,7 +26,7 @@ struct ShareFooterView: View {
 
   private var countdownFill: Color {
     switch model.state {
-    case .saved: return ShareTheme.badgeSuccess
+    case .saved, .savedOnDevice: return ShareTheme.badgeSuccess
     case .rejected, .failed: return ShareTheme.badgeError
     default: return ShareTheme.countdownNeutral
     }
@@ -37,7 +37,7 @@ struct ShareFooterView: View {
     switch model.state {
     case .saving:
       Color.clear.frame(height: 54)
-    case .saved:
+    case .saved, .savedOnDevice:
       FooterButton(title: "button.done", style: .primary, isDisabled: model.isFinished) {
         model.finish(openingApp: false)
       }

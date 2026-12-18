@@ -44,6 +44,17 @@ export const buildOptimisticImportJob = ({
   }
 }
 
+/**
+ * The list once the server has answered an enqueue request. A repeated request gets back the job it made the first time,
+ * which may have finished or been dismissed since: that one must not show up as a new import.
+ */
+export const applyEnqueuedJob = (jobs: ImportJob[], placeholderId: string, job: ImportJob): ImportJob[] => {
+  const withoutPlaceholder = jobs.filter((item) => item.id !== placeholderId)
+  if (job.status !== 'pending' && job.status !== 'running') return withoutPlaceholder
+
+  return [...withoutPlaceholder.filter((item) => item.id !== job.id), job]
+}
+
 export const isPlaceholderFor = (placeholder: ImportJob, job: ImportJob): boolean =>
   isOptimisticJobId(placeholder.id) &&
   placeholder.kind === job.kind &&

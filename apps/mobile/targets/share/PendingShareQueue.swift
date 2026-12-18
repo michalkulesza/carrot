@@ -11,8 +11,15 @@ struct PendingShareImport: Codable, Equatable {
 }
 
 enum PendingShareQueue {
+  private static let images = SharedDirectory(name: ShareConfig.pendingImagesDirectory)
+  // An upload can end, and remove its share, while another share is being added.
+  private static let lock = NSLock()
+
   // Stored as JSON Data so the main app's ExtensionStorage get/set round-trips the same value.
   static func append(content: SharedContent, idempotencyKey: String) -> Bool {
+    lock.lock()
+    defer { lock.unlock() }
+
     guard let defaults = UserDefaults(suiteName: ShareConfig.appGroupId) else { return false }
 
     var items = read(from: defaults)
@@ -31,33 +38,38 @@ enum PendingShareQueue {
       item.kind = "text"
       item.text = text
     case .image(let data):
-      guard let fileName = writeImage(data, idempotencyKey: idempotencyKey) else { return false }
+      let fileName = "\(idempotencyKey).jpg"
+      guard images.write(data, fileName: fileName) != nil else { return false }
       item.kind = "image"
       item.imageFile = fileName
     }
 
     items.append(item)
 
+    return save(items, to: defaults)
+  }
+
+  static func remove(idempotencyKey: String) {
+    lock.lock()
+    defer { lock.unlock() }
+
+    guard let defaults = UserDefaults(suiteName: ShareConfig.appGroupId) else { return }
+
+    var items = read(from: defaults)
+    guard let index = items.firstIndex(where: { $0.idempotencyKey == idempotencyKey }) else { return }
+
+    let item = items.remove(at: index)
+    guard save(items, to: defaults) else { return }
+
+    if let imageFile = item.imageFile { images.remove(imageFile) }
+    if let pageFile = item.pageFile { PendingPageStore.remove(pageFile) }
+  }
+
+  private static func save(_ items: [PendingShareImport], to defaults: UserDefaults) -> Bool {
     guard let data = try? JSONEncoder().encode(items) else { return false }
     defaults.set(data, forKey: ShareConfig.pendingImportsKey)
 
     return true
-  }
-
-  private static func writeImage(_ data: Data, idempotencyKey: String) -> String? {
-    guard let container = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: ShareConfig.appGroupId)
-    else { return nil }
-
-    let directory = container.appendingPathComponent(ShareConfig.pendingImagesDirectory, isDirectory: true)
-    let fileName = "\(idempotencyKey).jpg"
-
-    do {
-      try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-      try data.write(to: directory.appendingPathComponent(fileName), options: .atomic)
-      return fileName
-    } catch {
-      return nil
-    }
   }
 
   private static func read(from defaults: UserDefaults) -> [PendingShareImport] {

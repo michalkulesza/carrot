@@ -190,6 +190,53 @@
         }
       }
     },
+    "savedOnDevice.subtitle": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "We'll finish importing it in the background, or the next time you open Carrot."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dokończymy import w tle albo gdy następnym razem otworzysz Carrot."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wir schließen den Import im Hintergrund ab oder wenn du Carrot das nächste Mal öffnest."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nous terminerons l'importation en arrière-plan ou à la prochaine ouverture de Carrot."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terminaremos de importarlo en segundo plano o la próxima vez que abras Carrot."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Completeremo l'importazione in background o alla prossima apertura di Carrot."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vamos concluir a importação em segundo plano ou na próxima vez que abrires o Carrot."
+          }
+        }
+      }
+    },
     "signIn.title": {
       "extractionState": "manual",
       "localizations": {
