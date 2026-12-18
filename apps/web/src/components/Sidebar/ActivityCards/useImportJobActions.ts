@@ -6,6 +6,10 @@ import { isAiConsentRequiredError } from '@carrot/shared/api/errors'
 import type { ImportJob } from '@carrot/shared/types'
 import { useRouteNavigation } from '../../../routing/useRouteNavigation'
 import type { ImportActions } from './ImportsCard'
+import {
+  closeImportStartError,
+  showImportStartError,
+} from './importStartErrorToast'
 
 /**
  * Import job actions shared by the sidebar card and the Home page. Only one action runs at a time;
@@ -24,7 +28,11 @@ export const useImportJobActions = ({
   const [attentionJob, setAttentionJob] = useState<ImportJob | null>(null)
   const actionInProgress = useRef(false)
 
-  const runAction = async (jobId: string, action: () => Promise<unknown>) => {
+  const runAction = async (
+    jobId: string,
+    action: () => Promise<unknown>,
+    onError?: (error: unknown) => void
+  ) => {
     if (actionInProgress.current) return
     actionInProgress.current = true
     setActionJobId(jobId)
@@ -34,15 +42,29 @@ export const useImportJobActions = ({
       // The import-job stream keeps the row available for another try.
       if (isAiConsentRequiredError(error))
         toast.danger(t('aiConsent.required'), { timeout: 5000 })
+      else onError?.(error)
     } finally {
       actionInProgress.current = false
       setActionJobId(null)
     }
   }
 
+  const startAgain = (
+    jobId: string,
+    start: (jobId: string) => Promise<unknown>
+  ) =>
+    void runAction(
+      jobId,
+      () => {
+        closeImportStartError()
+
+        return start(jobId)
+      },
+      (error) => showImportStartError(error, t)
+    )
+
   const closeAttentionModal = () => setAttentionJob(null)
-  const handleRetry = (jobId: string) =>
-    void runAction(jobId, () => onRetry(jobId))
+  const handleRetry = (jobId: string) => startAgain(jobId, onRetry)
   const handleDismiss = (jobId: string) =>
     void runAction(jobId, () => onDismiss(jobId))
   const handleCancel = (jobId: string) =>
@@ -57,8 +79,7 @@ export const useImportJobActions = ({
     closeAttentionModal()
   }
   const handleImportAnyway = () => {
-    if (attentionJob)
-      void runAction(attentionJob.id, () => onImportAnyway(attentionJob.id))
+    if (attentionJob) startAgain(attentionJob.id, onImportAnyway)
     closeAttentionModal()
   }
   const handleGoToRecipe = () => {

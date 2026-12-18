@@ -13,6 +13,7 @@ import { dismissPresentedByCollapseId } from '../../lib/presentedNotifications'
 import { useAuth } from '../../context/AuthContext'
 import { canShareFromSafari } from './BlockedImportSheet/helpers'
 import { isDuplicateJob } from './helpers'
+import { showImportStartError } from './importErrorAlert'
 
 export interface ImportJobActions {
   retry: (jobId: string) => Promise<unknown>
@@ -57,25 +58,28 @@ export const useImportJobActions = (job: ImportJob, actions: ImportJobActions) =
   const isDuplicate = isFailedCard && isDuplicateJob(job)
   const isOptimistic = isOptimisticJobId(job.id)
 
-  const handleAction = useCallback(async (action: () => Promise<unknown>) => {
+  const handleAction = useCallback(async (action: () => Promise<unknown>, onError?: (error: unknown) => void) => {
     if (actionInProgress.current) return
     actionInProgress.current = true
     void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
     try {
       await action()
-    } catch {
+    } catch (error) {
       // The existing import-job stream keeps the card available for a retry.
+      onError?.(error)
     } finally {
       actionInProgress.current = false
     }
   }, [])
 
+  const handleStartError = useCallback((error: unknown) => showImportStartError(error, t), [t])
+
   const handleRetry = useCallback(() => {
     if (!ensureAiConsent()) return Promise.resolve()
 
     deviceCaptureStore.reset(job.id)
-    return handleAction(() => clearAfter(retry(job.id), job.id))
-  }, [ensureAiConsent, handleAction, job.id, retry])
+    return handleAction(() => clearAfter(retry(job.id), job.id), handleStartError)
+  }, [ensureAiConsent, handleAction, handleStartError, job.id, retry])
 
   const handleCancel = useCallback(
     () => handleAction(() => clearAfter(cancel(job.id), job.id)),
@@ -90,8 +94,8 @@ export const useImportJobActions = (job: ImportJob, actions: ImportJobActions) =
   const handleImportAnyway = useCallback(() => {
     if (!ensureAiConsent()) return Promise.resolve()
 
-    return handleAction(() => clearAfter(importAnyway(job.id), job.id))
-  }, [ensureAiConsent, handleAction, importAnyway, job.id])
+    return handleAction(() => clearAfter(importAnyway(job.id), job.id), handleStartError)
+  }, [ensureAiConsent, handleAction, handleStartError, importAnyway, job.id])
 
   const handleGoToRecipe = useCallback(() => {
     if (job.duplicate_recipe_id) onGoToRecipe(job.duplicate_recipe_id)

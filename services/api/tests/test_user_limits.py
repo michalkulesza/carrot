@@ -83,6 +83,8 @@ def _route_dependency_names(path, method):
     ("/api/recipes/{recipe_id}/substitutes", "POST"),
     ("/api/images/thumbnail", "POST"),
     ("/api/imports/jobs/{job_id}/retry", "POST"),
+    ("/api/imports/jobs/{job_id}/import-anyway", "POST"),
+    ("/api/imports/jobs/{job_id}/captured-html", "POST"),
 ])
 def test_costly_routes_have_user_quota(path, method):
     assert any("user_quota" in name for name in _route_dependency_names(path, method))

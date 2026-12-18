@@ -7,7 +7,8 @@ from sqlalchemy.ext.asyncio import AsyncSession
 from api.database import get_async_session
 from api.models import CapturedHtmlSubmit, ImportJobOut, ImportJobStatus
 from api.services import ai_consent, captured_pages
-from api.showcase_limits import IMPORT_BUCKET, showcase_quota
+from api.showcase_limits import IMPORT_BUCKET
+from api.user_limits import IMPORTS, user_quota
 from api.users import User, current_active_user
 from api.services.import_jobs import _creator_name, _event_for_job, _job_out, is_device_capture_eligible
 from api.routes.imports.common import _action_job
@@ -16,7 +17,7 @@ from api.routes.imports.common import _action_job
 router = APIRouter()
 
 
-@router.post("/jobs/{job_id}/captured-html", response_model=ImportJobOut, dependencies=[Depends(ai_consent.require_ai_consent), Depends(showcase_quota(IMPORT_BUCKET))])
+@router.post("/jobs/{job_id}/captured-html", response_model=ImportJobOut, dependencies=[Depends(ai_consent.require_ai_consent), Depends(user_quota(IMPORTS, IMPORT_BUCKET))])
 async def submit_captured_html(
     job_id: uuid.UUID,
     body: CapturedHtmlSubmit,
