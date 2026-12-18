@@ -1,44 +1,41 @@
 import { errorMessage } from '@carrot/shared/api/errorMessage'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Alert } from 'react-native'
-import { useIsFocused } from 'expo-router'
 import { useTranslation } from 'react-i18next'
-import { useMutation, useQuery } from '@tanstack/react-query'
+import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useApiClient } from '@carrot/shared/api/context'
-import { useAiConsent } from '@carrot/shared/hooks/useAiConsent'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
 import { useHousehold } from '../../context/HouseholdContext'
 
-const SEPARATOR = '\u0000'
-const RECHECK_POLL_MS = 1_000
+interface AllergenSelectionOptions {
+  /** The household whose list is edited, or null for the person's own list. Fixed for the hook's lifetime. */
+  householdId: string | null
+  allergens: string[]
+  onChecksQueued: () => void
+}
 
-export const useAllergenSelection = () => {
+interface SaveVariables {
+  householdId: string | null
+  data: string[]
+}
+
+const SEPARATOR = '\u0000'
+
+export const useAllergenSelection = ({ householdId, allergens: currentAllergens, onChecksQueued }: AllergenSelectionOptions) => {
   const { t } = useTranslation()
   const api = useApiClient()
-  const { preferences, update } = usePreferences()
-  const { activeHousehold, refetchHouseholds } = useHousehold()
+  const queryClient = useQueryClient()
+  const { update } = usePreferences()
+  const { refetchHouseholds } = useHousehold()
 
-  const currentAllergens = activeHousehold?.allergens ?? preferences?.personal_allergens ?? []
   const currentKey = currentAllergens.join(SEPARATOR)
 
   const [selected, setSelected] = useState<string[]>(currentAllergens)
-  const [checksQueued, setChecksQueued] = useState(false)
   const selectedRef = useRef(selected)
   const saveQueueRef = useRef(Promise.resolve())
   const pendingSavesRef = useRef(0)
   const unmountedRef = useRef(false)
   const [settledTick, setSettledTick] = useState(0)
-
-  const isFocused = useIsFocused()
-  const { isOff: isAiOff } = useAiConsent()
-
-  const { data: recheckStatus } = useQuery({
-    queryKey: ['allergen-recheck-status', 'allergies-screen', activeHousehold?.id ?? null],
-    queryFn: api.getAllergenRecheckStatus,
-    // With AI off the rechecks never run, so there is nothing to poll.
-    enabled: checksQueued && !isAiOff,
-    refetchInterval: (query) => (isFocused && query.state.data?.done === false ? RECHECK_POLL_MS : false),
-  })
 
   useEffect(() => {
     if (pendingSavesRef.current > 0 || selectedRef.current.join(SEPARATOR) === currentKey) return
@@ -56,26 +53,35 @@ export const useAllergenSelection = () => {
   }, [])
 
   const { mutateAsync: saveAllergens } = useMutation({
-    mutationFn: async (data: string[]) => {
-      if (activeHousehold) {
-        const household = await api.updateHouseholdAllergens(activeHousehold.id, data)
+    mutationFn: async (variables: SaveVariables) => {
+      if (variables.householdId) {
+        const household = await api.updateHouseholdAllergens(variables.householdId, variables.data)
         await refetchHouseholds()
 
         return household.checks_queued ?? 0
       }
 
-      const updated = await update.mutateAsync({ personal_allergens: data })
+      const updated = await update.mutateAsync({ personal_allergens: variables.data })
 
       return updated.checks_queued ?? 0
     },
   })
 
   const save = useCallback(
-    async (data: string[]) => {
-      const queued = await saveAllergens(data)
-      if (queued > 0 && !unmountedRef.current) setChecksQueued(true)
+    async (variables: SaveVariables) => {
+      const queued = await saveAllergens(variables)
+      if (queued > 0) onChecksQueued()
     },
-    [saveAllergens],
+    [onChecksQueued, saveAllergens],
+  )
+
+  // A failed household save may mean the person lost admin rights: reload the role and the household so the screen can drop to read-only.
+  const refreshHouseholdAccess = useCallback(
+    async (target: string) => {
+      await queryClient.invalidateQueries({ queryKey: ['members', target] })
+      await refetchHouseholds()
+    },
+    [queryClient, refetchHouseholds],
   )
 
   const toggle = useCallback(
@@ -90,24 +96,18 @@ export const useAllergenSelection = () => {
 
       saveQueueRef.current = saveQueueRef.current.then(async () => {
         try {
-          await save(next)
+          await save({ householdId, data: next })
         } catch (e) {
           Alert.alert(t('common.somethingWentWrong'), errorMessage(e, t, 'settings.failedToSave'))
+          if (householdId) await refreshHouseholdAccess(householdId).catch(() => undefined)
         } finally {
           pendingSavesRef.current -= 1
           if (pendingSavesRef.current === 0 && !unmountedRef.current) setSettledTick((tick) => tick + 1)
         }
       })
     },
-    [save, t],
+    [householdId, refreshHouseholdAccess, save, t],
   )
 
-  return {
-    selected,
-    toggle,
-    checksQueued,
-    isAiOff,
-    recheckStatus: recheckStatus ?? null,
-    householdName: activeHousehold?.name ?? null,
-  }
+  return { selected, toggle }
 }

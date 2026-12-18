@@ -3,54 +3,35 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type { UserPreferences } from '@carrot/shared/types'
 import { updateHouseholdAllergens, updatePreferences } from '../../api/client'
-import { usePreferences } from '@carrot/shared/hooks/usePreferences'
+import { useAllergenLists } from '@carrot/shared/hooks/useAllergenLists'
+import { useAuth } from '../../context/useAuth'
 import { useHousehold } from '../../context/useHousehold'
 
-/** Saving and scope of the allergen list: the active household's, or the personal one without a household. */
+/** Saving the user's own allergen list and, for household admins, the household's. */
 export const useAllergenSettings = (
-  preferences: UserPreferences | null,
   onPreferencesChange: (prefs: UserPreferences) => void
 ) => {
   const { t } = useTranslation()
   const qc = useQueryClient()
-  const {
-    activeHouseholdId,
+  const { activeHousehold, isLoadingHouseholds, refetchHouseholds } =
+    useHousehold()
+  const { user } = useAuth()
+  const { isLoading, personal, household, avoided } = useAllergenLists({
     activeHousehold,
     isLoadingHouseholds,
-    refetchHouseholds,
-  } = useHousehold()
-  const { isLoading: preferencesLoading } = usePreferences()
+    userId: user?.id,
+  })
+  const householdId = household?.id ?? null
   const [checksQueued, setChecksQueued] = useState(false)
   const saveQueueRef = useRef<Promise<void>>(Promise.resolve())
 
-  const saveHouseholdAllergens = useCallback(
-    async (householdId: string, data: string[]) => {
-      const household = await updateHouseholdAllergens(householdId, data)
-      refetchHouseholds()
-
-      return household.checks_queued ?? 0
-    },
-    [refetchHouseholds]
-  )
-
-  const savePersonalAllergens = useCallback(
-    async (data: string[]) => {
-      const updated = await updatePreferences({ personal_allergens: data })
-      onPreferencesChange(updated)
-
-      return updated.checks_queued ?? 0
-    },
-    [onPreferencesChange]
-  )
-
-  const saveAllergens = useCallback(
-    (data: string[]) => {
+  // Both lists share one queue so saves go out in order; each save's target is fixed when it is requested.
+  const enqueue = useCallback(
+    (run: () => Promise<number>) => {
       const save = saveQueueRef.current
         .catch(() => {})
         .then(async () => {
-          const queued = activeHousehold
-            ? await saveHouseholdAllergens(activeHousehold.id, data)
-            : await savePersonalAllergens(data)
+          const queued = await run()
           if (queued > 0) setChecksQueued(true)
           void qc.invalidateQueries({ queryKey: ['allergen-recheck-status'] })
         })
@@ -58,25 +39,60 @@ export const useAllergenSettings = (
 
       return save
     },
-    [activeHousehold, saveHouseholdAllergens, savePersonalAllergens, qc]
+    [qc]
   )
 
-  const [prevHouseholdId, setPrevHouseholdId] = useState(activeHouseholdId)
-  if (activeHouseholdId !== prevHouseholdId) {
-    setPrevHouseholdId(activeHouseholdId)
+  const savePersonal = useCallback(
+    (data: string[]) =>
+      enqueue(async () => {
+        const updated = await updatePreferences({ personal_allergens: data })
+        onPreferencesChange(updated)
+
+        return updated.checks_queued ?? 0
+      }),
+    [enqueue, onPreferencesChange]
+  )
+
+  const saveHousehold = useCallback(
+    (data: string[]) => {
+      const id = householdId
+      if (!id) return Promise.reject(new Error('No active household'))
+
+      return enqueue(async () => {
+        try {
+          const updated = await updateHouseholdAllergens(id, data)
+          refetchHouseholds()
+
+          return updated.checks_queued ?? 0
+        } catch (error) {
+          // A refused save may mean the user is no longer an admin: refresh so the editor drops away.
+          void qc.invalidateQueries({ queryKey: ['members', id] })
+          void qc.invalidateQueries({ queryKey: ['households'] })
+          throw error
+        }
+      })
+    },
+    [householdId, enqueue, refetchHouseholds, qc]
+  )
+
+  const [prevHouseholdId, setPrevHouseholdId] = useState(householdId)
+  if (householdId !== prevHouseholdId) {
+    setPrevHouseholdId(householdId)
     setChecksQueued(false)
   }
 
-  const scopeLabel = activeHousehold
-    ? t('settings.householdScope', { name: activeHousehold.name })
+  const summaryLabel = household
+    ? t('settings.allergenScopeMember', { name: household.name })
     : t('settings.myAllergensLabel')
 
-  const allergens =
-    activeHousehold?.allergens ?? preferences?.personal_allergens ?? []
-
-  // Unknown until the households are known and, without a household, until the personal list is loaded.
-  const isLoading =
-    isLoadingHouseholds || (!activeHousehold && preferencesLoading)
-
-  return { allergens, scopeLabel, isLoading, checksQueued, saveAllergens }
+  return {
+    isLoading,
+    personal,
+    household,
+    avoided,
+    summaryLabel,
+    checksQueued,
+    savePersonal,
+    saveHousehold,
+  }
 }

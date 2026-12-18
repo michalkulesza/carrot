@@ -24,5 +24,8 @@ export const styles = StyleSheet.create({
   checkBadgeDone: { backgroundColor: palette.success },
   checkBadgeFailed: { backgroundColor: palette.error },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginHorizontal: screenGutter },
+  readOnlyChips: { flexDirection: 'row', flexWrap: 'wrap', gap: space.sm, marginHorizontal: screenGutter, marginTop: space.sm },
+  hint: { marginHorizontal: screenGutter, marginTop: space.md },
+  center: { flex: 1, alignItems: 'center', justifyContent: 'center', backgroundColor: palette.background },
   flex: { flex: 1 },
 })

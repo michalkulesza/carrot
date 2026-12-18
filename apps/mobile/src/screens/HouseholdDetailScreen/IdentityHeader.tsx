@@ -13,11 +13,12 @@ interface IdentityHeaderProps {
   household: HouseholdOut
   color: string
   memberCount: number
+  canEdit: boolean
   onRename: () => void
   onSelectColor: (color: string) => void
 }
 
-const IdentityHeader = ({ household, color, memberCount, onRename, onSelectColor }: IdentityHeaderProps) => {
+const IdentityHeader = ({ household, color, memberCount, canEdit, onRename, onSelectColor }: IdentityHeaderProps) => {
   const { t } = useTranslation()
 
   const summaryParts = [
@@ -26,25 +27,33 @@ const IdentityHeader = ({ household, color, memberCount, onRename, onSelectColor
   ].filter(Boolean)
   const summary = summaryParts.join(' · ')
 
+  const name = (
+    <AppText variant="screenTitle" numberOfLines={1}>
+      {household.name}
+    </AppText>
+  )
+
   return (
     <View style={styles.identity}>
       <Avatar name={household.name} color={color} size={AVATAR_SIZE} />
-      <Pressable
-        onPress={onRename}
-        hitSlop={8}
-        style={styles.nameButton}
-        accessibilityRole="button"
-        accessibilityLabel={t('settings.renameHousehold')}
-        accessibilityValue={{ text: household.name }}
-      >
-        <AppText variant="screenTitle" numberOfLines={1}>
-          {household.name}
-        </AppText>
-      </Pressable>
+      {canEdit ? (
+        <Pressable
+          onPress={onRename}
+          hitSlop={8}
+          style={styles.nameButton}
+          accessibilityRole="button"
+          accessibilityLabel={t('settings.renameHousehold')}
+          accessibilityValue={{ text: household.name }}
+        >
+          {name}
+        </Pressable>
+      ) : (
+        <View style={styles.nameButton}>{name}</View>
+      )}
       <AppText variant="meta" tone="textSecondary">
         {summary}
       </AppText>
-      <ColorSwatches color={color} onSelect={onSelectColor} />
+      {canEdit ? <ColorSwatches color={color} onSelect={onSelectColor} /> : null}
     </View>
   )
 }

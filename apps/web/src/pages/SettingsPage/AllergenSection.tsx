@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Disclosure } from '@heroui/react'
 import {
@@ -13,22 +13,30 @@ import { useAllergenAutosave } from './useAllergenAutosave'
 
 interface AllergenSectionProps {
   allergens: string[]
-  scopeLabel: string
+  /** Names the list (own or household's); null when there is only one list. */
+  title: string | null
+  /** Explains what the list applies to. */
+  notice: ReactNode
   /** The saved list is still unknown: keep the checkboxes unusable so a default is never saved over it. */
   isLoading: boolean
   onSave: (data: string[]) => Promise<void>
+  /** Toast text after a save, naming where it went. */
+  successMessage?: string
 }
 
 const AllergenSection = ({
   allergens,
-  scopeLabel,
+  title,
+  notice,
   isLoading,
   onSave,
+  successMessage,
 }: AllergenSectionProps) => {
   const { t } = useTranslation()
   const { predefined, toggle: togglePredefined } = useAllergenAutosave(
     allergens,
-    onSave
+    onSave,
+    successMessage
   )
 
   const allergenCount = useMemo(
@@ -42,17 +50,21 @@ const AllergenSection = ({
 
   return (
     <div className="flex flex-col gap-4">
-      {isLoading ? (
-        <SkeletonText className="text-xs" width="w-32" />
-      ) : (
-        <p className="text-xs text-ink-tertiary">{scopeLabel}</p>
-      )}
+      <div className="flex flex-col gap-1">
+        {title && <h3 className="text-sm font-extrabold">{title}</h3>}
+        {isLoading ? (
+          <SkeletonText className="text-xs" width="w-32" />
+        ) : (
+          <p className="text-xs text-ink-tertiary">{notice}</p>
+        )}
+      </div>
 
       <div className="flex flex-col divide-y divide-line">
         <Disclosure>
           <Disclosure.Heading>
             <Disclosure.Trigger className="w-full flex items-center justify-between py-2 text-sm font-medium text-ink-body">
               <span className="flex items-center gap-2">
+                {title && <span className="sr-only">{title}:</span>}
                 {t('settings.allergens')}
                 {isLoading ? (
                   <ControlSkeleton kind="pill" className="h-5 w-6" />
@@ -80,6 +92,7 @@ const AllergenSection = ({
           <Disclosure.Heading>
             <Disclosure.Trigger className="w-full flex items-center justify-between py-2 text-sm font-medium text-ink-body">
               <span className="flex items-center gap-2">
+                {title && <span className="sr-only">{title}:</span>}
                 {t('settings.intolerances')}
                 {isLoading ? (
                   <ControlSkeleton kind="pill" className="h-5 w-6" />

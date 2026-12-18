@@ -95,7 +95,7 @@ const HouseholdPage = () => {
         isAdmin={isAdmin}
         isAdminLoading={membersLoading}
       />
-      <HouseholdNameCard household={household} />
+      {isAdmin && <HouseholdNameCard household={household} />}
 
       <SettingsCard>
         <SettingsRow

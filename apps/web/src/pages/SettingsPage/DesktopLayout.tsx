@@ -15,8 +15,16 @@ const DesktopLayout = ({
   preferences,
   onPreferencesChange,
 }: SettingsPageProps) => {
-  const { allergens, scopeLabel, isLoading, checksQueued, saveAllergens } =
-    useAllergenSettings(preferences, onPreferencesChange)
+  const {
+    isLoading,
+    personal,
+    household,
+    avoided,
+    summaryLabel,
+    checksQueued,
+    savePersonal,
+    saveHousehold,
+  } = useAllergenSettings(onPreferencesChange)
 
   return (
     <Routes>
@@ -26,8 +34,8 @@ const DesktopLayout = ({
           <DesktopHome
             stats={stats}
             preferences={preferences}
-            allergens={allergens}
-            scopeLabel={scopeLabel}
+            allergens={avoided}
+            scopeLabel={summaryLabel}
             allergensLoading={isLoading}
             onStatsRefresh={onStatsRefresh}
           />
@@ -38,11 +46,13 @@ const DesktopLayout = ({
         path="allergies"
         element={
           <AllergiesPage
-            allergens={allergens}
+            personal={personal}
+            household={household}
             isLoading={isLoading}
             checksQueued={checksQueued}
             recheckStatus={allergenRecheckStatus}
-            onSave={saveAllergens}
+            onSavePersonal={savePersonal}
+            onSaveHousehold={saveHousehold}
           />
         }
       />

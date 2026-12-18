@@ -8,7 +8,7 @@ from api.database import get_async_session
 from api.models import Household
 from api.users import User, current_active_user
 from api.services.allergen_rechecks import ensure_allergen_checks, household_audience_recipe_ids
-from api.routes.households.common import HouseholdOut, PRESET_COLORS, _household_out, _require_member
+from api.routes.households.common import HouseholdOut, PRESET_COLORS, _household_out, _require_admin
 
 router = APIRouter()
 
@@ -26,7 +26,7 @@ async def update_household(
     user: User = Depends(current_active_user),
     session: AsyncSession = Depends(get_async_session),
 ) -> HouseholdOut:
-    await _require_member(session, household_id, user.id)
+    await _require_admin(session, household_id, user.id)
     household = await session.get(Household, household_id)
     if not household:
         raise HTTPException(status_code=404, detail="Household not found")

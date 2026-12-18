@@ -114,42 +114,55 @@ const ManageHouseholdModal = ({
             <ModalTitle>{t('settings.manageHousehold')}</ModalTitle>
           </ModalHeader>
           <ModalBody className="flex flex-col gap-5">
-            <div className="flex flex-col gap-2">
-              <label
-                htmlFor="manage-household-name"
-                className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary"
-              >
-                {t('settings.nameLabel')}
-              </label>
-              <input
-                id="manage-household-name"
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className={`px-3 py-1.5 text-input md:text-sm rounded-lg border border-input-border ${FIELD_FOCUS_RING}`}
-              />
-            </div>
+            {isAdmin ? (
+              <>
+                <div className="flex flex-col gap-2">
+                  <label
+                    htmlFor="manage-household-name"
+                    className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary"
+                  >
+                    {t('settings.nameLabel')}
+                  </label>
+                  <input
+                    id="manage-household-name"
+                    type="text"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    className={`px-3 py-1.5 text-input md:text-sm rounded-lg border border-input-border ${FIELD_FOCUS_RING}`}
+                  />
+                </div>
 
-            <div className="flex flex-col gap-2">
-              <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary">
-                {t('settings.colorLabel')}
-              </h3>
-              <ColorSwatchPicker
-                value={color}
-                onChange={setColor}
-                ariaLabel={t('settings.colorLabel')}
-                size="sm"
-              />
-            </div>
+                <div className="flex flex-col gap-2">
+                  <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary">
+                    {t('settings.colorLabel')}
+                  </h3>
+                  <ColorSwatchPicker
+                    value={color}
+                    onChange={setColor}
+                    ariaLabel={t('settings.colorLabel')}
+                    size="sm"
+                  />
+                </div>
 
-            <Button
-              size="sm"
-              variant="secondary"
-              onPress={handleSave}
-              isPending={saving}
-            >
-              {t('settings.saveChanges')}
-            </Button>
+                <Button
+                  size="sm"
+                  variant="secondary"
+                  onPress={handleSave}
+                  isPending={saving}
+                >
+                  {t('settings.saveChanges')}
+                </Button>
+              </>
+            ) : (
+              <div className="flex flex-col gap-2">
+                <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary">
+                  {t('settings.nameLabel')}
+                </h3>
+                <p className="break-words text-sm font-medium">
+                  {household.name}
+                </p>
+              </div>
+            )}
 
             <div className="flex flex-col gap-2">
               <h3 className="text-xs font-semibold uppercase tracking-wide text-ink-tertiary">

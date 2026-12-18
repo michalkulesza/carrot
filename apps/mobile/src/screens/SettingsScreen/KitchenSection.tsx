@@ -1,8 +1,10 @@
 import { useCallback } from 'react'
 import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
+import { useAllergenLists } from '@carrot/shared/hooks/useAllergenLists'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
 import { SectionHeader, SettingsGroup, SettingsRow } from '../../components/ui'
+import { useAuth } from '../../context/AuthContext'
 import { useHousehold } from '../../context/HouseholdContext'
 import { useTapGuard } from '../../hooks/useTapGuard'
 
@@ -11,10 +13,15 @@ const KitchenSection = () => {
   const router = useRouter()
   const acceptTap = useTapGuard()
   const { preferences } = usePreferences()
-  const { activeHousehold } = useHousehold()
+  const { user } = useAuth()
+  const { activeHousehold, isLoadingHouseholds } = useHousehold()
+  const { avoided, isLoading } = useAllergenLists({ activeHousehold, isLoadingHouseholds, userId: user?.id })
 
-  const avoided = activeHousehold?.allergens ?? preferences?.personal_allergens ?? []
-  const avoidedLabel = avoided.length > 0 ? t('settings.avoidedCount', { count: avoided.length }) : t('settings.nothingAvoided')
+  const avoidedLabel = isLoading
+    ? undefined
+    : avoided.length > 0
+      ? t('settings.avoidedCount', { count: avoided.length })
+      : t('settings.nothingAvoided')
   const categoryCount = preferences?.shopping_categories.length
   const categoryLabel = categoryCount === undefined ? undefined : String(categoryCount)
 

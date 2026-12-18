@@ -73,6 +73,7 @@ const HouseholdDetailScreen = () => {
             household={household}
             color={color}
             memberCount={members.length}
+            canEdit={isAdmin}
             onRename={promptRename}
             onSelectColor={selectColor}
           />

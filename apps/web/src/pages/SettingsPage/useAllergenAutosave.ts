@@ -13,12 +13,17 @@ const sameList = (a: string[], b: string[]) =>
  */
 export const useAllergenAutosave = (
   allergens: string[],
-  onSave: (data: string[]) => Promise<void>
+  onSave: (data: string[]) => Promise<void>,
+  /** Toast shown after a save; defaults to the generic "saved" message. */
+  successMessage?: string
 ) => {
   const { t } = useTranslation()
   const [predefined, setPredefined] = useState<string[]>(allergens ?? [])
   const onSaveRef = useRef(onSave)
   const translateRef = useRef(t)
+  const successMessageRef = useRef(successMessage)
+  // Last list the server gave us: what a failed save falls back to.
+  const serverRef = useRef<string[]>(allergens ?? [])
   // Latest local selection, readable synchronously so rapid toggles never act on stale state.
   const latestRef = useRef<string[]>(allergens ?? [])
   // Last value handed to onSave; the selection is dirty while it differs from latestRef.
@@ -30,7 +35,8 @@ export const useAllergenAutosave = (
   useEffect(() => {
     onSaveRef.current = onSave
     translateRef.current = t
-  }, [onSave, t])
+    successMessageRef.current = successMessage
+  }, [onSave, t, successMessage])
 
   const isDirty = () => !sameList(latestRef.current, savedRef.current)
 
@@ -44,11 +50,19 @@ export const useAllergenAutosave = (
     onSaveRef
       .current(value)
       .then(() => {
-        toast.success(translateRef.current('settings.allergensSaved'), {
-          timeout: 2000,
-        })
+        toast.success(
+          successMessageRef.current ??
+            translateRef.current('settings.allergensSaved'),
+          { timeout: 2000 }
+        )
       })
       .catch((error) => {
+        // Nothing newer is waiting: show what is really saved, not the choice that failed.
+        if (latestRef.current === value && timeoutRef.current === null) {
+          latestRef.current = serverRef.current
+          savedRef.current = serverRef.current
+          setPredefined(serverRef.current)
+        }
         toast.danger(
           error instanceof Error
             ? error.message
@@ -66,6 +80,10 @@ export const useAllergenAutosave = (
   useEffect(() => {
     runSaveRef.current = runSave
   }, [runSave])
+
+  useEffect(() => {
+    serverRef.current = allergens
+  }, [allergens])
 
   // Adopt the server value whenever nothing local is pending or in flight.
   useEffect(() => {

@@ -372,7 +372,7 @@ async def _update_household(stored_allergens, incoming, monkeypatch):
     household = SimpleNamespace(name="Home", color="#fff", allergens=stored_allergens)
     session = SimpleNamespace(get=AsyncMock(return_value=household), flush=AsyncMock(), commit=AsyncMock(), refresh=AsyncMock())
     ensure = AsyncMock()
-    monkeypatch.setattr(household_update_route, "_require_member", AsyncMock())
+    monkeypatch.setattr(household_update_route, "_require_admin", AsyncMock())
     monkeypatch.setattr(household_update_route, "_household_out", AsyncMock())
     monkeypatch.setattr(household_update_route, "household_audience_recipe_ids", AsyncMock(return_value=[uuid4()]))
     monkeypatch.setattr(household_update_route, "ensure_allergen_checks", ensure)

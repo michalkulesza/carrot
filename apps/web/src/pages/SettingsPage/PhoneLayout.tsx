@@ -74,12 +74,15 @@ const PhoneLayout = ({
     useState<HouseholdOut | null>(null)
   const data = useDataTransfer(onStatsRefresh)
   const {
-    allergens,
-    scopeLabel,
     isLoading: allergensLoading,
+    personal,
+    household,
+    avoided,
+    summaryLabel,
     checksQueued,
-    saveAllergens,
-  } = useAllergenSettings(preferences, onPreferencesChange)
+    savePersonal,
+    saveHousehold,
+  } = useAllergenSettings(onPreferencesChange)
 
   const displayName = user?.nickname || user?.email || ''
 
@@ -154,11 +157,13 @@ const PhoneLayout = ({
 
         <section className={SECTION_ANCHOR_CLASS} id="allergies" tabIndex={-1}>
           <AllergiesSection
-            remountKey={activeHouseholdId ?? 'personal'}
-            allergens={allergens}
-            scopeLabel={scopeLabel}
+            personal={personal}
+            household={household}
+            avoided={avoided}
+            summaryLabel={summaryLabel}
             allergensLoading={allergensLoading}
-            onSaveAllergens={saveAllergens}
+            onSavePersonal={savePersonal}
+            onSaveHousehold={saveHousehold}
             allergenRecheckStatus={checksQueued ? allergenRecheckStatus : null}
             autoSubstitute={preferences?.auto_substitute ?? false}
           />

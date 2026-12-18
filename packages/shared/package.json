@@ -30,6 +30,8 @@
     "./hooks/useInvitations": "./src/hooks/useInvitations.ts",
     "./hooks/useHouseholdLeaveNotifications": "./src/hooks/useHouseholdLeaveNotifications.ts",
     "./hooks/useMembers": "./src/hooks/useMembers.ts",
+    "./hooks/useHouseholdRole": "./src/hooks/useHouseholdRole.ts",
+    "./hooks/useAllergenLists": "./src/hooks/useAllergenLists.ts",
     "./hooks/useBuyAgain": "./src/hooks/useBuyAgain.ts",
     "./hooks/useShoppingList": "./src/hooks/useShoppingList.ts",
     "./hooks/useShoppingListCount": "./src/hooks/useShoppingListCount.ts",

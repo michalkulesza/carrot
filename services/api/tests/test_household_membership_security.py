@@ -10,6 +10,7 @@ from api.models import RecipeHouseholdsRequest
 from api.routes.households import common as households_common
 from api.rate_limit import limiter
 from api.routes.households import demote_member, join, leave, remove_member
+from api.routes.households import update as household_update
 from api.routes.recipes import set_households
 
 
@@ -195,3 +196,54 @@ async def test_demote_only_self_and_never_last_admin(monkeypatch) -> None:
     member.joined_at = datetime(2024, 1, 1)
     out = await demote_member.demote_member(uuid.uuid4(), me.id, user=me, session=session)
     assert out.role == "member" and member.role == "member"
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"allergens": []},
+        {"allergens": ["milk"]},
+        {"name": "New"},
+        {"color": households_common.PRESET_COLORS[0]},
+    ],
+)
+async def test_member_cannot_update_household(monkeypatch, body) -> None:
+    household = SimpleNamespace(name="Home", color="#fff", allergens=["eggs"])
+    session = AsyncMock()
+    session.execute.return_value = Mock(scalar_one_or_none=Mock(return_value=SimpleNamespace(role="member")))
+    session.get.return_value = household
+    ensure = AsyncMock()
+    monkeypatch.setattr(household_update, "ensure_allergen_checks", ensure)
+    with pytest.raises(HTTPException) as exc:
+        await household_update.update_household(
+            uuid.uuid4(),
+            household_update.HouseholdUpdate(**body),
+            user=SimpleNamespace(id=uuid.uuid4()),
+            session=session,
+        )
+    assert exc.value.status_code == 403
+    assert household.name == "Home"
+    assert household.color == "#fff"
+    assert household.allergens == ["eggs"]
+    session.commit.assert_not_awaited()
+    ensure.assert_not_awaited()
+
+
+@pytest.mark.asyncio
+async def test_admin_can_update_household_allergens(monkeypatch) -> None:
+    household = SimpleNamespace(name="Home", color="#fff", allergens=["eggs"])
+    session = AsyncMock()
+    session.execute.return_value = Mock(scalar_one_or_none=Mock(return_value=SimpleNamespace(role="admin")))
+    session.get.return_value = household
+    monkeypatch.setattr(household_update, "_household_out", AsyncMock())
+    monkeypatch.setattr(household_update, "ensure_allergen_checks", AsyncMock(return_value=0))
+    monkeypatch.setattr(household_update, "household_audience_recipe_ids", AsyncMock(return_value=[]))
+    await household_update.update_household(
+        uuid.uuid4(),
+        household_update.HouseholdUpdate(allergens=["milk"]),
+        user=SimpleNamespace(id=uuid.uuid4()),
+        session=session,
+    )
+    assert household.allergens == ["milk"]
+    session.commit.assert_awaited_once()
