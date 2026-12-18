@@ -7,7 +7,6 @@ import {
   type ReactNode,
 } from 'react'
 import * as Sentry from '@sentry/react'
-import { useQueryClient } from '@tanstack/react-query'
 import {
   analytics,
   isAnalyticsConsentGranted,
@@ -104,13 +103,13 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [signupEmail, setSignupEmail] = useState<string | null>(null)
   const [signupToken, setSignupToken] = useState<string | null>(null)
   const [signupCodePending, setSignupCodePending] = useState(false)
-  const queryClient = useQueryClient()
 
-  // Query keys aren't scoped by user, so the next account would see this one's cached data.
+  // Counts sign-outs, so a profile request from an ended session can be told apart from a current one.
+  const sessionRef = useRef(0)
   const clearUserData = useCallback(() => {
-    queryClient.clear()
+    sessionRef.current += 1
     clearUserStorage()
-  }, [queryClient])
+  }, [])
 
   // The 401 handler must know whether someone was actually signed in (a failed login also 401s).
   const userRef = useRef<AuthUser | null>(null)
@@ -172,8 +171,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   }, [])
 
   const refreshUser = useCallback(async () => {
+    const session = sessionRef.current
     try {
       const u = await getMe()
+      if (sessionRef.current !== session) return
+
       setUser(u)
       syncSentryUser(u)
       syncAnalyticsUser(u)

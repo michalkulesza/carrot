@@ -1,5 +1,6 @@
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query'
 import { useApiClient } from '../api/context'
+import { joinOrEnterHousehold } from '../api/joinHousehold'
 
 export const useHouseholds = ({ enabled = true }: { enabled?: boolean } = {}) => {
   const api = useApiClient()
@@ -25,7 +26,7 @@ export const useHouseholds = ({ enabled = true }: { enabled?: boolean } = {}) =>
   })
 
   const joinByCode = useMutation({
-    mutationFn: (code: string) => api.joinHouseholdByCode(code),
+    mutationFn: (code: string) => joinOrEnterHousehold(api, code),
     onSuccess: () => qc.invalidateQueries({ queryKey: ['households'] }),
   })
 

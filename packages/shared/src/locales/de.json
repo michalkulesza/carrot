@@ -1966,6 +1966,7 @@
     "householdNotFound": "Dieser Haushalt wurde nicht gefunden.",
     "invitationNotFound": "Diese Einladung wurde nicht gefunden.",
     "itemNotFound": "Dieser Eintrag wurde nicht gefunden.",
+    "alreadyMember": "Du bist bereits Mitglied dieses Haushalts.",
     "notAMember": "Du bist kein Mitglied dieses Haushalts."
   },
   "notFound": {

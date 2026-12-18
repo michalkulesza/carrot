@@ -1,9 +1,10 @@
 import { ActivityIndicator, KeyboardAvoidingView, Platform, ScrollView, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { Stack, useLocalSearchParams } from 'expo-router'
-import { useHouseholds } from '@carrot/shared/hooks/useHouseholds'
 import { AppText, EnterSection, SectionHeader, SettingsGroup, SettingsRow } from '../../components/ui'
+import HouseholdsError from '../../components/HouseholdsError'
 import { useAuth } from '../../context/AuthContext'
+import { useHousehold } from '../../context/HouseholdContext'
 import { useEdgeEffectHeader } from '../../hooks/useEdgeEffectHeader'
 import { useInsetContentStyle } from '../../hooks/useInsetContentStyle'
 import { space } from '../../theme'
@@ -22,7 +23,7 @@ const HouseholdDetailScreen = () => {
   const { id: householdId } = useLocalSearchParams<{ id: string; householdName?: string }>()
   const { t } = useTranslation()
   const { user } = useAuth()
-  const { households, isLoading: householdsLoading } = useHouseholds()
+  const { households, isLoadingHouseholds, isHouseholdsError } = useHousehold()
   const household = households.find((candidate) => candidate.id === householdId)
 
   const { color, selectColor, promptRename } = useHouseholdIdentity(household)
@@ -35,11 +36,19 @@ const HouseholdDetailScreen = () => {
 
   if (!household) {
     if (leaving) return null
+    if (isHouseholdsError) {
+      return (
+        <>
+          <Stack.Screen options={headerOptions} />
+          <HouseholdsError />
+        </>
+      )
+    }
 
     return (
       <View style={styles.center}>
         <Stack.Screen options={headerOptions} />
-        {householdsLoading ? (
+        {isLoadingHouseholds ? (
           <ActivityIndicator accessibilityLabel={t('common.loading')} />
         ) : (
           <AppText variant="body" tone="error">

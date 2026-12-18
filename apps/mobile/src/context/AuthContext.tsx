@@ -1,7 +1,6 @@
-import { createContext, useCallback, useContext, useEffect, useState, type ReactNode } from 'react'
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { Platform } from 'react-native'
 import * as SecureStore from 'expo-secure-store'
-import { useQueryClient } from '@tanstack/react-query'
 import * as Sentry from '@sentry/react-native'
 import { mobileClient, setToken, setUnauthorizedHandler, updateMyNickname } from '../api/client'
 import { signInWithApple } from '../utils/appleAuth'
@@ -9,10 +8,12 @@ import { revokeGoogleSignin, signInWithGoogle } from '../utils/googleAuth'
 import { analytics, isAnalyticsConsentGranted, subscribeAnalyticsConsent } from '@carrot/shared/analytics'
 import type { AuthUser } from '@carrot/shared/types'
 import i18n from '../i18n'
-import { clearSharedToken, writeSharedToken } from '../utils/sharedAuthToken'
+import { clearLastUser, writeLastUser } from '../storage/lastUser'
+import { sessionTokenStore } from '../utils/sessionToken'
+import { useSessionRenewal } from '../hooks/useSessionRenewal'
+import { useSessionRestore } from './useSessionRestore'
 import { clearPendingShareImports } from '../utils/pendingShareImports'
 
-const TOKEN_KEY = 'pk_auth_token'
 const PENDING_SIGNUP_KEY = 'pk_pending_signup'
 
 interface PendingSignup {
@@ -63,15 +64,14 @@ const AuthContext = createContext<AuthContextValue | null>(null)
 
 export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const [user, setUser] = useState<AuthUser | null>(null)
-  const [loading, setLoading] = useState(true)
+  // Set only for a user the server confirmed this session (not the cached one): renewing swaps the token a launch retry may still use.
+  const [confirmedUserId, setConfirmedUserId] = useState<string | null>(null)
   const [signupEmail, setSignupEmail] = useState<string | null>(null)
   const [signupToken, setSignupToken] = useState<string | null>(null)
   const [onboarding, setOnboarding] = useState(false)
   const [onboardingSummary, setOnboardingSummary] = useState<OnboardingSummary | null>(null)
-  const queryClient = useQueryClient()
-
-  // Query keys aren't scoped by user, so the next account would see this one's cached (and persisted) data.
-  const clearUserData = useCallback(() => queryClient.clear(), [queryClient])
+  const userIdRef = useRef<string | null>(null)
+  userIdRef.current = user?.id ?? null
 
   // Email is PII: it reaches Sentry only with analytics consent (id only otherwise).
   useEffect(() => {
@@ -86,61 +86,59 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     const handleUnauthorized = () => {
+      // Synchronous so requests fired right after this no longer carry the dead token.
       setToken(null)
       setUser(null)
+      setConfirmedUserId(null)
       setOnboarding(false)
-      clearUserData()
       analytics.reset()
-      void SecureStore.deleteItemAsync(TOKEN_KEY)
-      void clearSharedToken()
+      void sessionTokenStore.clear()
+      void clearLastUser()
     }
 
     setUnauthorizedHandler(handleUnauthorized)
     return () => setUnauthorizedHandler(null)
-  }, [clearUserData])
-
-  useEffect(() => {
-    const init = async () => {
-      try {
-        const stored = await SecureStore.getItemAsync(TOKEN_KEY)
-        if (stored) {
-          setToken(stored)
-          void writeSharedToken(stored)
-          const me = await mobileClient.getMe()
-          setUser(me)
-          syncAnalyticsUser(me)
-          if (!me) {
-            await SecureStore.deleteItemAsync(TOKEN_KEY)
-            await clearSharedToken()
-            setToken(null)
-          }
-        }
-        if (!stored) {
-          const pendingRaw = await SecureStore.getItemAsync(PENDING_SIGNUP_KEY)
-          if (pendingRaw) {
-            const pending = JSON.parse(pendingRaw) as PendingSignup
-            setSignupEmail(pending.email)
-            setSignupToken(pending.token ?? null)
-          }
-        }
-      } catch {
-        // Server/network failure: keep the stored token so the next launch can retry.
-      } finally {
-        setLoading(false)
-      }
-    }
-    init()
   }, [])
 
-  const storeSession = useCallback(async (accessToken: string): Promise<void> => {
-    await SecureStore.setItemAsync(TOKEN_KEY, accessToken)
-    await writeSharedToken(accessToken)
-    setToken(accessToken)
-
-    const me = await mobileClient.getMe()
+  const applyUser = useCallback((me: AuthUser | null, fromCache = false) => {
     setUser(me)
     syncAnalyticsUser(me)
+    if (!me || fromCache) return
+
+    setConfirmedUserId(me.id)
+    void writeLastUser(me)
   }, [])
+
+  const { loading } = useSessionRestore({
+    onUser: applyUser,
+    onSignedOut: () => {
+      setUser(null)
+      setConfirmedUserId(null)
+      void clearLastUser()
+      void sessionTokenStore.clear()
+    },
+    onNoToken: async () => {
+      try {
+        const pendingRaw = await SecureStore.getItemAsync(PENDING_SIGNUP_KEY)
+        if (!pendingRaw) return
+
+        const pending = JSON.parse(pendingRaw) as PendingSignup
+        setSignupEmail(pending.email)
+        setSignupToken(pending.token ?? null)
+      } catch {
+        // An unreadable pending signup just means starting the sign-up again.
+      }
+    },
+  })
+
+  useSessionRenewal(confirmedUserId ?? undefined)
+
+  const storeSession = useCallback(async (accessToken: string): Promise<void> => {
+    await sessionTokenStore.save(accessToken)
+
+    const me = await mobileClient.getMe()
+    applyUser(me)
+  }, [applyUser])
 
   const loginWithGoogle = useCallback(async (): Promise<{ isNewUser: boolean }> => {
     const idToken = await signInWithGoogle()
@@ -236,8 +234,8 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const updateNickname = useCallback(async (nickname: string): Promise<void> => {
     await updateMyNickname(nickname)
     const me = await mobileClient.getMe()
-    setUser(me)
-  }, [])
+    applyUser(me)
+  }, [applyUser])
 
   const finishOnboarding = useCallback(() => {
     setOnboarding(false)
@@ -253,38 +251,39 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
   const logout = useCallback(async (): Promise<void> => {
     // Throws on network/5xx: keep the user signed in so the server session isn't orphaned.
     await mobileClient.logout()
-    await SecureStore.deleteItemAsync(TOKEN_KEY)
-    await clearSharedToken()
+    await sessionTokenStore.clear()
+    void clearLastUser()
     clearPendingShareImports()
-    setToken(null)
     setUser(null)
+    setConfirmedUserId(null)
     finishOnboarding()
-    clearUserData()
     analytics.reset()
-  }, [clearUserData, finishOnboarding])
+  }, [finishOnboarding])
 
   const deleteAccount = useCallback(async (): Promise<void> => {
     await mobileClient.deleteAccount()
     await revokeGoogleSignin()
-    await SecureStore.deleteItemAsync(TOKEN_KEY)
-    await clearSharedToken()
+    await sessionTokenStore.clear()
+    void clearLastUser()
     clearPendingShareImports()
-    setToken(null)
     setUser(null)
+    setConfirmedUserId(null)
     finishOnboarding()
-    clearUserData()
     analytics.reset()
-  }, [clearUserData, finishOnboarding])
+  }, [finishOnboarding])
 
   const refreshUser = useCallback(async (): Promise<void> => {
+    const userId = userIdRef.current
     try {
       const me = await mobileClient.getMe()
-      setUser(me)
-      syncAnalyticsUser(me)
+      // A late answer must not bring back an account that has since signed out.
+      if (userIdRef.current !== userId) return
+
+      applyUser(me)
     } catch {
       // Keep the previous user on a transient failure.
     }
-  }, [])
+  }, [applyUser])
 
   return (
     <AuthContext.Provider

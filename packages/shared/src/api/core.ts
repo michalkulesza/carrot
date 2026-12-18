@@ -114,6 +114,11 @@ export const createApiCore = (config: ApiClientConfig) => {
     }
   };
 
+  // A late 401 for a session that has since been replaced must not sign out the current one.
+  const reportUnauthorized = (sentHeaders: Record<string, string>) => {
+    if (sentHeaders.Authorization === getAuthHeaders().Authorization) onUnauthorized?.();
+  };
+
   const apiFetch = async (
     path: string,
     init: ApiFetchInit = {},
@@ -136,7 +141,7 @@ export const createApiCore = (config: ApiClientConfig) => {
       timeoutMs,
     );
 
-    if (response.status === 401) onUnauthorized?.();
+    if (response.status === 401) reportUnauthorized(authHeaders);
 
     return response;
   };
@@ -146,18 +151,19 @@ export const createApiCore = (config: ApiClientConfig) => {
     signal: AbortSignal,
     headers: Record<string, string> = {},
   ): Promise<Response> => {
+    const authHeaders = getAuthHeaders();
     const response = await streamFetch(`${baseUrl}${path}`, {
       credentials,
       headers: {
         ...defaultHeaders,
-        ...getAuthHeaders(),
+        ...authHeaders,
         [CLIENT_ID_HEADER]: clientId,
         ...headers,
       },
       signal,
     });
 
-    if (response.status === 401) onUnauthorized?.();
+    if (response.status === 401) reportUnauthorized(authHeaders);
 
     return response;
   };

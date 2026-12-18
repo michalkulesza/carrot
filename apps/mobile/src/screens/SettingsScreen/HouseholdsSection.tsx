@@ -70,7 +70,8 @@ const HouseholdsSection = () => {
   const { t } = useTranslation()
   const router = useRouter()
   const acceptTap = useTapGuard()
-  const { households, activeHouseholdId } = useHousehold()
+  const { households, hasNoHouseholds, isLoadingHouseholds, isHouseholdsError, retryHouseholds, activeHouseholdId } =
+    useHousehold()
   const { members } = useMembers(activeHouseholdId)
   const { switchingId, handleSwitch, handleCreateHousehold, handleJoinByCode } = useHouseholdActions()
 
@@ -97,6 +98,11 @@ const HouseholdsSection = () => {
     if (acceptTap()) handleJoinByCode()
   }, [acceptTap, handleJoinByCode])
 
+  const retryButton = useMemo(
+    () => <Button variant="surface" size="sm" label={t('common.tryAgain')} onPress={retryHouseholds} />,
+    [t, retryHouseholds],
+  )
+
   const footer = (
     <View style={styles.footerRow}>
       <View style={styles.footerButton}>
@@ -112,7 +118,11 @@ const HouseholdsSection = () => {
     <>
       <SectionHeader variant="caption" title={t('settings.households')} />
       <SettingsGroup animated footer={footer}>
-        {orderedHouseholds.length === 0 ? <SettingsRow key="empty" title={t('settings.noHouseholds')} /> : null}
+        {isLoadingHouseholds ? <SettingsRow key="loading" title={t('common.loading')} loading /> : null}
+        {isHouseholdsError ? (
+          <SettingsRow key="error" title={t('households.loadFailed')} accessory={retryButton} />
+        ) : null}
+        {hasNoHouseholds ? <SettingsRow key="empty" title={t('settings.noHouseholds')} /> : null}
         {orderedHouseholds.map((household) => (
           <HouseholdRow
             key={household.id}

@@ -5,6 +5,9 @@ export interface HouseholdContextValue {
   households: HouseholdOut[]
   isLoadingHouseholds: boolean
   isHouseholdsError: boolean
+  /** Loaded, current and really empty: the only state that may say there is no household. */
+  hasNoHouseholds: boolean
+  retryHouseholds: () => void
   activeHouseholdId: string | null
   activeHousehold: HouseholdOut | null
   invitations: InvitationOut[]

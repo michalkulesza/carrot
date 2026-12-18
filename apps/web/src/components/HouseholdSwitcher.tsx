@@ -9,6 +9,7 @@ import { Check } from 'react-feather'
 import { useTranslation } from 'react-i18next'
 import { useHousehold } from '../context/useHousehold'
 import Modal from './AnimatedModal'
+import HouseholdsLoadError from './HouseholdsLoadError'
 import Skeleton from './Skeleton'
 import SkeletonRegion from './Skeleton/SkeletonRegion'
 import SkeletonText from './Skeleton/SkeletonText'
@@ -86,6 +87,8 @@ const HouseholdSwitcher = ({ isOpen, onClose }: HouseholdSwitcherProps) => {
   const {
     households,
     isLoadingHouseholds,
+    isHouseholdsError,
+    retryHouseholds,
     activeHouseholdId,
     switchHousehold,
   } = useHousehold()
@@ -128,6 +131,8 @@ const HouseholdSwitcher = ({ isOpen, onClose }: HouseholdSwitcherProps) => {
                   <HouseholdOptionRowSkeleton key={row} />
                 ))}
               </SkeletonRegion>
+            ) : isHouseholdsError ? (
+              <HouseholdsLoadError className="px-3" onRetry={retryHouseholds} />
             ) : (
               <ul className="flex flex-col gap-1">
                 {options.map((opt) => (

@@ -27,7 +27,6 @@ Sentry.init({
   tracesSampleRate: 1.0,
 })
 import { QueryClient } from '@tanstack/react-query'
-import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client'
 import { createAsyncStoragePersister } from '@tanstack/query-async-storage-persister'
 import AsyncStorage from '@react-native-async-storage/async-storage'
 import { I18nextProvider } from 'react-i18next'
@@ -38,6 +37,8 @@ import { useAiConsent } from '@carrot/shared/hooks/useAiConsent'
 import { useImportJobs } from '@carrot/shared/hooks/useImportJobs'
 import type { ImportJob } from '@carrot/shared/types'
 import { AuthProvider, useAuth } from '../src/context/AuthContext'
+import SessionQueryProvider from '../src/context/SessionQueryProvider'
+import { clearRecentActivity } from '../src/storage/recentActivity'
 import { usePushRegistration } from '../src/hooks/usePushRegistration'
 import { useDrainPendingShareImports } from '../src/hooks/useDrainPendingShareImports'
 import { useAppQuickActions } from '../src/hooks/useAppQuickActions'
@@ -60,7 +61,7 @@ import OfflineIndicator from '../src/components/OfflineIndicator'
 configureGoogleSignin()
 initAnalytics()
 
-const queryClient = new QueryClient({
+const createQueryClient = () => new QueryClient({
   // A 403 `ai_consent_required` from any query or mutation (retry, substitutes, captured pages, ...) opens the consent screen.
   queryCache: new QueryCache({ onError: handleAiConsentError }),
   mutationCache: new MutationCache({ onError: handleAiConsentError }),
@@ -69,7 +70,7 @@ const queryClient = new QueryClient({
       // Cached data is shown immediately and refetched silently in the background
       // instead of blocking on a spinner for this long after it's restored from disk.
       staleTime: 60 * 1000,
-      gcTime: 24 * 60 * 60 * 1000,
+      gcTime: QUERY_CACHE_MAX_AGE_MS,
     },
   },
 })
@@ -111,6 +112,7 @@ const aiConsentScreenOptions = { presentation: 'fullScreenModal' as const, heade
 const asyncStoragePersister = createAsyncStoragePersister({ storage: AsyncStorage })
 // Bump when the cached query data shape changes in a way older persisted caches can't handle.
 const QUERY_CACHE_BUSTER = '1'
+const QUERY_CACHE_MAX_AGE_MS = 24 * 60 * 60 * 1000
 const RECIPE_WAIT_TIMEOUT_MS = 3_000
 
 // Everything the app can miss while backgrounded — notably recipes saved by the
@@ -377,11 +379,28 @@ const AuthenticatedApp = () => {
   }
 
   return (
-    <TimerProvider>
-      <HouseholdProvider>
-        <RootLayoutNav />
-      </HouseholdProvider>
-    </TimerProvider>
+    <HouseholdProvider>
+      <RootLayoutNav />
+    </HouseholdProvider>
+  )
+}
+
+const handleSessionEnd = () => void clearRecentActivity()
+
+const AccountQueryProvider = ({ children }: { children: React.ReactNode }) => {
+  const { user } = useAuth()
+
+  return (
+    <SessionQueryProvider
+      userId={user?.id ?? null}
+      createClient={createQueryClient}
+      persister={asyncStoragePersister}
+      maxAge={QUERY_CACHE_MAX_AGE_MS}
+      buster={QUERY_CACHE_BUSTER}
+      onSessionEnd={handleSessionEnd}
+    >
+      {children}
+    </SessionQueryProvider>
   )
 }
 
@@ -391,28 +410,24 @@ const RootLayout = () => {
       <ColorSchemeProvider>
         <BottomSheetModalProvider>
           <CookingModeProvider>
-            <PersistQueryClientProvider
-              client={queryClient}
-              persistOptions={{
-                persister: asyncStoragePersister,
-                maxAge: 24 * 60 * 60 * 1000,
-                buster: QUERY_CACHE_BUSTER,
-              }}
-            >
-              <I18nextProvider i18n={i18n}>
-                <ApiClientProvider client={mobileClient}>
-                  <AuthProvider>
-                    <DialogProvider>
-                      <ContextMenuProvider>
-                        <AppStartupGate>
-                          <AuthenticatedApp />
-                        </AppStartupGate>
-                      </ContextMenuProvider>
-                    </DialogProvider>
-                  </AuthProvider>
-                </ApiClientProvider>
-              </I18nextProvider>
-            </PersistQueryClientProvider>
+            <I18nextProvider i18n={i18n}>
+              <ApiClientProvider client={mobileClient}>
+                <AuthProvider>
+                  <DialogProvider>
+                    <ContextMenuProvider>
+                      {/* Outside the account's query provider, which remounts its children when the account changes. */}
+                      <TimerProvider>
+                        <AccountQueryProvider>
+                          <AppStartupGate>
+                            <AuthenticatedApp />
+                          </AppStartupGate>
+                        </AccountQueryProvider>
+                      </TimerProvider>
+                    </ContextMenuProvider>
+                  </DialogProvider>
+                </AuthProvider>
+              </ApiClientProvider>
+            </I18nextProvider>
           </CookingModeProvider>
         </BottomSheetModalProvider>
       </ColorSchemeProvider>

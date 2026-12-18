@@ -11,10 +11,10 @@ import { persistLanguage } from '../../src/i18n'
 export default function TabsLayout() {
   const { t, i18n } = useTranslation()
   const { preferences } = usePreferences()
-  const { households, isLoadingHouseholds, invitations } = useHousehold()
+  const { hasNoHouseholds, isHouseholdsUnavailable, invitations } = useHousehold()
   const colorScheme = useResolvedColorScheme()
   const invitationCount = invitations.length
-  const gated = !isLoadingHouseholds && households.length === 0
+  const gated = hasNoHouseholds || isHouseholdsUnavailable
   const nativeTabProps = useMemo(() => ({ colorScheme }), [colorScheme])
 
   useSeedLanguagePreference(i18n.language)
@@ -30,8 +30,8 @@ export default function TabsLayout() {
     <NativeTabs unstable_nativeProps={nativeTabProps}>
       {gated && (
         <NativeTabs.Trigger name="index">
-          <NativeTabs.Trigger.Icon sf="sparkles" md="auto_awesome" />
-          <NativeTabs.Trigger.Label>{t('nav.gettingStarted')}</NativeTabs.Trigger.Label>
+          <NativeTabs.Trigger.Icon sf={hasNoHouseholds ? 'sparkles' : 'house'} md={hasNoHouseholds ? 'auto_awesome' : 'home'} />
+          <NativeTabs.Trigger.Label>{t(hasNoHouseholds ? 'nav.gettingStarted' : 'nav.home')}</NativeTabs.Trigger.Label>
         </NativeTabs.Trigger>
       )}
 

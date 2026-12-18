@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { Button } from '@heroui/react'
 import type { HouseholdOut } from '@carrot/shared/types'
+import HouseholdsLoadError from '../../components/HouseholdsLoadError'
 import Skeleton from '../../components/Skeleton'
 import SkeletonText from '../../components/Skeleton/SkeletonText'
 
@@ -8,6 +9,9 @@ interface HouseholdsSectionProps {
   households: HouseholdOut[]
   /** The households are still loading: show a row placeholder instead of "no households". */
   isLoading: boolean
+  /** The households could not be loaded: offer a retry instead of "no households". */
+  isError: boolean
+  onRetry: () => void
   activeHouseholdId: string | null
   onCreateNew: () => void
   onManage: (household: HouseholdOut) => void
@@ -16,6 +20,8 @@ interface HouseholdsSectionProps {
 const HouseholdsSection = ({
   households,
   isLoading,
+  isError,
+  onRetry,
   activeHouseholdId,
   onCreateNew,
   onManage,
@@ -42,6 +48,11 @@ const HouseholdsSection = ({
           </div>
           <Skeleton className="h-8 w-20 shrink-0 rounded-lg" />
         </div>
+      ) : isError ? (
+        <HouseholdsLoadError
+          className="rounded-xl border border-line bg-surface-raised p-4"
+          onRetry={onRetry}
+        />
       ) : households.length === 0 ? (
         <div className="rounded-xl border border-line bg-surface-raised p-4 text-sm text-ink-tertiary">
           {t('settings.noHouseholds')}

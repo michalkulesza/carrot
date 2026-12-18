@@ -32,15 +32,15 @@ Out of scope: the web app. Shared hooks must keep working on web exactly as they
 
 | Area | Today | Gap |
 | --- | --- | --- |
-| Query cache | Persisted with `PersistQueryClientProvider` + AsyncStorage (`apps/mobile/app/_layout.tsx`). `maxAge` and `gcTime` are 24 h. Buster `'1'`. | After 24 h offline, the whole cache is thrown away. |
+| Query cache | Persisted per account by `SessionQueryProvider` + AsyncStorage (wired in `apps/mobile/app/_layout.tsx`). `maxAge` and `gcTime` are 24 h. Buster `'1'` plus the account id, so another account never reads it. | After 24 h offline, the whole cache is thrown away. |
 | Connectivity | `expo-network` is used only by the new pill (`useIsOffline`). React Query's `onlineManager` is not wired. | Offline queries and mutations fire, wait up to 20 s each (`REQUEST_TIMEOUT_MS`), retry, then fail with `GENERIC_NETWORK_ERROR`. |
-| Cold start offline | `AuthContext` calls `mobileClient.getMe()`. A network error throws (there is a `try/finally` but no `catch`), so `user` stays `null`. | **Bug: a cold start offline lands on the login screen**, even though the token is still in SecureStore. |
+| Cold start offline | `AuthContext` calls `mobileClient.getMe()`. A network error throws (there is a `try/finally` but no `catch`), so `user` stays `null`. | **Fixed** (see [mobile-session-renewal.md](completed/mobile-session-renewal.md)): only a 401 signs out; otherwise the token is kept, the last known user (`auth:lastUser:v1`) is shown and the profile is retried with backoff and on foreground. |
 | Mutations | Plain `useMutation` calls with optimistic `onMutate` and rollback in `onError`. `useShoppingList` has its own in-memory serial `enqueueWrite` chain and drops SSE snapshots while writes are pending. | An offline write rolls back after a timeout. Nothing is persisted. Everything is lost on restart. |
 | Idempotency | Shopping items use client ids, and `POST /shopping-list` de-duplicates by id. Toggle sends an absolute `completed`. Import jobs carry `idempotency_key`. Meal-plan add de-duplicates by dish per date. Meal-plan delete returns 204 when the entry is missing. | Recipe create (`POST /recipes`) uses server ids, so a retry makes a duplicate. Favourite (`POST /recipes/{id}/favourite`) is a **toggle**, so a replay flips it back. Meal-plan add uses server ids, so an offline add followed by a move/delete has no id to point at. Shopping `PATCH /order` returns 422 unless the id set matches the server exactly. `DELETE /completed` deletes whatever is completed at the moment it runs. |
 | Household scope | Every scoped endpoint resolves the household from `user.active_household_id` on the server (`routes/context.py`). Query keys (`['shopping-list']`, `['mealPlan', month]`, `['recipes']`) are **not** scoped by household. | A write queued in household A but replayed after a switch to B lands in B. |
 | Live updates | One SSE hub (`/api/events`). It reconnects with exponential backoff and calls `onResubscribe`, which refetches meal plan and recipes. The shopping list gets a full snapshot. | While offline it keeps retrying with backoff. When the network comes back it may be mid-backoff and wait before reconnecting. |
 | Imports | `enqueueImport` adds a placeholder job and then POSTs. Offline, `useAddRecipeActions` shows the `common.deviceOffline` alert and the import is lost. The share extension has its own durable queue (`PendingShareQueue.swift` → app group → `useDrainPendingShareImports`), drained on app foreground. | No offline scheduling inside the app. Photos are held only as in-memory base64. |
-| Auth | Bearer JWT, 30-day lifetime (`BEARER_TOKEN_LIFETIME`), no refresh. Any 401 runs `handleUnauthorized`, which calls `queryClient.clear()` and deletes the token. | A 401 during replay would wipe the cache. Nothing defines what happens to queued writes. |
+| Auth | Bearer JWT, 30-day lifetime (`BEARER_TOKEN_LIFETIME`), renewed in the background (see [mobile-session-renewal.md](completed/mobile-session-renewal.md)). Any 401 runs `handleUnauthorized`, which deletes the token and signs out; `SessionQueryProvider` then clears that account's cache. | A 401 during replay would wipe the cache. Nothing defines what happens to queued writes. |
 | Client id | `X-Carrot-Client-Id` is created once per JS process (`createClientId` in `client.ts`). The edit lock and SSE self-echo use it. | After a restart the app is a "different client", so its own edit lock looks foreign. |
 
 ## Architecture
@@ -476,7 +476,7 @@ De-duplication in the local queue (the user asked for this specifically):
 > **DECISION NEEDED (D19): a 401 during replay (token expired after 30 days offline, or revoked).**
 > - **Keep the outbox and cache for that user id.** Show the login screen. After a login **as the
 >   same user**, resume replay. A different user gets a fresh outbox, and the old one is deleted
->   once that login succeeds. `handleUnauthorized` stops calling `queryClient.clear()` before it
+>   once that login succeeds. `SessionQueryProvider` stops clearing the cache before it
 >   knows who logs in next.
 > - Today's behaviour: wipe everything on 401.
 >

@@ -1985,6 +1985,7 @@
     "householdNotFound": "Não foi possível encontrar esta casa.",
     "invitationNotFound": "Não foi possível encontrar este convite.",
     "itemNotFound": "Não foi possível encontrar este item.",
+    "alreadyMember": "Já és membro desta casa.",
     "notAMember": "Não és membro desta casa."
   },
   "notFound": {

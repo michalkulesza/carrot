@@ -1,3 +1,4 @@
+import { errorMessage } from '@carrot/shared/api/errorMessage'
 import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -54,7 +55,7 @@ const JoinHouseholdModal = ({ isOpen, onClose }: JoinHouseholdModalProps) => {
       toast.success(t('invitations.joinedHousehold'), { timeout: 3000 })
       onClose()
     } catch (e) {
-      setError(e instanceof Error ? e.message : t('households.joinFailed'))
+      setError(errorMessage(e, t, 'households.joinFailed'))
     } finally {
       busyRef.current = false
       setBusy(false)

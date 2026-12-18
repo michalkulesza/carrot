@@ -52,12 +52,15 @@ const Sidebar = ({
   recipesLoading,
   imports,
 }: SidebarProps) => {
-  const { households, isLoadingHouseholds, invitations } = useHousehold()
+  const {
+    hasNoHouseholds: isGated,
+    isLoadingHouseholds,
+    invitations,
+  } = useHousehold()
   const { folded } = useSidebarFold()
   const { t } = useTranslation()
   const [dropdownOpen, setDropdownOpen] = useState(false)
   const cardRef = useRef<HTMLButtonElement>(null)
-  const isGated = !isLoadingHouseholds && households.length === 0
   const shoppingCount = useShoppingListCount(!isGated)
   const navItems = isGated ? GATED_NAV_ITEMS : NAV_ITEMS
   const widthClass = folded ? 'w-18' : 'w-64'

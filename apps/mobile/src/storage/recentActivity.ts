@@ -133,6 +133,9 @@ export const writeLastViewed = (recipeId: string): Promise<RecentActivity> =>
     return activity
   })
 
+/** Viewing and cooking history belongs to the account that made it. */
+export const clearRecentActivity = (): Promise<void> => enqueue(() => persist({}))
+
 export const dismissRecentActivity = (kind: DismissKind, recipeId: string): Promise<RecentActivity> =>
   enqueue(async () => {
     const current = await readRecentActivity()

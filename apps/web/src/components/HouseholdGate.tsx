@@ -17,7 +17,7 @@ import { useAuth } from '../context/useAuth'
 import { useHousehold } from '../context/useHousehold'
 import CreateHouseholdModal from '../pages/SettingsPage/CreateHouseholdModal'
 import { FIELD_FOCUS_RING } from '../utils/focusRing'
-import RegionErrorFallback from './RegionErrorFallback'
+import HouseholdsLoadError from './HouseholdsLoadError'
 
 gsap.registerPlugin(useGSAP)
 
@@ -169,12 +169,14 @@ const HouseholdGate = ({ children, fallback }: HouseholdGateProps) => {
     invitations,
     refetchInvitations,
     refetchHouseholds,
+    retryHouseholds,
   } = useHousehold()
   const { refreshUser } = useAuth()
   const { joinByCode } = useHouseholds()
   const [busyInvitationId, setBusyInvitationId] = useState<string | null>(null)
   const [code, setCode] = useState('')
   const [joining, setJoining] = useState(false)
+  const joiningRef = useRef(false)
   const [joinError, setJoinError] = useState<string | null>(null)
   const [createOpen, setCreateOpen] = useState(false)
   const isValidCode = INVITE_CODE_PATTERN.test(code.trim())
@@ -232,7 +234,9 @@ const HouseholdGate = ({ children, fallback }: HouseholdGateProps) => {
   const handleJoinSubmit = useCallback(
     async (e: FormEvent) => {
       e.preventDefault()
-      if (!isValidCode) return
+      if (!isValidCode || joiningRef.current) return
+
+      joiningRef.current = true
       setJoining(true)
       setJoinError(null)
       try {
@@ -244,6 +248,7 @@ const HouseholdGate = ({ children, fallback }: HouseholdGateProps) => {
       } catch (err) {
         setJoinError(errorMessage(err, t, 'households.joinFailed'))
       } finally {
+        joiningRef.current = false
         setJoining(false)
       }
     },
@@ -259,7 +264,10 @@ const HouseholdGate = ({ children, fallback }: HouseholdGateProps) => {
   if (isHouseholdsError)
     return (
       <div className="flex items-center justify-center min-h-[calc(100dvh-4rem)]">
-        <RegionErrorFallback onRetry={refetchHouseholds} />
+        <HouseholdsLoadError
+          className="flex-col justify-center"
+          onRetry={retryHouseholds}
+        />
       </div>
     )
 

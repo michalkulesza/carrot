@@ -22,6 +22,7 @@ export const ERROR_CODE_KEYS: Record<string, string> = {
   "Not authenticated": "errors.notAuthenticated",
   "Recipe not found": "errors.recipeNotFound",
   "Recipe unavailable": "errors.recipeUnavailable",
+  "Already a member of this household": "errors.alreadyMember",
   "Household not found": "errors.householdNotFound",
   "Invitation not found": "errors.invitationNotFound",
   "Item not found": "errors.itemNotFound",

@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useMembers } from '@carrot/shared/hooks/useMembers'
 import { getInitials } from '@carrot/shared/utils/initials'
-import RegionErrorFallback from '../../../components/RegionErrorFallback'
+import HouseholdsLoadError from '../../../components/HouseholdsLoadError'
 import SkeletonRegion from '../../../components/Skeleton/SkeletonRegion'
 import { useAuth } from '../../../context/useAuth'
 import { useHousehold } from '../../../context/useHousehold'
@@ -29,7 +29,7 @@ const HouseholdPage = () => {
     isLoadingHouseholds,
     isHouseholdsError,
     activeHouseholdId,
-    refetchHouseholds,
+    retryHouseholds,
   } = useHousehold()
   const { members, isLoading: membersLoading } = useMembers(id ?? null)
   const [leaveOpen, setLeaveOpen] = useState(false)
@@ -49,7 +49,7 @@ const HouseholdPage = () => {
     if (isHouseholdsError)
       return (
         <SubPageLayout title={t('settings.householdTitle')}>
-          <RegionErrorFallback onRetry={refetchHouseholds} />
+          <HouseholdsLoadError onRetry={retryHouseholds} />
         </SubPageLayout>
       )
 

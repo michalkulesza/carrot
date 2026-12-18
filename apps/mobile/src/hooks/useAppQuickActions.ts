@@ -10,6 +10,9 @@ const SHOPPING_HREF = '/(tabs)/shopping'
 const MEAL_PLAN_HREF = '/(tabs)/meal-plan'
 const KNOWN_HREFS: readonly string[] = [SHOPPING_HREF, MEAL_PLAN_HREF]
 
+// Once per app start: the hook mounts again when the account changes.
+let initialActionHandled = false
+
 type QuickActionStatus = 'pending' | 'ready' | 'blocked'
 
 const getKnownHref = (action: QuickActions.Action): typeof SHOPPING_HREF | typeof MEAL_PLAN_HREF | null => {
@@ -23,17 +26,15 @@ export const useAppQuickActions = () => {
   const { t } = useTranslation()
   const router = useRouter()
   const { user, loading } = useAuth()
-  const { households, isLoadingHouseholds } = useHousehold()
+  const { hasNoHouseholds, isHouseholdsUnavailable, isLoadingHouseholds } = useHousehold()
 
   const hasUser = user !== null
-  const gated = !isLoadingHouseholds && households.length === 0
   let status: QuickActionStatus = 'ready'
   if (loading || (hasUser && isLoadingHouseholds)) status = 'pending'
-  else if (!hasUser || gated) status = 'blocked'
+  else if (!hasUser || hasNoHouseholds || isHouseholdsUnavailable) status = 'blocked'
 
   const statusRef = useRef(status)
   const pendingHrefRef = useRef<string | null>(null)
-  const initialHandledRef = useRef(false)
 
   const navigateTo = useCallback(
     (href: string) => {
@@ -63,8 +64,8 @@ export const useAppQuickActions = () => {
       else if (statusRef.current === 'ready') navigateTo(href)
     }
 
-    if (!initialHandledRef.current) {
-      initialHandledRef.current = true
+    if (!initialActionHandled) {
+      initialActionHandled = true
       if (QuickActions.initial) handleAction(QuickActions.initial)
     }
     const subscription = QuickActions.addListener(handleAction)

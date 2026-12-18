@@ -1985,6 +1985,7 @@
     "householdNotFound": "Impossibile trovare questa famiglia.",
     "invitationNotFound": "Impossibile trovare questo invito.",
     "itemNotFound": "Impossibile trovare questo elemento.",
+    "alreadyMember": "Fai già parte di questa famiglia.",
     "notAMember": "Non sei membro di questa famiglia."
   },
   "notFound": {

@@ -8,7 +8,7 @@ import {
 } from 'react'
 import { useQueryClient as useQC } from '@tanstack/react-query'
 import type { HouseholdOut, InvitationOut } from '@carrot/shared/types'
-import { useHouseholds } from '@carrot/shared/hooks/useHouseholds'
+import { useHouseholdList } from '@carrot/shared/hooks/useHouseholdList'
 import { useInvitations } from '@carrot/shared/hooks/useInvitations'
 import { HOUSEHOLD_SCOPED_QUERY_KEYS } from '@carrot/shared/utils/householdScopedQueryKeys'
 import { useAuth } from './AuthContext'
@@ -17,6 +17,12 @@ import { mobileClient } from '../api/client'
 interface HouseholdContextValue {
   households: HouseholdOut[]
   isLoadingHouseholds: boolean
+  isHouseholdsError: boolean
+  /** Loaded, current and really empty: the only state that may offer to create or join a household. */
+  hasNoHouseholds: boolean
+  /** The list failed to load and there is no active household to fall back on. */
+  isHouseholdsUnavailable: boolean
+  retryHouseholds: () => void
   activeHouseholdId: string | null
   activeHousehold: HouseholdOut | null
   invitations: InvitationOut[]
@@ -35,13 +41,20 @@ export const HouseholdProvider = ({ children }: { children: ReactNode }) => {
   const qc = useQC()
 
   const hasUser = user !== null
-  const { households, isLoading: isLoadingHouseholds } = useHouseholds({ enabled: hasUser })
+  const activeHouseholdId = user?.active_household_id ?? null
+  const {
+    households,
+    status: householdStatus,
+    retry: retryHouseholds,
+  } = useHouseholdList({ enabled: hasUser, activeHouseholdId, refreshUser })
+  const isLoadingHouseholds = householdStatus === 'loading'
+  const isHouseholdsError = householdStatus === 'error'
+  const hasNoHouseholds = householdStatus === 'empty'
   const { invitations } = useInvitations(
-    households.length === 0 ? GATE_INVITATIONS_POLL_MS : INVITATIONS_POLL_MS,
+    hasNoHouseholds ? GATE_INVITATIONS_POLL_MS : INVITATIONS_POLL_MS,
     { enabled: hasUser },
   )
 
-  const activeHouseholdId = user?.active_household_id ?? null
   const activeHousehold =
     households.find((h) => h.id === activeHouseholdId) ?? null
 
@@ -91,6 +104,10 @@ export const HouseholdProvider = ({ children }: { children: ReactNode }) => {
       value={{
         households,
         isLoadingHouseholds,
+        isHouseholdsError,
+        hasNoHouseholds,
+        isHouseholdsUnavailable: isHouseholdsError && activeHouseholdId === null,
+        retryHouseholds,
         activeHouseholdId,
         activeHousehold,
         invitations,

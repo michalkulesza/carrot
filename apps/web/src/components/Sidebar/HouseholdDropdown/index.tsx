@@ -57,6 +57,7 @@ const HouseholdDropdown = ({
     activeHousehold,
     switchHousehold,
     refetchHouseholds,
+    retryHouseholds,
   } = useHousehold()
   const measured = useMenuAnchor(open, folded, anchorRef)
   const [inviteOpen, setInviteOpen] = useState(false)
@@ -135,7 +136,7 @@ const HouseholdDropdown = ({
               id: 'retry',
               label: t('common.tryAgain'),
               keepOpen: true,
-              onSelect: refetchHouseholds,
+              onSelect: retryHouseholds,
             },
           ]
         : households.map((household) => ({
@@ -189,7 +190,7 @@ const HouseholdDropdown = ({
     isHouseholdsError,
     activeHouseholdId,
     switchingId,
-    refetchHouseholds,
+    retryHouseholds,
     handleSelect,
     handleInvite,
     handleSettings,

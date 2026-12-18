@@ -73,8 +73,11 @@ const onMutationError = (
   }
 }
 
-export const createQueryClient = (): QueryClient =>
-  new QueryClient({
+// These are kept fresh by the server-sent event stream, so refocusing the tab must not refetch.
+const LIVE_QUERY_KEYS = [['recipes'], ['mealPlan'], ['shopping-list']]
+
+export const createQueryClient = (): QueryClient => {
+  const queryClient = new QueryClient({
     queryCache: new QueryCache({ onError: onQueryError }),
     mutationCache: new MutationCache({ onError: onMutationError }),
     defaultOptions: {
@@ -83,3 +86,9 @@ export const createQueryClient = (): QueryClient =>
       mutations: { networkMode: 'always' },
     },
   })
+  for (const queryKey of LIVE_QUERY_KEYS) {
+    queryClient.setQueryDefaults(queryKey, { refetchOnWindowFocus: false })
+  }
+
+  return queryClient
+}

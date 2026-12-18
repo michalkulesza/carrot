@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { switchHousehold as apiSwitch } from '../api/client'
-import { useHouseholds } from '@carrot/shared/hooks/useHouseholds'
+import { useHouseholdList } from '@carrot/shared/hooks/useHouseholdList'
 import { useInvitations } from '@carrot/shared/hooks/useInvitations'
 import { useAuth } from './useAuth'
 import { HouseholdContext } from './useHousehold'
@@ -13,19 +13,19 @@ export const HouseholdProvider = ({ children }: { children: ReactNode }) => {
   const { user, refreshUser } = useAuth()
   const qc = useQueryClient()
 
+  const activeHouseholdId = user?.active_household_id ?? null
   const {
     households,
-    isLoading: isLoadingHouseholds,
-    error: householdsError,
-  } = useHouseholds()
-  const isHouseholdsError = householdsError !== null
+    status: householdStatus,
+    retry: retryHouseholds,
+  } = useHouseholdList({ activeHouseholdId, refreshUser })
+  const isLoadingHouseholds = householdStatus === 'loading'
+  const isHouseholdsError = householdStatus === 'error'
+  const hasNoHouseholds = householdStatus === 'empty'
   const { invitations } = useInvitations(
-    households.length === 0
-      ? GATE_INVITATIONS_POLL_MS
-      : BELL_INVITATIONS_POLL_MS
+    hasNoHouseholds ? GATE_INVITATIONS_POLL_MS : BELL_INVITATIONS_POLL_MS
   )
 
-  const activeHouseholdId = user?.active_household_id ?? null
   const activeHousehold =
     households.find((h) => h.id === activeHouseholdId) ?? null
 
@@ -66,6 +66,8 @@ export const HouseholdProvider = ({ children }: { children: ReactNode }) => {
       households,
       isLoadingHouseholds,
       isHouseholdsError,
+      hasNoHouseholds,
+      retryHouseholds,
       activeHouseholdId,
       activeHousehold,
       invitations,
@@ -78,6 +80,8 @@ export const HouseholdProvider = ({ children }: { children: ReactNode }) => {
       households,
       isLoadingHouseholds,
       isHouseholdsError,
+      hasNoHouseholds,
+      retryHouseholds,
       activeHouseholdId,
       activeHousehold,
       invitations,

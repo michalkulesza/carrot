@@ -269,6 +269,15 @@ export const createAuthApi = (
     return res.json() as Promise<AuthUser>;
   };
 
+  // A 401 reaches onUnauthorized through apiFetch; any other failure throws and leaves the session alone.
+  const renewSession = async (): Promise<string | null> => {
+    const res = await apiFetch("/api/auth/renew-session", { method: "POST" });
+    await throwOnError(res, "Failed to renew session");
+    const data = (await res.json()) as { access_token?: string | null };
+
+    return data.access_token ?? null;
+  };
+
   return {
     requestSignupCode,
     verifySignupCode,
@@ -281,5 +290,6 @@ export const createAuthApi = (
     logout,
     logoutAll,
     getMe,
+    renewSession,
   };
 };

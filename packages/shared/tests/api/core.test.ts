@@ -27,6 +27,27 @@ describe('throwOnError usage', () => {
   })
 })
 
+describe('unauthorized responses', () => {
+  it('signs out only when the 401 answers the current session', async () => {
+    let token = 'previous'
+    const onUnauthorized = vi.fn()
+    const core = createApiCore({
+      baseUrl: '',
+      getAuthHeaders: () => ({ Authorization: `Bearer ${token}` }),
+      onUnauthorized,
+    })
+    vi.stubGlobal('fetch', vi.fn(async () => json(401)))
+
+    const late = core.apiFetch('/api/households')
+    token = 'current'
+    await late
+    expect(onUnauthorized).not.toHaveBeenCalled()
+
+    await core.apiFetch('/api/households')
+    expect(onUnauthorized).toHaveBeenCalledTimes(1)
+  })
+})
+
 describe('rawFetch', () => {
   it('aborts at once when the caller signal is already aborted', async () => {
     const fetchMock = vi.fn(async (_url: string, init: RequestInit) => {

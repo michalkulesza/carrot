@@ -1,4 +1,3 @@
-import { QueryClientProvider } from '@tanstack/react-query'
 import { lazy, Suspense } from 'react'
 import { BrowserRouter, Route, useLocation } from 'react-router-dom'
 import SentryRoutes from './routing/SentryRoutes'
@@ -21,7 +20,7 @@ import LiveAnnouncer from './components/LiveAnnouncer'
 import AuthFrameSkeleton from './components/Auth/AuthFrameSkeleton'
 import PageSkeleton from './components/PageSkeleton'
 import PublicRecipeSkeleton from './components/RecipeDetailModal/PublicRecipeSkeleton'
-import { createQueryClient } from './lib/queryClient'
+import AccountQueryProvider from './context/AccountQueryProvider'
 
 const AuthLayout = lazy(() => import('./components/Auth/AuthLayout'))
 const LoginPage = lazy(() => import('./pages/LoginPage'))
@@ -29,13 +28,6 @@ const RegisterPage = lazy(() => import('./pages/RegisterPage'))
 const VerifyPage = lazy(() => import('./pages/VerifyPage'))
 const CompleteProfilePage = lazy(() => import('./pages/CompleteProfilePage'))
 const PublicRecipePage = lazy(() => import('./pages/PublicRecipePage'))
-
-const queryClient = createQueryClient()
-
-// These are kept fresh by the server-sent event stream, so refocusing the tab must not refetch.
-for (const queryKey of [['recipes'], ['mealPlan'], ['shopping-list']]) {
-  queryClient.setQueryDefaults(queryKey, { refetchOnWindowFocus: false })
-}
 
 const AUTH_PATHS = ['/login', '/register', '/verify', '/complete-profile']
 
@@ -80,19 +72,19 @@ const PublicRecipeLayout = () => (
 )
 
 const App = () => (
-  <QueryClientProvider client={queryClient}>
-    <ApiClientProvider client={webClient}>
-      <BrowserRouter>
-        <ThemeProvider>
-          <ToastProvider
-            placement="bottom"
-            className="z-toast max-md:bottom-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom)+5.5rem)]"
-          />
-          <LiveAnnouncer />
-          <DocumentTitle />
-          <GetAppScreen />
-          <CookingModeProvider>
-            <AuthProvider>
+  <ApiClientProvider client={webClient}>
+    <BrowserRouter>
+      <ThemeProvider>
+        <ToastProvider
+          placement="bottom"
+          className="z-toast max-md:bottom-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom)+5.5rem)]"
+        />
+        <LiveAnnouncer />
+        <DocumentTitle />
+        <GetAppScreen />
+        <CookingModeProvider>
+          <AuthProvider>
+            <AccountQueryProvider>
               <Suspense fallback={<RouteLoadingFallback />}>
                 <SentryRoutes>
                   {/* One shared layout so the orbit animation survives moving between auth pages. */}
@@ -117,12 +109,12 @@ const App = () => (
                   />
                 </SentryRoutes>
               </Suspense>
-            </AuthProvider>
-          </CookingModeProvider>
-        </ThemeProvider>
-      </BrowserRouter>
-    </ApiClientProvider>
-  </QueryClientProvider>
+            </AccountQueryProvider>
+          </AuthProvider>
+        </CookingModeProvider>
+      </ThemeProvider>
+    </BrowserRouter>
+  </ApiClientProvider>
 )
 
 export default App

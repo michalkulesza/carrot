@@ -4,6 +4,7 @@ import { useMutation } from '@tanstack/react-query'
 import { toast } from '@heroui/react'
 import { analytics } from '@carrot/shared/analytics'
 import type { HouseholdOut } from '@carrot/shared/types'
+import HouseholdsLoadError from '../../../components/HouseholdsLoadError'
 import ContextMenuIcon from '../../../components/ContextMenu/ContextMenuIcon'
 import { useHousehold } from '../../../context/useHousehold'
 import CreateHouseholdModal from '../CreateHouseholdModal'
@@ -22,6 +23,8 @@ const HouseholdsCard = () => {
   const {
     households,
     isLoadingHouseholds,
+    isHouseholdsError,
+    retryHouseholds,
     activeHouseholdId,
     switchHousehold,
     refetchHouseholds,
@@ -63,6 +66,11 @@ const HouseholdsCard = () => {
       <SettingsCard>
         {isLoadingHouseholds ? (
           <SettingsRowSkeleton withButton />
+        ) : isHouseholdsError ? (
+          <HouseholdsLoadError
+            className="px-4.5 py-4"
+            onRetry={retryHouseholds}
+          />
         ) : households.length === 0 ? (
           <p className="px-4.5 py-4 text-sm text-ink-tertiary">
             {t('settings.noHouseholds')}

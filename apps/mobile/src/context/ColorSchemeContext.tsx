@@ -83,7 +83,11 @@ export const ColorSchemeProvider = ({ children }: { children: React.ReactNode })
     }
   }, [])
 
+  const revealedRef = useRef(false)
   const revealApp = useCallback(() => {
+    if (revealedRef.current) return
+
+    revealedRef.current = true
     setShowPostSplashAnimation(true)
   }, [])
 

@@ -4,6 +4,7 @@ import { useRouter } from 'expo-router'
 import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import { useApiClient } from '@carrot/shared/api/context'
+import { joinOrEnterHousehold } from '@carrot/shared/api/joinHousehold'
 import type { InvitationOut } from '@carrot/shared/types'
 import { successHaptic } from '../../../components/ui/haptics'
 import { useAuth, type OnboardingSummary } from '../../../context/AuthContext'
@@ -50,7 +51,7 @@ export const useNameSubmit = () => {
       }
 
       if (choice.kind === 'join') {
-        const { active_household_id: householdId } = await api.joinHouseholdByCode(inviteCode.trim())
+        const { active_household_id: householdId } = await joinOrEnterHousehold(api, inviteCode.trim())
         const households = await api.listHouseholds()
         const joined = households.find((household) => household.id === householdId)
 

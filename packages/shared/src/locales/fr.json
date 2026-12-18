@@ -1985,6 +1985,7 @@
     "householdNotFound": "Ce foyer est introuvable.",
     "invitationNotFound": "Cette invitation est introuvable.",
     "itemNotFound": "Cet élément est introuvable.",
+    "alreadyMember": "Vous êtes déjà membre de ce foyer.",
     "notAMember": "Vous n’êtes pas membre de ce foyer."
   },
   "notFound": {

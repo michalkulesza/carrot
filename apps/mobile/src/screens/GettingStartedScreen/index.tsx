@@ -1,5 +1,5 @@
 import { errorMessage } from '@carrot/shared/api/errorMessage'
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { ActivityIndicator, Alert, Image, Pressable, ScrollView, Text, View } from 'react-native'
 import { useTranslation } from 'react-i18next'
 import { Stack } from 'expo-router'
@@ -35,8 +35,13 @@ const GettingStartedScreen = () => {
   const [busyInvitationId, setBusyInvitationId] = useState<string | null>(null)
   const [creatingHousehold, setCreatingHousehold] = useState(false)
 
+  // One action at a time: a repeated tap must not join, accept or create twice.
+  const busyRef = useRef(false)
+
   const handleAcceptInvitation = useCallback(
     async (id: string) => {
+      if (busyRef.current) return
+      busyRef.current = true
       setBusyInvitationId(id)
       try {
         await api.acceptInvitation(id)
@@ -46,6 +51,7 @@ const GettingStartedScreen = () => {
       } catch (e) {
         Alert.alert(t('common.somethingWentWrong'), errorMessage(e, t, 'invitations.acceptFailed'))
       } finally {
+        busyRef.current = false
         setBusyInvitationId(null)
       }
     },
@@ -59,6 +65,8 @@ const GettingStartedScreen = () => {
         Alert.alert(t('common.somethingWentWrong'), t('settings.householdNameTooShort'))
         return
       }
+      if (busyRef.current) return
+      busyRef.current = true
       setCreatingHousehold(true)
       try {
         await createHousehold.mutateAsync({ name: trimmed })
@@ -67,6 +75,7 @@ const GettingStartedScreen = () => {
       } catch (e) {
         Alert.alert(t('common.somethingWentWrong'), errorMessage(e, t, 'common.somethingWentWrong'))
       } finally {
+        busyRef.current = false
         setCreatingHousehold(false)
       }
     },
@@ -86,13 +95,16 @@ const GettingStartedScreen = () => {
 
   const handleJoinCodeSubmit = useCallback(
     async (code?: string) => {
-      if (!code?.trim()) return
+      if (!code?.trim() || busyRef.current) return
+      busyRef.current = true
       try {
         await joinByCode.mutateAsync(code.trim())
         await refreshUser()
         refetchHouseholds()
       } catch (e) {
         Alert.alert(t('common.somethingWentWrong'), errorMessage(e, t, 'households.joinFailed'))
+      } finally {
+        busyRef.current = false
       }
     },
     [joinByCode, refetchHouseholds, refreshUser, t],

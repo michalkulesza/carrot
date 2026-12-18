@@ -2075,6 +2075,7 @@
     "householdNotFound": "Nie znaleziono tego gospodarstwa.",
     "invitationNotFound": "Nie znaleziono tego zaproszenia.",
     "itemNotFound": "Nie znaleziono tego elementu.",
+    "alreadyMember": "Już należysz do tego gospodarstwa.",
     "notAMember": "Nie należysz do tego gospodarstwa."
   },
   "notFound": {

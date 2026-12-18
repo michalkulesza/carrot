@@ -56,6 +56,8 @@ const PhoneLayout = ({
   const {
     households,
     isLoadingHouseholds,
+    isHouseholdsError,
+    retryHouseholds,
     activeHouseholdId,
     refetchHouseholds,
   } = useHousehold()
@@ -135,6 +137,8 @@ const PhoneLayout = ({
           <HouseholdsSection
             households={households}
             isLoading={isLoadingHouseholds}
+            isError={isHouseholdsError}
+            onRetry={retryHouseholds}
             activeHouseholdId={activeHouseholdId}
             onCreateNew={handleCreateOpen}
             onManage={setManagingHousehold}
