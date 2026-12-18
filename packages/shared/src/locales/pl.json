@@ -1365,7 +1365,7 @@
     "openLinkFailed": "Nie udało się otworzyć linku do przepisu.",
     "captureFailed": "Nie udało się pobrać strony. Spróbuj ponownie.",
     "blocked": {
-      "title": "Ta strona blokuje automatyczny import",
+      "title": "Tej strony nie można zaimportować automatycznie",
       "body": "Otwórz przepis w Safari, stuknij Udostępnij i wybierz Carrot.",
       "open": "Otwórz",
       "later": "Później",

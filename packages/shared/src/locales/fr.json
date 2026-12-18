@@ -1313,7 +1313,7 @@
     "openLinkFailed": "Impossible d'ouvrir le lien de la recette.",
     "captureFailed": "Impossible de récupérer la page. Réessayez.",
     "blocked": {
-      "title": "Ce site bloque l’importation automatique",
+      "title": "Cette page ne peut pas être importée automatiquement",
       "body": "Ouvrez la recette dans Safari, appuyez sur Partager, puis choisissez Carrot.",
       "open": "Ouvrir",
       "later": "Plus tard",

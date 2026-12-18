@@ -1211,7 +1211,7 @@
     "openLinkFailed": "Couldn't open the recipe link.",
     "captureFailed": "Couldn't capture the page. Try again.",
     "blocked": {
-      "title": "This site blocks automatic imports",
+      "title": "This page can't be imported automatically",
       "body": "Open the recipe in Safari, then tap Share and choose Carrot.",
       "open": "Open",
       "later": "Later",

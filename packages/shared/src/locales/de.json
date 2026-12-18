@@ -1304,7 +1304,7 @@
     "openLinkFailed": "Der Rezeptlink konnte nicht geöffnet werden.",
     "captureFailed": "Die Seite konnte nicht erfasst werden. Versuche es erneut.",
     "blocked": {
-      "title": "Diese Website blockiert den automatischen Import",
+      "title": "Diese Seite kann nicht automatisch importiert werden",
       "body": "Öffne das Rezept in Safari, tippe auf Teilen und wähle Carrot.",
       "open": "Öffnen",
       "later": "Später",

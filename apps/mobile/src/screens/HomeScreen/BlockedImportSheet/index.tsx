@@ -2,7 +2,6 @@ import { useCallback, useEffect, useImperativeHandle, useMemo, useRef, useState,
 import { Alert, StyleSheet, View } from 'react-native'
 import { BottomSheetView, type BottomSheetModal } from '@gorhom/bottom-sheet'
 import { useTranslation } from 'react-i18next'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { ImportJob } from '@carrot/shared/types'
 import { AppText, Button } from '../../../components/ui'
 import { AppSheet } from '../../../components/ui/sheet'
@@ -27,7 +26,6 @@ type Choice = 'open' | 'paste'
 
 const BlockedImportSheet = ({ ref, jobs, isFocused, onPasteText }: BlockedImportSheetProps) => {
   const { t } = useTranslation()
-  const insets = useSafeAreaInsets()
   const { user } = useAuth()
   const sheetRef = useRef<BottomSheetModal>(null)
   const choiceRef = useRef<Choice | null>(null)
@@ -35,7 +33,6 @@ const BlockedImportSheet = ({ ref, jobs, isFocused, onPasteText }: BlockedImport
   const userId = user?.id
   const blockedJobs = useMemo(() => jobs.filter((item) => canShareFromSafari(item, userId)), [jobs, userId])
   const isStillBlocked = blockedJobs.some((item) => item.id === job?.id)
-  const bodyStyle = useMemo(() => [styles.body, { paddingBottom: Math.max(insets.bottom, space.lg) }], [insets.bottom])
 
   // A second request while the sheet is up keeps the one on screen.
   const present = useCallback((nextJob: ImportJob) => setJob((current) => current ?? nextJob), [])
@@ -79,7 +76,7 @@ const BlockedImportSheet = ({ ref, jobs, isFocused, onPasteText }: BlockedImport
 
   return (
     <AppSheet ref={sheetRef} enableDynamicSizing onDismiss={handleDismiss}>
-      <BottomSheetView style={bodyStyle}>
+      <BottomSheetView style={styles.body}>
         <View style={styles.text}>
           <AppText variant="sectionHeading" style={styles.centered} accessibilityRole="header">
             {t('importJobs.blocked.title')}
@@ -101,7 +98,9 @@ const BlockedImportSheet = ({ ref, jobs, isFocused, onPasteText }: BlockedImport
 export default BlockedImportSheet
 
 const styles = StyleSheet.create({
-  body: { paddingHorizontal: space.xl, paddingTop: space.sm, gap: space.xl },
+  // No safe-area padding: the sheet already floats above the screen edge, and with this much the last button clears the
+  // home indicator. That button's own height adds the rest of the visible margin.
+  body: { paddingHorizontal: space.xl, paddingTop: space.sm, paddingBottom: space.md, gap: space.xl },
   text: { gap: space.sm },
   centered: { textAlign: 'center' },
   actions: { gap: space.sm },
