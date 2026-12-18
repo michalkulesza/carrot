@@ -9,7 +9,8 @@ import type { ContextMenuEntry } from '../../../components/ContextMenu/types'
 import { SHOPPING_ITEM_MAX_LENGTH } from '@carrot/shared/hooks/useShoppingList'
 import { AISLE_STYLES } from '../aisles'
 import type { ItemActions } from '../itemActions'
-import { FIELD_FOCUS_RING, FOCUS_RING } from '../../../utils/focusRing'
+import { FOCUS_RING } from '../../../utils/focusRing'
+import { INLINE_FIELD } from '../inlineFieldStyles'
 import { GripIcon } from '../Icons'
 import { useItemDisplay } from '../useItemDisplay'
 
@@ -250,7 +251,7 @@ const WebItemRow = ({
             onChange={(event) => setDraft(event.target.value)}
             onBlur={finishEdit}
             onKeyDown={handleDraftKeyDown}
-            className={`min-w-0 flex-1 border-b border-action bg-transparent text-input md:text-body text-ink ${FIELD_FOCUS_RING}`}
+            className={`min-w-0 flex-1 text-input md:text-body text-ink ${INLINE_FIELD}`}
           />
         </div>
       ) : (

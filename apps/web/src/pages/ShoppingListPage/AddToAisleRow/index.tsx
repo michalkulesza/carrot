@@ -1,7 +1,8 @@
 import { useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SHOPPING_ITEM_MAX_LENGTH } from '@carrot/shared/hooks/useShoppingList'
-import { FIELD_FOCUS_RING, FOCUS_RING } from '../../../utils/focusRing'
+import { FOCUS_RING } from '../../../utils/focusRing'
+import { INLINE_FIELD } from '../inlineFieldStyles'
 
 interface AddToAisleRowProps {
   aisleName: string
@@ -68,7 +69,7 @@ const AddToAisleRow = ({ aisleName, onAdd }: AddToAisleRowProps) => {
         onKeyDown={(event) => {
           if (event.key === 'Escape') setIsOpen(false)
         }}
-        className={`min-w-0 flex-1 border-b border-action bg-transparent text-input md:text-body text-ink placeholder:text-ink-tertiary ${FIELD_FOCUS_RING}`}
+        className={`h-6 min-w-0 flex-1 text-input md:text-body text-ink placeholder:text-ink-tertiary ${INLINE_FIELD}`}
       />
     </form>
   )

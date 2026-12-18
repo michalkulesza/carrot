@@ -17,7 +17,8 @@ import { SHOPPING_ITEM_MAX_LENGTH } from '@carrot/shared/hooks/useShoppingList'
 import { AISLE_STYLES } from '../aisles'
 import { GripIcon, LockIcon } from '../Icons'
 import { useItemDisplay } from '../useItemDisplay'
-import { FIELD_FOCUS_RING, FOCUS_RING } from '../../../utils/focusRing'
+import { FOCUS_RING } from '../../../utils/focusRing'
+import { INLINE_FIELD } from '../inlineFieldStyles'
 
 const TOOLBAR_HOVER_DELAY_MS = 600
 const ICON_EDIT = 'M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z'
@@ -254,7 +255,7 @@ const ShoppingItemRow = ({
             onChange={(event) => setDraft(event.target.value)}
             onBlur={handleEditEnd}
             onKeyDown={handleDraftKeyDown}
-            className={`w-full border-b border-action bg-transparent text-input md:text-body ${FIELD_FOCUS_RING}`}
+            className={`w-full text-input md:text-body ${INLINE_FIELD}`}
           />
         ) : (
           // The checkbox beside it does the same thing and is the keyboard and screen-reader
