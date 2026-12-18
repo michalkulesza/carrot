@@ -364,6 +364,7 @@
     "noIngredientsToAdd": "No ingredients to add",
     "addedToList_one": "Added {{count}} ingredient to your shopping list",
     "addedToList_other": "Added {{count}} ingredients to your shopping list",
+    "addToListPartial": "Added {{succeeded}} of {{total}} items. Try again to add the rest.",
     "addToListFailed": "Couldn't add to your shopping list",
     "linkCopied": "Link copied",
     "movedToHousehold": "Moved to {{household}}",

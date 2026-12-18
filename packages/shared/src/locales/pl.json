@@ -384,6 +384,7 @@
     "addedToList_few": "Dodano {{count}} składniki do listy zakupów",
     "addedToList_many": "Dodano {{count}} składników do listy zakupów",
     "addedToList_other": "Dodano {{count}} składnika do listy zakupów",
+    "addToListPartial": "Dodano {{succeeded}} z {{total}} produktów. Spróbuj ponownie, aby dodać resztę.",
     "addToListFailed": "Nie udało się dodać do listy zakupów",
     "linkCopied": "Skopiowano link",
     "movedToHousehold": "Przeniesiono do: {{household}}",

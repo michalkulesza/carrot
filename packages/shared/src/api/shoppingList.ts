@@ -6,7 +6,11 @@ import type {
   BuyAgainSuggestion,
 } from "../types";
 import type { ApiCore } from "./core";
+import { PartialBulkError } from "./errors";
 import type { LiveEvents } from "./live";
+
+// Server cap on items per add request; larger adds are sent in batches.
+const ADD_ITEMS_LIMIT = 500;
 
 export const createShoppingListApi = (
   { isAuthenticated, apiFetch, throwOnError }: ApiCore,
@@ -27,13 +31,22 @@ export const createShoppingListApi = (
   const addShoppingListItems = async (
     items: ShoppingListItemInput[],
   ): Promise<ShoppingListItem[]> => {
-    const res = await apiFetch("/api/shopping-list", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items }),
-    });
-    await throwOnError(res, "Failed to add items");
-    return res.json() as Promise<ShoppingListItem[]>;
+    const added: ShoppingListItem[] = [];
+    for (let i = 0; i < items.length; i += ADD_ITEMS_LIMIT) {
+      try {
+        const res = await apiFetch("/api/shopping-list", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ items: items.slice(i, i + ADD_ITEMS_LIMIT) }),
+        });
+        await throwOnError(res, "Failed to add items");
+        added.push(...((await res.json()) as ShoppingListItem[]));
+      } catch (error) {
+        if (i === 0) throw error;
+        throw new PartialBulkError(error, i, items.length);
+      }
+    }
+    return added;
   };
 
   const updateShoppingListItem = async (

@@ -18,6 +18,35 @@ const load = (relative) => loadTs(path.resolve(__dirname, relative), aliases)
 const matching = load('../src/components/AddToListPopover/listMatching.ts')
 const placement = load('../src/components/AddToListPopover/placement.ts')
 
+const helpers = loadTs(
+  path.resolve(__dirname, '../src/components/AddToListPopover/helpers.ts'),
+  // Only used to build rows; the real module pulls in the browser API client.
+  { ...aliases, '../RecipeDetailModal/helpers': {} }
+)
+
+const UUID_PATTERN =
+  /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/
+
+test('toInputs gives every ticked line its own UUID, which the API requires', () => {
+  const row = (key, text, inList = null) => ({
+    key,
+    amount: '',
+    name: text,
+    text,
+    category: 'other',
+    inList,
+  })
+  const rows = [row('0-0', 'onion'), row('0-1', 'milk'), row('0-2', 'salt', '')]
+  const inputs = helpers.toInputs(rows, new Map())
+
+  assert.deepEqual(
+    inputs.map((input) => input.text),
+    ['onion', 'milk']
+  )
+  inputs.forEach((input) => assert.match(input.id, UUID_PATTERN))
+  assert.equal(new Set(inputs.map((input) => input.id)).size, inputs.length)
+})
+
 const item = (text, completed = false) => ({ text, completed })
 
 test('normalizeName ignores case, accents and spacing', () => {

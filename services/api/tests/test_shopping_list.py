@@ -336,3 +336,35 @@ async def test_add_with_id_from_another_household_gets_a_fresh_id_without_confli
     await add_items_module.add_items(body, SimpleNamespace(id=uuid.uuid4()), session, uuid.uuid4())
 
     assert len(added) == 1 and added[0].id != foreign_id
+
+
+@pytest.mark.asyncio
+async def test_repeated_add_returns_the_saved_item_and_inserts_only_the_rest(monkeypatch) -> None:
+    from api.routes.shopping_list import add_items as add_items_module
+
+    user, household_id = SimpleNamespace(id=uuid.uuid4()), uuid.uuid4()
+    long_line = "x" * 225
+    saved = SimpleNamespace(
+        id=uuid.uuid4(), household_id=household_id, user_id=user.id, text=long_line, category=ShoppingCategory.PANTRY
+    )
+    first = MagicMock()
+    first.scalars.return_value.all.return_value = [saved]
+    second = MagicMock()
+    second.all.return_value = [(ShoppingCategory.PANTRY, 0)]
+    session = MagicMock(execute=AsyncMock(side_effect=[first, second]), commit=AsyncMock(), refresh=AsyncMock())
+    monkeypatch.setattr(add_items_module, "record_shopping_events", AsyncMock())
+    monkeypatch.setattr(add_items_module, "shopping_list_snapshot", AsyncMock(return_value=[]))
+    monkeypatch.setattr(add_items_module.broadcaster, "publish", AsyncMock())
+    monkeypatch.setattr(add_items_module.ShoppingListItemOut, "model_validate", staticmethod(lambda item: item))
+    new_id = uuid.uuid4()
+    body = ShoppingListItemsCreate.model_validate({
+        "items": [
+            {"id": str(saved.id), "text": long_line, "category": "pantry"},
+            {"id": str(new_id), "text": "eggs", "category": "pantry"},
+        ],
+    })
+
+    returned = await add_items_module.add_items(body, user, session, household_id)
+
+    assert [item.id for item in returned] == [saved.id, new_id]
+    assert [call.args[0].id for call in session.add.call_args_list] == [new_id]

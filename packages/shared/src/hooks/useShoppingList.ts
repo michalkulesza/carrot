@@ -10,7 +10,7 @@ import type {
 } from '../types'
 import { compareShoppingItems, toggleShoppingItem } from '../utils/shoppingListOrder'
 
-/** Longest item text the inputs accept (the server has no limit yet). */
+/** Longest item text the inputs accept (the server also takes longer ingredient lines from recipes). */
 export const SHOPPING_ITEM_MAX_LENGTH = 200
 
 const QUERY_KEY = ['shopping-list'] as const

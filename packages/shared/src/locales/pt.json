@@ -366,6 +366,7 @@
     "noIngredientsToAdd": "Sem ingredientes para adicionar",
     "addedToList_one": "{{count}} ingrediente adicionado à lista de compras",
     "addedToList_other": "{{count}} ingredientes adicionados à lista de compras",
+    "addToListPartial": "{{succeeded}} de {{total}} itens adicionados. Tente novamente para adicionar o restante.",
     "addToListFailed": "Não foi possível adicionar à lista de compras",
     "linkCopied": "Link copiado",
     "movedToHousehold": "Movida para {{household}}",

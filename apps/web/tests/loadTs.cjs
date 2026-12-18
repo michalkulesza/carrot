@@ -4,8 +4,13 @@ const ts = require('typescript')
 
 const CANDIDATES = ['.ts', '/index.ts']
 
+const SHARED_PREFIX = '@carrot/shared/'
+const SHARED_SRC = path.resolve(__dirname, '../../../packages/shared/src')
+
 const resolveSource = (from, request) => {
-  const base = path.resolve(path.dirname(from), request)
+  const base = request.startsWith(SHARED_PREFIX)
+    ? path.join(SHARED_SRC, request.slice(SHARED_PREFIX.length))
+    : path.resolve(path.dirname(from), request)
   const found = [base, ...CANDIDATES.map((ext) => base + ext)].find(
     (candidate) => candidate.endsWith('.ts') && existsSync(candidate)
   )

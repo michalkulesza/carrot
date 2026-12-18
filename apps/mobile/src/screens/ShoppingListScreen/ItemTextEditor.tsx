@@ -68,6 +68,8 @@ const ItemTextEditor = ({ id, initialText, accessibilityLabel, onFocus, onEnd }:
     <View ref={wrapRef} style={styles.editWrap} onLayout={handleLayout}>
       <TextInput
         {...itemInputProps}
+        // iOS refuses even deletions while the text is over maxLength, and lines added from recipes can be longer.
+        maxLength={Math.max(itemInputProps.maxLength, initialText.length)}
         ref={inputRef}
         style={styles.editInput}
         value={value}

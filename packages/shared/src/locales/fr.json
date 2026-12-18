@@ -366,6 +366,7 @@
     "noIngredientsToAdd": "Aucun ingrédient à ajouter",
     "addedToList_one": "{{count}} ingrédient ajouté à votre liste de courses",
     "addedToList_other": "{{count}} ingrédients ajoutés à votre liste de courses",
+    "addToListPartial": "{{succeeded}} articles ajoutés sur {{total}}. Réessayez pour ajouter le reste.",
     "addToListFailed": "Impossible d'ajouter à votre liste de courses",
     "linkCopied": "Lien copié",
     "movedToHousehold": "Déplacée vers {{household}}",

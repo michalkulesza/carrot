@@ -5,7 +5,7 @@ import type {
   ShoppingListItem,
   ShoppingListItemInput,
 } from '@carrot/shared/types'
-import { createRandomId } from '@carrot/shared/utils/randomId'
+import { createUuid } from '@carrot/shared/utils/randomId'
 import { parseItemText } from '../../pages/ShoppingListPage/itemQuantity'
 import { getShoppingListIngredient } from '../RecipeDetailModal/helpers'
 import { findListedAmount } from './listMatching'
@@ -62,11 +62,7 @@ export const toInputs = (
   rows
     .filter((row) => isRowChecked(row, overrides) && row.text.trim() !== '')
     .map((row) => ({
-      id: createRandomId(),
+      id: createUuid(),
       text: row.text,
       category: row.category,
     }))
-
-/** Same ticked lines with the same text reuse the ids of the previous attempt, so a retry never duplicates. */
-export const itemsSignature = (items: ShoppingListItemInput[]): string =>
-  items.map((item) => `${item.category}|${item.text}`).join('\n')

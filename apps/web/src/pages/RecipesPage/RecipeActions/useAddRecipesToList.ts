@@ -5,6 +5,8 @@ import { toast } from '@heroui/react'
 import { useShoppingList } from '@carrot/shared/hooks/useShoppingList'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
 import type { RecipeOut, ShoppingListItemInput } from '@carrot/shared/types'
+import { addToListErrorText } from '../../../utils/addToListErrorText'
+import { reuseItemIds } from '../../../utils/reuseItemIds'
 import { buildShoppingItems } from './shoppingItems'
 import { runBulk } from './runBulk'
 
@@ -16,10 +18,7 @@ export const useAddRecipesToList = () => {
   const unitSystem = preferences?.unit_system ?? 'metric'
   const servingOverrides = preferences?.recipe_serving_overrides
   const running = useRef(false)
-  const attemptRef = useRef<{
-    signature: string
-    items: ShoppingListItemInput[]
-  } | null>(null)
+  const failedItemsRef = useRef<ShoppingListItemInput[]>([])
   const [adding, setAdding] = useState(false)
 
   const addRecipesToList = useCallback(
@@ -36,28 +35,21 @@ export const useAddRecipesToList = () => {
 
         return false
       }
-      // A retry of the same attempt re-sends the same client ids so items the
-      // failed request already saved are not duplicated.
-      const signature = built
-        .map((item) => `${item.category}|${item.text}`)
-        .join('\n')
-      const items =
-        attemptRef.current?.signature === signature
-          ? attemptRef.current.items
-          : built
-      attemptRef.current = { signature, items }
+      const items = reuseItemIds(built, failedItemsRef.current)
+      failedItemsRef.current = items
       running.current = true
       setAdding(true)
       try {
         return await runBulk({
           run: async () => {
             await addItems.mutateAsync(items)
-            attemptRef.current = null
+            failedItemsRef.current = []
             toast.success(t('recipes.addedToList', { count: items.length }), {
               timeout: 3000,
             })
           },
-          failureMessage: t('recipes.addToListFailed'),
+          failureMessage: (error) =>
+            addToListErrorText(error, t, t('recipes.addToListFailed')),
           failureTimeoutMs: 4000,
           report: isBulk
             ? { action: 'add_to_list', total: recipes.length }

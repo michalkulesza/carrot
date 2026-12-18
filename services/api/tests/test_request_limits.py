@@ -8,6 +8,7 @@ from pydantic import ValidationError
 
 from api.body_limit import DEFAULT_MAX_BODY_BYTES, BodySizeLimitMiddleware, limit_for_path
 from api.models import (
+    MAX_INGREDIENT_LENGTH,
     DeviceSubscriptionCreate,
     ImportJobCreate,
     RecipeSaveRequest,
@@ -41,12 +42,19 @@ def test_recipe_save_accepts_normal_and_rejects_oversize():
 
 def test_shopping_limits():
     with pytest.raises(ValidationError):
-        ShoppingListItemUpdate(text="x" * 201)
+        ShoppingListItemUpdate(text="x" * (MAX_INGREDIENT_LENGTH + 1))
     items = [{"id": str(uuid.uuid4()), "text": "milk"} for _ in range(501)]
     with pytest.raises(ValidationError):
         ShoppingListItemsCreate(items=items)
     with pytest.raises(ValidationError):
-        ShoppingListItemsCreate(items=[{"id": str(uuid.uuid4()), "text": "x" * 201}])
+        ShoppingListItemsCreate(items=[{"id": str(uuid.uuid4()), "text": "x" * (MAX_INGREDIENT_LENGTH + 1)}])
+
+
+def test_shopping_list_accepts_any_saved_ingredient_line():
+    line = "x" * MAX_INGREDIENT_LENGTH
+    SaveComponent(**_component(ingredients=[line]))
+    ShoppingListItemsCreate(items=[{"id": str(uuid.uuid4()), "text": line}])
+    ShoppingListItemUpdate(text=line)
 
 
 def test_device_subscription_limits():

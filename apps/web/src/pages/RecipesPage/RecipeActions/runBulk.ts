@@ -7,7 +7,7 @@ import {
 interface RunBulkOptions {
   /** The work; throwing means it failed. */
   run: () => Promise<void>
-  failureMessage: string
+  failureMessage: string | ((error: unknown) => string)
   failureTimeoutMs: number
   /** Set for bulk requests: reports the failure with the number of recipes affected. */
   report?: { action: BulkFailureAction; total: number }
@@ -24,9 +24,14 @@ export const runBulk = async ({
     await run()
 
     return true
-  } catch {
+  } catch (error) {
     if (report) reportBulkFailure(report.action, report.total)
-    toast.danger(failureMessage, { timeout: failureTimeoutMs })
+    toast.danger(
+      typeof failureMessage === 'function'
+        ? failureMessage(error)
+        : failureMessage,
+      { timeout: failureTimeoutMs }
+    )
 
     return false
   }
