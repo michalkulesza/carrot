@@ -1,10 +1,10 @@
 """Nonce for Google Sign-In on the web.
 
 The web client asks for a nonce, passes it to Google (it ends up in the ID token's `nonce` claim)
-and the browser keeps an HMAC-signed, HttpOnly cookie carrying the same nonce. The sign-in
-endpoint requires claim and cookie to match, so a token minted for another session (or replayed
-after use) is rejected. Native clients cannot set a nonce, so tokens without a `nonce` claim are
-still accepted (see api.routes.google_auth).
+and the browser keeps an HMAC-signed, HttpOnly cookie carrying the same nonce. Sign-in and "connect
+Google" require claim and cookie to match, so a token minted for another session (or replayed after
+use) is rejected. This covers only tokens requested by the web client: native SDKs may add a nonce
+of their own (iOS always does) that has no cookie to match (see api.google_verify).
 """
 
 import hashlib
@@ -17,6 +17,8 @@ from fastapi import Response
 from api.config import settings
 
 COOKIE_NAME = "pk_google_nonce"
+# Covers both endpoints that check it: /api/auth/google and /api/users/me/google/connect.
+COOKIE_PATH = "/api"
 NONCE_TTL_SECONDS = 10 * 60
 
 # Best-effort single use inside this process; the cleared cookie covers honest clients.
@@ -72,7 +74,7 @@ def set_nonce_cookie(response: Response, nonce: str) -> Response:
         COOKIE_NAME,
         cookie_value(nonce),
         max_age=NONCE_TTL_SECONDS,
-        path="/api/auth/google",
+        path=COOKIE_PATH,
         secure=settings.auth_cookie_secure,
         httponly=True,
         samesite="lax",
@@ -83,7 +85,7 @@ def set_nonce_cookie(response: Response, nonce: str) -> Response:
 def clear_nonce_cookie(response: Response) -> Response:
     response.delete_cookie(
         COOKIE_NAME,
-        path="/api/auth/google",
+        path=COOKIE_PATH,
         secure=settings.auth_cookie_secure,
         httponly=True,
         samesite="lax",
