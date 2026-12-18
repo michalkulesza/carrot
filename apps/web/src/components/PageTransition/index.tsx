@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react'
 import { useGSAP } from '@gsap/react'
 import { gsap } from 'gsap'
 import type { Location } from 'react-router-dom'
@@ -8,6 +14,7 @@ gsap.registerPlugin(useGSAP)
 
 // Lazy pages mount after the swap; give them a moment before looking for the heading.
 const SETTLE_MS = 150
+const REDUCED_MOTION_QUERY = '(prefers-reduced-motion: reduce)'
 
 /** Moves focus to the page's h1 (or <main>), unless focus already sits somewhere meaningful. */
 const focusPageHeading = (content: HTMLElement | null) => {
@@ -46,12 +53,14 @@ const PageTransition = ({
 }: PageTransitionProps) => {
   const contentRef = useRef<HTMLDivElement>(null)
   const previousPathnameRef = useRef(location.pathname)
-  const [transitionLocation, setDisplayLocation] = useState(location)
+  const timelineRef = useRef<gsap.core.Timeline>(undefined)
+  // A fresh object per swap, so every swap commits and resumes the paused timeline below.
+  const [transition, setTransition] = useState({ location })
   // Same page (only search/hash changed): show the new location immediately, no extra render.
   const displayLocation =
-    transitionLocation.pathname === location.pathname
+    transition.location.pathname === location.pathname
       ? location
-      : transitionLocation
+      : transition.location
   const displayedPathnameRef = useRef(displayLocation.pathname)
   const onChangeRef = useRef(onDisplayedPathnameChange)
   const settleTimerRef = useRef<number>(undefined)
@@ -84,47 +93,46 @@ const PageTransition = ({
 
       previousPathnameRef.current = location.pathname
 
-      const media = gsap.matchMedia()
-      media.add('(prefers-reduced-motion: reduce)', () => {
-        setDisplayLocation(location)
-      })
-      media.add('(prefers-reduced-motion: no-preference)', () => {
-        const timeline = gsap
-          .timeline({ defaults: { overwrite: 'auto' } })
-          .to(content, { autoAlpha: 0, y: -8, duration: 0.12 })
-          .add(() => setDisplayLocation(location))
-          .fromTo(
-            content,
-            { autoAlpha: 0, y: 12 },
-            {
-              autoAlpha: 1,
-              y: 0,
-              duration: 0.2,
-              ease: 'power2.out',
-              immediateRender: false,
-            }
-          )
+      // Killed, not reverted: a revert would snap a half-faded page back to its starting opacity.
+      timelineRef.current?.kill()
 
-        // A lingering transform would become the containing block for `position: fixed`
-        // descendants (docked bars), so it is cleared on finish and when interrupted.
-        timeline.eventCallback('onComplete', () => {
-          gsap.set(content, { clearProps: 'transform' })
+      if (window.matchMedia(REDUCED_MOTION_QUERY).matches) {
+        gsap.set(content, { clearProps: 'transform,opacity,visibility' })
+        setTransition({ location })
+
+        return
+      }
+
+      timelineRef.current = gsap
+        .timeline({
+          // A lingering transform would become the containing block for `position: fixed`
+          // descendants (docked bars).
+          onComplete: () => {
+            gsap.set(content, { clearProps: 'transform' })
+          },
         })
-
-        return () => {
-          timeline.kill()
-          gsap.set(content, { clearProps: 'transform' })
-        }
-      })
-
-      return () => media.revert()
+        .to(content, { autoAlpha: 0, y: -8, duration: 0.12 })
+        // React commits the new page some frames later; hold here so the old one never fades back in.
+        .addPause('>', () => setTransition({ location }))
+        .fromTo(
+          content,
+          { autoAlpha: 0, y: 12 },
+          {
+            autoAlpha: 1,
+            y: 0,
+            duration: 0.2,
+            ease: 'power2.out',
+            immediateRender: false,
+          }
+        )
     },
-    {
-      dependencies: [location.pathname],
-      scope: contentRef,
-      revertOnUpdate: true,
-    }
+    { dependencies: [location.pathname], scope: contentRef }
   )
+
+  // The new page is in the DOM: fade it in.
+  useLayoutEffect(() => {
+    timelineRef.current?.resume()
+  }, [transition])
 
   return (
     <>
