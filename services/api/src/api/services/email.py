@@ -11,6 +11,8 @@ from api.services.extraction_v2.language import SUPPORTED_LANGUAGE_CODES
 from api.services.monitoring import report_service_failure
 
 log = logging.getLogger(__name__)
+# Prints recipients and codes, so monitoring.py keeps this logger out of Sentry.
+console_log = logging.getLogger(f"{__name__}.console")
 
 _RESEND_URL = "https://api.resend.com/emails"
 
@@ -22,7 +24,7 @@ def resolve_email_language(code: str | None) -> str:
 
 async def send_email(to: str, subject: str, html: str, text: str) -> None:
     if not settings.email_configured:
-        log.info("EMAIL (console fallback) to=%s subject=%r\n%s", to, subject, text)
+        console_log.info("EMAIL (console fallback) to=%s subject=%r\n%s", to, subject, text)
         return
 
     try:

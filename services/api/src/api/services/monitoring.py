@@ -5,9 +5,13 @@ from contextlib import contextmanager
 
 import sentry_sdk
 import sentry_sdk.logger as sentry_logger
+from sentry_sdk.integrations.httpx import HttpxIntegration
+from sentry_sdk.integrations.logging import ignore_logger, ignore_logger_for_sentry_logs
+from sentry_sdk.scrubber import DEFAULT_DENYLIST, EventScrubber
 from urllib.parse import urlsplit, urlunsplit
 
 from api.config import settings
+from api.services.sentry_redaction import before_send, before_send_log
 
 log = logging.getLogger(__name__)
 
@@ -29,6 +33,18 @@ def _sanitize_source_path_url(source_url: str | None) -> str | None:
     port = f":{parsed.port}" if parsed.port else ""
     return urlunsplit((parsed.scheme, f"{host}{port}", parsed.path, "", ""))
 
+
+# Request bodies are kept for debugging, so every field that carries a credential,
+# one-time code, signed token or identity data must be listed here to be masked.
+SENTRY_DENYLIST = [
+    *DEFAULT_DENYLIST,
+    "new_password", "current_password", "code", "current_email_code", "invite_code",
+    "authorization_code", "id_token", "identity_token", "email", "new_email",
+    "username", "full_name", "nickname", "client_secret", "nonce", "activity_token",
+]
+
+# These log client IPs, full URLs, recipients and one-time codes. They stay in the server's own logs.
+SENTRY_SILENCED_LOGGERS = ("uvicorn.access", "httpx", "api.services.email.console")
 
 _MAX_TRACE_NAMES = 30
 
@@ -96,11 +112,21 @@ def sentry_enabled() -> bool:
 def init_sentry() -> None:
     """Enable Sentry only in production with a DSN, so dev and test runs stay out of the project."""
     if sentry_enabled():
+        for name in SENTRY_SILENCED_LOGGERS:
+            ignore_logger(name)
+            ignore_logger_for_sentry_logs(name)
         sentry_sdk.init(
             dsn=settings.sentry_dsn,
             environment=settings.sentry_environment,
             traces_sample_rate=0,
             enable_logs=True,
+            include_local_variables=False,
+            # EventScrubber extends the list it is given in place, so pass a copy.
+            event_scrubber=EventScrubber(denylist=[*SENTRY_DENYLIST], recursive=True),
+            before_send=before_send,
+            before_send_log=before_send_log,
+            # Its breadcrumbs hold the full URL of every outgoing request.
+            disabled_integrations=[HttpxIntegration],
         )
 
 
