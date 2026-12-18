@@ -9,19 +9,15 @@ import {
   type FocusEvent,
   type KeyboardEvent,
 } from 'react'
-import { X } from 'react-feather'
 import { AnimatePresence } from 'framer-motion'
 import { useTranslation } from 'react-i18next'
 import SearchPanel from './SearchPanel'
 import SearchFieldIcon from './SearchFieldIcon'
 import type { RecipeSearchState } from './useRecipeSearch'
+import SearchClearButton from '../../../components/SearchClearButton'
 import { FIELD_FOCUS_RING } from '../../../utils/focusRing'
 import { useDebouncedAnnounce } from '../useDebouncedAnnounce'
-import {
-  getSearchPanelState,
-  keepInputFocus,
-  type SearchResult,
-} from './helpers'
+import { getSearchPanelState, type SearchResult } from './helpers'
 
 interface RecipeSearchProps {
   search: RecipeSearchState
@@ -201,18 +197,8 @@ const RecipeSearch = ({
         spellCheck={false}
         className={`w-full h-11 pl-10 pr-11 text-input md:text-body text-ink rounded-panel bg-surface-raised shadow-search-field ${FIELD_FOCUS_RING} placeholder:text-sm placeholder:text-ink-tertiary`}
       />
-      {hasQuery && (
-        <button
-          type="button"
-          onMouseDown={keepInputFocus}
-          onClick={handleClear}
-          aria-label={t('search.clear')}
-          className="group absolute right-0 flex h-11 w-11 items-center justify-center rounded-full cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-action"
-        >
-          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-control text-ink-secondary transition-colors group-hover:bg-control-hover group-hover:text-ink motion-reduce:transition-none">
-            <X className="w-2.75 h-2.75" strokeWidth={3} aria-hidden="true" />
-          </span>
-        </button>
+      {searchQuery !== '' && (
+        <SearchClearButton inputRef={inputRef} onClear={handleClear} />
       )}
       <AnimatePresence>
         {panelVisible && (

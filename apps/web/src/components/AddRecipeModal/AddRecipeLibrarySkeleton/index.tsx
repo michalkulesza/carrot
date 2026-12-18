@@ -10,7 +10,7 @@ const TITLE_WIDTHS = ['w-3/5', 'w-2/5', 'w-1/2', 'w-2/3'] as const
 /** The search field and library rows while the user's recipes load. */
 const AddRecipeLibrarySkeleton = () => (
   <SkeletonRegion className="flex flex-col gap-2">
-    <Skeleton tone={TONE} className="h-9 w-full rounded-lg" />
+    <Skeleton tone={TONE} className="h-9 w-full rounded-lg md:h-8" />
     <ul className="flex max-h-44 flex-col gap-0.5 overflow-hidden">
       {Array.from({ length: ROW_COUNT }, (_, index) => (
         <li

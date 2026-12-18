@@ -1,4 +1,4 @@
-import { useState, type ReactNode, type Ref } from 'react'
+import { useRef, useState, type ReactNode, type Ref } from 'react'
 import { Search } from 'react-feather'
 import { useTranslation } from 'react-i18next'
 import { FIELD_FOCUS_RING } from '../../utils/focusRing'
@@ -6,6 +6,7 @@ import type { RecipeOut } from '@carrot/shared/types'
 import { foldForSearch } from '@carrot/shared/utils/searchFold'
 import { proxyUrl } from '../../utils/imageUtils'
 import NetworkImage from '../NetworkImage'
+import SearchClearButton from '../SearchClearButton'
 import AddRecipeLibrarySkeleton from './AddRecipeLibrarySkeleton'
 
 interface AddRecipeLibraryProps {
@@ -38,6 +39,7 @@ const AddRecipeLibrary = ({
 }: AddRecipeLibraryProps) => {
   const { t } = useTranslation()
   const [search, setSearch] = useState('')
+  const searchRef = useRef<HTMLInputElement>(null)
 
   let status: ReactNode = null
   if (isError) {
@@ -95,13 +97,20 @@ const AddRecipeLibrary = ({
               className="pointer-events-none absolute left-3 top-1/2 h-3.5 w-3.5 shrink-0 -translate-y-1/2 text-ink-tertiary"
             />
             <input
+              ref={searchRef}
               type="text"
               placeholder={t('recipes.searchPlaceholder')}
               aria-label={t('recipes.searchPlaceholder')}
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className={`w-full rounded-lg bg-surface-raised ring-1 ring-inset ring-input-border py-1.5 pl-9 pr-3 text-input md:text-sm ${FIELD_FOCUS_RING}`}
+              className={`w-full rounded-lg bg-surface-raised ring-1 ring-inset ring-input-border py-1.5 pl-9 pr-11 text-input md:text-sm ${FIELD_FOCUS_RING}`}
             />
+            {search !== '' && (
+              <SearchClearButton
+                inputRef={searchRef}
+                onClear={() => setSearch('')}
+              />
+            )}
           </div>
           <ul className="flex max-h-44 flex-col gap-0.5 overflow-y-auto">
             {filtered.map((r) => (

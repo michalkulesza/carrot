@@ -3,10 +3,12 @@ import {
   useRef,
   useState,
   type FormEvent,
+  type MouseEvent,
   type RefObject,
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
+import SearchClearButton from '../../components/SearchClearButton'
 import SparkleIcon from '../RecipesPage/RecipeSearch/SparkleIcon'
 import { isApplePlatform, SHORTCUT_BADGE } from './searchShortcut'
 
@@ -61,10 +63,19 @@ const SearchLauncher = () => {
     })
   }
 
+  // The box around the input is part of the field: pressing it (e.g. the second click of a
+  // double click on the clear button, which is gone by then) must not blur the input.
+  const handleMouseDown = (event: MouseEvent) => {
+    if (event.target !== inputRef.current) event.preventDefault()
+  }
+
   return (
+    // The handler only keeps focus in the input; the form itself is not interactive.
+    // eslint-disable-next-line jsx-a11y/no-noninteractive-element-interactions
     <form
       role="search"
       onSubmit={handleSubmit}
+      onMouseDown={handleMouseDown}
       className="group relative flex h-12.5 items-center gap-3 rounded-panel bg-surface-raised px-4 shadow-search-field transition-shadow duration-200 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-action hover:shadow-[inset_0_0_0_1px_var(--color-input-border),var(--elevation-grid-card)] motion-reduce:transition-none"
     >
       <SparkleIcon className="size-5 shrink-0 text-action-ink" />
@@ -78,11 +89,15 @@ const SearchLauncher = () => {
         placeholder={t('webHome.search.placeholder')}
         autoComplete="off"
         enterKeyHint="search"
-        className="min-w-0 flex-1 bg-transparent text-input md:text-body text-ink outline-none placeholder:text-ink-tertiary"
+        className="min-w-0 flex-1 bg-transparent not-placeholder-shown:pr-7 text-input md:text-body text-ink outline-none placeholder:text-ink-tertiary"
       />
-      <kbd aria-hidden="true" className={SHORTCUT_BADGE}>
-        {apple ? '⌘K' : 'Ctrl K'}
-      </kbd>
+      {text === '' ? (
+        <kbd aria-hidden="true" className={SHORTCUT_BADGE}>
+          {apple ? '⌘K' : 'Ctrl K'}
+        </kbd>
+      ) : (
+        <SearchClearButton inputRef={inputRef} onClear={() => setText('')} />
+      )}
     </form>
   )
 }
