@@ -2,10 +2,10 @@ import { useCallback, useMemo, useState } from 'react'
 import { ActivityIndicator, Pressable, View, type ListRenderItemInfo } from 'react-native'
 import { BottomSheetFlatList, BottomSheetTextInput } from '@gorhom/bottom-sheet'
 import { useTranslation } from 'react-i18next'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import type { RecipeOut } from '@carrot/shared/types'
 import { AppText, Thumbnail } from '../ui'
-import { palette, space } from '../../theme'
+import { useSheetBottomPadding } from '../ui/useSheetBottomPadding'
+import { palette } from '../../theme'
 import { proxyThumbnailUrl } from '../../api/thumbnailUrl'
 import { styles } from './styles'
 
@@ -60,7 +60,7 @@ interface PersonalRecipePickerViewProps {
 
 const PersonalRecipePickerView = ({ recipes, isLoading, linkingRecipeId, onSelect }: PersonalRecipePickerViewProps) => {
   const { t } = useTranslation()
-  const insets = useSafeAreaInsets()
+  const paddingBottom = useSheetBottomPadding()
   const [search, setSearch] = useState('')
 
   const filteredRecipes = useMemo(() => {
@@ -84,10 +84,7 @@ const PersonalRecipePickerView = ({ recipes, isLoading, linkingRecipeId, onSelec
   const keyExtractor = useCallback((recipe: RecipeOut) => recipe.id, [])
 
   const emptyLabel = search.trim() ? t('mealPlan.noRecipesMatch') : t('mealPlan.noRecipesYet')
-  const contentStyle = useMemo(
-    () => [styles.personalList, { paddingBottom: Math.max(insets.bottom, space.lg) }],
-    [insets.bottom],
-  )
+  const contentStyle = useMemo(() => [styles.personalList, { paddingBottom }], [paddingBottom])
 
   const listHeader = (
     <View style={styles.personalHeader}>

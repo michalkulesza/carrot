@@ -2,10 +2,9 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { View } from 'react-native'
 import { BottomSheetView, type BottomSheetModal } from '@gorhom/bottom-sheet'
 import { useTranslation } from 'react-i18next'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { AppText, Button } from '../ui'
 import { AppSheet } from '../ui/sheet'
-import { space } from '../../theme'
+import { useSheetBottomPadding } from '../ui/useSheetBottomPadding'
 import SheetInput from '../AddRecipeDrawer/SheetInput'
 import { styles } from './styles'
 import type { PromptOptions } from './types'
@@ -20,12 +19,12 @@ interface PromptSheetProps {
 
 const PromptSheet = ({ request, onSettled }: PromptSheetProps) => {
   const { t } = useTranslation()
-  const insets = useSafeAreaInsets()
+  const paddingBottom = useSheetBottomPadding()
   const sheetRef = useRef<BottomSheetModal>(null)
   const confirmedValueRef = useRef<string | null>(null)
   const confirmedRef = useRef(false)
   const [value, setValue] = useState(request.defaultValue ?? '')
-  const bodyStyle = [styles.body, { paddingBottom: Math.max(insets.bottom, space.lg) }]
+  const bodyStyle = [styles.body, { paddingBottom }]
 
   useEffect(() => {
     sheetRef.current?.present()

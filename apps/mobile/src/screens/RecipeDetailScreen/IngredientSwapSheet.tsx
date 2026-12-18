@@ -2,17 +2,16 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ActivityIndicator, Platform, Pressable, Switch, Text, View } from 'react-native'
 import { type BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet'
 import { SymbolView } from 'expo-symbols'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import type { TFunction } from 'i18next'
 import { useAnnounce } from '../../hooks/useAnnounce'
 import { AppSheet } from '../../components/ui/sheet'
+import { useSheetBottomPadding } from '../../components/ui/useSheetBottomPadding'
 import { palette } from '../../theme'
 import { createUnitTranslator, splitIngredient } from './helpers'
 import { styles } from './styles'
 import { getAllergenNames, getUniqueGroupNames, type SwapPlan } from './swapHelpers'
 
-const MIN_BOTTOM_PADDING = 34
 const ARROW_SIZE = 18
 const DISMISS_FALLBACK_MS = 600
 const SWITCH_TRACK = { true: palette.action }
@@ -81,7 +80,7 @@ const SwapCompare = ({ content }: SwapCompareProps) => {
 
 const IngredientSwapSheet = ({ plan, onConfirm, onDismiss, onRetry }: IngredientSwapSheetProps) => {
   const { t } = useTranslation()
-  const insets = useSafeAreaInsets()
+  const paddingBottom = useSheetBottomPadding()
   const sheetRef = useRef<BottomSheetModal>(null)
   const lastPlanRef = useRef<SwapPlan | null>(null)
   const [everywhere, setEverywhere] = useState(true)
@@ -144,10 +143,7 @@ const IngredientSwapSheet = ({ plan, onConfirm, onDismiss, onRetry }: Ingredient
     if (visibleRef.current) present()
   }, [onDismiss, present, clearDismissTimeout])
 
-  const bodyStyle = useMemo(
-    () => [styles.swapSheetBody, { paddingBottom: Math.max(insets.bottom, MIN_BOTTOM_PADDING) }],
-    [insets.bottom],
-  )
+  const bodyStyle = useMemo(() => [styles.swapSheetBody, { paddingBottom }], [paddingBottom])
 
   const handleConfirm = useCallback(() => onConfirm(everywhere), [onConfirm, everywhere])
 

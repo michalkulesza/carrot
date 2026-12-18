@@ -3,9 +3,9 @@ import Animated from 'react-native-reanimated'
 import { SymbolView } from 'expo-symbols'
 import { BottomSheetView } from '@gorhom/bottom-sheet'
 import { useTranslation } from 'react-i18next'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { AppText, Button, Card } from '../ui'
-import { palette, space, useMotion } from '../../theme'
+import { useSheetBottomPadding } from '../ui/useSheetBottomPadding'
+import { palette, useMotion } from '../../theme'
 import { getSourceLabel } from './helpers'
 import SheetInput from './SheetInput'
 import { styles } from './styles'
@@ -57,12 +57,11 @@ const LinkSheet = ({
   onOpenInBrowser,
 }: LinkSheetProps) => {
   const { t } = useTranslation()
-  const insets = useSafeAreaInsets()
+  const paddingBottom = useSheetBottomPadding()
   const canImport = normalizedUrl !== null && !isUnsupported
-  const bodyPadding = { paddingBottom: Math.max(insets.bottom, space.lg) }
 
   return (
-    <BottomSheetView style={[styles.sheetBody, bodyPadding]}>
+    <BottomSheetView style={[styles.sheetBody, { paddingBottom }]}>
       <AppText variant="bodyLarge" style={styles.sheetTitle}>
         {t('addRecipe.importFromLink')}
       </AppText>

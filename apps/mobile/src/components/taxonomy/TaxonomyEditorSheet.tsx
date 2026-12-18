@@ -1,7 +1,6 @@
 import { memo, useCallback, useMemo } from 'react'
 import { StyleSheet } from 'react-native'
 import { BottomSheetScrollView } from '@gorhom/bottom-sheet'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import {
   SHEET_GROUP_ORDER,
@@ -14,6 +13,7 @@ import {
 import { AppText } from '../ui'
 import { PersistentSheet } from '../ui/sheet'
 import type { PresentableSheet } from '../ui/usePresentableSheet'
+import { useSheetBottomPadding } from '../ui/useSheetBottomPadding'
 import { screenGutter, space } from '../../theme'
 import TaxonomyChipGroup from './TaxonomyChipGroup'
 
@@ -31,12 +31,9 @@ const EDITABLE_GROUPS = SHEET_GROUP_ORDER.filter((group): group is EditableGroup
 
 const TaxonomyEditorSheet = ({ sheet, taxonomy, onChange }: TaxonomyEditorSheetProps) => {
   const { t } = useTranslation()
-  const insets = useSafeAreaInsets()
+  const paddingBottom = useSheetBottomPadding()
 
-  const contentStyle = useMemo(
-    () => [styles.content, { paddingBottom: Math.max(insets.bottom, space.lg) + space.lg }],
-    [insets.bottom],
-  )
+  const contentStyle = useMemo(() => [styles.content, { paddingBottom }], [paddingBottom])
 
   const handleToggle = useCallback(
     (group: TaxonomyGroup, slug: string) => onChange(toggleTaxonomySlug(taxonomy, group as EditableGroup, slug)),

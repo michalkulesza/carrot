@@ -1,15 +1,13 @@
 import { memo, useMemo } from 'react'
 import { Text, View } from 'react-native'
 import { BottomSheetView } from '@gorhom/bottom-sheet'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { AppText } from '../ui'
 import { PersistentSheet } from '../ui/sheet'
 import type { PresentableSheet } from '../ui/usePresentableSheet'
+import { useSheetBottomPadding } from '../ui/useSheetBottomPadding'
 import type { ConvertedAmountInfo } from './helpers'
 import { styles } from './styles'
-
-const MIN_BOTTOM_PADDING = 34
 
 interface ConvertedAmountSheetProps {
   sheet: PresentableSheet
@@ -18,12 +16,9 @@ interface ConvertedAmountSheetProps {
 
 const ConvertedAmountSheet = ({ sheet, info }: ConvertedAmountSheetProps) => {
   const { t } = useTranslation()
-  const insets = useSafeAreaInsets()
+  const paddingBottom = useSheetBottomPadding()
 
-  const contentStyle = useMemo(
-    () => [styles.sheetContent, { paddingBottom: Math.max(insets.bottom, MIN_BOTTOM_PADDING) }],
-    [insets.bottom],
-  )
+  const contentStyle = useMemo(() => [styles.sheetContent, { paddingBottom }], [paddingBottom])
 
   const originalLine = info ? [info.originalAmount, info.name].filter(Boolean).join(' ') : ''
 

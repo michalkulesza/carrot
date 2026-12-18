@@ -1,8 +1,7 @@
 import { View } from 'react-native'
 import { useTranslation } from 'react-i18next'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { AppText, Button } from '../ui'
-import { space } from '../../theme'
+import { useSheetBottomPadding } from '../ui/useSheetBottomPadding'
 import SheetInput from './SheetInput'
 import { styles } from './styles'
 
@@ -16,12 +15,11 @@ interface TextSheetProps {
 
 const TextSheet = ({ text, loading, onTextChange, onPaste, onImport }: TextSheetProps) => {
   const { t } = useTranslation()
-  const insets = useSafeAreaInsets()
+  const paddingBottom = useSheetBottomPadding()
   const hasText = text.trim().length > 0
-  const bodyPadding = { paddingBottom: Math.max(insets.bottom, space.lg) }
 
   return (
-    <View style={[styles.sheetBody, bodyPadding]}>
+    <View style={[styles.sheetBody, { paddingBottom }]}>
       <AppText variant="bodyLarge" style={styles.sheetTitle}>
         {t('addRecipe.methodText')}
       </AppText>

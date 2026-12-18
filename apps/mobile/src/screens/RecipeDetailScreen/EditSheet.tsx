@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, type ReactNode } from 'react'
 import { Pressable, Text, View } from 'react-native'
 import { type BottomSheetModal, BottomSheetView } from '@gorhom/bottom-sheet'
-import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { useTranslation } from 'react-i18next'
 import { AppSheet } from '../../components/ui/sheet'
+import { useSheetBottomPadding } from '../../components/ui/useSheetBottomPadding'
 import { lightHaptic } from '../../components/ui/haptics'
 import { styles } from './styles'
 
@@ -19,14 +19,11 @@ interface EditSheetProps {
 
 const EditSheet = ({ visible, title, removeLabel, canRemove, onRemove, onDismiss, children }: EditSheetProps) => {
   const { t } = useTranslation()
-  const insets = useSafeAreaInsets()
+  const paddingBottom = useSheetBottomPadding()
   const sheetRef = useRef<BottomSheetModal>(null)
   const wasPresentedRef = useRef(false)
 
-  const bodyStyle = useMemo(
-    () => [styles.editSheetBody, { paddingBottom: insets.bottom }],
-    [insets.bottom],
-  )
+  const bodyStyle = useMemo(() => [styles.editSheetBody, { paddingBottom }], [paddingBottom])
 
   useEffect(() => {
     if (visible) {
