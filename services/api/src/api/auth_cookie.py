@@ -15,6 +15,7 @@ from starlette.datastructures import MutableHeaders
 from starlette.requests import HTTPConnection
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
+from api import signing_keys
 from api.config import settings
 
 # `__Host-` makes browsers pin the cookie to this exact host (Secure, Path=/, no Domain), so a sibling
@@ -36,6 +37,20 @@ COOKIE_RENEW_AFTER_SECONDS = 60 * 60 * 24
 # However often a cookie is renewed, the session ends this long after the original sign-in.
 ABSOLUTE_SESSION_SECONDS = 60 * 60 * 24 * 30
 JWT_AUDIENCE = ["fastapi-users:auth"]
+
+
+def encode_session_token(claims: dict, lifetime_seconds: int) -> str:
+    return generate_jwt(claims, signing_keys.derive_key(signing_keys.SESSION), lifetime_seconds)
+
+
+def decode_session_token(token: str) -> dict:
+    try:
+        return decode_jwt(token, signing_keys.derive_key(signing_keys.SESSION), JWT_AUDIENCE)
+    except jwt.InvalidSignatureError:
+        # Tokens issued before per-purpose keys are signed with the raw secret. They all expire within
+        # BEARER_TOKEN_LIFETIME (30 days) of that deploy and renewals use the new key, so this fallback
+        # can be deleted after that.
+        return decode_jwt(token, settings.secret, JWT_AUDIENCE)
 
 
 def read_auth_cookie(cookies: Mapping[str, str]) -> str | None:
@@ -77,7 +92,7 @@ def clear_auth_cookie(response: Response) -> Response:
 def renewed_cookie_token(token: str, now: float | None = None) -> str | None:
     """A fresh cookie token for a valid one issued over COOKIE_RENEW_AFTER_SECONDS ago, else None."""
     try:
-        data = decode_jwt(token, settings.secret, JWT_AUDIENCE)
+        data = decode_session_token(token)
     except jwt.PyJWTError:
         return None
     subject, expires_at = data.get("sub"), data.get("exp")
@@ -101,7 +116,7 @@ def renewed_cookie_token(token: str, now: float | None = None) -> str | None:
         "auth_time": int(auth_time),
         "kind": "cookie",
     }
-    return generate_jwt(claims, settings.secret, int(min(COOKIE_MAX_AGE, remaining)))
+    return encode_session_token(claims, int(min(COOKIE_MAX_AGE, remaining)))
 
 
 class AuthCookieRenewalMiddleware:

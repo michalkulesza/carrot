@@ -8,7 +8,6 @@ import jwt
 from fastapi import Depends, HTTPException, Request, Response, status
 from fastapi.responses import JSONResponse
 from fastapi_users import BaseUserManager, FastAPIUsers, InvalidPasswordException, UUIDIDMixin, exceptions
-from fastapi_users.jwt import decode_jwt, generate_jwt
 from fastapi_users.authentication import AuthenticationBackend, BearerTransport, CookieTransport, JWTStrategy
 from fastapi_users.db import SQLAlchemyBaseUserTableUUID, SQLAlchemyUserDatabase
 from fastapi_users import schemas
@@ -24,12 +23,14 @@ from api.auth_cookie import (
     DualNameAuthCookie,
     active_cookie_name,
     clear_auth_cookie,
+    decode_session_token,
+    encode_session_token,
     set_auth_cookie,
 )
-from api.config import settings
 from api.database import Base, get_async_session
 from api.login_limits import record_login_failure
 from api.services.apple import revoke_apple_refresh_token
+from api.signing_keys import EMAIL_VERIFICATION, PASSWORD_RESET, SESSION, derive_key
 
 
 class User(SQLAlchemyBaseUserTableUUID, Base):
@@ -98,8 +99,8 @@ def _kick_streams(user_id: uuid.UUID) -> None:
 
 
 class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
-    reset_password_token_secret = settings.secret
-    verification_token_secret = settings.secret
+    reset_password_token_secret = derive_key(PASSWORD_RESET)
+    verification_token_secret = derive_key(EMAIL_VERIFICATION)
 
     async def validate_password(self, password: str, user) -> None:
         if len(password) < 8:
@@ -203,7 +204,7 @@ class VersionedJWTStrategy(JWTStrategy):
             "auth_time": int(time.time()),
             "kind": self.kind,
         }
-        return generate_jwt(data, self.encode_key, self.lifetime_seconds, algorithm=self.algorithm)
+        return encode_session_token(data, self.lifetime_seconds)
 
     def _absolute_session_seconds(self, data: dict) -> int:
         if self.kind == "bearer" and is_bearer_token(data):
@@ -214,7 +215,7 @@ class VersionedJWTStrategy(JWTStrategy):
         if token is None:
             return None
         try:
-            data = decode_jwt(token, self.decode_key, self.token_audience, algorithms=[self.algorithm])
+            data = decode_session_token(token)
         except jwt.PyJWTError:
             return None
         user_id, expires_at = data.get("sub"), data.get("exp")
@@ -250,11 +251,11 @@ cookie_transport = AuthCookieTransport()
 
 
 def get_jwt_strategy() -> JWTStrategy:
-    return VersionedJWTStrategy(secret=settings.secret, lifetime_seconds=BEARER_TOKEN_LIFETIME, kind="bearer")
+    return VersionedJWTStrategy(secret=derive_key(SESSION), lifetime_seconds=BEARER_TOKEN_LIFETIME, kind="bearer")
 
 
 def get_cookie_jwt_strategy() -> JWTStrategy:
-    return VersionedJWTStrategy(secret=settings.secret, lifetime_seconds=COOKIE_MAX_AGE, kind="cookie")
+    return VersionedJWTStrategy(secret=derive_key(SESSION), lifetime_seconds=COOKIE_MAX_AGE, kind="cookie")
 
 
 def wants_bearer_token(request: Request) -> bool:

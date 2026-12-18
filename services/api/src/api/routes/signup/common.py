@@ -12,7 +12,7 @@ from pydantic import BaseModel, Field
 from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from api.config import settings
+from api import signing_keys
 from api.models import PendingSignup
 from api.services.code_attempts import MAX_CODE_ATTEMPTS, consume_code, record_failed_attempt
 from api.users import User, issue_auth_response
@@ -39,12 +39,12 @@ def _encode_signup_token(email: str) -> str:
         "purpose": SIGNUP_TOKEN_PURPOSE,
         "exp": datetime.now(timezone.utc) + SIGNUP_TOKEN_LIFETIME,
     }
-    return jwt.encode(payload, settings.secret, algorithm="HS256")
+    return jwt.encode(payload, signing_keys.derive_key(signing_keys.SIGNUP), algorithm="HS256")
 
 
 def _decode_signup_token(token: str) -> str:
     try:
-        payload = jwt.decode(token, settings.secret, algorithms=["HS256"])
+        payload = jwt.decode(token, signing_keys.derive_key(signing_keys.SIGNUP), algorithms=["HS256"])
     except jwt.PyJWTError:
         raise HTTPException(status_code=400, detail="SIGNUP_TOKEN_INVALID")
     if payload.get("purpose") != SIGNUP_TOKEN_PURPOSE:

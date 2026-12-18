@@ -11,7 +11,7 @@ from fastapi_users.jwt import decode_jwt, generate_jwt
 
 from api.auth_cookie import ABSOLUTE_SESSION_SECONDS, COOKIE_MAX_AGE, JWT_AUDIENCE, active_cookie_name, renewed_cookie_token
 from api.bearer_session import renewed_bearer_token
-from api.config import settings
+from api.signing_keys import SESSION, derive_key
 from api.routes.auth import renew_session
 from api.users import (
     BEARER_ABSOLUTE_SESSION_SECONDS,
@@ -48,11 +48,11 @@ def _token(user, *, age: float = 0, lifetime: int = BEARER_TOKEN_LIFETIME, kind:
     claims = {"sub": str(user.id), "aud": JWT_AUDIENCE, "tv": user.token_version, "auth_time": auth_time, **extra}
     if kind:
         claims["kind"] = kind
-    return generate_jwt(claims, settings.secret, int(lifetime - age))
+    return generate_jwt(claims, derive_key(SESSION), int(lifetime - age))
 
 
 def _claims(token: str) -> dict:
-    return decode_jwt(token, settings.secret, JWT_AUDIENCE)
+    return decode_jwt(token, derive_key(SESSION), JWT_AUDIENCE)
 
 
 def _client(user) -> TestClient:
@@ -129,7 +129,7 @@ def test_malformed_auth_time_is_never_renewed():
     user = _user()
     for bad in ("yesterday", None, True, [1]):
         token = generate_jwt(
-            {"sub": str(user.id), "aud": JWT_AUDIENCE, "kind": "bearer", "auth_time": bad}, settings.secret, 2 * DAY
+            {"sub": str(user.id), "aud": JWT_AUDIENCE, "kind": "bearer", "auth_time": bad}, derive_key(SESSION), 2 * DAY
         )
         assert renewed_bearer_token(token) is None
 
@@ -137,7 +137,7 @@ def test_malformed_auth_time_is_never_renewed():
 def test_old_client_token_without_kind_or_auth_time_renews():
     user = _user()
     legacy = generate_jwt(
-        {"sub": str(user.id), "aud": JWT_AUDIENCE}, settings.secret, BEARER_TOKEN_LIFETIME - 2 * DAY
+        {"sub": str(user.id), "aud": JWT_AUDIENCE}, derive_key(SESSION), BEARER_TOKEN_LIFETIME - 2 * DAY
     )
 
     renewed = renewed_bearer_token(legacy)
@@ -224,7 +224,7 @@ def test_untyped_tokens_count_as_bearer_only_if_issued_for_the_full_bearer_lifet
 @pytest.mark.asyncio
 async def test_old_client_token_without_kind_or_auth_time_still_works():
     user = _user()
-    legacy = generate_jwt({"sub": str(user.id), "aud": JWT_AUDIENCE}, settings.secret, BEARER_TOKEN_LIFETIME)
+    legacy = generate_jwt({"sub": str(user.id), "aud": JWT_AUDIENCE}, derive_key(SESSION), BEARER_TOKEN_LIFETIME)
     assert await _read_bearer(legacy, user) is user
 
 
@@ -234,7 +234,7 @@ async def test_malformed_auth_time_is_rejected_by_both_strategies():
     for bad in ("x", True, float("nan")):
         token = generate_jwt(
             {"sub": str(user.id), "aud": JWT_AUDIENCE, "tv": 0, "kind": "bearer", "auth_time": bad},
-            settings.secret,
+            derive_key(SESSION),
             DAY,
         )
         assert await _read_bearer(token, user) is None
@@ -338,5 +338,5 @@ def test_old_token_stays_valid_and_parallel_renewals_all_work():
 
 def test_route_renews_an_old_client_token_without_kind_or_auth_time():
     user = _user()
-    legacy = generate_jwt({"sub": str(user.id), "aud": JWT_AUDIENCE}, settings.secret, BEARER_TOKEN_LIFETIME - 2 * DAY)
+    legacy = generate_jwt({"sub": str(user.id), "aud": JWT_AUDIENCE}, derive_key(SESSION), BEARER_TOKEN_LIFETIME - 2 * DAY)
     assert _renew(_client(user), legacy).json()["access_token"]

@@ -3,10 +3,8 @@
 import time
 
 import jwt
-from fastapi_users.jwt import decode_jwt, generate_jwt
 
-from api.auth_cookie import JWT_AUDIENCE
-from api.config import settings
+from api.auth_cookie import JWT_AUDIENCE, decode_session_token, encode_session_token
 from api.users import BEARER_ABSOLUTE_SESSION_SECONDS, BEARER_TOKEN_LIFETIME, signed_in_at, is_bearer_token
 
 # Replacing a token that would gain less than this isn't worth a new one.
@@ -20,7 +18,7 @@ def renewed_bearer_token(token: str, now: float | None = None) -> str | None:
     version is copied from the presented token, so a bump racing a renewal kills the new token too.
     """
     try:
-        data = decode_jwt(token, settings.secret, JWT_AUDIENCE)
+        data = decode_session_token(token)
     except jwt.PyJWTError:
         return None
     subject, expires_at = data.get("sub"), data.get("exp")
@@ -40,7 +38,7 @@ def renewed_bearer_token(token: str, now: float | None = None) -> str | None:
         "auth_time": int(auth_time),
         "kind": "bearer",
     }
-    return generate_jwt(claims, settings.secret, int(new_expires_at - current))
+    return encode_session_token(claims, int(new_expires_at - current))
 
 
 def bearer_signed_in_at(token: str | None, user) -> float | None:
@@ -51,7 +49,7 @@ def bearer_signed_in_at(token: str | None, user) -> float | None:
     if not token:
         return None
     try:
-        data = decode_jwt(token, settings.secret, JWT_AUDIENCE)
+        data = decode_session_token(token)
     except jwt.PyJWTError:
         return None
     if data.get("kind") != "bearer" or data.get("sub") != str(user.id) or data.get("tv", 0) != user.token_version:

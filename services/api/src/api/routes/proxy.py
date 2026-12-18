@@ -13,7 +13,7 @@ from fastapi.responses import RedirectResponse, Response, StreamingResponse
 from starlette.background import BackgroundTask
 
 from api.services.safe_http import safe_async_client
-from api.config import settings
+from api import signing_keys
 from api.services.extraction_v2.sources import is_safe_public_destination
 from api.services.image_fetch import (
     MAX_REDIRECTS, USER_AGENT, ImageFetchError, ImageProbe, UnsafeImageUrl, probe_image,
@@ -44,7 +44,7 @@ _optional_user = fastapi_users_instance.current_user(active=True, optional=True)
 
 def _signature(url: str, expires: int) -> str:
     message = f"image-proxy:{expires}:{url}".encode()
-    return hmac.new(settings.secret.encode(), message, hashlib.sha256).hexdigest()
+    return hmac.new(signing_keys.derive_key(signing_keys.IMAGE_PROXY).encode(), message, hashlib.sha256).hexdigest()
 
 
 def signed_proxy_path(url: str, expires_at: datetime) -> str:

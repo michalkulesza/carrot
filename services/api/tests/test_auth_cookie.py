@@ -22,6 +22,7 @@ from api.auth_cookie import (
     renewed_cookie_token,
 )
 from api.config import Settings, settings
+from api.signing_keys import SESSION, derive_key
 from api.users import BEARER_TOKEN_LIFETIME, cookie_transport, get_cookie_jwt_strategy, issue_auth_response
 
 
@@ -76,9 +77,9 @@ async def test_issue_auth_response_uses_short_cookie_and_long_bearer_token(monke
 
     response = await issue_auth_response(user, _request())  # type: ignore[arg-type]
 
-    bearer = decode_jwt(json.loads(response.body)["access_token"], settings.secret, JWT_AUDIENCE)
+    bearer = decode_jwt(json.loads(response.body)["access_token"], derive_key(SESSION), JWT_AUDIENCE)
     cookie_token = _cookie_header(response).split(";")[0].split("=", 1)[1]
-    cookie_claims = decode_jwt(cookie_token, settings.secret, JWT_AUDIENCE)
+    cookie_claims = decode_jwt(cookie_token, derive_key(SESSION), JWT_AUDIENCE)
     now = time.time()
     assert abs(bearer["exp"] - (now + BEARER_TOKEN_LIFETIME)) < 60
     assert abs(cookie_claims["exp"] - (now + COOKIE_MAX_AGE)) < 60
@@ -87,7 +88,7 @@ async def test_issue_auth_response_uses_short_cookie_and_long_bearer_token(monke
 
 def _token_issued(seconds_ago: int, lifetime: int = COOKIE_MAX_AGE) -> str:
     # generate_jwt sets exp = now + lifetime, so a shorter lifetime looks like an older token.
-    return generate_jwt({"sub": "user-1", "aud": JWT_AUDIENCE}, settings.secret, lifetime - seconds_ago)
+    return generate_jwt({"sub": "user-1", "aud": JWT_AUDIENCE}, derive_key(SESSION), lifetime - seconds_ago)
 
 
 def test_fresh_cookie_token_is_not_renewed():
@@ -98,14 +99,14 @@ def test_day_old_cookie_token_is_renewed_with_full_lifetime():
     renewed = renewed_cookie_token(_token_issued(COOKIE_RENEW_AFTER_SECONDS + 60))
 
     assert renewed is not None
-    claims = decode_jwt(renewed, settings.secret, JWT_AUDIENCE)
+    claims = decode_jwt(renewed, derive_key(SESSION), JWT_AUDIENCE)
     assert claims["sub"] == "user-1"
     assert abs(claims["exp"] - (time.time() + COOKIE_MAX_AGE)) < 60
 
 
 def test_invalid_or_expired_cookie_token_is_not_renewed():
     assert renewed_cookie_token("not-a-jwt") is None
-    expired = generate_jwt({"sub": "user-1", "aud": JWT_AUDIENCE}, settings.secret, -10)
+    expired = generate_jwt({"sub": "user-1", "aud": JWT_AUDIENCE}, derive_key(SESSION), -10)
     assert renewed_cookie_token(expired) is None
     forged = generate_jwt({"sub": "user-1", "aud": JWT_AUDIENCE}, "another-secret", COOKIE_MAX_AGE)
     assert renewed_cookie_token(forged) is None
@@ -210,7 +211,7 @@ async def test_token_carries_version_and_is_rejected_after_a_bump():
     user = _user(2)
     token = await get_cookie_jwt_strategy().write_token(user)
 
-    assert decode_jwt(token, settings.secret, JWT_AUDIENCE)["tv"] == 2
+    assert decode_jwt(token, derive_key(SESSION), JWT_AUDIENCE)["tv"] == 2
     assert await _read(token, user) is user
     user.token_version = 3
     assert await _read(token, user) is None
@@ -219,7 +220,7 @@ async def test_token_carries_version_and_is_rejected_after_a_bump():
 @pytest.mark.asyncio
 async def test_legacy_token_without_claims_counts_as_version_zero():
     user = _user(0)
-    legacy = generate_jwt({"sub": str(user.id), "aud": JWT_AUDIENCE}, settings.secret, COOKIE_MAX_AGE)
+    legacy = generate_jwt({"sub": str(user.id), "aud": JWT_AUDIENCE}, derive_key(SESSION), COOKIE_MAX_AGE)
 
     assert await _read(legacy, user) is user
     user.token_version = 1
@@ -231,7 +232,7 @@ async def test_token_past_the_absolute_cap_is_rejected_even_if_unexpired():
     user = _user()
     old = int(time.time()) - ABSOLUTE_SESSION_SECONDS - 60
     token = generate_jwt(
-        {"sub": str(user.id), "aud": JWT_AUDIENCE, "tv": 0, "auth_time": old}, settings.secret, COOKIE_MAX_AGE
+        {"sub": str(user.id), "aud": JWT_AUDIENCE, "tv": 0, "auth_time": old}, derive_key(SESSION), COOKIE_MAX_AGE
     )
 
     assert await _read(token, user) is None
@@ -240,13 +241,13 @@ async def test_token_past_the_absolute_cap_is_rejected_even_if_unexpired():
 def test_renewal_keeps_auth_time_and_version():
     auth_time = int(time.time()) - 3 * 24 * 3600
     old = generate_jwt(
-        {"sub": "user-1", "aud": JWT_AUDIENCE, "tv": 4, "auth_time": auth_time}, settings.secret, COOKIE_MAX_AGE - 2 * 86400
+        {"sub": "user-1", "aud": JWT_AUDIENCE, "tv": 4, "auth_time": auth_time}, derive_key(SESSION), COOKIE_MAX_AGE - 2 * 86400
     )
 
     renewed = renewed_cookie_token(old)
 
     assert renewed is not None
-    claims = decode_jwt(renewed, settings.secret, JWT_AUDIENCE)
+    claims = decode_jwt(renewed, derive_key(SESSION), JWT_AUDIENCE)
     assert (claims["tv"], claims["auth_time"]) == (4, auth_time)
 
 
@@ -254,15 +255,15 @@ def test_renewal_never_extends_past_the_absolute_cap():
     now = time.time()
     auth_time = int(now) - ABSOLUTE_SESSION_SECONDS + 2 * 86400  # two days of session left
     old = generate_jwt(
-        {"sub": "user-1", "aud": JWT_AUDIENCE, "tv": 0, "auth_time": auth_time}, settings.secret, COOKIE_MAX_AGE - 2 * 86400
+        {"sub": "user-1", "aud": JWT_AUDIENCE, "tv": 0, "auth_time": auth_time}, derive_key(SESSION), COOKIE_MAX_AGE - 2 * 86400
     )
 
-    claims = decode_jwt(renewed_cookie_token(old), settings.secret, JWT_AUDIENCE)  # type: ignore[arg-type]
+    claims = decode_jwt(renewed_cookie_token(old), derive_key(SESSION), JWT_AUDIENCE)  # type: ignore[arg-type]
     assert abs(claims["exp"] - (auth_time + ABSOLUTE_SESSION_SECONDS)) < 5
 
     expired_session = generate_jwt(
         {"sub": "user-1", "aud": JWT_AUDIENCE, "auth_time": int(now) - ABSOLUTE_SESSION_SECONDS - 10},
-        settings.secret,
+        derive_key(SESSION),
         COOKIE_MAX_AGE - 2 * 86400,
     )
     assert renewed_cookie_token(expired_session) is None

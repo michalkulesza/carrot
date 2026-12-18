@@ -14,6 +14,7 @@ import time
 
 from fastapi import Response
 
+from api import signing_keys
 from api.config import settings
 
 COOKIE_NAME = "pk_google_nonce"
@@ -26,7 +27,8 @@ _used: dict[str, float] = {}
 
 
 def _sign(payload: str) -> str:
-    return hmac.new(settings.secret.encode(), payload.encode(), hashlib.sha256).hexdigest()
+    key = signing_keys.derive_key(signing_keys.GOOGLE_NONCE)
+    return hmac.new(key.encode(), payload.encode(), hashlib.sha256).hexdigest()
 
 
 def new_nonce() -> str:

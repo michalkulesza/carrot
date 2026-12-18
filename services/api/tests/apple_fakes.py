@@ -207,7 +207,7 @@ def session_token(user, *, auth_time: float | None = None, kind: str | None = "b
     from fastapi_users.jwt import generate_jwt
 
     from api.auth_cookie import JWT_AUDIENCE
-    from api.config import settings
+    from api.signing_keys import SESSION, derive_key
 
     claims = {
         "sub": str(user.id),
@@ -217,7 +217,7 @@ def session_token(user, *, auth_time: float | None = None, kind: str | None = "b
     }
     if kind:
         claims["kind"] = kind
-    return generate_jwt(claims, settings.secret, 3600)
+    return generate_jwt(claims, derive_key(SESSION), 3600)
 
 
 def make_world(monkeypatch, key) -> SimpleNamespace:
