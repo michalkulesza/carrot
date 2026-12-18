@@ -9,6 +9,7 @@ from api.database import get_async_session
 from api.models import HouseholdMember, recipe_households_table
 from api.routes.context import get_scope_key
 from api.services.orphan_cleanup import delete_orphan_recipes
+from api.services.thumbnail_cleanup import delete_unreferenced_thumbnails
 from api.users import User, current_active_user
 
 router = APIRouter()
@@ -39,8 +40,10 @@ async def remove_recipe_from_household(
     if result.rowcount == 0:
         raise HTTPException(status_code=404, detail="Recipe not found in this household")
 
-    await delete_orphan_recipes(session, [recipe_id])
+    thumbnail_urls = await delete_orphan_recipes(session, [recipe_id])
     await session.commit()
 
     scope = get_scope_key("recipes", user.id, household_id)
     await broadcaster.publish(scope, {"type": "recipe_changed", "id": str(recipe_id)})
+
+    await delete_unreferenced_thumbnails(session, thumbnail_urls)

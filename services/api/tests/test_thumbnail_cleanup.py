@@ -1,10 +1,14 @@
 import asyncio
-from unittest.mock import Mock
+import uuid
+from contextlib import asynccontextmanager
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 
 from api.config import settings
 from api.services import r2
+from api.services.orphan_cleanup import delete_orphan_recipes
 from api.services.thumbnail_cleanup import delete_unreferenced_thumbnail
 
 PUBLIC = "https://images.example"
@@ -17,6 +21,10 @@ class FakeSession:
 
     def __init__(self, *thumbnail_urls):
         self.thumbnail_urls = list(thumbnail_urls)
+
+    @asynccontextmanager
+    async def begin_nested(self):
+        yield
 
     async def scalar(self, statement):
         url = statement.compile().params["thumbnail_url_1"]
@@ -97,4 +105,28 @@ async def test_noop_when_r2_not_configured(s3, monkeypatch) -> None:
 
     await delete_unreferenced_thumbnail(FakeSession(), OWN_URL)
 
+    assert await _deleted_keys(s3) == []
+
+
+@pytest.mark.asyncio
+async def test_failed_reference_check_keeps_the_photo_and_does_not_raise(s3) -> None:
+    session = FakeSession()
+    session.scalar = AsyncMock(side_effect=RuntimeError("database gone"))
+
+    await delete_unreferenced_thumbnail(session, OWN_URL)
+
+    assert await _deleted_keys(s3) == []
+
+
+@pytest.mark.asyncio
+async def test_orphan_sweep_leaves_photo_deletion_to_after_the_commit(s3) -> None:
+    orphans = [SimpleNamespace(thumbnail_url=url) for url in (OWN_URL, OWN_URL, None)]
+    session = AsyncMock()
+    session.execute.return_value = Mock(**{"scalars.return_value.all.return_value": orphans})
+
+    urls = await delete_orphan_recipes(session, [uuid.uuid4()])
+
+    assert urls == {OWN_URL}
+    assert session.delete.await_count == len(orphans)
+    session.commit.assert_not_awaited()
     assert await _deleted_keys(s3) == []

@@ -10,6 +10,7 @@ from api.models import Recipe, RecipeHouseholdsRequest, RecipeOut, recipe_househ
 from api.routes.context import get_scope_key
 from api.services import push as push_svc
 from api.services.orphan_cleanup import delete_orphan_recipes
+from api.services.thumbnail_cleanup import delete_unreferenced_thumbnails
 from api.services import ai_consent
 from api.services.allergen_rechecks import ensure_allergen_checks
 from api.users import User, current_active_user
@@ -57,7 +58,7 @@ async def set_recipe_households(
     for household_id in target_ids - current_household_ids:
         await _link_recipe_to_household(session, recipe_id, household_id)
 
-    await delete_orphan_recipes(session, [recipe_id])
+    thumbnail_urls = await delete_orphan_recipes(session, [recipe_id])
     await session.flush()
     await ensure_allergen_checks(session, [recipe_id])
     await session.commit()
@@ -75,6 +76,9 @@ async def set_recipe_households(
     for affected_household_id in removed_ids | target_ids:
         scope = get_scope_key("recipes", user.id, affected_household_id)
         await broadcaster.publish(scope, {"type": "recipe_changed", "id": str(recipe_id)})
+
+    # Before the 404 below, which is also the answer when this request orphaned the recipe.
+    await delete_unreferenced_thumbnails(session, thumbnail_urls)
 
     recipe = await session.get(Recipe, recipe_id)
     if recipe is None:

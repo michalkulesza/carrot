@@ -23,6 +23,7 @@ from api.services import push as push_svc
 from api.services.embeddings import queue_recipe_embedding
 from api.services.invitations import generate_invite_code
 from api.services.orphan_cleanup import delete_orphan_recipes
+from api.services.thumbnail_cleanup import delete_unreferenced_thumbnails
 from api.stream_guard import kick_user
 from api.users import User
 from api.services.allergen_rechecks import ensure_allergen_checks
@@ -130,7 +131,8 @@ async def _require_admin(
     return member
 
 
-async def _wipe_if_empty(session: AsyncSession, household_id: uuid.UUID) -> None:
+async def _wipe_if_empty(session: AsyncSession, household_id: uuid.UUID) -> set[str]:
+    """Return the thumbnail URLs of the recipes wiped with the household, to clean up after the commit."""
     count = await session.scalar(
         select(func.count()).select_from(HouseholdMember).where(
             HouseholdMember.household_id == household_id
@@ -147,10 +149,14 @@ async def _wipe_if_empty(session: AsyncSession, household_id: uuid.UUID) -> None
         if household:
             await session.delete(household)
             await session.flush()
-        await delete_orphan_recipes(session, linked_recipe_ids)
+        return await delete_orphan_recipes(session, linked_recipe_ids)
+    return set()
 
 
-async def _detach_member(session: AsyncSession, household_id: uuid.UUID, user_id: uuid.UUID) -> list[uuid.UUID]:
+async def _detach_member(
+    session: AsyncSession, household_id: uuid.UUID, user_id: uuid.UUID,
+) -> tuple[list[uuid.UUID], set[str]]:
+    """Return the remaining member ids and the thumbnail URLs to clean up after the commit."""
     authored_result = await session.execute(
         select(Recipe)
         .join(recipe_households_table, recipe_households_table.c.recipe_id == Recipe.id)
@@ -272,8 +278,9 @@ async def _detach_member(session: AsyncSession, household_id: uuid.UUID, user_id
     if remaining_members and not leaver_declined:
         await ensure_allergen_checks(session, copy_ids)
 
+    thumbnail_urls: set[str] = set()
     if not remaining_members:
-        await _wipe_if_empty(session, household_id)
+        thumbnail_urls = await _wipe_if_empty(session, household_id)
     else:
         # The old code may be known to whoever just left or was removed.
         household = await session.get(Household, household_id)
@@ -281,7 +288,7 @@ async def _detach_member(session: AsyncSession, household_id: uuid.UUID, user_id
             household.invite_code = await generate_invite_code(session)
         touched_recipe_ids = [r.id for r in authored_recipes]
         if touched_recipe_ids:
-            await delete_orphan_recipes(session, touched_recipe_ids)
+            thumbnail_urls = await delete_orphan_recipes(session, touched_recipe_ids)
 
     user = await session.get(User, user_id)
     if user is not None and user.active_household_id == household_id:
@@ -291,7 +298,7 @@ async def _detach_member(session: AsyncSession, household_id: uuid.UUID, user_id
         user.active_household_id = next_household.household_id if next_household is not None else None
         session.add(user)
 
-    return remaining_member_ids
+    return remaining_member_ids, thumbnail_urls
 
 
 async def _detach_and_notify(
@@ -305,7 +312,7 @@ async def _detach_and_notify(
     household_name = household.name if household is not None else ""
     left_name = (left_user.nickname or left_user.email) if left_user is not None else ""
 
-    recipient_ids = await _detach_member(session, household_id, user_id)
+    recipient_ids, thumbnail_urls = await _detach_member(session, household_id, user_id)
     await session.commit()
     kick_user(user_id, household_id)
 
@@ -321,3 +328,5 @@ async def _detach_and_notify(
             collapse_id=f"left:{household_id}:{user_id}",
             thread_id="household",
         )
+
+    await delete_unreferenced_thumbnails(session, thumbnail_urls)

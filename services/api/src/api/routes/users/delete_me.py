@@ -11,6 +11,7 @@ from api.models import HouseholdMember, Recipe
 from api.routes.households.common import _detach_and_notify
 from api.routes.users.common import PURPOSE_ACCOUNT_DELETE, forbid_showcase, limit_account_code_verify, reauthenticate
 from api.services.orphan_cleanup import delete_orphan_recipes
+from api.services.thumbnail_cleanup import delete_unreferenced_thumbnails
 from api.stream_guard import kick_user
 from api.users import User, UserManager, current_active_user, get_user_manager
 
@@ -72,10 +73,13 @@ async def delete_me(
         kick_user(user.id)
         # author_id is ON DELETE SET NULL, so household recipes survive for other members; only
         # sweep the ones that are now author-less with no household link (and their thumbnails).
-        await delete_orphan_recipes(session, authored_recipe_ids)
+        thumbnail_urls = await delete_orphan_recipes(session, authored_recipe_ids)
         await session.commit()
     except SQLAlchemyError:
         # A concurrent duplicate request already deleted the account: nothing left to do.
         await session.rollback()
         if await session.get(User, user.id) is not None:
             raise
+        return
+
+    await delete_unreferenced_thumbnails(session, thumbnail_urls)
