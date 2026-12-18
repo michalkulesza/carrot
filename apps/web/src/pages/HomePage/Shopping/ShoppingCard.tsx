@@ -3,12 +3,14 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import { ShoppingBag } from 'react-feather'
 import { useShoppingList } from '@carrot/shared/hooks/useShoppingList'
+import SkeletonRegion from '../../../components/Skeleton/SkeletonRegion'
 import SectionError from '../SectionError'
 import SectionHeader from '../SectionHeader'
 import SeeAllLink from '../SeeAllLink'
 import { isWeekShopped, pickShoppingHint } from '../helpers'
-import { CARD, SKELETON } from '../styles'
+import { CARD } from '../styles'
 import type { HomeWeek } from '../useHomeWeek'
+import ShoppingCardSkeleton from './ShoppingCardSkeleton'
 import ShoppingHint from './ShoppingHint'
 
 const SHOPPING_LIST_KEY = ['shopping-list'] as const
@@ -37,11 +39,9 @@ const ShoppingCard = ({ week, locale }: ShoppingCardProps) => {
 
   if (isLoading)
     return wrap(
-      <div
-        role="status"
-        aria-label={t('common.loading')}
-        className={`min-h-33 flex-1 ${SKELETON}`}
-      />
+      <SkeletonRegion className="flex flex-1 flex-col">
+        <ShoppingCardSkeleton />
+      </SkeletonRegion>
     )
   if (error && items.length === 0)
     return wrap(

@@ -3,10 +3,13 @@ import { X } from 'react-feather'
 import { useTranslation } from 'react-i18next'
 import type { RecipeOut } from '@carrot/shared/types'
 import { parseISODateLocal } from '@carrot/shared/utils/dateUtils'
+import SkeletonRegion from '../../../../components/Skeleton/SkeletonRegion'
+import SkeletonText from '../../../../components/Skeleton/SkeletonText'
 import CategoryChips from './CategoryChips'
 import FilterCard from './FilterCard'
 import QuickMealRow from './QuickMealRow'
 import RecipeRow from './RecipeRow'
+import RecipeRowsSkeleton from './RecipeRowsSkeleton'
 import SearchField from './SearchField'
 import SortFilterButton from './SortFilterButton'
 import { usePickerBrowse } from './usePickerBrowse'
@@ -18,6 +21,8 @@ const PAGE_SIZE = 60
 interface PickerPanelProps {
   date: string
   recipes: RecipeOut[]
+  /** The library is still loading its first page: show placeholders instead of "no match". */
+  recipesLoading: boolean
   addedRecipeIds: ReadonlySet<string>
   onAddRecipe: (recipe: RecipeOut) => void
   onAddText: (text: string) => void
@@ -27,6 +32,7 @@ interface PickerPanelProps {
 const PickerPanel = ({
   date,
   recipes,
+  recipesLoading,
   addedRecipeIds,
   onAddRecipe,
   onAddText,
@@ -90,12 +96,16 @@ const PickerPanel = ({
           badgeCount={browse.badgeCount}
           onToggle={() => setFiltersOpen((open) => !open)}
         />
-        <span className="truncate text-xs text-ink-tertiary">
-          {t('mealPlan.panel.countSort', {
-            count: shown.length,
-            sort: t(`sort.${browse.sort}`),
-          })}
-        </span>
+        {recipesLoading ? (
+          <SkeletonText className="text-xs" width="w-32" />
+        ) : (
+          <span className="truncate text-xs text-ink-tertiary">
+            {t('mealPlan.panel.countSort', {
+              count: shown.length,
+              sort: t(`sort.${browse.sort}`),
+            })}
+          </span>
+        )}
       </div>
 
       {filtersOpen && (
@@ -114,6 +124,11 @@ const PickerPanel = ({
             disabled={quickPending}
             onAdd={handleAddQuick}
           />
+        )}
+        {recipesLoading && (
+          <SkeletonRegion className="flex flex-col gap-0.5">
+            <RecipeRowsSkeleton />
+          </SkeletonRegion>
         )}
         {rendered.map((recipe) => (
           <RecipeRow
@@ -134,7 +149,7 @@ const PickerPanel = ({
             })}
           </button>
         )}
-        {shown.length === 0 && (
+        {!recipesLoading && shown.length === 0 && (
           <p className="px-2 py-8 text-center text-sm text-ink-tertiary">
             {t('mealPlan.panel.noMatch')}{' '}
             {browse.activeFilterCount > 0 && (

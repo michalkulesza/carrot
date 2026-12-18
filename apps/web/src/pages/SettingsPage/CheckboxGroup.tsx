@@ -6,6 +6,7 @@ interface CheckboxGroupProps {
   keys: string[]
   namespace: 'allergens' | 'intolerances'
   predefined: string[]
+  disabled?: boolean
   onToggle: (key: string) => void
 }
 
@@ -13,6 +14,7 @@ const CheckboxGroup = ({
   keys,
   namespace,
   predefined,
+  disabled = false,
   onToggle,
 }: CheckboxGroupProps) => {
   const { t } = useTranslation()
@@ -29,6 +31,7 @@ const CheckboxGroup = ({
           <Checkbox
             key={key}
             isSelected={predefined.includes(key)}
+            isDisabled={disabled}
             onChange={() => onToggle(key)}
           >
             <Checkbox.Control>

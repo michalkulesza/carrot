@@ -4,14 +4,19 @@ import {
   ALLERGEN_KEYS,
   INTOLERANCE_KEYS,
 } from '@carrot/shared/utils/allergenKeys'
+import SkeletonText from '../../../components/Skeleton/SkeletonText'
 import { useHousehold } from '../../../context/useHousehold'
+import ControlSkeleton from '../ControlSkeleton'
 import CountPill from '../CountPill'
+import LoadingAnnouncement from '../LoadingAnnouncement'
 import { useAllergenAutosave } from '../useAllergenAutosave'
 import AllergenChips from './AllergenChips'
 import SubPageLayout from './SubPageLayout'
 
 interface AllergiesPageProps {
   allergens: string[]
+  /** The saved list and its scope are still unknown. */
+  isLoading: boolean
   checksQueued: boolean
   recheckStatus: AllergenRecheckStatus | null
   onSave: (data: string[]) => Promise<void>
@@ -19,6 +24,7 @@ interface AllergiesPageProps {
 
 const AllergiesPage = ({
   allergens,
+  isLoading,
   checksQueued,
   recheckStatus,
   onSave,
@@ -36,8 +42,14 @@ const AllergiesPage = ({
 
   return (
     <SubPageLayout title={t('settings.allergiesTitle')}>
+      {isLoading && <LoadingAnnouncement />}
       <p className="rounded-2xl bg-allergen px-4 py-3 text-meta leading-relaxed text-allergen-ink">
-        {activeHousehold ? (
+        {isLoading ? (
+          <>
+            <SkeletonText width="w-full" />
+            <SkeletonText width="w-2/3" />
+          </>
+        ) : activeHousehold ? (
           <Trans
             i18nKey="settings.allergenNoticeHousehold"
             values={{ name: activeHousehold.name }}
@@ -51,12 +63,17 @@ const AllergiesPage = ({
       <section className="flex flex-col gap-3 rounded-card border border-line bg-surface-raised p-5 shadow-segment">
         <h2 className="flex items-center gap-2 text-body font-extrabold">
           {t('settings.allergensEu14')}
-          <CountPill count={allergenCount} />
+          {isLoading ? (
+            <ControlSkeleton kind="pill" className="h-5 w-6" />
+          ) : (
+            <CountPill count={allergenCount} />
+          )}
         </h2>
         <AllergenChips
           keys={ALLERGEN_KEYS}
           groupLabel={t('settings.allergensEu14')}
           namespace="allergens"
+          isLoading={isLoading}
           selected={predefined}
           onToggle={toggle}
         />
@@ -65,7 +82,11 @@ const AllergiesPage = ({
       <section className="flex flex-col gap-3 rounded-card border border-line bg-surface-raised p-5 shadow-segment">
         <h2 className="flex items-center gap-2 text-body font-extrabold">
           {t('settings.intolerances')}
-          <CountPill count={intoleranceCount} />
+          {isLoading ? (
+            <ControlSkeleton kind="pill" className="h-5 w-6" />
+          ) : (
+            <CountPill count={intoleranceCount} />
+          )}
         </h2>
         <p className="text-meta text-ink-tertiary">
           {t('settingsPage.allergies.intoleranceExplain')}
@@ -74,6 +95,7 @@ const AllergiesPage = ({
           keys={INTOLERANCE_KEYS}
           groupLabel={t('settings.intolerances')}
           namespace="intolerances"
+          isLoading={isLoading}
           selected={predefined}
           onToggle={toggle}
         />

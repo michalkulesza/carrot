@@ -9,6 +9,7 @@ import { anchoredStyle } from '../../utils/anchoredPlacement'
 import type { ContextMenuAnchor } from '../ContextMenu/types'
 import IngredientRow from './IngredientRow'
 import PopoverFooter from './PopoverFooter'
+import PopoverListSkeleton from './PopoverListSkeleton'
 import SelectionBar from './SelectionBar'
 import {
   buildRows,
@@ -49,13 +50,14 @@ const WeekAddToListPopover = ({
   anchor,
   onClose,
 }: WeekAddToListPopoverProps) => {
-  const { preferences } = usePreferences()
-  const { items: listItems } = useShoppingList()
+  const { preferences, isLoading: preferencesLoading } = usePreferences()
+  const { items: listItems, isLoading: listLoading } = useShoppingList()
   const panelRef = useRef<HTMLDivElement>(null)
   const [overrides, setOverrides] = useState<ReadonlyMap<string, boolean>>(
     new Map()
   )
 
+  const listPending = preferencesLoading || listLoading
   const { add, pending } = useAddSelected(onClose)
   usePopoverBehavior(panelRef, onClose)
   const position = usePopoverPlacement(panelRef, anchor)
@@ -132,35 +134,44 @@ const WeekAddToListPopover = ({
         </div>
       </div>
       {DIVIDER}
-      <SelectionBar
-        selected={selectedCount}
-        total={rows.length}
-        onSelectAll={handleSelectAll}
-        onSelectNone={handleSelectNone}
-      />
-      {DIVIDER}
-      <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
-        {groups.map(({ recipe, rows: groupRows }) => (
-          <section key={recipe.id} aria-labelledby={`add-week-${recipe.id}`}>
-            <h3
-              id={`add-week-${recipe.id}`}
-              className="truncate px-1 pb-0.5 pt-2.5 text-label font-extrabold uppercase tracking-caps text-ink-tertiary"
-            >
-              {recipe.title}
-            </h3>
-            {groupRows.map((row) => (
-              <IngredientRow
-                key={row.key}
-                row={row}
-                checked={isRowChecked(row, overrides)}
-                onToggle={handleToggle}
-              />
+      {listPending ? (
+        <PopoverListSkeleton />
+      ) : (
+        <>
+          <SelectionBar
+            selected={selectedCount}
+            total={rows.length}
+            onSelectAll={handleSelectAll}
+            onSelectNone={handleSelectNone}
+          />
+          {DIVIDER}
+          <div className="-mx-1 min-h-0 flex-1 overflow-y-auto px-1">
+            {groups.map(({ recipe, rows: groupRows }) => (
+              <section
+                key={recipe.id}
+                aria-labelledby={`add-week-${recipe.id}`}
+              >
+                <h3
+                  id={`add-week-${recipe.id}`}
+                  className="truncate px-1 pb-0.5 pt-2.5 text-label font-extrabold uppercase tracking-caps text-ink-tertiary"
+                >
+                  {recipe.title}
+                </h3>
+                {groupRows.map((row) => (
+                  <IngredientRow
+                    key={row.key}
+                    row={row}
+                    checked={isRowChecked(row, overrides)}
+                    onToggle={handleToggle}
+                  />
+                ))}
+              </section>
             ))}
-          </section>
-        ))}
-      </div>
+          </div>
+        </>
+      )}
       <PopoverFooter
-        count={selectedCount}
+        count={listPending ? 0 : selectedCount}
         pending={pending}
         onCancel={onClose}
         onAdd={handleAdd}

@@ -9,6 +9,8 @@ import SegmentedControl, {
   type SegmentedControlOption,
 } from '../../../components/SegmentedControl'
 import ConfirmDialog from '../../../components/ConfirmDialog'
+import Skeleton from '../../../components/Skeleton'
+import SkeletonText from '../../../components/Skeleton/SkeletonText'
 import { useHousehold } from '../../../context/useHousehold'
 import { FIELD_FOCUS_RING } from '../../../utils/focusRing'
 import { ICON_COPY, ICON_REFRESH, ICON_SHARE } from './icons'
@@ -21,11 +23,14 @@ type InviteTab = 'link' | 'email'
 interface HouseholdInviteCardProps {
   household: HouseholdOut
   isAdmin: boolean
+  /** The members (and so the admin role) are still loading: placeholders for the admin-only parts. */
+  isAdminLoading: boolean
 }
 
 const HouseholdInviteCard = ({
   household,
   isAdmin,
+  isAdminLoading,
 }: HouseholdInviteCardProps) => {
   const { t } = useTranslation()
   const { refetchHouseholds } = useHousehold()
@@ -167,21 +172,29 @@ const HouseholdInviteCard = ({
                 <ContextMenuIcon path={ICON_SHARE} size={14} />
                 {t('settings.share')}
               </RowButton>
-              {isAdmin && (
-                <RowButton
-                  onClick={handleOpenRotate}
-                  disabled={rotating}
-                  className="ml-auto"
-                >
-                  <ContextMenuIcon path={ICON_REFRESH} size={14} />
-                  {t('settingsPage.household.newCode')}
-                </RowButton>
+              {isAdminLoading ? (
+                <Skeleton className="ml-auto h-8 w-24 shrink-0 rounded-field" />
+              ) : (
+                isAdmin && (
+                  <RowButton
+                    onClick={handleOpenRotate}
+                    disabled={rotating}
+                    className="ml-auto"
+                  >
+                    <ContextMenuIcon path={ICON_REFRESH} size={14} />
+                    {t('settingsPage.household.newCode')}
+                  </RowButton>
+                )
               )}
             </div>
-            {isAdmin && (
-              <p className="text-xs text-ink-tertiary">
-                {t('settings.regenerateHint')}
-              </p>
+            {isAdminLoading ? (
+              <SkeletonText className="text-xs" width="w-2/3" />
+            ) : (
+              isAdmin && (
+                <p className="text-xs text-ink-tertiary">
+                  {t('settings.regenerateHint')}
+                </p>
+              )
             )}
           </div>
         ) : (

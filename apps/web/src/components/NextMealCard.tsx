@@ -7,6 +7,7 @@ import { useNextMealPlanEntry } from '@carrot/shared/hooks/useNextMealPlanEntry'
 import { formatNextMealDate } from '@carrot/shared/utils/dateUtils'
 import NetworkImage from './NetworkImage'
 import NextMealCardSkeleton from './NextMealCardSkeleton'
+import SkeletonRegion from './Skeleton/SkeletonRegion'
 import NextMealCardLabel from './NextMealCardLabel'
 import { proxyUrl } from '../utils/imageUtils'
 import { useRouteNavigation } from '../routing/useRouteNavigation'
@@ -73,7 +74,11 @@ const NextMealCard = ({
   }, [openRecipe, recipeId])
 
   if (isLoading) {
-    return <NextMealCardSkeleton compact={compact} className={className} />
+    return (
+      <SkeletonRegion className={className}>
+        <NextMealCardSkeleton compact={compact} />
+      </SkeletonRegion>
+    )
   }
 
   if (error || !entry) return null

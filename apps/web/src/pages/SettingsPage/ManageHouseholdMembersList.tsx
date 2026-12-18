@@ -1,6 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { Button } from '@heroui/react'
 import type { MemberOut } from '@carrot/shared/types'
+import Skeleton from '../../components/Skeleton'
+import SkeletonRegion from '../../components/Skeleton/SkeletonRegion'
+import SkeletonText from '../../components/Skeleton/SkeletonText'
 
 interface ManageHouseholdMembersListProps {
   loading: boolean
@@ -12,6 +15,8 @@ interface ManageHouseholdMembersListProps {
   onPromote: (userId: string) => void
   onStepDown: () => void
 }
+
+const SKELETON_ROWS = 2
 
 const ManageHouseholdMembersList = ({
   loading,
@@ -26,7 +31,16 @@ const ManageHouseholdMembersList = ({
   const { t } = useTranslation()
 
   if (loading) {
-    return <p className="text-sm text-ink-tertiary">{t('common.loading')}</p>
+    return (
+      <SkeletonRegion className="flex flex-col gap-1">
+        {Array.from({ length: SKELETON_ROWS }, (_, index) => (
+          <div key={index} className="text-sm flex items-center gap-2">
+            <Skeleton className="w-6 h-6 rounded-full shrink-0" />
+            <SkeletonText width="w-32" />
+          </div>
+        ))}
+      </SkeletonRegion>
+    )
   }
 
   return (

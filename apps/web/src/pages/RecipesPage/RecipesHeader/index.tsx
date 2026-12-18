@@ -1,12 +1,15 @@
 import type { ReactNode } from 'react'
 import { Plus } from 'react-feather'
 import { useTranslation } from 'react-i18next'
+import SkeletonText from '../../../components/Skeleton/SkeletonText'
 import type { RecipesView } from '../viewStorage'
 import SortFilterButton from './SortFilterButton'
 import ViewToggle from './ViewToggle'
 
 interface RecipesHeaderProps {
   totalCount: number
+  /** The list is still loading: the count is not known yet. */
+  loading: boolean
   searchSlot: ReactNode
   badgeCount: number
   view: RecipesView
@@ -17,6 +20,7 @@ interface RecipesHeaderProps {
 
 const RecipesHeader = ({
   totalCount,
+  loading,
   searchSlot,
   badgeCount,
   view,
@@ -32,9 +36,13 @@ const RecipesHeader = ({
         <h1 className="text-title font-bold leading-tight">
           {t('nav.recipes')}
         </h1>
-        <span className="text-sm font-semibold text-ink-tertiary">
-          {totalCount}
-        </span>
+        {loading ? (
+          <SkeletonText className="text-sm font-semibold" width="w-6" />
+        ) : (
+          <span className="text-sm font-semibold text-ink-tertiary">
+            {totalCount}
+          </span>
+        )}
       </div>
       <div className="mx-2 flex max-w-120 min-w-0 flex-1">{searchSlot}</div>
       <div className="ml-auto flex shrink-0 items-center gap-3">

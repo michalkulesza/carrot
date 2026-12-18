@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { ChevronDown } from 'react-feather'
 import { useTranslation } from 'react-i18next'
 import HouseholdSwitcher from './HouseholdSwitcher'
+import SkeletonText from './Skeleton/SkeletonText'
 import { FOCUS_RING } from '../utils/focusRing'
 import { useHousehold } from '../context/useHousehold'
 import { householdNameColors } from '../utils/readableColor'
@@ -14,7 +15,7 @@ interface PageHeaderProps {
 
 const PageHeader = ({ title, action, searchSlot }: PageHeaderProps) => {
   const { t } = useTranslation()
-  const { activeHousehold } = useHousehold()
+  const { activeHousehold, isLoadingHouseholds } = useHousehold()
   const [switcherOpen, setSwitcherOpen] = useState(false)
 
   const bandColor = activeHousehold?.color ?? null
@@ -56,22 +57,26 @@ const PageHeader = ({ title, action, searchSlot }: PageHeaderProps) => {
           <h1 className="text-title font-bold leading-tight truncate">
             {title}
           </h1>
-          <button
-            type="button"
-            aria-haspopup="dialog"
-            aria-label={`${t('households.switchContext')}: ${householdName}`}
-            className={`${bandColor ? 'text-(--household-name-light) dark:text-(--household-name-dark)' : ''} flex max-w-full cursor-pointer items-center gap-0.5 rounded-sm text-label font-semibold uppercase tracking-wide leading-tight after:absolute after:inset-0 after:content-[''] ${FOCUS_RING}`}
-            style={nameStyle}
-            onClick={handleOpenSwitcher}
-          >
-            <span className="truncate">{householdName}</span>
-            <ChevronDown
-              aria-hidden="true"
-              size={12}
-              strokeWidth={2.5}
-              className="shrink-0 opacity-60"
-            />
-          </button>
+          {isLoadingHouseholds ? (
+            <SkeletonText className="text-label leading-tight" width="w-24" />
+          ) : (
+            <button
+              type="button"
+              aria-haspopup="dialog"
+              aria-label={`${t('households.switchContext')}: ${householdName}`}
+              className={`${bandColor ? 'text-(--household-name-light) dark:text-(--household-name-dark)' : ''} flex max-w-full cursor-pointer items-center gap-0.5 rounded-sm text-label font-semibold uppercase tracking-wide leading-tight after:absolute after:inset-0 after:content-[''] ${FOCUS_RING}`}
+              style={nameStyle}
+              onClick={handleOpenSwitcher}
+            >
+              <span className="truncate">{householdName}</span>
+              <ChevronDown
+                aria-hidden="true"
+                size={12}
+                strokeWidth={2.5}
+                className="shrink-0 opacity-60"
+              />
+            </button>
+          )}
         </div>
         <h1 className="hidden md:block text-title font-bold leading-tight truncate shrink-0">
           {title}

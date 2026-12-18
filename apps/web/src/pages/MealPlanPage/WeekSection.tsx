@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next'
 import type { MealPlanEntry } from '@carrot/shared/types'
 import DayRow from './DayRow'
 import type { DishActions } from './dishActions'
+import { WEEK_HEAD, WEEK_RANGE, WEEK_SECTION, WEEK_TITLE } from './planStyles'
 import { weekLabelKey } from './weekLabel'
 import { formatWeekRange, weekDays } from './weekUtils'
 
@@ -40,14 +41,13 @@ const WeekSection = ({
   const range = formatWeekRange(start, locale)
 
   return (
-    <section aria-label={labelKey ? t(labelKey) : range} className="px-2 pb-3">
-      <div className="flex items-baseline gap-2 px-3 pb-1 pt-3">
-        <h2 className="text-xs font-extrabold uppercase tracking-caps text-ink-tertiary">
-          {labelKey ? t(labelKey) : range}
-        </h2>
-        {labelKey && (
-          <span className="text-xs text-ink-secondary">{range}</span>
-        )}
+    <section
+      aria-label={labelKey ? t(labelKey) : range}
+      className={WEEK_SECTION}
+    >
+      <div className={WEEK_HEAD}>
+        <h2 className={WEEK_TITLE}>{labelKey ? t(labelKey) : range}</h2>
+        {labelKey && <span className={WEEK_RANGE}>{range}</span>}
       </div>
       <ul>
         {weekDays(start).map((date) => (

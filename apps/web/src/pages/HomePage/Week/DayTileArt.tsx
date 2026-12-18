@@ -3,12 +3,13 @@ import type { MealPlanEntry } from '@carrot/shared/types'
 import NetworkImage from '../../../components/NetworkImage'
 import { proxyUrl } from '../../../utils/imageUtils'
 import { entryTitle } from '../../MealPlanPage/dishEntry'
+import { TILE_ART } from './dayTileStyles'
 
 interface DayTileArtProps {
   entry: MealPlanEntry | null
 }
 
-const AREA = 'h-16 w-full rounded-xl'
+const AREA = TILE_ART
 
 /** The 64px image area: photo, striped first-letter tile for a quick meal, or the free-day box. */
 const DayTileArt = ({ entry }: DayTileArtProps) => {

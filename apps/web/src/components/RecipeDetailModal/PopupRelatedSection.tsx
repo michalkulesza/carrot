@@ -3,7 +3,11 @@ import { useTranslation } from 'react-i18next'
 import { toast } from '@heroui/react'
 import { useRecipes } from '@carrot/shared/hooks/useRecipes'
 import { useRelatedRecipes } from '@carrot/shared/hooks/useRelatedRecipes'
+import SkeletonRegion from '../Skeleton/SkeletonRegion'
+import SkeletonText from '../Skeleton/SkeletonText'
 import PopupRelated from './PopupRelated'
+
+const PLACEHOLDER_ROWS = ['w-3/4', 'w-1/2', 'w-2/3'] as const
 
 interface PopupRelatedSectionProps {
   recipeId: string
@@ -17,8 +21,12 @@ const PopupRelatedSection = ({
   desktop,
 }: PopupRelatedSectionProps) => {
   const { t } = useTranslation()
-  const { recipes } = useRecipes()
-  const { relatedRecipes, save } = useRelatedRecipes(recipeId)
+  const { recipes, isLoading: recipesLoading } = useRecipes()
+  const {
+    relatedRecipes,
+    isLoading: relatedLoading,
+    save,
+  } = useRelatedRecipes(recipeId)
   const [picking, setPicking] = useState(false)
   const [selected, setSelected] = useState<string[]>([])
   const pickerRef = useRef<HTMLDivElement>(null)
@@ -63,6 +71,7 @@ const PopupRelatedSection = ({
         onLink={openPicker}
         linkButtonRef={linkButtonRef}
         desktop={desktop}
+        loading={relatedLoading}
       />
       {picking && (
         // Escape handler catches key events bubbling up from the picker's controls.
@@ -80,6 +89,13 @@ const PopupRelatedSection = ({
           className="rounded-xl border border-line p-3"
         >
           <div className="max-h-44 space-y-2 overflow-y-auto overscroll-contain">
+            {recipesLoading && (
+              <SkeletonRegion className="space-y-2">
+                {PLACEHOLDER_ROWS.map((width) => (
+                  <SkeletonText key={width} className="text-sm" width={width} />
+                ))}
+              </SkeletonRegion>
+            )}
             {candidates.map((recipe) => (
               <label key={recipe.id} className="flex gap-2 text-sm">
                 <input

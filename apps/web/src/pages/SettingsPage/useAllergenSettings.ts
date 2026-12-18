@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useTranslation } from 'react-i18next'
 import type { UserPreferences } from '@carrot/shared/types'
 import { updateHouseholdAllergens, updatePreferences } from '../../api/client'
+import { usePreferences } from '@carrot/shared/hooks/usePreferences'
 import { useHousehold } from '../../context/useHousehold'
 
 /** Saving and scope of the allergen list: the active household's, or the personal one without a household. */
@@ -12,8 +13,13 @@ export const useAllergenSettings = (
 ) => {
   const { t } = useTranslation()
   const qc = useQueryClient()
-  const { activeHouseholdId, activeHousehold, refetchHouseholds } =
-    useHousehold()
+  const {
+    activeHouseholdId,
+    activeHousehold,
+    isLoadingHouseholds,
+    refetchHouseholds,
+  } = useHousehold()
+  const { isLoading: preferencesLoading } = usePreferences()
   const [checksQueued, setChecksQueued] = useState(false)
   const saveQueueRef = useRef<Promise<void>>(Promise.resolve())
 
@@ -68,5 +74,9 @@ export const useAllergenSettings = (
   const allergens =
     activeHousehold?.allergens ?? preferences?.personal_allergens ?? []
 
-  return { allergens, scopeLabel, checksQueued, saveAllergens }
+  // Unknown until the households are known and, without a household, until the personal list is loaded.
+  const isLoading =
+    isLoadingHouseholds || (!activeHousehold && preferencesLoading)
+
+  return { allergens, scopeLabel, isLoading, checksQueued, saveAllergens }
 }

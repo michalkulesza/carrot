@@ -7,6 +7,7 @@ import {
   INTOLERANCE_KEYS,
 } from '@carrot/shared/utils/allergenKeys'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
+import ControlSkeleton from './ControlSkeleton'
 import AllergenSection from './AllergenSection'
 import CountPill from './CountPill'
 
@@ -14,6 +15,8 @@ interface AllergiesSectionProps {
   remountKey: string
   allergens: string[]
   scopeLabel: string
+  /** The allergen list and its scope are still unknown. */
+  allergensLoading: boolean
   onSaveAllergens: (data: string[]) => Promise<void>
   allergenRecheckStatus: AllergenRecheckStatus | null
   autoSubstitute: boolean
@@ -23,12 +26,14 @@ const AllergiesSection = ({
   remountKey,
   allergens,
   scopeLabel,
+  allergensLoading,
   onSaveAllergens,
   allergenRecheckStatus,
   autoSubstitute,
 }: AllergiesSectionProps) => {
   const { t } = useTranslation()
-  const { mutate: updatePreferences } = usePreferences().update
+  const { update, isLoading: preferencesLoading } = usePreferences()
+  const { mutate: updatePreferences } = update
 
   const handleAutoSubstituteChange = useCallback(
     (value: boolean) => {
@@ -49,13 +54,18 @@ const AllergiesSection = ({
     <section className="flex flex-col gap-3">
       <h2 className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-ink-tertiary">
         {t('settings.allergiesIntolerances')}
-        <CountPill count={activeCount} />
+        {allergensLoading ? (
+          <ControlSkeleton kind="pill" className="h-5 w-6" />
+        ) : (
+          <CountPill count={activeCount} />
+        )}
       </h2>
       <div className="rounded-xl border border-line bg-surface-raised p-4 flex flex-col gap-4">
         <AllergenSection
           key={remountKey}
           allergens={allergens}
           scopeLabel={scopeLabel}
+          isLoading={allergensLoading}
           onSave={onSaveAllergens}
         />
         {allergenRecheckStatus && allergenRecheckStatus.total > 0 && (
@@ -82,16 +92,20 @@ const AllergiesSection = ({
               {t('settings.autoApplySubstitutesDesc')}
             </p>
           </div>
-          <Switch
-            size="sm"
-            aria-label={t('settings.autoApplySubstitutes')}
-            isSelected={autoSubstitute}
-            onChange={handleAutoSubstituteChange}
-          >
-            <Switch.Control>
-              <Switch.Thumb />
-            </Switch.Control>
-          </Switch>
+          {preferencesLoading ? (
+            <ControlSkeleton kind="switch" />
+          ) : (
+            <Switch
+              size="sm"
+              aria-label={t('settings.autoApplySubstitutes')}
+              isSelected={autoSubstitute}
+              onChange={handleAutoSubstituteChange}
+            >
+              <Switch.Control>
+                <Switch.Thumb />
+              </Switch.Control>
+            </Switch>
+          )}
         </div>
       </div>
     </section>

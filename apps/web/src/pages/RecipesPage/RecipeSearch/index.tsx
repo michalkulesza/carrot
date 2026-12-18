@@ -26,6 +26,8 @@ import {
 interface RecipeSearchProps {
   search: RecipeSearchState
   recipeCount: number
+  /** The recipe list is still loading: no results yet, but not "no match" either. */
+  loading: boolean
   searchQuery: string
   showAddedBy: boolean
   onSearchQueryChange: (value: string) => void
@@ -40,6 +42,7 @@ const MATCH_LIMIT = 20
 const RecipeSearch = ({
   search,
   recipeCount,
+  loading,
   searchQuery,
   showAddedBy,
   onSearchQueryChange,
@@ -76,7 +79,8 @@ const RecipeSearch = ({
   )
 
   const hasQuery = searchQuery.trim().length > 0
-  const panelVisible = open && hasQuery
+  // While the list loads there is nothing to match yet: stay closed instead of claiming "no match".
+  const panelVisible = open && hasQuery && !loading
   const { hasListbox } = getSearchPanelState(
     matches.length,
     aiMatches.length,

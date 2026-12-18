@@ -18,6 +18,8 @@ import {
   weekdayShortByIndex,
 } from '@carrot/shared/utils/dateUtils'
 import Modal from './AnimatedModal'
+import Skeleton from './Skeleton'
+import SkeletonRegion from './Skeleton/SkeletonRegion'
 import ModalTitle from './ModalTitle'
 import { FOCUS_RING } from '../utils/focusRing'
 import { defaultWeekStartDay } from '@carrot/shared/utils/defaultWeekStart'
@@ -109,6 +111,8 @@ interface CalendarDayCellProps {
   isToday: boolean
   isJustAssigned: boolean
   isAlreadyAssigned: boolean
+  /** The month's planned days are still loading: the day's state is unknown. */
+  isLoading: boolean
   disabled: boolean
   ariaLabel: string
   onSelect: (date: Date) => void
@@ -119,6 +123,7 @@ const CalendarDayCell = ({
   isToday,
   isJustAssigned,
   isAlreadyAssigned,
+  isLoading,
   disabled,
   ariaLabel,
   onSelect,
@@ -129,7 +134,7 @@ const CalendarDayCell = ({
     <button
       type="button"
       onClick={handlePress}
-      disabled={disabled}
+      disabled={disabled || isLoading}
       aria-label={ariaLabel}
       aria-current={isToday ? 'date' : undefined}
       className={`aspect-square flex cursor-pointer items-center justify-center rounded-full disabled:cursor-default disabled:opacity-60 ${FOCUS_RING}`}
@@ -141,11 +146,14 @@ const CalendarDayCell = ({
           isToday
         )}
       >
-        {isJustAssigned ? (
-          <Check aria-hidden="true" size={16} />
-        ) : (
-          date.getDate()
-        )}
+        {isLoading && <Skeleton className="absolute inset-0 rounded-full" />}
+        <span className="relative">
+          {isJustAssigned ? (
+            <Check aria-hidden="true" size={16} />
+          ) : (
+            date.getDate()
+          )}
+        </span>
         {/* Glyphs beside the border colours, so the states are not colour-only. */}
         {isAlreadyAssigned && (
           <Check
@@ -200,7 +208,7 @@ const AssignToMealPlanModal = ({
   )
 
   const monthKey = toYYYYMM(visibleMonth)
-  const { entries } = useMealPlan(monthKey)
+  const { entries, isLoading: entriesLoading } = useMealPlan(monthKey)
   const { addEntries } = useMealPlanMutations()
   const idsKey = (recipeIds ?? (recipeId ? [recipeId] : [])).join(',')
   const plannedRecipeIds = useMemo(
@@ -320,6 +328,7 @@ const AssignToMealPlanModal = ({
                 </span>
               ))}
             </div>
+            {entriesLoading && <SkeletonRegion>{null}</SkeletonRegion>}
             <div className="flex flex-col gap-1">
               {rows.map((row, rowIndex) => (
                 <div key={rowIndex} className="grid grid-cols-7">
@@ -347,6 +356,7 @@ const AssignToMealPlanModal = ({
                         isToday={isToday}
                         isJustAssigned={isJustAssigned}
                         isAlreadyAssigned={isAlreadyAssigned}
+                        isLoading={entriesLoading}
                         disabled={addEntries.isPending}
                         ariaLabel={ariaLabel}
                         onSelect={handleSelectDate}

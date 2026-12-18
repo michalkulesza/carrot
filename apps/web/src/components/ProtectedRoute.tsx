@@ -2,6 +2,8 @@ import { Navigate, useLocation } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAuth } from '../context/useAuth'
+import { getContentLocation } from '../routing/contentLocation'
+import AppShellSkeleton from './AppShell/AppShellSkeleton'
 
 interface ProtectedRouteProps {
   children: React.ReactNode
@@ -27,18 +29,17 @@ const ProtectedRoute = ({ children }: ProtectedRouteProps) => {
 
   if (loading) {
     return (
-      <div
-        role="status"
-        aria-label={t('common.loading')}
-        className="flex min-h-dvh flex-col items-center justify-center gap-4"
-      >
-        <div className="w-8 h-8 border-2 border-action border-t-transparent rounded-full animate-spin motion-reduce:animate-none" />
+      <>
+        <AppShellSkeleton pathname={getContentLocation(location).pathname} />
         {slow && (
-          <p className="text-sm text-ink-secondary">
+          <p
+            role="status"
+            className="fixed bottom-[calc(var(--bottom-nav-height)+env(safe-area-inset-bottom)+1rem)] left-1/2 z-toast -translate-x-1/2 rounded-xl border border-line bg-surface-raised px-4 py-2 text-sm text-ink-secondary shadow-lg md:bottom-6"
+          >
             {t('common.stillConnecting')}
           </p>
         )}
-      </div>
+      </>
     )
   }
 

@@ -3,6 +3,7 @@ import type { RecipeOut } from '@carrot/shared/types'
 import AddWeekButton from './AddWeekButton'
 import HeaderIconButton from '../../components/HeaderIconButton'
 import HeaderMenuButton from './HeaderMenuButton'
+import { ICON_PRINT } from './planStyles'
 import WeekStepper from './WeekStepper'
 import { formatWeekRange } from './weekUtils'
 
@@ -18,9 +19,6 @@ interface MealPlanHeaderProps {
   onPrint: () => void
   onExport: () => void
 }
-
-const ICON_PRINT =
-  'M6 9V2h12v7M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2M6 14h12v8H6z'
 
 const MealPlanHeader = ({
   start,

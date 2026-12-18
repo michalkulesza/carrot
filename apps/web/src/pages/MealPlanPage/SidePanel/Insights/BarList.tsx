@@ -1,3 +1,5 @@
+import { BAR_LIST, BAR_ROW, BAR_TRACK } from './insightsStyles'
+
 export interface BarItem {
   key: string
   label: string
@@ -13,14 +15,14 @@ const BarList = ({ items, fillClass }: BarListProps) => {
   const max = Math.max(1, ...items.map((item) => item.count))
 
   return (
-    <ul className="mt-2.5 flex flex-col gap-2">
+    <ul className={BAR_LIST}>
       {items.map((item) => (
         <li key={item.key}>
-          <div className="grid grid-cols-[92px_1fr_26px] items-center gap-2">
+          <div className={BAR_ROW}>
             <span className="truncate text-meta text-ink-body">
               {item.label}
             </span>
-            <span className="h-2.5 overflow-hidden rounded-[5px] bg-row-active">
+            <span className={`overflow-hidden bg-row-active ${BAR_TRACK}`}>
               <span
                 className={`block h-full rounded-[5px] ${fillClass}`}
                 style={{ width: `${(item.count / max) * 100}%` }}

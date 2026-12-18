@@ -1,9 +1,13 @@
 import { useTranslation } from 'react-i18next'
 import { Button } from '@heroui/react'
 import type { HouseholdOut } from '@carrot/shared/types'
+import Skeleton from '../../components/Skeleton'
+import SkeletonText from '../../components/Skeleton/SkeletonText'
 
 interface HouseholdsSectionProps {
   households: HouseholdOut[]
+  /** The households are still loading: show a row placeholder instead of "no households". */
+  isLoading: boolean
   activeHouseholdId: string | null
   onCreateNew: () => void
   onManage: (household: HouseholdOut) => void
@@ -11,6 +15,7 @@ interface HouseholdsSectionProps {
 
 const HouseholdsSection = ({
   households,
+  isLoading,
   activeHouseholdId,
   onCreateNew,
   onManage,
@@ -28,7 +33,16 @@ const HouseholdsSection = ({
         </Button>
       </div>
 
-      {households.length === 0 ? (
+      {isLoading ? (
+        <div className="rounded-xl border border-line bg-surface-raised p-3 flex items-center gap-3">
+          <Skeleton className="w-4 h-4 rounded-full shrink-0" />
+          <div className="flex-1 min-w-0">
+            <SkeletonText className="text-sm font-medium" width="w-32" />
+            <SkeletonText className="text-xs" width="w-16" />
+          </div>
+          <Skeleton className="h-8 w-20 shrink-0 rounded-lg" />
+        </div>
+      ) : households.length === 0 ? (
         <div className="rounded-xl border border-line bg-surface-raised p-4 text-sm text-ink-tertiary">
           {t('settings.noHouseholds')}
         </div>

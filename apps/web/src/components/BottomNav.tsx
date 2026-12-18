@@ -78,8 +78,8 @@ const AddRecipeButton = ({ onAddRecipe, label }: AddRecipeButtonProps) => (
 
 const BottomNav = ({ onAddRecipe }: BottomNavProps) => {
   const { t } = useTranslation()
-  const { households, invitations } = useHousehold()
-  const gated = households.length === 0
+  const { households, isLoadingHouseholds, invitations } = useHousehold()
+  const gated = !isLoadingHouseholds && households.length === 0
   const invitationCount = invitations.length
   const settingsAriaLabel =
     invitationCount > 0

@@ -12,6 +12,8 @@ import {
 import { deleteAccount, requestAccountCode } from '../../../api/client'
 import Modal from '../../../components/AnimatedModal'
 import ModalTitle from '../../../components/ModalTitle'
+import SkeletonRegion from '../../../components/Skeleton/SkeletonRegion'
+import SkeletonText from '../../../components/Skeleton/SkeletonText'
 import OtpInput from '../../../components/Auth/OtpInput'
 import { useAuth } from '../../../context/useAuth'
 import {
@@ -156,6 +158,11 @@ const DeleteAccountModal = ({ isOpen, onClose }: DeleteAccountModalProps) => {
               <p className="text-sm text-ink-secondary">
                 {t('settingsPage.account.deleteAccountBody')}
               </p>
+              {impact.isLoading && (
+                <SkeletonRegion>
+                  <SkeletonText className="text-sm" width="w-2/3" />
+                </SkeletonRegion>
+              )}
               <HouseholdNames
                 label={t('settingsPage.account.deleteHouseholdsDeleted')}
                 names={impact.deleted.map((household) => household.name)}

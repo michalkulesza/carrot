@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
+import { usePreferences } from '@carrot/shared/hooks/usePreferences'
+import { useRecipes } from '@carrot/shared/hooks/useRecipes'
 import { useTodayIso } from '@carrot/shared/hooks/useTodayIso'
 import type {
   MealPlanEntry,
@@ -14,7 +16,9 @@ import {
 } from '../../components/Auth/FeatureOrbit/useMediaQuery'
 import { useAnnounce } from '../../hooks/useAnnounce'
 import { useRouteNavigation } from '../../routing/useRouteNavigation'
+import SkeletonRegion from '../../components/Skeleton/SkeletonRegion'
 import MealPlanHeader from './MealPlanHeader'
+import MealPlanPageSkeleton from './MealPlanPageSkeleton'
 import PickerSheet from './PickerSheet'
 import { FOCUS_RING } from '../../utils/focusRing'
 import WeekList from './WeekList'
@@ -85,6 +89,11 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
   const navigate = useNavigate()
   const { openRecipe } = useRouteNavigation()
   const { activeHousehold } = useHousehold()
+  // Same cached query AppShell reads: the page only gets the list, so its first load is read here.
+  const { isLoading: recipesLoading } = useRecipes()
+  // Until the first weekday is known the week is a guess: show the placeholder instead of flipping.
+  // A failed load is not "loading", so it continues with the locale default.
+  const { isLoading: preferencesLoading } = usePreferences()
   const isLarge = useMediaQuery(DESKTOP_QUERY)
 
   const weekStartDay =
@@ -98,20 +107,23 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
   )
 
   useEffect(() => {
-    if (canonical) navigate(canonical, { replace: true })
-  }, [canonical, navigate])
+    if (canonical && !preferencesLoading) navigate(canonical, { replace: true })
+  }, [canonical, preferencesLoading, navigate])
 
   // Changing week swaps the list in place, so say which week is showing (not on first load).
   const announce = useAnnounce()
-  const shownWeek = useRef(start)
+  const shownWeek = useRef<string | null>(null)
   useEffect(() => {
-    if (shownWeek.current === start) return
+    if (preferencesLoading || shownWeek.current === start) return
 
+    const isFirstWeek = shownWeek.current === null
     shownWeek.current = start
+    if (isFirstWeek) return
+
     announce(
       t('a11y.planning.weekShown', { range: formatWeekRange(start, locale) })
     )
-  }, [start, locale, announce, t])
+  }, [start, locale, preferencesLoading, announce, t])
 
   const { entries, isLoading, loadFailed, retry } = useWeekEntries(start)
   const { addDish, moveDish, removeDish, removeWithUndo } = useMealPlanActions()
@@ -161,17 +173,18 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
   const swapId = readSwapId(location.search)
   const [handledSwapId, setHandledSwapId] = useState<string | null>(null)
   if (!swapId && handledSwapId) setHandledSwapId(null)
-  if (swapId && !canonical && !isLoading && handledSwapId !== swapId) {
+  const swapReady = !canonical && !isLoading && !preferencesLoading
+  if (swapId && swapReady && handledSwapId !== swapId) {
     setHandledSwapId(swapId)
     const entry = entries.find((candidate) => candidate.id === swapId)
     if (entry)
       setMode({ kind: 'picker', date: entry.date, replaceEntryId: entry.id })
   }
   useEffect(() => {
-    if (!swapId || canonical || isLoading) return
+    if (!swapId || !swapReady) return
 
     navigate(weekPath(start, currentWeek), { replace: true })
-  }, [swapId, canonical, isLoading, entries, start, currentWeek, navigate])
+  }, [swapId, swapReady, entries, start, currentWeek, navigate])
 
   const dishActions = useDishActions({
     openRecipe,
@@ -295,6 +308,7 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
     <MealPlanSidePanel
       mode={mode}
       recipes={recipes}
+      recipesLoading={recipesLoading}
       householdName={activeHousehold?.name ?? t('households.personal')}
       addedRecipeIds={addedRecipeIds}
       onAddRecipe={handleAddRecipe}
@@ -303,6 +317,13 @@ const MealPlanPage = ({ recipes, preferences }: MealPlanPageProps) => {
       onSelectDay={handleSelectDay}
     />
   )
+
+  if (preferencesLoading)
+    return (
+      <SkeletonRegion className="flex min-h-full flex-col">
+        <MealPlanPageSkeleton />
+      </SkeletonRegion>
+    )
 
   return (
     <div className="flex min-h-full flex-col gap-4 px-4 pb-24 pt-4 md:px-6 lg:h-[calc(100dvh-1rem)] lg:min-h-0 lg:pb-0">

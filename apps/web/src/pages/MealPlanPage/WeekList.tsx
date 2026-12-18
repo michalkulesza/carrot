@@ -1,6 +1,7 @@
-import { Spinner } from '@heroui/react'
 import type { MealPlanEntry } from '@carrot/shared/types'
+import SkeletonRegion from '../../components/Skeleton/SkeletonRegion'
 import type { DishActions } from './dishActions'
+import WeekListSkeleton from './WeekListSkeleton'
 import WeekSection from './WeekSection'
 import {
   DAYS_PER_WEEK,
@@ -33,9 +34,14 @@ const WeekList = ({
 }: WeekListProps) => (
   <div className="min-w-0 flex-1 overflow-y-auto rounded-t-card bg-surface-raised lg:min-h-0">
     {loading ? (
-      <div className="flex justify-center py-16">
-        <Spinner size="lg" />
-      </div>
+      <SkeletonRegion>
+        <WeekListSkeleton
+          start={start}
+          firstOffset={weeksBetween(currentWeek, start)}
+          locale={section.locale}
+          today={section.today}
+        />
+      </SkeletonRegion>
     ) : (
       Array.from({ length: VISIBLE_WEEKS }, (_, i) => {
         const weekStart = addDays(start, i * DAYS_PER_WEEK)

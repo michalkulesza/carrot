@@ -5,6 +5,7 @@ import type { UnitSystem, UserPreferences } from '@carrot/shared/types'
 import MenuSelect from '../../components/ContextMenu/MenuSelect'
 import { resolveSupportedLocale } from '@carrot/shared/supportedLocales'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
+import ControlSkeleton from './ControlSkeleton'
 import { LANGUAGE_CODES, WEEK_DAY_OPTIONS } from './helpers'
 
 interface PreferencesSectionProps {
@@ -19,7 +20,8 @@ const PreferencesSection = ({
   onWakeLockDefaultChange,
 }: PreferencesSectionProps) => {
   const { t, i18n } = useTranslation()
-  const { mutate: updatePreferences } = usePreferences().update
+  const { update, isLoading } = usePreferences()
+  const { mutate: updatePreferences } = update
 
   const handleWeekStartChange = useCallback(
     (key: string) => {
@@ -92,35 +94,47 @@ const PreferencesSection = ({
           <span className="text-sm font-medium">
             {t('settings.weekStartsOn')}
           </span>
-          <MenuSelect
-            label={t('settings.weekStartsOn')}
-            value={weekStartDayKey}
-            options={weekOptions}
-            onChange={handleWeekStartChange}
-            placement="below-start"
-          />
+          {isLoading ? (
+            <ControlSkeleton kind="selectFull" />
+          ) : (
+            <MenuSelect
+              label={t('settings.weekStartsOn')}
+              value={weekStartDayKey}
+              options={weekOptions}
+              onChange={handleWeekStartChange}
+              placement="below-start"
+            />
+          )}
         </div>
         <div className="flex flex-col gap-1.5">
           <span className="text-sm font-medium">
             {t('settings.unitSystem')}
           </span>
-          <MenuSelect
-            label={t('settings.unitSystem')}
-            value={unitSystemKey}
-            options={unitOptions}
-            onChange={handleUnitSystemChange}
-            placement="below-start"
-          />
+          {isLoading ? (
+            <ControlSkeleton kind="selectFull" />
+          ) : (
+            <MenuSelect
+              label={t('settings.unitSystem')}
+              value={unitSystemKey}
+              options={unitOptions}
+              onChange={handleUnitSystemChange}
+              placement="below-start"
+            />
+          )}
         </div>
         <div className="flex flex-col gap-1.5">
           <span className="text-sm font-medium">{t('settings.language')}</span>
-          <MenuSelect
-            label={t('settings.language')}
-            value={languageKey}
-            options={languageOptions}
-            onChange={handleLanguageChange}
-            placement="below-start"
-          />
+          {isLoading ? (
+            <ControlSkeleton kind="selectFull" />
+          ) : (
+            <MenuSelect
+              label={t('settings.language')}
+              value={languageKey}
+              options={languageOptions}
+              onChange={handleLanguageChange}
+              placement="below-start"
+            />
+          )}
         </div>
         {'wakeLock' in navigator && (
           <div className="flex items-center justify-between gap-2 pt-3 border-t border-line">

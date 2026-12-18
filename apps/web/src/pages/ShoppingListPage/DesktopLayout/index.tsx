@@ -5,6 +5,8 @@ import { useQueryClient } from '@tanstack/react-query'
 import { useAuth } from '../../../context/useAuth'
 import AddBar from '../AddBar'
 import BuyAgainCard from '../BuyAgainCard'
+import BuyAgainCardSkeleton from '../BuyAgainCardSkeleton'
+import SkeletonRegion from '../../../components/Skeleton/SkeletonRegion'
 import DesktopEmptyState from '../DesktopEmptyState'
 import DesktopError from '../DesktopError'
 import DesktopHeader from '../DesktopHeader'
@@ -45,7 +47,12 @@ const DesktopLayout = () => {
   ) => addItems.mutate([{ id: createUuid(), text, category }])
 
   const renderMain = () => {
-    if (isLoading) return <DesktopSkeleton />
+    if (isLoading)
+      return (
+        <SkeletonRegion className="flex flex-col gap-4">
+          <DesktopSkeleton />
+        </SkeletonRegion>
+      )
     if (hasLoadError) return <DesktopError onRetry={handleRetry} />
 
     return (
@@ -125,8 +132,14 @@ const DesktopLayout = () => {
             hasError={Boolean(meals.error)}
             onToggleShopped={meals.toggleShopped}
           />
-          {buyAgain.hasAny && (
+          {buyAgain.hasAny ? (
             <BuyAgainCard suggestions={buyAgain.visible} onAdd={buyAgain.add} />
+          ) : (
+            buyAgain.isLoading && (
+              <SkeletonRegion>
+                <BuyAgainCardSkeleton />
+              </SkeletonRegion>
+            )
           )}
         </aside>
       </div>

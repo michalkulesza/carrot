@@ -8,12 +8,9 @@ import {
 import { useTranslation } from 'react-i18next'
 import { useNavigate } from 'react-router-dom'
 import SparkleIcon from '../RecipesPage/RecipeSearch/SparkleIcon'
+import { isApplePlatform, SHORTCUT_BADGE } from './searchShortcut'
 
 const SHORTCUT_KEY = 'k'
-
-/** Cmd on Apple devices, Ctrl everywhere else. */
-const isApplePlatform = () =>
-  /Mac|iPhone|iPad|iPod/i.test(navigator.platform || navigator.userAgent)
 
 const isShortcut = (event: KeyboardEvent, apple: boolean) =>
   event.key.toLowerCase() === SHORTCUT_KEY &&
@@ -83,10 +80,7 @@ const SearchLauncher = () => {
         enterKeyHint="search"
         className="min-w-0 flex-1 bg-transparent text-input md:text-body text-ink outline-none placeholder:text-ink-tertiary"
       />
-      <kbd
-        aria-hidden="true"
-        className="hidden shrink-0 rounded-md bg-control px-2 py-0.5 font-sans text-xs font-bold text-ink-secondary sm:pointer-fine:inline-block"
-      >
+      <kbd aria-hidden="true" className={SHORTCUT_BADGE}>
         {apple ? '⌘K' : 'Ctrl K'}
       </kbd>
     </form>

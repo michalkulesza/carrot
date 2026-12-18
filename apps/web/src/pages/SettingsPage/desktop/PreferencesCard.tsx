@@ -19,6 +19,7 @@ import {
   ICON_SUN,
   ICON_UNITS,
 } from './icons'
+import ControlSkeleton from '../ControlSkeleton'
 import PreferenceSelect from './PreferenceSelect'
 import RowSwitch from './RowSwitch'
 import SettingsCard from './SettingsCard'
@@ -32,7 +33,8 @@ interface PreferencesCardProps {
 
 const PreferencesCard = ({ preferences }: PreferencesCardProps) => {
   const { t, i18n } = useTranslation()
-  const { mutate: updatePreferences } = usePreferences().update
+  const { update, isLoading } = usePreferences()
+  const { mutate: updatePreferences } = update
   const { theme, setTheme } = useTheme()
   const { timers } = useTimers()
   const [timersOpen, setTimersOpen] = useState(false)
@@ -105,28 +107,36 @@ const PreferencesCard = ({ preferences }: PreferencesCardProps) => {
           iconPath={ICON_UNITS}
           title={t('settings.units')}
           trailing={
-            <SegmentedControl
-              ariaLabel={t('settings.units')}
-              options={unitOptions}
-              value={preferences?.unit_system ?? 'metric'}
-              onChange={handleUnits}
-            />
+            isLoading ? (
+              <ControlSkeleton kind="segmented" />
+            ) : (
+              <SegmentedControl
+                ariaLabel={t('settings.units')}
+                options={unitOptions}
+                value={preferences?.unit_system ?? 'metric'}
+                onChange={handleUnits}
+              />
+            )
           }
         />
         <SettingsRow
           iconPath={ICON_GLOBE}
           title={t('settings.language')}
           trailing={
-            <PreferenceSelect
-              label={t('settings.language')}
-              value={
-                resolveSupportedLocale(preferences?.language) ??
-                resolveSupportedLocale(i18n.language) ??
-                'en'
-              }
-              options={languageOptions}
-              onChange={handleLanguage}
-            />
+            isLoading ? (
+              <ControlSkeleton kind="select" />
+            ) : (
+              <PreferenceSelect
+                label={t('settings.language')}
+                value={
+                  resolveSupportedLocale(preferences?.language) ??
+                  resolveSupportedLocale(i18n.language) ??
+                  'en'
+                }
+                options={languageOptions}
+                onChange={handleLanguage}
+              />
+            )
           }
         />
         <SettingsRow
@@ -134,12 +144,16 @@ const PreferencesCard = ({ preferences }: PreferencesCardProps) => {
           title={t('settings.weekStartsOn')}
           sub={t('settingsPage.preferences.weekStartsSub')}
           trailing={
-            <PreferenceSelect
-              label={t('settings.weekStartsOn')}
-              value={String(preferences?.week_start_day ?? 1)}
-              options={weekOptions}
-              onChange={handleWeekStart}
-            />
+            isLoading ? (
+              <ControlSkeleton kind="select" />
+            ) : (
+              <PreferenceSelect
+                label={t('settings.weekStartsOn')}
+                value={String(preferences?.week_start_day ?? 1)}
+                options={weekOptions}
+                onChange={handleWeekStart}
+              />
+            )
           }
         />
         <SettingsRow
@@ -159,11 +173,15 @@ const PreferencesCard = ({ preferences }: PreferencesCardProps) => {
           title={t('settings.householdNotifications')}
           sub={t('settings.householdNotificationsDesc')}
           trailing={
-            <RowSwitch
-              label={t('settings.householdNotifications')}
-              isSelected={preferences?.notify_household_activity ?? true}
-              onChange={handleNotifications}
-            />
+            isLoading ? (
+              <ControlSkeleton kind="switch" />
+            ) : (
+              <RowSwitch
+                label={t('settings.householdNotifications')}
+                isSelected={preferences?.notify_household_activity ?? true}
+                onChange={handleNotifications}
+              />
+            )
           }
         />
         <SettingsRow

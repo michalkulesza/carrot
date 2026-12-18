@@ -32,14 +32,16 @@ const AppShell = () => {
     [navigate, qc]
   )
 
-  const { households } = useHouseholds()
+  const { households, isLoading: householdsLoading } = useHouseholds()
   const hasHousehold = households.length > 0
   const {
     recipes,
-    isLoading: recipesLoading,
+    isLoading: recipesQueryLoading,
     error: recipesQueryError,
     refetch: refetchRecipes,
   } = useRecipes(hasHousehold)
+  // useRecipes is disabled until a household is known, so its own isLoading is false meanwhile.
+  const recipesLoading = recipesQueryLoading || householdsLoading
   // Cached recipes stay on screen when a refetch fails; only an empty failed load is an error.
   const recipesError = recipesQueryError !== null && recipes.length === 0
   const handleRetryRecipes = useCallback(() => {

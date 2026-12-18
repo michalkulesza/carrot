@@ -1,4 +1,5 @@
 import { useNextMealPlanDay } from '@carrot/shared/hooks/useNextMealPlanDay'
+import SkeletonRegion from '../../../components/Skeleton/SkeletonRegion'
 import SectionError from '../SectionError'
 import { pickTonight } from '../helpers'
 import TonightCard from './TonightCard'
@@ -13,7 +14,12 @@ interface TonightSectionProps {
 const TonightSection = ({ weekStartDay }: TonightSectionProps) => {
   const { entries, todayIso, isPending, error, refetch } = useNextMealPlanDay()
 
-  if (isPending) return <TonightSkeleton />
+  if (isPending)
+    return (
+      <SkeletonRegion>
+        <TonightSkeleton />
+      </SkeletonRegion>
+    )
   if (error) return <SectionError onRetry={() => void refetch()} />
 
   const pick = pickTonight(entries)

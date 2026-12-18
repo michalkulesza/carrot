@@ -28,7 +28,8 @@ import BottomNav from '../../BottomNav'
 import PageTransition from '../../PageTransition'
 import Sidebar from '../../Sidebar'
 import RegionErrorBoundary from '../../RegionErrorBoundary'
-import RouteFallback from '../../RouteFallback'
+import PageSkeleton from '../../PageSkeleton'
+import RecipeDetailModalSkeleton from '../../RecipeDetailModal/RecipeDetailModalSkeleton'
 import ResumeTimersModal from '../../ResumeTimersModal'
 import ExpiredTimersModal from '../../ExpiredTimersModal'
 import HouseholdGate from '../../HouseholdGate'
@@ -296,75 +297,89 @@ const RoutedAppShell = ({
             location={contentLocation}
             onDisplayedPathnameChange={handleDisplayedPathnameChange}
           >
-            {(displayLocation) => (
-              <Suspense fallback={<RouteFallback className="min-h-[60vh]" />}>
-                <RegionErrorBoundary
-                  region="page"
-                  showBackLink
-                  fallbackClassName="min-h-[60vh]"
-                  resetKeys={[displayLocation.pathname]}
+            {(displayLocation) => {
+              const gateFallback = (
+                <PageSkeleton pathname={displayLocation.pathname} />
+              )
+
+              return (
+                <Suspense
+                  fallback={
+                    <PageSkeleton pathname={displayLocation.pathname} />
+                  }
                 >
-                  {displayLocation.pathname.startsWith('/r/') ? (
-                    recipesPage
-                  ) : (
-                    <SentryRoutes location={displayLocation}>
-                      <Route
-                        path="/"
-                        element={
-                          <HouseholdGate>
-                            <HomePage
-                              recipes={recipes}
-                              recipesLoading={recipesLoading}
-                              recipesError={recipesError}
-                              onRetryRecipes={onRetryRecipes}
-                              imports={sidebarImports}
-                            />
-                          </HouseholdGate>
-                        }
-                      />
-                      <Route
-                        path={RECIPES_PATH}
-                        element={<HouseholdGate>{recipesPage}</HouseholdGate>}
-                      />
-                      <Route
-                        path="/plan"
-                        element={
-                          <HouseholdGate>
-                            <MealPlanPage
-                              recipes={recipes}
+                  <RegionErrorBoundary
+                    region="page"
+                    showBackLink
+                    fallbackClassName="min-h-[60vh]"
+                    resetKeys={[displayLocation.pathname]}
+                  >
+                    {displayLocation.pathname.startsWith('/r/') ? (
+                      recipesPage
+                    ) : (
+                      <SentryRoutes location={displayLocation}>
+                        <Route
+                          path="/"
+                          element={
+                            <HouseholdGate fallback={gateFallback}>
+                              <HomePage
+                                recipes={recipes}
+                                recipesLoading={recipesLoading}
+                                recipesError={recipesError}
+                                onRetryRecipes={onRetryRecipes}
+                                imports={sidebarImports}
+                              />
+                            </HouseholdGate>
+                          }
+                        />
+                        <Route
+                          path={RECIPES_PATH}
+                          element={
+                            <HouseholdGate fallback={gateFallback}>
+                              {recipesPage}
+                            </HouseholdGate>
+                          }
+                        />
+                        <Route
+                          path="/plan"
+                          element={
+                            <HouseholdGate fallback={gateFallback}>
+                              <MealPlanPage
+                                recipes={recipes}
+                                preferences={preferences}
+                              />
+                            </HouseholdGate>
+                          }
+                        />
+                        <Route
+                          path="/shopping"
+                          element={
+                            <HouseholdGate fallback={gateFallback}>
+                              <ShoppingListPage />
+                            </HouseholdGate>
+                          }
+                        />
+                        <Route
+                          path="/settings/*"
+                          element={
+                            <SettingsPage
+                              stats={stats}
+                              allergenRecheckStatus={
+                                allergenRecheckStatus ?? null
+                              }
+                              onStatsRefresh={onStatsRefresh}
                               preferences={preferences}
+                              onPreferencesChange={onPreferencesChange}
                             />
-                          </HouseholdGate>
-                        }
-                      />
-                      <Route
-                        path="/shopping"
-                        element={
-                          <HouseholdGate>
-                            <ShoppingListPage />
-                          </HouseholdGate>
-                        }
-                      />
-                      <Route
-                        path="/settings/*"
-                        element={
-                          <SettingsPage
-                            stats={stats}
-                            allergenRecheckStatus={
-                              allergenRecheckStatus ?? null
-                            }
-                            onStatsRefresh={onStatsRefresh}
-                            preferences={preferences}
-                            onPreferencesChange={onPreferencesChange}
-                          />
-                        }
-                      />
-                      <Route path="*" element={<NotFoundPage />} />
-                    </SentryRoutes>
-                  )}
-                </RegionErrorBoundary>
-              </Suspense>
-            )}
+                          }
+                        />
+                        <Route path="*" element={<NotFoundPage />} />
+                      </SentryRoutes>
+                    )}
+                  </RegionErrorBoundary>
+                </Suspense>
+              )
+            }}
           </PageTransition>
         </main>
       </div>
@@ -389,7 +404,10 @@ const RoutedAppShell = ({
           </Suspense>
         )}
         {isRecipeRoute && (
-          <Suspense key="recipe-overlay" fallback={null}>
+          <Suspense
+            key="recipe-overlay"
+            fallback={<RecipeDetailModalSkeleton onClose={closeOverlay} />}
+          >
             <RegionErrorBoundary
               region="overlay"
               showBackLink

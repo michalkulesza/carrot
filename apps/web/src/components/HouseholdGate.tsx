@@ -154,7 +154,13 @@ const GateInvitationRow = ({
   )
 }
 
-const HouseholdGate = ({ children }: { children: ReactNode }) => {
+interface HouseholdGateProps {
+  children: ReactNode
+  /** Shown while the households load. */
+  fallback: ReactNode
+}
+
+const HouseholdGate = ({ children, fallback }: HouseholdGateProps) => {
   const { t } = useTranslation()
   const {
     households,
@@ -247,7 +253,7 @@ const HouseholdGate = ({ children }: { children: ReactNode }) => {
   const handleCreateOpen = useCallback(() => setCreateOpen(true), [])
   const handleCreateClose = useCallback(() => setCreateOpen(false), [])
 
-  if (isLoadingHouseholds) return null
+  if (isLoadingHouseholds) return <>{fallback}</>
   if (households.length > 0) return <>{children}</>
   // A failed fetch must not look like "no household": offering create/join could duplicate one.
   if (isHouseholdsError)

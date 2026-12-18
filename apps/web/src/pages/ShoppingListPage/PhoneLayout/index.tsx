@@ -9,9 +9,11 @@ import { AISLE_STYLES } from '../aisles'
 import AddItemRow from '../AddItemRow'
 import AisleCard from '../AisleCard'
 import BuyAgainCard from '../BuyAgainCard'
+import BuyAgainCardSkeleton from '../BuyAgainCardSkeleton'
+import SkeletonRegion from '../../../components/Skeleton/SkeletonRegion'
 import DesktopError from '../DesktopError'
 import EmptyState from '../EmptyState'
-import LoadingState from '../LoadingState'
+import PhoneSkeleton from '../PhoneSkeleton'
 import PresenceBar from '../PresenceBar'
 import ShoppingItemPreview from '../ShoppingItemPreview'
 import { useShoppingBoard } from '../useShoppingBoard'
@@ -73,7 +75,9 @@ const PhoneLayout = () => {
       <PageHeader title={t('shoppingList.title')} />
       <div className="mx-auto max-w-wide pb-37.5 text-ink md:pb-7">
         {isLoading ? (
-          <LoadingState />
+          <SkeletonRegion>
+            <PhoneSkeleton />
+          </SkeletonRegion>
         ) : hasLoadError ? (
           <div className="px-3.5 pt-3.5">
             <DesktopError
@@ -138,11 +142,17 @@ const PhoneLayout = () => {
                 }}
               />
 
-              {buyAgain.hasAny && (
+              {buyAgain.hasAny ? (
                 <BuyAgainCard
                   suggestions={buyAgain.visible}
                   onAdd={buyAgain.add}
                 />
+              ) : (
+                buyAgain.isLoading && (
+                  <SkeletonRegion>
+                    <BuyAgainCardSkeleton />
+                  </SkeletonRegion>
+                )
               )}
 
               {!showCompleted && doneAisles.length > 0 && (

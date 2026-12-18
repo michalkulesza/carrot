@@ -97,8 +97,7 @@ const RecipeRouteOverlay = ({
     return (
       <RouteMessage title="recipes.recipeUnavailable" onClose={closeOverlay} />
     )
-  if (isLoading) return <RouteMessage title="common.loading" />
-  if (isError || !recipe)
+  if (isError || (!recipe && !isLoading))
     return (
       <RouteMessage
         title="recipes.recipeUnavailable"
@@ -110,7 +109,7 @@ const RecipeRouteOverlay = ({
   return (
     <RecipeDetailModal
       isExiting={!isPresent}
-      recipe={recipe}
+      recipe={recipe ?? null}
       onClose={() => closeOverlay()}
       onUpdated={onUpdated}
       onDeleted={(id) => {

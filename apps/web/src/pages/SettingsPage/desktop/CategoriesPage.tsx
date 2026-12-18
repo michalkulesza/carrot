@@ -8,6 +8,10 @@ import {
 } from '@carrot/shared/types'
 import { AISLE_STYLES } from '../../ShoppingListPage/aisles'
 import ContextMenuIcon from '../../../components/ContextMenu/ContextMenuIcon'
+import Skeleton from '../../../components/Skeleton'
+import SkeletonText from '../../../components/Skeleton/SkeletonText'
+import ControlSkeleton from '../ControlSkeleton'
+import LoadingAnnouncement from '../LoadingAnnouncement'
 import { ICON_CHEVRON_DOWN, ICON_CHEVRON_UP } from './icons'
 import RowSwitch from './RowSwitch'
 import SettingsCard from './SettingsCard'
@@ -54,7 +58,7 @@ const MoveButton = ({
 
 const CategoriesPage = () => {
   const { t } = useTranslation()
-  const { preferences, update } = usePreferences()
+  const { preferences, update, isLoading } = usePreferences()
   const { mutate: updatePreferences } = update
   const focusAfterMoveRef = useRef<string | null>(null)
   const categories = useMemo(
@@ -105,12 +109,33 @@ const CategoriesPage = () => {
 
   return (
     <SubPageLayout title={t('settings.shoppingCategories')}>
+      {isLoading && <LoadingAnnouncement />}
       <p className="text-meta text-ink-secondary">
         {t('settingsPage.categories.intro')}
       </p>
       <SettingsCard as="ul">
         {displayed.map((category) => {
           const locked = category === 'other'
+          // Which aisles are on and in what order is unknown until the preferences load.
+          if (isLoading && !locked)
+            return (
+              <li
+                key={category}
+                aria-hidden="true"
+                className="flex items-center gap-3 px-4.5 py-3.5"
+              >
+                <Skeleton className="size-3 shrink-0 rounded-full" />
+                <span className="min-w-0 flex-1">
+                  <SkeletonText
+                    className="text-sm font-semibold"
+                    width="w-28"
+                  />
+                </span>
+                <Skeleton className="h-8 w-19 shrink-0 rounded-field" />
+                <ControlSkeleton kind="switch" />
+              </li>
+            )
+
           const enabled = categories.includes(category)
           const position = enabledOrder.indexOf(category)
           const title = t(`shoppingList.categories.${category}`)

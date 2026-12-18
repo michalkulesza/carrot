@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import ContextMenuIcon from '../../components/ContextMenu/ContextMenuIcon'
 import { FOCUS_RING } from '../../utils/focusRing'
+import { STEP_BOX } from './planStyles'
 import { weekLabelKey } from './weekLabel'
 import { formatWeekRange } from './weekUtils'
 
@@ -13,7 +14,7 @@ interface WeekStepperProps {
   onToday: () => void
 }
 
-const STEP_BUTTON = `flex h-9 w-8.5 cursor-pointer items-center justify-center rounded-badge text-ink-secondary transition-colors hover:bg-control-hover hover:text-ink motion-reduce:transition-none ${FOCUS_RING}`
+const STEP_BUTTON = `${STEP_BOX} cursor-pointer text-ink-secondary transition-colors hover:bg-control-hover hover:text-ink motion-reduce:transition-none ${FOCUS_RING}`
 
 /** ‹ 7 – 13 Dec › on a control track; the centre pill jumps back to this week. */
 const WeekStepper = ({

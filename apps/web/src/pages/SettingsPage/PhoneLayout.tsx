@@ -9,6 +9,7 @@ import type {
   UserPreferences,
 } from '@carrot/shared/types'
 import PageHeader from '../../components/PageHeader'
+import { usePreferences } from '@carrot/shared/hooks/usePreferences'
 import { useAuth } from '../../context/useAuth'
 import { useHousehold } from '../../context/useHousehold'
 import { useCookingMode } from '../../context/useCookingMode'
@@ -16,6 +17,7 @@ import ProfileSection from './ProfileSection'
 import StatsSection from './StatsSection'
 import HouseholdsSection from './HouseholdsSection'
 import InvitationsSection from './InvitationsSection'
+import LoadingAnnouncement from './LoadingAnnouncement'
 import MyRecipesSection from './MyRecipesSection'
 import AllergiesSection from './AllergiesSection'
 import AccountSection from './AccountSection'
@@ -27,6 +29,7 @@ import CreateHouseholdModal from './CreateHouseholdModal'
 import ManageHouseholdModal from './ManageHouseholdModal'
 import LogoutConfirmModal from './LogoutConfirmModal'
 import { useAllergenSettings } from './useAllergenSettings'
+import { useStatsLoading } from './useStatsLoading'
 import { useDataTransfer } from './useDataTransfer'
 import { useSettingsHashScroll } from './useSettingsHashScroll'
 
@@ -50,7 +53,14 @@ const PhoneLayout = ({
   onPreferencesChange,
 }: SettingsPageProps) => {
   const { user, logout } = useAuth()
-  const { households, activeHouseholdId, refetchHouseholds } = useHousehold()
+  const {
+    households,
+    isLoadingHouseholds,
+    activeHouseholdId,
+    refetchHouseholds,
+  } = useHousehold()
+  const { isLoading: preferencesLoading } = usePreferences()
+  const isStatsLoading = useStatsLoading()
   const { t } = useTranslation()
   const { enabled: wakeLockDefault, setEnabled: setWakeLockDefault } =
     useCookingMode()
@@ -61,8 +71,13 @@ const PhoneLayout = ({
   const [managingHousehold, setManagingHousehold] =
     useState<HouseholdOut | null>(null)
   const data = useDataTransfer(onStatsRefresh)
-  const { allergens, scopeLabel, checksQueued, saveAllergens } =
-    useAllergenSettings(preferences, onPreferencesChange)
+  const {
+    allergens,
+    scopeLabel,
+    isLoading: allergensLoading,
+    checksQueued,
+    saveAllergens,
+  } = useAllergenSettings(preferences, onPreferencesChange)
 
   const displayName = user?.nickname || user?.email || ''
 
@@ -99,6 +114,9 @@ const PhoneLayout = ({
     <>
       <PageHeader title={t('settings.title')} />
       <div className="px-4 md:px-6 py-6 flex flex-col gap-6">
+        {(preferencesLoading || isStatsLoading || isLoadingHouseholds) && (
+          <LoadingAnnouncement />
+        )}
         <section className={SECTION_ANCHOR_CLASS} id="profile" tabIndex={-1}>
           <ProfileSection
             displayName={displayName}
@@ -108,7 +126,7 @@ const PhoneLayout = ({
         </section>
 
         <section className={SECTION_ANCHOR_CLASS} id="stats" tabIndex={-1}>
-          <StatsSection stats={stats} />
+          <StatsSection stats={stats} isLoading={isStatsLoading} />
         </section>
 
         <InvitationsSection />
@@ -116,6 +134,7 @@ const PhoneLayout = ({
         <section className={SECTION_ANCHOR_CLASS} id="households" tabIndex={-1}>
           <HouseholdsSection
             households={households}
+            isLoading={isLoadingHouseholds}
             activeHouseholdId={activeHouseholdId}
             onCreateNew={handleCreateOpen}
             onManage={setManagingHousehold}
@@ -134,6 +153,7 @@ const PhoneLayout = ({
             remountKey={activeHouseholdId ?? 'personal'}
             allergens={allergens}
             scopeLabel={scopeLabel}
+            allergensLoading={allergensLoading}
             onSaveAllergens={saveAllergens}
             allergenRecheckStatus={checksQueued ? allergenRecheckStatus : null}
             autoSubstitute={preferences?.auto_substitute ?? false}

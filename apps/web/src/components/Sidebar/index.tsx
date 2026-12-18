@@ -1,18 +1,12 @@
 import { memo, useCallback, useRef, useState } from 'react'
-import type { ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  Book,
-  Calendar,
-  Home,
-  Plus,
-  Settings,
-  ShoppingCart,
-} from 'react-feather'
+import { Plus, Settings } from 'react-feather'
 import { useShoppingListCount } from '@carrot/shared/hooks/useShoppingListCount'
 import type { RecipeOut } from '@carrot/shared/types'
 import NextMealCard from '../NextMealCard'
+import { NAV_ITEMS, type NavItem } from '../navItems'
 import NextMealCardSkeleton from '../NextMealCardSkeleton'
+import SkeletonRegion from '../Skeleton/SkeletonRegion'
 import { useHousehold } from '../../context/useHousehold'
 import { useSidebarFold } from '../../context/useSidebarFold'
 import ActivityCards from './ActivityCards'
@@ -25,14 +19,6 @@ import SidebarLink from './SidebarLink'
 import SidebarLogo from './SidebarLogo'
 import SidebarUserRow from './SidebarUserRow'
 
-interface NavItem {
-  key: string
-  to?: string
-  end?: boolean
-  labelKey: string
-  Icon: ComponentType<{ size?: number; className?: string }>
-}
-
 interface SidebarProps {
   hideNextMeal?: boolean
   hideImports?: boolean
@@ -41,24 +27,6 @@ interface SidebarProps {
   recipesLoading: boolean
   imports: ImportActions
 }
-
-const NAV_ITEMS: NavItem[] = [
-  { key: 'home', to: '/', end: true, labelKey: 'nav.home', Icon: Home },
-  { key: 'recipes', to: '/recipes', labelKey: 'nav.recipes', Icon: Book },
-  { key: 'plan', to: '/plan', labelKey: 'nav.mealPlan', Icon: Calendar },
-  {
-    key: 'shopping',
-    to: '/shopping',
-    labelKey: 'nav.shopping',
-    Icon: ShoppingCart,
-  },
-  {
-    key: 'settings',
-    to: '/settings',
-    labelKey: 'nav.settings',
-    Icon: Settings,
-  },
-]
 
 const GATED_NAV_ITEMS: NavItem[] = [
   {
@@ -119,7 +87,11 @@ const Sidebar = ({
     >
       <SidebarLogo folded={folded} />
 
-      {isLoadingHouseholds && <HouseholdButtonSkeleton />}
+      {isLoadingHouseholds && (
+        <SkeletonRegion>
+          <HouseholdButtonSkeleton folded={folded} />
+        </SkeletonRegion>
+      )}
       {!isLoadingHouseholds && !isGated && (
         <HouseholdCard
           folded={folded}
@@ -170,7 +142,9 @@ const Sidebar = ({
           />
         )}
         {isLoadingHouseholds && !hideNextMeal && (
-          <NextMealCardSkeleton compact={folded} />
+          <SkeletonRegion>
+            <NextMealCardSkeleton compact={folded} />
+          </SkeletonRegion>
         )}
         {!isLoadingHouseholds && !isGated && !hideNextMeal && (
           <NextMealCard compact={folded} />

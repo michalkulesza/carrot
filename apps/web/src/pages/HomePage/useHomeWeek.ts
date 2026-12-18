@@ -17,6 +17,8 @@ export interface HomeWeek {
   dates: string[]
   entriesByDate: ReadonlyMap<string, MealPlanEntry[]>
   isLoading: boolean
+  /** The first weekday is not known yet, so `dates` is only a guess. */
+  datesPending: boolean
   hasError: boolean
   retry: () => void
 }
@@ -47,6 +49,7 @@ export const useHomeWeek = (): HomeWeek => {
     dates,
     entriesByDate,
     isLoading: isLoading || preferencesLoading,
+    datesPending: preferencesLoading,
     hasError: Boolean(error),
     retry,
   }

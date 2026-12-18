@@ -1,30 +1,34 @@
-import { useTranslation } from 'react-i18next'
+import Skeleton from '../../../components/Skeleton'
+import SkeletonText from '../../../components/Skeleton/SkeletonText'
 
-const BLOCK = 'animate-pulse bg-control motion-reduce:animate-none'
+const BUTTON = 'h-11.5 rounded-control'
 
-const TonightSkeleton = () => {
-  const { t } = useTranslation()
-
-  return (
-    <div
-      role="status"
-      aria-label={t('common.loading')}
-      className="flex gap-5 rounded-3xl border border-line bg-surface-raised p-4.5"
-    >
-      <div
-        className={`size-22 shrink-0 rounded-popup lg:size-30 lg:rounded-hero ${BLOCK}`}
+/** The tonight card while the next planned day loads; the caller wraps it in a `SkeletonRegion`. */
+const TonightSkeleton = () => (
+  <div className="flex gap-4 rounded-3xl bg-home-tonight p-4.5 shadow-home-tonight lg:gap-5">
+    <Skeleton
+      tone="homeTonight"
+      className="size-22 shrink-0 rounded-popup lg:size-30 lg:rounded-hero"
+    />
+    <div className="flex min-w-0 flex-1 flex-col gap-1">
+      <SkeletonText
+        tone="homeTonight"
+        className="text-xs font-extrabold uppercase tracking-widest"
+        width="w-40"
       />
-      <div className="flex flex-1 flex-col gap-3">
-        <div className={`h-3 w-32 rounded-full ${BLOCK}`} />
-        <div className={`h-7 w-2/3 rounded-lg ${BLOCK}`} />
-        <div className={`h-4 w-40 rounded-full ${BLOCK}`} />
-        <div className="mt-auto flex gap-2.5">
-          <div className={`h-11.5 w-36 rounded-control ${BLOCK}`} />
-          <div className={`h-11.5 w-32 rounded-control ${BLOCK}`} />
-        </div>
+      <SkeletonText
+        tone="homeTonight"
+        className="text-title leading-tight lg:text-display"
+        width="w-2/3"
+      />
+      <SkeletonText tone="homeTonight" className="text-sm" width="w-48" />
+      <div className="mt-auto flex flex-wrap items-center gap-2.5 pt-1">
+        <Skeleton tone="homeTonight" className={`${BUTTON} w-37`} />
+        <Skeleton tone="homeTonight" className={`${BUTTON} w-35`} />
+        <Skeleton tone="homeTonight" className={`${BUTTON} size-11.5`} />
       </div>
     </div>
-  )
-}
+  </div>
+)
 
 export default TonightSkeleton

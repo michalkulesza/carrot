@@ -1,6 +1,6 @@
 import { QueryClientProvider } from '@tanstack/react-query'
 import { lazy, Suspense } from 'react'
-import { BrowserRouter, Route } from 'react-router-dom'
+import { BrowserRouter, Route, useLocation } from 'react-router-dom'
 import SentryRoutes from './routing/SentryRoutes'
 import { ToastProvider } from '@heroui/react'
 import { ApiClientProvider } from '@carrot/shared/api/context'
@@ -18,7 +18,9 @@ import GetAppScreen from './components/GetAppScreen'
 import { TimerProvider } from './context/TimerContext'
 import DocumentTitle from './components/DocumentTitle'
 import LiveAnnouncer from './components/LiveAnnouncer'
-import RouteFallback from './components/RouteFallback'
+import AuthFrameSkeleton from './components/Auth/AuthFrameSkeleton'
+import PageSkeleton from './components/PageSkeleton'
+import PublicRecipeSkeleton from './components/RecipeDetailModal/PublicRecipeSkeleton'
 import { createQueryClient } from './lib/queryClient'
 
 const AuthLayout = lazy(() => import('./components/Auth/AuthLayout'))
@@ -33,6 +35,19 @@ const queryClient = createQueryClient()
 // These are kept fresh by the server-sent event stream, so refocusing the tab must not refetch.
 for (const queryKey of [['recipes'], ['mealPlan'], ['shopping-list']]) {
   queryClient.setQueryDefaults(queryKey, { refetchOnWindowFocus: false })
+}
+
+const AUTH_PATHS = ['/login', '/register', '/verify', '/complete-profile']
+
+/** Shown while a top-level route chunk loads: the auth card frame, or the page being opened. */
+const RouteLoadingFallback = () => {
+  const { pathname } = useLocation()
+
+  return AUTH_PATHS.includes(pathname) ? (
+    <AuthFrameSkeleton pathname={pathname} />
+  ) : (
+    <PageSkeleton pathname={pathname} />
+  )
 }
 
 const PublicRecipeRoute = () => {
@@ -55,7 +70,7 @@ const PublicRecipeLayout = () => (
           tabIndex={-1}
           className="min-w-0 flex-1 pb-[env(safe-area-inset-bottom)] outline-none md:my-2 md:mr-2 md:rounded-xl md:bg-background md:shadow-sm"
         >
-          <Suspense fallback={<RouteFallback className="min-h-[50vh]" />}>
+          <Suspense fallback={<PublicRecipeSkeleton />}>
             <PublicRecipePage />
           </Suspense>
         </main>
@@ -78,7 +93,7 @@ const App = () => (
           <GetAppScreen />
           <CookingModeProvider>
             <AuthProvider>
-              <Suspense fallback={<RouteFallback />}>
+              <Suspense fallback={<RouteLoadingFallback />}>
                 <SentryRoutes>
                   {/* One shared layout so the orbit animation survives moving between auth pages. */}
                   <Route element={<AuthLayout />}>

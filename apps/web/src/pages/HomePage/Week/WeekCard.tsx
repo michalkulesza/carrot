@@ -1,11 +1,13 @@
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
+import SkeletonRegion from '../../../components/Skeleton/SkeletonRegion'
 import SectionError from '../SectionError'
 import SectionHeader from '../SectionHeader'
 import SeeAllLink from '../SeeAllLink'
-import { SKELETON } from '../styles'
 import type { HomeWeek } from '../useHomeWeek'
 import DayTile from './DayTile'
+import { WEEK_SCROLLER } from './dayTileStyles'
+import WeekTilesSkeleton from './WeekTilesSkeleton'
 
 interface WeekCardProps {
   week: HomeWeek
@@ -21,19 +23,17 @@ const WeekCard = ({ week, locale }: WeekCardProps) => {
     if (week.hasError) return <SectionError onRetry={week.retry} />
     if (week.isLoading)
       return (
-        <div
-          role="status"
-          aria-label={t('common.loading')}
-          className="flex flex-1 gap-2"
-        >
-          {dates.map((date) => (
-            <div key={date} className={`h-33 min-w-21 flex-1 ${SKELETON}`} />
-          ))}
-        </div>
+        <SkeletonRegion className={WEEK_SCROLLER}>
+          <WeekTilesSkeleton
+            dates={week.datesPending ? null : dates}
+            todayIso={todayIso}
+            locale={locale}
+          />
+        </SkeletonRegion>
       )
 
     return (
-      <div className="-m-1 flex flex-1 gap-2 overflow-x-auto p-1">
+      <div className={WEEK_SCROLLER}>
         {dates.map((date) => (
           <DayTile
             key={date}

@@ -9,6 +9,9 @@ import { Check } from 'react-feather'
 import { useTranslation } from 'react-i18next'
 import { useHousehold } from '../context/useHousehold'
 import Modal from './AnimatedModal'
+import Skeleton from './Skeleton'
+import SkeletonRegion from './Skeleton/SkeletonRegion'
+import SkeletonText from './Skeleton/SkeletonText'
 import ModalTitle from './ModalTitle'
 import { FOCUS_RING } from '../utils/focusRing'
 
@@ -64,13 +67,28 @@ const HouseholdOptionRow = ({
   )
 }
 
+const SKELETON_ROWS = [0, 1]
+
+/** Same padding and text size as HouseholdOptionRow, so the list keeps its height. */
+const HouseholdOptionRowSkeleton = () => (
+  <span className="flex w-full items-center gap-3 px-3 py-2.5">
+    <Skeleton className="h-4 w-4 shrink-0 rounded-full" />
+    <SkeletonText className="text-sm" width="w-32" />
+  </span>
+)
+
 interface HouseholdSwitcherProps {
   isOpen: boolean
   onClose: () => void
 }
 
 const HouseholdSwitcher = ({ isOpen, onClose }: HouseholdSwitcherProps) => {
-  const { households, activeHouseholdId, switchHousehold } = useHousehold()
+  const {
+    households,
+    isLoadingHouseholds,
+    activeHouseholdId,
+    switchHousehold,
+  } = useHousehold()
   const { t } = useTranslation()
 
   const handleSwitch = useCallback(
@@ -104,16 +122,24 @@ const HouseholdSwitcher = ({ isOpen, onClose }: HouseholdSwitcherProps) => {
             <ModalTitle>{t('households.switchContext')}</ModalTitle>
           </ModalHeader>
           <ModalBody className="px-2 pb-4">
-            <ul className="flex flex-col gap-1">
-              {options.map((opt) => (
-                <HouseholdOptionRow
-                  key={opt.id}
-                  option={opt}
-                  active={opt.id === activeHouseholdId}
-                  onSelect={handleSwitch}
-                />
-              ))}
-            </ul>
+            {isLoadingHouseholds ? (
+              <SkeletonRegion className="flex flex-col gap-1">
+                {SKELETON_ROWS.map((row) => (
+                  <HouseholdOptionRowSkeleton key={row} />
+                ))}
+              </SkeletonRegion>
+            ) : (
+              <ul className="flex flex-col gap-1">
+                {options.map((opt) => (
+                  <HouseholdOptionRow
+                    key={opt.id}
+                    option={opt}
+                    active={opt.id === activeHouseholdId}
+                    onSelect={handleSwitch}
+                  />
+                ))}
+              </ul>
+            )}
           </ModalBody>
         </ModalDialog>
       </ModalContainer>

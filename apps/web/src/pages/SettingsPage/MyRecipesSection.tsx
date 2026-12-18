@@ -3,8 +3,11 @@ import { useTranslation } from 'react-i18next'
 import { useQueryClient } from '@tanstack/react-query'
 import type { HouseholdOut, RecipeOut } from '@carrot/shared/types'
 import { useMyRecipes } from '@carrot/shared/hooks/useRecipes'
+import RegionErrorFallback from '../../components/RegionErrorFallback'
+import SkeletonRegion from '../../components/Skeleton/SkeletonRegion'
 import { FOCUS_RING } from '../../utils/focusRing'
 import MyRecipeRow from './MyRecipeRow'
+import MyRecipeRowSkeleton from './MyRecipeRowSkeleton'
 import { useRouteNavigation } from '../../routing/useRouteNavigation'
 
 interface MyRecipesSectionProps {
@@ -15,6 +18,9 @@ interface MyRecipesSectionProps {
 }
 
 const DEFAULT_VISIBLE_COUNT = 2
+/** Placeholder rows: as many as the section shows, a longer list on the My recipes page. */
+const SKELETON_ROWS_SECTION = 2
+const SKELETON_ROWS_PAGE = 5
 
 const MyRecipesSection = ({
   households,
@@ -23,7 +29,7 @@ const MyRecipesSection = ({
 }: MyRecipesSectionProps) => {
   const { t } = useTranslation()
   const qc = useQueryClient()
-  const { data: myRecipes = [] } = useMyRecipes()
+  const { data: myRecipes = [], isLoading, isError, refetch } = useMyRecipes()
   const { openRecipe } = useRouteNavigation()
   const [expanded, setExpanded] = useState(false)
   const listId = useId()
@@ -48,6 +54,7 @@ const MyRecipesSection = ({
     [qc, invalidateMyRecipes]
   )
 
+  const handleRetry = useCallback(() => void refetch(), [refetch])
   const handleToggleExpanded = useCallback(() => setExpanded((v) => !v), [])
   const hasMoreThanDefault =
     !showAll && myRecipes.length > DEFAULT_VISIBLE_COUNT
@@ -66,7 +73,18 @@ const MyRecipesSection = ({
         </h2>
       )}
 
-      {myRecipes.length === 0 ? (
+      {isLoading ? (
+        <SkeletonRegion className="flex flex-col gap-2">
+          {Array.from(
+            { length: showAll ? SKELETON_ROWS_PAGE : SKELETON_ROWS_SECTION },
+            (_, index) => (
+              <MyRecipeRowSkeleton key={index} />
+            )
+          )}
+        </SkeletonRegion>
+      ) : isError && myRecipes.length === 0 ? (
+        <RegionErrorFallback onRetry={handleRetry} />
+      ) : myRecipes.length === 0 ? (
         <p className="text-sm text-ink-tertiary">
           {t('settings.myRecipesEmpty')}
         </p>

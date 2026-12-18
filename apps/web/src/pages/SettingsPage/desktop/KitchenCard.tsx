@@ -6,6 +6,8 @@ import {
   INTOLERANCE_KEYS,
 } from '@carrot/shared/utils/allergenKeys'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
+import SkeletonText from '../../../components/Skeleton/SkeletonText'
+import ControlSkeleton from '../ControlSkeleton'
 import { ICON_LIST, ICON_SHIELD, ICON_SPARK } from './icons'
 import RowSwitch from './RowSwitch'
 import SettingsCard from './SettingsCard'
@@ -16,15 +18,19 @@ interface KitchenCardProps {
   preferences: UserPreferences | null
   allergens: string[]
   scopeLabel: string
+  /** The allergen list and its scope are still unknown. */
+  allergensLoading: boolean
 }
 
 const KitchenCard = ({
   preferences,
   allergens,
   scopeLabel,
+  allergensLoading,
 }: KitchenCardProps) => {
   const { t } = useTranslation()
-  const { mutate: updatePreferences } = usePreferences().update
+  const { update, isLoading: preferencesLoading } = usePreferences()
+  const { mutate: updatePreferences } = update
   const avoided = [...ALLERGEN_KEYS, ...INTOLERANCE_KEYS].filter((key) =>
     allergens.includes(key)
   ).length
@@ -43,10 +49,12 @@ const KitchenCard = ({
         <SettingsRow
           iconPath={ICON_SHIELD}
           title={t('settings.allergiesIntolerances')}
-          sub={scopeLabel}
+          sub={allergensLoading ? <SkeletonText width="w-32" /> : scopeLabel}
           to="/settings/allergies"
           trailing={
-            avoided > 0 ? (
+            allergensLoading ? (
+              <ControlSkeleton kind="pill" />
+            ) : avoided > 0 ? (
               <span className="shrink-0 rounded-full bg-allergen px-2.5 py-0.5 text-xs font-bold text-allergen-ink">
                 {t('settings.avoidedCount', { count: avoided })}
               </span>
@@ -59,9 +67,13 @@ const KitchenCard = ({
           sub={t('settingsPage.kitchen.categoriesSub')}
           to="/settings/categories"
           trailing={
-            <span className="shrink-0 text-meta font-semibold text-ink-tertiary">
-              {t('settingsPage.kitchen.aislesCount', { count: aisles })}
-            </span>
+            preferencesLoading ? (
+              <SkeletonText className="text-meta" width="w-14" />
+            ) : (
+              <span className="shrink-0 text-meta font-semibold text-ink-tertiary">
+                {t('settingsPage.kitchen.aislesCount', { count: aisles })}
+              </span>
+            )
           }
         />
         <SettingsRow
@@ -69,11 +81,15 @@ const KitchenCard = ({
           title={t('settings.autoApplySubstitutes')}
           sub={t('settings.autoApplySubstitutesDesc')}
           trailing={
-            <RowSwitch
-              label={t('settings.autoApplySubstitutes')}
-              isSelected={preferences?.auto_substitute ?? false}
-              onChange={handleAutoSubstitute}
-            />
+            preferencesLoading ? (
+              <ControlSkeleton kind="switch" />
+            ) : (
+              <RowSwitch
+                label={t('settings.autoApplySubstitutes')}
+                isSelected={preferences?.auto_substitute ?? false}
+                onChange={handleAutoSubstitute}
+              />
+            )
           }
         />
       </SettingsCard>

@@ -1,23 +1,20 @@
-import { useTranslation } from 'react-i18next'
+import AddBarSkeleton from '../AddBarSkeleton'
+import ProgressCardSkeleton from '../ProgressCardSkeleton'
+import WebAisleCardSkeleton from '../WebAisleCardSkeleton'
 
-const BLOCK = 'animate-pulse rounded-card bg-control motion-reduce:animate-none'
+const AISLE_ROW_COUNTS = [4, 3, 2, 3]
 
-/** Placeholder for the add bar, progress card and two aisle columns while the list loads. */
-const DesktopSkeleton = () => {
-  const { t } = useTranslation()
-
-  return (
-    <div className="flex flex-col gap-4" aria-busy="true">
-      <span className="sr-only">{t('common.loading')}</span>
-      <div className={`h-12.5 ${BLOCK}`} />
-      <div className={`h-19.5 ${BLOCK}`} />
-      <div className="columns-2 gap-4">
-        <div className={`mb-4 h-60 ${BLOCK}`} />
-        <div className={`mb-4 h-40 ${BLOCK}`} />
-        <div className={`mb-4 h-50 ${BLOCK}`} />
-      </div>
+/** Decorative twin of the desktop main column: add bar, progress card and the two columns of aisle cards. */
+const DesktopSkeleton = () => (
+  <>
+    <AddBarSkeleton />
+    <ProgressCardSkeleton />
+    <div className="columns-2 gap-4">
+      {AISLE_ROW_COUNTS.map((rows, index) => (
+        <WebAisleCardSkeleton key={index} rows={rows} seed={index} />
+      ))}
     </div>
-  )
-}
+  </>
+)
 
 export default DesktopSkeleton

@@ -1,24 +1,67 @@
-const InsightsSkeleton = () => (
-  <div
-    className="flex animate-pulse flex-col gap-4 motion-reduce:animate-none"
-    aria-hidden="true"
-    data-testid="insights-skeleton"
-  >
-    <div className="flex gap-2">
-      {[0, 1, 2].map((i) => (
-        <div key={i} className="h-15.5 flex-1 rounded-xl bg-surface-card" />
-      ))}
-    </div>
-    <div className="h-6 rounded-[3px] bg-control" />
-    {[0, 1].map((section) => (
-      <div key={section} className="flex flex-col gap-2">
-        <div className="h-3 w-24 rounded bg-control" />
-        {[0, 1, 2, 3].map((row) => (
-          <div key={row} className="h-2.5 rounded-[5px] bg-row-active" />
+import { useTranslation } from 'react-i18next'
+import Skeleton from '../../../../components/Skeleton'
+import SkeletonText from '../../../../components/Skeleton/SkeletonText'
+import DayStripLegend from './DayStripLegend'
+import {
+  BAR_LIST,
+  BAR_ROW,
+  BAR_TRACK,
+  SECTION_LABEL_CLASS,
+  STRIP_CELL_HEIGHT,
+} from './insightsStyles'
+import StatTile from './StatTile'
+
+const BAR_ROWS = 4
+const STAT_LABELS = [
+  'mealPlan.panel.stat.daysPlanned',
+  'mealPlan.panel.stat.differentDishes',
+  'mealPlan.panel.stat.takeaways',
+] as const
+const SECTION_LABELS = [
+  'mealPlan.panel.mainProtein',
+  'mealPlan.panel.baseLabel',
+] as const
+
+/** The stats, day strip and bar lists while the insights load; the caller wraps it in a `SkeletonRegion`. */
+const InsightsSkeleton = () => {
+  const { t } = useTranslation()
+
+  return (
+    <>
+      <div className="flex gap-2">
+        {STAT_LABELS.map((label) => (
+          <StatTile
+            key={label}
+            value={
+              <SkeletonText
+                className="text-title font-bold leading-tight"
+                width="w-10"
+              />
+            }
+            label={t(label)}
+          />
         ))}
       </div>
-    ))}
-  </div>
-)
+      <div>
+        <Skeleton className={`${STRIP_CELL_HEIGHT} rounded-[3px]`} />
+        <DayStripLegend />
+      </div>
+      {SECTION_LABELS.map((label) => (
+        <div key={label}>
+          <p className={SECTION_LABEL_CLASS}>{t(label)}</p>
+          <div className={BAR_LIST}>
+            {Array.from({ length: BAR_ROWS }, (_, row) => (
+              <div key={row} className={BAR_ROW}>
+                <SkeletonText className="text-meta" width="w-16" />
+                <Skeleton className={BAR_TRACK} />
+                <SkeletonText className="text-xs font-bold" width="w-4" />
+              </div>
+            ))}
+          </div>
+        </div>
+      ))}
+    </>
+  )
+}
 
 export default InsightsSkeleton

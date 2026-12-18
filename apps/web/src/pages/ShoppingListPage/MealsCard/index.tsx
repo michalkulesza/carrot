@@ -1,6 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import type { MealPlanEntry } from '@carrot/shared/types'
 import MealRow from '../MealRow'
+import MealsCardSkeleton from '../MealsCardSkeleton'
+import SkeletonRegion from '../../../components/Skeleton/SkeletonRegion'
 
 interface MealsCardProps {
   entries: MealPlanEntry[]
@@ -19,6 +21,13 @@ const MealsCard = ({
 }: MealsCardProps) => {
   const { t, i18n } = useTranslation()
 
+  if (isLoading)
+    return (
+      <SkeletonRegion>
+        <MealsCardSkeleton />
+      </SkeletonRegion>
+    )
+
   return (
     <section className="flex flex-col gap-3 rounded-card border border-line bg-surface-raised p-4 shadow-grid-card">
       <div>
@@ -29,20 +38,10 @@ const MealsCard = ({
           {t('shoppingList.mealsHint')}
         </p>
       </div>
-      {isLoading && (
-        <div className="flex flex-col gap-2" aria-busy="true">
-          {[0, 1, 2].map((index) => (
-            <div
-              key={index}
-              className="h-10 animate-pulse rounded-xl bg-control motion-reduce:animate-none"
-            />
-          ))}
-        </div>
-      )}
-      {!isLoading && hasError && (
+      {hasError && (
         <p className="text-meta text-danger">{t('shoppingList.loadFailed')}</p>
       )}
-      {!isLoading && !hasError && entries.length === 0 && (
+      {!hasError && entries.length === 0 && (
         <p className="text-meta text-ink-tertiary">
           {t('shoppingList.mealsEmpty')}
         </p>

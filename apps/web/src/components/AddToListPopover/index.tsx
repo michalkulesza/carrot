@@ -12,6 +12,7 @@ import type { ContextMenuAnchor } from '../ContextMenu/types'
 import IngredientRow from './IngredientRow'
 import PopoverFooter from './PopoverFooter'
 import PopoverHeader from './PopoverHeader'
+import PopoverListSkeleton from './PopoverListSkeleton'
 import SelectionBar from './SelectionBar'
 import { buildRows, getServingScale, isRowChecked, toInputs } from './helpers'
 import { type PopoverPlacement } from './placement'
@@ -52,13 +53,15 @@ const AddToListPopover = ({
 }: AddToListPopoverProps) => {
   const { t } = useTranslation()
   const { activeHouseholdId, activeHousehold } = useHousehold()
-  const { preferences } = usePreferences()
-  const { items: listItems } = useShoppingList()
+  const { preferences, isLoading: preferencesLoading } = usePreferences()
+  const { items: listItems, isLoading: listLoading } = useShoppingList()
   const {
     data: recipe,
     isLoading,
     error,
   } = useRecipe(recipeId, activeHouseholdId ?? 'personal', initialRecipe)
+  const recipeLoading = isLoading && !recipe
+  const listPending = recipeLoading || preferencesLoading || listLoading
   const panelRef = useRef<HTMLDivElement>(null)
   const [servingsOverride, setServingsOverride] = useState<number | null>(null)
   const [overrides, setOverrides] = useState<ReadonlyMap<string, boolean>>(
@@ -135,6 +138,7 @@ const AddToListPopover = ({
     >
       <PopoverHeader
         recipe={recipe}
+        loading={recipeLoading}
         subtitle={subtitle}
         servings={servings}
         onServingsChange={setServingsOverride}
@@ -144,19 +148,8 @@ const AddToListPopover = ({
         <p className="px-1 py-6 text-center text-sm text-ink-secondary">
           {t('preview.loadFailed')}
         </p>
-      ) : isLoading && !recipe ? (
-        <div
-          role="status"
-          className="flex flex-col gap-3 px-1 py-3"
-          aria-label={t('common.loading')}
-        >
-          {[0, 1, 2, 3].map((index) => (
-            <div
-              key={index}
-              className="h-4 animate-pulse rounded bg-control motion-reduce:animate-none"
-            />
-          ))}
-        </div>
+      ) : listPending ? (
+        <PopoverListSkeleton />
       ) : (
         <>
           <SelectionBar
@@ -180,7 +173,7 @@ const AddToListPopover = ({
       )}
       <PopoverFooter
         listName={listName}
-        count={selectedCount}
+        count={listPending ? 0 : selectedCount}
         pending={pending}
         onCancel={onClose}
         onAdd={handleAdd}

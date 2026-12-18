@@ -2,11 +2,13 @@ import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { RecipeOut } from '@carrot/shared/types'
 import SparkleIcon from '../../RecipesPage/RecipeSearch/SparkleIcon'
+import SkeletonRegion from '../../../components/Skeleton/SkeletonRegion'
 import SectionHeader from '../SectionHeader'
 import { formatWeekdayLong } from '../helpers'
-import { SKELETON } from '../styles'
+import { IDEAS_GRID } from '../styles'
 import type { HomeWeek } from '../useHomeWeek'
 import IdeaCard from './IdeaCard'
+import IdeasSkeleton from './IdeasSkeleton'
 import { useIdeas } from './useIdeas'
 
 interface IdeasSectionProps {
@@ -15,8 +17,6 @@ interface IdeasSectionProps {
   recipesLoading: boolean
   locale: string
 }
-
-const GRID = 'grid grid-cols-1 gap-3 xs:grid-cols-2 xl:grid-cols-4'
 
 const IdeasSection = ({
   week,
@@ -34,11 +34,9 @@ const IdeasSection = ({
 
   if (recipesLoading || week.isLoading)
     return (
-      <div role="status" aria-label={t('common.loading')} className={GRID}>
-        {[0, 1, 2, 3].map((index) => (
-          <div key={index} className={`h-17 ${SKELETON}`} />
-        ))}
-      </div>
+      <SkeletonRegion className="flex flex-col gap-3">
+        <IdeasSkeleton />
+      </SkeletonRegion>
     )
   if (week.hasError || !freeDay || ideas.length === 0) return null
 
@@ -60,7 +58,7 @@ const IdeasSection = ({
           </p>
         }
       />
-      <ul className={GRID}>
+      <ul className={IDEAS_GRID}>
         {ideas.map((recipe) => (
           <IdeaCard
             key={recipe.id}

@@ -1,3 +1,5 @@
+import Skeleton from '../Skeleton'
+
 interface SidebarCountProps {
   count: number | null
   loading: boolean
@@ -10,12 +12,7 @@ const SidebarCount = ({
   className = '',
 }: SidebarCountProps) => {
   if (loading) {
-    return (
-      <span
-        aria-hidden="true"
-        className="ml-auto h-3 w-5 animate-pulse rounded bg-overlay-hover motion-reduce:animate-none"
-      />
-    )
+    return <Skeleton tone="sidebar" className="ml-auto h-3 w-5 rounded" />
   }
   if (count === null) return null
 

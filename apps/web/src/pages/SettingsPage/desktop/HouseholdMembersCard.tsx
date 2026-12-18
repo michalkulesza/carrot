@@ -1,25 +1,32 @@
 import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useQueryClient } from '@tanstack/react-query'
 import { toast } from '@heroui/react'
 import type { MemberOut } from '@carrot/shared/types'
 import { getInitials } from '@carrot/shared/utils/initials'
 import { useMembers } from '@carrot/shared/hooks/useMembers'
 import type { ContextMenuEntry } from '../../../components/ContextMenu/types'
 import ConfirmDialog from '../../../components/ConfirmDialog'
+import RegionErrorFallback from '../../../components/RegionErrorFallback'
+import SkeletonRegion from '../../../components/Skeleton/SkeletonRegion'
 import { useAuth } from '../../../context/useAuth'
 import MoreMenuButton from '../../../components/ContextMenu/MoreMenuButton'
 import SettingsCard from './SettingsCard'
 import SettingsRow from './SettingsRow'
+import SettingsRowSkeleton from './SettingsRowSkeleton'
 import { ICON_TRASH, ICON_USER } from './icons'
 
 interface HouseholdMembersCardProps {
   householdId: string
 }
 
+const MEMBER_SKELETON_ROWS = 2
+
 const HouseholdMembersCard = ({ householdId }: HouseholdMembersCardProps) => {
   const { t } = useTranslation()
   const { user } = useAuth()
-  const { members, isLoading, remove, promote, demote } =
+  const qc = useQueryClient()
+  const { members, isLoading, error, remove, promote, demote } =
     useMembers(householdId)
   const [busyUserId, setBusyUserId] = useState<string | null>(null)
   const [removing, setRemoving] = useState<MemberOut | null>(null)
@@ -66,6 +73,11 @@ const HouseholdMembersCard = ({ householdId }: HouseholdMembersCardProps) => {
   }, [user, run, demote])
 
   const handleCancelStepDown = useCallback(() => setSteppingDown(false), [])
+
+  const handleRetry = useCallback(
+    () => void qc.invalidateQueries({ queryKey: ['members', householdId] }),
+    [qc, householdId]
+  )
 
   const handleCancelRemove = useCallback(() => setRemoving(null), [])
 
@@ -119,15 +131,19 @@ const HouseholdMembersCard = ({ householdId }: HouseholdMembersCardProps) => {
       <h2 className="px-1 text-label font-extrabold uppercase tracking-caps text-ink-tertiary">
         {t('settings.members')}
       </h2>
-      <SettingsCard as="ul">
-        {isLoading ? (
-          <li>
-            <p role="status" className="px-4.5 py-4 text-sm text-ink-tertiary">
-              {t('common.loading')}
-            </p>
-          </li>
-        ) : (
-          members.map((member) => {
+      {isLoading ? (
+        <SkeletonRegion>
+          <SettingsCard>
+            {Array.from({ length: MEMBER_SKELETON_ROWS }, (_, index) => (
+              <SettingsRowSkeleton key={index} />
+            ))}
+          </SettingsCard>
+        </SkeletonRegion>
+      ) : error && members.length === 0 ? (
+        <RegionErrorFallback onRetry={handleRetry} />
+      ) : (
+        <SettingsCard as="ul">
+          {members.map((member) => {
             const name = member.nickname || (member.email.split('@')[0] ?? '')
             const isYou = member.user_id === user?.id
 
@@ -163,9 +179,9 @@ const HouseholdMembersCard = ({ householdId }: HouseholdMembersCardProps) => {
                 />
               </li>
             )
-          })
-        )}
-      </SettingsCard>
+          })}
+        </SettingsCard>
+      )}
       <ConfirmDialog
         isOpen={steppingDown}
         title={t('settingsPage.household.stepDownTitle')}

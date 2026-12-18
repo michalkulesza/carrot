@@ -13,13 +13,19 @@ import { ICON_PLUS, ICON_USERS } from './icons'
 import JoinHouseholdModal from './JoinHouseholdModal'
 import LeaveHouseholdModal from './LeaveHouseholdModal'
 import RowButton from './RowButton'
+import SettingsRowSkeleton from './SettingsRowSkeleton'
 import SettingsCard from './SettingsCard'
 import SettingsSection from './SettingsSection'
 
 const HouseholdsCard = () => {
   const { t } = useTranslation()
-  const { households, activeHouseholdId, switchHousehold, refetchHouseholds } =
-    useHousehold()
+  const {
+    households,
+    isLoadingHouseholds,
+    activeHouseholdId,
+    switchHousehold,
+    refetchHouseholds,
+  } = useHousehold()
   const [createOpen, setCreateOpen] = useState(false)
   const [joinOpen, setJoinOpen] = useState(false)
   const [leaving, setLeaving] = useState<HouseholdOut | null>(null)
@@ -55,7 +61,9 @@ const HouseholdsCard = () => {
     <SettingsSection id="households" label={t('settings.households')}>
       <InvitationsSection />
       <SettingsCard>
-        {households.length === 0 ? (
+        {isLoadingHouseholds ? (
+          <SettingsRowSkeleton withButton />
+        ) : households.length === 0 ? (
           <p className="px-4.5 py-4 text-sm text-ink-tertiary">
             {t('settings.noHouseholds')}
           </p>

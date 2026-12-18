@@ -1,5 +1,7 @@
+import type { ReactNode } from 'react'
+
 interface StatTileProps {
-  value: string
+  value: ReactNode
   label: string
 }
 

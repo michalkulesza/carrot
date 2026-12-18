@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import ContextMenuIcon from '../../../components/ContextMenu/ContextMenuIcon'
 import { colorTileStyle } from '../../../utils/readableColor'
 import { ICON_CHEVRON } from './icons'
+import { SETTINGS_ROW_BASE as ROW_BASE } from './settingsRowClasses'
 
 type RowTone = 'default' | 'danger'
 
@@ -37,7 +38,6 @@ const TITLE_CLASSES: Record<RowTone, string> = {
   danger: 'text-danger-ink',
 }
 
-const ROW_BASE = 'flex w-full items-center gap-3 px-4.5 py-3.5 text-left'
 const ROW_INTERACTIVE =
   'cursor-pointer transition-colors hover:bg-control/60 focus-visible:bg-control/60 focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-action motion-reduce:transition-none'
 

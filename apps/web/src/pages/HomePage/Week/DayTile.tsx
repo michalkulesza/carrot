@@ -8,9 +8,8 @@ import { formatDayShort, pickTonight } from '../helpers'
 import { FOCUS_RING, HAIRLINE, HOVER_TRANSITION } from '../styles'
 import { useRepeatGuard } from '../useRepeatGuard'
 import DayTileArt from './DayTileArt'
+import { TILE_FRAME, TILE_LABEL, TILE_OUTER, TODAY_RING } from './dayTileStyles'
 
-const TODAY_RING =
-  'shadow-[inset_0_0_0_2px_color-mix(in_srgb,var(--color-action)_35%,transparent)]'
 const TODAY_RING_HOVER =
   'hover:shadow-[inset_0_0_0_2px_color-mix(in_srgb,var(--color-action)_60%,transparent)]'
 /** Always visible on touch; on fine pointers it fades in on hover, focus and while its menu is open. */
@@ -59,16 +58,16 @@ const DayTile = ({
     : `bg-surface-raised ${HAIRLINE} hover:bg-row-hover hover:shadow-[inset_0_0_0_1px_var(--color-line-strong)]`
 
   return (
-    <div className="group relative flex min-w-21 flex-1">
+    <div className={TILE_OUTER}>
       <button
         type="button"
         onClick={handleClick}
         aria-label={label}
         aria-current={isToday ? 'date' : undefined}
-        className={`flex min-w-0 flex-1 cursor-pointer flex-col gap-2 rounded-2xl p-2.5 text-left transition-[background-color,box-shadow] duration-200 motion-reduce:transition-none ${surface} ${FOCUS_RING}`}
+        className={`cursor-pointer text-left ${TILE_FRAME} transition-[background-color,box-shadow] duration-200 motion-reduce:transition-none ${surface} ${FOCUS_RING}`}
       >
         <span
-          className={`truncate text-label font-extrabold uppercase tracking-caps ${
+          className={`${TILE_LABEL} ${
             entry ? 'pr-6' : ''
           } ${isToday ? 'text-action-ink' : 'text-ink-secondary'}`}
         >

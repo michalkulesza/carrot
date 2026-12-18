@@ -1,13 +1,12 @@
 import type { ReactNode } from 'react'
+import { SECTION_LABEL_CLASS } from './insightsStyles'
 
 interface SectionLabelProps {
   children: ReactNode
 }
 
 const SectionLabel = ({ children }: SectionLabelProps) => (
-  <h3 className="text-label font-extrabold uppercase tracking-caps text-ink-tertiary">
-    {children}
-  </h3>
+  <h3 className={SECTION_LABEL_CLASS}>{children}</h3>
 )
 
 export default SectionLabel

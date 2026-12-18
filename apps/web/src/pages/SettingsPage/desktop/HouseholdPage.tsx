@@ -3,12 +3,15 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
 import { useMembers } from '@carrot/shared/hooks/useMembers'
 import { getInitials } from '@carrot/shared/utils/initials'
+import RegionErrorFallback from '../../../components/RegionErrorFallback'
+import SkeletonRegion from '../../../components/Skeleton/SkeletonRegion'
 import { useAuth } from '../../../context/useAuth'
 import { useHousehold } from '../../../context/useHousehold'
 import { colorTileStyle } from '../../../utils/readableColor'
 import HouseholdInviteCard from './HouseholdInviteCard'
 import HouseholdMembersCard from './HouseholdMembersCard'
 import HouseholdNameCard from './HouseholdNameCard'
+import HouseholdPageSkeleton from './HouseholdPageSkeleton'
 import { getHouseholdSubline } from './householdMeta'
 import { ICON_LOGOUT } from './icons'
 import LeaveHouseholdModal from './LeaveHouseholdModal'
@@ -21,15 +24,34 @@ const HouseholdPage = () => {
   const navigate = useNavigate()
   const { id } = useParams()
   const { user } = useAuth()
-  const { households, isLoadingHouseholds, activeHouseholdId } = useHousehold()
-  const { members } = useMembers(id ?? null)
+  const {
+    households,
+    isLoadingHouseholds,
+    isHouseholdsError,
+    activeHouseholdId,
+    refetchHouseholds,
+  } = useHousehold()
+  const { members, isLoading: membersLoading } = useMembers(id ?? null)
   const [leaveOpen, setLeaveOpen] = useState(false)
   const household = households.find((candidate) => candidate.id === id)
   const isAdmin =
     members.find((member) => member.user_id === user?.id)?.role === 'admin'
 
   if (!household) {
-    if (isLoadingHouseholds) return null
+    if (isLoadingHouseholds)
+      return (
+        <SubPageLayout title={t('settings.householdTitle')}>
+          <SkeletonRegion className="contents">
+            <HouseholdPageSkeleton />
+          </SkeletonRegion>
+        </SubPageLayout>
+      )
+    if (isHouseholdsError)
+      return (
+        <SubPageLayout title={t('settings.householdTitle')}>
+          <RegionErrorFallback onRetry={refetchHouseholds} />
+        </SubPageLayout>
+      )
 
     return (
       <SubPageLayout title={t('settings.householdTitle')}>
@@ -68,7 +90,11 @@ const HouseholdPage = () => {
       </div>
 
       <HouseholdMembersCard householdId={household.id} />
-      <HouseholdInviteCard household={household} isAdmin={isAdmin} />
+      <HouseholdInviteCard
+        household={household}
+        isAdmin={isAdmin}
+        isAdminLoading={membersLoading}
+      />
       <HouseholdNameCard household={household} />
 
       <SettingsCard>

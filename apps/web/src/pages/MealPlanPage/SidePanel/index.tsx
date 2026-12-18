@@ -13,6 +13,7 @@ export type SidePanelMode =
 export interface MealPlanSidePanelProps {
   mode: SidePanelMode
   recipes: RecipeOut[]
+  recipesLoading: boolean
   householdName: string
   addedRecipeIds: ReadonlySet<string>
   onAddRecipe: (recipe: RecipeOut) => void
@@ -24,6 +25,7 @@ export interface MealPlanSidePanelProps {
 export function MealPlanSidePanel({
   mode,
   recipes,
+  recipesLoading,
   householdName,
   addedRecipeIds,
   onAddRecipe,
@@ -42,6 +44,7 @@ export function MealPlanSidePanel({
         <PickerPanel
           date={mode.date}
           recipes={recipes}
+          recipesLoading={recipesLoading}
           addedRecipeIds={addedRecipeIds}
           onAddRecipe={onAddRecipe}
           onAddText={onAddText}

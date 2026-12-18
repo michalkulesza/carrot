@@ -31,6 +31,9 @@ import RecipeCard from './RecipeCard'
 import RecipeGrid from './RecipeGrid'
 import RecipePreview from './RecipePreview'
 import RecipesLoadingSkeleton from './RecipesLoadingSkeleton'
+import DishTypeChipsSkeleton from './DishTypeChipsSkeleton'
+import FilterBarSkeleton from './FilterBarSkeleton'
+import SkeletonRegion from '../../components/Skeleton/SkeletonRegion'
 import NoRecipesEmptyState from './NoRecipesEmptyState'
 import NoMatchingRecipesEmptyState from './NoMatchingRecipesEmptyState'
 import BulkBar from './BulkBar'
@@ -290,6 +293,7 @@ const RecipesPage = ({
     <RecipeSearch
       search={search}
       recipeCount={recipes.length}
+      loading={loading}
       searchQuery={browse.query}
       showAddedBy={!!activeHouseholdId}
       onSearchQueryChange={setQuery}
@@ -303,6 +307,7 @@ const RecipesPage = ({
       {isDesktop ? (
         <RecipesHeader
           totalCount={recipes.length}
+          loading={loading}
           searchSlot={searchInput}
           badgeCount={browse.sortFilterBadgeCount}
           view={view}
@@ -336,26 +341,34 @@ const RecipesPage = ({
               </div>
 
               <div>
-                <FilterBar
-                  groups={filterGroups}
-                  filters={filters}
-                  onToggleFilterFavourites={browse.toggleFavourite}
-                  onToggleGroupValue={browse.toggleFilter}
-                />
+                {loading ? (
+                  <FilterBarSkeleton />
+                ) : (
+                  <FilterBar
+                    groups={filterGroups}
+                    filters={filters}
+                    onToggleFilterFavourites={browse.toggleFavourite}
+                    onToggleGroupValue={browse.toggleFilter}
+                  />
+                )}
               </div>
             </>
           )}
 
-          <DishTypeChips
-            dishTypes={dishTypes}
-            selectedDishType={filters.dishType}
-            favourite={filters.favourite}
-            onSelectAll={browse.clearDishTypeAndFavourites}
-            onToggleFavourite={browse.toggleFavourite}
-            onToggleDishType={(dishType) =>
-              browse.toggleFilter('dishType', dishType)
-            }
-          />
+          {loading ? (
+            <DishTypeChipsSkeleton />
+          ) : (
+            <DishTypeChips
+              dishTypes={dishTypes}
+              selectedDishType={filters.dishType}
+              favourite={filters.favourite}
+              onSelectAll={browse.clearDishTypeAndFavourites}
+              onToggleFavourite={browse.toggleFavourite}
+              onToggleDishType={(dishType) =>
+                browse.toggleFilter('dishType', dishType)
+              }
+            />
+          )}
           {activeFilterCount > 0 && (
             <ActiveFilterStrip
               filters={filters}
@@ -367,7 +380,9 @@ const RecipesPage = ({
           )}
 
           {loading ? (
-            <RecipesLoadingSkeleton view={view} />
+            <SkeletonRegion className="md:flex md:min-h-0 md:min-w-0 md:flex-1 md:flex-col">
+              <RecipesLoadingSkeleton view={view} compact={previewOpen} />
+            </SkeletonRegion>
           ) : error ? (
             <RegionErrorFallback className="py-16" onRetry={onRetry} />
           ) : displayed.length === 0 && recipes.length === 0 ? (

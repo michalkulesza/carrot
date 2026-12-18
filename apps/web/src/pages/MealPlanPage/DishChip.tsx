@@ -15,6 +15,7 @@ import type { DishActions } from './dishActions'
 import { dishMeta } from './dishMeta'
 import { ENTRY_DRAG_TYPE } from './dragTypes'
 import { formatDayLabel } from './helpers'
+import { CHIP_FRAME } from './planStyles'
 import { FOCUS_RING } from '../../utils/focusRing'
 
 interface DishChipProps {
@@ -94,7 +95,7 @@ const DishChip = ({ entry, actions }: DishChipProps) => {
         onContextMenu={handleContextMenu}
         onDragStart={handleDragStart}
         onDragEnd={handleDragEnd}
-        className={`flex max-w-65 min-w-0 ${isSaving ? 'cursor-progress opacity-70' : 'cursor-pointer'} items-center gap-2.5 rounded-control py-1.5 pl-1.5 pr-2.5 text-left transition-colors motion-reduce:transition-none ${FOCUS_RING} ${
+        className={`${CHIP_FRAME} ${isSaving ? 'cursor-progress opacity-70' : 'cursor-pointer'} text-left transition-colors motion-reduce:transition-none ${FOCUS_RING} ${
           menuAnchor ? 'bg-control' : 'bg-surface-card hover:bg-control'
         } ${dragging ? 'opacity-40' : ''}`}
       >

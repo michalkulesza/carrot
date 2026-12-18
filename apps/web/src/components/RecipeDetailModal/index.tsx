@@ -13,7 +13,7 @@ import {
   usePreferences,
   useRecipeServingPreference,
 } from '@carrot/shared/hooks/usePreferences'
-import { ModalBody, ModalContainer, ModalDialog, toast } from '@heroui/react'
+import { toast } from '@heroui/react'
 import { EMPTY_TAXONOMY, type RecipeTaxonomy } from '@carrot/shared/taxonomy'
 import type { RecipeOut, SaveComponent } from '@carrot/shared/types'
 import { fetchRecipe, updateRecipe } from '../../api/client'
@@ -45,7 +45,8 @@ import PopupRelatedSection from './PopupRelatedSection'
 import RecipeEditLayout from './RecipeEditLayout'
 import RecipeNotices from './RecipeNotices'
 import RecipeViewLayout from './RecipeViewLayout'
-import Modal from '../AnimatedModal'
+import RecipeDetailLoadingView from './RecipeDetailLoadingView'
+import RecipeModalFrame from './RecipeModalFrame'
 
 interface RecipeDetailModalProps {
   isExiting?: boolean
@@ -80,8 +81,15 @@ const RecipeDetailModal = ({
 }: RecipeDetailModalProps) => {
   const { t } = useTranslation()
   usePageTitle(recipe?.title)
+  const handleClose = () => {
+    if (isExiting) return
+    onClose()
+  }
+  const handleModalOpenChange = (open: boolean) => {
+    if (!open) handleClose()
+  }
   const wakeLock = useScreenWakeLock(Boolean(recipe))
-  const { preferences } = usePreferences()
+  const { preferences, isLoading: preferencesLoading } = usePreferences()
   const { user } = useAuth()
   const { households, activeHouseholdId } = useHousehold()
   const [mode, setMode] = useState<Mode>('view')
@@ -290,11 +298,25 @@ const RecipeDetailModal = ({
     Boolean(recipe?.components.some((component) => component.steps.length > 0))
   useStepRequestScroll(
     stepRequest,
-    Boolean(recipe) && !inCookMode,
+    Boolean(recipe) && !preferencesLoading && !inCookMode,
     onStepHandled
   )
 
-  if (!recipe || !draft) return null
+  // Units and servings come from the preferences, so showing the recipe before they load would rewrite its amounts.
+  if (!recipe || !draft || preferencesLoading)
+    // Same tree shape as the loaded return below, so the frame (and its backdrop) stays mounted across the swap.
+    return (
+      <>
+        {null}
+        <RecipeModalFrame
+          label={t('common.loading')}
+          onOpenChange={handleModalOpenChange}
+        >
+          <RecipeDetailLoadingView onClose={handleClose} />
+        </RecipeModalFrame>
+        {null}
+      </>
+    )
   const r = recipe
   if (
     cookModeOpen &&
@@ -367,15 +389,6 @@ const RecipeDetailModal = ({
   const handleCancelDelete = () => {
     setMode('editing')
     setError(null)
-  }
-
-  const handleClose = () => {
-    if (isExiting) return
-    onClose()
-  }
-
-  const handleModalOpenChange = (open: boolean) => {
-    if (!open) handleClose()
   }
 
   const openCookMode = onOpenCookMode ?? (() => {})
@@ -477,19 +490,9 @@ const RecipeDetailModal = ({
         className="hidden"
         onChange={handleThumbnailFile}
       />
-      <Modal isOpen={!!recipe} onOpenChange={handleModalOpenChange}>
-        <ModalContainer
-          size="lg"
-          scroll="inside"
-          className="!rounded-none lg:!rounded-card overflow-hidden"
-        >
-          <ModalDialog className="!p-0 !w-screen !max-w-none !h-dvh !max-h-none !rounded-none lg:!w-[min(1120px,calc(100vw-3rem))] lg:!max-w-280 lg:!h-[min(820px,calc(100dvh-2rem))] lg:!rounded-card">
-            <ModalBody className="!p-0 !overflow-hidden min-h-0 flex-1">
-              {viewLayout ? viewContent : editContent}
-            </ModalBody>
-          </ModalDialog>
-        </ModalContainer>
-      </Modal>
+      <RecipeModalFrame onOpenChange={handleModalOpenChange}>
+        {viewLayout ? viewContent : editContent}
+      </RecipeModalFrame>
       <AssignToMealPlanModal
         isOpen={mealPlanOpen}
         onClose={() => setMealPlanOpen(false)}

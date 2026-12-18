@@ -5,19 +5,24 @@ import {
   ALLERGEN_KEYS,
   INTOLERANCE_KEYS,
 } from '@carrot/shared/utils/allergenKeys'
+import SkeletonText from '../../components/Skeleton/SkeletonText'
 import CheckboxGroup from './CheckboxGroup'
+import ControlSkeleton from './ControlSkeleton'
 import CountPill from './CountPill'
 import { useAllergenAutosave } from './useAllergenAutosave'
 
 interface AllergenSectionProps {
   allergens: string[]
   scopeLabel: string
+  /** The saved list is still unknown: keep the checkboxes unusable so a default is never saved over it. */
+  isLoading: boolean
   onSave: (data: string[]) => Promise<void>
 }
 
 const AllergenSection = ({
   allergens,
   scopeLabel,
+  isLoading,
   onSave,
 }: AllergenSectionProps) => {
   const { t } = useTranslation()
@@ -37,7 +42,11 @@ const AllergenSection = ({
 
   return (
     <div className="flex flex-col gap-4">
-      <p className="text-xs text-ink-tertiary">{scopeLabel}</p>
+      {isLoading ? (
+        <SkeletonText className="text-xs" width="w-32" />
+      ) : (
+        <p className="text-xs text-ink-tertiary">{scopeLabel}</p>
+      )}
 
       <div className="flex flex-col divide-y divide-line">
         <Disclosure>
@@ -45,7 +54,11 @@ const AllergenSection = ({
             <Disclosure.Trigger className="w-full flex items-center justify-between py-2 text-sm font-medium text-ink-body">
               <span className="flex items-center gap-2">
                 {t('settings.allergens')}
-                <CountPill count={allergenCount} />
+                {isLoading ? (
+                  <ControlSkeleton kind="pill" className="h-5 w-6" />
+                ) : (
+                  <CountPill count={allergenCount} />
+                )}
               </span>
               <Disclosure.Indicator />
             </Disclosure.Trigger>
@@ -55,6 +68,7 @@ const AllergenSection = ({
               <CheckboxGroup
                 keys={ALLERGEN_KEYS}
                 namespace="allergens"
+                disabled={isLoading}
                 predefined={predefined}
                 onToggle={togglePredefined}
               />
@@ -67,7 +81,11 @@ const AllergenSection = ({
             <Disclosure.Trigger className="w-full flex items-center justify-between py-2 text-sm font-medium text-ink-body">
               <span className="flex items-center gap-2">
                 {t('settings.intolerances')}
-                <CountPill count={intoleranceCount} />
+                {isLoading ? (
+                  <ControlSkeleton kind="pill" className="h-5 w-6" />
+                ) : (
+                  <CountPill count={intoleranceCount} />
+                )}
               </span>
               <Disclosure.Indicator />
             </Disclosure.Trigger>
@@ -77,6 +95,7 @@ const AllergenSection = ({
               <CheckboxGroup
                 keys={INTOLERANCE_KEYS}
                 namespace="intolerances"
+                disabled={isLoading}
                 predefined={predefined}
                 onToggle={togglePredefined}
               />

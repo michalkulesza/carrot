@@ -6,6 +6,7 @@ import {
   type InsightPeriod,
 } from '@carrot/shared/types'
 import { useHousehold } from '../../../../context/useHousehold'
+import SkeletonRegion from '../../../../components/Skeleton/SkeletonRegion'
 import BarList from './BarList'
 import DayStrip from './DayStrip'
 import InsightsError from './InsightsError'
@@ -53,7 +54,11 @@ const InsightsPanel = ({ householdName, onSelectDay }: InsightsPanelProps) => {
       <PeriodControl value={period} onChange={setPeriod} />
 
       {error && !data && <InsightsError onRetry={() => void refetch()} />}
-      {isPending && !error && <InsightsSkeleton />}
+      {isPending && !error && (
+        <SkeletonRegion className="flex flex-col gap-4">
+          <InsightsSkeleton />
+        </SkeletonRegion>
+      )}
 
       {data && (
         <>

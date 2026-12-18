@@ -6,6 +6,7 @@ import type { RecipeOut } from '@carrot/shared/types'
 import { foldForSearch } from '@carrot/shared/utils/searchFold'
 import { proxyUrl } from '../../utils/imageUtils'
 import NetworkImage from '../NetworkImage'
+import AddRecipeLibrarySkeleton from './AddRecipeLibrarySkeleton'
 
 interface AddRecipeLibraryProps {
   /** Recipes not yet in the active household. */
@@ -39,9 +40,7 @@ const AddRecipeLibrary = ({
   const [search, setSearch] = useState('')
 
   let status: ReactNode = null
-  if (isLoading) {
-    status = <p className={MUTED_TEXT_CLASS}>{t('common.loading')}</p>
-  } else if (isError) {
+  if (isError) {
     status = (
       <p className={MUTED_TEXT_CLASS}>
         {t('addRecipe.libraryError')}{' '}
@@ -81,10 +80,14 @@ const AddRecipeLibrary = ({
       <p className="text-xs font-bold uppercase tracking-[0.07em] text-ink-tertiary">
         {t('addRecipe.fromPersonalLibrary')}
       </p>
-      <div role="status" className="empty:hidden">
-        {status}
-      </div>
-      {!status && (
+      {isLoading ? (
+        <AddRecipeLibrarySkeleton />
+      ) : (
+        <div role="status" className="empty:hidden">
+          {status}
+        </div>
+      )}
+      {!isLoading && !status && (
         <>
           <div className="relative">
             <Search

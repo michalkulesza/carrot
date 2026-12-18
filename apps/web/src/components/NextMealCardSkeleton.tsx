@@ -1,44 +1,36 @@
-import { useTranslation } from 'react-i18next'
+import Skeleton from './Skeleton'
+import SkeletonText from './Skeleton/SkeletonText'
 
 interface NextMealCardSkeletonProps {
   compact?: boolean
-  className?: string
 }
 
-// Mirrors NextMealCard's loaded layout line for line so the sidebar keeps its
-// height when the real card replaces it.
+/** Decorative stand-in for NextMealCard; same frame, photo and button sizes so nothing moves on load. */
 const NextMealCardSkeleton = ({
   compact = false,
-  className = '',
 }: NextMealCardSkeletonProps) => {
-  const { t } = useTranslation()
-
   if (compact) {
     return (
-      <div
-        role="status"
-        aria-label={t('common.loading')}
-        className={`flex w-full justify-center ${className}`}
-      >
-        <div className="h-11 w-11 animate-pulse motion-reduce:animate-none rounded-xl bg-tonight" />
-      </div>
+      <span className="mx-auto block h-11 w-11 shrink-0 overflow-hidden rounded-xl bg-tonight">
+        <Skeleton tone="tonight" className="h-full w-full" />
+      </span>
     )
   }
 
   return (
-    <div
-      role="status"
-      aria-label={t('common.loading')}
-      className={`flex w-full flex-col gap-2.5 rounded-2xl bg-tonight p-3 ${className}`}
-    >
-      <div className="flex h-4 items-center">
-        <div className="h-2.5 w-16 animate-pulse motion-reduce:animate-none rounded bg-tonight-ink/15" />
-      </div>
-      <div className="h-27.5 w-full animate-pulse motion-reduce:animate-none rounded-xl bg-tonight-ink/10" />
-      <div className="flex h-4.75 items-center">
-        <div className="h-3.5 w-3/4 animate-pulse motion-reduce:animate-none rounded bg-tonight-ink/15" />
-      </div>
-      <div className="h-9 w-full animate-pulse motion-reduce:animate-none rounded-xl bg-tonight-ink/10" />
+    <div className="flex flex-col gap-2.5 rounded-2xl bg-tonight p-3 shadow-sidebar-card">
+      <SkeletonText
+        tone="tonight"
+        width="w-16"
+        className="text-label font-extrabold uppercase tracking-caps"
+      />
+      <Skeleton tone="tonight" className="h-27.5 w-full rounded-xl" />
+      <SkeletonText
+        tone="tonight"
+        width="w-3/4"
+        className="text-body font-extrabold leading-tight"
+      />
+      <Skeleton tone="tonight" className="h-9 w-full rounded-xl" />
     </div>
   )
 }

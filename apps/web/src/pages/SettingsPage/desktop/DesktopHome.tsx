@@ -1,9 +1,13 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { RecipeStats, UserPreferences } from '@carrot/shared/types'
+import { usePreferences } from '@carrot/shared/hooks/usePreferences'
 import { useAuth } from '../../../context/useAuth'
+import { useHousehold } from '../../../context/useHousehold'
+import LoadingAnnouncement from '../LoadingAnnouncement'
 import { useDataTransfer } from '../useDataTransfer'
 import { useSettingsHashScroll } from '../useSettingsHashScroll'
+import { useStatsLoading } from '../useStatsLoading'
 import AccountCard from './AccountCard'
 import EditProfileModal from './EditProfileModal'
 import HelpCard from './HelpCard'
@@ -19,6 +23,8 @@ interface DesktopHomeProps {
   preferences: UserPreferences | null
   allergens: string[]
   scopeLabel: string
+  /** The allergen list and its scope are still unknown. */
+  allergensLoading: boolean
   onStatsRefresh: () => void
 }
 
@@ -28,16 +34,23 @@ const DesktopHome = ({
   preferences,
   allergens,
   scopeLabel,
+  allergensLoading,
   onStatsRefresh,
 }: DesktopHomeProps) => {
   const { t } = useTranslation()
   const { user } = useAuth()
+  const { isLoadingHouseholds } = useHousehold()
+  const { isLoading: preferencesLoading } = usePreferences()
+  const isStatsLoading = useStatsLoading()
   const [editOpen, setEditOpen] = useState(false)
   const data = useDataTransfer(onStatsRefresh)
   useSettingsHashScroll()
 
   return (
     <div className="mx-auto flex max-w-settings flex-col gap-7 px-7 pb-12 pt-6 text-ink">
+      {(preferencesLoading || isStatsLoading || isLoadingHouseholds) && (
+        <LoadingAnnouncement />
+      )}
       <h1 className="text-display font-extrabold tracking-display">
         {t('settings.title')}
       </h1>
@@ -45,6 +58,7 @@ const DesktopHome = ({
         <ProfileCard
           user={user}
           stats={stats}
+          isStatsLoading={isStatsLoading}
           onEditProfile={() => setEditOpen(true)}
         />
       </section>
@@ -53,6 +67,7 @@ const DesktopHome = ({
         preferences={preferences}
         allergens={allergens}
         scopeLabel={scopeLabel}
+        allergensLoading={allergensLoading}
       />
       <PreferencesCard preferences={preferences} />
       <ShoppingCard preferences={preferences} />

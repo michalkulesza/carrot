@@ -2,6 +2,7 @@ import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePreferences } from '@carrot/shared/hooks/usePreferences'
 import type { UserPreferences } from '@carrot/shared/types'
+import ControlSkeleton from '../ControlSkeleton'
 import { ICON_CART } from './icons'
 import RowSwitch from './RowSwitch'
 import SettingsCard from './SettingsCard'
@@ -14,7 +15,8 @@ interface ShoppingCardProps {
 
 const ShoppingCard = ({ preferences }: ShoppingCardProps) => {
   const { t } = useTranslation()
-  const { mutate: updatePreferences } = usePreferences().update
+  const { update, isLoading } = usePreferences()
+  const { mutate: updatePreferences } = update
 
   const handleChange = useCallback(
     (value: boolean) =>
@@ -30,11 +32,15 @@ const ShoppingCard = ({ preferences }: ShoppingCardProps) => {
           title={t('settings.showCompletedShoppingItems')}
           sub={t('settings.showCompletedShoppingItemsDesc')}
           trailing={
-            <RowSwitch
-              label={t('settings.showCompletedShoppingItems')}
-              isSelected={preferences?.show_completed_shopping_items ?? false}
-              onChange={handleChange}
-            />
+            isLoading ? (
+              <ControlSkeleton kind="switch" />
+            ) : (
+              <RowSwitch
+                label={t('settings.showCompletedShoppingItems')}
+                isSelected={preferences?.show_completed_shopping_items ?? false}
+                onChange={handleChange}
+              />
+            )
           }
         />
       </SettingsCard>

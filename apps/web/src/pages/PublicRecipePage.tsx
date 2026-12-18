@@ -2,12 +2,15 @@ import { useCallback, useRef, useState } from 'react'
 import { useQuery } from '@tanstack/react-query'
 import { Link, useParams } from 'react-router-dom'
 import { useTranslation } from 'react-i18next'
-import { ModalBody, ModalContainer, ModalDialog, toast } from '@heroui/react'
+import { toast } from '@heroui/react'
 import type { HouseholdOut, RecipeOut } from '@carrot/shared/types'
 import { ApiError } from '@carrot/shared/api/errors'
 import { addPublicRecipeToLibrary, fetchPublicRecipe } from '../api/client'
 import PublicRecipeDetailContent from '../components/RecipeDetailModal/PublicRecipeDetailContent'
-import Modal from '../components/AnimatedModal'
+import PublicRecipeContentSkeleton from '../components/RecipeDetailModal/PublicRecipeContentSkeleton'
+import PublicRecipeModalFrame from '../components/RecipeDetailModal/PublicRecipeModalFrame'
+import PublicRecipeSkeleton from '../components/RecipeDetailModal/PublicRecipeSkeleton'
+import SkeletonRegion from '../components/Skeleton/SkeletonRegion'
 import MenuSelect from '../components/ContextMenu/MenuSelect'
 import ModalTitle from '../components/ModalTitle'
 import { usePageTitle } from '../hooks/usePageTitle'
@@ -54,6 +57,9 @@ const PublicRecipePage = ({
     enabled: Boolean(token),
   })
   usePageTitle(recipe?.title)
+  const handleOpenChange = (open: boolean) => {
+    if (!open) onClose?.()
+  }
   const handleAdd = useCallback(async () => {
     if (addingRef.current || !householdId) return
     addingRef.current = true
@@ -81,10 +87,17 @@ const PublicRecipePage = ({
       </div>
     )
   if (isLoading)
-    return (
-      <div role="status" className="min-h-dvh grid place-items-center">
-        {t('common.loading')}
-      </div>
+    return signedIn ? (
+      <PublicRecipeModalFrame
+        label={t('common.loading')}
+        onOpenChange={handleOpenChange}
+      >
+        <SkeletonRegion>
+          <PublicRecipeContentSkeleton />
+        </SkeletonRegion>
+      </PublicRecipeModalFrame>
+    ) : (
+      <PublicRecipeSkeleton />
     )
   if (isError && error instanceof ApiError && GONE_STATUSES.has(error.status))
     return (
@@ -195,23 +208,10 @@ const PublicRecipePage = ({
     )
 
   return (
-    <Modal
-      isOpen
-      onOpenChange={(open) => {
-        if (!open) onClose?.()
-      }}
-    >
-      <ModalContainer
-        size="lg"
-        scroll="inside"
-        className="!rounded-xl overflow-hidden"
-      >
-        <ModalDialog className="!max-w-178 !p-0 max-h-[calc(100dvh-2rem)] sm:max-h-250 rounded-xl">
-          <ModalTitle className="sr-only">{recipe.title}</ModalTitle>
-          <ModalBody className="!p-0">{content}</ModalBody>
-        </ModalDialog>
-      </ModalContainer>
-    </Modal>
+    <PublicRecipeModalFrame onOpenChange={handleOpenChange}>
+      <ModalTitle className="sr-only">{recipe.title}</ModalTitle>
+      {content}
+    </PublicRecipeModalFrame>
   )
 }
 

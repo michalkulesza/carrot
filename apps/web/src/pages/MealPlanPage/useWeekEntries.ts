@@ -10,6 +10,8 @@ import {
   monthsTouched,
 } from './weekUtils'
 
+const NO_ENTRIES: MealPlanEntry[] = []
+
 /** Entries for the two visible weeks, merged from the (up to two) months they touch. */
 export const useWeekEntries = (start: string) => {
   const [firstMonth, lastMonth] = monthsTouched(start)
@@ -43,7 +45,9 @@ export const useWeekEntries = (start: string) => {
       merged.push(entry)
     }
 
-    return merged
+    // The month hooks hand out a fresh [] on every render while loading; a stable empty array keeps
+    // the page's render-phase day grouping from looping.
+    return merged.length === 0 ? NO_ENTRIES : merged
   }, [first.entries, last.entries, start, end])
 
   // A failed load with nothing cached must not look like an empty plan (users would re-add dishes).
