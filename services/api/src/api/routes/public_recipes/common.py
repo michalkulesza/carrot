@@ -1,5 +1,5 @@
 import time
-from datetime import datetime
+from datetime import datetime, timezone
 
 from fastapi import HTTPException, Request, Response
 from sqlalchemy import select
@@ -11,6 +11,9 @@ from api.rate_limit import Limit, client_ip, enforce_rate_limit, limiter
 from api.routes.proxy import signed_proxy_path
 
 NO_STORE = {"Cache-Control": "no-store"}
+
+# Signed thumbnail proxy links are valid for one to two of these windows, never the full share lifetime.
+THUMBNAIL_SIGNATURE_WINDOW_SECONDS = 60 * 60
 
 # Unauthenticated token lookups, per client IP: generous for real viewers and link-preview
 # crawlers, but unknown tokens (enumeration/scraping) get a much tighter budget.
@@ -54,4 +57,11 @@ async def _active_share(session: AsyncSession, token: str, lock: bool = False) -
 def _thumbnail_proxy_url(thumbnail_url: str | None, expires_at: datetime) -> str | None:
     if not thumbnail_url or (settings.r2_public_url and thumbnail_url.startswith(settings.r2_public_url)):
         return None
-    return signed_proxy_path(thumbnail_url, expires_at)
+    # Sign until the end of the NEXT full window (a 1-2h lifetime) instead of the whole share lifetime,
+    # so a revoked or edited share stops serving through the proxy soon. Snapping to window ends keeps the
+    # URL identical across refetches inside a window, which preserves browser caching.
+    window_end = (int(time.time()) // THUMBNAIL_SIGNATURE_WINDOW_SECONDS + 2) * THUMBNAIL_SIGNATURE_WINDOW_SECONDS
+    share_end = expires_at if expires_at.tzinfo else expires_at.replace(tzinfo=timezone.utc)  # naive = UTC
+    if share_end.timestamp() <= window_end:
+        return signed_proxy_path(thumbnail_url, share_end)
+    return signed_proxy_path(thumbnail_url, datetime.fromtimestamp(window_end, tz=timezone.utc))

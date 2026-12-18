@@ -1,7 +1,7 @@
 import socket
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from types import SimpleNamespace
-from urllib.parse import urlsplit
+from urllib.parse import parse_qs, urlsplit
 
 import httpx
 import pytest
@@ -284,6 +284,82 @@ def test_public_share_signs_external_thumbnails_only(monkeypatch) -> None:
     assert signed is not None and signed.startswith("/api/proxy/image?") and "sig=" in signed
     assert public_recipes._thumbnail_proxy_url("https://images.example/thumbnails/a.jpg", expires_at) is None
     assert public_recipes._thumbnail_proxy_url(None, expires_at) is None
+
+
+WINDOW = 60 * 60
+# Mid-window clock (100s into a window) so the tests never straddle a window boundary.
+T0 = 1_800_000_000 // WINDOW * WINDOW + 100
+
+
+def _freeze_time(monkeypatch, now: list[float]) -> None:
+    """Patch the module-level `time` in the public-recipe signer and the proxy verifier with a controllable clock."""
+    from api.routes.public_recipes import common as public_recipes
+
+    fake = SimpleNamespace(time=lambda: now[0], monotonic=lambda: now[0])
+    monkeypatch.setattr(public_recipes, "time", fake)
+    monkeypatch.setattr(proxy, "time", fake)
+
+
+def _exp(signed: str) -> int:
+    return int(parse_qs(urlsplit(signed).query)["exp"][0])
+
+
+def _shared_expiry(now: float, seconds: int) -> datetime:
+    return datetime.fromtimestamp(now + seconds, tz=timezone.utc).replace(tzinfo=None)  # naive UTC, as in the DB
+
+
+def test_public_thumbnail_signature_is_short_lived(monkeypatch) -> None:
+    from api.routes.public_recipes import common as public_recipes
+
+    _freeze_time(monkeypatch, [T0])
+
+    exp = _exp(public_recipes._thumbnail_proxy_url(IMAGE_URL, _shared_expiry(T0, 7 * 86400)))
+
+    assert 3600 <= exp - T0 <= 7200
+
+
+def test_public_thumbnail_signature_never_outlives_the_share(monkeypatch) -> None:
+    from api.routes.public_recipes import common as public_recipes
+
+    _freeze_time(monkeypatch, [T0])
+    expires_at = _shared_expiry(T0, 600)
+
+    naive = _exp(public_recipes._thumbnail_proxy_url(IMAGE_URL, expires_at))
+    aware = _exp(public_recipes._thumbnail_proxy_url(IMAGE_URL, expires_at.replace(tzinfo=timezone.utc)))
+
+    assert naive == aware == T0 + 600
+
+
+def test_public_thumbnail_url_is_stable_within_a_window(monkeypatch) -> None:
+    from api.routes.public_recipes import common as public_recipes
+
+    now = [T0]
+    _freeze_time(monkeypatch, now)
+    expires_at = _shared_expiry(T0, 7 * 86400)
+
+    first = public_recipes._thumbnail_proxy_url(IMAGE_URL, expires_at)
+    now[0] = T0 + 1000
+    same_window = public_recipes._thumbnail_proxy_url(IMAGE_URL, expires_at)
+    now[0] = T0 + WINDOW
+    next_window = public_recipes._thumbnail_proxy_url(IMAGE_URL, expires_at)
+
+    assert first == same_window
+    assert next_window != first
+
+
+def test_public_thumbnail_link_works_now_and_dies_after_two_hours(client, monkeypatch) -> None:
+    from api.routes.public_recipes import common as public_recipes
+
+    now = [T0]
+    _freeze_time(monkeypatch, now)
+    signed = public_recipes._thumbnail_proxy_url(IMAGE_URL, _shared_expiry(T0, 7 * 86400))
+
+    assert client.http.get(signed).status_code == 200
+
+    client.network.requested.clear()
+    now[0] = T0 + 2 * WINDOW + 1
+    assert client.http.get(signed).status_code == 401
+    assert client.network.requested == []
 
 
 # --- image_fetch.fetch_image (import thumbnail archiving) ---
