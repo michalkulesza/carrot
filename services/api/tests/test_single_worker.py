@@ -1,15 +1,52 @@
-from api.single_worker import detect_worker_count, warn_if_multi_worker
+import pytest
+
+from api.single_worker import detect_worker_count, ensure_single_worker
+
+CMD = ["uvicorn", "api.main:app"]
 
 
-def test_defaults_to_one_worker():
-    assert detect_worker_count({}) == 1
-    assert warn_if_multi_worker({}) is False
+@pytest.mark.parametrize(
+    ("argv", "environ", "expected"),
+    [
+        (CMD, {}, 1),
+        (CMD + ["--workers", "4"], {}, 4),
+        (CMD + ["--workers=3"], {}, 3),
+        (CMD + ["--workers", "2", "--workers=5"], {}, 5),
+        (CMD + ["--workers=5", "--workers", "2"], {}, 2),
+        (CMD + ["--workers", "1"], {"WEB_CONCURRENCY": "4", "UVICORN_WORKERS": "4"}, 1),
+        (CMD, {"UVICORN_WORKERS": "2", "WEB_CONCURRENCY": "4"}, 2),
+        (CMD, {"WEB_CONCURRENCY": "4"}, 4),
+        (CMD, {"UVICORN_WORKERS": "", "WEB_CONCURRENCY": "3"}, 3),
+        (CMD, {"UVICORN_WORKERS": "abc", "WEB_CONCURRENCY": "3"}, 3),
+        (CMD, {"WEB_CONCURRENCY": "abc"}, 1),
+        (CMD + ["--workers", "abc"], {"WEB_CONCURRENCY": "3"}, 3),
+        (CMD + ["--workers"], {}, 1),
+        (CMD + ["--workers", "4", "--reload"], {"WEB_CONCURRENCY": "4"}, 1),
+    ],
+)
+def test_detect_worker_count(argv, environ, expected):
+    assert detect_worker_count(argv, environ) == expected
 
 
-def test_invalid_value_ignored():
-    assert detect_worker_count({"WEB_CONCURRENCY": "abc"}) == 1
+@pytest.mark.parametrize(
+    ("argv", "environ"),
+    [
+        (CMD + ["--workers", "4"], {}),
+        (CMD, {"WEB_CONCURRENCY": "4"}),
+        (CMD, {"UVICORN_WORKERS": "2"}),
+    ],
+)
+def test_ensure_single_worker_raises_for_multiple(argv, environ):
+    with pytest.raises(RuntimeError, match="exactly one"):
+        ensure_single_worker(argv, environ)
 
 
-def test_multi_worker_warns(caplog):
-    assert warn_if_multi_worker({"WEB_CONCURRENCY": "4"}) is True
-    assert "ONE" in caplog.text
+@pytest.mark.parametrize(
+    ("argv", "environ"),
+    [
+        (CMD, {}),
+        (CMD + ["--workers", "1"], {"WEB_CONCURRENCY": "4"}),
+    ],
+)
+def test_ensure_single_worker_allows_one(argv, environ):
+    ensure_single_worker(argv, environ)

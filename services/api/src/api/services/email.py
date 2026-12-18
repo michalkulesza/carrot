@@ -24,7 +24,11 @@ def resolve_email_language(code: str | None) -> str:
 
 async def send_email(to: str, subject: str, html: str, text: str) -> None:
     if not settings.email_configured:
-        console_log.info("EMAIL (console fallback) to=%s subject=%r\n%s", to, subject, text)
+        if settings.is_development:
+            console_log.info("EMAIL (console fallback) to=%s subject=%r\n%s", to, subject, text)
+        else:
+            log.error("Email not configured; message not sent")
+            report_service_failure("email_not_configured")
         return
 
     try:

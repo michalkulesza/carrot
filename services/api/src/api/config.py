@@ -1,5 +1,7 @@
 from pathlib import Path
+from typing import Literal
 
+from pydantic import field_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 SERVICE_ROOT = Path(__file__).resolve().parents[2]
@@ -35,6 +37,7 @@ class Settings(BaseSettings):
     embedding_hnsw_ef_construction: int = 64
     sentry_dsn: str = ""
     sentry_environment: str = "development"
+    log_level: Literal["DEBUG", "INFO", "WARNING", "ERROR", "CRITICAL"] = "INFO"
     mixpanel_token: str = ""
     renderer_url: str = "http://renderer:8080"
     renderer_timeout_seconds: float = 28
@@ -44,6 +47,7 @@ class Settings(BaseSettings):
     health_probe_interval_seconds: int = 300
     allowed_origins: str = "http://localhost:5173"
     public_web_url: str = "http://localhost:5173"
+    trusted_proxies: str = ""  # comma-separated IPs/CIDRs allowed to set X-Forwarded-For; empty = loopback + the container's default gateway
     database_url: str = "postgresql+asyncpg://platekeeper:platekeeper@localhost:5432/platekeeper"
     secret: str = DEFAULT_SECRET
 
@@ -53,6 +57,13 @@ class Settings(BaseSettings):
     apns_team_id: str = ""      # 10-char team ID
     apns_bundle_id: str = "com.kulesza.carrot"
     apns_sandbox: bool = True   # False for production
+
+    @field_validator("log_level", mode="before")
+    @classmethod
+    def _normalize_log_level(cls, value: object) -> object:
+        if isinstance(value, str):
+            return value.strip().upper() or "INFO"
+        return value
 
     def validate_secret(self) -> None:
         """Fail fast when a deployed (non-dev/test) environment has a weak or default SECRET."""
@@ -96,7 +107,7 @@ class Settings(BaseSettings):
     def r2_configured(self) -> bool:
         return bool(self.r2_endpoint_url and self.r2_access_key_id and self.r2_bucket_name)
 
-    # Email (Resend — optional; console fallback when unset)
+    # Email (Resend — optional; the console fallback only runs in development/test)
     resend_api_key: str = ""
     email_from: str = ""
 

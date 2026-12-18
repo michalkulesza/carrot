@@ -37,7 +37,7 @@ from api.users import SHOWCASE_EMAIL, UserManager, current_active_user, get_user
 
 _REAL_DECLINED = ai_consent.declined_recipe_ids
 _REAL_USER_CONSENT = ai_consent.user_consent  # captured at import, before the conftest stub is installed
-PROXY_PEER = ("172.18.0.1", 50000)
+PROXY_PEER = ("127.0.0.1", 50000)
 STRICT = {AI_CONSENT_HEADER: "required"}
 
 # (stored consent, strict header sent) -> does the request pass

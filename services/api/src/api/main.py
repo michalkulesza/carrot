@@ -1,5 +1,4 @@
 import asyncio
-import logging
 from contextlib import asynccontextmanager
 
 from fastapi import Depends, FastAPI
@@ -11,7 +10,8 @@ from fastapi_users.exceptions import UserAlreadyExists
 from api.config import settings
 from api.database import Base, async_session_maker, engine, initialize_vector_schema, lock_schema_changes
 from api.import_event_notifier import import_event_notifier
-from api.single_worker import warn_if_multi_worker
+from api.logging_config import configure_logging
+from api.single_worker import ensure_single_worker
 from api.services.apple_pending_logins import run_cleanup as run_apple_pending_cleanup
 from api.services.monitoring import init_sentry
 from api.services.shopping_event_backfill import run_automatic_backfill as run_shopping_events_backfill
@@ -54,7 +54,11 @@ from api.users import (
 from fastapi_users.db import SQLAlchemyUserDatabase
 from api.users import User
 
-logging.basicConfig(level=logging.DEBUG)
+configure_logging()
+
+# uvicorn's parent process imports the app before spawning workers, so raising here exits the
+# whole server; raising in lifespan would leave the parent respawning dead workers forever.
+ensure_single_worker()
 
 async def _seed_demo_user() -> None:
     # Weak-password local test accounts: never create them on a deployed environment.
@@ -76,7 +80,6 @@ async def _seed_demo_user() -> None:
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     settings.validate_secret()
-    warn_if_multi_worker()
     async with engine.begin() as conn:
         await lock_schema_changes(conn)
         await conn.execute(text("CREATE EXTENSION IF NOT EXISTS vector"))
@@ -330,7 +333,12 @@ async def lifespan(app: FastAPI):
             pass
 
 
-app = FastAPI(title="Carrot API", lifespan=lifespan)
+app = FastAPI(
+    title="Carrot API",
+    lifespan=lifespan,
+    # No schema URL also turns off /docs and /redoc, so deployed environments do not list every route.
+    openapi_url="/openapi.json" if settings.is_development else None,
+)
 init_sentry()
 
 # Added first = innermost, so a 413 still gets CORS headers.

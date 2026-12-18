@@ -1,16 +1,15 @@
 import asyncio
-import logging
 
 from sqlalchemy import text
 
 from api.database import Base, engine, initialize_vector_schema, lock_schema_changes
+from api.logging_config import configure_logging
 from api.services.conversion_bootstrap import bootstrap_conversions
 from api.services.import_worker import run
 from api.services.monitoring import init_sentry
 from api.services.taxonomy_migration import add_taxonomy_columns
 
-logging.basicConfig(level=logging.INFO)
-logging.getLogger("api.services.transcription").setLevel(logging.DEBUG)
+configure_logging()
 
 
 async def main() -> None:

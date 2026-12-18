@@ -16,7 +16,7 @@ from api.users import SHOWCASE_EMAIL, current_active_user, get_user_manager
 
 SHOWCASE_USER = SimpleNamespace(id=uuid.uuid4(), email=SHOWCASE_EMAIL, nickname="Showcase")
 REGULAR_USER = SimpleNamespace(id=uuid.uuid4(), email="someone@example.com", nickname="Someone")
-PROXY_PEER = ("172.18.0.1", 50000)  # Caddy via the Docker bridge
+PROXY_PEER = ("127.0.0.1", 50000)  # Caddy
 
 
 @pytest.fixture(autouse=True)
@@ -193,7 +193,7 @@ class FakeEnqueueSession:
 
 
 def _request(ip: str = "203.0.113.7") -> Request:
-    return Request({"type": "http", "headers": [(b"x-forwarded-for", ip.encode())], "client": ("172.18.0.1", 1)})
+    return Request({"type": "http", "headers": [(b"x-forwarded-for", ip.encode())], "client": ("127.0.0.1", 1)})
 
 
 @pytest.mark.asyncio
@@ -228,8 +228,7 @@ def test_forwarded_for_trusted_only_from_proxy_peer():
     def request(peer: str, forwarded: str) -> Request:
         return Request({"type": "http", "headers": [(b"x-forwarded-for", forwarded.encode())], "client": (peer, 1)})
 
-    assert client_ip(request("172.18.0.1", "1.2.3.4, 203.0.113.7")) == "203.0.113.7"
-    assert client_ip(request("127.0.0.1", "203.0.113.7")) == "203.0.113.7"
+    assert client_ip(request("127.0.0.1", "1.2.3.4, 203.0.113.7")) == "203.0.113.7"
     # A direct public peer can't spoof its address via the header.
     assert client_ip(request("8.8.8.8", "203.0.113.7")) == "8.8.8.8"
 

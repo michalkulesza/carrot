@@ -93,13 +93,40 @@ async def test_successful_email_does_not_create_issue(monkeypatch, events, statu
 
 
 @pytest.mark.asyncio
-async def test_unconfigured_email_does_not_call_provider(monkeypatch, events):
+async def test_unconfigured_email_in_development_logs_to_console_only(monkeypatch, events, caplog):
     monkeypatch.setattr(email.settings, "resend_api_key", "")
+    monkeypatch.setattr(email.settings, "sentry_environment", "development")
     client = Mock(side_effect=AssertionError("Provider must not be called"))
     monkeypatch.setattr(email.httpx, "AsyncClient", client)
-    await email.send_email("recipient@example.com", "subject", "html", "text")
+
+    with caplog.at_level("INFO"):
+        await email.send_email("recipient@example.com", "private-subject", "html", "code 123456")
+
     assert events == []
     client.assert_not_called()
+    console = [r.getMessage() for r in caplog.records if r.name == email.console_log.name]
+    assert len(console) == 1 and "code 123456" in console[0]
+
+
+@pytest.mark.asyncio
+@pytest.mark.parametrize("environment", ["production", "staging"])
+async def test_unconfigured_email_outside_development_is_dropped_without_logging_content(
+    monkeypatch, events, caplog, environment
+):
+    monkeypatch.setattr(email.settings, "resend_api_key", "")
+    monkeypatch.setattr(email.settings, "sentry_environment", environment)
+    client = Mock(side_effect=AssertionError("Provider must not be called"))
+    monkeypatch.setattr(email.httpx, "AsyncClient", client)
+
+    with caplog.at_level("DEBUG"):
+        await email.send_email("recipient@example.com", "private-subject", "html", "code 123456")
+
+    client.assert_not_called()
+    assert any(r.levelname == "ERROR" for r in caplog.records)
+    for record in caplog.records:
+        message = record.getMessage()
+        assert not any(secret in message for secret in ("recipient@example.com", "private-subject", "123456"))
+    assert not any(r.name == email.console_log.name for r in caplog.records)
 
 
 @pytest.mark.asyncio

@@ -1,20 +1,21 @@
 """Generic in-process sliding-window rate limiter keyed by string (usually client IP).
 
 Prod runs a single uvicorn process with no Redis, so counters are per process and
-reset on restart (same trade-off as the join-code limiter in routes/households.py).
+reset on restart. api/single_worker.py refuses to start with more than one worker.
 
 Usage:
     enforce_rate_limit((f"signup:ip:{client_ip(request)}", (Limit(5, 15 * 60),)))   # in a handler
     @router.post("/x", dependencies=[Depends(rate_limit("signup", Limit(5, 15 * 60)))])  # per-IP dependency
 """
 
-import ipaddress
 import math
 import time
 from collections import defaultdict, deque
 from dataclasses import dataclass
 
 from fastapi import HTTPException, Request, status
+
+from api.trusted_proxies import is_trusted_proxy
 
 
 @dataclass(frozen=True)
@@ -72,22 +73,13 @@ class SlidingWindowLimiter:
 limiter = SlidingWindowLimiter()
 
 
-def _is_trusted_proxy(host: str | None) -> bool:
-    # The API port is bound to 127.0.0.1 and only Caddy fronts it; from inside a
-    # container that peer can appear as the (private) docker bridge gateway.
-    try:
-        address = ipaddress.ip_address(host or "")
-    except ValueError:
-        return False
-    return address.is_loopback or address.is_private
-
-
 def client_ip(request: Request) -> str:
     """Real client IP. Caddy overwrites X-Forwarded-For with the real peer, so its last entry
-    is trustworthy, but only when the request came from the proxy; otherwise the header is spoofable."""
+    is trustworthy, but only when the request came from a trusted proxy (see trusted_proxies.py);
+    from anyone else, including sibling containers, the header is spoofable and ignored."""
     peer = request.client.host if request.client else None
     forwarded = request.headers.get("x-forwarded-for")
-    if forwarded and _is_trusted_proxy(peer):
+    if forwarded and is_trusted_proxy(peer):
         return forwarded.split(",")[-1].strip()
     return peer or "unknown"
 

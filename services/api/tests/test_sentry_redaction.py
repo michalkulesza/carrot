@@ -457,6 +457,7 @@ def test_console_email_fallback_is_not_sent_but_still_logged(sentry_events, sent
     code = f"{uuid.uuid4().int % 10**6:06d}"
     recipient = fresh("recipient")
     monkeypatch.setattr(email.settings, "resend_api_key", "")
+    monkeypatch.setattr(email.settings, "sentry_environment", "development")  # the fallback is dev/test only
 
     asyncio.run(email.send_verification_code(recipient, code, "en"))
 

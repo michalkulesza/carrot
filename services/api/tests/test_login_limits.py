@@ -8,7 +8,7 @@ from api import main
 from api.login_limits import LOGIN_FAILURE_GLOBAL_LIMITS, LOGIN_FAILURE_LIMITS, LOGIN_IP_LIMITS
 from api.users import SHOWCASE_EMAIL, UserManager, get_user_manager
 
-PROXY_PEER = ("172.18.0.1", 50000)  # Caddy via the Docker bridge
+PROXY_PEER = ("127.0.0.1", 50000)  # Caddy
 EMAIL = "cook@example.com"
 PASSWORD = "correct-horse"
 
