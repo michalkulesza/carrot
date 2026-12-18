@@ -1,4 +1,4 @@
-import { memo, useCallback, useMemo } from 'react'
+import { memo, useCallback, useEffect, useMemo, useState } from 'react'
 import { Pressable, View, type AccessibilityActionEvent } from 'react-native'
 import Animated, { type SharedValue } from 'react-native-reanimated'
 import { GestureDetector } from 'react-native-gesture-handler'
@@ -21,6 +21,7 @@ import { styles } from './styles'
 
 const HIDE_TILE_WIDTH = 96
 const HIDE_ACTION_WIDTH = HIDE_TILE_WIDTH + space.sm
+const HIDE_ANIMATION_MS = 400
 const DISMISS_ACTION = 'dismiss'
 const OPEN_RECIPE_ACTION = 'openRecipe'
 
@@ -161,7 +162,8 @@ const JumpBackInCard = ({ recipes }: { recipes: RecipeOut[] }) => {
   const router = useRouter()
   const { activity } = useRecentActivity()
   const { dismiss } = useRecentActivityWriters()
-  const { listEntering, listLayout, rowExiting } = useMotion()
+  const { listLayout, rowExiting } = useMotion()
+  const [hidingRow, setHidingRow] = useState<JumpBackRowData | null>(null)
   const swipeCoordinator = useCreateSwipeRowCoordinator()
 
   const recipesById = useMemo(() => new Map(recipes.map((recipe) => [recipe.id, recipe])), [recipes])
@@ -181,11 +183,22 @@ const JumpBackInCard = ({ recipes }: { recipes: RecipeOut[] }) => {
     [router],
   )
 
+  // The row is removed only after its exit animation is registered, so this can't move into handleDismiss.
+  useEffect(() => {
+    if (!hidingRow) return
+
+    void dismiss(hidingRow.kind, hidingRow.recipe.id)
+    const timeout = setTimeout(() => setHidingRow(null), HIDE_ANIMATION_MS)
+
+    return () => clearTimeout(timeout)
+  }, [hidingRow, dismiss])
+
   const handleDismiss = useCallback((row: JumpBackRowData) => {
     heavyHaptic()
-    void dismiss(row.kind, row.recipe.id)
-  }, [dismiss])
+    setHidingRow(row)
+  }, [])
 
+  // New and reordered rows are simply there. Only hiding a row animates: it fades out and the rest move up.
   if (rows.length === 0) return null
 
   return (
@@ -195,7 +208,11 @@ const JumpBackInCard = ({ recipes }: { recipes: RecipeOut[] }) => {
         <View style={styles.jumpSection}>
           <View style={styles.jumpList}>
             {rows.map((row) => (
-              <Animated.View key={row.key} entering={listEntering} layout={listLayout} exiting={rowExiting}>
+              <Animated.View
+                key={row.key}
+                layout={hidingRow ? listLayout : undefined}
+                exiting={hidingRow?.key === row.key ? rowExiting : undefined}
+              >
                 <JumpBackRow row={row} onOpen={handleOpen} onOpenRecipe={handleOpenRecipe} onDismiss={handleDismiss} />
               </Animated.View>
             ))}
