@@ -255,7 +255,7 @@ async def current_active_user(
     """Wraps fastapi-users' dependency to bump the showcase account's
     last_activity_at on every authenticated request, so the idle-reset loop
     only resets it after a real gap in usage, not a fixed clock tick."""
-    sentry_sdk.set_user({"id": str(user.id), "email": user.email})
+    sentry_sdk.set_user({"id": str(user.id)})
     if user.email == SHOWCASE_EMAIL:
         await session.execute(update(User).where(User.id == user.id).values(last_activity_at=datetime.utcnow()))
         await session.commit()

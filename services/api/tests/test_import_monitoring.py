@@ -1,10 +1,19 @@
+import json
 import uuid
+from contextlib import asynccontextmanager
+from types import SimpleNamespace
+from unittest.mock import AsyncMock
 
+import httpx
 import pytest
 import sentry_sdk
+from fastapi import Depends, FastAPI
 from sentry_sdk.transport import Transport
 
-from api.services import monitoring
+from api import users
+from api.database import get_async_session
+from api.models import ImportJobStatus
+from api.services import import_worker, monitoring
 
 
 class RecordingScope:
@@ -216,23 +225,62 @@ def test_job_scopes_do_not_share_breadcrumbs_tags_user_or_trace(production_sentr
     assert first["contexts"]["trace"]["trace_id"] != second["contexts"]["trace"]["trace_id"]
 
 
+def _recording_client():
+    transport = _RecordingTransport()
+    return transport, sentry_sdk.Client(dsn="https://public@example.com/1", transport=transport, default_integrations=False)
+
+
 @pytest.mark.asyncio
-async def test_current_active_user_identifies_the_sentry_user():
-    from types import SimpleNamespace
-
-    from api.users import current_active_user
-
+async def test_api_request_events_identify_the_user_by_id_only():
     user = SimpleNamespace(id=uuid.uuid4(), email="someone@example.com")
+    app = FastAPI()
+
+    @app.get("/boom")
+    async def boom(_user=Depends(users.current_active_user)):
+        sentry_sdk.capture_message("boom")
+
+    app.dependency_overrides[users._current_active_user] = lambda: user
+    app.dependency_overrides[get_async_session] = lambda: None
+    transport, client = _recording_client()
     with sentry_sdk.isolation_scope() as scope:
-        await current_active_user(user=user, session=None)
-        assert scope._user == {"id": str(user.id), "email": user.email}
+        scope.set_client(client)
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(app=app), base_url="http://test") as http:
+            assert (await http.get("/boom")).status_code == 200
+    client.close()
+
+    (event,) = transport.events
+    assert event["user"] == {"id": str(user.id)}
+    assert user.email not in json.dumps(event)
 
 
-def test_job_identity_includes_email_and_keeps_it_for_later_events():
-    user_id = uuid.uuid4()
-    first, later = {}, {}
-    monitoring.apply_job_identity(RecordingScope(first), job_id=None, job_kind=None, user_id=user_id, user_email="a@example.com")
-    monitoring.apply_job_identity(RecordingScope(later), job_id=None, job_kind=None, user_id=user_id)
-    assert first["user"] == later["user"] == {"id": str(user_id), "email": "a@example.com"}
-    monitoring.apply_job_identity(RecordingScope(first), job_id=None, job_kind=None, user_id=uuid.uuid4())
-    assert "email" not in first["user"]
+@pytest.mark.asyncio
+async def test_worker_job_events_identify_the_user_by_id_only(monkeypatch, production_sentry):
+    job = SimpleNamespace(id=uuid.uuid4(), user_id=uuid.uuid4(), kind="url", status=ImportJobStatus.RUNNING)
+    # scalar() answers any lookup with an email, so a reintroduced email query would show up in the event.
+    session = SimpleNamespace(get=AsyncMock(return_value=job), scalar=AsyncMock(return_value="someone@example.com"))
+
+    @asynccontextmanager
+    async def session_maker():
+        yield session
+
+    async def fail_and_report(*_args):
+        sentry_sdk.capture_message("ambient")
+        monitoring.report_recipe_import_failure(
+            input_kind="url", reason="extraction_failed", job_id=job.id, job_kind=job.kind, user_id=job.user_id,
+        )
+
+    monkeypatch.setattr(import_worker, "async_session_maker", session_maker)
+    monkeypatch.setattr(import_worker, "_is_member", AsyncMock(side_effect=RuntimeError("stop here")))
+    monkeypatch.setattr(import_worker, "_fail_or_retry", fail_and_report)
+    transport, client = _recording_client()
+    with sentry_sdk.isolation_scope() as scope:
+        scope.set_client(client)
+        await import_worker._process_job(job.id)
+    client.close()
+
+    assert len(transport.events) == 2
+    for event in transport.events:
+        assert event["user"] == {"id": str(job.user_id)}
+        assert event["tags"]["job_id"] == str(job.id)
+        assert event["tags"]["job_kind"] == "url"
+        assert "someone@example.com" not in json.dumps(event)

@@ -13,15 +13,6 @@ def production_sentry(monkeypatch):
 
 
 @pytest.fixture(autouse=True)
-def no_job_user_email_lookup(monkeypatch):
-    from unittest.mock import AsyncMock
-
-    from api.services import import_worker
-
-    monkeypatch.setattr(import_worker, "_job_user_email", AsyncMock(return_value=None))
-
-
-@pytest.fixture(autouse=True)
 def reset_rate_limits():
     """The shared in-process limiter would otherwise carry counters between tests."""
     from api import rate_limit
