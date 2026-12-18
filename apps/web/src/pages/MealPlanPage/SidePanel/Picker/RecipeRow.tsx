@@ -6,6 +6,7 @@ import type { RecipeOut } from '@carrot/shared/types'
 import { formatCookingTime } from '../../../../utils/formatCookingTime'
 import { proxyUrl } from '../../../../utils/imageUtils'
 import RecipeThumb from '../../RecipeThumb'
+import { useDragCopy } from '../../useDragCopy'
 
 const RECIPE_DRAG_TYPE = 'application/x-carrot-recipe-id'
 const CLICK_GRACE_MS = 700
@@ -19,6 +20,7 @@ interface RecipeRowProps {
 const RecipeRow = ({ recipe, added, onAdd }: RecipeRowProps) => {
   const { t, i18n } = useTranslation()
   const [pending, setPending] = useState(false)
+  const { showDragCopy, hideDragCopy } = useDragCopy()
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined)
 
   useEffect(() => () => clearTimeout(timer.current), [])
@@ -34,6 +36,7 @@ const RecipeRow = ({ recipe, added, onAdd }: RecipeRowProps) => {
   const handleDragStart = (event: DragEvent<HTMLDivElement>) => {
     event.dataTransfer.setData(RECIPE_DRAG_TYPE, recipe.id)
     event.dataTransfer.effectAllowed = 'copy'
+    showDragCopy(event, 'bg-surface-card')
   }
 
   const meta = [
@@ -53,6 +56,7 @@ const RecipeRow = ({ recipe, added, onAdd }: RecipeRowProps) => {
     <div
       draggable
       onDragStart={handleDragStart}
+      onDragEnd={hideDragCopy}
       className="flex cursor-grab items-center gap-3 rounded-control p-1.5 active:cursor-grabbing"
     >
       <RecipeThumb

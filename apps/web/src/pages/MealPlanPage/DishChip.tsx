@@ -16,6 +16,7 @@ import { dishMeta } from './dishMeta'
 import { ENTRY_DRAG_TYPE } from './dragTypes'
 import { formatDayLabel } from './helpers'
 import { CHIP_FRAME } from './planStyles'
+import { useDragCopy } from './useDragCopy'
 import { FOCUS_RING } from '../../utils/focusRing'
 
 interface DishChipProps {
@@ -31,7 +32,7 @@ const DishChip = ({ entry, actions }: DishChipProps) => {
   const [listAnchor, setListAnchor] = useState<ContextMenuAnchor | null>(null)
   const [lastChipAnchor, setLastChipAnchor] =
     useState<ContextMenuAnchor | null>(null)
-  const [dragging, setDragging] = useState(false)
+  const { showDragCopy, hideDragCopy } = useDragCopy()
   const title = entryTitle(entry)
   // Still being saved: its real id isn't known yet, so it can't be opened, moved or deleted.
   const isSaving = isOptimisticEntry(entry)
@@ -68,7 +69,7 @@ const DishChip = ({ entry, actions }: DishChipProps) => {
     event.stopPropagation()
     openMenu(false)
   }
-  const handleDragStart = (event: React.DragEvent) => {
+  const handleDragStart = (event: React.DragEvent<HTMLElement>) => {
     if (isSaving) {
       event.preventDefault()
 
@@ -76,9 +77,8 @@ const DishChip = ({ entry, actions }: DishChipProps) => {
     }
     event.dataTransfer.setData(ENTRY_DRAG_TYPE, entry.id)
     event.dataTransfer.effectAllowed = 'move'
-    setDragging(true)
+    showDragCopy(event)
   }
-  const handleDragEnd = () => setDragging(false)
 
   return (
     <>
@@ -94,10 +94,10 @@ const DishChip = ({ entry, actions }: DishChipProps) => {
         onClick={handleClick}
         onContextMenu={handleContextMenu}
         onDragStart={handleDragStart}
-        onDragEnd={handleDragEnd}
+        onDragEnd={hideDragCopy}
         className={`${CHIP_FRAME} ${isSaving ? 'cursor-progress opacity-70' : 'cursor-pointer'} text-left transition-colors motion-reduce:transition-none ${FOCUS_RING} ${
           menuAnchor ? 'bg-control' : 'bg-surface-card hover:bg-control'
-        } ${dragging ? 'opacity-40' : ''}`}
+        }`}
       >
         <DishThumb entry={entry} />
         <span className="flex min-w-0 flex-col">
