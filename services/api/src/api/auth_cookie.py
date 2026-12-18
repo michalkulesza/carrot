@@ -94,7 +94,13 @@ def renewed_cookie_token(token: str, now: float | None = None) -> str | None:
     remaining = auth_time + ABSOLUTE_SESSION_SECONDS - current
     if remaining <= 0:
         return None
-    claims = {"sub": subject, "aud": JWT_AUDIENCE, "tv": data.get("tv", 0), "auth_time": int(auth_time)}
+    claims = {
+        "sub": subject,
+        "aud": JWT_AUDIENCE,
+        "tv": data.get("tv", 0),
+        "auth_time": int(auth_time),
+        "kind": "cookie",
+    }
     return generate_jwt(claims, settings.secret, int(min(COOKIE_MAX_AGE, remaining)))
 
 

@@ -1,3 +1,4 @@
+import math
 import time
 import uuid
 from datetime import datetime
@@ -144,18 +145,50 @@ async def get_user_manager(user_db: SQLAlchemyUserDatabase = Depends(get_user_db
     yield UserManager(user_db)
 
 
-# Mobile bearer tokens (SecureStore, shared with the share extension) have no refresh flow yet, so
-# they keep a long lifetime. Web sessions use the short, sliding cookie from api.auth_cookie.
+# Mobile bearer tokens (SecureStore, shared with the share extension) last longer than web cookies and
+# are swapped for fresh ones by POST /auth/renew-session. Web sessions use the short, sliding cookie
+# from api.auth_cookie.
 BEARER_TOKEN_LIFETIME = 60 * 60 * 24 * 30
+# Active mobile users sign in about once a year, while a stolen token can't be kept alive forever.
+BEARER_ABSOLUTE_SESSION_SECONDS = 60 * 60 * 24 * 365
+
+
+def signed_in_at(data: dict, default: float) -> float | None:
+    """The token's auth_time (or `default` if it has none); None when it is not a plain finite number."""
+    auth_time = data.get("auth_time", default)
+    if isinstance(auth_time, bool) or not isinstance(auth_time, int | float) or not math.isfinite(auth_time):
+        return None
+    return auth_time
+
+
+def is_bearer_token(data: dict) -> bool:
+    """Whether the claims belong to a mobile bearer token rather than a web cookie token.
+
+    Tokens issued before `kind` existed count as bearer only if they were issued for the full bearer
+    lifetime (or predate auth_time), so a short-lived web cookie can't pass as a year-long mobile session.
+    """
+    kind = data.get("kind")
+    if kind is not None:
+        return kind == "bearer"
+    if "auth_time" not in data:
+        return True
+    auth_time, expires_at = signed_in_at(data, 0), data.get("exp")
+    return auth_time is not None and expires_at - auth_time >= BEARER_TOKEN_LIFETIME
 
 
 class VersionedJWTStrategy(JWTStrategy):
-    """JWTs that carry the user's token_version and the original sign-in time (auth_time).
+    """JWTs that carry the user's token_version, the original sign-in time (auth_time) and the kind
+    of client they were issued for ("bearer" or "cookie").
 
-    A token is rejected once the user's token_version has moved on, or once it is more than
-    ABSOLUTE_SESSION_SECONDS past auth_time however often it was renewed. Tokens from before these
-    claims existed count as version 0 and as signed in when they were issued.
+    A token is rejected once the user's token_version has moved on, or once it is too far past
+    auth_time however often it was renewed: BEARER_ABSOLUTE_SESSION_SECONDS for bearer tokens read by
+    the bearer strategy, ABSOLUTE_SESSION_SECONDS for everything else. Tokens from before these claims
+    existed count as version 0 and as signed in when they were issued.
     """
+
+    def __init__(self, *args, kind: str, **kwargs) -> None:
+        super().__init__(*args, **kwargs)
+        self.kind = kind
 
     async def write_token(self, user) -> str:
         data = {
@@ -163,8 +196,14 @@ class VersionedJWTStrategy(JWTStrategy):
             "aud": self.token_audience,
             "tv": user.token_version,
             "auth_time": int(time.time()),
+            "kind": self.kind,
         }
         return generate_jwt(data, self.encode_key, self.lifetime_seconds, algorithm=self.algorithm)
+
+    def _absolute_session_seconds(self, data: dict) -> int:
+        if self.kind == "bearer" and is_bearer_token(data):
+            return BEARER_ABSOLUTE_SESSION_SECONDS
+        return ABSOLUTE_SESSION_SECONDS
 
     async def read_token(self, token, user_manager):
         if token is None:
@@ -176,8 +215,8 @@ class VersionedJWTStrategy(JWTStrategy):
         user_id, expires_at = data.get("sub"), data.get("exp")
         if user_id is None or not isinstance(expires_at, int | float) or self.lifetime_seconds is None:
             return None
-        auth_time = data.get("auth_time", expires_at - self.lifetime_seconds)
-        if not isinstance(auth_time, int | float) or time.time() - auth_time > ABSOLUTE_SESSION_SECONDS:
+        auth_time = signed_in_at(data, expires_at - self.lifetime_seconds)
+        if auth_time is None or time.time() - auth_time > self._absolute_session_seconds(data):
             return None
         try:
             user = await user_manager.get(user_manager.parse_id(user_id))
@@ -206,11 +245,11 @@ cookie_transport = AuthCookieTransport()
 
 
 def get_jwt_strategy() -> JWTStrategy:
-    return VersionedJWTStrategy(secret=settings.secret, lifetime_seconds=BEARER_TOKEN_LIFETIME)
+    return VersionedJWTStrategy(secret=settings.secret, lifetime_seconds=BEARER_TOKEN_LIFETIME, kind="bearer")
 
 
 def get_cookie_jwt_strategy() -> JWTStrategy:
-    return VersionedJWTStrategy(secret=settings.secret, lifetime_seconds=COOKIE_MAX_AGE)
+    return VersionedJWTStrategy(secret=settings.secret, lifetime_seconds=COOKIE_MAX_AGE, kind="cookie")
 
 
 def wants_bearer_token(request: Request) -> bool:
