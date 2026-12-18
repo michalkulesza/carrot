@@ -1,5 +1,5 @@
 import { createUuid } from '@carrot/shared/utils/randomId'
-import { useCallback, useState } from 'react'
+import { useCallback, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { toast } from '@heroui/react'
 import { useShoppingList } from '@carrot/shared/hooks/useShoppingList'
@@ -8,7 +8,16 @@ import type {
   SaveComponent,
   ShoppingListItemInput,
 } from '@carrot/shared/types'
+import { addToListErrorText } from '../../utils/addToListErrorText'
+import { reuseItemIds } from '../../utils/reuseItemIds'
 import { getShoppingListIngredient } from './helpers'
+import {
+  unclaimedKeys,
+  withoutKeys,
+  withStatus,
+  type IngredientAddStatus,
+  type IngredientAddStatuses,
+} from './ingredientAddStatus'
 
 const ingredientKey = (componentIndex: number, ingredientIndex: number) =>
   `${componentIndex}-${ingredientIndex}`
@@ -20,25 +29,76 @@ export const useShoppingListActions = (
 ) => {
   const { t } = useTranslation()
   const { addItems } = useShoppingList()
-  const [sessionAdded, setSessionAdded] = useState<Set<string>>(new Set())
+  const [addStatuses, setAddStatuses] = useState<IngredientAddStatuses>(
+    new Map()
+  )
+  // The ref is authoritative so two clicks in the same tick can't both claim a key.
+  const statusesRef = useRef<IngredientAddStatuses>(new Map())
+  const failedItemsRef = useRef<ShoppingListItemInput[]>([])
+  const sessionRef = useRef(0)
 
-  const resetSessionAdded = useCallback(() => setSessionAdded(new Set()), [])
+  const applyStatuses = (
+    update: (current: IngredientAddStatuses) => IngredientAddStatuses
+  ) => {
+    statusesRef.current = update(statusesRef.current)
+    setAddStatuses(statusesRef.current)
+  }
 
-  // Keys are marked as added optimistically so rapid taps can't re-send them;
-  // a failed request unmarks them again and tells the user.
-  const addKeys = (keys: string[], items: ShoppingListItemInput[]) => {
-    setSessionAdded((prev) => new Set([...prev, ...keys]))
-    addItems.mutate(items, {
-      onError: () => {
-        setSessionAdded((prev) => {
-          const next = new Set(prev)
-          keys.forEach((key) => next.delete(key))
+  const resetAddStatuses = useCallback(() => {
+    sessionRef.current += 1
+    statusesRef.current = new Map()
+    failedItemsRef.current = []
+    setAddStatuses(statusesRef.current)
+  }, [])
 
-          return next
-        })
-        toast.danger(t('recipes.addToListFailed'), { timeout: 4000 })
-      },
-    })
+  const sendItems = async (
+    keys: string[],
+    pendingItems: ShoppingListItemInput[]
+  ) => {
+    const session = sessionRef.current
+    const items = reuseItemIds(pendingItems, failedItemsRef.current)
+    const sentIds = new Set(items.map(({ id }) => id))
+    failedItemsRef.current = failedItemsRef.current.filter(
+      ({ id }) => !sentIds.has(id)
+    )
+    const settle = (status: IngredientAddStatus | null) => {
+      if (session !== sessionRef.current) return
+      applyStatuses((current) =>
+        status ? withStatus(current, keys, status) : withoutKeys(current, keys)
+      )
+    }
+
+    try {
+      await addItems.mutateAsync(items)
+      settle('added')
+    } catch (error) {
+      if (session === sessionRef.current) {
+        failedItemsRef.current = [...failedItemsRef.current, ...items]
+      }
+      settle(null)
+      toast.danger(addToListErrorText(error, t, t('recipes.addToListFailed')), {
+        timeout: 4000,
+      })
+    }
+  }
+
+  const claimAndSend = (
+    entries: { key: string; item: ShoppingListItemInput }[]
+  ) => {
+    const claimed = new Set(
+      unclaimedKeys(
+        statusesRef.current,
+        entries.map(({ key }) => key)
+      )
+    )
+    const toSend = entries.filter(({ key }) => claimed.has(key))
+    if (toSend.length === 0) return
+    const keys = toSend.map(({ key }) => key)
+    applyStatuses((current) => withStatus(current, keys, 'pending'))
+    void sendItems(
+      keys,
+      toSend.map(({ item }) => item)
+    )
   }
 
   const buildItem = (
@@ -56,26 +116,24 @@ export const useShoppingListActions = (
   })
 
   const handleAddIngredient = (ci: number, ii: number) => {
-    if (!recipe || sessionAdded.has(ingredientKey(ci, ii))) return
+    if (!recipe) return
     const component = (recipe.components as SaveComponent[])[ci]
     if (!component) return
-    addKeys([ingredientKey(ci, ii)], [buildItem(component, ii)])
+    claimAndSend([
+      { key: ingredientKey(ci, ii), item: buildItem(component, ii) },
+    ])
   }
 
   const handleAddAllIngredients = (ci: number) => {
     if (!recipe) return
     const component = (recipe.components as SaveComponent[])[ci]
     if (!component) return
-    const keys: string[] = []
-    const items: ShoppingListItemInput[] = []
-    component.ingredients.forEach((_, ii) => {
-      const key = ingredientKey(ci, ii)
-      if (sessionAdded.has(key)) return
-      keys.push(key)
-      items.push(buildItem(component, ii))
-    })
-    if (items.length === 0) return
-    addKeys(keys, items)
+    claimAndSend(
+      component.ingredients.map((_, ii) => ({
+        key: ingredientKey(ci, ii),
+        item: buildItem(component, ii),
+      }))
+    )
   }
 
   const handleAddAllUnifiedIngredients = () => {
@@ -85,8 +143,8 @@ export const useShoppingListActions = (
   }
 
   return {
-    sessionAdded,
-    resetSessionAdded,
+    addStatuses,
+    resetAddStatuses,
     handleAddIngredient,
     handleAddAllIngredients,
     handleAddAllUnifiedIngredients,

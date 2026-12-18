@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { FOCUS_RING } from '../../utils/focusRing'
 import IngredientChecklist, {
   type IngredientChecklistProps,
 } from './IngredientChecklist'
@@ -10,14 +11,14 @@ const PEEK_THRESHOLD = 6
 
 interface RecipeIngredientsCardProps extends IngredientChecklistProps {
   servings: number | null
-  allAdded: boolean
+  allClaimed: boolean
   onAddAll: () => void
   onToggleShoppingMode: () => void
 }
 
 const RecipeIngredientsCard = ({
   servings,
-  allAdded,
+  allClaimed,
   onAddAll,
   onToggleShoppingMode,
   ...checklist
@@ -40,11 +41,11 @@ const RecipeIngredientsCard = ({
             ` · ${t('recipes.forServings', { count: servings })}`}
         </span>
         <span className="flex-1" />
-        {checklist.shoppingMode && !allAdded && (
+        {checklist.shoppingMode && !allClaimed && (
           <button
             type="button"
             onClick={onAddAll}
-            className="mr-1 text-meta font-bold text-action-ink hover:underline"
+            className={`mr-1 shrink-0 cursor-pointer whitespace-nowrap rounded-full px-2 py-0.5 text-meta font-bold text-action-ink transition-colors hover:bg-action-tint motion-reduce:transition-none ${FOCUS_RING}`}
           >
             {t('shoppingList.addAll')}
           </button>
@@ -52,14 +53,15 @@ const RecipeIngredientsCard = ({
         <button
           type="button"
           onClick={onToggleShoppingMode}
-          aria-pressed={checklist.shoppingMode}
-          className={`rounded-full text-meta font-bold ${
+          className={`shrink-0 cursor-pointer whitespace-nowrap rounded-full px-2.5 py-0.5 text-meta font-bold transition-colors motion-reduce:transition-none ${FOCUS_RING} ${
             checklist.shoppingMode
-              ? 'bg-action px-2.5 py-0.5 text-action-foreground'
-              : 'text-action-ink hover:underline'
+              ? 'bg-action text-action-foreground hover:bg-action-hover'
+              : 'text-action-ink hover:bg-action-tint'
           }`}
         >
-          {t('shoppingList.addToList')}
+          {checklist.shoppingMode
+            ? t('shoppingList.doneAdding')
+            : t('shoppingList.addToList')}
         </button>
       </div>
       {checklist.conversionLegend && (

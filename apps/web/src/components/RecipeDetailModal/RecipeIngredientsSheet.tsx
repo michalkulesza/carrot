@@ -5,6 +5,7 @@ import ConversionLegend from './ConversionLegend'
 import IngredientChecklist, {
   type IngredientChecklistProps,
 } from './IngredientChecklist'
+import { FOCUS_RING } from '../../utils/focusRing'
 import PopupStepper from './PopupStepper'
 import { useDialogFocus } from '../../hooks/useDialogFocus'
 import PopupSurface from '../PopupSurface'
@@ -13,7 +14,7 @@ interface RecipeIngredientsSheetProps extends IngredientChecklistProps {
   servings: number | null
   onDecreaseServings: () => void
   onIncreaseServings: () => void
-  allAdded: boolean
+  allClaimed: boolean
   onAddAll: () => void
   onToggleShoppingMode: () => void
   onClose: () => void
@@ -24,7 +25,7 @@ const RecipeIngredientsSheet = ({
   servings,
   onDecreaseServings,
   onIncreaseServings,
-  allAdded,
+  allClaimed,
   onAddAll,
   onToggleShoppingMode,
   onClose,
@@ -84,11 +85,11 @@ const RecipeIngredientsSheet = ({
           {notice && <div className="py-3">{notice}</div>}
         </div>
         <div className="flex gap-2.5 px-4 pb-7.5 pt-3">
-          {checklist.shoppingMode && !allAdded && (
+          {checklist.shoppingMode && !allClaimed && (
             <button
               type="button"
               onClick={onAddAll}
-              className="flex h-(--size-control) flex-1 items-center justify-center rounded-control border border-line text-body font-extrabold text-action-ink"
+              className={`flex h-(--size-control) flex-1 cursor-pointer items-center justify-center rounded-control border border-line text-body font-extrabold text-action-ink transition-colors hover:bg-action-tint motion-reduce:transition-none ${FOCUS_RING}`}
             >
               {t('shoppingList.addAll')}
             </button>
@@ -96,14 +97,15 @@ const RecipeIngredientsSheet = ({
           <button
             type="button"
             onClick={onToggleShoppingMode}
-            aria-pressed={checklist.shoppingMode}
-            className={`flex h-(--size-control) flex-1 items-center justify-center rounded-control border text-body font-extrabold ${
+            className={`flex h-(--size-control) flex-1 cursor-pointer items-center justify-center rounded-control border text-body font-extrabold transition-colors motion-reduce:transition-none ${FOCUS_RING} ${
               checklist.shoppingMode
-                ? 'border-action bg-action text-action-foreground'
-                : 'border-line text-action-ink'
+                ? 'border-action bg-action text-action-foreground hover:bg-action-hover'
+                : 'border-line text-action-ink hover:bg-action-tint'
             }`}
           >
-            {t('shoppingList.addToList')}
+            {checklist.shoppingMode
+              ? t('shoppingList.doneAdding')
+              : t('shoppingList.addToList')}
           </button>
         </div>
       </PopupSurface>

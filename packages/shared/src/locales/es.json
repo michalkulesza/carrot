@@ -1228,6 +1228,7 @@
     "inBasket": "{{done}} de {{total}} en la cesta",
     "doneLabel": "Listo:",
     "addItemHint": "Añade un artículo — prueba «2 limones» o «500g de carne picada»",
+    "doneAdding": "Terminar de añadir",
     "addItemShort": "Añadir un artículo",
     "aisleAllIn": "Todo dentro",
     "aisleLeft": "quedan {{count}}",

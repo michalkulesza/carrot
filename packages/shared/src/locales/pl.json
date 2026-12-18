@@ -1277,6 +1277,7 @@
     "inBasket": "{{done}} z {{total}} w koszyku",
     "doneLabel": "Gotowe:",
     "addItemHint": "Dodaj pozycję — spróbuj „2 cytryny” lub „500g mielonego”",
+    "doneAdding": "Zakończ dodawanie",
     "addItemShort": "Dodaj pozycję",
     "aisleAllIn": "Wszystko",
     "aisleLeft": "zostało {{count}}",

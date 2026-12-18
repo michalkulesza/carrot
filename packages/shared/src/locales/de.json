@@ -1222,6 +1222,7 @@
     "inBasket": "{{done}} von {{total}} im Korb",
     "doneLabel": "Erledigt:",
     "addItemHint": "Artikel hinzufügen – z. B. „2 Zitronen“ oder „500g Hackfleisch“",
+    "doneAdding": "Hinzufügen beenden",
     "addItemShort": "Artikel hinzufügen",
     "aisleAllIn": "Alles drin",
     "aisleLeft": "{{count}} übrig",

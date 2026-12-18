@@ -1279,6 +1279,7 @@
     "exporting": "Exporting…",
     "exportError": "Failed to export PDF",
     "month": "Month",
+    "doneAdding": "Done adding",
     "ingredient": "Ingredient",
     "quantity": "Quantity",
     "toGet": "{{count}} to get",

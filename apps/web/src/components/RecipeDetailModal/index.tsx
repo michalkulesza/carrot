@@ -272,7 +272,7 @@ const RecipeDetailModal = ({
     active: mode === 'editing' && dirty,
   })
 
-  const { resetSessionAdded } = shopping
+  const { resetAddStatuses } = shopping
 
   // Resets local edit state (including a ref inside resetNotes) for the newly opened recipe.
   useEffect(() => {
@@ -283,7 +283,7 @@ const RecipeDetailModal = ({
       resetNotes(recipe.notes ?? '')
       setMode(initialMode ?? 'view')
       setMealPlanOpen(false)
-      resetSessionAdded()
+      resetAddStatuses()
       setCheckedIngredients(new Set())
       setError(null)
     }
@@ -409,7 +409,7 @@ const RecipeDetailModal = ({
       wakeLockActive={wakeLock.active}
       onToggleWakeLock={wakeLock.toggle}
       activeAllergens={activeAllergens}
-      sessionAdded={shopping.sessionAdded}
+      addStatuses={shopping.addStatuses}
       checkedIngredients={checkedIngredients}
       onToggleIngredient={handleToggleIngredient}
       onReplaceIngredient={handleReplaceIngredient}

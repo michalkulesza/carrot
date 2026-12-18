@@ -112,6 +112,7 @@ const PAIRS = [
   ['action-ink', 'surface-page', TEXT],
   ['action-ink', 'surface-card', TEXT],
   ['action-ink', 'surface-raised', TEXT],
+  ['success-ink', 'surface-raised', TEXT],
   ['member-ink', 'member-a', TEXT],
   ['member-ink', 'member-b', TEXT],
   ['member-ink', 'member-c', TEXT],

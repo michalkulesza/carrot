@@ -1,8 +1,12 @@
+import { Spinner } from '@heroui/react'
 import { useTranslation } from 'react-i18next'
 import { effectiveAllergenFlag } from '@carrot/shared/utils/allergenKeys'
+import { FOCUS_RING } from '../../utils/focusRing'
 import AllergenPopover from './AllergenPopover'
 import ConversionMarker from './ConversionMarker'
 import { getConversionAt } from './helpers'
+import IngredientLineText from './IngredientLineText'
+import type { IngredientAddStatuses } from './ingredientAddStatus'
 import LinkedAllergenBadges from './LinkedAllergenBadges'
 import LinkedRecipeLink from './LinkedRecipeLink'
 import { CheckIcon, HelpIcon, PlusIcon } from './PopupIcons'
@@ -28,7 +32,7 @@ export interface IngredientChecklistProps {
   conversionLegend: boolean
   servingScale: number
   shoppingMode: boolean
-  sessionAdded: Set<string>
+  addStatuses: IngredientAddStatuses
   onAddIngredient: (componentIndex: number, ingredientIndex: number) => void
   allergenUncertain?: boolean
   allergenChecking?: boolean
@@ -38,6 +42,33 @@ export interface IngredientChecklistProps {
 
 interface IngredientChecklistViewProps extends IngredientChecklistProps {
   desktop: boolean
+}
+
+type RowState = 'plus' | 'pending' | 'added' | 'check'
+
+const rowState = (
+  shoppingMode: boolean,
+  addStatus: 'pending' | 'added' | undefined
+): RowState => {
+  if (!shoppingMode) return 'check'
+
+  return addStatus ?? 'plus'
+}
+
+const CLICKABLE =
+  'cursor-pointer transition-colors motion-reduce:transition-none'
+
+const boxStyle = (state: RowState, checked: boolean): string => {
+  if (state === 'plus')
+    return `${CLICKABLE} ${FOCUS_RING} border-action bg-action-tint text-action-ink hover:border-action-hover hover:bg-action-hover hover:text-action-foreground`
+  if (state === 'pending')
+    return 'cursor-wait border-action bg-action-tint text-action-ink'
+  if (state === 'added')
+    return 'cursor-default border-success-check/50 bg-success-check'
+  if (checked)
+    return `${CLICKABLE} ${FOCUS_RING} border-action bg-action hover:bg-action-hover`
+
+  return `${CLICKABLE} ${FOCUS_RING} border-input-border bg-surface-raised hover:border-action`
 }
 
 const IngredientChecklist = ({
@@ -52,7 +83,7 @@ const IngredientChecklist = ({
   showOriginal,
   servingScale,
   shoppingMode,
-  sessionAdded,
+  addStatuses,
   onAddIngredient,
   allergenUncertain = false,
   allergenChecking = false,
@@ -61,6 +92,13 @@ const IngredientChecklist = ({
   desktop,
 }: IngredientChecklistViewProps) => {
   const { t } = useTranslation()
+  const boxLabel = (state: RowState, formatted: string) => {
+    if (state === 'plus') return `${t('shoppingList.addToList')}: ${formatted}`
+    if (state === 'added')
+      return `${t('shoppingList.addedToList')}: ${formatted}`
+
+    return formatted
+  }
   const box = desktop
     ? 'h-4.5 w-4.5 rounded-[5px]'
     : 'h-5.5 w-5.5 rounded-[7px]'
@@ -71,9 +109,11 @@ const IngredientChecklist = ({
     >
       {items.map(
         ({ key, component, componentIndex, ingredient, ingredientIndex }) => {
-          const added = sessionAdded.has(key)
-          const done = shoppingMode ? added : checkedIngredients.has(key)
-          const showPlus = shoppingMode && !added
+          const state = rowState(shoppingMode, addStatuses.get(key))
+          const checked =
+            state === 'added' ||
+            (state === 'check' && checkedIngredients.has(key))
+          const locked = state === 'pending' || state === 'added'
           const flag = effectiveAllergenFlag(
             component.ingredient_flags?.[ingredientIndex]
           )
@@ -92,8 +132,9 @@ const IngredientChecklist = ({
             ? t('recipes.openLink')
             : t('recipes.openLinkedRecipe')
           const handleClick = () => {
-            if (showPlus) onAddIngredient(componentIndex, ingredientIndex)
-            else if (!shoppingMode) onToggleIngredient(key)
+            if (state === 'plus')
+              onAddIngredient(componentIndex, ingredientIndex)
+            else if (state === 'check') onToggleIngredient(key)
           }
 
           return (
@@ -106,51 +147,46 @@ const IngredientChecklist = ({
               <button
                 type="button"
                 role="checkbox"
-                aria-checked={done}
-                aria-label={
-                  showPlus
-                    ? `${t('shoppingList.addToList')}: ${formatted}`
-                    : formatted
-                }
+                aria-checked={checked}
+                aria-label={boxLabel(state, formatted)}
+                aria-busy={state === 'pending' || undefined}
+                aria-disabled={locked || undefined}
                 onClick={handleClick}
-                className={`relative flex shrink-0 items-center justify-center border-[1.5px] before:absolute before:-inset-1 before:content-[''] ${box} ${
-                  showPlus
-                    ? 'border-action bg-action-tint text-action-ink'
-                    : done
-                      ? shoppingMode
-                        ? 'border-success-check/50 bg-success-check'
-                        : 'border-action bg-action'
-                      : 'border-input-border bg-surface-raised'
-                }`}
+                className={`relative flex shrink-0 items-center justify-center border-[1.5px] before:absolute before:-inset-1 before:content-[''] ${box} ${boxStyle(state, checked)}`}
               >
-                {showPlus ? (
-                  <PlusIcon size={desktop ? 11 : 13} />
-                ) : (
-                  done && <CheckIcon size={desktop ? 11 : 12} />
+                {state === 'plus' && <PlusIcon size={desktop ? 11 : 13} />}
+                {state === 'pending' && (
+                  <Spinner
+                    size="sm"
+                    className={desktop ? 'size-2.5' : 'size-3'}
+                  />
                 )}
+                {checked && <CheckIcon size={desktop ? 11 : 12} />}
               </button>
               <div className="flex min-w-0 flex-1 flex-col items-start gap-1">
                 <span
-                  className={`${desktop ? 'text-body' : 'text-body'} ${
-                    done && !shoppingMode
+                  className={`text-body ${
+                    state === 'check' && checked
                       ? 'text-ink-tertiary line-through'
                       : 'text-ink'
                   }`}
                 >
-                  {conversion ? (
-                    <ConversionMarker
-                      conversion={conversion}
-                      unitSystem={unitSystem}
-                      showOriginal={showOriginal}
-                      servingScale={servingScale}
-                      amount={amount}
-                      name={name}
-                      className="font-extrabold"
-                    />
-                  ) : (
-                    amount && <b className="font-extrabold">{amount}</b>
-                  )}{' '}
-                  {name}
+                  <IngredientLineText struck={state === 'added'}>
+                    {conversion ? (
+                      <ConversionMarker
+                        conversion={conversion}
+                        unitSystem={unitSystem}
+                        showOriginal={showOriginal}
+                        servingScale={servingScale}
+                        amount={amount}
+                        name={name}
+                        className="font-extrabold"
+                      />
+                    ) : (
+                      amount && <b className="font-extrabold">{amount}</b>
+                    )}{' '}
+                    {name}
+                  </IngredientLineText>
                   {allergenUncertain &&
                     link &&
                     !isExternalLink &&

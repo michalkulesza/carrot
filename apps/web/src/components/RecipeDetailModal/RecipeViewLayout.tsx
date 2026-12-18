@@ -37,6 +37,7 @@ import RecipeSpecSheet from './RecipeSpecSheet'
 import RecipeStepList from './RecipeStepList'
 import AllergenStatusNotice from './AllergenStatusNotice'
 import ShareRecipeDialog from './ShareRecipeDialog'
+import type { IngredientAddStatuses } from './ingredientAddStatus'
 import { useIsDesktop } from './useIsDesktop'
 import { useRailPhotoHidden } from './useRailPhotoHidden'
 import { useUnifiedIngredients } from './useUnifiedIngredients'
@@ -54,7 +55,7 @@ interface RecipeViewLayoutProps {
   wakeLockActive: boolean
   onToggleWakeLock: () => void
   activeAllergens: string[]
-  sessionAdded: Set<string>
+  addStatuses: IngredientAddStatuses
   checkedIngredients: Set<string>
   onToggleIngredient: (key: string) => void
   onReplaceIngredient: (
@@ -110,7 +111,7 @@ const RecipeViewLayout = ({
   wakeLockActive,
   onToggleWakeLock,
   activeAllergens,
-  sessionAdded,
+  addStatuses,
   checkedIngredients,
   onToggleIngredient,
   onReplaceIngredient,
@@ -149,8 +150,8 @@ const RecipeViewLayout = ({
   const thumbnail = proxyUrl(recipe.thumbnail_url)
   const sourceHref = safeHttpUrl(recipe.source_url)
   const hasSteps = components.some((component) => component.steps.length > 0)
-  const allAdded =
-    items.length > 0 && items.every(({ key }) => sessionAdded.has(key))
+  const allClaimed =
+    items.length > 0 && items.every(({ key }) => addStatuses.has(key))
   const allergens = getRecipeAllergens(recipe)
   const hasConversions = hasIngredientConversions(components, unitSystem)
   const conversionLegend = hasConversions && !showOriginal
@@ -193,7 +194,7 @@ const RecipeViewLayout = ({
     conversionLegend,
     servingScale,
     shoppingMode,
-    sessionAdded,
+    addStatuses,
     onAddIngredient,
     allergenUncertain,
     allergenChecking,
@@ -376,7 +377,7 @@ const RecipeViewLayout = ({
               <RecipeIngredientsCard
                 {...checklist}
                 servings={selectedServings}
-                allAdded={allAdded}
+                allClaimed={allClaimed}
                 onAddAll={onAddAllIngredients}
                 onToggleShoppingMode={toggleShoppingMode}
               />
@@ -470,7 +471,7 @@ const RecipeViewLayout = ({
             servings={selectedServings}
             onDecreaseServings={onDecreaseServings}
             onIncreaseServings={onIncreaseServings}
-            allAdded={allAdded}
+            allClaimed={allClaimed}
             onAddAll={onAddAllIngredients}
             onToggleShoppingMode={toggleShoppingMode}
             onClose={() => setIngredientsOpen(false)}
