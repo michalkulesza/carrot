@@ -8,6 +8,22 @@ export type VerifyEmailCodeResult =
   | { status: "signed_in"; accessToken: string }
   | { status: "signup_required"; token: string };
 
+export interface AppleSignedIn {
+  status: "signed_in";
+  access_token: string;
+  token_type: string;
+  is_new_user?: boolean;
+}
+
+export interface AppleAccountChoice {
+  status: "account_choice";
+  pendingToken: string;
+  email: string | null;
+  canCreate: boolean;
+}
+
+export type AppleLoginResult = AppleSignedIn | AppleAccountChoice;
+
 export const createAuthApi = (
   { baseUrl, credentials, loginEndpoint, logoutEndpoint, reportError, rawFetch, apiFetch, throwOnError }: ApiCore,
 ) => {
@@ -161,7 +177,8 @@ export const createAuthApi = (
     nonce: string;
     authorization_code?: string | null;
     full_name?: string | null;
-  }): Promise<{ access_token: string; token_type: string; is_new_user?: boolean }> => {
+    confirm_new_account?: boolean;
+  }): Promise<AppleLoginResult> => {
     const res = await rawFetch(
       `${baseUrl}/api/auth/apple`,
       {
@@ -171,6 +188,49 @@ export const createAuthApi = (
         credentials,
       },
       "appleLogin",
+    );
+    if (!res.ok) {
+      const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
+      throw new ApiError(parseAuthError(err.detail), res.status);
+    }
+    const data = (await res.json()) as {
+      status?: string;
+      access_token: string;
+      token_type: string;
+      is_new_user?: boolean;
+      pending_token?: string;
+      email?: string | null;
+      can_create?: boolean;
+    };
+    if (data.status === "account_choice") {
+      return {
+        status: "account_choice",
+        pendingToken: data.pending_token ?? "",
+        email: data.email ?? null,
+        canCreate: data.can_create === true,
+      };
+    }
+    // A response without a status comes from an API that doesn't know about account choice yet.
+    return {
+      status: "signed_in",
+      access_token: data.access_token,
+      token_type: data.token_type,
+      is_new_user: data.is_new_user,
+    };
+  };
+
+  const completeAppleSignup = async (
+    pendingToken: string,
+  ): Promise<{ access_token: string; token_type: string; is_new_user?: boolean }> => {
+    const res = await rawFetch(
+      `${baseUrl}/api/auth/apple/complete-signup`,
+      {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ pending_token: pendingToken }),
+        credentials,
+      },
+      "completeAppleSignup",
     );
     if (!res.ok) {
       const err = (await res.json().catch(() => ({}))) as { detail?: unknown };
@@ -286,6 +346,7 @@ export const createAuthApi = (
     completeSignup,
     googleLogin,
     appleLogin,
+    completeAppleSignup,
     login,
     logout,
     logoutAll,

@@ -1,6 +1,6 @@
 # Apple sign-in: ask before creating an account
 
-Status: API part done and tested; mobile part not started.
+Status: API and mobile parts built; needs a new app build and a check on a real iPhone.
 
 ## Problem
 

@@ -2,7 +2,6 @@ import { useCallback, useMemo, useRef, useState } from 'react'
 import { Linking, StyleSheet, Text } from 'react-native'
 import { useRouter } from 'expo-router'
 import { Trans, useTranslation } from 'react-i18next'
-import { AntDesign } from '@expo/vector-icons'
 import { AppText, BrandMark, Button } from '../../components/ui'
 import { palette } from '../../theme'
 import { useAuth } from '../../context/AuthContext'
@@ -10,49 +9,21 @@ import { useTapGuard } from '../../hooks/useTapGuard'
 import { PRIVACY_POLICY_URL } from '../../constants/links'
 import AppleSignInButton from './AppleSignInButton'
 import AuthStep from './AuthStep'
+import GoogleSignInButton from './GoogleSignInButton'
 import InlineError from './InlineError'
 import OrDivider from './OrDivider'
 import StepHeader from './StepHeader'
-
-const GOOGLE_ICON_SIZE = 18
-const GOOGLE_ICON_COLOR = palette.ink as unknown as string
+import { useGoogleSignIn } from './useGoogleSignIn'
 
 const WelcomeScreen = () => {
   const { t } = useTranslation()
   const router = useRouter()
-  const { loginWithGoogle, loginWithApple } = useAuth()
+  const { loginWithApple } = useAuth()
   const [error, setError] = useState<string | null>(null)
-  const googlePending = useRef(false)
   const applePending = useRef(false)
   const acceptTap = useTapGuard()
 
-  const googleIcon = useMemo(
-    () => <AntDesign name="google" size={GOOGLE_ICON_SIZE} color={GOOGLE_ICON_COLOR} />,
-    [],
-  )
-
-  const handleGoogle = useCallback(async () => {
-    if (googlePending.current) return
-
-    googlePending.current = true
-    setError(null)
-
-    try {
-      const { isNewUser } = await loginWithGoogle()
-      if (isNewUser) router.replace('/(auth)/name')
-    } catch (e) {
-      const cancelled = e instanceof Error && /cancel/i.test(`${e.message} ${(e as { code?: string }).code ?? ''}`)
-      if (cancelled) return
-
-      setError(
-        e instanceof Error && e.message === 'GOOGLE_DISCONNECTED'
-          ? t('auth.googleDisconnectedError')
-          : t('auth.googleSignInError'),
-      )
-    } finally {
-      googlePending.current = false
-    }
-  }, [loginWithGoogle, router, t])
+  const handleGoogle = useGoogleSignIn(setError)
 
   const handleApple = useCallback(async () => {
     if (applePending.current) return
@@ -61,8 +32,9 @@ const WelcomeScreen = () => {
     setError(null)
 
     try {
-      const { isNewUser } = await loginWithApple()
-      if (isNewUser) router.replace('/(auth)/name')
+      const result = await loginWithApple()
+      if (result.status === 'account_choice') router.push('/(auth)/apple-choice')
+      else if (result.isNewUser) router.replace('/(auth)/name')
     } catch (e) {
       const code = (e as { code?: string }).code
       const message = e instanceof Error ? e.message : ''
@@ -106,15 +78,7 @@ const WelcomeScreen = () => {
       />
       <OrDivider />
       <AppleSignInButton onPress={handleApple} />
-      <Button
-        label={t('auth.continueWithGoogle')}
-        variant="outline"
-        size="xl"
-        radiusKey="option"
-        leading={googleIcon}
-        fullWidth
-        onPress={handleGoogle}
-      />
+      <GoogleSignInButton onPress={handleGoogle} />
       <InlineError message={error} />
     </AuthStep>
   )

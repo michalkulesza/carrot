@@ -55,6 +55,7 @@ import { configureGoogleSignin } from '../src/utils/googleAuth'
 import { initAnalytics } from '../src/lib/analytics'
 import AiConsentGate from '../src/components/AiConsentGate'
 import AnalyticsConsentPrompt from '../src/components/AnalyticsConsentPrompt'
+import AppleLinkPrompt from '../src/components/AppleLinkPrompt'
 import { handleAiConsentError } from '../src/lib/aiConsentScreen'
 import OfflineIndicator from '../src/components/OfflineIndicator'
 
@@ -327,6 +328,7 @@ function RootLayoutNav() {
       {user ? <DeviceHtmlCaptureHost /> : null}
       {user ? <AiConsentGate /> : null}
       {user ? <AnalyticsConsentPrompt /> : null}
+      {user ? <AppleLinkPrompt /> : null}
       <Stack
         screenOptions={rootStackScreenOptions}
       >

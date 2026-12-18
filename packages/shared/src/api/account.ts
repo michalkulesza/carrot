@@ -2,13 +2,21 @@ import type { AuthUser } from "../types";
 import type { ApiCore } from "./core";
 import { rateLimitErrorFromResponse } from "./errors";
 
-export type AccountCodePurpose = "password_set" | "account_delete";
+export type AccountCodePurpose = "password_set" | "account_delete" | "apple_link";
 
 /** Re-authentication for sensitive actions: the current password, or the emailed code for accounts without one. */
 export interface AccountReauth {
   currentPassword?: string;
   code?: string;
 }
+
+export interface AppleConnectInput {
+  identity_token: string;
+  nonce: string;
+  authorization_code?: string | null;
+}
+
+export type AppleConnectResult = { status: "connected" } | { status: "reauth_required"; pendingToken: string };
 
 const jsonPost = (body: unknown): RequestInit => ({
   method: "POST",
@@ -114,6 +122,27 @@ export const createAccountApi = ({ apiFetch, throwOnError }: ApiCore) => {
     return res.json() as Promise<AuthUser>;
   };
 
+  const connectApple = async (input: AppleConnectInput): Promise<AppleConnectResult> => {
+    const res = await apiFetch("/api/users/me/apple/connect", jsonPost(input));
+    await check(res, "Failed to connect Apple");
+    const data = (await res.json()) as { status?: string; pending_token?: string };
+    if (data.status === "reauth_required") return { status: "reauth_required", pendingToken: data.pending_token ?? "" };
+
+    return { status: "connected" };
+  };
+
+  const connectPendingApple = async (pendingToken: string, reauth?: AccountReauth): Promise<void> => {
+    const res = await apiFetch(
+      "/api/users/me/apple/connect-pending",
+      jsonPost({
+        pending_token: pendingToken,
+        current_password: reauth?.currentPassword ?? null,
+        code: reauth?.code ?? null,
+      }),
+    );
+    await check(res, "Failed to link Apple");
+  };
+
   const deleteAccount = async (reauth?: AccountReauth): Promise<void> => {
     const hasBody =
       reauth?.currentPassword !== undefined || reauth?.code !== undefined;
@@ -140,6 +169,8 @@ export const createAccountApi = ({ apiFetch, throwOnError }: ApiCore) => {
     changePassword,
     disconnectGoogle,
     connectGoogle,
+    connectApple,
+    connectPendingApple,
     deleteAccount,
   };
 };

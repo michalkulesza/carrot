@@ -12,6 +12,7 @@ import { clearLastUser, writeLastUser } from '../storage/lastUser'
 import { sessionTokenStore } from '../utils/sessionToken'
 import { useSessionRenewal } from '../hooks/useSessionRenewal'
 import { useSessionRestore } from './useSessionRestore'
+import { usePendingApple, type PendingApple } from './usePendingApple'
 import { clearPendingShareImports } from '../utils/pendingShareImports'
 
 const PENDING_SIGNUP_KEY = 'pk_pending_signup'
@@ -47,7 +48,13 @@ interface AuthContextValue {
   onboarding: boolean
   onboardingSummary: OnboardingSummary | null
   loginWithGoogle: () => Promise<{ isNewUser: boolean }>
-  loginWithApple: () => Promise<{ isNewUser: boolean }>
+  loginWithApple: () => Promise<{ status: 'signed_in'; isNewUser: boolean } | { status: 'account_choice' }>
+  // The pending Apple login without its token, which stays inside AuthProvider.
+  pendingApple: PendingApple | null
+  completeAppleSignup: () => Promise<void>
+  linkPendingApple: () => Promise<boolean>
+  dismissPendingApple: () => void
+  markAppleLinkOffered: () => void
   requestEmailCode: (email: string, options?: { resend?: boolean }) => Promise<{ codePending: boolean }>
   verifyEmailCode: (email: string, code: string) => Promise<'signed_in' | 'signup_required'>
   completeSignup: (nickname?: string) => Promise<void>
@@ -148,23 +155,6 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     if (isNewUser) setOnboarding(true)
     await storeSession(result.access_token)
     if (isNewUser) analytics.track('sign_up_completed', { sign_up_method: 'google' })
-
-    return { isNewUser }
-  }, [storeSession])
-
-  const loginWithApple = useCallback(async (): Promise<{ isNewUser: boolean }> => {
-    const { identityToken, nonce, authorizationCode, fullName } = await signInWithApple()
-    const result = await mobileClient.appleLogin({
-      identity_token: identityToken,
-      nonce,
-      authorization_code: authorizationCode,
-      full_name: fullName,
-    })
-    const isNewUser = result.is_new_user === true
-
-    if (isNewUser) setOnboarding(true)
-    await storeSession(result.access_token)
-    if (isNewUser) analytics.track('sign_up_completed', { sign_up_method: 'apple' })
 
     return { isNewUser }
   }, [storeSession])
@@ -285,6 +275,40 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
     }
   }, [applyUser])
 
+  const {
+    pendingApple,
+    startPending,
+    dismissPendingApple,
+    markAppleLinkOffered,
+    completeAppleSignup,
+    linkPendingApple,
+  } = usePendingApple({ user, storeSession, setOnboarding, refreshUser })
+
+  const loginWithApple = useCallback(async (): Promise<
+    { status: 'signed_in'; isNewUser: boolean } | { status: 'account_choice' }
+  > => {
+    const { identityToken, nonce, authorizationCode, fullName } = await signInWithApple()
+    const result = await mobileClient.appleLogin({
+      identity_token: identityToken,
+      nonce,
+      authorization_code: authorizationCode,
+      full_name: fullName,
+      confirm_new_account: true,
+    })
+    if (result.status === 'account_choice') {
+      startPending(result)
+
+      return { status: 'account_choice' }
+    }
+    const isNewUser = result.is_new_user === true
+
+    if (isNewUser) setOnboarding(true)
+    await storeSession(result.access_token)
+    if (isNewUser) analytics.track('sign_up_completed', { sign_up_method: 'apple' })
+
+    return { status: 'signed_in', isNewUser }
+  }, [startPending, storeSession])
+
   return (
     <AuthContext.Provider
       value={{
@@ -296,6 +320,11 @@ export const AuthProvider = ({ children }: { children: ReactNode }) => {
         onboardingSummary,
         loginWithGoogle,
         loginWithApple,
+        pendingApple,
+        completeAppleSignup,
+        linkPendingApple,
+        dismissPendingApple,
+        markAppleLinkOffered,
         requestEmailCode,
         verifyEmailCode,
         completeSignup,

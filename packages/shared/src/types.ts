@@ -573,6 +573,8 @@ export interface AuthUser {
   is_superuser: boolean;
   active_household_id: string | null;
   google_account: boolean;
+  // Missing on users cached before the field existed.
+  apple_account?: boolean;
   has_password: boolean;
   password_changed_at: string | null;
 }

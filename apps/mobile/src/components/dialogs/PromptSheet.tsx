@@ -70,6 +70,7 @@ const PromptSheet = ({ request, onSettled }: PromptSheetProps) => {
             autoCorrect={false}
             autoCapitalize={request.autoCapitalize}
             keyboardType={request.keyboardType}
+            secureTextEntry={request.secure}
             textContentType={request.textContentType}
             returnKeyType="done"
             onSubmitEditing={handleConfirm}

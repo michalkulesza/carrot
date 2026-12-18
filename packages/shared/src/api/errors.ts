@@ -115,3 +115,9 @@ export class NetworkError extends Error {
     this.name = "NetworkError";
   }
 }
+
+/** A failure worth retrying with the same request: no connection, a timeout or a server error. */
+export const isTransientError = (error: unknown): boolean =>
+  error instanceof NetworkError ||
+  error instanceof TimeoutError ||
+  (error instanceof ApiError && error.status >= 500);

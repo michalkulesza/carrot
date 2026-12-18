@@ -41,7 +41,7 @@ export const DialogProvider = ({ children }: { children: ReactNode }) => {
           options.title,
           options.message,
           buttons,
-          'plain-text',
+          options.secure ? 'secure-text' : 'plain-text',
           options.defaultValue ?? '',
           options.keyboardType,
         )

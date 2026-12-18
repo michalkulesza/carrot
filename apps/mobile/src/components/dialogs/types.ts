@@ -7,6 +7,8 @@ export interface PromptOptions {
   defaultValue?: string
   confirmLabel?: string
   destructive?: boolean
+  // Hides what is typed (passwords).
+  secure?: boolean
   keyboardType?: TextInputProps['keyboardType']
   autoCapitalize?: TextInputProps['autoCapitalize']
   textContentType?: TextInputProps['textContentType']
