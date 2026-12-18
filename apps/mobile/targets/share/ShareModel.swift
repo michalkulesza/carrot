@@ -20,8 +20,8 @@ enum SharedPreview {
 
   init?(content: SharedContent) {
     switch content {
-    case .url(let url):
-      guard let link = SharedLink(url: url) else { return nil }
+    case .url, .page:
+      guard let link = content.link.flatMap(SharedLink.init(url:)) else { return nil }
       self = .link(link)
     case .text(let text):
       let firstLine = text.split(whereSeparator: \.isNewline).first.map { String($0).trimmingCharacters(in: .whitespaces) }
@@ -60,7 +60,7 @@ final class ShareModel: ObservableObject {
 
     preview = SharedPreview(content: content)
 
-    if case .url(let url) = content, UnsupportedHosts.matches(url) {
+    if let link = content.link, UnsupportedHosts.matches(link) {
       enter(.rejected)
       return
     }

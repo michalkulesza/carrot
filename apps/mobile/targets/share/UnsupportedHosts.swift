@@ -14,9 +14,6 @@ enum UnsupportedHosts {
   ]
 
   static func matches(_ url: URL) -> Bool {
-    guard var host = url.host?.lowercased() else { return false }
-    if host.hasSuffix(".") { host.removeLast() }
-
-    return suffixes.contains { host == $0 || host.hasSuffix(".\($0)") }
+    HostSuffix.matches(url, suffixes)
   }
 }

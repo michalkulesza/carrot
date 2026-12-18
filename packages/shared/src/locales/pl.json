@@ -1357,6 +1357,13 @@
     "openAndPaste": "Otwórz i wklej",
     "openLinkFailed": "Nie udało się otworzyć linku do przepisu.",
     "captureFailed": "Nie udało się pobrać strony. Spróbuj ponownie.",
+    "blocked": {
+      "title": "Ta strona blokuje automatyczny import",
+      "body": "Otwórz przepis w Safari, stuknij Udostępnij i wybierz Carrot.",
+      "open": "Otwórz",
+      "later": "Później",
+      "pasteText": "Wklej tekst przepisu"
+    },
     "userActionRequired": {
       "title": "Nie udało się zaimportować automatycznie",
       "body": "Automatyczne pobranie przepisu nie było możliwe. Skopiuj tekst przepisu ze źródła, a następnie wklej go do importu tekstu.",

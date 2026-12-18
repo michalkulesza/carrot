@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useMemo, useRef, useState, type ReactNode } from 'react'
 import { Platform } from 'react-native'
 import { selectionHaptic } from '../ui/haptics'
+import { useReportOverlay } from '../../lib/openOverlays'
 import ContextMenuHost from './ContextMenuHost'
 import type { ContextMenuRequest } from './types'
 
@@ -17,6 +18,7 @@ export const ContextMenuProvider = ({ children }: { children: ReactNode }) => {
   const [request, setRequest] = useState<ContextMenuRequest | null>(null)
   const [open, setOpen] = useState(false)
   const [visible, setVisible] = useState(false)
+  const reportOverlay = useReportOverlay()
   const statusRef = useRef<Status>('idle')
   const requestRef = useRef<ContextMenuRequest | null>(null)
   const pendingRef = useRef<(() => void) | undefined>(undefined)
@@ -30,7 +32,8 @@ export const ContextMenuProvider = ({ children }: { children: ReactNode }) => {
     setRequest(next)
     setOpen(true)
     setVisible(true)
-  }, [])
+    reportOverlay(true)
+  }, [reportOverlay])
 
   const beginClose = useCallback((action?: () => void) => {
     if (statusRef.current !== 'open') return
@@ -60,9 +63,10 @@ export const ContextMenuProvider = ({ children }: { children: ReactNode }) => {
     requestRef.current = null
     pendingRef.current = undefined
     statusRef.current = 'idle'
+    reportOverlay(false)
     closed?.onClose?.()
     action?.()
-  }, [])
+  }, [reportOverlay])
 
   const dismiss = useCallback(() => {
     setRequest(null)

@@ -16,8 +16,11 @@ enum ShareConfig {
   static let sharedTokenKey = "pk_shared_auth_token"
   static let keychainService = "app:no-auth"
   static let requestTimeout: TimeInterval = 8
-  static let imageRequestTimeout: TimeInterval = 20
+  static let uploadRequestTimeout: TimeInterval = 20
   static let pendingImagesDirectory = "PendingShareImages"
+  static let pendingPagesDirectory = "PendingSharePages"
+  // Below the API's 3 MB limit. assets/SafariPage.js trims pages to the same size.
+  static let maxPageBytes = 2 * 1024 * 1024
   static let entryPoint = "share_extension"
 
   static var apiBaseURL: URL? {

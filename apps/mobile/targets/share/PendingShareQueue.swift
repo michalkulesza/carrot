@@ -5,6 +5,7 @@ struct PendingShareImport: Codable, Equatable {
   var url: String?
   var text: String?
   var imageFile: String?
+  var pageFile: String?
   var idempotencyKey: String
   var createdAt: String
 }
@@ -23,6 +24,9 @@ enum PendingShareQueue {
     switch content {
     case .url(let url):
       item.url = url.absoluteString
+    case .page(let page):
+      item.url = page.url.absoluteString
+      item.pageFile = PendingPageStore.write(page, idempotencyKey: idempotencyKey)
     case .text(let text):
       item.kind = "text"
       item.text = text

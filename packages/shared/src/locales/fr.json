@@ -1305,6 +1305,13 @@
     "openAndPaste": "Ouvrir et coller",
     "openLinkFailed": "Impossible d'ouvrir le lien de la recette.",
     "captureFailed": "Impossible de récupérer la page. Réessayez.",
+    "blocked": {
+      "title": "Ce site bloque l’importation automatique",
+      "body": "Ouvrez la recette dans Safari, appuyez sur Partager, puis choisissez Carrot.",
+      "open": "Ouvrir",
+      "later": "Plus tard",
+      "pasteText": "Coller le texte de la recette"
+    },
     "userActionRequired": {
       "title": "Importation automatique impossible",
       "body": "L’extraction automatique de la recette n’a pas été possible. Copiez le texte de la recette depuis la source, puis collez-le dans l’import de texte.",

@@ -289,7 +289,7 @@ async def _replace_recipe(session, job: ImportJob, result: ImportResult) -> Reci
 
 
 def _without_captured_html(job_input: dict) -> dict:
-    return {key: value for key, value in job_input.items() if key not in ("captured_html", "captured_final_url")}
+    return {key: value for key, value in job_input.items() if key not in ("captured_html", "captured_final_url", "shared_by_user")}
 
 
 async def _claim_job() -> uuid.UUID | None:
@@ -499,8 +499,14 @@ async def _fail_or_retry(job_id: uuid.UUID, error: Exception) -> None:
         else:
             job.status = ImportJobStatus.FAILED
             job.progress_step = None
+            # The user already shared the page, so asking them to share it again would go in circles.
+            shared_page_blocked = bool(job.input.get("shared_by_user")) and getattr(error, "code", None) == ImportFailureCode.SOURCE_BLOCKED
             job.input = _without_captured_html(job.input)
-            if isinstance(error, ImportPipelineFailure) and error.code in ImportFailureCode._value2member_map_:
+            if shared_page_blocked:
+                job.failure_code = ImportFailureCode.NO_RECIPE_CONTENT
+                job.failure_stage = error.stage
+                job.outcome = "failed"
+            elif isinstance(error, ImportPipelineFailure) and error.code in ImportFailureCode._value2member_map_:
                 job.failure_code = error.code
                 job.failure_stage = error.stage
                 job.outcome = "failed"
@@ -515,7 +521,7 @@ async def _fail_or_retry(job_id: uuid.UUID, error: Exception) -> None:
             if auto_spawned_child:  # the linked line just stays unresolved and can be imported on tap
                 job.dismissed_at = now
             await _event_for_job(session, job, "import_job.dismissed" if auto_spawned_child else "import_job.failed")
-            if job.parent_recipe_id is not None and job.failure_code in NON_RECIPE_FAILURE_CODES:
+            if job.parent_recipe_id is not None and not shared_page_blocked and job.failure_code in NON_RECIPE_FAILURE_CODES:
                 await mark_link_external(session, job.parent_recipe_id, job.input.get("url"))
             await finalize_parent_of_child(session, job)
             if job.failure_code != ImportFailureCode.AI_CONSENT_REQUIRED:  # expected, not an incident

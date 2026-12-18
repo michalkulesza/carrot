@@ -7,12 +7,14 @@ import * as Haptics from 'expo-haptics'
 import { useIsFocused, useLocalSearchParams, useRouter } from 'expo-router'
 import { useRecipes } from '@carrot/shared/hooks/useRecipes'
 import { useImportJobs } from '@carrot/shared/hooks/useImportJobs'
+import type { ImportJob } from '@carrot/shared/types'
 import AddRecipeDrawer, { type AddRecipeDrawerHandle, type AddRecipeSheet } from '../../components/AddRecipeDrawer'
 import { AppText, Button, Card, Thumbnail } from '../../components/ui'
 import { useScreenLoading } from '../../hooks/useScreenLoading'
 import { useHousehold } from '../../context/HouseholdContext'
 import { useAuth } from '../../context/AuthContext'
 import { useMotion } from '../../theme'
+import BlockedImportSheet, { type BlockedImportSheetHandle } from './BlockedImportSheet'
 import ImportsCard from './ImportsCard'
 import JumpBackInCard from './JumpBackInCard'
 import RecipeShelf from './RecipeShelf'
@@ -57,6 +59,7 @@ const HomeScreen = () => {
   const { t } = useTranslation()
   const { openAddRecipe } = useLocalSearchParams<{ openAddRecipe?: string }>()
   const addRecipeSheetRef = useRef<AddRecipeDrawerHandle>(null)
+  const blockedImportSheetRef = useRef<BlockedImportSheetHandle>(null)
 
   const handleOpenSheet = useCallback((sheet: AddRecipeSheet) => addRecipeSheetRef.current?.present(sheet), [])
   const { openAddMenu } = useAddMenuRequest(handleOpenSheet)
@@ -108,6 +111,8 @@ const HomeScreen = () => {
     [router],
   )
 
+  const handleExplainBlocked = useCallback((job: ImportJob) => blockedImportSheetRef.current?.present(job), [])
+
   const importJobActions: ImportJobActions = useMemo(
     () => ({
       retry: retry.mutateAsync,
@@ -116,10 +121,12 @@ const HomeScreen = () => {
       dismiss: dismiss.mutateAsync,
       onGoToRecipe: handleGoToDuplicateRecipe,
       onContinueManually: openAndPaste,
+      onExplainBlocked: handleExplainBlocked,
     }),
     [
       cancel.mutateAsync,
       dismiss.mutateAsync,
+      handleExplainBlocked,
       handleGoToDuplicateRecipe,
       importAnyway.mutateAsync,
       openAndPaste,
@@ -163,6 +170,12 @@ const HomeScreen = () => {
         {isLibraryEmpty ? <EmptyLibraryCard onAdd={handleOpenLinkSheet} /> : null}
       </ScrollView>
       <AddRecipeDrawer ref={addRecipeSheetRef} />
+      <BlockedImportSheet
+        ref={blockedImportSheetRef}
+        jobs={importJobs}
+        isFocused={isFocused}
+        onPasteText={openAndPaste}
+      />
     </View>
   )
 }

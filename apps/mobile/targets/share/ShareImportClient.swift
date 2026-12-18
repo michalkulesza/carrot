@@ -13,12 +13,15 @@ enum ShareImportClient {
     guard let endpoint = ShareConfig.apiBaseURL?.appendingPathComponent("api/imports/jobs") else { return .retryable }
 
     let (kind, input) = payload(for: content)
-    let body: [String: Any] = [
+    var body: [String: Any] = [
       "kind": kind,
       "input": input,
       "idempotency_key": idempotencyKey,
       "entry_point": ShareConfig.entryPoint,
     ]
+    if case .page(let page) = content {
+      body["captured_page"] = ["html": page.html, "final_url": page.url.absoluteString]
+    }
     guard let data = try? JSONSerialization.data(withJSONObject: body) else { return .rejected }
 
     var request = URLRequest(url: endpoint, timeoutInterval: timeout(for: content))
@@ -41,6 +44,8 @@ enum ShareImportClient {
     switch content {
     case .url(let url):
       return ("url", ["url": url.absoluteString])
+    case .page(let page):
+      return ("url", ["url": page.url.absoluteString])
     case .text(let text):
       return ("text", ["text": text])
     case .image(let data):
@@ -49,8 +54,10 @@ enum ShareImportClient {
   }
 
   private static func timeout(for content: SharedContent) -> TimeInterval {
-    if case .image = content { return ShareConfig.imageRequestTimeout }
-    return ShareConfig.requestTimeout
+    switch content {
+    case .page, .image: return ShareConfig.uploadRequestTimeout
+    case .url, .text: return ShareConfig.requestTimeout
+    }
   }
 
   // The API refuses with 403 {"detail": "ai_consent_required"} until the user has agreed to AI features in the app.

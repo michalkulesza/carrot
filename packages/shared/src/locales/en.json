@@ -1204,6 +1204,13 @@
     "openAndPaste": "Open & paste",
     "openLinkFailed": "Couldn't open the recipe link.",
     "captureFailed": "Couldn't capture the page. Try again.",
+    "blocked": {
+      "title": "This site blocks automatic imports",
+      "body": "Open the recipe in Safari, then tap Share and choose Carrot.",
+      "open": "Open",
+      "later": "Later",
+      "pasteText": "Paste the recipe text"
+    },
     "userActionRequired": {
       "title": "Couldn't import automatically",
       "body": "Automatic recipe extraction wasn't possible. Copy the recipe text from the source, then paste it into Text Import.",

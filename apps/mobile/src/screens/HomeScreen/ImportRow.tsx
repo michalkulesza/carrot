@@ -28,7 +28,7 @@ const getThumbnailGlyph = (job: ImportJob, isFailedCard: boolean) => {
 
 const ImportRow = ({ job, actions, duplicateThumbnailUrl }: ImportRowProps) => {
   const { t } = useTranslation()
-  const { title, isFailedCard, isDuplicate, handleMenu } = useImportJobActions(job, actions)
+  const { title, isFailedCard, isDuplicate, handleMenu, handleExplainBlocked } = useImportJobActions(job, actions)
   const { fade, exiting } = useMotion()
   const rowRef = useRef<View>(null)
   const openMenu = useCallback(() => {
@@ -57,7 +57,7 @@ const ImportRow = ({ job, actions, duplicateThumbnailUrl }: ImportRowProps) => {
       ref={rowRef}
       collapsable={false}
       style={styles.importRow}
-      onPress={isTappable ? openMenu : undefined}
+      onPress={isTappable ? (handleExplainBlocked ?? openMenu) : undefined}
       onLongPress={openMenu}
       delayLongPress={500}
       accessibilityRole="button"

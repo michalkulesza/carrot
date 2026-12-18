@@ -22,7 +22,7 @@ from api.taxonomy import RecipeTaxonomy
 from api.routes.imports import submit_captured_html as submit_captured_html_module
 from api.routes.imports.submit_captured_html import submit_captured_html
 from api.routes.imports.common import _authorize_action
-from api.services import import_jobs
+from api.services import captured_pages, import_jobs
 from api.services import import_worker, recipe_reextraction
 from api.services.extraction_v2 import production
 from api.services.extraction_v2.contracts import CompleteOutcome, ExtractedRecipe
@@ -83,7 +83,7 @@ def endpoint(monkeypatch):
     monkeypatch.setattr(submit_captured_html_module, "_action_job", AsyncMock(side_effect=lambda *_: state.job))
     monkeypatch.setattr(submit_captured_html_module, "_event_for_job", AsyncMock())
     monkeypatch.setattr(submit_captured_html_module, "_creator_name", AsyncMock(return_value="Ann"))
-    monkeypatch.setattr(submit_captured_html_module, "_MAX_CAPTURED_HTML_BYTES", 64)
+    monkeypatch.setattr(captured_pages, "MAX_CAPTURED_HTML_BYTES", 64)
 
     async def submit(html="<html>recipe</html>", final_url=URL):
         return await submit_captured_html(

@@ -269,6 +269,8 @@ export interface ImportJobEnqueue {
   model?: string;
   idempotency_key: string;
   entry_point?: ImportEntryPoint;
+  /** The page the user shared; imported instead of fetching the URL. */
+  captured_page?: CapturedHtmlPayload;
 }
 
 export type ImportProgressStep =

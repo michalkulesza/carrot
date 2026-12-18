@@ -10,6 +10,8 @@ import { menuIcons, ROW_MENU, useContextMenu, type ContextMenuAnchor, type Conte
 import { deviceCaptureStore, useDeviceCaptureState } from '../../components/DeviceHtmlCapture/store'
 import { useAiConsentGuard } from '../../hooks/useAiConsentGuard'
 import { dismissPresentedByCollapseId } from '../../lib/presentedNotifications'
+import { useAuth } from '../../context/AuthContext'
+import { canShareFromSafari } from './BlockedImportSheet/helpers'
 import { isDuplicateJob } from './helpers'
 
 export interface ImportJobActions {
@@ -19,6 +21,7 @@ export interface ImportJobActions {
   dismiss: (jobId: string) => Promise<unknown>
   onGoToRecipe: (recipeId: string) => void
   onContinueManually: (sourceUrl: string | null) => void
+  onExplainBlocked: (job: ImportJob) => void
 }
 
 const getCardTitle = (job: ImportJob, capturingOnDevice: boolean, retryScheduled: boolean, t: TFunction) => {
@@ -37,16 +40,18 @@ const clearAfter = async (action: Promise<unknown>, jobId: string) => {
 
 export const useImportJobActions = (job: ImportJob, actions: ImportJobActions) => {
   const { t } = useTranslation()
+  const { user } = useAuth()
   const { openMenu } = useContextMenu()
   const { ensureAiConsent } = useAiConsentGuard()
   const { capturingJobId } = useDeviceCaptureState()
   const actionInProgress = useRef(false)
   const sourceUrlOpening = useRef(false)
-  const { retry, importAnyway, cancel, dismiss, onGoToRecipe, onContinueManually } = actions
+  const { retry, importAnyway, cancel, dismiss, onGoToRecipe, onContinueManually, onExplainBlocked } = actions
 
   const retryScheduled = job.status === 'pending' && job.retry_count > 0
   const capturingOnDevice = job.status === 'failed' && capturingJobId === job.id
-  const title = getCardTitle(job, capturingOnDevice, retryScheduled, t)
+  const isBlocked = canShareFromSafari(job, user?.id)
+  const title = isBlocked ? t('importJobs.blocked.title') : getCardTitle(job, capturingOnDevice, retryScheduled, t)
   const canOpenSourceUrl = Boolean(safeHttpUrl(job.source_url))
   const isFailedCard = job.status === 'failed' && !capturingOnDevice
   const isDuplicate = isFailedCard && isDuplicateJob(job)
@@ -221,6 +226,11 @@ export const useImportJobActions = (job: ImportJob, actions: ImportJobActions) =
     [canOpenSourceUrl, handleCancel, handleOpenSourceUrl, isOptimistic, showMenu, t],
   )
 
+  const handleExplainBlocked = useCallback(() => {
+    void Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light)
+    onExplainBlocked(job)
+  }, [job, onExplainBlocked])
+
   const handleMenu = isFailedCard ? (isDuplicate ? handleDuplicateMenu : handleFailedMenu) : handlePendingMenu
   const hasMenu = isFailedCard || canOpenSourceUrl || !isOptimistic
 
@@ -229,5 +239,6 @@ export const useImportJobActions = (job: ImportJob, actions: ImportJobActions) =
     isFailedCard,
     isDuplicate,
     handleMenu: hasMenu ? handleMenu : undefined,
+    handleExplainBlocked: isBlocked ? handleExplainBlocked : undefined,
   }
 }

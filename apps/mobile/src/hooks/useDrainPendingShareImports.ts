@@ -4,6 +4,7 @@ import { useQueryClient } from '@tanstack/react-query'
 import { ApiError, isAiConsentRequiredError } from '@carrot/shared/api/errors'
 import { useAiConsent } from '@carrot/shared/hooks/useAiConsent'
 import { useApiClient } from '@carrot/shared/api/context'
+import type { CapturedHtmlPayload } from '@carrot/shared/types'
 import { useAuth } from '../context/AuthContext'
 import { requestAiConsentScreen } from '../lib/aiConsentScreen'
 import { enqueueImport } from '../utils/enqueueImport'
@@ -11,6 +12,7 @@ import {
   claimPendingShareImports,
   readPendingShareImageBase64,
   readPendingShareImports,
+  readPendingSharePageHtml,
   removePendingShareImports,
   type PendingShareImport,
 } from '../utils/pendingShareImports'
@@ -24,6 +26,11 @@ const buildImportInput = async (item: PendingShareImport): Promise<Record<string
 
   const imageBase64 = await readPendingShareImageBase64(item)
   return imageBase64 ? { image_base64: imageBase64, mime_type: 'image/jpeg' } : null
+}
+
+const buildCapturedPage = async (item: PendingShareImport): Promise<CapturedHtmlPayload | undefined> => {
+  const html = await readPendingSharePageHtml(item)
+  return html && item.url ? { html, final_url: item.url } : undefined
 }
 
 export const useDrainPendingShareImports = () => {
@@ -52,8 +59,19 @@ export const useDrainPendingShareImports = () => {
           continue
         }
 
+        const capturedPage = await buildCapturedPage(item)
+
         try {
-          await enqueueImport(api, queryClient, item.kind, input, user, 'share_extension', item.idempotencyKey)
+          await enqueueImport(
+            api,
+            queryClient,
+            item.kind,
+            input,
+            user,
+            'share_extension',
+            item.idempotencyKey,
+            capturedPage,
+          )
           removePendingShareImports([item.idempotencyKey])
         } catch (error) {
           if (isAiConsentRequiredError(error)) {

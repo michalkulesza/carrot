@@ -19,6 +19,7 @@ import Animated, {
   useAnimatedStyle,
   type SharedValue,
 } from 'react-native-reanimated'
+import { useReportOverlay } from '../../lib/openOverlays'
 import { palette, sheetInset, sheetTiming } from '../../theme'
 import { useSheetCornerRadius } from './useSheetCornerRadius'
 import type { PresentableSheet } from './usePresentableSheet'
@@ -94,11 +95,31 @@ const useSheetChrome = (style: BottomSheetProps['style']) => {
 
 type AppSheetProps = Omit<BottomSheetModalProps, 'children'> & { children: ReactNode; ref?: Ref<BottomSheetModal> }
 
-export const AppSheet = ({ ref, style, children, ...props }: AppSheetProps) => {
+export const AppSheet = ({ ref, style, children, onAnimate, onDismiss, ...props }: AppSheetProps) => {
   const { chrome, contentClipStyle } = useSheetChrome(style)
+  const reportOverlay = useReportOverlay()
+
+  const handleAnimate = useCallback<NonNullable<BottomSheetModalProps['onAnimate']>>(
+    (fromIndex, toIndex, fromPosition, toPosition) => {
+      if (toIndex >= 0) reportOverlay(true)
+      onAnimate?.(fromIndex, toIndex, fromPosition, toPosition)
+    },
+    [onAnimate, reportOverlay],
+  )
+  const handleDismiss = useCallback(() => {
+    reportOverlay(false)
+    onDismiss?.()
+  }, [onDismiss, reportOverlay])
 
   return (
-    <BottomSheetModal {...chrome} {...props} ref={ref} backdropComponent={renderSheetBackdrop}>
+    <BottomSheetModal
+      {...chrome}
+      {...props}
+      ref={ref}
+      onAnimate={handleAnimate}
+      onDismiss={handleDismiss}
+      backdropComponent={renderSheetBackdrop}
+    >
       <View style={contentClipStyle}>{children}</View>
     </BottomSheetModal>
   )

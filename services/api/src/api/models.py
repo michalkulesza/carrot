@@ -1146,12 +1146,18 @@ class ImportJob(Base):
 _IMPORT_INPUT_MAX_CHARS = {"url": MAX_URL_LENGTH, "text": 200_000, "image_base64": 40_000_000, "mime_type": 100}
 
 
+class CapturedHtmlSubmit(BaseModel):
+    html: str = Field(max_length=12 * 1024 * 1024)  # the route enforces the 3 MB byte limit with a 413
+    final_url: str = Field(max_length=MAX_URL_LENGTH)
+
+
 class ImportJobCreate(BaseModel):
     kind: ImportJobKind
     input: dict  # {url} | {text} | {image_base64, mime_type}
     model: str | None = Field(default=None, max_length=100)
     idempotency_key: uuid.UUID
     entry_point: Literal["app", "share_extension", "web"] | None = None
+    captured_page: CapturedHtmlSubmit | None = None  # the page the user shared, imported instead of fetching the URL
 
     @field_validator("input")
     @classmethod
@@ -1190,11 +1196,6 @@ class ImportJobOut(BaseModel):
     progress_step_count: int | None = None
     created_at: datetime
     updated_at: datetime
-
-
-class CapturedHtmlSubmit(BaseModel):
-    html: str = Field(max_length=12 * 1024 * 1024)  # the route enforces the 3 MB byte limit with a 413
-    final_url: str = Field(max_length=MAX_URL_LENGTH)
 
 
 class ImportJobEvent(Base):
